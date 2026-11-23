@@ -110,10 +110,11 @@ const AFTER_SWITCH = new Date(SWITCH.getTime() + 60 * 60 * 1000);
  */
 const CONTENT_RELEASE_DAY = '2026-10-13';
 
-/** The dated pages no release since has touched, with the copy dates they keep. */
-const UNTOUCHED_PAGE_DATES: Readonly<Record<string, string>> = {
-    '/sub-processors': '2026-09-12',
-};
+/**
+ * The dated pages no release since has touched, with the copy dates they
+ * keep. /sub-processors, the last one, left for the Ahrefs group below.
+ */
+const UNTOUCHED_PAGE_DATES: Readonly<Record<string, string>> = {};
 
 /**
  * The UTC day the AI apps for Claude and ChatGPT shipped, and the page whose
@@ -202,11 +203,25 @@ const GUIDES_RELEASE_PAGES: readonly string[] = [
  * they changed: the claim form's newsletter box, the promo FAQ answer and the
  * guides' page counts on the store and product pages, and the guide sections
  * of the privacy policy with its "Last updated" line. /guides and
- * /guides/[slug] left the store's own group, /privacy the AI apps group. Same
- * rule: move the constant and these entries together if they ship later.
+ * /guides/[slug] left the store's own group, /privacy the AI apps group (and
+ * later this group, for the Ahrefs group below). Same rule: move the constant
+ * and these entries together if they ship later.
  */
 const GUIDES_FOLLOW_UPS_DAY = '2026-11-07';
-const GUIDES_FOLLOW_UPS_PAGES: readonly string[] = ['/guides', '/guides/[slug]', '/privacy'];
+const GUIDES_FOLLOW_UPS_PAGES: readonly string[] = ['/guides', '/guides/[slug]'];
+
+/**
+ * The UTC day Ahrefs Web Analytics shipped, and the pages whose copy it
+ * changed, each with its "Last updated" line: the privacy policy's service
+ * provider list, the Ahrefs Pte. Ltd. sub-processor row, and the security
+ * page's "Privacy by default" card. /privacy left the guides follow-ups
+ * group, /sub-processors the untouched group and /security the content
+ * release. Same rule: move the constant and these entries together if it
+ * ships on a later day. tests/analytics/ahrefs-2026-11-legal.test.ts holds
+ * each page's printed date to its entry.
+ */
+const AHREFS_RELEASE_DAY = '2026-11-23';
+const AHREFS_RELEASE_PAGES: readonly string[] = ['/privacy', '/sub-processors', '/security'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1, and the guides store). */
 const PROMO_SWITCH_PAGES = [
@@ -399,7 +414,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_FOLLOW_UPS_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_FOLLOW_UPS_PAGES, AHREFS_RELEASE_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -412,11 +427,14 @@ describe('lastmod helpers', () => {
             ...AI_APPS_RELEASE_PAGES,
             ...GUIDES_RELEASE_PAGES,
             ...GUIDES_FOLLOW_UPS_PAGES,
+            ...AHREFS_RELEASE_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = GUIDES_FOLLOW_UPS_PAGES.includes(pagePath)
+            const expected = AHREFS_RELEASE_PAGES.includes(pagePath)
+                ? AHREFS_RELEASE_DAY
+                : GUIDES_FOLLOW_UPS_PAGES.includes(pagePath)
                 ? GUIDES_FOLLOW_UPS_DAY
                 : GUIDES_RELEASE_PAGES.includes(pagePath)
                 ? GUIDES_RELEASE_DAY

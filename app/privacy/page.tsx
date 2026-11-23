@@ -64,13 +64,6 @@ const tocLinkStyle: React.CSSProperties = {
   lineHeight: 1.5, display: 'block', padding: '3px 0',
 };
 
-const clayIconWrap: React.CSSProperties = {
-  width: '48px', height: '48px', borderRadius: '16px',
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  background: 'linear-gradient(145deg, #8B5CF6, #A855F7)',
-  boxShadow: '4px 4px 10px rgba(139,92,246,0.15), inset 1px 1px 2px rgba(255,255,255,0.2)',
-};
-
 export default function PrivacyPage() {
   return (
     <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '48px 16px 80px' }}>
@@ -90,7 +83,7 @@ export default function PrivacyPage() {
               <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.75rem)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 12px 0', lineHeight: 1.15 }}>
                 Privacy <span style={{ color: '#059669' }}>Policy</span>
               </h1>
-              <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>Last updated: November 7, 2026</p>
+              <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>Last updated: November 23, 2026</p>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <Image src="/images/pages/privacy-hero.webp" alt="Privacy Policy" width={140} height={140} style={{ objectFit: 'contain', filter: 'drop-shadow(0 12px 20px rgba(0,0,0,0.12))' }} priority quality={90} />
@@ -155,6 +148,10 @@ export default function PrivacyPage() {
             <li style={liStyle}><strong>Stripe:</strong> Payment processing for employer job postings and career guide purchases (hosted Checkout; card data never touches our servers).</li>
             <li style={liStyle}><strong>Resend:</strong> Transactional and marketing email delivery.</li>
             <li style={liStyle}><strong>Google Analytics 4:</strong> Aggregate site analytics. Loads only after explicit analytics consent. IP anonymization and Google Signals are disabled. We honor Global Privacy Control (GPC) signals.</li>
+            {/* Describes components/AhrefsAnalytics.tsx: loaded only while analytics is
+                allowed (accepted in the banner, or on by default where no banner is
+                shown), and silent on account and private link pages. */}
+            <li style={liStyle}><strong>Ahrefs Web Analytics:</strong> Site analytics without cookies, provided by Ahrefs Pte. Ltd. (Singapore): the public pages you view, the site, search engine or AI assistant that sent you, and the links and forms you use on those pages, with your browser language and screen size. It loads only while analytics is allowed: once you accept analytics where a cookie banner is shown, and by default elsewhere until you turn analytics off under Cookie Settings. It never loads when your browser sends a Global Privacy Control or Do Not Track signal. It sets no cookies and uses no persistent identifier, and Ahrefs states that it discards IP addresses rather than storing them. It receives nothing from your account, sign-in or employer pages, from a search or location you type, or from a page whose address holds a private link, such as a job edit or unsubscribe link, and nothing when you click such a link.</li>
             <li style={liStyle}><strong>Sentry:</strong> Application error monitoring (configured at build time; client-side reporting currently disabled).</li>
           </ul>
           <h3 style={h3Style}>Legal Requirements</h3>

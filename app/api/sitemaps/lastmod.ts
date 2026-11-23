@@ -121,6 +121,10 @@ export async function latestJobContentDate(where: Prisma.JobWhereInput): Promise
  * fits their reader (components/guides/GuidePromo.tsx). The other pages with
  * such a card (the salary guide, the job pages and three job landings) are
  * dated by their jobs, not here.
+ *
+ * 2026-11-23 (Ahrefs Web Analytics): /privacy, /security and /sub-processors
+ * name the new analytics provider, and each moved its "Last updated" line to
+ * that day.
  */
 export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-10-25 (2027 re-price): the ladder and renewal lines, the plan FAQ and the refund answer's plan sentence;
@@ -156,7 +160,8 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // assistant receives, what it never receives and how to remove its access.
   // 2026-11-07 (store follow-ups): career guide emails in sections 1, 3 and
   // 11, and how to remove one claimed with another address.
-  '/privacy': '2026-11-07',
+  // 2026-11-23 (Ahrefs Web Analytics): section 3 names it, and "Last updated" moved.
+  '/privacy': '2026-11-23',
   // 2026-10-25 (2027 re-price): two ladder cards, the ladder and renewal lines, and no plan card, CTA or FAQ;
   // 2026-10-26 (Phase 3): the 5-post pack card and answer, and the all sales final refund answer.
   '/pricing': '2026-10-26',
@@ -166,8 +171,11 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-10-13 (SEO, AEO and GEO release): the card prints the guide's new
   // title (content/blog/how-to-evaluate-np-programs.mdx).
   '/for-programs': '2026-10-13',
-  '/security': '2026-10-13',
-  '/sub-processors': '2026-09-12',
+  // 2026-11-23 (Ahrefs Web Analytics): "Privacy by default" names it beside
+  // Speed Insights, and "Last updated" moved.
+  '/security': '2026-11-23',
+  // 2026-11-23 (Ahrefs Web Analytics): the Ahrefs Pte. Ltd. row, and "Last updated" moved.
+  '/sub-processors': '2026-11-23',
   '/accessibility': '2026-10-13',
   '/press': '2026-10-13',
   // 2026-10-04 (backlog 2.2): the article count, the article grid, the

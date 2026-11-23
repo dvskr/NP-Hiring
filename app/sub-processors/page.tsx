@@ -69,6 +69,25 @@ export const SUB_PROCESSORS: SubProcessor[] = [
         privacyUrl: 'https://policies.google.com/privacy',
     },
     {
+        name: 'Ahrefs Pte. Ltd. (Ahrefs Web Analytics)',
+        purpose: 'Website analytics with no cookies: which pages are viewed and which sites, search engines and AI assistants send visitors to them',
+        // components/AhrefsAnalytics.tsx loads the tag only while analytics is
+        // allowed and sends nothing from or about an account page or a private
+        // link (its AHREFS_PRIVATE_ROUTES and query parameter allowlist).
+        // Ahrefs Pte. Ltd. is a Singapore company; its privacy policy says
+        // personal data is transferred to and stored in the United States. Its
+        // DPA applies as part of the Ahrefs terms, and its Standard Contractual
+        // Clauses bind only once Annex I is signed and sent to Ahrefs
+        // (ahrefs.com/legal/data-processing-addendum, as read for the sister
+        // board on 2026-11-23).
+        dataShared:
+            'Page views on public pages and the links and forms used on them: the page address and title, the address of the link or form, the referring site, browser language and screen size. Requests also carry the IP address, which Ahrefs states it discards rather than stores, and browser details. Ahrefs uses no cookies or persistent identifiers. Loaded only while analytics is allowed, never with a GPC or DNT signal. Nothing is sent from account, sign-in or employer pages, from a page whose address holds a private link, such as a job edit or unsubscribe link, or for a click on such a link.',
+        location: 'Singapore & United States',
+        transferMechanism: 'Ahrefs Data Processing Addendum (part of the Ahrefs terms); its Standard Contractual Clauses apply once signed and returned to Ahrefs',
+        dpa: 'https://ahrefs.com/legal/data-processing-addendum',
+        privacyUrl: 'https://ahrefs.com/legal/privacy-policy',
+    },
+    {
         name: 'Functional Software, Inc. (Sentry)',
         purpose: 'Application error monitoring (wired at build time; client initialization currently disabled)',
         dataShared: 'Stack traces, request URL, and anonymized user identifier (when active)',
@@ -134,7 +153,7 @@ export default function SubProcessorsPage() {
                     <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.75rem)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 12px 0', lineHeight: 1.15 }}>
                         Sub-<span style={{ color: '#1D4ED8' }}>processors</span>
                     </h1>
-                    <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>Last updated: 2026-06-01</p>
+                    <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>Last updated: 2026-11-23</p>
                 </header>
 
                 <p style={pStyle}>

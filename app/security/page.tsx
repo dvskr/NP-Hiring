@@ -109,7 +109,7 @@ export default function SecurityPage() {
                         Security & <span style={{ color: '#059669' }}>Trust</span>
                     </h1>
                     <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>
-                        Last updated: 2026-05-01
+                        Last updated: 2026-11-23
                     </p>
                 </header>
 
@@ -137,8 +137,8 @@ export default function SecurityPage() {
                 <Practice icon={<Eye size={20} />} title="Privacy by default">
                     <p>
                         Analytics and advertising cookies default to <strong>denied</strong> and load
-                        only after the visitor explicitly accepts them. Vercel Speed Insights waits for
-                        the same consent. Visitors from the EEA, UK, Switzerland, Canada, Brazil, and
+                        only after the visitor explicitly accepts them. Vercel Speed Insights and Ahrefs
+                        Web Analytics wait for the same consent. Visitors from the EEA, UK, Switzerland, Canada, Brazil, and
                         Australia see a strict opt-in banner. Visitors in implied-consent regions
                         keep one-click control through the &quot;Cookie Settings&quot; link in the footer
                         and the <Link href="/do-not-sell" style={linkStyle}>Do Not Sell or Share</Link>{' '}

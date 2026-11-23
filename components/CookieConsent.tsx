@@ -101,15 +101,6 @@ export const CONSENT_SWITCH_TAP_TARGET_PX = 44;
 export const CONSENT_BUTTON_BASE =
     'min-h-[44px] rounded-lg text-sm transition-all cursor-pointer';
 
-async function clearConsentServer() {
-    try {
-        await fetch('/api/consent', { method: 'DELETE', credentials: 'same-origin' });
-    } catch { /* noop */ }
-    try {
-        window.dispatchEvent(new CustomEvent<ConsentCategories | null>(CONSENT_EVENT, { detail: null }));
-    } catch { /* noop */ }
-}
-
 /**
  * Cookie consent banner — Consent Mode v2 compliant with granular categories.
  *
@@ -377,7 +368,7 @@ export default function CookieConsent({ initialConsent }: Props) {
                         />
                         <CategoryRow
                             title="Analytics"
-                            description="Helps us understand how visitors use the site so we can improve it. (Google Analytics, Vercel Speed Insights.)"
+                            description="Helps us understand how visitors use the site so we can improve it. (Google Analytics, Ahrefs Web Analytics, Vercel Speed Insights.)"
                             checked={cats.analytics}
                             onChange={(v) => setCats((p) => ({ ...p, analytics: v }))}
                         />

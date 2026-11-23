@@ -67,8 +67,8 @@ export default function DoNotSellPage() {
                 </p>
                 <p style={pStyle}>
                     {brand.name} (operated by <strong>{brand.legal.entityName}</strong>) does not sell personal
-                    information for money. Loading third-party analytics (Google Analytics, Vercel Speed Insights)
-                    may meet the broader CPRA definition of &quot;sharing&quot;. The button below opts your device
+                    information for money. Loading third-party analytics (Google Analytics, Ahrefs Web Analytics,
+                    Vercel Speed Insights) may meet the broader CPRA definition of &quot;sharing&quot;. The button below opts your device
                     out of all analytics and marketing cookies. Essential cookies (login, security, fraud
                     prevention) remain active because the site will not function without them.
                 </p>

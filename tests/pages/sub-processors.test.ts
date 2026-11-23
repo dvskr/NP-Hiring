@@ -25,6 +25,12 @@ describe('SUB_PROCESSORS disclosure list', () => {
     expect(SUB_PROCESSORS.some((sp) => sp.name.toLowerCase().includes('inngest'))).toBe(true);
   });
 
+  it('discloses Ahrefs (cookieless web analytics, loaded while analytics is allowed)', () => {
+    // components/AhrefsAnalytics.tsx; the row itself is pinned in
+    // tests/analytics/ahrefs-2026-11-legal.test.ts.
+    expect(SUB_PROCESSORS.some((sp) => sp.name.toLowerCase().includes('ahrefs'))).toBe(true);
+  });
+
   it('every entry carries the full set of disclosure fields', () => {
     for (const sp of SUB_PROCESSORS) {
       expect(sp).toHaveProperty('name');

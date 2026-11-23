@@ -1152,8 +1152,11 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
     // differently for inline vs external resources.
     const cspDirectives = [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://js.stripe.com",
-        "script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://js.stripe.com",
+        // analytics.ahrefs.com serves Ahrefs Web Analytics
+        // (components/AhrefsAnalytics.tsx), which loads only while analytics
+        // is allowed.
+        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://js.stripe.com https://analytics.ahrefs.com",
+        "script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://js.stripe.com https://analytics.ahrefs.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "style-src-attr 'unsafe-inline'",
@@ -1162,7 +1165,9 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
         // region1.analytics.google.com) a hit can be sent to.
         "img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://*.googletagmanager.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://api.resend.com https://*.upstash.io https://api.stripe.com",
+        // Ahrefs Web Analytics posts its events to the host it loads from
+        // (analytics.ahrefs.com/api/event and /api/error).
+        "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://api.resend.com https://*.upstash.io https://api.stripe.com https://analytics.ahrefs.com",
         "frame-src 'self' https://js.stripe.com https://www.youtube.com",
         "media-src 'self' https://*.supabase.co",
         "worker-src 'self' blob:",
