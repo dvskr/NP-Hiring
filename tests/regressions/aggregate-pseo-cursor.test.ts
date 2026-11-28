@@ -218,6 +218,17 @@ describe('self-chain dispatch (static guards)', () => {
         expect(src()).toContain('chainDepth >= MAX_CHAIN_DEPTH');
     });
 
+    it('stops before the platform refuses a tenth nested call, and takes that refusal as a stop', () => {
+        // Vercel answered the tenth link of a run with HTTP 508 on 2026-11-27
+        // (offset 2000) and 2026-11-28 (offset 3000).
+        expect(src()).toMatch(/export const MAX_CHAIN_DEPTH = (\d+)/);
+        const depth = Number(/export const MAX_CHAIN_DEPTH = (\d+)/.exec(src())?.[1]);
+        expect(depth).toBeGreaterThan(0);
+        expect(depth).toBeLessThan(10);
+        expect(src()).toContain('res.status === LOOP_DETECTED');
+        expect(src()).toContain('const LOOP_DETECTED = 508');
+    });
+
     it('chained links skip Phase 1 via mode=city and increment the depth', () => {
         expect(src()).toContain('mode=city');
         expect(src()).toContain('chain=${chainDepth + 1}');

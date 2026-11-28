@@ -14,11 +14,19 @@ import { after } from 'next/server'
 import { getBaseUrl } from '@/lib/env'
 
 /**
- * Hard cap on chain depth. A full rotation is ceil(4135 / 200) = 21 links;
- * 25 leaves headroom for city-list growth while making runaway recursion
- * impossible even if the cursor math ever regresses.
+ * Hard cap on chain depth, under the platform's own. Vercel answers the tenth
+ * nested call a deployment makes to itself with HTTP 508 (Loop Detected): on
+ * 2026-11-27 the chain was refused at offset 2000 and on 2026-11-28 at offset
+ * 3000, each the tenth link of its run. So a run stops after nine links (ten
+ * batches, 2,000 cities) and the persisted cursor carries the rotation into
+ * the next scheduled run. At two runs a day a full rotation of 4,135 cities
+ * takes about a day, inside the 36 h staleness window. The cap also keeps
+ * runaway recursion impossible if the cursor math ever regresses.
  */
-export const MAX_CHAIN_DEPTH = 25
+export const MAX_CHAIN_DEPTH = 9
+
+/** The status the platform answers a chain link it will not run (see MAX_CHAIN_DEPTH). */
+const LOOP_DETECTED = 508
 
 /**
  * How long the dispatching invocation waits for the follow-up request to be
@@ -75,7 +83,11 @@ export function dispatchSelfChain({ nextOffset, chainDepth }: ChainArgs): boolea
             signal: AbortSignal.timeout(CHAIN_DISPATCH_TIMEOUT_MS),
         })
             .then((res) => {
-                if (!res.ok) {
+                if (res.status === LOOP_DETECTED) {
+                    // The platform's depth limit, not a fault: the cursor
+                    // resumes this offset on the next scheduled run.
+                    console.warn(`[pseo-agg] Chain link to offset ${nextOffset} refused by the platform's loop limit (HTTP 508); the cursor resumes it next scheduled run`)
+                } else if (!res.ok) {
                     console.error(`[pseo-agg] Chain link to offset ${nextOffset} rejected: HTTP ${res.status}`)
                 }
             })
