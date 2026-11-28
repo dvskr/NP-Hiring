@@ -13,20 +13,11 @@
 import OpenAI from 'openai';
 import { salaryConfig } from '@/config/niche/salary';
 import { brand } from '@/config/brand';
+import { conformExtraction, type LLMExtractResult } from './llm-extraction-shape';
 
-export interface LLMExtractResult {
-    salary_min?: number;
-    salary_max?: number;
-    salary_period?: string;
-    job_type?: string;
-    work_mode?: string;
-    city?: string;
-    state?: string;
-    experience_level?: string;
-    clinical_setting?: string;
-    patient_population?: string;
-    benefits?: string[];
-}
+// The result type and its check live in ./llm-extraction-shape, which reads
+// nothing from the network, so a script or a test can use them alone.
+export type { LLMExtractResult };
 
 export interface LLMExtractResponse {
     result: LLMExtractResult | null;
@@ -118,7 +109,11 @@ export async function extractWithLLM(
         const content = response.choices[0]?.message?.content;
         if (!content) return { result: null, inputTokens, outputTokens, elapsedMs, failed: true };
 
-        const parsed = JSON.parse(content) as LLMExtractResult;
+        // The answer is JSON the model wrote: a list where the prompt's examples
+        // invite one (["Adults", "Children"]) or a number written as text. It is
+        // made the result type before a writer sees it, because a list copied into
+        // a text column made the database refuse the whole job write.
+        const parsed = conformExtraction(JSON.parse(content));
 
         // Validate salary range — toss obviously wrong values rather than letting
         // them through. Same band as the prompt text (config/niche/salary.ts) so
