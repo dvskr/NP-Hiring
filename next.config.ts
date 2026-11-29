@@ -170,7 +170,9 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/:all*(svg|jpg|png|webp|ico|woff2)',
+        // A file, by its extension: the dot keeps page addresses that end in
+        // these letters out (every .../new-mexico ends in "ico").
+        source: '/(.*)\\.(svg|jpg|png|webp|ico|woff2)',
         headers: [
           {
             key: 'Cache-Control',
