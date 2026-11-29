@@ -12,20 +12,9 @@ import { scrubSentryEvent } from '@/lib/private-url';
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
-/**
- * Crawlers that run the page's scripts report nothing: what fails in a
- * crawler's renderer comes from the crawler's own limits, not from anything a
- * visitor sees, and it spends the error allowance this site shares with its
- * sister board. On 2026-11-28, three quarters of this site's browser reports
- * came from crawlers. Named crawlers only: a bare "bot" would also match a
- * phone maker's name in a visitor's user agent.
- */
-const CRAWLER = /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|APIs-Google|Storebot-Google|bingbot|BingPreview|msnbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|Applebot|GPTBot|ChatGPT-User|OAI-SearchBot|PerplexityBot|Perplexity-User|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|Bytespider|Amazonbot|meta-externalagent|facebookexternalhit|SemrushBot|AhrefsBot|MJ12bot|DotBot|PetalBot|HeadlessChrome|Chrome-Lighthouse|PTST\/|crawler|spider/i;
-const isCrawler = typeof navigator !== 'undefined' && CRAWLER.test(navigator.userAgent || '');
-
 Sentry.init({
   dsn,
-  enabled: !!dsn && !isCrawler,
+  enabled: !!dsn,
   environment: process.env.NODE_ENV,
   tracesSampleRate: 0,
   sendDefaultPii: false,
