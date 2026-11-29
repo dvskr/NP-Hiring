@@ -90,6 +90,8 @@ function fieldMatches(value: unknown, cond: unknown): boolean {
         const haystack = text(value);
         return haystack !== null && haystack.endsWith(text(String(arg)) ?? '');
       }
+      case 'has': return Array.isArray(value) && value.includes(arg);
+      case 'isEmpty': return Array.isArray(value) && (value.length === 0) === arg;
       case 'mode': return true;
       default: throw new Error(`fake prisma: unsupported operator "${op}"`);
     }

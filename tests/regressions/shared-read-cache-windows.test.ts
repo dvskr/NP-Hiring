@@ -28,6 +28,7 @@ import {
     loadLiveCompanies,
     readLiveCompanies,
 } from '@/app/companies/[slug]/live-companies';
+import { SIMILAR_EMPLOYER_CACHE_SECONDS } from '@/app/companies/[slug]/similar-employers';
 import { TOP_STATES_CACHE_SECONDS } from '@/components/TopStatesSection';
 import { EMPLOYER_STRIP_CACHE_SECONDS } from '@/components/EmployerTrustSection';
 import { STATE_SALARY_CACHE_SECONDS } from '@/lib/salary-state-pool';
@@ -125,6 +126,16 @@ describe('the live company directory', () => {
     });
 });
 
+describe('the similar employers of a profile', () => {
+    it('are cached at least as long as the profile page, which alone reads them', () => {
+        expect(SIMILAR_EMPLOYER_CACHE_SECONDS).toBeGreaterThanOrEqual(pageWindow('app/companies/[slug]/page.tsx'));
+        const importers = ['app', 'components', 'lib'].flatMap(sources)
+            .filter(({ text }) => /\/similar-employers'/.test(text))
+            .map(({ file }) => file);
+        expect(importers).toEqual(['app/companies/[slug]/page.tsx']);
+    }, SCAN_TIMEOUT_MS);
+});
+
 describe('the homepage sections', () => {
     it('cache their grouped reads at least as long as the homepage, which alone renders them', () => {
         const homepage = pageWindow('app/page.tsx');
@@ -184,6 +195,7 @@ describe('every shared read', () => {
                 [...text.matchAll(/sharedCachedRead\(\s*\w+,\s*\[([^\]]*)\]/g)].map((match) => ({ file, keyParts: match[1] })));
         expect(calls.map((call) => call.keyParts.split(',')[0]).sort()).toEqual([
             "'city-page-state-city-groups'",
+            "'company-similar-employers'",
             "'homepage-employer-chips'",
             "'homepage-top-state-counts'",
             "'jobs-board-count'",

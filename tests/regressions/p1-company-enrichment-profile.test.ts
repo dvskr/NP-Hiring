@@ -194,15 +194,23 @@ describe('P1 #12 — category / state breakdown chips', () => {
     });
 });
 
+// WHY THESE PINS MOVED (2026-11-29): the module's queries left the page for
+// ./similar-employers.ts, an hourly read shared by every profile with the same
+// dominant category and state. Each pin keeps its meaning and follows the code;
+// tests/unit/company-similar-employers.test.ts sets the cards beside the ones
+// the page's old query gave.
 describe('P1 #12 — similar-employers module', () => {
+    const similarCode = stripComments(read('app/companies/[slug]/similar-employers.ts'));
+
     it('excludes the company itself from the match set', () => {
-        expect(src).toContain('id: { not: company.id }');
+        expect(srcCode).toMatch(/selectSimilarEmployers\(\s*await similarEmployerCandidates\([^;]*\),\s*company\.id,\s*\)/);
+        expect(similarCode).toContain('.filter((candidate) => candidate.id !== ownId)');
     });
 
     it('only matches companies with an ACTIVE job, via the shared predicate', () => {
-        const idx = src.indexOf('similarEmployers = await prisma.company.findMany');
+        const idx = similarCode.indexOf('const companies = await prisma.company.findMany');
         expect(idx).toBeGreaterThan(-1);
-        const query = src.slice(idx, idx + 1600);
+        const query = similarCode.slice(idx, similarCode.indexOf('const groups', idx));
         expect(query).toContain('activeIndexableJobWhere(now)');
         expect(query).toContain('OR: similarityOr');
     });
@@ -211,34 +219,39 @@ describe('P1 #12 — similar-employers module', () => {
         // activeIndexableJobWhere() owns the top-level `OR` key for its
         // null-expiry branch. Spreading it next to `OR: similarityOr` would
         // overwrite that key and silently match EXPIRED jobs.
-        expect(srcCode).toContain('AND: [activeIndexableJobWhere(now), { OR: similarityOr }]');
-        expect(srcCode).not.toMatch(/\.\.\.activeIndexableJobWhere\(now\),\s*\r?\n?\s*OR: similarityOr/);
+        expect(similarCode).toContain('AND: [activeIndexableJobWhere(now), { OR: similarityOr }]');
+        expect(similarCode).not.toMatch(/\.\.\.activeIndexableJobWhere\(now\),\s*\r?\n?\s*OR: similarityOr/);
     });
 
     it('the card count uses the same predicate as the profile 404 gate', () => {
-        expect(src).toContain('jobs: { where: activeIndexableJobWhere(now) }');
+        expect(similarCode).toContain('where: { ...activeIndexableJobWhere(now), companyId: { in:');
+        expect(src).toContain('{employer.activeJobs} open');
     });
 
     it('is skipped entirely when no dominant category/state exists', () => {
-        expect(src).toContain('if (similarityOr.length > 0) {');
+        expect(src).toContain('if (dominantCategory || dominantState) {');
+        expect(similarCode).toContain('if (similarityOr.length === 0) return [];');
         expect(src).toContain('{similarEmployers.length > 0 && (');
     });
 
     it('ranks on the ACTIVE count it displays, not lifetime Company.jobCount', () => {
         // Company.jobCount is increment-only and never decrements on expiry,
-        // so DB-ordering by it while the card prints _count.jobs (active)
-        // renders cards visibly out of order. Prisma cannot orderBy a FILTERED
+        // so DB-ordering by it while the card prints the active count renders
+        // cards visibly out of order. Prisma cannot orderBy a FILTERED
         // relation count, so jobCount stays a candidate-window heuristic and
         // the displayed ranking is an in-memory re-sort.
-        expect(src).toContain('SIMILAR_EMPLOYER_CANDIDATE_POOL');
-        expect(src).toContain('take: SIMILAR_EMPLOYER_CANDIDATE_POOL');
-        expect(src).toMatch(/b\._count\.jobs - a\._count\.jobs \|\| a\.name\.localeCompare\(b\.name\)/);
-        expect(src).toContain('.slice(0, MAX_SIMILAR_EMPLOYERS)');
+        expect(similarCode).toContain('take: SIMILAR_EMPLOYER_CANDIDATE_POOL + 1');
+        expect(similarCode).toMatch(/b\.activeJobs - a\.activeJobs \|\| a\.name\.localeCompare\(b\.name\)/);
+        expect(similarCode).toContain('.slice(0, MAX_SIMILAR_EMPLOYERS)');
     });
 
     it('the candidate pool is wider than the rendered card count', () => {
-        expect(src).toMatch(/SIMILAR_EMPLOYER_CANDIDATE_POOL = MAX_SIMILAR_EMPLOYERS \* \d+/);
-        expect(src).not.toContain('take: MAX_SIMILAR_EMPLOYERS');
+        expect(similarCode).toMatch(/SIMILAR_EMPLOYER_CANDIDATE_POOL = MAX_SIMILAR_EMPLOYERS \* \d+/);
+        expect(similarCode).not.toContain('take: MAX_SIMILAR_EMPLOYERS');
+    });
+
+    it('the page asks the database for no similar employer itself', () => {
+        expect(srcCode).not.toContain('prisma.company.findMany');
     });
 
     it('cards emit canonical kebab-form hrefs (B30 inverse), never raw space-form', () => {
@@ -375,14 +388,14 @@ describe('P1 #12 — company surfaces share ONE active-job predicate', () => {
         expect(metaStart).toBeGreaterThan(loaderStart);
         expect(metaEnd).toBeGreaterThan(metaStart);
 
-        // The predicate is anchored to the loader, NOT to the file. The
-        // similar-employer card at the bottom of the page carries the identical
-        // `where: activeIndexableJobWhere(now)` string and is pinned on its own
-        // above, so a file-wide toContain here is satisfied by that call site
-        // alone: the ONE query both callers read could swap back to a
-        // hand-rolled predicate and every pin in this file would stay green.
-        // That hand-rolled predicate is exactly the sitemap-says-200 /
-        // page-404s defect this describe block is named for.
+        // The predicate is anchored to the loader, NOT to the file: another
+        // call site carrying the identical `where: activeIndexableJobWhere(now)`
+        // string (the similar-employer query did, until it moved out of this
+        // file) would satisfy a file-wide toContain alone, and the ONE query
+        // both callers read could swap back to a hand-rolled predicate with
+        // every pin in this file still green. That hand-rolled predicate is
+        // exactly the sitemap-says-200 / page-404s defect this describe block
+        // is named for.
         const loaderFn = srcCode.slice(loaderStart, metaStart);
         expect(loaderFn).toContain('where: activeIndexableJobWhere(now)');
         expect(loaderFn).not.toMatch(/where:\s*\{\s*isPublished:\s*true\s*\}/);

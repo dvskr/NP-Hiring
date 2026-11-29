@@ -144,9 +144,12 @@ describe('CQ-14: one predicate per category outside the landing pages', () => {
     });
 
     it('the company profile matches similar employers with the category predicate', () => {
-        const src = read('app/companies/[slug]/page.tsx');
-        expect(src).toContain('...(dominantCategory ? [categoryPredicateWhere(dominantCategory as CategoryTag)] : []),');
-        expect(src).not.toContain('categoryTags: { has: dominantCategory }');
+        // The query moved from the page to a read profiles share (2026-11-29).
+        const src = read('app/companies/[slug]/similar-employers.ts');
+        expect(src).toContain('...(category ? [categoryPredicateWhere(category)] : []),');
+        for (const rel of ['app/companies/[slug]/page.tsx', 'app/companies/[slug]/similar-employers.ts']) {
+            expect(read(rel), rel).not.toContain('categoryTags: { has:');
+        }
     });
 });
 

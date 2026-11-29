@@ -5,13 +5,12 @@ import { cache } from 'react';
 import Link from 'next/link';
 import { formatDate } from '@/lib/utils';
 import type { Metadata } from 'next';
-import type { Prisma } from '@prisma/client';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import CategoryFAQAccordion from '@/components/CategoryFAQAccordion';
 import { ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
-import { categoryPredicateWhere, type CategoryTag } from '@/lib/pseo/category-tagger';
+import type { CategoryTag } from '@/lib/pseo/category-tagger';
 import { categorySlugLabel } from '@/lib/pseo/category-landing-template';
-import { STATE_CODES, stateToSlug } from '@/lib/pseo/setting-state-config';
+import { stateToSlug } from '@/lib/pseo/setting-state-config';
 import { activeIndexableJobWhere } from '@/lib/active-job-filter';
 import { RECRUITMENT_TYPE_LABELS } from '@/lib/filters';
 import { shouldIndexCompanyProfile } from '@/lib/pseo/render-gate';
@@ -37,6 +36,11 @@ import {
 } from '@/lib/pseo/listing-narrative';
 import ClaimProfileCta from './ClaimProfileCta';
 import { loadLiveCompanies, loadLiveCompaniesAfterMiss } from './live-companies';
+import {
+    selectSimilarEmployers,
+    similarEmployerCandidates,
+    type SimilarEmployerCandidate,
+} from './similar-employers';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import {
     companyProfilePath,
@@ -164,27 +168,14 @@ const VALID_CATEGORY_SLUGS = new Set(ALL_CATEGORY_SLUGS);
  */
 const SALARY_SNAPSHOT_MIN_SAMPLE = 5;
 
-/** Max chips per breakdown row and max similar-employer cards. */
+/** Max chips per breakdown row. */
 const MAX_BREAKDOWN_CHIPS = 8;
-const MAX_SIMILAR_EMPLOYERS = 6;
 
 /** Work arrangement (CO-C4) renders from this many active postings up. */
 const MIN_JOBS_FOR_WORK_ARRANGEMENT = 2;
 
 /** FAQPage rich results need more than one question (components/CategoryFAQ.tsx). */
 const MIN_FAQ_ENTRIES_FOR_SCHEMA = 2;
-
-/**
- * Over-fetch factor for the similar-employer query. Prisma cannot order by a
- * FILTERED relation count (`_count` with a `where` is selectable but not
- * orderable), so the DB sorts by Company.jobCount — an increment-only
- * LIFETIME counter that never decrements when a posting expires. Ordering by
- * it while the card prints the ACTIVE count renders visibly out-of-order
- * cards ("1 open position" above "12 open positions"). Fetch a wider
- * candidate window on that cheap indexed proxy, then re-rank in memory on the
- * active count that is actually displayed.
- */
-const SIMILAR_EMPLOYER_CANDIDATE_POOL = MAX_SIMILAR_EMPLOYERS * 5;
 
 /**
  * Absolute, timezone-pinned date for the claim-approval line.
@@ -466,13 +457,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-interface SimilarEmployer {
-    name: string;
-    normalizedName: string;
-    logoUrl: string | null;
-    _count: { jobs: number };
-}
-
 /** Shared section chrome: the profile's own white card on the page ground. */
 const sectionCard: React.CSSProperties = {
     backgroundColor: 'var(--bg-secondary)',
@@ -602,59 +586,19 @@ export default async function CompanyPage({ params }: Props) {
     // tags where "Full Time" used to win on nearly every profile and made
     // the same three large employers "similar" to everyone.
     //
-    // CQ-14: the category match is the category's one predicate
-    // (categoryPredicateWhere), the clause its landing and state pages count
-    // with, not a bare stored-tag test.
+    // The candidates depend on the two signals alone, so they come from an
+    // hourly cache shared by every profile that has both in common
+    // (./similar-employers.ts).
     const dominantCategory = facts.dominantCategory;
     const dominantState = stateTally[0]?.value ?? null;
-    const similarityOr: Prisma.JobWhereInput[] = [
-        ...(dominantCategory ? [categoryPredicateWhere(dominantCategory as CategoryTag)] : []),
-        ...(dominantState
-            ? [{ state: dominantState }, { stateCode: STATE_CODES[dominantState] }]
-            : []),
-    ];
 
-    let similarEmployers: SimilarEmployer[] = [];
-    if (similarityOr.length > 0) {
+    let similarEmployers: SimilarEmployerCandidate[] = [];
+    if (dominantCategory || dominantState) {
         try {
-            similarEmployers = await prisma.company.findMany({
-                where: {
-                    id: { not: company.id },
-                    jobs: {
-                        // AND, not a spread: activeIndexableJobWhere() already
-                        // owns the `OR` key for its null-expiry branch, so
-                        // `{ ...activeIndexableJobWhere(now), OR: similarityOr }`
-                        // would silently DROP the expiry predicate and match
-                        // expired jobs.
-                        some: {
-                            AND: [activeIndexableJobWhere(now), { OR: similarityOr }],
-                        },
-                    },
-                },
-                select: {
-                    name: true,
-                    normalizedName: true,
-                    logoUrl: true,
-                    _count: {
-                        select: {
-                            // Same predicate as the profile's own 404 gate, so
-                            // a card never advertises "N open positions" for a
-                            // profile that then 404s.
-                            jobs: { where: activeIndexableJobWhere(now) },
-                        },
-                    },
-                },
-                // Lifetime-jobCount ordering is only a candidate-window
-                // heuristic here; the displayed ranking is the in-memory
-                // re-sort below. See SIMILAR_EMPLOYER_CANDIDATE_POOL.
-                orderBy: { jobCount: 'desc' },
-                take: SIMILAR_EMPLOYER_CANDIDATE_POOL,
-            });
-            // Re-rank on the count the card actually shows (ties broken by
-            // name so ISR output is stable across rebuilds).
-            similarEmployers = [...similarEmployers]
-                .sort((a, b) => b._count.jobs - a._count.jobs || a.name.localeCompare(b.name))
-                .slice(0, MAX_SIMILAR_EMPLOYERS);
+            similarEmployers = selectSimilarEmployers(
+                await similarEmployerCandidates(dominantCategory as CategoryTag | null, dominantState),
+                company.id,
+            );
         } catch (error) {
             // Non-fatal: the profile renders without the similar-employers
             // module rather than failing the whole page.
@@ -1179,7 +1123,7 @@ export default async function CompanyPage({ params }: Props) {
                                                 {normalizeDisplayText(employer.name)}
                                             </div>
                                             <div className="text-xs font-medium" style={{ color: '#BE185D' }}>
-                                                {employer._count.jobs} open {employer._count.jobs === 1 ? 'position' : 'positions'}
+                                                {employer.activeJobs} open {employer.activeJobs === 1 ? 'position' : 'positions'}
                                             </div>
                                         </div>
                                     </Link>
