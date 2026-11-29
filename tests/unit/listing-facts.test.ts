@@ -496,6 +496,28 @@ describe('getListingFacts loader', () => {
     errorSpy.mockRestore();
   });
 
+  it('takes the figure from the reader a caller brings, and then runs no pool query for the scope', async () => {
+    const figure = { scope: 'National', tier: 'median', median: 120_000, p25: null, p75: null, postings: 7, employers: 5 } as const;
+
+    const facts = await getListingFacts('test:own-reader', { state: 'Texas' }, async () => figure);
+
+    expect(facts.benchmark).toEqual(figure);
+    expect(benchmark).not.toHaveBeenCalled();
+    // The next scope, with no reader of its own, runs the pool query again.
+    await getListingFacts('test:no-reader', { state: 'Texas' });
+    expect(benchmark).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs a failed reader and publishes no figure', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const facts = await getListingFacts('test:reader-fail', {}, async () => { throw new Error('reader exploded'); });
+
+    expect(facts.benchmark).toBeNull();
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('benchmark query failed'), expect.any(Error));
+    errorSpy.mockRestore();
+  });
+
   it('logs a failed company lookup and leaves every path null', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     findMany.mockResolvedValue([row({ companyId: 'c1' })]);

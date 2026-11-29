@@ -46,6 +46,7 @@ import { getNeighboringStates } from '@/lib/pseo/neighboring-states';
 import { shouldIndexStateCityDirectory } from '@/lib/pseo/render-gate';
 import { resolveStateSlug, stateToSlug, STATE_CODES } from '@/lib/pseo/setting-state-config';
 import { benchmarkRowOf, getGatedCitySalaries, type GatedSalary } from '@/lib/salary-analytics';
+import { getStatePayBenchmark } from '@/lib/salary-state-pool';
 import { getAuthorityLabel, getStatePracticeAuthority } from '@/lib/state-practice-authority';
 import {
   activeJobsInStateWhere,
@@ -206,7 +207,11 @@ const getStateDirectory = cache(async (stateName: string, stateCode: string): Pr
  * canonical predicate and caches on the scope key.
  */
 function getDirectoryFacts(stateName: string, stateCode: string): Promise<ListingFacts> {
-  return getListingFacts(`directory:${stateToSlug(stateName)}`, stateBucketWhere(stateName, stateCode));
+  return getListingFacts(
+    `directory:${stateToSlug(stateName)}`,
+    stateBucketWhere(stateName, stateCode),
+    () => getStatePayBenchmark(stateName, stateCode),
+  );
 }
 
 /** DIR-L3: per-city gated medians; a failure yields no figure, never a mean. */

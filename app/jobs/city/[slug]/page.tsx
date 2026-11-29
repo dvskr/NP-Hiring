@@ -38,6 +38,8 @@ import { getCityBySlug, getCityByNameState } from '@/lib/pseo/city-data/cities';
 import type { CityData } from '@/lib/pseo/city-data/types';
 import { buildCityFacts, buildCityNarrative } from '@/lib/pseo/city-narrative';
 import { getListingFacts, type ListingFacts } from '@/lib/pseo/listing-facts';
+// Sentry NP-HIRING-6: the pay figure comes from the state's shared rows.
+import { getCityPayBenchmark } from '@/lib/salary-state-pool';
 import {
     buildCityCategoriesIntro,
     buildCityDescription,
@@ -208,7 +210,11 @@ function cityBucket(city: ParsedCitySlug): Prisma.JobWhereInput {
 }
 
 function getCityFacts(city: ParsedCitySlug): Promise<ListingFacts> {
-    return getListingFacts(`city:${city.stateCode}:${city.cityName}`.toLowerCase(), cityBucket(city));
+    return getListingFacts(
+        `city:${city.stateCode}:${city.cityName}`.toLowerCase(),
+        cityBucket(city),
+        () => getCityPayBenchmark(city.cityName, city.stateName, city.stateCode),
+    );
 }
 
 /** P5: the dataset row by route slug, else by the parsed (name, state) pair ("oklahoma-city-ok" finds "oklahoma-ok"). */

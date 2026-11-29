@@ -30,6 +30,7 @@ import {
 } from '@/app/companies/[slug]/live-companies';
 import { TOP_STATES_CACHE_SECONDS } from '@/components/TopStatesSection';
 import { EMPLOYER_STRIP_CACHE_SECONDS } from '@/components/EmployerTrustSection';
+import { STATE_SALARY_CACHE_SECONDS } from '@/lib/salary-state-pool';
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -146,6 +147,32 @@ describe('the homepage sections', () => {
     });
 });
 
+describe('the shared pay rows (Sentry NP-HIRING-6)', () => {
+    const READERS = [
+        'app/jobs/city/[slug]/page.tsx',
+        'app/jobs/locations/[state]/page.tsx',
+        'app/jobs/state/[state]/page.tsx',
+    ];
+
+    it('are read by the hourly pages alone, and cached at least as long as each of them', () => {
+        const importers = ['app', 'components', 'lib'].flatMap(sources)
+            .filter(({ text }) => /from '@\/lib\/salary-state-pool'/.test(text))
+            .map(({ file }) => file);
+        // A page with a longer window would be regenerated hourly: the daily
+        // salary guides, tools and job pages read lib/salary-analytics.ts.
+        expect(importers.sort()).toEqual(READERS);
+        for (const page of READERS) expect(STATE_SALARY_CACHE_SECONDS, page).toBeGreaterThanOrEqual(pageWindow(page));
+    }, SCAN_TIMEOUT_MS);
+
+    it('give each of those pages its figure, so none runs the pool query for its own scope', () => {
+        expect(read('app/jobs/city/[slug]/page.tsx'))
+            .toContain('() => getCityPayBenchmark(city.cityName, city.stateName, city.stateCode)');
+        for (const page of ['app/jobs/locations/[state]/page.tsx', 'app/jobs/state/[state]/page.tsx']) {
+            expect(read(page), page).toContain('() => getStatePayBenchmark(stateName, stateCode)');
+        }
+    });
+});
+
 describe('every shared read', () => {
     it('has its own name and a version of its value\'s shape, because the data cache outlives a deploy', () => {
         // The cache key is the key parts and the arguments, nothing else
@@ -164,6 +191,8 @@ describe('every shared read', () => {
             "'landing-job-count'",
             "'live-company-directory'",
             "'live-company-directory-recheck'",
+            "'publishable-salary-states'",
+            "'state-salary-rows'",
         ]);
         for (const { file, keyParts } of calls) {
             expect(keyParts, file).toMatch(/^'[a-z-]+', 'v\d+'(, [A-Z_]+)?$/);

@@ -417,7 +417,10 @@ describe('P2 #12: route wiring', () => {
 
   it('statewide facts come from getListingFacts over the same state bucket', () => {
     const src = statePageSrc();
-    expect(src).toContain("getListingFacts(`directory:${stateToSlug(stateName)}`, stateBucketWhere(stateName, stateCode))");
+    // The pay figure comes from the state's shared rows (lib/salary-state-pool.ts).
+    expect(src.replace(/\s+/g, ' ')).toContain(
+      'getListingFacts( `directory:${stateToSlug(stateName)}`, stateBucketWhere(stateName, stateCode), () => getStatePayBenchmark(stateName, stateCode), )',
+    );
     // The stat row and the orientation sentence read the canonical facts,
     // not a separate raw employer groupBy.
     expect(src).toContain('facts.distinctEmployers');

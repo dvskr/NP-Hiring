@@ -186,9 +186,11 @@ describe('HUB: the state hub, the sitemap and the render gates agree', () => {
     }
     expect(shared.some((line) => line.includes('S6'))).toBe(true);
     expect(read(SHARED)).toContain("import { getPublishableSalaryGuideStates } from '@/lib/salary-analytics'");
-    for (const rel of [PAGE, SITEMAP]) {
-      expect(read(rel)).toContain("import { getPublishableSalaryGuideStates } from '@/lib/salary-analytics'");
-    }
+    expect(read(SITEMAP)).toContain("import { getPublishableSalaryGuideStates } from '@/lib/salary-analytics'");
+    // The hub reads the same set once an hour for all its pages, instead of
+    // the whole board's pay rows on every render (Sentry NP-HIRING-6).
+    expect(read(PAGE)).toContain('return new Set(await publishableSalaryStateNames());');
+    expect(read('lib/salary-state-pool.ts')).toContain('return [...(await getPublishableSalaryGuideStates())];');
   });
 
   it('every hub link floor equals the target page render gate', () => {

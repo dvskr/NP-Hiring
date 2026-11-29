@@ -496,13 +496,22 @@ async function fetchRows(scopeKey: string, where: Prisma.JobWhereInput): Promise
   }
 }
 
-async function fetchBenchmark(scopeKey: string, where: Prisma.JobWhereInput): Promise<BenchmarkRow | null> {
+/** Reads a scope's gated benchmark; null below the median tier. */
+export type BenchmarkReader = () => Promise<BenchmarkRow | null>;
+
+async function fetchBenchmark(scopeKey: string, readBenchmark: BenchmarkReader): Promise<BenchmarkRow | null> {
   try {
-    return await getGatedBenchmark(where);
+    return await readBenchmark();
   } catch (error) {
     console.error(`[listing-facts] benchmark query failed for scope "${scopeKey}":`, error);
     return null;
   }
+}
+
+/** What a caller hands the loader for one scope. */
+interface PendingScope {
+  bucket: Prisma.JobWhereInput;
+  readBenchmark?: BenchmarkReader;
 }
 
 /** Company profile paths for ids whose Company row still has active jobs. */
@@ -524,7 +533,7 @@ async function resolveCompanyPaths(
   }
 }
 
-async function computeListingFacts(scopeKey: string, bucket: Prisma.JobWhereInput): Promise<ListingFacts> {
+async function computeListingFacts(scopeKey: string, { bucket, readBenchmark }: PendingScope): Promise<ListingFacts> {
   const now = new Date();
   const where = canonicalBucketWhere(bucket, now);
   // The count is the only query allowed to throw: fetchRows and
@@ -533,7 +542,7 @@ async function computeListingFacts(scopeKey: string, bucket: Prisma.JobWhereInpu
   const [total, rows, benchmark] = await Promise.all([
     prisma.job.count({ where }),
     fetchRows(scopeKey, where),
-    fetchBenchmark(scopeKey, where),
+    fetchBenchmark(scopeKey, readBenchmark ?? (() => getGatedBenchmark(where))),
   ]);
   const tally = tallyListingFacts(rows, now);
   const companyIds = tally.topEmployers.flatMap((e) => (e.companyId ? [e.companyId] : []));
@@ -561,23 +570,29 @@ async function computeListingFacts(scopeKey: string, bucket: Prisma.JobWhereInpu
  * the cache key stays a primitive. Callers must use one key per distinct
  * bucket, for example "state:texas" or "category-city:remote:austin-tx".
  */
-const pendingBuckets = new Map<string, Prisma.JobWhereInput>();
+const pendingScopes = new Map<string, PendingScope>();
 
 const loadListingFacts = cache(async (scopeKey: string): Promise<ListingFacts> => {
-  const bucket = pendingBuckets.get(scopeKey);
-  pendingBuckets.delete(scopeKey);
-  if (!bucket) throw new Error(`[listing-facts] no bucket registered for scope "${scopeKey}"`);
-  return computeListingFacts(scopeKey, bucket);
+  const scope = pendingScopes.get(scopeKey);
+  pendingScopes.delete(scopeKey);
+  if (!scope) throw new Error(`[listing-facts] no bucket registered for scope "${scopeKey}"`);
+  return computeListingFacts(scopeKey, scope);
 });
 
 /**
  * Facts for a scope. `where` is the caller's bucket clause (category tag
  * fallback, state, city, metro); the canonical predicate is composed here.
+ * `readBenchmark` replaces the pool query for the scope with a read many
+ * pages share (lib/salary-state-pool.ts); it must give the same figure.
  */
-export function getListingFacts(scopeKey: string, where: Prisma.JobWhereInput): Promise<ListingFacts> {
-  pendingBuckets.set(scopeKey, where);
+export function getListingFacts(
+  scopeKey: string,
+  where: Prisma.JobWhereInput,
+  readBenchmark?: BenchmarkReader,
+): Promise<ListingFacts> {
+  pendingScopes.set(scopeKey, { bucket: where, readBenchmark });
   const facts = loadListingFacts(scopeKey);
-  // A cache hit skips the loader, so clear the parked bucket either way.
-  pendingBuckets.delete(scopeKey);
+  // A cache hit skips the loader, so clear the parked scope either way.
+  pendingScopes.delete(scopeKey);
   return facts;
 }

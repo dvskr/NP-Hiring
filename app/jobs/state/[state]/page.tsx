@@ -81,7 +81,7 @@ import { getNeighboringStates } from '@/lib/pseo/neighboring-states';
 // cron (the category x state gate reads the parent hub) and app/sitemap.ts.
 import { countHubLiveDataSections } from '@/lib/pseo/state-hub-index';
 import { getNearbyStates, getPracticeEnvironment, isLicenseGuideLive } from '@/lib/pseo/practice-environment';
-import { getPublishableSalaryGuideStates } from '@/lib/salary-analytics';
+import { getStatePayBenchmark, publishableSalaryStateNames } from '@/lib/salary-state-pool';
 import { buildLicenseGuideSteps, getLicenseGuideState } from '@/lib/blog-license-guides';
 import {
   ClayStyles,
@@ -223,7 +223,7 @@ async function getFreshSettingRows(stateSlug: string): Promise<SettingStatsRow[]
 /** States whose salary guide publishes a gated median; empty on failure (S7 then does not count). */
 async function getPublishableSalaryStates(): Promise<ReadonlySet<string>> {
   try {
-    return await getPublishableSalaryGuideStates();
+    return new Set(await publishableSalaryStateNames());
   } catch (error) {
     console.error('[state-hub] publishable salary states lookup failed:', error);
     return new Set();
@@ -250,7 +250,7 @@ interface HubData {
  */
 const loadHubData = cache(async (stateName: string, stateCode: string, stateSlug: string): Promise<HubData> => {
   const [facts, validSettingRows, publishable] = await Promise.all([
-    getListingFacts(`state:${stateSlug}`, stateBucketWhere(stateName, stateCode)),
+    getListingFacts(`state:${stateSlug}`, stateBucketWhere(stateName, stateCode), () => getStatePayBenchmark(stateName, stateCode)),
     getFreshSettingRows(stateSlug),
     getPublishableSalaryStates(),
   ]);

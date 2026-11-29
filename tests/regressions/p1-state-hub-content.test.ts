@@ -280,7 +280,8 @@ describe('HUB thin content: every figure comes from the canonical facts loader',
   it('counts, listings and sections read getListingFacts on the canonical bucket', () => {
     const src = pageSrc();
     expect(src).toContain("import { getListingFacts, type ListingFacts } from '@/lib/pseo/listing-facts'");
-    expect(src).toContain('getListingFacts(`state:${stateSlug}`, stateBucketWhere(stateName, stateCode))');
+    // Its pay figure comes from the state's shared rows (lib/salary-state-pool.ts).
+    expect(src).toContain('getListingFacts(`state:${stateSlug}`, stateBucketWhere(stateName, stateCode), () => getStatePayBenchmark(stateName, stateCode))');
     expect(src).toContain('where: canonicalBucketWhere(stateBucketWhere(stateName, stateCode))');
     // The retired per-page aggregates: the posting mean, the employer
     // groupBy, the city groupBy and the six sequential neighbor counts.
