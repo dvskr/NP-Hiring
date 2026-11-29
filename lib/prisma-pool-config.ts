@@ -48,7 +48,15 @@ export const SERVERLESS_CONNECT_TIMEOUT_MS = 10_000;
 export const LONG_LIVED_CONNECT_TIMEOUT_MS = 30_000;
 export const CONNECT_TIMEOUT_CEILING_MS = 120_000;
 
-const IDLE_TIMEOUT_MS = 20_000;
+// 5 s on serverless since 2026-11-29 (was 20 s on both). Under Fluid compute
+// an instance is suspended between requests and pg's idle timer does not run
+// while it is, so an idle connection stayed open at the Supabase pooler until
+// the instance was discarded. attachDatabasePool (lib/prisma.ts) keeps the
+// instance running this long after a query, so the timer fires and the
+// connection closes; Vercel recommends a short timeout for that. A long-lived
+// server is never suspended and keeps its warm connections longer.
+export const SERVERLESS_IDLE_TIMEOUT_MS = 5_000;
+export const LONG_LIVED_IDLE_TIMEOUT_MS = 20_000;
 
 /** True when the process runs as a per-invocation serverless function. */
 export function isServerlessRuntime(env: Env): boolean {
@@ -80,7 +88,7 @@ export function resolvePoolSizing(env: Env): PoolSizing {
         connectionTimeoutMillis:
             parsePositiveInt(env.DATABASE_POOL_CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_CEILING_MS) ??
             (serverless ? SERVERLESS_CONNECT_TIMEOUT_MS : LONG_LIVED_CONNECT_TIMEOUT_MS),
-        idleTimeoutMillis: IDLE_TIMEOUT_MS,
+        idleTimeoutMillis: serverless ? SERVERLESS_IDLE_TIMEOUT_MS : LONG_LIVED_IDLE_TIMEOUT_MS,
         // Serverless instances must be allowed to exit with idle clients; a
         // long-lived server keeps its warm connections.
         allowExitOnIdle: serverless,

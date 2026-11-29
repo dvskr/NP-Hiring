@@ -14,6 +14,8 @@ import {
     POOL_MAX_CEILING,
     SERVERLESS_CONNECT_TIMEOUT_MS,
     LONG_LIVED_CONNECT_TIMEOUT_MS,
+    SERVERLESS_IDLE_TIMEOUT_MS,
+    LONG_LIVED_IDLE_TIMEOUT_MS,
 } from '@/lib/prisma-pool-config';
 import { matchIndexNowKeyPath, resolveIndexNowKey } from '@/lib/indexnow-key-file';
 import { activeIndexableJobWhere } from '@/lib/active-job-filter';
@@ -59,6 +61,16 @@ describe('#1 pg pool sizing is runtime-aware', () => {
         expect(sizing.connectionTimeoutMillis).toBe(SERVERLESS_CONNECT_TIMEOUT_MS);
         expect(sizing.allowExitOnIdle).toBe(true);
         expect(resolvePoolSizing({ AWS_LAMBDA_FUNCTION_NAME: 'fn' }).max).toBe(SERVERLESS_POOL_MAX);
+        // Never one: a page's parallel reads would run one after another.
+        expect(SERVERLESS_POOL_MAX).toBeGreaterThan(1);
+    });
+
+    it('serverless gives an idle connection back after 5 s; a long-lived server keeps it 20 s', () => {
+        expect(SERVERLESS_IDLE_TIMEOUT_MS).toBe(5_000);
+        expect(LONG_LIVED_IDLE_TIMEOUT_MS).toBe(20_000);
+        expect(resolvePoolSizing({ VERCEL: '1' }).idleTimeoutMillis).toBe(SERVERLESS_IDLE_TIMEOUT_MS);
+        expect(resolvePoolSizing({ AWS_LAMBDA_FUNCTION_NAME: 'fn' }).idleTimeoutMillis).toBe(SERVERLESS_IDLE_TIMEOUT_MS);
+        expect(resolvePoolSizing({}).idleTimeoutMillis).toBe(LONG_LIVED_IDLE_TIMEOUT_MS);
     });
 
     it('DATABASE_POOL_MAX / DATABASE_POOL_CONNECT_TIMEOUT_MS override, clamped', () => {

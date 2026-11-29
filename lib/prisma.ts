@@ -1,5 +1,8 @@
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
+// The subpath, not the package root: the root also loads the package's OIDC
+// client and the command runner behind it (execa).
+import { attachDatabasePool } from '@vercel/functions/db-connections'
 import { Pool } from 'pg'
 import { resolvePoolSizing } from '@/lib/prisma-pool-config'
 
@@ -36,6 +39,13 @@ if (!globalForPrisma.pool) {
     allowExitOnIdle: sizing.allowExitOnIdle,
     // NOTE: statement_timeout is NOT supported by PgBouncer in transaction mode.
   })
+
+  // Right after the pool is created, as Vercel documents: it keeps a Vercel
+  // function instance running until the pool's idle timer has closed the
+  // connections a request opened. Where VERCEL_URL or VERCEL_REGION is not
+  // set (tests, scripts, `next start` locally) it holds nothing and starts no
+  // timer (tests/lib/prisma-pool.test.ts).
+  attachDatabasePool(globalForPrisma.pool)
 
   // Handle pool errors gracefully
   globalForPrisma.pool.on('error', (err) => {
