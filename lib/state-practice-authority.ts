@@ -116,7 +116,9 @@ export const STATE_PRACTICE_AUTHORITY: Record<string, StatePracticeInfo> = {
     'Nebraska': {
         authority: 'full',
         description: 'Full Practice Authority',
-        details: `Nebraska ${NPS} have full practice authority after a transition period.`,
+        // Neb. Rev. Stat. 38-2317 and 38-2322; same rule as the practice guide
+        // (lib/guides/previews/launch-your-practice.ts).
+        details: `Nebraska ${NPS} must practice under a transition-to-practice agreement with a supervising provider, who may be a physician or an ${NP} with at least 10,000 hours of practice, until they have completed 2,000 hours of practice. After that, they may practice independently.`,
     },
     'Nevada': {
         authority: 'full',

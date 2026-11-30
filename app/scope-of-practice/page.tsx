@@ -69,7 +69,7 @@ const PAGE_TITLE = `Full Practice Authority States 2026: ${brand.niche.short} Sc
 
 export const metadata: Metadata = {
     title: { absolute: PAGE_TITLE },
-    description: `AANP lists ${FULL_PRACTICE_ANSWER.count} full practice states${FULL_PRACTICE_ANSWER.includesDc ? ' plus DC' : ''} for ${brand.niche.short}s. See every state's practice rule, transition hours and board of nursing link.`,
+    description: `AANP lists ${FULL_PRACTICE_ANSWER.count} full practice states${FULL_PRACTICE_ANSWER.includesDc ? ' plus DC' : ''} for ${brand.niche.short}s. See every state's practice rule, any transition period and board of nursing link.`,
     keywords: [
         `full practice authority states`,
         `${brand.niche.short} full practice authority states`,

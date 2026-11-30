@@ -499,8 +499,20 @@ function surfacesFor(stateName: string): Surface[] {
 // ─── 0. The details reader classifies the audited states as the audit found them ──
 
 describe('0. the details reader agrees with the audit', () => {
+    const FULL_PRACTICE_WITH_TRANSITION = ['Colorado', 'Connecticut', 'Maine', 'Maryland', 'Massachusetts', 'Minnesota', 'Nebraska', 'Nevada', 'New York', 'South Dakota', 'Vermont'];
+
+    it('says how long the transition lasts in every one of those states', () => {
+        // Hours, months or years, as the state's own law counts it. Nebraska read
+        // "after a transition period" until 2026-11-30, while this site's practice
+        // guide already gave its 2,000 hours.
+        const LENGTH = /\b(?:[\d,]*\d|one|two|three|four) (?:hour|month|year)s?\b/i;
+        for (const name of FULL_PRACTICE_WITH_TRANSITION) {
+            expect(STATE_PRACTICE_AUTHORITY[name].details, name).toMatch(LENGTH);
+        }
+    });
+
     it('reads a transition or arrangement in every full practice state the audit named', () => {
-        for (const name of ['Colorado', 'Connecticut', 'Maine', 'Maryland', 'Massachusetts', 'Minnesota', 'Nebraska', 'Nevada', 'New York', 'South Dakota', 'Vermont']) {
+        for (const name of FULL_PRACTICE_WITH_TRANSITION) {
             expect(STATE_PRACTICE_AUTHORITY[name].authority, name).toBe('full');
             expect(requiresArrangement(STATE_PRACTICE_AUTHORITY[name].details), name).toBe(true);
         }

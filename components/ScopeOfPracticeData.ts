@@ -59,7 +59,7 @@ import { STAT_SOURCES } from '@/lib/stats-sources';
  * Feeds the visible "Last reviewed" line AND Article.dateModified, so the
  * page can never claim freshness its schema contradicts.
  */
-export const SOP_LAST_REVIEWED = '2026-08-11';
+export const SOP_LAST_REVIEWED = '2026-11-30';
 
 /** First publish date of /scope-of-practice (fixed literal). */
 export const SOP_PUBLISHED_AT = '2026-08-06';
