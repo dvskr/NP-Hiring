@@ -11,8 +11,14 @@ interface AuthLayoutProps {
 }
 
 export default function AuthLayout({ children, illustration, testimonial }: AuthLayoutProps) {
+  const isSignupArt = Boolean(illustration && illustration.includes('signup'));
+  const formBg = '#FAF3F0';
+  const panelBg = isSignupArt
+    ? 'linear-gradient(155deg, #E8C5BC 0%, #F2DDD3 52%, #F8F0E2 100%)'
+    : 'linear-gradient(160deg, #E6C4BC 0%, #EFE0D6 52%, #EDE4D5 100%)';
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: '#F5F6F8' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', background: formBg }}>
 
       {/* ═══ LEFT — Form Side ═══ */}
       <div style={{
@@ -23,7 +29,7 @@ export default function AuthLayout({ children, illustration, testimonial }: Auth
         padding: '28px 28px 20px',
         minHeight: '100vh',
         overflowY: 'auto',
-        background: '#F5F6F8',
+        background: formBg,
       }}
         className="lg:!w-[50%] lg:!max-w-[50%]"
       >
@@ -95,7 +101,7 @@ export default function AuthLayout({ children, illustration, testimonial }: Auth
           justifyContent: 'center',
           alignItems: 'center',
           position: 'relative',
-          background: 'linear-gradient(160deg, #E8F5F0 0%, #D5EDE5 50%, #C8E6D8 100%)',
+          background: panelBg,
           borderLeft: '1px solid rgba(255,255,255,0.6)',
           padding: '48px',
           overflow: 'hidden',
@@ -104,10 +110,10 @@ export default function AuthLayout({ children, illustration, testimonial }: Auth
         {illustration && (
           <div style={{
             width: '100%', maxWidth: '440px', borderRadius: '20px',
-            overflow: 'hidden', border: '1px solid rgba(255,255,255,0.5)',
-            boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+            overflow: 'hidden', border: '1px solid rgba(255,255,255,0.65)',
+            boxShadow: '0 10px 32px rgba(61, 42, 46, 0.09)',
           }}>
-            <Image src={illustration} alt="" width={440} height={280}
+            <Image src={illustration} alt="" width={440} sizes="(max-width: 1023px) 1px, 880px" height={330}
               style={{ width: '100%', height: 'auto', display: 'block' }} priority quality={90} />
           </div>
         )}
