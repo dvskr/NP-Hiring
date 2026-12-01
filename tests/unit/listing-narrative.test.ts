@@ -375,7 +375,7 @@ describe('recency', () => {
     expect(keep(buildHubRecencySentence(recency({ last7: 0, last30: 0 })))).toBe('None of 5 open roles were posted in the last 30 days. The newest was posted on September 1, 2026.');
     expect(keep(buildHubRecencySentence(recency({ last7: 0, last30: 1 })))).toBe('1 of 5 open roles was posted in the last 30 days. The newest was posted on September 1, 2026.');
     expect(keep(buildHubRecencySentence(recency({ last7: 1, last30: 2 })))).toBe('1 of 5 open roles was posted in the last 7 days and 2 in the last 30 days. The newest was posted on September 1, 2026.');
-    expect(keep(HUB_REFRESH_NOTE)).toBe('Counts on this page refresh hourly from active postings.');
+    expect(keep(HUB_REFRESH_NOTE)).toBe('Counts on this page refresh twice a day from active postings.');
   });
 
   it('new-grad clause is omitted at zero and pluralized at one', () => {
@@ -581,7 +581,7 @@ describe('FAQ arrays drop an entry whenever its answer is missing', () => {
       `How many ${NP} jobs are in Texas?`,
       `What is the median ${NP} salary in Texas?`,
     ]);
-    expect(thin[0].answer).toBe(`There are 4 open ${NP} roles in Texas on ${BRAND}. Counts refresh hourly.`);
+    expect(thin[0].answer).toBe(`There are 4 open ${NP} roles in Texas on ${BRAND}. Counts refresh twice a day.`);
 
     const full = keepFaqs(buildHubFaqs({
       stateName: 'Texas',
@@ -595,7 +595,7 @@ describe('FAQ arrays drop an entry whenever its answer is missing', () => {
       stepNames: ['Hold an active RN license', 'Complete a graduate program'],
     }));
     expect(full).toHaveLength(7);
-    expect(full[0].answer).toBe(`There are 5 open ${NP} roles in Texas on ${BRAND}. By category, Remote has 4 open roles and Full-Time has 2. Counts refresh hourly.`);
+    expect(full[0].answer).toBe(`There are 5 open ${NP} roles in Texas on ${BRAND}. By category, Remote has 4 open roles and Full-Time has 2. Counts refresh twice a day.`);
     // AANP is credited with the tier it assigns, not with the state's details.
     expect(full[1].answer).toBe(`AANP classifies Texas as a restricted practice state. ${TEXAS.details}`);
     expect(full[3].answer).toBe(`Austin has the most open ${NP} roles in Texas (3), followed by Dallas (2).`);

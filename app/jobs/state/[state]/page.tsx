@@ -113,8 +113,9 @@ const ART_RECENCY = '/images/employers/bento-analytics.webp';
 const NP = brand.niche.short;
 
 // force-dynamic removed: it overrides revalidate and defeats ISR caching.
-// HUB-S6 prints HUB_REFRESH_NOTE ("refresh hourly"), which is only true
-// while this stays at one hour.
+// HUB-S6 prints HUB_REFRESH_NOTE ("refresh twice a day"): this page reads
+// ?page, so the edge cache in middleware.ts (12 hours for city and state
+// listings) sets how fresh it is, not this export.
 export const revalidate = 3600;
 
 /**

@@ -536,11 +536,11 @@ describe('P2 #13: thin plan METRO-M1 to M6 (one predicate, gated pay, live facts
     it('M1: the zero-job state makes no freshness claim and links the state surfaces', () => {
         expect(METRO_PAGE_CODE).toContain('buildMetroZeroJobsSentence(metro.city)');
         expect(METRO_PAGE_CODE).not.toMatch(/added daily|updated daily|updated today/);
-        // The listings caption explains an inventory ("refreshed hourly", or
+        // The listings caption explains an inventory ("refreshed twice a day", or
         // which nearby cities the count folds in), so it renders only when
         // there is one. It used to sit above the empty-state branch and print
         // a freshness claim directly above "No positions at this time".
-        expect(METRO_PAGE_CODE).toMatch(/facts\.total >= 1 && \([\s\S]{0,400}refreshed hourly/);
+        expect(METRO_PAGE_CODE).toMatch(/facts\.total >= 1 && \([\s\S]{0,400}refreshed twice a day/);
         // The heading omits the count rather than printing "(0)".
         expect(METRO_PAGE_CODE).toMatch(/facts\.total >= 1 \? ` \(\$\{facts\.total\}\)` : ''/);
         // The state hub and salary guide 404 below one canonical job, so
