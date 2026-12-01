@@ -150,7 +150,7 @@ export default function SocialKitClient({ entries, clicks, clicksAvailable, logs
   const newCount = entries.filter((e) => e.isNew).length
 
   return (
-    <div style={{ padding: '32px 24px', maxWidth: 980, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="adm-page" style={{ padding: '32px 24px', maxWidth: 980, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: C.ink }}>Social Kit</h1>
         <p style={{ margin: 0, color: C.muted, fontSize: 14, maxWidth: 680 }}>

@@ -168,8 +168,8 @@ export default function PipelineFlowPage() {
     const windowWords = window === 'today' ? 'today' : 'in the last 7 days';
 
     return (
-        <div style={{ padding: '24px 28px', maxWidth: '1280px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+        <div className="adm-page" style={{ padding: '24px 28px', maxWidth: '1280px' }}>
+            <div className="adm-stack" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
                 <div>
                     <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 700, color: '#1A2E35', fontFamily: 'var(--font-lora), Georgia, serif' }}>
                         Pipeline Flow
@@ -215,7 +215,7 @@ export default function PipelineFlowPage() {
                 </div>
             )}
 
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+            <div className="adm-wrap" style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
                 {(['today', 'last7d'] as Window[]).map((w) => (
                     <button
                         key={w}
@@ -237,7 +237,7 @@ export default function PipelineFlowPage() {
             </div>
 
             {/* Totals */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '24px' }}>
+            <div className="adm-one" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '24px' }}>
                 <KpiCard label="Fetched" value={totals.fetched} accent="#1A2E35" />
                 <KpiCard label="Added" value={totals.added} accent={BUCKET_COLOR.added} />
                 <KpiCard label="Rejected" value={totals.rejected} accent={BUCKET_COLOR.duplicate} />
@@ -251,7 +251,7 @@ export default function PipelineFlowPage() {
                 <div style={{ display: 'grid', gap: '14px' }}>
                     {funnels.map((f) => (
                         <div key={f.source} style={{ background: '#FFFFFF', border: '1px solid #E8ECF0', borderRadius: '12px', padding: '14px 16px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                            <div className="adm-stack" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                                 <div style={{ fontWeight: 600, color: '#1A2E35', fontSize: '14px' }}>{f.source}</div>
                                 <div style={{ fontSize: '12px', color: '#6B7F8A' }}>
                                     fetched {fmt(f.fetched)} → added <span style={{ color: BUCKET_COLOR.added, fontWeight: 600 }}>{fmt(f.added)}</span>
@@ -264,7 +264,7 @@ export default function PipelineFlowPage() {
                 </div>
 
                 {/* Legend */}
-                <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '14px', fontSize: '11px' }}>
+                <div className="adm-legend" style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '14px', fontSize: '11px' }}>
                     {Object.entries(BUCKET_COLOR).map(([label, color]) => (
                         <span key={label} style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#6B7F8A' }}>
                             <span style={{ width: '10px', height: '10px', background: color, borderRadius: '2px' }} />
@@ -287,7 +287,7 @@ export default function PipelineFlowPage() {
 
             {/* Top rejection reasons */}
             <Section title="Top rejection reasons (last 7d)" icon={<XCircle size={16} />}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                     <thead>
                         <tr style={{ background: '#F8FAF9', textAlign: 'left' }}>
                             <th style={{ padding: '10px 14px', fontWeight: 600, color: '#1A2E35' }}>Reason</th>
@@ -297,12 +297,12 @@ export default function PipelineFlowPage() {
                     <tbody>
                         {(data?.topRejectionReasons ?? []).map((r) => (
                             <tr key={r.reason} style={{ borderTop: '1px solid #E8ECF0' }}>
-                                <td style={{ padding: '8px 14px', fontFamily: 'monospace', color: '#1A2E35' }}>{r.reason}</td>
+                                <td className="adm-key" style={{ padding: '8px 14px', fontFamily: 'monospace', color: '#1A2E35' }}>{r.reason}</td>
                                 <td style={{ padding: '8px 14px', textAlign: 'right', color: '#6B7F8A' }}>{fmt(r.n)}</td>
                             </tr>
                         ))}
                     </tbody>
-                </table>
+                </table></div>
             </Section>
 
             {/* Recent cron runs */}
@@ -312,7 +312,7 @@ export default function PipelineFlowPage() {
                         No runs have been logged yet. `withCronTracking` only fires after deployment. Rows will appear here after the next ingest cron runs.
                     </div>
                 )}
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                     <thead>
                         <tr style={{ background: '#F8FAF9', textAlign: 'left' }}>
                             <th style={{ padding: '10px 14px', fontWeight: 600 }}>Cron</th>
@@ -324,7 +324,7 @@ export default function PipelineFlowPage() {
                     <tbody>
                         {(data?.recentRuns ?? []).map((r, i) => (
                             <tr key={i} style={{ borderTop: '1px solid #E8ECF0' }}>
-                                <td style={{ padding: '8px 14px', fontFamily: 'monospace' }}>{r.name}</td>
+                                <td className="adm-key" style={{ padding: '8px 14px', fontFamily: 'monospace' }}>{r.name}</td>
                                 <td style={{ padding: '8px 14px', color: '#6B7F8A' }}>{formatCT(r.startedAt)}</td>
                                 <td style={{ padding: '8px 14px', color: '#6B7F8A' }}>{fmtDur(r.durationMs)}</td>
                                 <td style={{ padding: '8px 14px' }}>
@@ -341,7 +341,7 @@ export default function PipelineFlowPage() {
                             </tr>
                         ))}
                     </tbody>
-                </table>
+                </table></div>
             </Section>
 
             <style jsx global>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
@@ -404,7 +404,7 @@ function RegisteredSources({ rows, silentCount, windowWords, unscheduled, loadin
                     ? `Every scheduled source has a source_stats row ${windowWords}.`
                     : `${silentCount} ${silentCount === 1 ? 'source has' : 'sources have'} no source_stats row ${windowWords}. A source whose cron stopped shows here.`}
             </p>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', marginTop: '8px' }}>
+            <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', marginTop: '8px' }}>
                 <thead>
                     <tr style={{ background: '#F8FAF9', textAlign: 'left' }}>
                         <th style={th}>Source</th>
@@ -416,7 +416,7 @@ function RegisteredSources({ rows, silentCount, windowWords, unscheduled, loadin
                 <tbody>
                     {rows.map((r) => (
                         <tr key={r.source} style={{ borderTop: '1px solid #E8ECF0' }}>
-                            <td style={{ ...td, fontFamily: 'monospace', color: '#1A2E35' }}>{r.source}</td>
+                            <td className="adm-key" style={{ ...td, fontFamily: 'monospace', color: '#1A2E35' }}>{r.source}</td>
                             <td style={{ ...td, textAlign: 'right' }}>{r.hasStats ? fmt(r.fetched) : 'None'}</td>
                             <td style={{ ...td, textAlign: 'right' }}>{r.hasStats ? fmt(r.added) : 'None'}</td>
                             <td style={td}>
@@ -427,7 +427,7 @@ function RegisteredSources({ rows, silentCount, windowWords, unscheduled, loadin
                         </tr>
                     ))}
                 </tbody>
-            </table>
+            </table></div>
             {unscheduled.length > 0 && (
                 <p style={{ margin: 0, padding: '10px 14px 12px', fontSize: '12px', color: '#94A3B8', borderTop: '1px solid #E8ECF0' }}>
                     Not scheduled on this board, so not checked: {unscheduled.join(', ')}.

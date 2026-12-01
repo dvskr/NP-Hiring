@@ -79,7 +79,7 @@ function Details({ entry, clicks }: { entry: SocialKitEntry; clicks: Readonly<Re
     <details>
       <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: C.ink }}>Full job details and every platform&apos;s link</summary>
       <div style={{ display: 'grid', gap: 14, marginTop: 12 }}>
-        <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(90px, max-content) 1fr', gap: '6px 16px', fontSize: 13.5 }}>
+        <dl className="adm-facts" style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(90px, max-content) 1fr', gap: '6px 16px', fontSize: 13.5 }}>
           {entry.facts.map((fact) => (
             <div key={fact.label} style={{ display: 'contents' }}>
               <dt style={{ color: C.muted }}>{fact.label}</dt>
@@ -98,7 +98,7 @@ function Details({ entry, clicks }: { entry: SocialKitEntry; clicks: Readonly<Re
         </div>
         <div style={{ display: 'grid', gap: 8 }}>
           {entry.posts.map((p) => (
-            <div key={p.platform} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
+            <div key={p.platform} className="adm-trio" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
               <span style={{ width: 84, color: C.muted }}>{p.label}</span>
               <code style={{ color: C.ink, wordBreak: 'break-all' }}>{p.link}</code>
               <span style={{ color: C.muted, fontVariantNumeric: 'tabular-nums' }}>{clicks[p.code] ?? 0}</span>
@@ -127,7 +127,7 @@ export default function JobCard({ entry, platform, clicks, logs, now, trackerAva
   const totalClicks = entry.posts.reduce((sum, p) => sum + (clicks[p.code] ?? 0), 0)
   return (
     <article id={`kit-${entry.id}`} style={{ ...card, scrollMarginTop: 16 }} aria-labelledby={`job-${entry.id}`}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+      <header className="adm-stack" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: '1 1 320px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {entry.isNew && <span style={pill(C.accent, C.accentSoft)}>New</span>}
@@ -138,11 +138,11 @@ export default function JobCard({ entry, platform, clicks, logs, now, trackerAva
           </h2>
           <p style={{ margin: 0, fontSize: 14, color: C.muted }}>{entry.employer}</p>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontSize: 12.5, color: C.muted, textAlign: 'right' }}>
+        <div className="adm-left" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontSize: 12.5, color: C.muted, textAlign: 'right' }}>
           <span>Live since {shortDate(entry.postedAt)}</span>
           <span>{entry.expiresAt ? `Expires ${shortDate(entry.expiresAt)}` : 'No expiry date'}</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{totalClicks} tracked {totalClicks === 1 ? 'click' : 'clicks'}, all platforms</span>
-          <a href={entry.jobUrl} target="_blank" rel="noreferrer" style={{ color: C.accent, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <a href={entry.jobUrl} target="_blank" rel="noreferrer" className="adm-tap" style={{ color: C.accent, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             Job page <ExternalLink size={13} aria-hidden />
           </a>
         </div>

@@ -343,7 +343,7 @@ export default function AdminEmailPage() {
             )}
 
             {/* Tabs */}
-            <div style={{ display: 'flex', gap: '4px', marginBottom: '20px', backgroundColor: '#FAFBF9', borderRadius: '16px', boxShadow: '8px 8px 20px rgba(0,0,0,0.05), -6px -6px 16px rgba(255,255,255,0.9), inset 3px 3px 6px rgba(255,255,255,0.7), inset -2px -2px 4px rgba(0,0,0,0.02)', padding: '4px', border: '1px solid rgba(255,255,255,0.5)' }}>
+            <div className="adm-tabs" style={{ display: 'flex', gap: '4px', marginBottom: '20px', backgroundColor: '#FAFBF9', borderRadius: '16px', boxShadow: '8px 8px 20px rgba(0,0,0,0.05), -6px -6px 16px rgba(255,255,255,0.9), inset 3px 3px 6px rgba(255,255,255,0.7), inset -2px -2px 4px rgba(0,0,0,0.02)', padding: '4px', border: '1px solid rgba(255,255,255,0.5)' }}>
                 <button onClick={() => setTab('compose')} style={tabStyle(tab === 'compose')}><Send size={14} /> Compose</button>
                 <button onClick={() => setTab('history')} style={tabStyle(tab === 'history')}><History size={14} /> History</button>
                 <button onClick={() => setTab('templates')} style={tabStyle(tab === 'templates')}><FileText size={14} /> Templates</button>
@@ -351,9 +351,9 @@ export default function AdminEmailPage() {
 
             {/* ═══ COMPOSE TAB ═══ */}
             {tab === 'compose' && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '20px', alignItems: 'start' }}>
+                <div className="adm-one" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '20px', alignItems: 'start' }}>
                     {/* Left: Compose form */}
-                    <div style={{ ...card, padding: '24px' }}>
+                    <div className="adm-pad" style={{ ...card, padding: '24px' }}>
                         <h2 style={{ ...heading, fontSize: '16px', marginBottom: '20px' }}>Compose Email</h2>
 
                         {/* Subject */}
@@ -418,7 +418,7 @@ export default function AdminEmailPage() {
                     {/* Right: Sidebar */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         {/* Audience Selector */}
-                        <div style={{ ...card, padding: '20px' }}>
+                        <div className="adm-pad" style={{ ...card, padding: '20px' }}>
                             <h3 style={{ ...heading, fontSize: '14px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <Users size={14} style={{ color: '#A855F7' }} /> Audience
                             </h3>
@@ -478,7 +478,7 @@ export default function AdminEmailPage() {
                         </div>
 
                         {/* Quick save as template */}
-                        <div style={{ ...card, padding: '20px' }}>
+                        <div className="adm-pad" style={{ ...card, padding: '20px' }}>
                             <h3 style={{ ...heading, fontSize: '14px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <FileText size={14} style={{ color: '#F59E0B' }} /> Save as Template
                             </h3>
@@ -514,7 +514,7 @@ export default function AdminEmailPage() {
                         style={{ maxWidth: '640px', width: '100%', maxHeight: '90vh', borderRadius: '16px', overflow: 'hidden', backgroundColor: '#0F1923', border: '1px solid rgba(255,255,255,0.5)' }}
                         onClick={e => e.stopPropagation()}
                     >
-                        <div style={{ padding: '16px 20px', backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div className="adm-pair" style={{ padding: '16px 20px', backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ ...heading, fontSize: '14px' }}>Email Preview</span>
                             <button onClick={() => setPreviewHtml(null)} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer', fontSize: '18px' }}>✕</button>
                         </div>
@@ -544,7 +544,7 @@ export default function AdminEmailPage() {
                             <strong style={{ color: '#BE185D' }}>{audienceInfo?.count.toLocaleString() || 0}</strong> recipients.
                         </p>
                         <p style={{ ...muted, marginBottom: '24px' }}>This action cannot be undone.</p>
-                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                        <div className="adm-wrap" style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                             <button onClick={() => setShowConfirm(false)} style={btnSecondary}>Cancel</button>
                             <button onClick={handleSend} style={{ ...btnPrimary, backgroundColor: '#F59E0B' }}>
                                 <Send size={14} /> Confirm & Send
@@ -557,7 +557,7 @@ export default function AdminEmailPage() {
             {/* ═══ HISTORY TAB ═══ */}
             {tab === 'history' && (
                 <div style={{ ...card, padding: 0 }}>
-                    <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="adm-pad adm-wrap" style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <h2 style={{ ...heading, fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <History size={18} style={{ color: '#3B82F6' }} /> Send History
                         </h2>
@@ -640,10 +640,10 @@ export default function AdminEmailPage() {
                             <p style={muted}>Compose an email and save it as a template for reuse.</p>
                         </div>
                     ) : (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+                        <div className="adm-one" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
                             {templates.map(t => (
-                                <div key={t.id} style={{ ...card, padding: '20px' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                                <div key={t.id} className="adm-pad" style={{ ...card, padding: '20px' }}>
+                                    <div className="adm-pair" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                                         <div>
                                             <h3 style={{ ...heading, fontSize: '15px', marginBottom: '2px' }}>{t.name}</h3>
                                             <p style={{ ...muted, fontSize: '11px' }}>

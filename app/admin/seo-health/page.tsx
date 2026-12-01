@@ -312,7 +312,7 @@ export default async function SeoHealthPage() {
     const queuePct = queueTotal > 0 ? Math.round((queueDone / queueTotal) * 100) : 0;
 
     return (
-        <div style={{ padding: '32px', maxWidth: '1280px', margin: '0 auto', background: '#FDFBF7', minHeight: '100vh' }}>
+        <div className="adm-page" style={{ padding: '32px', maxWidth: '1280px', margin: '0 auto', background: '#FDFBF7', minHeight: '100vh' }}>
             <div style={{ marginBottom: '24px' }}>
                 <h1 className="font-lora" style={{ fontSize: '28px', fontWeight: 700, color: '#1A2E35', marginBottom: '4px' }}>
                     SEO Health
@@ -323,7 +323,7 @@ export default async function SeoHealthPage() {
             </div>
 
             {/* External link bar */}
-            <div style={{ ...card, padding: '14px 20px', display: 'flex', gap: '24px', flexWrap: 'wrap', fontSize: '13px' }}>
+            <div className="adm-links" style={{ ...card, padding: '14px 20px', display: 'flex', gap: '24px', flexWrap: 'wrap', fontSize: '13px' }}>
                 <a href="https://search.google.com/search-console" target="_blank" rel="noreferrer" style={{ color: '#BE185D', textDecoration: 'none', fontWeight: 600 }}>
                     ↗ Google Search Console
                 </a>
@@ -336,7 +336,7 @@ export default async function SeoHealthPage() {
             </div>
 
             {/* ─── 1. GSC SNAPSHOTS ─────────────────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>1. Search Console: last 14 days</h2>
                 {data.snapshots.length === 0 ? (
                     <p style={{ fontSize: '13px', color: '#7A6A62' }}>
@@ -378,7 +378,7 @@ export default async function SeoHealthPage() {
                         </div>
 
                         {/* History table */}
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr>
                                     <th style={th}>Date</th>
@@ -402,13 +402,13 @@ export default async function SeoHealthPage() {
                                     );
                                 })}
                             </tbody>
-                        </table>
+                        </table></div>
                     </>
                 )}
             </div>
 
             {/* ─── 2. SITEMAP SUBMISSION STATUS ─────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>2. Sitemap submission status</h2>
                 {!data.latestSitemaps ? (
                     <p style={{ fontSize: '13px', color: '#7A6A62' }}>
@@ -423,7 +423,7 @@ export default async function SeoHealthPage() {
                             As of {data.latestSitemaps.capturedOn.toISOString().slice(0, 10)}:{' '}
                             {data.latestSitemaps.entries.length} sitemap{data.latestSitemaps.entries.length === 1 ? '' : 's'} submitted.
                         </div>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr>
                                     <th style={th}>Sitemap</th>
@@ -452,13 +452,13 @@ export default async function SeoHealthPage() {
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </table></div>
                     </>
                 )}
             </div>
 
             {/* ─── 3. TOP MOVERS (WoW) ──────────────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>3. Top movers: 7 days vs prior 7 days</h2>
                 {!data.latestDimensions ? (
                     <p style={{ fontSize: '13px', color: '#7A6A62' }}>
@@ -482,7 +482,7 @@ export default async function SeoHealthPage() {
                                     cut leaves {data.indeterminateMovers === 1 ? 'its' : 'their'} direction unknowable.</>
                             )}
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
+                        <div className="adm-one" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
                             {([
                                 ['Rising queries', data.queryMovers?.gainers ?? [], false, data.queryMovers, false],
                                 ['Falling queries', data.queryMovers?.losers ?? [], false, data.queryMovers, true],
@@ -496,7 +496,7 @@ export default async function SeoHealthPage() {
                                     {rows.length === 0 ? (
                                         <p style={{ fontSize: '12px', color: '#7A6A62' }}>No movement recorded.</p>
                                     ) : (
-                                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                                             <thead>
                                                 <tr>
                                                     <th style={th}>{isPage ? 'Page' : 'Query'}</th>
@@ -523,7 +523,7 @@ export default async function SeoHealthPage() {
                                                     </tr>
                                                 ))}
                                             </tbody>
-                                        </table>
+                                        </table></div>
                                     )}
                                     {footnote && (
                                         <p style={{ fontSize: '11px', color: '#7A6A62', marginTop: '6px', lineHeight: 1.5 }}>
@@ -539,7 +539,7 @@ export default async function SeoHealthPage() {
             </div>
 
             {/* ─── 4. pSEO COVERAGE ─────────────────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>4. pSEO coverage: renderable vs indexable</h2>
                 <p style={{ fontSize: '12px', color: '#7A6A62', marginBottom: '12px' }}>
                     Computed from <code>pseoStats</code> and the render and sitemap gates. No GSC API is
@@ -577,7 +577,7 @@ export default async function SeoHealthPage() {
                             </div>
                         </div>
 
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr>
                                     <th style={th}>Category</th>
@@ -593,7 +593,7 @@ export default async function SeoHealthPage() {
                                     const pct = c.renderable > 0 ? Math.round((c.indexable / c.renderable) * 100) : 0;
                                     return (
                                         <tr key={c.categorySlug}>
-                                            <td style={td}><code>{c.categorySlug}</code></td>
+                                            <td className="adm-key" style={td}><code>{c.categorySlug}</code></td>
                                             <td style={td}>{c.total.toLocaleString('en-US')}</td>
                                             <td style={td}>{c.renderable.toLocaleString('en-US')}</td>
                                             <td style={td}>{c.indexable.toLocaleString('en-US')}</td>
@@ -607,13 +607,13 @@ export default async function SeoHealthPage() {
                                     );
                                 })}
                             </tbody>
-                        </table>
+                        </table></div>
                     </>
                 )}
             </div>
 
             {/* ─── 5. CRON RUNS ─────────────────────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>5. Cron run log</h2>
                 {data.cronSummary.length === 0 ? (
                     <p style={{ fontSize: '13px', color: '#7A6A62' }}>
@@ -626,7 +626,7 @@ export default async function SeoHealthPage() {
                     <>
                         <div style={{ marginBottom: '16px' }}>
                             <div style={{ fontSize: '12px', color: '#7A6A62', marginBottom: '8px' }}>Last run per cron:</div>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                            <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                                 <thead>
                                     <tr>
                                         <th style={th}>Cron</th>
@@ -637,17 +637,17 @@ export default async function SeoHealthPage() {
                                 <tbody>
                                     {data.cronSummary.map((r) => (
                                         <tr key={r.name}>
-                                            <td style={td}><code>{r.name}</code></td>
+                                            <td className="adm-key" style={td}><code>{r.name}</code></td>
                                             <td style={td}>{r._max.startedAt ? formatRelativeTime(r._max.startedAt) : 'Never'}</td>
                                             <td style={td}>{r._count._all}</td>
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
 
                         <div style={{ fontSize: '12px', color: '#7A6A62', marginBottom: '8px' }}>Last 25 invocations:</div>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr>
                                     <th style={th}>Cron</th>
@@ -660,7 +660,7 @@ export default async function SeoHealthPage() {
                             <tbody>
                                 {data.recentCronRuns.map((r) => (
                                     <tr key={r.id}>
-                                        <td style={td}><code>{r.name}</code></td>
+                                        <td className="adm-key" style={td}><code>{r.name}</code></td>
                                         <td style={td}>{formatRelativeTime(r.startedAt)}</td>
                                         <td style={{ ...td, color: r.success ? '#10B981' : '#EF4444', fontWeight: 600 }}>
                                             {r.success ? '✓ OK' : '✗ Failed'}
@@ -672,13 +672,13 @@ export default async function SeoHealthPage() {
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </table></div>
                     </>
                 )}
             </div>
 
             {/* ─── 6. DEINDEX QUEUE ─────────────────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>6. Deindex queue burn-down</h2>
                 {queueTotal === 0 ? (
                     <p style={{ fontSize: '13px', color: '#7A6A62' }}>
@@ -707,7 +707,7 @@ export default async function SeoHealthPage() {
                         </div>
 
                         <div style={{ fontSize: '12px', color: '#7A6A62', marginBottom: '8px' }}>By source (top 10):</div>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr>
                                     <th style={th}>Source</th>
@@ -717,12 +717,12 @@ export default async function SeoHealthPage() {
                             <tbody>
                                 {data.queueBySource.map((r) => (
                                     <tr key={r.source}>
-                                        <td style={td}><code>{r.source}</code></td>
+                                        <td className="adm-key" style={td}><code>{r.source}</code></td>
                                         <td style={td}>{r._count._all.toLocaleString('en-US')}</td>
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </table></div>
                         <div style={{ fontSize: '11px', color: '#7A6A62', marginTop: '12px' }}>
                             Average attempt count: {(data.queueAttempts._avg.attempt ?? 0).toFixed(2)}.
                             Maximum: {data.queueAttempts._max.attempt ?? 0}.
@@ -732,7 +732,7 @@ export default async function SeoHealthPage() {
             </div>
 
             {/* ─── 7. LAYER 2 SNIPPETS ──────────────────────────────────────── */}
-            <div style={card}>
+            <div className="adm-pad" style={card}>
                 <h2 style={h2}>7. Layer 2 snippet review queue</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '16px' }}>
                     <div style={{ background: '#FAFAFA', padding: '12px', borderRadius: '8px' }}>
@@ -756,7 +756,7 @@ export default async function SeoHealthPage() {
                 {data.recentSnippets.length > 0 && (
                     <>
                         <div style={{ fontSize: '12px', color: '#7A6A62', marginBottom: '8px' }}>Latest 10 city snippets:</div>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr>
                                     <th style={th}>City</th>
@@ -768,7 +768,7 @@ export default async function SeoHealthPage() {
                             <tbody>
                                 {data.recentSnippets.map((r) => (
                                     <tr key={r.citySlug}>
-                                        <td style={td}><code>{r.citySlug}</code></td>
+                                        <td className="adm-key" style={td}><code>{r.citySlug}</code></td>
                                         <td style={td}>{r.sourceModel ?? 'None'}</td>
                                         <td style={td}>{formatRelativeTime(r.generatedAt)}</td>
                                         <td style={{ ...td, color: r.approvedAt ? '#10B981' : '#F59E0B', fontWeight: 600 }}>
@@ -777,7 +777,7 @@ export default async function SeoHealthPage() {
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </table></div>
                     </>
                 )}
 

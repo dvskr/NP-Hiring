@@ -112,7 +112,7 @@ export function OutreachTemplateList({ templates, copiedTemplate, onCopy }: Outr
             border: '1px solid rgba(255,255,255,0.5)', borderRadius: '10px', padding: '16px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+          <div className="adm-pair" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
             <h4 style={{ ...heading, fontSize: '14px', textTransform: 'capitalize' }}>
               {TEMPLATE_TITLES[template]}
             </h4>
@@ -304,7 +304,7 @@ export default function OutreachClient({ templates }: OutreachClientProps) {
 
       {/* Add Lead Form */}
       {showAddForm && (
-        <div style={{ ...card, padding: '24px', marginBottom: '24px' }}>
+        <div className="adm-pad" style={{ ...card, padding: '24px', marginBottom: '24px' }}>
           <h3 style={{ ...heading, fontSize: '16px', marginBottom: '16px' }}>Add New Lead</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ marginBottom: '16px' }}>
             <div>
@@ -367,7 +367,7 @@ export default function OutreachClient({ templates }: OutreachClientProps) {
 
       {/* Email Templates: only the ones the server says are on offer now */}
       {showTemplates && (
-        <div style={{ ...card, padding: '24px', marginBottom: '24px' }}>
+        <div className="adm-pad" style={{ ...card, padding: '24px', marginBottom: '24px' }}>
           <h3 style={{ ...heading, fontSize: '16px', marginBottom: '16px' }}>Email Templates</h3>
           <OutreachTemplateList
             templates={templates}
@@ -379,13 +379,14 @@ export default function OutreachClient({ templates }: OutreachClientProps) {
 
       {/* Suggested Targets */}
       {suggestions.length > 0 && (
-        <div style={{ ...card, padding: '24px', marginBottom: '24px' }}>
+        <div className="adm-pad" style={{ ...card, padding: '24px', marginBottom: '24px' }}>
           <h3 style={{ ...heading, fontSize: '16px', marginBottom: '6px' }}>Companies to Reach Out To</h3>
           <p style={{ ...sub, marginBottom: '16px' }}>Top companies actively hiring {brand.niche.short}s (3+ job postings)</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {suggestions.slice(0, 12).map((company: string) => (
               <div
                 key={company}
+                className="adm-pair"
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   border: '1px solid rgba(255,255,255,0.5)', borderRadius: '10px', padding: '12px 16px',
@@ -436,7 +437,7 @@ export default function OutreachClient({ templates }: OutreachClientProps) {
         </div>
 
         {/* Tab Content */}
-        <div style={{ padding: '24px' }}>
+        <div className="adm-pad" style={{ padding: '24px' }}>
           {filteredLeads.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 0' }}>
               <p style={sub}>No leads in this status</p>
@@ -451,7 +452,7 @@ export default function OutreachClient({ templates }: OutreachClientProps) {
                     padding: '18px', transition: 'border-color 0.2s',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                  <div className="adm-stack" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                     <div>
                       <h4 style={{ ...heading, fontSize: '16px' }}>{lead.companyName}</h4>
                       {lead.contactName && <p style={sub}>{lead.contactName}</p>}

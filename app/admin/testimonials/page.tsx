@@ -176,7 +176,7 @@ export default function AdminTestimonialsPage() {
 
                     <div style={card}>
                         {/* Filter bar */}
-                        <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div className="adm-pad adm-wrap" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
                             <span style={{ fontSize: 13, color: '#6B7F8A', fontWeight: 500 }}>Filter:</span>
                             <select value={filter} onChange={e => setFilter(e.target.value as typeof filter)} style={{ ...inputStyle, cursor: 'pointer' }}>
                                 <option value="all">All ({testimonials.length})</option>
@@ -208,7 +208,7 @@ export default function AdminTestimonialsPage() {
                                         const allowedOptions = DISPLAY_OPTIONS.filter(o => PRIVACY_RANK[o.key] <= currentRank);
                                         return (
                                             <tr key={t.id}>
-                                                <td style={{ ...td, fontWeight: 600, color: '#1A2E35', whiteSpace: 'nowrap' }}>
+                                                <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35', whiteSpace: 'nowrap' }}>
                                                     {t.employerName}
                                                     <div style={{ ...muted, fontWeight: 400, marginTop: 2 }}>
                                                         Shows as: {attributionPreview(t.employerName, t.displayAs)}

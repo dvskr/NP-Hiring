@@ -142,7 +142,7 @@ export function AccountSubrow({ account }: { account: AdminOrganizationAccount }
     const status = deriveHiringStatus(account.posts, account.applications);
     return (
         <tr style={{ backgroundColor: '#F8FAF9' }}>
-            <td style={{ ...td, paddingLeft: 36 }}>
+            <td className="adm-cell" style={{ ...td, paddingLeft: 36 }}>
                 <span style={{ color: '#94A3B8', marginRight: 6 }} aria-hidden>{'↳'}</span>
                 <span style={{ fontWeight: 600, color: '#6B7F8A' }}>{account.name || account.email || 'Unknown account'}</span>
             </td>

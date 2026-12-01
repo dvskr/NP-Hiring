@@ -190,7 +190,7 @@ export default function AdminCompaniesPage() {
 
                     <div style={card}>
                         {/* Filter bar */}
-                        <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                        <div className="adm-pad adm-fill" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                             <label htmlFor="company-class-filter" style={{ fontSize: 13, color: '#6B7F8A', fontWeight: 500 }}>Show:</label>
                             <select id="company-class-filter" value={filter} onChange={e => setFilter(e.target.value as ClassFilter)} style={{ ...inputStyle, cursor: 'pointer' }}>
                                 <option value="unclassified">Unclassified ({unclassifiedCount})</option>
@@ -225,7 +225,7 @@ export default function AdminCompaniesPage() {
                                         const busy = busyId === c.id;
                                         return (
                                             <tr key={c.id}>
-                                                <td style={{ ...td, fontWeight: 600, color: '#1A2E35', minWidth: 200 }}>
+                                                <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35', minWidth: 200 }}>
                                                     <a
                                                         href={companyProfilePath({ name: c.name, normalizedName: c.normalizedName })}
                                                         target="_blank"

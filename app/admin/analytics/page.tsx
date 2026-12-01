@@ -66,7 +66,7 @@ function BarChart({ data, color, height = 120 }: { data: DayPoint[]; color: stri
     if (!data.length) return <p style={sub}>No data available</p>;
     const max = Math.max(...data.map(d => d.count), 1);
     return (
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: `${height}px`, paddingTop: '8px' }}>
+        <div className="adm-chart" style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: `${height}px`, paddingTop: '8px' }}>
             {data.map((d, i) => (
                 <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                     <span style={{ fontSize: '10px', fontWeight: 600, color: '#6B7F8A' }}>{d.count}</span>
@@ -165,7 +165,7 @@ export default function AnalyticsPage() {
                     <h1 style={{ ...heading, fontSize: 26 }}>Analytics</h1>
                     <p style={muted}>A detailed view of user engagement and platform performance</p>
                 </div>
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div className="adm-wrap" style={{ display: 'flex', gap: 10 }}>
                     {[7, 30, 90].map(d => (
                         <button key={d} onClick={() => setDays(d)} style={{
                             padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer',
@@ -178,7 +178,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Tabs */}
-            <div style={{ display: 'flex', borderBottom: '1px solid #E8ECF0', marginBottom: 24, overflowX: 'auto' }}>
+            <div className="adm-tabs" style={{ display: 'flex', borderBottom: '1px solid #E8ECF0', marginBottom: 24, overflowX: 'auto' }}>
                 {([
                     ['overview', 'Overview', <BarChart3 key="o" size={16} />],
                     ['engagement', 'Engagement', <Activity key="e" size={16} />],
@@ -196,7 +196,7 @@ export default function AnalyticsPage() {
             {activeTab === 'overview' && s && (
                 <>
                     {/* Big Funnel */}
-                    <div style={{ ...card, padding: 28, marginBottom: 24 }}>
+                    <div className="adm-pad" style={{ ...card, padding: 28, marginBottom: 24 }}>
                         <h2 style={{ ...heading, fontSize: 18, marginBottom: 24, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <Activity size={20} style={{ color: '#BE185D' }} /> Engagement Funnel ({days} days)
                         </h2>
@@ -215,11 +215,11 @@ export default function AnalyticsPage() {
                     {/* Platform Health + Audience */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" style={{ marginBottom: 24 }}>
                         {/* Platform Health */}
-                        <div style={{ ...card, padding: 24 }}>
+                        <div className="adm-pad" style={{ ...card, padding: 24 }}>
                             <h3 style={{ ...heading, fontSize: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <BarChart3 size={18} style={{ color: '#BE185D' }} /> Platform Health
                             </h3>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+                            <div className="adm-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
                                 <div style={{ padding: '14px 16px', borderRadius: 10, backgroundColor: '#F8FAF9' }}>
                                     <div style={{ fontSize: 24, fontWeight: 800, color: '#1A2E35' }}>{s.activeJobs.toLocaleString()}</div>
                                     <div style={muted}>Active Jobs</div>
@@ -250,12 +250,12 @@ export default function AnalyticsPage() {
                         </div>
 
                         {/* Audience */}
-                        <div style={{ ...card, padding: 24 }}>
+                        <div className="adm-pad" style={{ ...card, padding: 24 }}>
                             <h3 style={{ ...heading, fontSize: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <Users size={18} style={{ color: '#3B82F6' }} /> Audience
                             </h3>
                             {/* Role breakdown */}
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 16 }}>
+                            <div className="adm-three" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 16 }}>
                                 {[
                                     { label: 'Job Seekers', value: s.roleBreakdown?.job_seeker || 0, color: '#3B82F6' },
                                     { label: 'Employers', value: s.roleBreakdown?.employer || 0, color: '#A855F7' },
@@ -268,7 +268,7 @@ export default function AnalyticsPage() {
                                 ))}
                             </div>
                             {/* Newsletter + Alerts */}
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                            <div className="adm-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                                 <div style={{ padding: '14px 16px', borderRadius: 10, backgroundColor: '#F8FAF9' }}>
                                     <div style={{ fontSize: 20, fontWeight: 800, color: '#F59E0B' }}>{s.newsletterOptIns}</div>
                                     <div style={muted}>Newsletter Opt-ins</div>
@@ -282,12 +282,12 @@ export default function AnalyticsPage() {
                             </div>
                             {/* Employer leads */}
                             {s.totalEmployerLeads > 0 && (
-                                <div style={{ marginTop: 12, padding: '12px 16px', borderRadius: 10, backgroundColor: '#F8FAF9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div className="adm-stack" style={{ marginTop: 12, padding: '12px 16px', borderRadius: 10, backgroundColor: '#F8FAF9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
                                         <div style={{ fontSize: 16, fontWeight: 700, color: '#A855F7' }}>{s.totalEmployerLeads}</div>
                                         <div style={muted}>Employer Leads</div>
                                     </div>
-                                    <div style={{ display: 'flex', gap: 12 }}>
+                                    <div className="adm-wrap" style={{ display: 'flex', gap: 12 }}>
                                         {Object.entries(s.employerLeadStatuses || {}).map(([status, count]) => (
                                             <div key={status} style={{ textAlign: 'center' }}>
                                                 <div style={{ fontSize: 14, fontWeight: 700, color: '#1A2E35' }}>{count}</div>
@@ -330,7 +330,7 @@ export default function AnalyticsPage() {
                                 { label: 'Clicks', data: data.sparklines.clicks, color: '#A855F7' },
                                 { label: 'Applications', data: data.sparklines.applications, color: '#22C55E' },
                             ].map(c => (
-                                <div key={c.label} style={{ ...card, padding: 24 }}>
+                                <div key={c.label} className="adm-pad" style={{ ...card, padding: 24 }}>
                                     <h3 style={{ ...heading, fontSize: 16, marginBottom: 16 }}>{c.label} (Last 7 Days)</h3>
                                     <BarChart data={c.data} color={c.color} />
                                 </div>
@@ -341,7 +341,7 @@ export default function AnalyticsPage() {
                     {/* Top Jobs Table */}
                     {data.topJobs && data.topJobs.length > 0 && (
                         <div style={{ ...card, marginBottom: 24 }}>
-                            <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0' }}>
+                            <div className="adm-pad" style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0' }}>
                                 <h2 style={{ ...heading, fontSize: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
                                     <TrendingUp size={20} style={{ color: '#22C55E' }} /> Top Performing Jobs
                                 </h2>
@@ -391,7 +391,7 @@ export default function AnalyticsPage() {
             {/* ═══ USER GROWTH TAB ═══ */}
             {activeTab === 'users' && data.userGrowth && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" style={{ marginBottom: 24 }}>
-                    <div style={{ ...card, padding: 24 }}>
+                    <div className="adm-pad" style={{ ...card, padding: 24 }}>
                         <h3 style={{ ...heading, fontSize: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <Users size={18} style={{ color: '#3B82F6' }} /> New Users ({days}d)
                         </h3>
@@ -400,7 +400,7 @@ export default function AnalyticsPage() {
                             Total: {data.userGrowth.users.reduce((a, b) => a + b.count, 0)} new users
                         </div>
                     </div>
-                    <div style={{ ...card, padding: 24 }}>
+                    <div className="adm-pad" style={{ ...card, padding: 24 }}>
                         <h3 style={{ ...heading, fontSize: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <Globe size={18} style={{ color: '#22C55E' }} /> New Subscribers ({days}d)
                         </h3>
@@ -415,7 +415,7 @@ export default function AnalyticsPage() {
             {/* ═══ FEEDBACK TAB ═══ */}
             {activeTab === 'feedback' && data.feedback && (
                 <div style={{ ...card, marginBottom: 24 }}>
-                    <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="adm-pad adm-wrap" style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <h2 style={{ ...heading, fontSize: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <MessageSquare size={20} style={{ color: '#F59E0B' }} /> User Feedback
                         </h2>
@@ -425,14 +425,14 @@ export default function AnalyticsPage() {
                             </span>
                         )}
                     </div>
-                    <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div className="adm-pad" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
                         {data.feedback.items.length === 0 && <p style={sub}>No feedback yet</p>}
                         {data.feedback.items.map(fb => (
-                            <div key={fb.id} style={{
+                            <div key={fb.id} className="adm-break" style={{
                                 padding: '14px 18px', borderRadius: '10px',
                                 backgroundColor: '#F8FAF9', border: '1px solid rgba(255,255,255,0.5)',
                             }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                                <div className="adm-pair" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                                     <span style={{ color: '#F59E0B', fontWeight: 700 }}>{fb.rating != null ? '⭐'.repeat(fb.rating) : <span style={{ color: '#94A3B8', fontWeight: 400 }}>No rating</span>}</span>
                                     <span style={muted}>{formatCT(fb.createdAt, 'date')}</span>
                                 </div>
@@ -447,21 +447,22 @@ export default function AnalyticsPage() {
             {/* ═══ REPORTS TAB ═══ */}
             {activeTab === 'reports' && data.reports && (
                 <div style={{ ...card, marginBottom: 24 }}>
-                    <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0' }}>
+                    <div className="adm-pad" style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0' }}>
                         <h2 style={{ ...heading, fontSize: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <AlertTriangle size={20} style={{ color: '#EF4444' }} /> Job Reports ({data.reports.length})
                         </h2>
                     </div>
-                    <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div className="adm-pad" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
                         {data.reports.length === 0 && <p style={sub}>No reports yet</p>}
                         {data.reports.map(r => (
-                            <div key={r.id} style={{
+                            <div key={r.id} className="adm-report" style={{
                                 padding: '14px 18px', borderRadius: '10px',
                                 backgroundColor: 'rgba(239,68,68,0.04)', border: '1px solid rgba(239,68,68,0.15)',
                             }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6, gap: 12 }}>
+                                <div className="adm-stack" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6, gap: 12 }}>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <a
+                                            className="adm-line"
                                             href={`/jobs/${r.job.slug || r.job.id}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -469,7 +470,7 @@ export default function AnalyticsPage() {
                                         >
                                             {r.job.title} ↗
                                         </a>
-                                        <span style={{ ...muted, marginLeft: 8 }}>by {r.job.employer}</span>
+                                        <span className="adm-line" style={{ ...muted, marginLeft: 8 }}>by {r.job.employer}</span>
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                                         <span style={muted}>{formatCT(r.createdAt, 'date')}</span>

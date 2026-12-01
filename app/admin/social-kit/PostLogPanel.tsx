@@ -143,7 +143,7 @@ export default function PostLogPanel({ jobId, platform, logs, now, onAdded, onRe
               <span style={{ fontVariantNumeric: 'tabular-nums', color: C.muted }}>{formatCT(log.postedAt)}</span>
               {log.venue && <span>{log.venue}</span>}
               {log.postUrl && (
-                <a href={log.postUrl} target="_blank" rel="noreferrer noopener" style={{ color: C.accent, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <a href={log.postUrl} target="_blank" rel="noreferrer noopener" className="adm-tap" style={{ color: C.accent, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   View post <ExternalLink size={12} aria-hidden />
                 </a>
               )}

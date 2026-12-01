@@ -65,7 +65,7 @@ function keyList(row: IntegrationRow): string {
 
 function IntegrationRowView({ row, status }: { row: IntegrationRow; status: IntegrationStatus }) {
     return (
-        <div style={rowStyle}>
+        <div className="adm-stack" style={rowStyle}>
             <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: '#1A2E35' }}>{row.label}</div>
                 <div style={muted}>{row.description}</div>
@@ -89,7 +89,7 @@ function IntegrationRowView({ row, status }: { row: IntegrationRow; status: Inte
 
 function RateLimitsCard() {
     return (
-        <div style={{ ...card, marginBottom: 24 }}>
+        <div className="adm-pad" style={{ ...card, marginBottom: 24 }}>
             <h2 style={sectionTitle}>
                 <Gauge size={20} style={{ color: '#F59E0B' }} /> Rate limits
             </h2>
@@ -139,7 +139,7 @@ function describeOverride(o: FlagOverrideRow): string {
 
 function AiFlagsCard({ overrides, failed }: { overrides: readonly FlagOverrideRow[]; failed: boolean }) {
     return (
-        <div style={card}>
+        <div className="adm-pad" style={card}>
             <h2 style={sectionTitle}>
                 <Bot size={20} style={{ color: '#A855F7' }} /> AI feature flags
             </h2>
@@ -155,7 +155,7 @@ function AiFlagsCard({ overrides, failed }: { overrides: readonly FlagOverrideRo
             {listFlags().map((f) => {
                 const rows = overrides.filter((o) => o.flag === f.flag);
                 return (
-                    <div key={f.flag} style={{ ...rowStyle, padding: '12px 0' }}>
+                    <div key={f.flag} className="adm-stack" style={{ ...rowStyle, padding: '12px 0' }}>
                         <div style={{ flex: 1 }}>
                             <div style={{ ...mono, fontSize: 12, fontWeight: 600, color: '#1A2E35' }}>{f.flag}</div>
                             <div style={muted}>{f.description}</div>
@@ -202,7 +202,7 @@ export default async function AdminSettingsPage() {
             </div>
 
             {sections.map((section) => (
-                <div key={section.title} style={{ ...card, marginBottom: 24 }}>
+                <div key={section.title} className="adm-pad" style={{ ...card, marginBottom: 24 }}>
                     <h2 style={sectionTitle}>
                         <Database size={20} style={{ color: '#BE185D' }} /> {section.title}
                     </h2>

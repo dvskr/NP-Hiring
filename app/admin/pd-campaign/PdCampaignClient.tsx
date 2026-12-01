@@ -187,7 +187,7 @@ export default function PdCampaignClient({ leads, funnel, total }: Props) {
   }
 
   return (
-    <div style={{ padding: '32px 24px', maxWidth: '1280px', margin: '0 auto' }}>
+    <div className="adm-page" style={{ padding: '32px 24px', maxWidth: '1280px', margin: '0 auto' }}>
       <header style={{ marginBottom: '24px' }}>
         <h1
           style={{
@@ -278,6 +278,7 @@ export default function PdCampaignClient({ leads, funnel, total }: Props) {
 
       {/* ═══ Filters ═══ */}
       <div
+        className="adm-fill"
         style={{
           ...card,
           padding: '16px 18px',
@@ -405,7 +406,7 @@ export default function PdCampaignClient({ leads, funnel, total }: Props) {
                       opacity: isUpdating ? 0.5 : 1,
                     }}
                   >
-                    <td style={td}>
+                    <td className="adm-cell" style={td}>
                       <div style={{ fontWeight: 600, color: '#1A2E35' }}>
                         {lead.directorName ?? <span style={{ color: '#94A3B8' }}>No director on file</span>}
                       </div>
@@ -417,6 +418,7 @@ export default function PdCampaignClient({ leads, funnel, total }: Props) {
                           href={lead.widgetInstalledUrl}
                           target="_blank"
                           rel="noopener"
+                          className="adm-tap"
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -511,6 +513,7 @@ export default function PdCampaignClient({ leads, funnel, total }: Props) {
                             e.preventDefault()
                             confirmInstall(lead.id, new FormData(e.currentTarget))
                           }}
+                          className="adm-stack"
                           style={{
                             marginTop: '8px',
                             display: 'flex',

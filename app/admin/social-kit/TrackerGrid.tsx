@@ -38,6 +38,7 @@ function Cell({ logs, clicks, now, selected, onClick, label }: CellProps) {
         type="button"
         onClick={onClick}
         aria-label={label}
+        className="adm-mark"
         style={{
           width: '100%',
           minWidth: 92,

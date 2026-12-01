@@ -2,6 +2,8 @@ import { headers } from 'next/headers';
 import { requireAdmin } from '@/lib/auth/protect';
 import { adminReturnPath, REQUEST_PATHNAME_HEADER } from '@/lib/auth/admin-return-path';
 import AdminSidebar from './_components/AdminSidebar';
+// The admin pages on a phone; every rule in it is for 760 pixels and narrower.
+import './admin-phone.css';
 
 export default async function AdminLayout({
   children,

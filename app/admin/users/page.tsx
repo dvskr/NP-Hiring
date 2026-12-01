@@ -271,7 +271,7 @@ export default function AdminUsersPage() {
             )}
 
             {/* Tabs */}
-            <div style={{ display: 'flex', borderBottom: '1px solid #E8ECF0', marginBottom: 0, overflowX: 'auto' }}>
+            <div className="adm-tabs" style={{ display: 'flex', borderBottom: '1px solid #E8ECF0', marginBottom: 0, overflowX: 'auto' }}>
                 <button onClick={() => setActiveTab('users')} style={tabStyle(activeTab === 'users')}>
                     <span className="flex items-center gap-2"><Users size={16} /> Users ({users.length})</span>
                 </button>
@@ -290,7 +290,7 @@ export default function AdminUsersPage() {
             {activeTab === 'users' && (
                 <div style={card}>
                     {/* Search & Filter bar */}
-                    <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <div className="adm-pad adm-fill" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                         <div style={{ position: 'relative', flex: '1 1 200px' }}>
                             <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                             <input type="text" placeholder="Search by name or email…" value={userSearch} onChange={e => setUserSearch(e.target.value)}
@@ -320,7 +320,7 @@ export default function AdminUsersPage() {
                             <tbody>
                                 {filteredUsers.map(user => (
                                     <tr key={user.id}>
-                                        <td style={{ ...td, fontWeight: 600, color: '#1A2E35', cursor: 'pointer' }} onClick={() => viewProfile(user.id)}>
+                                        <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35', cursor: 'pointer' }} onClick={() => viewProfile(user.id)}>
                                             {[user.firstName, user.lastName].filter(Boolean).join(' ') || 'None'}
                                         </td>
                                         <td style={td}>{user.email}</td>
@@ -369,7 +369,7 @@ export default function AdminUsersPage() {
             {/* ═══ SUBSCRIBERS TAB ═══ */}
             {activeTab === 'subscribers' && (
                 <div style={card}>
-                    <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div className="adm-pad adm-wrap adm-fill" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
                         <span style={{ fontSize: 13, color: '#6B7F8A', fontWeight: 500 }}>Filter:</span>
                         <select value={subFilter} onChange={e => setSubFilter(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
                             <option value="all">All ({emailLeads.length})</option>
@@ -387,7 +387,7 @@ export default function AdminUsersPage() {
                             <tbody>
                                 {filteredSubs.map(lead => (
                                     <tr key={lead.id}>
-                                        <td style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>{lead.email}</td>
+                                        <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>{lead.email}</td>
                                         <td style={td}>{lead.source || 'None'}</td>
                                         <td style={td}>{lead.hasAccount ? badge('Yes', 'green') : badge('No', 'orange')}</td>
                                         <td style={td}>{lead.isSubscribed ? badge('Active', 'green') : badge('Unsubscribed', 'red')}</td>
@@ -412,7 +412,7 @@ export default function AdminUsersPage() {
                             ))}
                         </div>
                     )}
-                    <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div className="adm-pad adm-wrap adm-fill" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
                         <select value={empFilter} onChange={e => setEmpFilter(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
                             <option value="all">All ({employerLeads.length})</option>
                             <option value="with">With Account ({employerLeads.filter(l => l.hasAccount).length})</option>
@@ -429,7 +429,7 @@ export default function AdminUsersPage() {
                             <tbody>
                                 {filteredEmps.map(lead => (
                                     <tr key={lead.id}>
-                                        <td style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>
+                                        <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>
                                             {lead.website ? <a href={lead.website} target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D', textDecoration: 'none' }}>{lead.companyName}</a> : lead.companyName}
                                         </td>
                                         <td style={td}>{lead.contactName || 'None'}</td>
@@ -473,7 +473,7 @@ export default function AdminUsersPage() {
                                 {emailLeads.filter(l => l.jobAlerts.length > 0).flatMap(lead =>
                                     lead.jobAlerts.map(alert => (
                                         <tr key={alert.id}>
-                                            <td style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>{lead.email}</td>
+                                            <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>{lead.email}</td>
                                             <td style={td}>{alert.frequency === 'daily' ? badge('Daily', 'blue') : badge('Weekly', 'purple')}</td>
                                             <td style={td}>{alert.isActive ? badge('Active', 'green') : badge('Paused', 'gray')}</td>
                                             <td style={td}>{alert.keyword || 'All jobs'}</td>
@@ -492,18 +492,18 @@ export default function AdminUsersPage() {
             {selectedUser && (
                 <>
                     <div onClick={() => setSelectedUser(null)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 50 }} />
-                    <div style={{
+                    <div className="adm-dialog" style={{
                         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
                         zIndex: 51, width: '90%', maxWidth: 650, maxHeight: '85vh', overflowY: 'auto',
                         backgroundColor: '#FFFFFF', borderRadius: 16, border: '1px solid rgba(255,255,255,0.5)', padding: 28,
                     }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <div className="adm-pair" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                             <h2 style={{ ...heading, fontSize: 20 }}>User Profile</h2>
                             <button onClick={() => setSelectedUser(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8' }}><X size={20} /></button>
                         </div>
 
                         {/* Profile info */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
+                        <div className="adm-one adm-break" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
                             {[
                                 { l: 'Name', v: `${selectedUser.firstName || ''} ${selectedUser.lastName || ''}`.trim() || 'None' },
                                 { l: 'Email', v: selectedUser.email },
@@ -542,7 +542,7 @@ export default function AdminUsersPage() {
                                 <h3 style={{ ...heading, fontSize: 15, marginBottom: 10 }}>Recent Applications</h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                     {selectedUser.jobApplications.slice(0, 5).map(app => (
-                                        <div key={app.id} style={{ padding: '10px 14px', borderRadius: 8, backgroundColor: '#F8FAF9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <div key={app.id} className="adm-stack" style={{ padding: '10px 14px', borderRadius: 8, backgroundColor: '#F8FAF9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <div>
                                                 <div style={{ fontSize: 13, fontWeight: 600, color: '#1A2E35' }}>{app.job.title}</div>
                                                 <div style={muted}>{app.job.employer}</div>
@@ -563,7 +563,7 @@ export default function AdminUsersPage() {
                                 <h3 style={{ ...heading, fontSize: 15, marginBottom: 10 }}>Recent Autofill Usage</h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                     {selectedUser.autofillUsage.slice(0, 5).map(af => (
-                                        <div key={af.id} style={{ padding: '10px 14px', borderRadius: 8, backgroundColor: '#F8FAF9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <div key={af.id} className="adm-stack" style={{ padding: '10px 14px', borderRadius: 8, backgroundColor: '#F8FAF9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <div>
                                                 <div style={{ fontSize: 13, fontWeight: 600, color: '#1A2E35' }}>{af.atsName || 'Unknown ATS'}</div>
                                                 <div style={muted}>{af.fieldsFilled} field{af.fieldsFilled === 1 ? '' : 's'} filled</div>
