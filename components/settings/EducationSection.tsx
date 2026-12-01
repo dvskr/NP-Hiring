@@ -252,7 +252,7 @@ export default function EducationSection({ showMsg }: Props) {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: showForm ? '20px' : '16px' }}>
                             {entries.map((e) => (
                                 <div key={e.id}>
-                                    <div style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div className="row-actions" style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                         <div style={{ flex: 1 }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                 <span style={{ fontWeight: 700, fontSize: '14px', color: clayPalette.textPrimary }}>{e.degreeType}</span>

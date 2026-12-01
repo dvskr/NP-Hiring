@@ -452,13 +452,13 @@ export default function PreviewPage() {
         {/* Section 1: Card Preview — uses the REAL <JobCard> component so this
             is pixel-identical to what candidates see in jobs listings.
             pointerEvents:none disables the card's <Link>/buttons in preview. */}
-        <div style={{ ...cardBase, padding: '24px', marginBottom: '16px' }}>
+        <div className="preview-section" style={{ ...cardBase, padding: '24px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', margin: 0 }}>How it appears in listings</h2>
             <span style={{ ...clayPill, background: '#F5F6F8', color: '#B0BEC5', fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>PREVIEW</span>
           </div>
 
-          <div style={{
+          <div className="preview-frame" style={{
             padding: '20px', borderRadius: '16px',
             background: '#F5F0EB',
             border: '2px dashed rgba(0,0,0,0.08)',
@@ -474,14 +474,14 @@ export default function PreviewPage() {
             Keep this in visual sync when the detail page changes. The chrome is
             identical (typography, logo size, badge styles, salary color, "About
             this role" card) so what employers see here is what candidates will see. */}
-        <div style={{ ...cardBase, padding: '24px', marginBottom: '16px' }}>
+        <div className="preview-section" style={{ ...cardBase, padding: '24px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', margin: 0 }}>Job detail page</h2>
             <span style={{ ...clayPill, background: '#F5F6F8', color: '#B0BEC5', fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>PREVIEW</span>
           </div>
 
           {/* Faux-window framed exactly like the live page background */}
-          <div style={{
+          <div className="preview-frame" style={{
             borderRadius: '16px',
             backgroundColor: '#F5F0EB', // matches live page (and navbar)
             border: '2px dashed rgba(0,0,0,0.08)',
@@ -773,6 +773,15 @@ export default function PreviewPage() {
              (bar with wrapped button labels plus its gap). MainContent's
              pb-20 already clears the BottomNav itself. */
           .preview-page { padding-bottom: 140px; }
+        }
+        /* A phone: the frames around the job give it back their padding, and
+           the bar's button labels stay on one line. */
+        @media (max-width: 760px) {
+          .preview-section { padding: 16px 8px !important; }
+          .preview-frame { padding: 4px !important; }
+          .preview-action-bar { bottom: calc(var(--bottom-nav-h, 82px) + 8px); padding: 10px 12px !important; gap: 8px !important; flex-wrap: wrap; }
+          .preview-btn, .preview-btn-primary { flex: 1 1 auto !important; padding: 12px 10px !important; gap: 4px !important; font-size: 13px !important; white-space: nowrap; }
+          .preview-action-bar svg:not(.animate-spin) { display: none; }
         }
         .preview-btn:hover { transform: translateY(-1px); }
         .preview-btn-primary:hover { transform: translateY(-1px); box-shadow: 6px 6px 16px rgba(190,24,93,0.3), inset 1px 1px 2px rgba(255,255,255,0.15) !important; }

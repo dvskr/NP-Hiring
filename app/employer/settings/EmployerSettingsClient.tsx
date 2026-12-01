@@ -788,7 +788,7 @@ export default function EmployerSettingsClient() {
             {/* ═══ Alerts Section ═══ */}
             {activeSection === 'alerts' && (
                 <div style={clayCard}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid rgba(0,0,0,0.06)', paddingBottom: '16px' }}>
+                    <div className="phone-wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid rgba(0,0,0,0.06)', paddingBottom: '16px' }}>
                         <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>
                             Candidate Alerts
                         </h3>

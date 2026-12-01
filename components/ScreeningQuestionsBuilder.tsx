@@ -207,7 +207,7 @@ export default function ScreeningQuestionsBuilder() {
           )}
 
           {/* Add custom question */}
-          <div className="flex gap-2">
+          <div className="question-add flex gap-2">
             <input
               type="text"
               value={customText}
