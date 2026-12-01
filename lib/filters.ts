@@ -15,6 +15,7 @@ import { CATEGORY_AXES, OTHER_BOARD_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-r
 import { NON_NP_PROFESSION_CLASSES } from '@/lib/profession-classifier';
 import { extractSearchQueryIntent, buildSearchConditionSet } from '@/lib/search-query-intent';
 import { liveLinkWhere } from '@/lib/dead-link-threshold';
+import { STATE_CODE_TO_NAME, toStateCode } from '@/lib/us-states';
 import {
     CANONICAL_CATEGORY_SLUGS,
     withTagFallback,
@@ -877,23 +878,92 @@ export function jobTypeClause(jobType: readonly string[]): Prisma.JobWhereInput 
 
 /**
  * The place typed into the /jobs location box, in every shape its copy
- * promises: "Remote" (isRemoteLocationAlias), a state ("Texas" or "TX"), a
- * city ("Austin"), and a city with its state ("Austin, TX"). A city is
+ * promises: "Remote" (with a place after it, "Remote, Texas", it is both), a
+ * state ("Texas", "TX" or "Washington DC"), a city ("Austin"), and a city with
+ * its state ("Austin, TX", "Austin TX" or "Austin, Texas"). A city is
  * matched whole and never as a part of a longer name: a contains match is
  * what counted "Kansas City, MO" under Kansas, the reason the box answered
  * states alone until 2026-12-01. null for a blank box.
  */
 export function locationClause(location: string): Prisma.JobWhereInput | null {
-  const typed = location.trim();
-  if (!typed) return null;
-  if (isRemoteLocationAlias(typed)) return { isRemote: true };
-  const inState = (state: string): Prisma.JobWhereInput[] => [
-    { state: { equals: state, mode: 'insensitive' } },
-    { stateCode: { equals: state, mode: 'insensitive' } },
-  ];
-  const [city, state] = typed.split(',').map((part) => part.trim());
-  if (city && state) return { city: { equals: city, mode: 'insensitive' }, OR: inState(state) };
-  return { OR: [...inState(typed), { city: { equals: typed, mode: 'insensitive' } }] };
+  const trimmed = location.slice(0, MAX_LOCATION_LENGTH).trim();
+  if (!trimmed) return null;
+
+  // "Remote", and the "Remote, US" / "Remote (USA)" / "Remote, Texas" forms
+  // people paste: the flag, plus any place after it. A country is not a place
+  // in our columns. Trimmed with a loop, not one regular expression, so a long
+  // ?location= cannot hold a request.
+  if (REMOTE_PREFIX.test(trimmed)) {
+    const rest = trimEdgeChars(trimmed.slice('remote'.length), REMOTE_LEADING, REMOTE_TRAILING);
+    const place = !rest || REMOTE_COUNTRY_SUFFIX.test(rest) ? null : locationClause(rest);
+    return place ? { AND: [{ isRemote: true }, place] } : { isRemote: true };
+  }
+
+  const [cityPart, statePart] = trimmed.split(',').map((part) => part.trim());
+  if (cityPart && statePart) return cityStateClause(cityPart, statePart);
+
+  const wholeText: Prisma.JobWhereInput = {
+    OR: [
+      { state: { equals: trimmed, mode: 'insensitive' } },
+      { stateCode: { equals: trimmed, mode: 'insensitive' } },
+      { city: { equals: trimmed, mode: 'insensitive' } },
+    ],
+  };
+
+  // The whole box names a state by an alias the columns do not hold
+  // ("Washington DC", "Calif"): match its code too.
+  const wholeCode = toStateCode(trimmed);
+  if (wholeCode) {
+    return [wholeCode, STATE_CODE_TO_NAME[wholeCode]].some((held) => held.toLowerCase() === trimmed.toLowerCase())
+      ? wholeText
+      : { OR: [...(wholeText.OR as Prisma.JobWhereInput[]), { stateCode: { equals: wholeCode, mode: 'insensitive' } }] };
+  }
+
+  // "Austin TX" / "Charlotte North Carolina": a trailing state without the
+  // comma. Read as city and state, with the whole-text match kept beside it.
+  const words = trimmed.split(/\s+/);
+  for (let take = Math.min(3, words.length - 1); take >= 1; take -= 1) {
+    const stateText = words.slice(-take).join(' ');
+    if (!toStateCode(stateText)) continue;
+    return { OR: [cityStateClause(words.slice(0, -take).join(' '), stateText), wholeText] };
+  }
+
+  return wholeText;
+}
+
+/** Country words that may follow "Remote" and add nothing to it. */
+const REMOTE_COUNTRY_SUFFIX = /^(us|usa|u\.s\.?(a\.?)?|united states( of america)?|nationwide|anywhere)$/i;
+
+/** A location box value longer than this is not a place; the rest is ignored. */
+export const MAX_LOCATION_LENGTH = 100;
+
+const REMOTE_PREFIX = /^remote\b/i;
+/** Separators that may sit between "Remote" and a place: "Remote, TX", "Remote (US)", "Remote - Texas". */
+const REMOTE_LEADING = /[\s,;:()/-]/;
+/** Closing punctuation after the place: "Remote (US)", "Remote, US." */
+const REMOTE_TRAILING = /[\s).]/;
+
+/** `text` without the leading and trailing characters the two one-character patterns match. Linear time. */
+function trimEdgeChars(text: string, leading: RegExp, trailing: RegExp): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && leading.test(text[start])) start += 1;
+  while (end > start && trailing.test(text[end - 1])) end -= 1;
+  return text.slice(start, end).trim();
+}
+
+/**
+ * City AND state, the state matched by what was typed or by its resolved
+ * code, so "Austin, TX", "Austin, Texas" and "Austin TX" agree.
+ */
+function cityStateClause(city: string, stateText: string): Prisma.JobWhereInput {
+  return {
+    city: { equals: city, mode: 'insensitive' },
+    OR: [
+      { state: { equals: stateText, mode: 'insensitive' } },
+      { stateCode: { equals: toStateCode(stateText) ?? stateText, mode: 'insensitive' } },
+    ],
+  };
 }
 
 export function salaryClause(salaryMin: number | null): Prisma.JobWhereInput | null {
@@ -1179,7 +1249,7 @@ export function parseFiltersFromParams(searchParams: URLSearchParams): Recruitme
     minYearsExperience: minYears,
     salaryMin: searchParams.get('salaryMin') ? Number(searchParams.get('salaryMin')) : null,
     postedWithin: searchParams.get('postedWithin') || null,
-    location: searchParams.get('location') || null,
+    location: (searchParams.get('location') || '').slice(0, MAX_LOCATION_LENGTH) || null,
     cityExact: searchParams.get('cityExact') || null,
     stateCode: searchParams.get('stateCode') || null,
     employer: searchParams.get('employer') || null,
