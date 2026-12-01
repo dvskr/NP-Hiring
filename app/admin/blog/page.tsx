@@ -244,7 +244,7 @@ export default function AdminBlogPage() {
             )}
 
             {/* Filters */}
-            <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+            <div className="adm-fill" style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
                 <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
                     <option value="all">All Statuses</option>
                     <option value="published">Published</option>
@@ -309,6 +309,7 @@ export default function AdminBlogPage() {
                                                     is published. Drafts go to the admin-only preview,
                                                     in this tab; the live page opens in a new one. */}
                                                 <a
+                                                    className="adm-tap"
                                                     href={post.status === 'published' ? `/blog/${post.slug}` : `/admin/blog/preview/${post.id}`}
                                                     target={post.status === 'published' ? '_blank' : undefined}
                                                     rel={post.status === 'published' ? 'noopener noreferrer' : undefined}
@@ -337,12 +338,12 @@ export default function AdminBlogPage() {
             {editorOpen && (
                 <>
                     <div onClick={() => setEditorOpen(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 50 }} />
-                    <div style={{
+                    <div className="adm-dialog" style={{
                         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
                         zIndex: 51, width: '95%', maxWidth: 800, maxHeight: '90vh', overflowY: 'auto',
                         backgroundColor: '#FFFFFF', borderRadius: 16, border: '1px solid rgba(255,255,255,0.5)', padding: 28,
                     }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <div className="adm-pair" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                             <h2 style={{ ...heading, fontSize: 20 }}>{editingPost ? 'Edit Post' : 'New Blog Post'}</h2>
                             <button onClick={() => setEditorOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8' }}>
                                 <X size={20} />
@@ -357,7 +358,7 @@ export default function AdminBlogPage() {
                             </div>
 
                             {/* Category + Status */}
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="adm-one grid grid-cols-2 gap-4">
                                 <div>
                                     <label style={{ ...muted, fontWeight: 600, display: 'block', marginBottom: 6 }}>Category *</label>
                                     <select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))} style={{ ...inputStyle, cursor: 'pointer' }}>
@@ -380,7 +381,7 @@ export default function AdminBlogPage() {
                             </div>
 
                             {/* SEO Fields */}
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="adm-one grid grid-cols-2 gap-4">
                                 <div>
                                     <label style={{ ...muted, fontWeight: 600, display: 'block', marginBottom: 6 }}>Meta Description</label>
                                     <input type="text" value={form.metaDescription} onChange={e => setForm(p => ({ ...p, metaDescription: e.target.value }))} style={inputStyle} placeholder="Brief description for SEO..." />

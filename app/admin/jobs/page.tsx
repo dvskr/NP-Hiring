@@ -288,7 +288,7 @@ export default function AdminJobsPage() {
       )}
 
       {/* Filters */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', alignItems: 'center' }}>
+      <div className="adm-fill" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: '1 1 240px' }}>
           <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
           <input
@@ -326,7 +326,7 @@ export default function AdminJobsPage() {
 
       {/* Bulk actions */}
       {selected.size > 0 && (
-        <div style={{
+        <div className="adm-wrap" style={{
           display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px',
           padding: '12px 18px', borderRadius: '10px',
           backgroundColor: 'rgba(244,114,182, 0.08)', border: '1px solid rgba(244,114,182, 0.2)',
@@ -383,10 +383,10 @@ export default function AdminJobsPage() {
                     <td style={s.td}>
                       <input type="checkbox" checked={selected.has(job.id)} onChange={() => toggleSelect(job.id)} style={{ cursor: 'pointer' }} />
                     </td>
-                    <td style={{ ...s.tdBold, maxWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={job.title}>
+                    <td className="adm-cell" style={{ ...s.tdBold, maxWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={job.title}>
                       {job.title}
                     </td>
-                    <td style={{ ...s.td, maxWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={job.employer}>
+                    <td className="adm-cell" style={{ ...s.td, maxWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={job.employer}>
                       {job.employer}
                     </td>
                     <td style={{ ...s.td, whiteSpace: 'nowrap' }}>
@@ -440,7 +440,7 @@ export default function AdminJobsPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div style={{
+          <div className="adm-wrap" style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '14px 20px', borderTop: '1px solid #E8ECF0',
           }}>
@@ -469,13 +469,14 @@ export default function AdminJobsPage() {
             aria-modal="true"
             aria-labelledby="edit-job-dialog-title"
             tabIndex={-1}
+            className="adm-dialog"
             style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
             zIndex: 51, width: '90%', maxWidth: '600px', maxHeight: '85vh', overflowY: 'auto',
             backgroundColor: '#FAFBF9', borderRadius: '16px', boxShadow: '8px 8px 20px rgba(0,0,0,0.05), -6px -6px 16px rgba(255,255,255,0.9), inset 3px 3px 6px rgba(255,255,255,0.7), inset -2px -2px 4px rgba(0,0,0,0.02)',
             border: '1px solid rgba(255,255,255,0.5)', padding: '28px',
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <div className="adm-pair" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <h2 id="edit-job-dialog-title" style={{ ...s.heading, fontSize: '20px' }}>Edit Job</h2>
               <button onClick={closeEdit} aria-label="Close" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8' }}>
                 <X size={20} />

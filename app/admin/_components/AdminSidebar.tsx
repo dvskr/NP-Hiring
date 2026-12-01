@@ -232,7 +232,7 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
 
       {/* Main Content */}
       <main className="lg:pl-64 pt-16 lg:pt-0">
-        <div style={{ minHeight: '100vh' }}>
+        <div className="adm-main" style={{ minHeight: '100vh' }}>
           {children}
         </div>
       </main>

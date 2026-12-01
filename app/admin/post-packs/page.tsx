@@ -257,7 +257,7 @@ function PackRow({ pack, busy, useByDraft, revokeDraft, onUseByDraft, onRevokeDr
                 <div style={{ color: '#1A2E35' }}>{packDateLabel(new Date(pack.purchasedAt))}</div>
                 <div style={{ marginTop: 4 }}>{config.formatDollars(pack.amountCents / 100)}</div>
                 {invoiceHref && (
-                    <a href={invoiceHref} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: 4, color: '#BE185D', fontWeight: 600 }}>
+                    <a href={invoiceHref} target="_blank" rel="noopener noreferrer" className="adm-tap" style={{ display: 'inline-block', marginTop: 4, color: '#BE185D', fontWeight: 600 }}>
                         Invoice{pack.invoiceNumber ? ` #${pack.invoiceNumber}` : ''}
                     </a>
                 )}

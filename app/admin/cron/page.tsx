@@ -154,7 +154,7 @@ function LastRunLine({ run, staleAfterMs, checkedAt }: { run: LatestCronRun | un
 /** The last-run line for one tracked name, or why it cannot be shown yet. */
 function RunStatus({ name, history, historyFailed }: { name: string; history: RunHistory | null; historyFailed: boolean }) {
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', fontSize: '12px', flexWrap: 'wrap' }}>
+        <div className="adm-wrap" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', fontSize: '12px', flexWrap: 'wrap' }}>
             {history ? (
                 <LastRunLine run={history.runs[name]} staleAfterMs={history.staleAfterMs[name] ?? STALE_RUN_MS} checkedAt={history.checkedAt} />
             ) : (
@@ -181,7 +181,7 @@ function BatchTargetList({ targets, history }: { targets: CronBatchView['targets
                             <div style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35' }}>
                                 {name}
                                 {target.gate && (
-                                    <span style={{ marginLeft: '8px', fontWeight: 400, color: '#94A3B8' }}>{target.gate}</span>
+                                    <span className="adm-line" style={{ marginLeft: '8px', fontWeight: 400, color: '#94A3B8' }}>{target.gate}</span>
                                 )}
                             </div>
                             <RunStatus name={name} history={history} historyFailed={false} />
@@ -195,7 +195,7 @@ function BatchTargetList({ targets, history }: { targets: CronBatchView['targets
 
 function TriggerControl({ state, onTrigger }: { state: TriggerEntry | undefined; onTrigger: () => void }) {
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '60%' }}>
+        <div className="adm-under" style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '60%' }}>
             {state?.result && (
                 <div style={{
                     display: 'flex', alignItems: 'flex-start', gap: '6px', fontSize: '12px',
@@ -250,7 +250,7 @@ function CronCard({ cron, history, historyFailed, trigger, onTrigger }: CronCard
             padding: '18px 20px',
             boxShadow: '6px 6px 16px rgba(0,0,0,0.05), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(255,255,255,0.7), inset -1px -1px 3px rgba(0,0,0,0.02)',
         }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+            <div className="adm-stack" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
                         <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#1A2E35' }}>
@@ -258,7 +258,7 @@ function CronCard({ cron, history, historyFailed, trigger, onTrigger }: CronCard
                             {chunk && <span style={{ marginLeft: '8px', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', backgroundColor: '#F8FAF9' }}>Chunk {chunk}</span>}
                         </h3>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '13px', color: '#94A3B8', flexWrap: 'wrap' }}>
+                    <div className="adm-wrap adm-break" style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '13px', color: '#94A3B8', flexWrap: 'wrap' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <Clock size={14} /> Schedule: {cron.schedule}
                         </span>
@@ -375,7 +375,7 @@ export default function CronHealthDashboard() {
 
     return (
         <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '32px 16px' }}>
-            <div style={{ marginBottom: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="adm-stack" style={{ marginBottom: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                     <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#1A2E35', marginBottom: '4px' }}>Cron Health Dashboard</h1>
                     <p style={{ color: '#6B7F8A' }}>

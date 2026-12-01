@@ -101,7 +101,7 @@ function IdentityRow({ account, identity }: { account: VerificationAccount; iden
       </div>
       <p style={{ ...sub, fontSize: 13 }}>{summary(identity)}</p>
       {identity.samples.length > 0 && (
-        <ul style={{ margin: 0, paddingLeft: 18, color: '#1A2E35', fontSize: 13, lineHeight: 1.6 }}>
+        <ul className="adm-break" style={{ margin: 0, paddingLeft: 18, color: '#1A2E35', fontSize: 13, lineHeight: 1.6 }}>
           {identity.samples.map((sample, index) => (
             <li key={index}>
               {sample.title}
@@ -174,7 +174,7 @@ export default function VerifyEmployersClient({ accounts, loadError }: VerifyEmp
         <section key={account.supabaseId} style={card} aria-label={account.email}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ color: '#1A2E35', fontSize: 15, fontWeight: 700, overflowWrap: 'anywhere' }}>{account.email}</span>
-            <span style={muted}>
+            <span className="adm-break" style={muted}>
               Signs in with: {account.accountDomain ?? 'an address with no domain on record'}
               {account.profileCompany ? `. Profile company: ${account.profileCompany}` : ''}
             </span>
