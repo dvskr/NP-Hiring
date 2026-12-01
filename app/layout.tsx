@@ -6,6 +6,9 @@ import { BOARD_DESCRIPTION } from '@/config/niche/copy';
 // body typography.
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
+// Phone-only layout for the sections many page templates share (bento
+// tiles, explore tiles, comparison tables); after globals.css so it wins a tie.
+import "./phone-layout.css";
 import Header from '@/components/Header';
 import SiteFooter from '@/components/SiteFooter';
 import dynamic from 'next/dynamic';

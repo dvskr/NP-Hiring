@@ -423,7 +423,7 @@ export default async function SalaryGuidePage() {
               ...clayCard, gridColumn: 'span 12', padding: '28px 32px',
               border: '2px solid rgba(190,24,93,0.10)',
             }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '20px' }}>
+              <div className="icon-section" style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '20px' }}>
                 <div style={{
                   width: '44px', height: '44px', borderRadius: '14px', background: '#D4E2D4',
                   color: '#1E3A5F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
@@ -543,7 +543,7 @@ export default async function SalaryGuidePage() {
               DC, so the button counts rows rather than states. */}
           <PhoneRowLimit total={BLS_TABLE_ROWS.length} noun="rows">
           <div className="emp-compare-table" style={{ ...clayCard, padding: 0, overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+            <table className="phone-fit phone-fit-flush" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <caption style={{ captionSide: 'bottom', textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', color: '#64748B', lineHeight: 1.5 }}>
                 Source: {BLS_STATE_SOURCE_LABEL}, state estimates (
                 <a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" style={{ color: '#BE185D', fontWeight: 600 }}>BLS state file</a>
@@ -686,7 +686,7 @@ export default async function SalaryGuidePage() {
                   be edited with it. */}
               <strong>{FPA_STATES.formatted}</strong> grant FPA ({FPA_STATES.source}). Practice authority is a legal classification, not a pay scale. It decides which kinds of practice and contract work are open to you in that state.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="sal-tier-panels" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div style={{ padding: '14px 16px', borderRadius: '14px', background: '#FDF2F8', border: '1px solid #FBCFE8' }}>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, color: '#BE185D', margin: '0 0 8px' }}>✓ Full Practice Authority</h4>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '11.5px', color: '#5A4A42' }}>
@@ -751,7 +751,7 @@ export default async function SalaryGuidePage() {
             Factors Affecting {brand.niche.short} Salary
           </h2>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+          <div className="sal-factor-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
             {factorCards.map(card => (
                 <div key={card.title} className="emp-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- exact-DPR ladder; next/image resample blurs this art */}

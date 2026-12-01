@@ -1014,6 +1014,25 @@ export default async function ResourcesPage() {
           .stk-stage { padding: 60px 16px; }
           .stk-cta { padding: 36px 20px; }
         }
+        /* A phone (760 pixels and narrower): each column may shrink to the
+           screen (a plain 1fr column grows to its widest content), and the
+           50 state guides are compact tiles, two to a row, words only, where
+           a picture each made them about seven screens long. */
+        @media (max-width: 760px) {
+          .res-feat-grid, .res-article-grid, .res-tools-grid { grid-template-columns: minmax(0, 1fr) !important; }
+          .res-state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+          .res-state-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+          .stk-state-img { display: none; }
+          .stk-state {
+            align-items: flex-start;
+            gap: 2px;
+            padding: 12px 14px;
+            background: #fff;
+            border: 2px solid #7A1C2B;
+            box-shadow: 3px 3px 0 #7A1C2B;
+          }
+          .stk-state-name { text-align: left; }
+        }
         @media (min-width: 769px) and (max-width: 1024px) {
           .res-feat-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .res-state-grid { grid-template-columns: repeat(3, 1fr) !important; }

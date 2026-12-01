@@ -391,7 +391,7 @@ export default async function PrivatePracticeGuidePage() {
           <div className="space-y-6 mb-12">
             {steps.map((step) => (
               <div key={step.number} className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                <div className="flex items-start gap-4">
+                <div className="icon-section flex items-start gap-4">
                   <div className="flex-shrink-0 w-10 h-10 rounded-full bg-pink-700 text-white flex items-center justify-center font-bold text-lg">
                     {step.number}
                   </div>
@@ -445,7 +445,7 @@ export default async function PrivatePracticeGuidePage() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="phone-stack w-full text-sm">
                   <caption className="sr-only">
                     Modelled gross collections and net income by practice scenario, computed from the stated visit-volume, per-visit collection, and overhead assumptions.
                   </caption>
@@ -462,10 +462,10 @@ export default async function PrivatePracticeGuidePage() {
                     {SCENARIO_ROWS.map((row, idx) => (
                       <tr key={row.label} style={idx < SCENARIO_ROWS.length - 1 ? { borderBottom: '1px solid var(--border-color)' } : undefined}>
                         <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>{row.label}</th>
-                        <td className="py-3 px-4 text-right">{row.visits}</td>
-                        <td className="py-3 px-4 text-right">{row.gross}</td>
-                        <td className="py-3 px-4 text-right">{row.overhead}</td>
-                        <td className="py-3 pl-4 text-right font-semibold" style={{ color: 'var(--color-primary)' }}>{row.net}</td>
+                        <td data-label="Visits/week" className="py-3 px-4 text-right">{row.visits}</td>
+                        <td data-label="Gross collections" className="py-3 px-4 text-right">{row.gross}</td>
+                        <td data-label="Overhead" className="py-3 px-4 text-right">{row.overhead}</td>
+                        <td data-label="Net before tax" className="py-3 pl-4 text-right font-semibold" style={{ color: 'var(--color-primary)' }}>{row.net}</td>
                       </tr>
                     ))}
                   </tbody>

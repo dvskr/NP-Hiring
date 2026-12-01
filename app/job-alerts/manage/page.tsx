@@ -410,7 +410,7 @@ function ManageAlertsContent() {
                 </datalist>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 {/* Location */}
                 <div>
                   <label htmlFor="new-alert-location" style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#6B7F8A', marginBottom: '5px' }}>

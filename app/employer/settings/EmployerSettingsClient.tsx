@@ -590,7 +590,7 @@ export default function EmployerSettingsClient() {
                                 Contact Information
                             </h3>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                        <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                             <div>
                                 <Label>First Name</Label>
                                 <input type="text" value={profile.firstName || ''} onChange={(e) => setProfile({ ...profile, firstName: e.target.value })} placeholder="First name" style={clayInput} />
@@ -661,7 +661,7 @@ export default function EmployerSettingsClient() {
                         )
                     ) : (
                         <div style={{ overflowX: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+                            <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                                 <thead>
                                     <tr style={{ borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                                         {['Job', 'Plan', 'Status', 'Posted', 'Invoice'].map(h => (
@@ -709,7 +709,7 @@ export default function EmployerSettingsClient() {
                                         return (
                                             <tr key={p.id} style={{ borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
                                                 <td style={{ padding: '14px 8px', color: '#1A2E35', fontWeight: 600, minWidth: '180px' }}>{p.jobTitle}</td>
-                                                <td style={{ padding: '14px 8px', whiteSpace: 'nowrap' }}>
+                                                <td data-label="Plan" style={{ padding: '14px 8px', whiteSpace: 'nowrap' }}>
                                                     <span style={{
                                                         display: 'inline-block',
                                                         fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '8px',
@@ -718,7 +718,7 @@ export default function EmployerSettingsClient() {
                                                         whiteSpace: 'nowrap',
                                                     }}>{planLabel}</span>
                                                 </td>
-                                                <td style={{ padding: '14px 8px', whiteSpace: 'nowrap' }}>
+                                                <td data-label="Status" style={{ padding: '14px 8px', whiteSpace: 'nowrap' }}>
                                                     <span style={{
                                                         display: 'inline-block',
                                                         fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '8px',
@@ -728,10 +728,10 @@ export default function EmployerSettingsClient() {
                                                         whiteSpace: 'nowrap',
                                                     }}>{statusLabel}</span>
                                                 </td>
-                                                <td style={{ padding: '14px 8px', color: '#8A9BA6', fontSize: '13px', whiteSpace: 'nowrap' }}>
+                                                <td data-label="Posted" style={{ padding: '14px 8px', color: '#8A9BA6', fontSize: '13px', whiteSpace: 'nowrap' }}>
                                                     {new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                                 </td>
-                                                <td style={{ padding: '14px 8px', fontSize: '13px', whiteSpace: 'nowrap' }}>
+                                                <td data-label="Invoice" style={{ padding: '14px 8px', fontSize: '13px', whiteSpace: 'nowrap' }}>
                                                     {/* A renewed promo post has a real JobCharge even though the
                                                         row itself was free — a charge always wins over the status. */}
                                                     {isNoCharge && !latestCharge ? (
@@ -853,7 +853,7 @@ export default function EmployerSettingsClient() {
                     </div>
 
                     {/* Experience + Work Mode */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                         <div>
                             <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#8A9BA6', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Minimum Experience</label>
                             <select value={alertPrefs.minExperience ?? ''} onChange={e => setAlertPrefs(prev => ({ ...prev, minExperience: e.target.value ? Number(e.target.value) : null }))} style={clayInput}>

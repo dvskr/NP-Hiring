@@ -166,7 +166,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                                 method note below.
                             </p>
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="phone-stack w-full text-sm">
                                     <thead>
                                         <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
                                             <th scope="col" className="text-left py-3 pr-4 font-semibold" style={{ color: 'var(--text-primary)' }}>
@@ -186,10 +186,10 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                                                 <th scope="row" className="text-left py-3 pr-4 font-medium align-top" style={{ color: 'var(--text-primary)' }}>
                                                     {row.dimension}
                                                 </th>
-                                                <td className="py-3 px-4 align-top" style={{ color: 'var(--text-secondary)' }}>
+                                                <td data-label={brand.name} className="py-3 px-4 align-top" style={{ color: 'var(--text-secondary)' }}>
                                                     {row.us}
                                                 </td>
-                                                <td className="py-3 pl-4 align-top" style={{ color: 'var(--text-secondary)' }}>
+                                                <td data-label={profile.competitorName} className="py-3 pl-4 align-top" style={{ color: 'var(--text-secondary)' }}>
                                                     {row.them}
                                                     {row.themSourceUrl ? (
                                                         <>

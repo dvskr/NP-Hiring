@@ -259,7 +259,7 @@ describe('P2 #23 — /my-applications is reachable', () => {
 
   it('the dashboard Recent Applications section has a View All link', () => {
     const src = read('components/dashboard/DashboardContent.tsx');
-    expect(src).toContain('<Link href="/my-applications" style={viewAllLink}>');
+    expect(src).toMatch(/<Link href="\/my-applications"[^>]*style=\{viewAllLink\}>View All/);
   });
 
   it('the seeker bottom nav carries a dashboard entry and an applications entry', () => {

@@ -534,7 +534,7 @@ function PracticeEnvironmentCard({ sentence }: { sentence: string }) {
 function AxisGuideCard({ guide }: { guide: string }) {
     return (
         <div
-            className="pseo-clay-card"
+            className="pseo-clay-card pseo-guide-card"
             style={{ ...clayCard, padding: '28px', display: 'flex', gap: '20px', alignItems: 'flex-start', maxWidth: '860px', margin: '0 auto' }}
         >
             <IconWell icon={BookOpen} />
@@ -866,7 +866,7 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                         <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '28px' }}>
                             Why {label}?
                         </h2>
-                        <div className="cat-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+                        <div className="cat-highlights" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
                             {content.highlights.map((h, i) => {
                                 const Icon = HIGHLIGHT_ICONS[h.icon] ?? Activity;
                                 return (
@@ -920,7 +920,7 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                         <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '32px' }}>
                             Browse {noun} Jobs by State
                         </h2>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '10px' }}>
+                        <div className="cat-state-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '10px' }}>
                             {stateLinks.map((link) => (
                                 <Link key={link.href} href={link.href} className="cat-state-link" style={{ ...clayCard, borderRadius: '14px', padding: '13px 16px', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                                     <span style={{ fontSize: '14px', fontWeight: 600, color: '#1A2E35' }}>{link.label}</span>
@@ -976,7 +976,7 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                 .cat-bento-card:hover { transform: translateY(-4px); box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important; }
                 .cat-state-link { transition: transform 0.25s ease, box-shadow 0.25s ease; }
                 .cat-state-link:hover { transform: translateY(-2px); box-shadow: 6px 6px 18px rgba(0,0,0,0.09), -3px -3px 10px rgba(255,255,255,0.9) !important; }
-                @media (max-width: 768px) { .cat-explore-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+                @media (max-width: 768px) { .cat-explore-grid, .cat-highlights { grid-template-columns: repeat(2, 1fr) !important; } }
                 @media (max-width: 900px) { .cat-editorial-grid { grid-template-columns: 1fr !important; } }
                 @media (prefers-reduced-motion: reduce) {
                     .cat-cta-primary, .cat-bento-card, .cat-state-link { transition: none; }

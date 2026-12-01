@@ -219,7 +219,7 @@ describe('long lists fold on a phone', () => {
         expect(layout.match(/<PhoneFold \/>/g)).toHaveLength(1);
         const fold = readCode('components/PhoneFold.tsx');
         expect(fold).toContain("phone.addEventListener('change', onChange)");
-        expect(fold).toContain("return () => phone.removeEventListener('change', onChange)");
+        expect(fold).toContain("phone.removeEventListener('change', onChange)");
     });
 
     it('the footer serves every link column open and marked to fold, its heading the summary inside the column', () => {

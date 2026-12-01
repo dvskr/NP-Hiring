@@ -403,11 +403,11 @@ export default async function LocationsPage() {
                     padding: 0,
                   }}
                 >
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: '0' }}>
+                  <div className="loc-remote-grid" style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: '0' }}>
                     {/* Left: Icon + Copy */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '28px 32px' }}>
+                    <div className="loc-remote-copy" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '28px 32px' }}>
                       {/* Large Clay Icon */}
-                      <div style={{
+                      <div className="loc-remote-icon" style={{
                         width: '80px', height: '80px', borderRadius: '20px', flexShrink: 0,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         background: '#F9F7F1',
@@ -431,7 +431,7 @@ export default async function LocationsPage() {
                     </div>
 
                     {/* Right: Stat + CTA */}
-                    <div style={{
+                    <div className="loc-remote-side" style={{
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                       padding: '28px 36px', gap: '14px',
                       borderLeft: '1px solid rgba(0,0,0,0.04)',
@@ -484,15 +484,15 @@ export default async function LocationsPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="loc-type-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               {JOB_TYPE_TILES.map((cat) => (
                 <Link key={cat.href} href={cat.href} className="group">
                   <div
-                    className="h-full flex flex-col items-center text-center transition-all duration-200 group-hover:-translate-y-1"
+                    className="loc-type-tile h-full flex flex-col items-center text-center transition-all duration-200 group-hover:-translate-y-1"
                     style={{ ...clayCard, padding: '24px 16px' }}
                   >
                     {/* Clay Icon Well */}
-                    <div style={{
+                    <div className="loc-type-icon" style={{
                       width: '56px', height: '56px', borderRadius: '16px', marginBottom: '14px',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       background: '#F9F7F1',
@@ -546,7 +546,7 @@ export default async function LocationsPage() {
                   color: #BE185D !important;
                 }
               `}} />
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+              <div className="loc-state-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
                 {stats.states.map((state: ProcessedState) => (
                   <Link
                     key={state.code}
@@ -556,7 +556,7 @@ export default async function LocationsPage() {
                   >
                     {/* Diorama: aspect-square, matching home page */}
                     <div
-                      className="state-card relative overflow-hidden aspect-square"
+                      className="state-card loc-state-picture relative overflow-hidden aspect-square"
                       style={{
                         borderRadius: '24px',
                         boxShadow: 'inset 4px 4px 10px rgba(255,255,255,0.3), inset -3px -3px 8px rgba(0,0,0,0.08), 0 6px 20px rgba(0,0,0,0.1)',
@@ -583,7 +583,7 @@ export default async function LocationsPage() {
                       </div>
                     </div>
                     {/* Footer: Name + CTA */}
-                    <div className="state-footer" style={{
+                    <div className="state-footer loc-state-row" style={{
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                       padding: '10px 6px 4px',
                     }}>
@@ -591,7 +591,10 @@ export default async function LocationsPage() {
                         {state.name}
                       </span>
                       <span style={{ fontSize: '12px', fontWeight: 700, color: '#BE185D', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                        View →
+                        {/* On a phone the picture, and the count drawn on it, are left
+                            out, so the count is said here instead. */}
+                        <span className="loc-state-count">{formatCount(state.count, 'job')} →</span>
+                        <span className="loc-state-view">View →</span>
                       </span>
                     </div>
                   </Link>
@@ -759,6 +762,39 @@ export default async function LocationsPage() {
           </div>
         </div>
       </div>
+
+      {/* A phone (760 pixels and narrower): the remote banner stacks, its
+          count and button share a row under the words; the job type tiles
+          and the state list drop their pictures, and each state is one
+          compact row with its job count, two to a row, where the pictures
+          made the list about six screens long. A last tile with nothing
+          beside it takes the whole row. */}
+      <style>{`
+        .loc-state-count { display: none; }
+        @media (max-width: 760px) {
+          .loc-remote-grid { grid-template-columns: minmax(0, 1fr) !important; }
+          .loc-remote-icon { display: none !important; }
+          .loc-remote-copy { padding: 20px 20px 12px !important; }
+          .loc-remote-side {
+            flex-direction: row !important; flex-wrap: wrap; justify-content: space-between !important;
+            padding: 0 20px 20px !important; border-left: none !important; background: none !important;
+          }
+          .loc-type-icon { display: none !important; }
+          .loc-type-tile { padding: 16px 12px !important; }
+          .loc-type-grid { gap: 10px; }
+          .loc-state-grid { gap: 10px; }
+          .loc-state-picture { display: none !important; }
+          .loc-state-row {
+            padding: 12px 14px !important; border-radius: 14px; background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            flex-direction: column !important; align-items: flex-start !important; gap: 2px;
+          }
+          .loc-state-count { display: inline; color: #5A4A42; font-weight: 600; }
+          .loc-state-view { display: none; }
+          .loc-type-grid > :last-child:nth-child(odd),
+          .loc-state-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+        }
+      `}</style>
     </div>
   );
 }

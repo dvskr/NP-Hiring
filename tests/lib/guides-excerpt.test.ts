@@ -173,7 +173,8 @@ describe('GuideExcerpt', () => {
         expect(html).toContain('<h2 id="excerpt-summary" class="font-heading">Summary</h2>');
         expect(html).toContain('<h3 id="excerpt-pay-at-a-glance-bls-may-2025">');
         expect(html).toContain('<th scope="col">Measure</th>');
-        expect(html).toContain('<td>$132,300</td>');
+        // Each cell after the first names its column, for the phone (app/phone-layout.css, .phone-stack).
+        expect(html).toMatch(/<td data-label="[^"]+">\$132,300<\/td>/);
         expect(html).toContain('<ul><li>First item</li><li>Second item</li></ul>');
     });
 

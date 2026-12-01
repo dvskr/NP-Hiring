@@ -179,7 +179,7 @@ export default function LicensesSection({ showMsg }: Props) {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
                         <label style={labelStyle}>License Type *</label>
                         <select
@@ -219,7 +219,7 @@ export default function LicensesSection({ showMsg }: Props) {
                     />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
                         <label style={labelStyle}>Expiration Date</label>
                         <input

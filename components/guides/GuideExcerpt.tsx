@@ -53,7 +53,9 @@ function ExcerptPart({ block }: { readonly block: ExcerptBlock }) {
             return <pre className="guide-excerpt-template">{block.lines.join('\n')}</pre>;
         case 'table':
             return (
-                // A wide table scrolls inside its own box on a phone, so the
+                // On a phone each row is a short stack, every cell after its
+                // column's name (app/phone-layout.css). Between that width and
+                // the full one a wide table scrolls inside its own box, so the
                 // page never scrolls sideways; the box takes focus so a
                 // keyboard can scroll it too.
                 <div
@@ -62,7 +64,7 @@ function ExcerptPart({ block }: { readonly block: ExcerptBlock }) {
                     aria-labelledby={block.labelledBy ?? undefined}
                     tabIndex={0}
                 >
-                    <table aria-labelledby={block.labelledBy ?? undefined}>
+                    <table className="phone-stack phone-stack-flush" aria-labelledby={block.labelledBy ?? undefined}>
                         <thead>
                             <tr>
                                 {block.header.map((cell, index) => (
@@ -74,7 +76,7 @@ function ExcerptPart({ block }: { readonly block: ExcerptBlock }) {
                             {block.rows.map((row, rowIndex) => (
                                 <tr key={rowIndex}>
                                     {row.map((cell, index) => (
-                                        <td key={index}>{cell}</td>
+                                        <td key={index} data-label={index > 0 ? block.header[index] : undefined}>{cell}</td>
                                     ))}
                                 </tr>
                             ))}

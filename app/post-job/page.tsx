@@ -277,7 +277,7 @@ function StepProgressBar({ currentStep, onStepClick, completedSteps }: {
               <span className="step-label">{step.label}</span>
             </button>
             {i < STEPS.length - 1 && (
-              <div style={{
+              <div className="step-line" style={{
                 flex: 1, height: '2px', margin: '0 8px',
                 background: isCompleted ? '#10B981' : '#E5E7EB',
                 borderRadius: '1px', transition: 'background 0.3s ease',
@@ -291,6 +291,11 @@ function StepProgressBar({ currentStep, onStepClick, completedSteps }: {
         @media (max-width: 640px) {
           .step-label { display: none; }
           .step-btn { padding: 8px !important; }
+        }
+        /* A phone: shorter lines between the steps, so the last step is not
+           cut by the card's edge on a screen of 360 pixels. */
+        @media (max-width: 760px) {
+          .step-line { min-width: 4px !important; margin: 0 4px !important; }
         }
       `}</style>
     </div>

@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import EditorialByline from '@/components/EditorialByline';
+import PhoneRowLimit from '@/components/PhoneRowLimit';
 import {
     articleJsonLd,
     breadcrumbItems,
@@ -156,11 +157,15 @@ function StatsBlock({ block }: { block: BlockOf<'stats'> }) {
     );
 }
 
+/** Rows above which a table is a list of states: on a phone it keeps its columns, ten rows at a time. */
+const LONG_TABLE_ROWS = 20;
+
 function TableBlock({ block }: { block: BlockOf<'table'> }) {
     const [rowHeader, ...columns] = block.columns;
-    return (
+    const isLong = block.rows.length > LONG_TABLE_ROWS;
+    const table = (
         <div className="overflow-x-auto mb-5 rounded-lg" style={{ border: '1px solid var(--border-color)' }}>
-            <table className="w-full text-sm" style={{ minWidth: '640px' }}>
+            <table className={`${isLong ? 'phone-fit phone-fit-flush' : 'phone-stack phone-stack-flush'} w-full text-sm`} style={{ minWidth: '640px' }}>
                 <caption className="sr-only">{block.caption}</caption>
                 <thead>
                     <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
@@ -175,7 +180,7 @@ function TableBlock({ block }: { block: BlockOf<'table'> }) {
                         <tr key={row.label} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <th scope="row" className="text-left align-top py-3 px-4 font-medium" style={PRIMARY_TEXT}>{row.label}</th>
                             {row.cells.map((cell, index) => (
-                                <td key={index} className="align-top py-3 px-4 leading-relaxed" style={SECONDARY_TEXT}>
+                                <td key={index} data-label={isLong ? undefined : columns[index]} className="align-top py-3 px-4 leading-relaxed" style={SECONDARY_TEXT}>
                                     <RichText content={cell} />
                                 </td>
                             ))}
@@ -185,6 +190,8 @@ function TableBlock({ block }: { block: BlockOf<'table'> }) {
             </table>
         </div>
     );
+    // The button names no count: every number these pages print is a sourced figure.
+    return isLong ? <PhoneRowLimit total={block.rows.length} noun="rows" label="Show every row">{table}</PhoneRowLimit> : table;
 }
 
 function CardsBlock({ block }: { block: BlockOf<'cards'> }) {

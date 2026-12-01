@@ -34,7 +34,7 @@ export default async function JobAlertConfirmedPage({
 
     return (
         <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '64px 16px 80px' }}>
-            <article style={{ ...clayCard, maxWidth: '600px', margin: '0 auto', padding: '48px 40px', textAlign: 'center' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '600px', margin: '0 auto', padding: '48px 40px', textAlign: 'center' }}>
                 <div style={{ width: 56, height: 56, borderRadius: 16, margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: ok ? '#ECFDF5' : '#FEF3C7' }}>
                     {ok ? <CheckCircle2 size={28} style={{ color: '#059669' }} /> : <AlertCircle size={28} style={{ color: '#92400E' }} />}
                 </div>

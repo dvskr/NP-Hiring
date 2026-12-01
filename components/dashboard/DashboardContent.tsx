@@ -930,7 +930,7 @@ export default function DashboardContent() {
             {/* ═══ Two-column grid ═══ */}
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))',
                 gap: '20px',
             }}>
 
@@ -941,7 +941,7 @@ export default function DashboardContent() {
                             <Clock size={16} style={{ color: '#BE185D' }} /> Recent Applications
                         </span>
                         {applications.length > 0 && (
-                            <Link href="/my-applications" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
+                            <Link href="/my-applications" className="dash-view-all" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
                         )}
                     </div>
 
@@ -1000,7 +1000,7 @@ export default function DashboardContent() {
                             <Bookmark size={16} style={{ color: '#818CF8' }} /> Saved Jobs
                         </span>
                         {savedJobs.length > 0 && (
-                            <Link href="/saved" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
+                            <Link href="/saved" className="dash-view-all" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
                         )}
                     </div>
 
@@ -1033,7 +1033,7 @@ export default function DashboardContent() {
                     <h2 style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: 0 }}>
                         Recommended for you
                     </h2>
-                    <Link href="/jobs" style={viewAllLink}>
+                    <Link href="/jobs" className="dash-view-all" style={viewAllLink}>
                         See All Jobs <ArrowRight size={13} />
                     </Link>
                 </div>
@@ -1307,8 +1307,9 @@ export default function DashboardContent() {
                     transition: none !important;
                 }
 
-                /* View All / See All links */
-                a[style*="color: rgb(190,24,93)"][style*="text-decoration: none"]:hover {
+                /* View All / See All links. By class: the style attribute
+                   selector this used never matched what React writes. */
+                .dash-view-all:hover {
                     opacity: 0.8;
                 }
 

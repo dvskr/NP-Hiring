@@ -1145,6 +1145,25 @@ html:has(.ed-page) body {
 .editorial-prose tbody tr:nth-child(even) {
   background: var(--paper-2);
 }
+/* A phone: narrower cell padding and 15 pixel words, so a table of two
+   columns keeps its words on fewer lines. A table of three or more columns
+   stacks its rows (app/phone-layout.css, lib/blog-table-labels.ts). */
+@media (max-width: 760px) {
+  .editorial-prose th,
+  .editorial-prose td {
+    padding: 8px;
+  }
+  .editorial-prose table {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .editorial-prose .phone-stack tr + tr {
+    border-top: 1px solid var(--rule);
+  }
+  .editorial-prose .phone-stack tr > :first-child {
+    color: var(--ink);
+  }
+}
 
 /* Code */
 .editorial-prose code {

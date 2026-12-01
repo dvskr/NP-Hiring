@@ -495,7 +495,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
               </h2>
               <Link
                 href="/jobs"
-                className="text-sm font-medium hover:opacity-80 transition-opacity"
+                className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity"
                 style={{ color: ACCENT }}
               >
                 View All Jobs →

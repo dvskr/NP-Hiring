@@ -72,7 +72,7 @@ interface SectionProps {
 
 function Section({ icon, title, children }: SectionProps) {
     return (
-        <section style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
+        <section className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
             <div
                 style={{
                     width: 40,
@@ -144,7 +144,7 @@ export default function EditorialPolicyPage() {
                     { name: 'Editorial Policy', url: `${brand.baseUrl}/editorial-policy` },
                 ]}
             />
-            <article style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
                 <header style={{ marginBottom: '8px' }}>
                     <div
                         style={{
@@ -214,7 +214,7 @@ export default function EditorialPolicyPage() {
                         source with an &quot;as of&quot; date:
                     </p>
                     <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <thead>
                                 <tr style={{ textAlign: 'left', color: '#6B7F8A', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                                     <th style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>What we cite</th>
@@ -227,8 +227,8 @@ export default function EditorialPolicyPage() {
                                 {dataSourceRows.map((row) => (
                                     <tr key={row.label} style={{ borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
                                         <td style={{ padding: '10px 8px 10px 0' }}>{row.label}</td>
-                                        <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
-                                        <td style={{ padding: '10px 8px' }}>
+                                        <td data-label="Current figure" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
+                                        <td data-label="Source" style={{ padding: '10px 8px' }}>
                                             <a
                                                 href={row.stat.sourceUrl}
                                                 target="_blank"
@@ -238,7 +238,7 @@ export default function EditorialPolicyPage() {
                                                 {row.stat.source}
                                             </a>
                                         </td>
-                                        <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
+                                        <td data-label="As of" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
                                     </tr>
                                 ))}
                             </tbody>

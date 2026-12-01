@@ -36,7 +36,7 @@ const PACK_COLUMNS = ['Pack', 'Posts', 'Bought', 'Amount', 'Invoice'] as const;
 export default function PackPurchases({ packs }: { packs: readonly PostPackView[] }) {
     return (
         <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+            <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                 <thead>
                     <tr style={{ borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                         {PACK_COLUMNS.map(h => <th key={h} style={th}>{h}</th>)}
@@ -54,10 +54,10 @@ export default function PackPurchases({ packs }: { packs: readonly PostPackView[
                                         <span style={{ display: 'block', marginTop: '6px', fontSize: '12px', color: '#8A9BA6' }}>{status}</span>
                                     )}
                                 </td>
-                                <td style={{ ...td, color: '#1A2E35', fontWeight: 600 }}>{packCreditsLine(pack)}</td>
-                                <td style={{ ...td, color: '#8A9BA6', fontSize: '13px' }}>{packDateLabel(new Date(pack.purchasedAt))}</td>
-                                <td style={{ ...td, color: '#1A2E35', fontSize: '13px' }}>{config.formatDollars(pack.amountCents / 100)}</td>
-                                <td style={{ ...td, fontSize: '13px' }}>
+                                <td data-label="Posts" style={{ ...td, color: '#1A2E35', fontWeight: 600 }}>{packCreditsLine(pack)}</td>
+                                <td data-label="Bought" style={{ ...td, color: '#8A9BA6', fontSize: '13px' }}>{packDateLabel(new Date(pack.purchasedAt))}</td>
+                                <td data-label="Amount" style={{ ...td, color: '#1A2E35', fontSize: '13px' }}>{config.formatDollars(pack.amountCents / 100)}</td>
+                                <td data-label="Invoice" style={{ ...td, fontSize: '13px' }}>
                                     {href ? (
                                         <a href={href} target="_blank" rel="noopener noreferrer" style={invoiceLink}>
                                             <FileText size={13} aria-hidden="true" /> Invoice{pack.invoiceNumber ? ` #${pack.invoiceNumber}` : ''}

@@ -694,7 +694,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
               <h2 id="listings" className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>
                 Positions in {stateName} ({stats.totalJobs})
               </h2>
-              <Link href="/jobs" className="text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: '#BE185D' }}>View All Jobs →</Link>
+              <Link href="/jobs" className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: '#BE185D' }}>View All Jobs →</Link>
             </div>
             {jobs.length === 0 ? (
               <div className="text-center py-12 rounded-xl" style={{ ...clayCard, padding: '48px 24px' }}>
@@ -1041,7 +1041,9 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
               <h3 style={{ fontSize: '13px', fontWeight: 700, color: '#7A6A62', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px' }}>
                 Explore More
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+              {/* Three across; one to a row on a phone, where three fixed
+                  columns ran off the screen (app/phone-layout.css). */}
+              <div className="hub-explore-more" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                 <Link href={`/salary-guide/${stateSlug}`}
                   className="pseo-resource"
                   style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 16px', borderRadius: '14px', textDecoration: 'none', background: '#FFFFFF', border: '1px solid rgba(255,255,255,0.5)', boxShadow: '4px 4px 10px rgba(0,0,0,0.05), -2px -2px 6px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)' }}>
