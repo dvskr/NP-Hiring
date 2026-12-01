@@ -174,10 +174,16 @@ describe('1. profession quarantine on pSEO listing predicates', () => {
         expect(src).toMatch(/if \(result\.status === 'gone' \|\| result\.status === 'quarantined'\) \{\s*return \{\s*title: 'Page Not Found'/);
         // Related-job and internal-link buckets never surface a quarantined row either.
         expect(src).not.toMatch(/isPublished: true \}/);
-        // One shared base since the related feed and the link buckets read
-        // through getJobLinkLists (2026-11-21). It leaves out the copies a
-        // paid post hides (shadowedByJobId, lib/paid-post-twins.ts).
-        expect(src.match(/\{ id: \{ not: currentJobId \}, shadowedByJobId: null, \.\.\.PUBLISHED_LISTING_WHERE \}/g)?.length).toBe(1);
+        // The related feed and the link buckets read through getJobLinkLists
+        // (2026-11-21): each scope's ids come from a shared cache
+        // (2026-12-01) and the rows from one read by id. Both reads leave out
+        // the copies a paid post hides (shadowedByJobId,
+        // lib/paid-post-twins.ts), and the read by id re-applies the
+        // quarantine, so a cached id never surfaces a quarantined row.
+        expect(src.match(/\{ id: \{ in: wanted \}, shadowedByJobId: null, \.\.\.PUBLISHED_LISTING_WHERE \}/g)?.length).toBe(1);
+        expect(src).toContain('.filter((id) => id !== currentJobId)');
+        const scopes = read('app/jobs/[slug]/link-scope-cache.ts');
+        expect(scopes).toContain('where: { shadowedByJobId: null, ...PUBLISHED_LISTING_WHERE, ...linkScopeWhere(scope, value) },');
     });
 
     it('the category x city and setting x state templates wrap every buildWhere call', () => {

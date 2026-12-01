@@ -19,11 +19,12 @@
  */
 import { unstable_cache } from 'next/cache';
 import { getMetroCity } from '@/lib/metro-data';
-import { getListingFacts, metroScopeWhere } from '@/lib/pseo/listing-facts';
+import { getListingFactsDirect, metroScopeWhere } from '@/lib/pseo/listing-facts';
 import { shouldIndexLocalListingPage, shouldIndexMetro, shouldIndexStateHub } from '@/lib/pseo/render-gate';
 import { stateHubIndexInput } from '@/lib/pseo/state-hub-index';
 import { stateToSlug } from '@/lib/pseo/setting-state-config';
 import { getPublishableSalaryGuideStates } from '@/lib/salary-analytics';
+import { sharedCachedRead } from '@/lib/data-cache';
 import { displayText } from '@/lib/display-text';
 import {
   MIN_CITY_JOBS_FOR_LINK,
@@ -40,6 +41,24 @@ export interface JobCrumb {
   href: string;
 }
 
+async function readPublishableSalaryStates(): Promise<string[]> {
+  return [...(await getPublishableSalaryGuideStates())];
+}
+
+/**
+ * States whose salary guide publishes a median, read once a day for every
+ * job page (2026-12-01). The answer is board-wide, but it used to be read
+ * inside each state's crumb verdict, and the read pulls every posted-pay row
+ * on the board (Sentry NP-HIRING-6): the first job page of each state in a
+ * crawl re-ran it, and concurrent renders ran it side by side. Daily, like
+ * the crumb verdicts around it, so the job page keeps its whole window.
+ */
+const publishableSalaryStatesDaily = sharedCachedRead(
+  readPublishableSalaryStates,
+  ['job-page-publishable-salary-states', 'v1'],
+  JOB_PAGE_PLACE_CACHE_SECONDS,
+);
+
 /**
  * The state hub crumb when /jobs/state/{slug} renders `index`, else null.
  * Same scope key, bucket and gate input the hub page builds for its robots
@@ -50,8 +69,8 @@ export async function resolveStateCrumb(stateCode: string): Promise<JobCrumb | n
   if (!stateName) return null;
   const slug = stateToSlug(stateName);
   const [facts, publishable] = await Promise.all([
-    getListingFacts(`state:${slug}`, stateBucketWhere(stateName, stateCode)),
-    getPublishableSalaryGuideStates(),
+    getListingFactsDirect(`state:${slug}`, stateBucketWhere(stateName, stateCode)),
+    publishableSalaryStatesDaily().then((names) => new Set(names)),
   ]);
   if (!shouldIndexStateHub(stateHubIndexInput(stateName, facts, publishable.has(stateName)))) return null;
   return { label: displayText(stateName), href: `/jobs/state/${slug}` };
@@ -72,7 +91,7 @@ export async function resolveLocalCrumb(city: string, stateCode: string): Promis
   const metro = getMetroCity(slug);
   if (metro) {
     // app/jobs/metro/[slug]/page.tsx getMetroFacts and its robots call.
-    const facts = await getListingFacts(`metro:${metro.slug}`, metroScopeWhere(metro));
+    const facts = await getListingFactsDirect(`metro:${metro.slug}`, metroScopeWhere(metro));
     if (!shouldIndexMetro({ activeJobs: facts.distinctPostings, postedLast30Days: facts.recency.last30 })) return null;
     return { label: displayText(metro.city), href: `/jobs/metro/${metro.slug}` };
   }
@@ -82,7 +101,7 @@ export async function resolveLocalCrumb(city: string, stateCode: string): Promis
   if (!stateName) return null;
   // The bucket and scope key app/jobs/city/[slug]/page.tsx builds for the
   // same slug (getCityFacts), so the verdict is that page's own.
-  const facts = await getListingFacts(`city:${stateCode}:${cityName}`.toLowerCase(), {
+  const facts = await getListingFactsDirect(`city:${stateCode}:${cityName}`.toLowerCase(), {
     city: { equals: cityName, mode: 'insensitive' },
     OR: [{ state: stateName }, { stateCode }],
   });

@@ -56,7 +56,7 @@ import { stateToSlug } from '@/lib/pseo/setting-state-config';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { formatCount, truncateOnWord } from '@/lib/display-text';
 import { DESCRIPTION_MAX } from '@/lib/pseo/category-metadata';
-import { getListingFacts, MIX_MIN_POSTINGS_HUB, type ListingFacts } from '@/lib/pseo/listing-facts';
+import { getListingFactsDirect, MIX_MIN_POSTINGS_HUB, type ListingFacts } from '@/lib/pseo/listing-facts';
 import {
     buildLandingStatesSentence,
     buildSpecialtyAuthoritySentence,
@@ -200,7 +200,7 @@ async function getCategoryStateRows(slug: string): Promise<CategoryStateStatsRow
 
 /** Canonical listing facts for the specialty pool (SPEC-P1 to P4). */
 function loadFacts(slug: CategoryTag): Promise<ListingFacts> {
-    return getListingFacts(`salary-specialty:${slug}`, specialtyTagWhere(slug));
+    return getListingFactsDirect(`salary-specialty:${slug}`, specialtyTagWhere(slug));
 }
 
 // ─── Static params + metadata ───────────────────────────────────────────────

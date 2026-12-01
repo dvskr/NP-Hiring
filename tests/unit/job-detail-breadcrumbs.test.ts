@@ -14,6 +14,9 @@ const narrative = vi.hoisted(() => ({ sections: 0 }));
 vi.mock('@/lib/pseo/listing-facts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/pseo/listing-facts')>()),
   getListingFacts: listingFacts.getListingFacts,
+  // The crumbs read the facts without the hourly shared cache (their own
+  // window is a day), so the same mock stands in for both loaders.
+  getListingFactsDirect: listingFacts.getListingFacts,
 }));
 // The crumb verdicts go through the daily place cache (unstable_cache),
 // which needs Next's incremental cache; here each call runs the lookup.

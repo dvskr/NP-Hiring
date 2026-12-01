@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@/lib/pseo/listing-facts', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@/lib/pseo/listing-facts')>();
-    return { ...actual, getListingFacts: vi.fn() };
+    return { ...actual, getListingFactsDirect: vi.fn() };
 });
 vi.mock('@/lib/salary-analytics', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@/lib/salary-analytics')>();
@@ -18,7 +18,7 @@ vi.mock('@/lib/salary-analytics', async (importOriginal) => {
 });
 
 import { generateMetadata } from '@/app/salary-guide/[state]/page';
-import { emptyListingFacts, getListingFacts } from '@/lib/pseo/listing-facts';
+import { emptyListingFacts, getListingFactsDirect } from '@/lib/pseo/listing-facts';
 import { getGatedLocationSalary, type GatedSalary } from '@/lib/salary-analytics';
 import { BLS_STATE_WAGES } from '@/lib/salary-guide-bls-states';
 
@@ -40,7 +40,7 @@ const BELOW_GATE: GatedSalary = {
 };
 
 async function metadataFor(slug: string, total: number) {
-    vi.mocked(getListingFacts).mockResolvedValue({ ...emptyListingFacts(new Date('2026-11-25T00:00:00Z')), total, distinctEmployers: Math.min(total, 3) });
+    vi.mocked(getListingFactsDirect).mockResolvedValue({ ...emptyListingFacts(new Date('2026-11-25T00:00:00Z')), total, distinctEmployers: Math.min(total, 3) });
     vi.mocked(getGatedLocationSalary).mockResolvedValue(BELOW_GATE);
     return generateMetadata({ params: Promise.resolve({ state: slug }) });
 }

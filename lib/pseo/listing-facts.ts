@@ -14,7 +14,11 @@
  *     the caller's own OR (for example withTagFallback) never clobbers the
  *     expiry gate;
  *   - the loader is React cache()d on the primitive scope key, so
- *     generateMetadata and the page body share one query per request;
+ *     generateMetadata and the page body share one query per request, and
+ *     the facts go through the shared data cache for an hour
+ *     (LISTING_FACTS_CACHE_SECONDS), so every hourly page sharing a scope
+ *     reuses one computation (getListingFactsDirect skips it, for callers
+ *     with a longer ISR window than the cache);
  *   - a failed section query logs and comes back empty (the section then
  *     omits itself); a failed TOTAL count rethrows so a page 5xxs instead
  *     of turning a database error into a false 404 or "0 jobs";
@@ -28,6 +32,7 @@
  * The selectors are pure so the floors are unit-testable without a database.
  */
 import { cache } from 'react';
+import { sharedCachedRead } from '@/lib/data-cache';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { canonicalBucketWhere, canonicalEmployerWhere } from '@/lib/canonical-counts';
@@ -572,7 +577,7 @@ async function computeListingFacts(scopeKey: string, { bucket, readBenchmark }: 
  */
 const pendingScopes = new Map<string, PendingScope>();
 
-const loadListingFacts = cache(async (scopeKey: string): Promise<ListingFacts> => {
+const loadListingFactsDirect = cache(async (scopeKey: string): Promise<ListingFacts> => {
   const scope = pendingScopes.get(scopeKey);
   pendingScopes.delete(scopeKey);
   if (!scope) throw new Error(`[listing-facts] no bucket registered for scope "${scopeKey}"`);
@@ -580,18 +585,89 @@ const loadListingFacts = cache(async (scopeKey: string): Promise<ListingFacts> =
 });
 
 /**
+ * Seconds one scope's facts are shared through the data cache: the hourly
+ * ISR window of the listing pages that read them (state hubs, setting x
+ * state, category, city and metro pages). On 2026-11-30 at 19:17 UTC, right
+ * after a deploy had emptied the edge cache, a crawl re-rendered the state
+ * hubs and the specialty pages in each state within a minute; every render
+ * recounted its scope (a count, up to LISTING_FACTS_ROW_CAP rows and the pay
+ * pool query) and the pool timed out. The data cache outlives a deploy, so
+ * the facts are still there when the pages are next rendered.
+ *
+ * It must not be shorter than any page that reads it through
+ * getListingFacts: Next.js gives a page the shortest cache window in its
+ * tree. Pages with a longer window use getListingFactsDirect.
+ */
+export const LISTING_FACTS_CACHE_SECONDS = 3600;
+
+/**
+ * Buckets for the shared read. The data cache keys on the scope key alone
+ * (one key per distinct bucket, as above), and its read can start after an
+ * await, so the bucket stays registered for the instance's lifetime; the
+ * entry for a key is the bucket its callers always pass.
+ */
+const sharedScopes = new Map<string, PendingScope>();
+
+/** Facts as the data cache returns them: JSON, so its dates are strings. */
+type StoredListingFacts = Omit<ListingFacts, 'computedAt' | 'recency'> & {
+  computedAt: Date | string;
+  recency: Omit<RecencyFacts, 'newestPostedAt'> & { newestPostedAt: Date | string | null };
+};
+
+/** The dates a stored copy carries as strings, back as Date objects. */
+export function reviveListingFacts(stored: StoredListingFacts): ListingFacts {
+  const newest = stored.recency.newestPostedAt;
+  return {
+    ...stored,
+    computedAt: new Date(stored.computedAt),
+    recency: { ...stored.recency, newestPostedAt: newest == null ? null : new Date(newest) },
+  };
+}
+
+async function readSharedListingFacts(scopeKey: string): Promise<ListingFacts> {
+  const scope = sharedScopes.get(scopeKey);
+  if (!scope) throw new Error(`[listing-facts] no bucket registered for scope "${scopeKey}"`);
+  return computeListingFacts(scopeKey, scope);
+}
+
+const sharedListingFacts = sharedCachedRead(
+  readSharedListingFacts,
+  ['listing-facts', 'v1'],
+  LISTING_FACTS_CACHE_SECONDS,
+);
+
+const loadListingFactsShared = cache(async (scopeKey: string): Promise<ListingFacts> =>
+  reviveListingFacts((await sharedListingFacts(scopeKey)) as StoredListingFacts));
+
+/**
  * Facts for a scope. `where` is the caller's bucket clause (category tag
  * fallback, state, city, metro); the canonical predicate is composed here.
  * `readBenchmark` replaces the pool query for the scope with a read many
  * pages share (lib/salary-state-pool.ts); it must give the same figure.
+ * Shared across requests for LISTING_FACTS_CACHE_SECONDS.
  */
 export function getListingFacts(
   scopeKey: string,
   where: Prisma.JobWhereInput,
   readBenchmark?: BenchmarkReader,
 ): Promise<ListingFacts> {
+  sharedScopes.set(scopeKey, { bucket: where, readBenchmark });
+  return loadListingFactsShared(scopeKey);
+}
+
+/**
+ * getListingFacts without the shared hourly cache, for callers whose own
+ * cache window is longer than an hour (the job page's daily crumb verdicts,
+ * the daily salary guides): reading an hourly entry there would shorten
+ * their window to an hour.
+ */
+export function getListingFactsDirect(
+  scopeKey: string,
+  where: Prisma.JobWhereInput,
+  readBenchmark?: BenchmarkReader,
+): Promise<ListingFacts> {
   pendingScopes.set(scopeKey, { bucket: where, readBenchmark });
-  const facts = loadListingFacts(scopeKey);
+  const facts = loadListingFactsDirect(scopeKey);
   // A cache hit skips the loader, so clear the parked scope either way.
   pendingScopes.delete(scopeKey);
   return facts;

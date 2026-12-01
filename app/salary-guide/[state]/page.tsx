@@ -88,7 +88,7 @@ import {
 // gate count and facts.total always agree.
 import { activeIndexableJobWhere } from '@/lib/active-job-filter';
 import { canonicalActiveJobWhere } from '@/lib/canonical-counts';
-import { categoryLabelOf, getListingFacts, type ListingFacts } from '@/lib/pseo/listing-facts';
+import { categoryLabelOf, getListingFactsDirect, type ListingFacts } from '@/lib/pseo/listing-facts';
 import {
     BOARD_MEDIAN_LABEL,
     buildBlsStateWageSentence,
@@ -206,7 +206,7 @@ const WORK_ARRANGEMENT_TAG_SLUGS: ReadonlySet<string> = new Set(['remote']);
 
 /** Facts over the canonical pool for the state (B3: no expired or dead-link rows). */
 function loadFacts(stateName: string, slug: string): Promise<ListingFacts> {
-    return getListingFacts(`salary-state:${slug}`, { state: stateName });
+    return getListingFactsDirect(`salary-state:${slug}`, { state: stateName });
 }
 
 /**
