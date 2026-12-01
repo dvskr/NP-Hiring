@@ -258,7 +258,7 @@ export default function ClinicalHoursTrackerClient({ nicheShort = 'NP' }: { nich
             <h3 className="font-lora" style={{ fontSize: '17px', fontWeight: 700, color: '#1A2E35', margin: '0 0 14px' }}>
               Log a rotation shift or term block
             </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+            <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
               <div>
                 <label htmlFor="cht-date" style={labelStyle}>
                   Date or term end
@@ -309,7 +309,7 @@ export default function ClinicalHoursTrackerClient({ nicheShort = 'NP' }: { nich
               </select>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '12px', marginBottom: '16px' }}>
+            <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '12px', marginBottom: '16px' }}>
               <div>
                 <label htmlFor="cht-site" style={labelStyle}>
                   Clinic or hospital unit label
@@ -423,7 +423,7 @@ export default function ClinicalHoursTrackerClient({ nicheShort = 'NP' }: { nich
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+            <div className="tool-stat-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
               <div style={{ background: '#FFFFFF', borderRadius: '12px', padding: '12px', border: '1px solid rgba(0,0,0,0.06)' }}>
                 <div style={{ fontSize: '11.5px', color: '#5A4A42', fontWeight: 600 }}>Remaining</div>
                 <div style={{ fontSize: '18px', fontWeight: 800, color: '#1A2E35', marginTop: '2px', fontVariantNumeric: 'tabular-nums' }}>
@@ -485,7 +485,7 @@ export default function ClinicalHoursTrackerClient({ nicheShort = 'NP' }: { nich
           </p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+            <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
               <thead>
                 <tr style={{ borderBottom: '1.5px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
                   <th style={{ padding: '10px 8px' }}>Date</th>
@@ -500,10 +500,10 @@ export default function ClinicalHoursTrackerClient({ nicheShort = 'NP' }: { nich
                 {entries.map((item) => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '10px 8px', fontVariantNumeric: 'tabular-nums', color: '#334155' }}>{item.dateIso}</td>
-                    <td style={{ padding: '10px 8px', fontWeight: 600, color: '#1A2E35' }}>{item.domain}</td>
-                    <td style={{ padding: '10px 8px', color: '#475569' }}>{item.siteLabel}</td>
-                    <td style={{ padding: '10px 8px', color: '#475569' }}>{item.preceptorInitials}</td>
-                    <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="Domain" style={{ padding: '10px 8px', fontWeight: 600, color: '#1A2E35' }}>{item.domain}</td>
+                    <td data-label="Clinical site" style={{ padding: '10px 8px', color: '#475569' }}>{item.siteLabel}</td>
+                    <td data-label="Preceptor" style={{ padding: '10px 8px', color: '#475569' }}>{item.preceptorInitials}</td>
+                    <td data-label="Direct hrs" style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
                       {item.directHours}
                     </td>
                     <td className="no-print" style={{ padding: '10px 8px', textAlign: 'right' }}>

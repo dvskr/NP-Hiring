@@ -319,7 +319,7 @@ export default function PracticeRevenueProjector() {
                 swing is the number to verify first.
             </p>
             <div style={{ overflowX: 'auto', marginBottom: '16px' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', minWidth: '520px' }}>
+                <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', minWidth: '520px' }}>
                     <caption style={{ captionSide: 'bottom', textAlign: 'left', fontSize: '11.5px', color: '#94A3B8', paddingTop: '8px' }}>
                         Modelled net before tax when one input moves and the others hold.
                     </caption>
@@ -344,14 +344,14 @@ export default function PracticeRevenueProjector() {
                                     </span>
                                 </th>
                                 {row.points.map((point) => (
-                                    <td key={point.step} style={{ textAlign: 'right', padding: '10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
+                                    <td key={point.step} data-label={pctLabel(point.step)} style={{ textAlign: 'right', padding: '10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
                                         {formatUsdK(point.net)}
                                         <span style={{ display: 'block', fontSize: '11px', color: '#94A3B8' }}>
                                             at {driverValueLabel(row.driver, point.value)}
                                         </span>
                                     </td>
                                 ))}
-                                <td style={{ textAlign: 'right', padding: '10px 0 10px 10px', fontWeight: 800, color: '#831843', fontVariantNumeric: 'tabular-nums' }}>
+                                <td data-label="Swing" style={{ textAlign: 'right', padding: '10px 0 10px 10px', fontWeight: 800, color: '#831843', fontVariantNumeric: 'tabular-nums' }}>
                                     {formatUsdK(row.swing)}
                                 </td>
                             </tr>

@@ -51,7 +51,7 @@ interface SectionProps {
 
 function Section({ id, icon, title, children }: SectionProps) {
     return (
-        <section id={id} style={{ display: 'flex', gap: '14px', marginTop: '28px', scrollMarginTop: '96px' }}>
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px', scrollMarginTop: '96px' }}>
             <div
                 aria-hidden="true"
                 style={{
@@ -212,7 +212,7 @@ export default function AiAppsPage() {
 
                 <Section id="tools" icon={<ListChecks size={20} />} title="Tools">
                     <div style={{ overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
                             <thead>
                                 <tr style={{ textAlign: 'left', color: '#1A2E35' }}>
                                     <th style={{ padding: '6px 8px 6px 0' }}>Tool</th>
@@ -227,7 +227,7 @@ export default function AiAppsPage() {
                                             {tool.name}
                                         </td>
                                         <td style={{ padding: '6px 8px' }}>{tool.does}</td>
-                                        <td style={{ padding: '6px 0 6px 8px' }}>{tool.signIn ? 'Yes' : 'No'}</td>
+                                        <td data-label="Sign-in" style={{ padding: '6px 0 6px 8px' }}>{tool.signIn ? 'Yes' : 'No'}</td>
                                     </tr>
                                 ))}
                             </tbody>

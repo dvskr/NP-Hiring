@@ -597,6 +597,21 @@ export default function CategoryHero({
           .cath5-stats { flex-wrap: wrap; gap: 20px; }
           .cath5-deck { justify-self: start; }
         }
+        /* A phone: the numbers sit above the description instead of beside
+           it (beside them it ran two or three words a line), and the two
+           buttons take a full row each so neither label breaks in two.
+           Under 374 pixels the headline goes on shrinking with the screen:
+           held at 56 pixels, a word as long as "Correctional" was cut at
+           the right edge. */
+        @media (max-width: 760px) {
+          .cath5-stage { grid-template-columns: minmax(0, 1fr); }
+          .cath5-h1 { font-size: clamp(40px, 15vw, 96px); overflow-wrap: break-word; }
+          .cath5-footer-left { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+          .cath5-stats { gap: 24px; }
+          .cath5-deck { max-width: none; }
+          .cath5-ctas { flex-direction: column; align-items: stretch; }
+          .cath5-ctas > a { justify-content: center; white-space: nowrap; }
+        }
       `}</style>
     </section>
   );

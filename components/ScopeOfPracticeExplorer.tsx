@@ -193,7 +193,7 @@ export default function ScopeOfPracticeExplorer({ rows }: ScopeOfPracticeExplore
 
             {/* Table */}
             <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="scope-table w-full text-sm">
                     <thead>
                         <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
                             <th

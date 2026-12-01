@@ -10,6 +10,8 @@ interface ClayTableProps {
   rows: ReactNode[][];
   /** First cell of every row is a `th scope="row"` (default). */
   rowHeader?: boolean;
+  /** On a phone a row is a short stack, each cell after its column's name (app/phone-layout.css); without it the columns stay and close up. */
+  stackOnPhone?: boolean;
   className?: string;
 }
 
@@ -51,12 +53,12 @@ function bodyCell(column: Column, isLast: boolean): CSSProperties {
  * scope, the first cell of each row a row header, numeric columns right
  * aligned, rows divided by the 1px rule. Renders nothing without rows.
  */
-export default function ClayTable({ caption, columns, rows, rowHeader = true, className }: ClayTableProps) {
+export default function ClayTable({ caption, columns, rows, rowHeader = true, stackOnPhone = false, className }: ClayTableProps) {
   if (rows.length === 0) return null;
   const cols = columns.map(columnOf);
   return (
     <div className={cx('pseo-clay-table', className)} style={{ ...clayCard, padding: '8px 24px 12px', overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+      <table className={stackOnPhone ? 'phone-stack' : 'phone-fit'} style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
         <caption style={{ captionSide: 'top', textAlign: 'left', padding: '12px 0', fontSize: '12px', color: CLAY_MUTED, lineHeight: 1.5 }}>
           {caption}
         </caption>
@@ -79,7 +81,7 @@ export default function ClayTable({ caption, columns, rows, rowHeader = true, cl
                     {cell}
                   </th>
                 ) : (
-                  <td key={c} style={{ ...style, color: CLAY_BODY }}>
+                  <td key={c} data-label={stackOnPhone ? cols[c]?.label : undefined} style={{ ...style, color: CLAY_BODY }}>
                     {cell}
                   </td>
                 );

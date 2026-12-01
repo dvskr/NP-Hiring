@@ -164,7 +164,7 @@ export function BreakdownBarList({ items, maxOverride }: { items: readonly BarSe
                   <span style={{ fontSize: '12px', color: '#5A4A42', marginLeft: '6px' }}>({item.sublabel})</span>
                 )}
               </div>
-              <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
+              <span className="tool-bar-value" style={{ fontSize: '13.5px', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
                 {item.formatted}
               </span>
             </div>

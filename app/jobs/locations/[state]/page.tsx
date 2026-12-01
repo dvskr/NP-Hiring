@@ -563,7 +563,7 @@ export default async function StateCityDirectoryPage({ params }: StateDirectoryP
           </header>
 
           {/* ═══ Live stat row: all four numbers are live canonical aggregates ═══ */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px' }}>
+          <div className="dir-stats" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '32px' }}>
             <div style={statTile}>
               <div style={statValue}>{facts.total}</div>
               <div style={statLabel}>Open roles</div>

@@ -1848,6 +1848,7 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
                 </h2>
                 <Link
                   href={`/jobs/${config.slug}`}
+                  className="list-view-all"
                   style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                 >
                   View All Jobs <ArrowRight size={14} />

@@ -189,7 +189,7 @@ export default function EmployerAnalyticsClient() {
               </div>
 
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 6px', fontSize: 13 }}>
+                <table className="phone-fit phone-fit-flush" style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 6px', fontSize: 13 }}>
                   <thead>
                     <tr style={{ color: '#8A9BA6', textAlign: 'left', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                       <th style={{ padding: '6px 8px' }}>Job</th>

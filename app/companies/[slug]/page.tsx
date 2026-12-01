@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/utils';
 import type { Metadata } from 'next';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import PhoneRowLimit from '@/components/PhoneRowLimit';
 import CategoryFAQAccordion from '@/components/CategoryFAQAccordion';
 import { ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import type { CategoryTag } from '@/lib/pseo/category-tagger';
@@ -1045,7 +1046,11 @@ export default async function CompanyPage({ params }: Props) {
                         </h2>
                     </div>
 
-                    <div className="space-y-3">
+                    {/* A phone shows the first ten positions and a Show all
+                        button, since a large employer's list runs for many
+                        screens; every link stays in the page. */}
+                    <PhoneRowLimit total={activeJobCount} noun="positions">
+                    <div className="space-y-3 phone-rows-list">
                         {company.jobs.map((job) => (
                             <Link
                                 key={job.id}
@@ -1071,9 +1076,10 @@ export default async function CompanyPage({ params }: Props) {
                                         </div>
                                         <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
                                             <span>{normalizeDisplayText(job.location)}</span>
-                                            {job.jobType && <span>· {job.jobType}</span>}
+                                            {/* A dot only where the row does not wrap: on a phone it would start a line. */}
+                                            {job.jobType && <span><span className="hidden sm:inline">· </span>{job.jobType}</span>}
                                             {job.isRemote && <span className="text-pink-700 font-medium">Remote</span>}
-                                            {job.displaySalary && <span>· {normalizeDisplaySalary(job.displaySalary)}</span>}
+                                            {job.displaySalary && <span><span className="hidden sm:inline">· </span>{normalizeDisplaySalary(job.displaySalary)}</span>}
                                         </div>
                                     </div>
                                     <div className="text-xs flex-shrink-0" style={{ color: 'var(--text-tertiary)' }}>
@@ -1083,6 +1089,7 @@ export default async function CompanyPage({ params }: Props) {
                             </Link>
                         ))}
                     </div>
+                    </PhoneRowLimit>
 
                     {/* P1 #12 — Similar employers, matched on this company's
                         dominant category/state. Hidden when no match exists. */}

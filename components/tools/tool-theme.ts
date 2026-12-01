@@ -104,6 +104,18 @@ export const TOOL_CONTROL_CSS = `
   @media (max-width: 860px) {
     .tool-two-col { grid-template-columns: 1fr !important; }
   }
+  /* A phone. minmax(0, 1fr), not 1fr: a plain 1fr column grows to its widest
+     content, which pushes a card past the right edge. A pair of fields, and a
+     row of three result figures, stand one to a row: side by side each label
+     broke over two or three lines. */
+  @media (max-width: 760px) {
+    .tool-two-col, .tool-pair, .tool-stat-row { grid-template-columns: minmax(0, 1fr) !important; }
+    /* A milestone's name takes its own line, its dates the next; beside its
+       dates a name ran a word a line. A bar's figure never breaks in two. */
+    .tool-milestone { flex-wrap: wrap; }
+    .tool-milestone > :first-child { flex-basis: 100%; }
+    .tool-bar-value { white-space: nowrap; }
+  }
 `;
 
 /**

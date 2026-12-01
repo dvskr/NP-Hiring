@@ -503,7 +503,7 @@ function JobAlertsContent() {
                     <span id="alert-frequency-label" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '8px' }}>
                       How often would you like to receive alerts?
                     </span>
-                    <div role="group" aria-labelledby="alert-frequency-label" style={{ display: 'flex', gap: '10px' }}>
+                    <div role="group" aria-labelledby="alert-frequency-label" className="alerts-digest" style={{ display: 'flex', gap: '10px' }}>
                       {['daily', 'weekly'].map((f) => (
                         <button
                           key={f}
@@ -575,7 +575,7 @@ function JobAlertsContent() {
           </div>
 
           {/* ─── Sidebar ─── */}
-          <div style={{ flex: '0 1 280px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div className="alerts-aside" style={{ flex: '0 1 280px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
             {/* Benefits */}
             <div style={{ ...cardBase, padding: '20px' }}>
@@ -672,6 +672,15 @@ function JobAlertsContent() {
         .clay-submit-btn:active:not(:disabled) {
           transform: translateY(1px);
           box-shadow: inset 3px 3px 6px rgba(0,0,0,0.15), inset -2px -2px 4px rgba(255,255,255,0.1) !important;
+        }
+        /* On a phone the side column drops below the form: there it takes
+           the full width, where at 280 pixels it left a gap at the right.
+           The two digest choices share their row and keep their labels on
+           one line (one to a row on the narrowest phones). */
+        @media (max-width: 760px) {
+          .alerts-aside { flex: 1 1 100% !important; }
+          .alerts-digest { flex-wrap: wrap; }
+          .alerts-digest > button { flex: 1 1 130px; padding: 10px 8px !important; white-space: nowrap; }
         }
       `}</style>
     </div>

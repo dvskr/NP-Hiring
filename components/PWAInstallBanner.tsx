@@ -1,12 +1,28 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { X, Download } from 'lucide-react';
 import { useOverlaySlot } from '@/components/OverlayCoordinator';
+import { BOTTOM_NAV_FALLBACK_HEIGHT, BOTTOM_NAV_HEIGHT_VAR } from '@/components/BottomNav';
 import { brand } from '@/config/brand';
 
 const STORAGE_KEY = 'pmhnp_pwa_install_dismissed';
 const SUPPRESS_DAYS = 30;
+
+/** A job detail page: /jobs/<slug ending in the job's uuid> (the same test middleware uses). */
+const JOB_DETAIL_PATH = /^\/jobs\/[^/]*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Pages that already hold the strip above the bottom bar: a job page (its
+ * apply bar), the post preview and the edit form (their action bars), and the
+ * messages screen (the field a message is typed in).
+ */
+const BOTTOM_STRIP_PATHS = [JOB_DETAIL_PATH, /^\/jobs\/edit\//, /^\/post-job\/preview\/?$/, /^\/messages(?:\/|$)/];
+
+export function holdsBottomStrip(pathname: string | null): boolean {
+    return BOTTOM_STRIP_PATHS.some((path) => path.test(pathname ?? ''));
+}
 
 /**
  * PWA install banner — shows on mobile after 3+ visits.
@@ -81,53 +97,69 @@ export default function PWAInstallBanner() {
         dismiss();
     };
 
-    // SEO Fix H9: gate via OverlayCoordinator (priority 3).
-    const slotGranted = useOverlaySlot('pwa', show);
+    // SEO Fix H9: gate via OverlayCoordinator (priority 3). Not on a page
+    // whose own bar holds the same strip above the BottomNav.
+    const pathname = usePathname();
+    const slotGranted = useOverlaySlot('pwa', show && !holdsBottomStrip(pathname));
     if (!slotGranted) return null;
 
+    // Sits at the bottom above the BottomNav (its measured height), like the
+    // cookie banner: a bar at the top covered the header's logo and menu
+    // button. Opaque, so nothing shows through. The Install button's white on
+    // #BE185D is 6:1.
     return (
         <div
-            className="fixed top-0 left-0 right-0 z-[9985] animate-slide-down"
+            role="region"
+            aria-label={`Install ${brand.name}`}
+            className="pwa-install-banner fixed left-3 right-3 z-[9985]"
             style={{
-                background: 'linear-gradient(135deg, rgba(244,114,182,0.12), rgba(190,24,93,0.08))',
-                backdropFilter: 'blur(12px)',
-                borderBottom: '1px solid rgba(244,114,182,0.2)',
+                bottom: `calc(var(${BOTTOM_NAV_HEIGHT_VAR}, ${BOTTOM_NAV_FALLBACK_HEIGHT}) + 8px)`,
+                backgroundColor: '#FFFFFF',
+                border: '1px solid rgba(190,24,93,0.25)',
+                borderRadius: 14,
+                boxShadow: '0 10px 40px rgba(0,0,0,0.3)',
             }}
         >
-            <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                    <Download size={18} style={{ color: '#F472B6' }} />
-                    <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                        Add {brand.name} to your home screen for quick access
-                    </span>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="px-4 py-3 flex items-start gap-3">
+                <Download size={18} className="mt-0.5 flex-shrink-0" style={{ color: '#BE185D' }} />
+                <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium m-0" style={{ color: '#1A2E35' }}>
+                        Add {brand.name} to your home screen for quick access.
+                    </p>
                     {deferredPrompt ? (
                         <button
                             onClick={install}
-                            className="px-4 py-1.5 rounded-lg text-xs font-bold text-white cursor-pointer"
-                            style={{ background: 'linear-gradient(135deg, #F472B6, #BE185D)' }}
+                            className="mt-2 px-4 py-2 rounded-lg text-xs font-bold text-white cursor-pointer"
+                            style={{ background: '#BE185D' }}
                         >
                             Install
                         </button>
                     ) : (
-                        <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                            Tap Share → Add to Home Screen
-                        </span>
+                        <p className="text-xs mt-1 mb-0" style={{ color: '#5A4A42' }}>
+                            Tap Share, then Add to Home Screen
+                        </p>
                     )}
-                    <button onClick={dismiss} className="p-1 cursor-pointer" style={{ color: 'var(--text-muted)' }} aria-label="Dismiss">
-                        <X size={16} />
-                    </button>
                 </div>
+                <button
+                    onClick={dismiss}
+                    className="flex items-center justify-center w-11 h-11 -mt-2 -mr-3 flex-shrink-0 cursor-pointer"
+                    style={{ color: '#5A4A42' }}
+                    aria-label="Dismiss"
+                >
+                    <X size={16} />
+                </button>
             </div>
 
             <style jsx global>{`
-                @keyframes slideDown {
-                    from { opacity: 0; transform: translateY(-100%); }
+                @keyframes pwaSlideUp {
+                    from { opacity: 0; transform: translateY(100%); }
                     to { opacity: 1; transform: translateY(0); }
                 }
-                .animate-slide-down {
-                    animation: slideDown 0.3s ease-out;
+                .pwa-install-banner {
+                    animation: pwaSlideUp 0.3s ease-out;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .pwa-install-banner { animation: none; }
                 }
             `}</style>
         </div>

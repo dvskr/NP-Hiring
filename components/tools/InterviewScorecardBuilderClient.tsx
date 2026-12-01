@@ -124,7 +124,7 @@ export default function InterviewScorecardBuilderClient() {
 
         {/* Header Meta Inputs + Live Composite Score */}
         <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label htmlFor="sc-candidate" style={labelStyle}>Candidate initials / ID (no SSN)</label>
               <input

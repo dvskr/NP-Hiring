@@ -126,7 +126,7 @@ export default function SubProcessorsPage() {
                 { name: 'Home', url: brand.baseUrl },
                 { name: 'Sub-processors', url: `${brand.baseUrl}/sub-processors` },
             ]} />
-            <article style={{ ...clayCard, maxWidth: '880px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '880px', margin: '0 auto', padding: '48px 40px' }}>
                 <header style={{ marginBottom: '40px', paddingBottom: '32px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', background: '#EFF6FF', color: '#1D4ED8', borderRadius: '20px', fontSize: '13px', fontWeight: 700, marginBottom: '16px' }}>
                         <Building2 size={14} /> Vendor Transparency

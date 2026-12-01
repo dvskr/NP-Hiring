@@ -433,7 +433,7 @@ export default async function TravelJobsPage({ searchParams }: PageProps) {
       {axisGuide && (
         <Band id={`guide-${SLUG}`} eyebrow="Using This Page" title="How to use this page" background={MINT_STAGE}>
           <div
-            className="pseo-clay-card"
+            className="pseo-clay-card pseo-guide-card"
             style={{ ...clayCard, padding: '28px', display: 'flex', gap: '20px', alignItems: 'flex-start', maxWidth: '860px', margin: '0 auto' }}
           >
             <IconWell icon={BookOpen} />

@@ -157,7 +157,7 @@ export default function LoanRepaymentCalculatorClient({ nicheShort = 'NP' }: { n
               onChange={setInterestRatePct}
             />
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label htmlFor="lrc-filing" style={labelStyle}>
                   Tax filing status
@@ -282,7 +282,7 @@ export default function LoanRepaymentCalculatorClient({ nicheShort = 'NP' }: { n
           </h3>
         </div>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+          <table className="phone-stack phone-stack-inset" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
               <tr style={{ borderBottom: '1.5px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
                 <th style={{ padding: '10px 8px' }}>Repayment strategy</th>
@@ -308,22 +308,22 @@ export default function LoanRepaymentCalculatorClient({ nicheShort = 'NP' }: { n
                     <td style={{ padding: '11px 8px', fontWeight: 700, color: '#1A2E35' }}>
                       {s.label}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="10-yr gross pay" style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                       {formatUsd(s.tenYearGrossEarnings)}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', color: '#991B1B', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="Est. federal + FICA" style={{ padding: '11px 8px', textAlign: 'right', color: '#991B1B', fontVariantNumeric: 'tabular-nums' }}>
                       {formatUsd(-s.tenYearFederalTax)}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', color: '#92400E', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="Out-of-pocket debt paid" style={{ padding: '11px 8px', textAlign: 'right', color: '#92400E', fontVariantNumeric: 'tabular-nums' }}>
                       {formatUsd(-s.totalOutOfPocketLoanPaid)}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', color: '#047857', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="Forgiven / award" style={{ padding: '11px 8px', textAlign: 'right', color: '#047857', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                       {formatUsd(s.forgivenOrAwardedPrincipal)}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', color: s.awardTaxCost > 0 ? '#991B1B' : '#64748B', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="Award tax hit" style={{ padding: '11px 8px', textAlign: 'right', color: s.awardTaxCost > 0 ? '#991B1B' : '#64748B', fontVariantNumeric: 'tabular-nums' }}>
                       {s.awardTaxCost > 0 ? formatUsd(-s.awardTaxCost) : 'None (Tax-free)'}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label="10-yr net cash" style={{ padding: '11px 8px', textAlign: 'right', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
                       {formatUsd(s.tenYearNetCashAfterDebtAndTax)}
                     </td>
                   </tr>

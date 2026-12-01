@@ -360,7 +360,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
                 </h2>
                 <Link
                   href="/jobs"
-                  className="text-sm font-medium hover:opacity-80 transition-opacity"
+                  className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity"
                   style={{ color: 'var(--color-primary)' }}
                 >
                   View All Jobs →
@@ -551,7 +551,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
       {axisGuide && (
         <Band id={`guide-${SLUG}`} eyebrow="Using This Page" title="How to use this page" background={PEACH_STAGE}>
           <div
-            className="pseo-clay-card"
+            className="pseo-clay-card pseo-guide-card"
             style={{ ...clayCard, padding: '28px', display: 'flex', gap: '20px', alignItems: 'flex-start', maxWidth: '860px', margin: '0 auto' }}
           >
             <IconWell icon={BookOpen} />

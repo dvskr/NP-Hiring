@@ -84,7 +84,7 @@ interface SectionProps {
 
 function Section({ icon, title, children }: SectionProps) {
     return (
-        <section style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
+        <section className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
             <div
                 style={{
                     width: 40,
@@ -220,7 +220,7 @@ export default function AccessibilityPage() {
                     { name: 'Accessibility', url: `${brand.baseUrl}/accessibility` },
                 ]}
             />
-            <article style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
                 <header>
                     <div
                         style={{
@@ -282,7 +282,7 @@ export default function AccessibilityPage() {
                         {SHIPPED_CONTROLS.map((c) => (
                             <li key={c.criterion + c.claim.slice(0, 24)} style={{ marginBottom: '10px' }}>
                                 {c.claim}{' '}
-                                <span style={{ color: MUTED_TEXT, fontSize: '13px', whiteSpace: 'nowrap' }}>
+                                <span className="a11y-criterion" style={{ color: MUTED_TEXT, fontSize: '13px', whiteSpace: 'nowrap' }}>
                                     ({c.criterion})
                                 </span>
                             </li>

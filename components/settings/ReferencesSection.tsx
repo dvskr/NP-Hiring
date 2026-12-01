@@ -97,11 +97,11 @@ export default function ReferencesSection({ showMsg }: Props) {
                 <button onClick={cancelForm} style={{ background: 'none', border: 'none', cursor: 'pointer', color: clayPalette.textMuted }}><X size={18} /></button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div><label style={labelStyle}>Full Name *</label><input type="text" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Dr. Jane Smith" style={inputStyle} /></div>
                     <div><label style={labelStyle}>Title / Position</label><input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Medical Director" style={inputStyle} /></div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div><label style={labelStyle}>Organization</label><input type="text" value={form.organization} onChange={(e) => setForm({ ...form, organization: e.target.value })} placeholder="ABC Hospital" style={inputStyle} /></div>
                     <div>
                         <label style={labelStyle}>Relationship</label>
@@ -111,7 +111,7 @@ export default function ReferencesSection({ showMsg }: Props) {
                         </select>
                     </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
                     <div><label style={labelStyle}>Phone</label><input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="(555) 123-4567" style={inputStyle} /></div>
                     <div><label style={labelStyle}>Email</label><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="jane@hospital.com" style={inputStyle} /></div>
                     <div><label style={labelStyle}>Years Known</label><input type="number" min="0" value={form.yearsKnown} onChange={(e) => setForm({ ...form, yearsKnown: e.target.value })} placeholder="5" style={inputStyle} /></div>

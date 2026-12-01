@@ -170,6 +170,20 @@ function SingleGuides({ copies }: { readonly copies: PriceCopies }) {
     );
 }
 
+/**
+ * The screens the 600 pixel table does not fit: its 16 pixel gutters and the
+ * 2 pixel border each side leave it 36 less than the screen. A plain string
+ * with no interpolation, as GUIDES_CSS is.
+ */
+const COMPARE_CSS = `
+  .gd-compare-hint { display: none; }
+  @media (max-width: 635px) {
+    .gd-compare-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13.5px; font-weight: 700; color: #7A1C2B; }
+    .gd-compare .stk-table tr > th:first-child { position: sticky; left: 0; z-index: 1; width: 136px; min-width: 136px; padding-left: 14px; padding-right: 10px; background: #fff; box-shadow: inset -1px 0 0 rgba(122,28,43,0.18); }
+    .gd-compare .stk-table thead tr > th:first-child { background: #FBF2E6; }
+  }
+`;
+
 function PriceCell({ copy }: { readonly copy: GuidePriceCopy }) {
     return (
         <>
@@ -184,9 +198,21 @@ function PriceCell({ copy }: { readonly copy: GuidePriceCopy }) {
     );
 }
 
+/**
+ * Five columns do not fit a phone, so there the table scrolls sideways: a
+ * line above it says so, and the guide names stay in view while the bundle
+ * columns scroll under them (COMPARE_CSS).
+ */
 function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
     return (
-        <div className="stk-table-wrap">
+        <>
+        <style>{COMPARE_CSS}</style>
+        <p className="gd-compare-hint">
+            Swipe the table sideways to see every bundle <ArrowRight size={15} aria-hidden="true" />
+        </p>
+        {/* Positioned, so the words the cells keep for screen readers (absolute, .sr-only) are clipped with the
+            columns they sit in instead of being placed past the edge of the screen. */}
+        <div className="stk-table-wrap gd-compare" style={{ position: 'relative' }}>
             <table className="stk-table" style={{ minWidth: '600px' }}>
                 <caption>Which guides each bundle includes</caption>
                 <thead>
@@ -234,6 +260,7 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                 </tbody>
             </table>
         </div>
+        </>
     );
 }
 

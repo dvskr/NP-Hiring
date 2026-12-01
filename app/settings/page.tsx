@@ -714,7 +714,7 @@ function SettingsPageInner() {
               Personal Info
             </h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
                 <label style={labelStyle}>First Name</label>
                 <input
@@ -822,7 +822,7 @@ function SettingsPageInner() {
                 </div>
 
                 {/* City + State row */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
                     <label style={labelStyle}>City</label>
                     <input
@@ -849,7 +849,7 @@ function SettingsPageInner() {
                 </div>
 
                 {/* Zip + Country row */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
                     <label style={labelStyle}>ZIP Code</label>
                     <input

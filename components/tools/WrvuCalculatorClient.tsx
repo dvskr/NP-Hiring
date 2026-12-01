@@ -112,7 +112,7 @@ export default function WrvuCalculatorClient() {
               Daily Encounters & Procedures by CPT Code
             </h4>
             <div style={{ maxHeight: '520px', overflowY: 'auto', border: '1px solid rgba(0,0,0,0.08)', borderRadius: '14px', background: '#F8FAFC' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+              <table className="wrvu-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
                 <thead>
                   <tr style={{ borderBottom: '1.5px solid rgba(0,0,0,0.08)', background: '#FFFFFF', position: 'sticky', top: 0, zIndex: 1 }}>
                     <th style={{ textAlign: 'left', padding: '9px 12px', fontWeight: 800, color: '#334155' }}>CPT</th>

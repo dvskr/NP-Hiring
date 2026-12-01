@@ -85,7 +85,7 @@ export default function TermsPage() {
         { name: 'Home', url: brand.baseUrl },
         { name: 'Terms of Service', url: `${brand.baseUrl}/terms` },
       ]} />
-      <article style={{ ...clayCard, maxWidth: '760px', margin: '0 auto', padding: '48px 40px' }}>
+      <article className="page-card" style={{ ...clayCard, maxWidth: '760px', margin: '0 auto', padding: '48px 40px' }}>
 
         {/* Header */}
         <header style={{ marginBottom: '40px', paddingBottom: '32px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>

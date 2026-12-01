@@ -217,7 +217,7 @@ export default function TailCoverageCalculatorClient({ nicheShort = 'NP' }: { ni
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+            <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
               <div>
                 <label htmlFor="tcc-policy" style={labelStyle}>
                   Malpractice policy type

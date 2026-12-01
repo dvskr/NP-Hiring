@@ -196,7 +196,7 @@ export default function TravelStipendCalculatorClient({ nicheShort = 'NP' }: { n
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+            <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
               <div>
                 <label htmlFor="tsc-preset" style={labelStyle}>
                   FY2026 GSA destination tier
@@ -257,7 +257,7 @@ export default function TravelStipendCalculatorClient({ nicheShort = 'NP' }: { n
                 suffix="hrs/wk"
                 onChange={setWeeklyHours}
               />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <SliderNumberField
                   id="tsc-lodging"
                   label="Daily lodging stipend"
@@ -281,7 +281,7 @@ export default function TravelStipendCalculatorClient({ nicheShort = 'NP' }: { n
                   onChange={setDailyMieStipend}
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <SliderNumberField
                   id="tsc-days"
                   label="Stipend days per week"

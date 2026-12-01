@@ -160,3 +160,27 @@
   .ab-cta-card{grid-template-columns:1fr;padding:44px 32px}
   .ab-diorama{grid-template-columns:repeat(2,1fr)}
 }
+/* A phone (760 pixels and narrower): the four setting tiles keep their names
+   and counts, two to a row, without the pictures, which ran off the screen.
+   The two picture cards, the drawn portrait and the drawn circle are
+   decoration only and go, with the column a picture card stood in. The
+   numbers card no longer overlaps the tiles from below. */
+@media(max-width:760px){
+  .ab-clay-stage{margin-top:32px;padding:12px;border-radius:28px}
+  .ab-diorama{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+  .ab-scene{min-height:0!important;border-radius:18px}
+  .ab-scene img{display:none}
+  .ab-scene .label{font-size:17px}
+  .ab-stats{margin-top:16px;padding:24px 14px;gap:20px 12px;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ab-stats>:last-child:nth-child(odd){grid-column:1/-1}
+  .ab-stat+.ab-stat::before{display:none}
+  .ab-stat .num{font-size:34px}
+  .ab-wrap{padding:0 18px}
+  .ab-pad{padding:64px 0}
+  .ab-emp-section{margin:0 8px;border-radius:32px}
+  .ab-method-card{padding:24px 20px}
+  .ab-creator{padding:28px 20px}
+  .ab-cta-card{padding:32px 22px}
+  .ab-diorama-card,.ab-portrait,.ab-cta-visual{display:none}
+  .ab-two-col>div:has(>.ab-diorama-card:only-child){display:none}
+}

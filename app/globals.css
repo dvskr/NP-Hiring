@@ -1814,14 +1814,16 @@ textarea::placeholder {
   }
 }
 
-/* A long table on a phone: its first ten rows, then Show all
-   (components/PhoneRowLimit.tsx, PHONE_ROW_LIMIT). The button is the
-   header's berry on white, 7:1. */
+/* A long table or list on a phone: its first ten rows, then Show all
+   (components/PhoneRowLimit.tsx, PHONE_ROW_LIMIT; a list's rows are the
+   children of its .phone-rows-list). The button is the header's berry on
+   white, 7:1. */
 .phone-rows-more {
   display: none;
 }
 @media (max-width: 760px) {
-  .phone-rows:not([data-phone-rows-all]) tbody tr:nth-child(n + 11) {
+  .phone-rows:not([data-phone-rows-all]) tbody tr:nth-child(n + 11),
+  .phone-rows:not([data-phone-rows-all]) .phone-rows-list > :nth-child(n + 11) {
     display: none;
   }
   .phone-rows:not([data-phone-rows-all]) .phone-rows-more {
@@ -1838,5 +1840,71 @@ textarea::placeholder {
     font-weight: 700;
     font-size: 15px;
     cursor: pointer;
+  }
+}
+
+/* The question cards near the foot of the job type pages: each is a
+   <details> served open with data-phone-fold, so a wide screen and a reader
+   with no script see every answer as before, and on a phone
+   components/PhoneFold.tsx closes them after load, which leaves a short list
+   of questions, each one tap from its answer. On a wide screen the question
+   in the <summary> is a plain heading: no marker, nothing to tap. On a phone
+   each card is its question and a down arrow that turns up as it opens, as
+   the footer's headings do; the arrow is #BE185D on white, 6:1. A card does
+   not lift when tapped. */
+.cat-faq-q {
+  display: block;
+  list-style: none;
+  cursor: default;
+  pointer-events: none;
+}
+.cat-faq-q::-webkit-details-marker {
+  display: none;
+}
+.cat-faq-q::marker {
+  content: '';
+}
+@media (max-width: 760px) {
+  .cat-faq-card {
+    padding: 14px 18px !important;
+  }
+  .cat-faq-card:hover {
+    transform: none !important;
+  }
+  .cat-faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 44px;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .cat-faq-q > h3 {
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.4;
+  }
+  .cat-faq-q::after {
+    content: '';
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-right: 2px solid #BE185D;
+    border-bottom: 2px solid #BE185D;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  .cat-faq-card[open] > .cat-faq-q {
+    margin-bottom: 8px;
+  }
+  .cat-faq-card[open] > .cat-faq-q::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .cat-faq-q::after {
+    transition: none;
   }
 }

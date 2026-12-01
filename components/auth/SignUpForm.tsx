@@ -497,7 +497,7 @@ export default function SignUpForm() {
           {/* Opt-in — different per role */}
           {role === 'seeker' ? (
             <div style={optInCardStyle}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+              <label className="signup-highlights" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                 <input type="checkbox" checked={wantJobHighlights} onChange={(e) => setWantJobHighlights(e.target.checked)}
                   style={{ accentColor: '#BE185D', width: '15px', height: '15px', flexShrink: 0 }} />
                 <Bell className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#BE185D' }} />

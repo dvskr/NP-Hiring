@@ -83,7 +83,7 @@ interface SectionProps {
 
 function Section({ icon, title, id, children }: SectionProps) {
     return (
-        <section id={id} style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
             <div
                 style={{
                     width: 40,
@@ -257,7 +257,7 @@ export default async function PressPage() {
                 }}
             />
 
-            <article style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
                 <header>
                     <div
                         style={{
@@ -310,7 +310,7 @@ export default async function PressPage() {
                         page that quotes one shows the value below, with the same &quot;as of&quot; date:
                     </p>
                     <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <caption
                                 style={{
                                     captionSide: 'bottom',
@@ -340,8 +340,8 @@ export default async function PressPage() {
                                         >
                                             {row.label}
                                         </th>
-                                        <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
-                                        <td style={{ padding: '10px 8px' }}>
+                                        <td data-label="Value" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
+                                        <td data-label="Primary source" style={{ padding: '10px 8px' }}>
                                             <a
                                                 href={row.stat.sourceUrl}
                                                 target="_blank"
@@ -351,7 +351,7 @@ export default async function PressPage() {
                                                 {row.stat.source}
                                             </a>
                                         </td>
-                                        <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
+                                        <td data-label="As of" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -424,6 +424,7 @@ export default async function PressPage() {
                             They describe this board only, not the national job market.
                         </p>
                         <div
+                            className="phone-tiles"
                             style={{
                                 display: 'grid',
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',

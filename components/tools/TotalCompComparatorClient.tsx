@@ -165,7 +165,7 @@ function OfferColumnEditor({
           prefix="$"
           onChange={(v) => update('annualProductivityBonus', v)}
         />
-        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 0.9fr', gap: '10px' }}>
+        <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1.3fr 0.9fr', gap: '10px' }}>
           <SliderNumberField
             id={`tcc-${prefix}-sign`}
             label="Year-1 sign-on bonus"
@@ -187,7 +187,7 @@ function OfferColumnEditor({
             onChange={(v) => update('signOnClawbackYears', Math.max(1, v))}
           />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+        <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           <SliderNumberField
             id={`tcc-${prefix}-pto`}
             label="Paid PTO + holidays"
@@ -209,7 +209,7 @@ function OfferColumnEditor({
             onChange={(v) => update('cmeDays', v)}
           />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+        <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           <SliderNumberField
             id={`tcc-${prefix}-cme`}
             label="Annual CME funds"
@@ -242,7 +242,7 @@ function OfferColumnEditor({
           suffix="/yr"
           onChange={(v) => update('employerHealthContributionAnnual', v)}
         />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+        <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           <SliderNumberField
             id={`tcc-${prefix}-clin`}
             label="Scheduled hrs/wk"
@@ -426,7 +426,7 @@ export default function TotalCompComparatorClient() {
         </div>
 
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+          <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
             <thead>
               <tr style={{ borderBottom: '1.5px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
                 <th style={{ padding: '10px 8px' }}>Component</th>
@@ -495,13 +495,14 @@ export default function TotalCompComparatorClient() {
                 return (
                   <tr key={row.name} style={{ borderBottom: '1px solid #F1F5F9', fontWeight: row.bold ? 700 : 400 }}>
                     <td style={{ padding: '11px 8px', color: '#1A2E35' }}>{row.name}</td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label={cmp.offerA.label} style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                       {row.fmt(row.a)}
                     </td>
-                    <td style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    <td data-label={cmp.offerB.label} style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                       {row.fmt(row.b)}
                     </td>
                     <td
+                      data-label="Offer B minus A"
                       style={{
                         padding: '11px 8px',
                         textAlign: 'right',

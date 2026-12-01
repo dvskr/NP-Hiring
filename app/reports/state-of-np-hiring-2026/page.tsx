@@ -136,7 +136,7 @@ interface SectionProps {
 
 function Section({ icon, title, id, children }: SectionProps) {
     return (
-        <section id={id} style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
             <div
                 style={{
                     width: 40,
@@ -290,7 +290,7 @@ export default async function StateOfHiring2026Page() {
                 />
             )}
 
-            <article style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
                 <Breadcrumbs
                     items={[
                         { label: 'Home', href: '/' },
@@ -358,6 +358,7 @@ export default async function StateOfHiring2026Page() {
                 {snapshot && (
                     <Section icon={<Building2 size={20} />} title="The board at a glance" id="inventory">
                         <div
+                            className="phone-tiles"
                             style={{
                                 display: 'grid',
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
@@ -459,6 +460,7 @@ export default async function StateOfHiring2026Page() {
                                     already flagged remote):
                                 </p>
                                 <div
+                                    className="phone-tiles"
                                     style={{
                                         display: 'grid',
                                         gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
@@ -527,7 +529,7 @@ export default async function StateOfHiring2026Page() {
                         </p>
                         {snapshot.salary.national ? (
                             <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                                <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                                     <caption
                                         style={{
                                             captionSide: 'bottom',
@@ -558,10 +560,10 @@ export default async function StateOfHiring2026Page() {
                                                 <th scope="row" style={{ padding: '10px 8px 10px 0', textAlign: 'left', fontWeight: row.scope === 'National' ? 700 : 500 }}>
                                                     {row.scope}
                                                 </th>
-                                                <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{money(row.median)}</td>
-                                                <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{quartileRangeCell(row)}</td>
-                                                <td style={{ padding: '10px 8px' }}>{row.employers.toLocaleString('en-US')}</td>
-                                                <td style={{ padding: '10px 8px' }}>{row.postings.toLocaleString('en-US')}</td>
+                                                <td data-label="Median" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{money(row.median)}</td>
+                                                <td data-label="25th to 75th percentile" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{quartileRangeCell(row)}</td>
+                                                <td data-label="Employers" style={{ padding: '10px 8px' }}>{row.employers.toLocaleString('en-US')}</td>
+                                                <td data-label="Postings" style={{ padding: '10px 8px' }}>{row.postings.toLocaleString('en-US')}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -582,7 +584,7 @@ export default async function StateOfHiring2026Page() {
 
                 <Section icon={<Landmark size={20} />} title="National context, cited" id="context">
                     <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                             <caption
                                 style={{
                                     captionSide: 'bottom',
@@ -608,13 +610,13 @@ export default async function StateOfHiring2026Page() {
                                         <th scope="row" style={{ padding: '10px 8px 10px 0', textAlign: 'left', fontWeight: 500 }}>
                                             {row.label}
                                         </th>
-                                        <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
-                                        <td style={{ padding: '10px 8px' }}>
+                                        <td data-label="Value" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
+                                        <td data-label="Primary source" style={{ padding: '10px 8px' }}>
                                             <a href={row.stat.sourceUrl} target="_blank" rel="noopener noreferrer" style={linkStyle}>
                                                 {row.stat.source}
                                             </a>
                                         </td>
-                                        <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
+                                        <td data-label="As of" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
                                     </tr>
                                 ))}
                             </tbody>

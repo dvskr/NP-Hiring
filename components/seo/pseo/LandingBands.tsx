@@ -317,7 +317,8 @@ export function ExploreGrid({ cards, action = 'Explore', headingLevel = 3, class
   return (
     <>
       <ClayStyles />
-      <div className={cx('pseo-clay-grid', cols > 1 ? `pseo-clay-cols-${cols}` : null, className)}>
+      {/* pseo-explore-grid: two to a row and words only on a phone (app/phone-layout.css). */}
+      <div className={cx('pseo-clay-grid pseo-explore-grid', cols > 1 ? `pseo-clay-cols-${cols}` : null, className)}>
         {live.map((card, i) => (
           <ClayCard
             key={card.href}

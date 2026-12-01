@@ -26,7 +26,7 @@ interface PracticeProps {
 
 function Practice({ icon, title, children }: PracticeProps) {
     return (
-        <section style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
+        <section className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
             <div
                 style={{
                     width: 40,
@@ -78,7 +78,7 @@ export default function SecurityPage() {
                     { name: 'Security', url: `${brand.baseUrl}/security` },
                 ]}
             />
-            <article style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
                 <header style={{ marginBottom: '8px' }}>
                     <div
                         style={{
@@ -196,7 +196,7 @@ export default function SecurityPage() {
                     Compliance posture
                 </h2>
                 <div style={{ ...clayCard, padding: '20px 24px' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+                    <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                         <thead>
                             <tr style={{ textAlign: 'left', color: '#6B7F8A', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                                 <th style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>Framework</th>

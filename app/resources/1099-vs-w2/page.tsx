@@ -391,7 +391,7 @@ export default function CompensationGuidePage() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="phone-split w-full text-sm">
                   <caption className="sr-only">
                     Line-by-line comparison of a {usd(EXAMPLE.w2Salary)} W2 package against {usd(EXAMPLE.contractGross)} of gross 1099 contract income, before income tax, subtotalled first on spendable cash and then on total value including the deferred employer retirement match.
                   </caption>

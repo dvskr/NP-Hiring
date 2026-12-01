@@ -48,6 +48,7 @@ export default function RelatedJobs({
         <h2 style={{ fontSize: 'clamp(18px, 3vw, 22px)', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{title}</h2>
         <Link
           href="/jobs"
+          className="related-view-all"
           style={{
             display: 'flex', alignItems: 'center', gap: '4px',
             fontSize: '13px', fontWeight: 600, color: 'var(--color-primary)',
