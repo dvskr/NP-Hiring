@@ -37,7 +37,7 @@
  * route and the client widget.
  */
 import { brand } from '@/config/brand';
-import { CATEGORY_AXES, PSYCH_SPECIALTY_SLUG } from '@/lib/pseo/taxonomy-registry';
+import { CATEGORY_AXES, OTHER_BOARD_CATEGORY_SLUGS, PSYCH_SPECIALTY_SLUG } from '@/lib/pseo/taxonomy-registry';
 import {
     SALARY_SPECIALTY_PAGES,
     SALARY_SPECIALTY_SLUGS,
@@ -432,19 +432,6 @@ const PROFILE_SEEDS: readonly ProfileSeed[] = [
         },
     },
     {
-        slug: 'anesthesia',
-        affinities: {
-            population: ['lifespan', 'adults', 'any'],
-            acuity: ['high'],
-            setting: ['procedural', 'hospital'],
-            autonomy: ['independent', 'collaborative'],
-            procedures: ['many'],
-            continuity: ['episodic'],
-            schedule: ['shifts', 'weekday'],
-            careMix: ['medical', 'either'],
-        },
-    },
-    {
         slug: 'clinical-nurse-specialist',
         affinities: {
             population: ['adults', 'any'],
@@ -459,11 +446,14 @@ const PROFILE_SEEDS: readonly ProfileSeed[] = [
     },
 ];
 
-/** Slugs the taxonomy actually publishes a specialty/APRN landing page for. */
+/**
+ * Slugs the taxonomy actually publishes a specialty/APRN landing page for. A
+ * category whose postings another board lists has no landing to open here.
+ */
 const PUBLISHED_SPECIALTY_SLUGS: readonly string[] = [
     ...CATEGORY_AXES.specialty,
     ...CATEGORY_AXES.aprn,
-];
+].filter((slug) => !OTHER_BOARD_CATEGORY_SLUGS.has(slug));
 
 /** Seeds whose slug left the taxonomy — never published, surfaced for the test. */
 export const UNKNOWN_PROFILE_SLUGS: readonly string[] = PROFILE_SEEDS.filter(

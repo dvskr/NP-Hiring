@@ -36,7 +36,7 @@ import { brand } from '@/config/brand';
 import { config } from '@/lib/config';
 import { indefiniteArticle } from '@/lib/display-text';
 import { TOOLS } from '@/app/tools/tools-registry';
-import { CATEGORY_AXES, ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
+import { CATEGORY_AXES, ALL_CATEGORY_SLUGS, OTHER_BOARD_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { SALARY_SPECIALTY_SLUGS } from '@/app/salary-guide/specialty/specialty-config';
 import { LICENSE_GUIDE_STATES } from '@/lib/blog-license-guides';
 import { STATS_LAST_REVIEWED } from '@/lib/stats-sources';
@@ -87,10 +87,10 @@ export const OUR_FACTS = {
     toolCount: TOOLS.length,
     /** NP clinical specialty category landing pages. */
     npSpecialtyCategoryCount: CATEGORY_AXES.specialty.length,
-    /** APRN cohort category landing pages (beyond NP specialties). */
-    aprnCategoryCount: CATEGORY_AXES.aprn.length,
-    /** All category landing pages under /jobs/<slug>. */
-    categoryPageCount: ALL_CATEGORY_SLUGS.length,
+    /** APRN category landing pages (beyond NP specialties), without a role another board lists. */
+    aprnCategoryCount: CATEGORY_AXES.aprn.filter((slug) => !OTHER_BOARD_CATEGORY_SLUGS.has(slug)).length,
+    /** All category landing pages under /jobs/<slug>, without a role another board lists. */
+    categoryPageCount: ALL_CATEGORY_SLUGS.filter((slug) => !OTHER_BOARD_CATEGORY_SLUGS.has(slug)).length,
     /** State licensure guides in the live series (50 states + DC). */
     licensureGuideCount: LICENSE_GUIDE_STATES.length,
     /** Specialty salary pages under /salary-guide/specialty. */

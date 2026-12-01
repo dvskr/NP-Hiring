@@ -40,18 +40,22 @@
  * a title that passes the pre-screen (WORKDAY_MAX_PAGES_PER_TERM,
  * WORKDAY_EMPTY_PAGES_BEFORE_STOP in lib/aggregators/workday.ts).
  *
+ * No nurse anesthesia term since 2026-12-01: those postings are listed on a
+ * board of their own (lib/profession-classifier.ts
+ * NON_NP_PROFESSION_CLASSES). The title pre-screen below still lets one
+ * through where another term finds it, as the relevance gate does: the class
+ * decides, not the title words.
+ *
  * Edit this file to add or remove terms. Adapter unchanged.
  */
 
 export const WORKDAY_SEARCH_TERMS: readonly string[] = [
-    // Role terms: every NP specialty and the APRN cohort.
+    // Role terms: every NP specialty and the APRN roles this board lists.
     'Nurse Practitioner',
     'APRN',
     'Advanced Practice Provider',
     'Advanced Practice Registered Nurse',
     'ARNP',
-    'Nurse Anesthetist',
-    'CRNA',
     'Nurse Midwife',
     'Clinical Nurse Specialist',
     // The inherited donor list, kept whole.

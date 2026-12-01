@@ -11,7 +11,7 @@ import {
     ROLE_TITLE_REGEX,
     TITLE_CONTEXT_WORDS,
 } from '@/config/niche/relevance';
-import { CATEGORY_AXES } from '@/lib/pseo/taxonomy-registry';
+import { CATEGORY_AXES, OTHER_BOARD_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { NON_NP_PROFESSION_CLASSES } from '@/lib/profession-classifier';
 import { extractSearchQueryIntent, buildSearchConditionSet } from '@/lib/search-query-intent';
 import { liveLinkWhere } from '@/lib/dead-link-threshold';
@@ -143,8 +143,9 @@ export function categoryFilterLabel(slug: string): string {
 
 /**
  * /jobs Specialty filter — the clinical specialty axis from the taxonomy
- * registry, then the APRN roles (owner decision D52, 2026-11-19: nurse
- * anesthesia alone had 723 live jobs no filter could reach), matched at
+ * registry, then the APRN roles this board lists (owner decision D52,
+ * 2026-11-19, less nurse anesthesia since 2026-12-01: those postings are
+ * listed on a board of their own, see NON_NP_PROFESSION_CLASSES), matched at
  * query time via the precomputed Job.categoryTags column (withTagFallback
  * keeps not-yet-backfilled rows visible through the ingest classifier's
  * legacy keyword OR). Option values ARE the registry slugs, so the filter
@@ -165,16 +166,15 @@ export interface SpecialtyFilterOption {
  * (lib/pseo/hub-category-links.ts). Option labels only: categoryFilterLabel
  * keeps the plain form, because a job alert created from the filter uses it
  * as a title substring (app/jobs/JobsPageClient.tsx), which
- * "Nurse Anesthesia (CRNA)" would never match.
+ * "Nurse Midwifery (CNM)" would never match.
  */
 const APRN_OPTION_LABELS: Readonly<Record<string, string>> = {
-    'anesthesia': 'Nurse Anesthesia (CRNA)',
     'midwifery': 'Nurse Midwifery (CNM)',
     'clinical-nurse-specialist': 'Clinical Nurse Specialist (CNS)',
 };
 
 export const SPECIALTY_FILTER_OPTIONS: readonly SpecialtyFilterOption[] =
-    [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn].map((slug) => ({
+    [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn].filter((slug) => !OTHER_BOARD_CATEGORY_SLUGS.has(slug)).map((slug) => ({
         value: slug,
         label: APRN_OPTION_LABELS[slug] ?? categoryFilterLabel(slug),
     }));

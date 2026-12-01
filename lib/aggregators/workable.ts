@@ -100,8 +100,6 @@ export const WORKABLE_SEARCH_QUERIES: readonly string[] = [
     'nurse practitioner',
     'APRN',
     'advanced practice',
-    'nurse anesthetist',
-    'CRNA',
     'midwife',
     'clinical nurse specialist',
 ];

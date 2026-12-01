@@ -28,7 +28,7 @@ import path from 'node:path';
 import { TOOLS, TOOL_PATHS } from '@/app/tools/tools-registry';
 import { config } from '@/lib/config';
 import { STAT_SOURCES } from '@/lib/stats-sources';
-import { CATEGORY_AXES } from '@/lib/pseo/taxonomy-registry';
+import { CATEGORY_AXES, OTHER_BOARD_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import {
   SALARY_SPECIALTY_PAGES,
   SALARY_SPECIALTY_SLUGS,
@@ -292,10 +292,10 @@ describe('specialty finder — profiles', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it('covers every specialty and APRN slug in the taxonomy', () => {
+  it('covers every specialty and APRN slug the board lists jobs for, and no other', () => {
     const covered = new Set(SPECIALTY_PROFILES.map((profile) => profile.slug));
     for (const slug of [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn]) {
-      expect(covered.has(slug)).toBe(true);
+      expect(covered.has(slug), slug).toBe(!OTHER_BOARD_CATEGORY_SLUGS.has(slug));
     }
   });
 
@@ -429,11 +429,16 @@ describe('specialty finder — scoring', () => {
       careMix: 'medical',
     };
     const matches = rankSpecialties(acuteShiftWork);
-    const emergencyIndex = matches.findIndex((match) => match.slug === 'emergency');
-    const anesthesiaIndex = matches.findIndex((match) => match.slug === 'anesthesia');
-    // Both score 8/8; emergency sits earlier in PROFILE_SEEDS, so it wins.
-    expect(matches[emergencyIndex].matchedCount).toBe(matches[anesthesiaIndex].matchedCount);
-    expect(emergencyIndex).toBeLessThan(anesthesiaIndex);
+    const order = SPECIALTY_PROFILES.map((profile) => profile.slug);
+    const ties = matches.slice(1).flatMap((match, index) => {
+      const before = matches[index];
+      return before.matchedCount === match.matchedCount ? [[before.slug, match.slug]] : [];
+    });
+    // Every neighbour on the same score stands in profile order.
+    expect(ties.length).toBeGreaterThan(0);
+    for (const [first, second] of ties) {
+      expect(order.indexOf(first), `${first} before ${second}`).toBeLessThan(order.indexOf(second));
+    }
     expect(matches[0].slug).toBe('emergency');
   });
 });

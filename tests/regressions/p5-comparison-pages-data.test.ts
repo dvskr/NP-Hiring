@@ -50,7 +50,7 @@ import { brand } from '@/config/brand';
 import { config } from '@/lib/config';
 import { indefiniteArticle } from '@/lib/display-text';
 import { TOOLS } from '@/app/tools/tools-registry';
-import { CATEGORY_AXES, ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
+import { CATEGORY_AXES, ALL_CATEGORY_SLUGS, OTHER_BOARD_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { SALARY_SPECIALTY_SLUGS } from '@/app/salary-guide/specialty/specialty-config';
 import { LICENSE_GUIDE_STATES } from '@/lib/blog-license-guides';
 
@@ -190,8 +190,11 @@ describe('compare-data: our side derives from the live product registries', () =
         expect(OUR_FACTS.postingDurationDays).toBe(config.durationDays);
         expect(OUR_FACTS.toolCount).toBe(TOOLS.length);
         expect(OUR_FACTS.npSpecialtyCategoryCount).toBe(CATEGORY_AXES.specialty.length);
-        expect(OUR_FACTS.aprnCategoryCount).toBe(CATEGORY_AXES.aprn.length);
-        expect(OUR_FACTS.categoryPageCount).toBe(ALL_CATEGORY_SLUGS.length);
+        // A role another board lists has no category page to count (2026-12-01).
+        const closed = [...OTHER_BOARD_CATEGORY_SLUGS];
+        expect(CATEGORY_AXES.aprn).toEqual(expect.arrayContaining(closed));
+        expect(OUR_FACTS.aprnCategoryCount).toBe(CATEGORY_AXES.aprn.length - closed.length);
+        expect(OUR_FACTS.categoryPageCount).toBe(ALL_CATEGORY_SLUGS.length - closed.length);
         expect(OUR_FACTS.licensureGuideCount).toBe(LICENSE_GUIDE_STATES.length);
         expect(OUR_FACTS.salarySpecialtyPageCount).toBe(SALARY_SPECIALTY_SLUGS.length);
     });

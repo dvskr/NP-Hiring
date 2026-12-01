@@ -199,10 +199,10 @@ export default async function ForEmployersPage() {
                     comparison table below deleted — we can verify what we list,
                     not who reads it. Restated as an inventory claim.
                     The scope must match the comparison-row note above and
-                    config/brand.ts: the board covers every NP specialty PLUS the
-                    APRN cohort (CRNA, CNM, CNS), which config/niche/relevance.ts
+                    config/brand.ts: the board covers every NP specialty PLUS
+                    two APRN roles (CNM, CNS), which config/niche/relevance.ts
                     matches and config/niche/credentials.ts offers as categories.
-                    A CRNA or CNM is an APRN, not a nurse practitioner, so
+                    A CNM is an APRN, not a nurse practitioner, so
                     "every job is an NP role" would be false for part of the
                     inventory. Both halves of the scope are named.
                     Live review item 8a (WP-5, 2026-08-21): even the two-cohort

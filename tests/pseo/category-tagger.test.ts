@@ -56,6 +56,10 @@ describe('NP specialty rules — obvious match / must-not-match', () => {
     });
     it('anesthesia: non-CRNA NP titles do not match', () => {
         expect(tags({ title: 'Family Nurse Practitioner' })).not.toContain('anesthesia');
+        // A nurse practitioner beside anesthesia is not a nurse anesthetist (2026-12-01).
+        expect(tags({ title: 'Pre-Anesthesia Nurse Practitioner' })).not.toContain('anesthesia');
+        expect(tags({ title: 'Advanced Practice Provider (APP), Pre-Anesthesia Testing' })).not.toContain('anesthesia');
+        expect(tags({ title: 'Acute Care Nurse Practitioner - Post Anesthesia Care' })).not.toContain('anesthesia');
     });
 
     it('midwifery: CNM titles match', () => {

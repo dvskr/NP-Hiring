@@ -2,7 +2,7 @@
  * Workday search terms and title pre-screen (lib/aggregators/search-terms/
  * workday.ts).
  *
- * The board lists every NP specialty plus CRNA, CNM and CNS, but until
+ * The board lists every NP specialty plus CNM and CNS, but until
  * 2026-11-12 the Workday adapter searched with the six psychiatric terms it
  * inherited and pre-screened titles on psychiatric words, so about 3,400
  * open NP/APRN postings at tenants already on the list were never fetched.
@@ -21,12 +21,15 @@ describe('WORKDAY_SEARCH_TERMS', () => {
             'Nurse Practitioner',
             'APRN',
             'Advanced Practice Provider',
-            'Nurse Anesthetist',
             'Nurse Midwife',
             'Clinical Nurse Specialist',
         ]) {
             expect(WORKDAY_SEARCH_TERMS).toContain(term);
         }
+    });
+
+    it('asks for no nurse anesthetist posting: a board of their own lists them (2026-12-01)', () => {
+        expect(WORKDAY_SEARCH_TERMS.filter((term) => /crna|anesthe/i.test(term))).toEqual([]);
     });
 
     it('keeps the psychiatric terms', () => {

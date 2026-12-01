@@ -15,8 +15,9 @@
  * ORDER MATTERS. A run makes at most ADZUNA_MAX_CALLS_PER_RUN calls
  * (lib/aggregators/adzuna.ts), newest postings first, up to
  * ADZUNA_MAX_PAGES_PER_QUERY pages per term. The broadest term comes
- * first, then the small terms, and the anesthesia terms last because they
- * are large and are the ones to cut when the call budget runs out.
+ * first, then the small terms. No nurse anesthesia term since 2026-12-01:
+ * those postings are listed on a board of their own
+ * (lib/profession-classifier.ts NON_NP_PROFESSION_CLASSES).
  *
  * Edit this file to add or remove a search term. Adapter unchanged.
  */
@@ -31,6 +32,4 @@ export const ADZUNA_SEARCH_QUERIES: readonly string[] = [
     'Advanced Practice Registered Nurse',
     'Nurse Midwife',
     'Clinical Nurse Specialist',
-    'CRNA',
-    'Nurse Anesthetist',
 ];

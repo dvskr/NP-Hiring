@@ -27,6 +27,6 @@ export function rolePlural(): string {
 /**
  * Who the site serves, for a description that introduces it: every nurse
  * practitioner specialty and the other advanced practice registered nurse
- * roles (CRNA, CNM, CNS).
+ * roles the board lists (CNM, CNS).
  */
 export const AUDIENCE_PROSE = 'nurse practitioners and other advanced practice registered nurses (APRNs)';
