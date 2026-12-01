@@ -9,6 +9,7 @@ import {
   parseFiltersFromParams,
   categoryFilterLabel,
   countActiveFilters,
+  JOB_TYPE_ROWS,
   SPECIALTY_FILTER_OPTIONS,
   type RecruitmentFilterState,
 } from '@/lib/filters';
@@ -16,6 +17,7 @@ import { ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { SALARY_FILTER_BUCKETS } from '@/config/niche/stats';
 import { trackSearch, trackFilterChange } from '@/lib/analytics';
 import { showsEmployerTypeFacet } from './employer-type-facet';
+import { jobTypeRowLabel, showsYourExperience } from './filter-panel-rows';
 
 // Human-readable names for the active-category pill — derived from the
 // taxonomy registry (single source of truth), so removed donor slugs can't
@@ -337,7 +339,7 @@ export default function LinkedInFilters() {
     filters.jobType.forEach(type => {
       pills.push({
         key: `jobType-${type}`,
-        label: type,
+        label: jobTypeRowLabel(type),
         onRemove: () => toggleArrayFilter('jobType', type),
       });
     });
@@ -527,16 +529,15 @@ export default function LinkedInFilters() {
                   position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)',
                   width: '15px', height: '15px', color: 'var(--text-tertiary)',
                 }} />
-                {/* Copy states what the matcher actually does (P6 #2): state
-                    name/code equals-match plus the 'Remote' alias
-                    (isRemoteLocationAlias → isRemote in lib/filters.ts).
-                    City matching was DELIBERATELY removed for cross-state
-                    collisions ("Kansas City, MO" inflating Kansas), so the
-                    placeholder must not promise it. */}
+                {/* Copy states what the matcher actually does (P6 #2,
+                    lib/filters.ts locationClause): 'Remote', a state name or
+                    code, a whole city name, or a city with its state. A part
+                    of a city name matches nothing: a contains match was
+                    DELIBERATELY removed ("Kansas City, MO" inflating Kansas). */}
                 <input
-                  aria-label="Filter by state or remote"
+                  aria-label="Filter by city, state or remote"
                   type="text"
-                  placeholder="State or 'Remote'"
+                  placeholder="City, state or 'Remote'"
                   value={locationInput}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLocationInput(e.target.value)}
                   className="li-filter-input"
@@ -584,36 +585,15 @@ export default function LinkedInFilters() {
 
             {/* Job Type */}
             <FilterSection title="Job Type">
-              <CheckboxFilter
-                label="Full-Time"
-                count={counts?.jobType['Full-Time'] || 0}
-                checked={filters.jobType.includes('Full-Time')}
-                onChange={() => toggleArrayFilter('jobType', 'Full-Time')}
-              />
-              <CheckboxFilter
-                label="Part-Time"
-                count={counts?.jobType['Part-Time'] || 0}
-                checked={filters.jobType.includes('Part-Time')}
-                onChange={() => toggleArrayFilter('jobType', 'Part-Time')}
-              />
-              <CheckboxFilter
-                label="Contract"
-                count={counts?.jobType['Contract'] || 0}
-                checked={filters.jobType.includes('Contract')}
-                onChange={() => toggleArrayFilter('jobType', 'Contract')}
-              />
-              <CheckboxFilter
-                label="Per Diem"
-                count={counts?.jobType['Per Diem'] || 0}
-                checked={filters.jobType.includes('Per Diem')}
-                onChange={() => toggleArrayFilter('jobType', 'Per Diem')}
-              />
-              <CheckboxFilter
-                label="Other"
-                count={counts?.jobType['Other'] || 0}
-                checked={filters.jobType.includes('Other')}
-                onChange={() => toggleArrayFilter('jobType', 'Other')}
-              />
+              {[...JOB_TYPE_ROWS.map((row) => row.label), 'Other'].map((type) => (
+                <CheckboxFilter
+                  key={type}
+                  label={jobTypeRowLabel(type)}
+                  count={counts?.jobType[type as keyof FilterCounts['jobType']] || 0}
+                  checked={filters.jobType.includes(type)}
+                  onChange={() => toggleArrayFilter('jobType', type)}
+                />
+              ))}
             </FilterSection>
 
             {/* Work Mode */}
@@ -720,6 +700,8 @@ export default function LinkedInFilters() {
                 }
               />
 
+              {showsYourExperience(counts, typeof filters.minYearsExperience === 'number') && (
+              <>
               <div style={{ borderTop: '1px solid rgba(0,0,0,0.06)', margin: '12px 0 8px' }} />
 
               <CheckboxFilter
@@ -746,6 +728,8 @@ export default function LinkedInFilters() {
                   setSingleFilter('minYearsExperience', filters.minYearsExperience === 5 ? null : 5)
                 }
               />
+              </>
+              )}
             </FilterSection>
 
             {/* Salary — bucket labels/values/count keys live in

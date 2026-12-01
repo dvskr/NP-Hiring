@@ -5,7 +5,9 @@ import {
     PSYCH_TITLE_SIGNALS,
     PSYCH_EMPLOYER_PATTERNS,
     NP_CREDENTIAL_SIGNALS,
+    NEVER_LISTED_TITLE_MARKERS,
     NON_PSYCH_EMPLOYER_BLOCKLIST,
+    NON_US_EMPLOYERS,
     ROLE_TITLE_REGEX,
     TITLE_CONTEXT_WORDS,
 } from '@/config/niche/relevance';
@@ -667,6 +669,15 @@ export const GLOBAL_EXCLUSIONS: Prisma.JobWhereInput[] = [
       },
     ],
   },
+  // Exclude titles that are never this board's job whatever credential they
+  // carry, and employers outside the United States a feed places in an
+  // American town (config/niche/relevance.ts). No rescue.
+  {
+    OR: [
+      ...NEVER_LISTED_TITLE_MARKERS.map((m): Prisma.JobWhereInput => ({ title: { contains: m, mode: 'insensitive' } })),
+      ...NON_US_EMPLOYERS.map((e): Prisma.JobWhereInput => ({ employer: { contains: e, mode: 'insensitive' } })),
+    ],
+  },
 ];
 
 /**
@@ -831,16 +842,58 @@ export function workModeClause(workMode: readonly string[]): Prisma.JobWhereInpu
   return conditions.length > 0 ? { OR: conditions } : null;
 }
 
+/**
+ * The job type rows of the /jobs sidebar and the stored types each one
+ * selects: a "PRN" posting is per diem work, and a locum posting has a row of
+ * its own. Every stored type of a listed posting is read by one row, so no
+ * posting is reachable by none (2026-12-01: locum and PRN postings were). A
+ * posting whose source names no type is under 'Other', which the sidebar
+ * calls "Not stated".
+ */
+export const JOB_TYPE_ROWS: ReadonlyArray<{ readonly label: string; readonly reads: readonly string[] }> = [
+  { label: 'Full-Time', reads: ['Full-Time'] },
+  { label: 'Part-Time', reads: ['Part-Time'] },
+  { label: 'Contract', reads: ['Contract'] },
+  { label: 'Per Diem', reads: ['Per Diem', 'PRN'] },
+  { label: 'Locum Tenens', reads: ['Locum Tenens'] },
+];
+
+/** The stored types a requested job type selects: its row's, or itself (a link made before the rows were). */
+function jobTypeReads(requested: string): readonly string[] {
+  return JOB_TYPE_ROWS.find((row) => row.label === requested)?.reads ?? [requested];
+}
+
 export function jobTypeClause(jobType: readonly string[]): Prisma.JobWhereInput | null {
   if (jobType.length === 0) return null;
   const hasOther = jobType.includes('Other');
-  const namedTypes = jobType.filter((t) => t !== 'Other');
+  const namedTypes = jobType.filter((t) => t !== 'Other').flatMap(jobTypeReads);
   if (hasOther && namedTypes.length > 0) {
     // Match named types OR NULL
     return { OR: [{ jobType: { in: namedTypes } }, { jobType: null }] };
   }
   if (hasOther) return { jobType: null };
   return { jobType: { in: namedTypes } };
+}
+
+/**
+ * The place typed into the /jobs location box, in every shape its copy
+ * promises: "Remote" (isRemoteLocationAlias), a state ("Texas" or "TX"), a
+ * city ("Austin"), and a city with its state ("Austin, TX"). A city is
+ * matched whole and never as a part of a longer name: a contains match is
+ * what counted "Kansas City, MO" under Kansas, the reason the box answered
+ * states alone until 2026-12-01. null for a blank box.
+ */
+export function locationClause(location: string): Prisma.JobWhereInput | null {
+  const typed = location.trim();
+  if (!typed) return null;
+  if (isRemoteLocationAlias(typed)) return { isRemote: true };
+  const inState = (state: string): Prisma.JobWhereInput[] => [
+    { state: { equals: state, mode: 'insensitive' } },
+    { stateCode: { equals: state, mode: 'insensitive' } },
+  ];
+  const [city, state] = typed.split(',').map((part) => part.trim());
+  if (city && state) return { city: { equals: city, mode: 'insensitive' }, OR: inState(state) };
+  return { OR: [...inState(typed), { city: { equals: typed, mode: 'insensitive' } }] };
 }
 
 export function salaryClause(salaryMin: number | null): Prisma.JobWhereInput | null {
@@ -1048,24 +1101,13 @@ export function buildWhereClause(
   if (facets.salary) andConditions.push(facets.salary);
   if (facets.postedWithin) andConditions.push(facets.postedWithin);
 
-  // Location. Mirrors /jobs/state/[s] composition: state name OR state
-  // code, plus the 'Remote' alias the location box advertises (see
-  // isRemoteLocationAlias — maps to the isRemote boolean rather than a
-  // state-column string match that can never hit). City matching was
-  // DELIBERATELY removed and must stay removed: `city contains <location>`
-  // inflated Kansas counts via "Kansas City, MO" and similar cross-state
-  // name collisions.
+  // Location (locationClause): 'Remote', a state name or code, a city, or a
+  // city with its state. A city `contains` match was DELIBERATELY removed and
+  // must stay removed: it inflated Kansas counts via "Kansas City, MO" and
+  // similar cross-state name collisions. A whole city name cannot.
   if (filters.location) {
-    if (isRemoteLocationAlias(filters.location)) {
-      andConditions.push({ isRemote: true });
-    } else {
-      andConditions.push({
-        OR: [
-          { state: { equals: filters.location, mode: 'insensitive' } },
-          { stateCode: { equals: filters.location, mode: 'insensitive' } },
-        ],
-      });
-    }
+    const location = locationClause(filters.location);
+    if (location) andConditions.push(location);
   }
 
   // Precise city + state match (from metro/city page CTAs)

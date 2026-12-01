@@ -41,6 +41,7 @@ import {
     CATCH_ALL_TERM,
     TITLE_CONTEXT_WORDS,
     WRONG_ROLE_CO_OCCURRENCE_EXCEPTIONS,
+    NEVER_LISTED_TITLE_MARKERS,
     NON_NP_PROVIDER_TITLE_PATTERNS,
     PA_ONLY_TITLE_PATTERNS,
     PA_BARE_TITLE_PATTERN,
@@ -106,6 +107,9 @@ function hasPositiveKeyword(haystack: string, combinedText: string): boolean {
  *     OR is a dual-role NP-or-PA posting (those are wanted by design).
  */
 function hasHardProviderClassVeto(titleLower: string, dualRole: boolean): boolean {
+    // Never this board's job, whatever credential the title carries.
+    if (NEVER_LISTED_TITLE_MARKERS.some((marker) => titleLower.includes(marker))) return true;
+
     const titleHasNpToken =
         TITLE_CONTEXT_WORDS.some((t) => titleLower.includes(t)) ||
         ROLE_TITLE_REGEX.test(titleLower);

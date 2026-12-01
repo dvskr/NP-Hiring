@@ -688,6 +688,26 @@ export const NON_NP_PROVIDER_TITLE_PATTERNS: readonly RegExp[] = [
 ];
 
 /**
+ * Titles that are never this board's job, whatever credential they carry: an
+ * aide to a provider, a placement for an enrolled student, and the
+ * psychiatrist a posting hires to supervise its nurse practitioners
+ * (2026-12-01). Read by both gates: the ingest gate (lib/utils/job-filter.ts)
+ * and the listings (lib/filters.ts GLOBAL_EXCLUSIONS). Lowercase substrings.
+ */
+export const NEVER_LISTED_TITLE_MARKERS: readonly string[] = [
+    'provider aide',
+    'advanced practice student',
+    'supervising psychiatrist',
+];
+
+/**
+ * Employers outside the United States whose postings a job feed places in an
+ * American town of the same name ("Orange, California" for Orange, New South
+ * Wales). Read by the listings only. Lowercase substrings of the employer.
+ */
+export const NON_US_EMPLOYERS: readonly string[] = ['nsw health', 'hse mid west'];
+
+/**
  * PA-only title signals (review 1c — the Ascend '(PA),' posting). The
  * space-padded ' pa ' negative cannot see '(PA),'; these word-boundary
  * patterns can. The engine skips this veto when the title carries an NP

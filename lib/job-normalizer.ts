@@ -11,6 +11,8 @@ import { cleanDescription } from './description-cleaner';
 import { structureDescription } from './description-structure';
 import { findCanonicalName } from './company-normalizer';
 import { classifyJobTags } from './pseo/category-tagger';
+import { deriveExperienceLabel } from './experience-label';
+import { statedMinimumYears } from './stated-years';
 import { interpretJobTypeValue, resolveJobType as resolveJobTypeFromSources } from './job-type-detection';
 import { detectMode, detectAtsRemoteType, mapAtsWorkMode, withoutNegatedModeStatements } from './work-mode-detection';
 import { resolveLocationFallback, storedLocality } from './location-fallback';
@@ -1379,10 +1381,13 @@ export function normalizeJobWithReason(rawJob: Record<string, unknown>, source: 
     // CQ-05: the classifier sees the same structured fields the row stores:
     // the reconciled work mode (isRemote and isHybrid, so a hybrid role is
     // never tagged remote) and the stored employer name (the VA rule reads
-    // it). Aggregated ingest does not know newGradFriendly or
-    // minYearsExperience yet; the enrichment pass that fills them recomputes
-    // the tags (lib/ingestion-service.ts).
+    // it). Aggregated ingest does not know newGradFriendly yet; the
+    // enrichment pass that fills it recomputes the tags
+    // (lib/ingestion-service.ts).
     const canonicalEmployer = canonicalizeEmployerName(employer);
+    // The least experience the text requires: what the /jobs "I have N+
+    // years" rows compare with. null for a posting that states none.
+    const statedYears = statedMinimumYears(fullDescription);
     const categoryTags = classifyJobTags({
       title,
       description: fullDescription,
@@ -1403,14 +1408,16 @@ export function normalizeJobWithReason(rawJob: Record<string, unknown>, source: 
         jobType,
         mode,
         experienceLevel,
-        // Phase 0 (runbook §2). Aggregated ingest leaves these null;
-        // the cron enrichment job in Phase 2 (#4) + backfill (P0.4)
-        // populate them downstream.
-        minYearsExperience: null,
-        maxYearsExperience: null,
+        // The years the text states, with the label that says them
+        // (lib/stated-years.ts); null for a posting that states none. A
+        // renewal fills a stored posting that has none.
+        minYearsExperience: statedYears?.min ?? null,
+        maxYearsExperience: statedYears?.max ?? null,
         newGradFriendly: false,
         experienceQualifier: null,
-        experienceLabel: null,
+        experienceLabel: statedYears
+          ? deriveExperienceLabel({ minYearsExperience: statedYears.min, maxYearsExperience: statedYears.max, newGradFriendly: false })
+          : null,
         description: fullDescription,
         descriptionSummary: summary,
         categoryTags,

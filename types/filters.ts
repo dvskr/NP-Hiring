@@ -31,6 +31,7 @@ export interface FilterCounts {
     'Part-Time': number;
     'Contract': number;
     'Per Diem': number;
+    'Locum Tenens': number;
     'Other': number;
   };
   salary: {
