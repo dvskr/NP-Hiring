@@ -351,7 +351,7 @@ export default function ApplicantsTab() {
                 </div>
 
                 {/* Filters & Sorting — Clay Controls */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
+                <div className="appl-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
                     {jobs.length > 1 && (
                         <select
                             value={jobFilter}
@@ -488,7 +488,7 @@ export default function ApplicantsTab() {
                                     {/* Row 1: Candidate info + Actions */}
                                     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '16px' }}>
                                         {/* Candidate Info */}
-                                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 0 }}>
+                                        <div className="appl-who" style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 0 }}>
                                             {/* Select Checkbox */}
                                             <button
                                                 onClick={() => toggleSelect(app.id)}
@@ -561,7 +561,7 @@ export default function ApplicantsTab() {
 
                                                 {/* Notes */}
                                                 {editingNotes === app.id ? (
-                                                    <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+                                                    <div className="appl-notes" style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
                                                         <input
                                                             type="text"
                                                             value={notesValue}
@@ -608,7 +608,7 @@ export default function ApplicantsTab() {
                                         </div>
 
                                         {/* Actions — stays pinned right */}
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                                        <div className="appl-side" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                                             {/* Message Button — active postings only, as the send route requires */}
                                             {app.job.isActive && (
                                                 <button
@@ -869,6 +869,16 @@ export default function ApplicantsTab() {
                 .app-card:hover {
                     box-shadow: 8px 8px 20px rgba(0,0,0,0.08), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02) !important;
                     transform: translateY(-1px);
+                }
+                /* A phone: the candidate's words take the card's width (they
+                   had 70 pixels beside the buttons), the buttons stand under
+                   them, and the job filter stops at the screen's edge. */
+                @media (max-width: 760px) {
+                    .appl-filters > select { min-width: 0; max-width: 100%; }
+                    .appl-who { flex: 1 1 100% !important; }
+                    .appl-side { flex: 1 1 100%; justify-content: flex-end; }
+                    .appl-notes { flex-wrap: wrap; }
+                    .appl-notes > input { flex: 1 1 100% !important; min-width: 0; }
                 }
                 .app-name-link:hover { color: #BE185D !important; }
                 .app-notes-btn:hover { color: #BE185D !important; }

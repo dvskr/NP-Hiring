@@ -496,7 +496,7 @@ export default function SavedJobsPage() {
             <>
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
                 gap: '16px',
             }}>
                 {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -682,7 +682,7 @@ export default function SavedJobsPage() {
         {!savedLoading && !error && activeTab === 'saved' && savedIds.length > 0 && (
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
                 gap: '16px',
             }}>
                 {/* Mounted with the grid, so the impression fires when the
@@ -754,7 +754,7 @@ export default function SavedJobsPage() {
         {!appliedLoading && !appliedError && activeTab === 'applied' && appliedJobs.length > 0 && (
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
                 gap: '16px',
             }}>
                 {appliedJobsData.map((job: Job, i: number) => {

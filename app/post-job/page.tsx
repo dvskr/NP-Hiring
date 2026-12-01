@@ -252,7 +252,7 @@ function StepProgressBar({ currentStep, onStepClick, completedSteps }: {
         const isClickable = isCompleted || step.id <= currentStep;
 
         return (
-          <div key={step.id} style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+          <div key={step.id} className="step-item" style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <button
               onClick={() => isClickable && onStepClick(step.id)}
               className="step-btn"
@@ -293,9 +293,11 @@ function StepProgressBar({ currentStep, onStepClick, completedSteps }: {
           .step-btn { padding: 8px !important; }
         }
         /* A phone: shorter lines between the steps, so the last step is not
-           cut by the card's edge on a screen of 360 pixels. */
+           cut by the card's edge on a screen of 360 pixels, and it ends at
+           that edge instead of leaving a gap after it. */
         @media (max-width: 760px) {
           .step-line { min-width: 4px !important; margin: 0 4px !important; }
+          .step-item:last-of-type { flex: 0 0 auto !important; }
         }
       `}</style>
     </div>
@@ -1426,7 +1428,7 @@ function PostJobContent() {
                 {/* Benefits */}
                 <div>
                   <Label>Benefits & Perks</Label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '8px' }}>
+                  <div className="benefit-pills" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '8px' }}>
                     {BENEFIT_OPTIONS.map((benefit) => {
                       const selected = watch('benefits')?.includes(benefit);
                       return (
@@ -1609,6 +1611,11 @@ function PostJobContent() {
         .wizard-nav-btn:hover { transform: translateY(-1px); }
         .wizard-next-btn:hover { transform: translateY(-1px); box-shadow: 6px 6px 16px rgba(190,24,93,0.3), inset 1px 1px 2px rgba(255,255,255,0.15) !important; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        /* A phone: the next button takes the rest of its row ("Continue to
+           Preview" has a row of its own and left half of it blank). */
+        @media (max-width: 760px) {
+          .wizard-next-btn { flex: 1 1 auto; justify-content: center; }
+        }
       `}</style>
 
       {confirm && (

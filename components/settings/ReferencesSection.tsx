@@ -149,7 +149,7 @@ export default function ReferencesSection({ showMsg }: Props) {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: showForm ? '20px' : '16px' }}>
                             {refs.map((r) => (
                                 <div key={r.id}>
-                                    <div style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div className="row-actions" style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                         <div style={{ flex: 1 }}>
                                             <span style={{ fontWeight: 700, fontSize: '14px', color: clayPalette.textPrimary }}>{r.fullName}</span>
                                             <div style={{ fontSize: '13px', color: clayPalette.textSecondary, marginTop: '2px' }}>

@@ -307,7 +307,7 @@ export default function WorkExperienceSection({ showMsg }: Props) {
                             {entries.map((w) => (
                                 <div key={w.id}>
                                     <div style={{ ...clayInnerCard, padding: 0, overflow: 'hidden' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', cursor: 'pointer' }}
+                                        <div className="row-actions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', cursor: 'pointer' }}
                                             onClick={() => setExpandedCard(expandedCard === w.id ? null : w.id)}>
                                             <div style={{ flex: 1 }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>

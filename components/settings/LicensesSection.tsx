@@ -279,7 +279,7 @@ export default function LicensesSection({ showMsg }: Props) {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: showForm ? '20px' : '16px' }}>
                             {licenses.map((lic) => (
                                 <div key={lic.id}>
-                                    <div style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div className="row-actions" style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                                                 <span style={{ fontWeight: 700, fontSize: '14px', color: clayPalette.textPrimary }}>

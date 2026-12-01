@@ -210,6 +210,15 @@
     text-align: left !important;
   }
 
+  /* Four short figures under the row's name (an employer's job analytics). */
+  .phone-split-4 tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 10px 12px;
+  }
+  .phone-split-4 tbody tr {
+    margin-top: 6px;
+  }
+
   /* ── A table of figures keeps its columns and fits its box: the heads
      wrap and the cells close up, where one line per cell ran the last
      columns, and the source line under the table, out of sight. ── */
@@ -361,6 +370,49 @@
   }
   .jc-foot :is(.jc-cta, .jc-apply-btn, .jc-easy-apply-btn) {
     white-space: nowrap;
+  }
+
+  /* ── Post-a-job and edit forms: the benefits sit side by side (one to a row
+     left the right half of the card blank), and a new screening question has
+     a row to itself, its answer type and the add button the next (the button
+     ran out of the card). ── */
+  .benefit-pills {
+    display: flex !important;
+    flex-wrap: wrap;
+  }
+  .question-add {
+    flex-wrap: wrap;
+  }
+  .question-add > input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .question-add > select {
+    flex: 1 1 auto;
+  }
+
+  /* ── Signed-in pages: a settings row's words take the card's width and its
+     buttons stand under them; a row marked phone-wrap (the talent pool's
+     credits, the heading of the analytics table) wraps rather than break its
+     words and its button; the plan tile shows its words whole. ── */
+  .row-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .row-actions > :first-child {
+    flex: 1 1 100% !important;
+  }
+  .row-actions > :last-child {
+    margin-left: 0 !important;
+  }
+  .phone-wrap {
+    flex-wrap: wrap;
+  }
+  .phone-wrap > button {
+    white-space: nowrap;
+  }
+  .usage-tiles p {
+    white-space: normal !important;
   }
 
   /* ── "Message Employer" in a job page's apply bar, and "View all" beside a

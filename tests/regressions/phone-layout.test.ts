@@ -23,6 +23,11 @@
  *     keeps the guide names in view while it does
  *   - the install banner sits above the bottom bar, opaque, and stays off the
  *     pages whose own bar holds that strip
+ *   - the post-a-job and edit forms: benefits side by side, the add button of
+ *     a screening question inside its card, the steps across their card; the
+ *     post preview gives the job back the room its frames took
+ *   - the signed-in pages: a row's status and buttons stand under its words,
+ *     and an employer's job filter stops at the screen's edge
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -609,6 +614,116 @@ describe('the guides comparison table on a phone', () => {
         const rules = /\.gd-compare-hint \{ display: none; \}\s*@media \(max-width: 635px\) \{([\s\S]*?)\n {2}\}/.exec(html)?.[1] ?? '';
         expect(rules).toMatch(/\.gd-compare-hint \{ display: flex;/);
         expect(rules).toMatch(/\.gd-compare \.stk-table tr > th:first-child \{ position: sticky; left: 0;/);
+    });
+});
+
+describe('the post-a-job and edit forms on a phone', () => {
+    const FORMS = ['app/post-job/page.tsx', 'app/jobs/edit/[token]/page.tsx'] as const;
+
+    it.each(FORMS)('%s sets the benefits side by side and spreads its steps across their card', (file) => {
+        const page = readCode(file);
+        expect(page).toMatch(/<div className="benefit-pills" style=\{\{ display: 'grid'/);
+        expect(page).toContain('className="step-item"');
+        expect(page).toContain('<div className="step-line" style={{');
+        const phone = phoneBlockAfter(page, 'step-btn { padding: 8px !important; }');
+        expect(phone).toMatch(/\.step-line \{ min-width: 4px !important;/);
+        expect(phone).toMatch(/\.step-item:last-of-type \{ flex: 0 0 auto !important; \}/);
+        const pills = innerRules(css).find((r) => r.selector === '.benefit-pills');
+        expect(pills?.body).toMatch(/display: flex !important;/);
+        expect(pills?.body).toMatch(/flex-wrap: wrap;/);
+    });
+
+    it('keeps the add button of a new screening question inside its card: the question has a row to itself', () => {
+        expect(readCode('components/ScreeningQuestionsBuilder.tsx')).toContain('className="question-add flex gap-2"');
+        const rules = innerRules(css);
+        expect(rules.find((r) => r.selector === '.question-add')?.body).toMatch(/flex-wrap: wrap;/);
+        const field = rules.find((r) => r.selector === '.question-add > input')?.body ?? '';
+        expect(field).toMatch(/flex: 1 1 100%;/);
+        expect(field).toMatch(/min-width: 0;/);
+    });
+
+    it('gives the next button the rest of its row', () => {
+        expect(phoneBlockAfter(readCode(FORMS[0]), '.wizard-next-btn:hover')).toMatch(/\.wizard-next-btn \{ flex: 1 1 auto; justify-content: center; \}/);
+    });
+
+    it('gives the previewed job the room its frames took, and keeps the bar\'s labels on one line', () => {
+        const page = readCode('app/post-job/preview/page.tsx');
+        expect(page.match(/<div className="preview-section" style=\{\{ \.\.\.cardBase/g)).toHaveLength(2);
+        expect(page.match(/<div className="preview-frame" style=\{\{/g)).toHaveLength(2);
+        const phone = phoneBlockAfter(page, '.preview-page { padding-bottom: 140px; }');
+        expect(phone).toMatch(/\.preview-section \{ padding: 16px 8px !important; \}/);
+        expect(phone).toMatch(/\.preview-frame \{ padding: 4px !important; \}/);
+        expect(phone).toMatch(/\.preview-btn, \.preview-btn-primary \{[^}]*white-space: nowrap;/);
+    });
+});
+
+describe('the signed-in pages on a phone', () => {
+    it('My Applications: the status and the buttons stand under the words', () => {
+        const page = readCode('app/my-applications/page.tsx');
+        for (const cls of ['app-row', 'app-main', 'app-employer', 'app-side']) expect(page, cls).toContain(`className="${cls}"`);
+        const phone = phoneBlockAfter(page, '.app-title:hover');
+        expect(phone).toMatch(/\.app-row \{ flex-wrap: wrap; \}/);
+        expect(phone).toMatch(/\.app-main \{ flex: 1 1 calc\(100% - 60px\) !important; \}/);
+        expect(phone).toMatch(/\.app-side \{ flex: 1 1 100%; flex-direction: row !important;/);
+    });
+
+    it('the dashboard: a job row\'s words take its width, its status and date stand under them', () => {
+        const page = readCode('components/dashboard/DashboardContent.tsx');
+        expect(page.match(/className="mini-job"/g)).toHaveLength(2);
+        for (const cls of ['mini-job-icon', 'mini-job-text', 'mini-job-title', 'mini-job-dot', 'mini-job-side']) expect(page, cls).toContain(`className="${cls}"`);
+        const phone = phoneBlockAfter(page, '.dash-view-all:hover');
+        expect(phone).toMatch(/\.mini-job \{ flex-wrap: wrap;/);
+        expect(phone).toMatch(/\.mini-job-text \{ flex: 1 1 100% !important; \}/);
+        expect(phone).toMatch(/\.mini-job-side \{ width: 100%; flex-direction: row !important;/);
+    });
+
+    it.each(['Licenses', 'Certifications', 'Education', 'WorkExperience', 'References'])('settings, %s: a row\'s buttons stand under its words', (name) => {
+        expect(readCode(`components/settings/${name}Section.tsx`)).toContain('<div className="row-actions" style={{');
+        const rules = innerRules(css);
+        expect(rules.find((r) => r.selector === '.row-actions')?.body).toMatch(/flex-wrap: wrap;/);
+        expect(rules.find((r) => r.selector === '.row-actions > :first-child')?.body).toMatch(/flex: 1 1 100% !important;/);
+    });
+
+    it('an employer\'s applicants: the words take the card, and the job filter stops at the screen\'s edge', () => {
+        const tab = readCode('components/employer/ApplicantsTab.tsx');
+        for (const cls of ['appl-filters', 'appl-who', 'appl-notes', 'appl-side']) expect(tab, cls).toContain(`className="${cls}"`);
+        const phone = phoneBlockAfter(tab, '.app-card:hover');
+        expect(phone).toMatch(/\.appl-filters > select \{ min-width: 0; max-width: 100%; \}/);
+        expect(phone).toMatch(/\.appl-who \{ flex: 1 1 100% !important; \}/);
+        expect(phone).toMatch(/\.appl-side \{ flex: 1 1 100%;/);
+        expect(phone).toMatch(/\.appl-notes > input \{ flex: 1 1 100% !important; min-width: 0; \}/);
+    });
+
+    it('an employer\'s job analytics: a job\'s name over its four figures', () => {
+        const page = readCode('app/employer/analytics/EmployerAnalyticsClient.tsx');
+        expect(page).toContain('<table className="phone-split phone-split-4" style={{');
+        // The name, then the four cells the rule sets in a row.
+        expect(page.slice(page.indexOf('<thead>'), page.indexOf('</thead>')).match(/<th\b/g)).toHaveLength(5);
+        expect(innerRules(css).find((r) => r.selector === '.phone-split-4 tr')?.body).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+    });
+
+    it('the talent pool\'s credits row wraps, its button label whole; the plan tile shows its words', () => {
+        expect(readCode('components/employer/CandidateSearchClient.tsx')).toContain('<div className="phone-wrap" style={{');
+        expect(readCode('app/employer/analytics/EmployerAnalyticsClient.tsx')).toContain('<div className="phone-wrap" style={{');
+        expect(readCode('components/employer/UsageWidget.tsx')).toContain('<div className="usage-tiles" style={{');
+        const rules = innerRules(css);
+        expect(rules.find((r) => r.selector === '.phone-wrap')?.body).toMatch(/flex-wrap: wrap;/);
+        expect(rules.find((r) => r.selector === '.phone-wrap > button')?.body).toMatch(/white-space: nowrap;/);
+        expect(rules.find((r) => r.selector === '.usage-tiles p')?.body).toMatch(/white-space: normal !important;/);
+    });
+});
+
+describe('a grid that fills its box', () => {
+    it('never asks for a column wider than a 320 pixel screen leaves it', () => {
+        const offenders: string[] = [];
+        for (const [file, code] of CODE) {
+            // The admin panel has its own phone layout and test (tests/regressions/admin-phone.test.ts).
+            if (/^(app|components)\/admin\//.test(file)) continue;
+            for (const m of code.matchAll(/repeat\(auto-fi(?:t|ll), ?minmax\((\d+)px/g)) {
+                if (Number(m[1]) > 280) offenders.push(`${file}: ${m[0]}`);
+            }
+        }
+        expect(offenders).toEqual([]);
     });
 });
 

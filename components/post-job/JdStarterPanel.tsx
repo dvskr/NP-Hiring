@@ -176,7 +176,7 @@ const sx = {
   } satisfies React.CSSProperties,
   pathGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
     gap: '12px',
   } satisfies React.CSSProperties,
   pathCard: {
@@ -812,7 +812,7 @@ function EmptyStateHero({
       {/* AI promoted to primary CTA; "Write from scratch" stays as the
           fallback. Templates are demoted to a secondary text link below
           to discourage paste-and-go duplicate-content patterns. */}
-      <div style={{ ...sx.pathGrid, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+      <div style={{ ...sx.pathGrid, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
         <PathCard
           icon={<Sparkles size={20} />}
           label="Generate with AI"
@@ -1131,7 +1131,7 @@ function TemplatePicker({
                 You have not saved any templates yet.
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 10 }}>
                 {customTemplates.map((c) => (
                   <CustomTemplateCard
                     key={c.id}
@@ -1154,7 +1154,7 @@ function TemplatePicker({
                 {TEMPLATE_CATEGORY_LABELS[group.category]}
               </h4>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 10 }}>
               {group.items.map((t) => (
                 <TemplateCard key={t.id} template={t} onPick={() => onPick(t.id)} />
               ))}
