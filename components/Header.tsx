@@ -78,13 +78,15 @@ export default function Header() {
           pill stays opaque when the page scrolls — without it, content slips
           up through the transparent strip and renders behind the nav.
           pointer-events: none stays on the wrapper so clicks pass through to
-          the page below the nav. */}
+          the page below the nav. A page may give the strip its own ground
+          through --site-header-strip (the 404's graph paper, app/not-found.css);
+          every other page leaves it unset and gets the page colour. */}
       <div
         className="fixed top-0 left-0 right-0 z-[100]"
         style={{
           padding: '18px 16px',
           pointerEvents: 'none',
-          background: '#F5F0EB',
+          background: 'var(--site-header-strip, #F5F0EB)',
         }}
       >
         <header

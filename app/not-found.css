@@ -18,6 +18,28 @@
 #main-content:has(.nb-404) {
   padding-top: 0;
 }
+
+/* The graph paper runs from the very top of the page, behind the floating
+   header, as the artboard draws it. The body draws it, so its lines start
+   at the page's top edge, where the header's fixed strip starts too. The
+   strip takes the same paper through --site-header-strip (components/
+   Header.tsx), so at the top of the page its lines meet the page's. The
+   main, which draws the paper on the other name badge pages, lets the
+   body's show through. A browser without :has() keeps the plain strip. */
+body:has(.nb-404) {
+  --site-header-strip:
+    linear-gradient(rgba(122, 28, 43, 0.08) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(122, 28, 43, 0.08) 1px, transparent 1px) 0 0 / 44px 44px,
+    #F5F0EB;
+  background-image:
+    linear-gradient(rgba(122, 28, 43, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 28, 43, 0.08) 1px, transparent 1px);
+  background-position: 0 0;
+  background-size: 44px 44px;
+}
+body #main-content:has(.nb-404) {
+  background: none;
+}
 .nb-404 {
   box-sizing: border-box;
   overflow-x: clip;
