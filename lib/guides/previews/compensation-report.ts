@@ -23,8 +23,8 @@ export const COMPENSATION_REPORT_PREVIEW: GuidePreview = {
     },
     h1: 'Nurse Practitioner Compensation: The 2026 NP Compensation Report',
     intro: "Nurse practitioner compensation in 2026 starts from one baseline: a $132,300 median wage, or $63.61 an hour, in May 2025, according to BLS. The middle half of NPs earned $117,990 to $156,700, and the top 10% more than $174,420. California paid the most, with a $168,520 median. The summary's pay tables and all of Chapter 1 are below, with the pay curve from Chapter 2.",
-    edition: { name: 'January 2027', updated: '2026-11-27' },
-    contentDate: '2026-11-27',
+    edition: { name: 'January 2027', updated: '2026-12-03' },
+    contentDate: '2026-12-03',
     excerpt: {
         heading: "Read the summary's pay tables and Chapter 1",
         note: 'Printed pages 1, 2, 5 and 6 of the report: pay at a glance, the top-paying states, how the report ranks its five sources, and the opening of Chapter 2 with the BLS percentile table.',

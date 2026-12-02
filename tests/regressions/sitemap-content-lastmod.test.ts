@@ -221,13 +221,15 @@ const GUIDES_UPDATE_DAY = '2026-11-26';
 const GUIDES_UPDATE_PAGES: readonly string[] = ['/guides', '/guides/[slug]'];
 
 /**
- * The UTC day this board's six own guides got their preview pages
- * (lib/guides/previews): each page is listed with its preview's
- * contentDate, the later of that and the template's copy date. The bundles
- * keep the template's date. Same rule: move this constant and the previews'
- * contentDate together if they ship later.
+ * The UTC day this board's six own guide preview pages (lib/guides/previews)
+ * last changed: 2026-12-03, when the January 2027 edition was rechecked
+ * against DEA's final telemedicine rule and each page's edition line moved to
+ * that day (the pages first shipped on 2026-11-27). Each page is listed with
+ * its preview's contentDate, the later of that and the template's copy date.
+ * The bundles keep the template's date. Same rule: move this constant and the
+ * previews' contentDate together if they ship later.
  */
-const GUIDE_PREVIEWS_DAY = '2026-11-27';
+const GUIDE_PREVIEWS_DAY = '2026-12-03';
 
 /** The day a listed product page carries: its preview's day, or the template's. */
 const guidePageDay = (slug: string): string => (getGuidePreview(slug) ? GUIDE_PREVIEWS_DAY : GUIDES_UPDATE_DAY);

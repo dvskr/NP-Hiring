@@ -24,9 +24,9 @@ export const TELEHEALTH_PLAYBOOK_PREVIEW: GuidePreview = {
     },
     h1: 'How to Get an NP License in Multiple States: The Telehealth NP Playbook',
     intro: "For a telehealth visit, the patient's physical location decides which state's law applies, so plan on an RN license or NLC privilege and an APRN license in your population focus for each state where your patients sit. The NLC covers only the RN license, and the APRN Compact is enacted in 4 of the 7 states it needs, so a multistate APRN license does not exist yet.",
-    edition: { name: 'January 2027', updated: '2026-11-27' },
+    edition: { name: 'January 2027', updated: '2026-12-03' },
     summary: 'How to license across states, decide whether you need DEA, plan controlled-substance prescribing by telehealth, bill correctly, judge a platform job and price your time.',
-    contentDate: '2026-11-27',
+    contentDate: '2026-12-03',
     excerpt: {
         heading: 'Read Chapter 2: Licensing Across State Lines',
         note: "Printed pages 5 to 8 and 11 of the playbook: the patient-location rule, the RN and APRN layers, the NLC's October 2026 status, the APRN Compact, and what telehealth platforms look for in your first states.",

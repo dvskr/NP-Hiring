@@ -22,8 +22,8 @@ export const FIRST_YEAR_PLAYBOOK_PREVIEW: GuidePreview = {
     },
     h1: 'Collaborative Agreements for Nurse Practitioners, from the First-Year NP Playbook',
     intro: 'If your first NP job is in one of the 23 states AANP classifies as reduced or restricted practice, a collaborative, supervisory or similar agreement shapes your daily work, and several full-practice states require one during a transition period. Chapter 5 of the First-Year NP Playbook, below, shows where you will need one, how to find a collaborator, what to pay and every term to check.',
-    edition: { name: 'January 2027', updated: '2026-11-27' },
-    contentDate: '2026-11-27',
+    edition: { name: 'January 2027', updated: '2026-12-03' },
+    contentDate: '2026-12-03',
     excerpt: {
         heading: 'Read Chapter 5: Collaborative Agreements',
         note: 'Printed pages 15 to 18 of the playbook: the green and red flags from Chapter 4, then all of Chapter 5, from where you will need an agreement to the full terms checklist.',

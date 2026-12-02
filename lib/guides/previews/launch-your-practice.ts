@@ -28,8 +28,8 @@ export const LAUNCH_YOUR_PRACTICE_PREVIEW: GuidePreview = {
     },
     h1: 'How to Open Your Own Clinic as a Nurse Practitioner: Launch Your NP Practice',
     intro: "Step one is confirming that you may own and run a practice in your state. As of October 2026, AANP classifies 27 states and DC as full practice and the other 23 as reduced or restricted, where a collaborative agreement, a protocol or supervision covers some or all of an NP's practice. Some states add transition hours first, and your certification limits what the clinic can offer.",
-    edition: { name: 'January 2027', updated: '2026-11-27' },
-    contentDate: '2026-11-27',
+    edition: { name: 'January 2027', updated: '2026-12-03' },
+    contentDate: '2026-12-03',
     excerpt: {
         heading: 'Read Chapter 1: Can You Own a Practice in Your State?',
         note: 'Printed pages 2 to 8 of the guide: practice authority by state, transition-to-practice hours, the California, New Jersey, New York and Oklahoma paths, scope by population focus and the five steps to an ownership decision.',
