@@ -19,11 +19,14 @@ import { OCCUPATION_WAGES } from '@/lib/salary-guide-occupation-wages';
 import {
     BLS_NATIONAL,
     BLS_OEWS_REFERENCE_PERIOD,
+    BLS_STATE_WAGES,
     blsNpPaStateRows,
     blsStatesByMedianDesc,
     bottomStatesByMedian,
     formatBlsDollars,
+    formatBlsHourly,
     topStatesByMedian,
+    type BlsStateWage,
 } from '@/lib/salary-guide-bls-states';
 import { BENCHMARK_MIN_EMPLOYERS } from '@/components/tools/benchmark-model';
 import { usd, type NpPayScopeRow, type NpPaySnapshot } from '@/lib/reports/np-pay-model';
@@ -48,6 +51,67 @@ export function publishedByMedian(rows: readonly NpPayScopeRow[]): NpPayScopeRow
 
 function employersClause(row: NpPayScopeRow): string {
     return `${row.employers} ${row.employers === 1 ? 'employer' : 'employers'}`;
+}
+
+/**
+ * The first paragraph under the /salary-guide H1: a self-contained answer
+ * to "nurse practitioner salary" of 40 to 60 words, the passage answer
+ * engines lift. Every figure is from the BLS OEWS release the rest of the
+ * page cites: the national median, hourly median and percentiles, and the
+ * lowest and highest state medians.
+ */
+export function salaryLeadAnswer(): string {
+    const [high] = topStatesByMedian(1);
+    const [low] = bottomStatesByMedian(1);
+    const range = high && low
+        ? ` State medians run from ${formatBlsDollars(low.annualMedian)} in ${low.state} to ${formatBlsDollars(high.annualMedian)} in ${high.state}.`
+        : '';
+    return `The median ${brand.niche.descriptor} salary is ${NATIONAL} a year, or ${formatBlsHourly(BLS_NATIONAL.np.hourlyMedian)} an hour, according to the Bureau of Labor Statistics (${BLS_OEWS_REFERENCE_PERIOD}). The lowest paid 10% of ${NP}s made under ${STAT_SOURCES.salaryPercentile10.formatted} and the top 10% over ${STAT_SOURCES.salaryPercentile90.formatted}.${range}`;
+}
+
+/** States with a published hourly median, highest first. */
+function statesByHourlyDesc(): BlsStateWage[] {
+    return Object.values(BLS_STATE_WAGES)
+        .filter((row) => row.hourlyMedian.value !== null)
+        .sort((a, b) => (b.hourlyMedian.value as number) - (a.hourlyMedian.value as number));
+}
+
+export function hourlyAnswer(): string {
+    const ranked = statesByHourlyDesc();
+    const high = ranked[0];
+    const low = ranked[ranked.length - 1];
+    const range = high && low && high !== low
+        ? ` State medians in the same survey run from ${formatBlsHourly(low.hourlyMedian)} an hour in ${low.state} to ${formatBlsHourly(high.hourlyMedian)} in ${high.state}.`
+        : '';
+    return `The median hourly wage for ${NP_PLURAL} was ${formatBlsHourly(BLS_NATIONAL.np.hourlyMedian)} in ${BLS_OEWS_REFERENCE_PERIOD}, according to the BLS Occupational Employment and Wage Statistics survey, which puts the median annual wage for the same jobs at ${NATIONAL}.${range}`;
+}
+
+/**
+ * The mean beside the median, from the same release. BLS publishes a mean
+ * wage as well as the median; this answer names each one for what it is,
+ * so the page never presents the median as anything but the median.
+ */
+export function meanAnswer(): string {
+    const mean = BLS_NATIONAL.np.annualMean;
+    const median = BLS_NATIONAL.np.annualMedian.value;
+    if (mean.value === null || median === null) {
+        return `BLS publishes a median annual wage of ${NATIONAL} for ${NP_PLURAL} for ${BLS_OEWS_REFERENCE_PERIOD}. The median is the middle wage, with half of jobs paying more and half paying less.`;
+    }
+    const relation = mean.value > median ? 'above' : 'below';
+    const pull = mean.value > median ? 'the highest wages pull it' : 'the lowest wages pull it';
+    return `No. In the BLS ${BLS_OEWS_REFERENCE_PERIOD} survey, the mean annual wage for ${NP_PLURAL} was ${formatBlsDollars(mean)} and the median was ${NATIONAL}. The median is the middle wage, with half of jobs paying more and half paying less. The mean adds every wage and divides by the number of jobs, so ${pull} ${relation} the median.`;
+}
+
+/** The engine's experience bucket for roles open to new graduates (EXPERIENCE_GROUPS in lib/reports/np-pay.ts). */
+const NEW_GRAD_SCOPE = 'New-grad friendly roles';
+
+export function startingPayAnswer(snapshot: NpPaySnapshot | null): string {
+    const bls = `BLS does not publish ${NP} wages by years of experience. In its ${BLS_OEWS_REFERENCE_PERIOD} survey, 10% of ${NP} jobs paid less than ${STAT_SOURCES.salaryPercentile10.formatted} a year and the median was ${NATIONAL}.`;
+    const newGrad = snapshot?.experience.find((row) => row.scope === NEW_GRAD_SCOPE);
+    if (newGrad && newGrad.median !== null && newGrad.employers !== null) {
+        return `${bls} On ${brand.name}, postings marked new-grad friendly advertise a median of ${usd(newGrad.median)} across ${employersClause(newGrad)}, each employer counted once.`;
+    }
+    return `${bls} Fewer than ${BENCHMARK_MIN_EMPLOYERS} employers disclose pay for new-grad friendly roles in live postings here right now, so no advertised figure is published.`;
 }
 
 export function howMuchAnswer(): string {
@@ -129,6 +193,9 @@ export function travelAnswer(): string {
 export function buildHubFaqs(snapshot: NpPaySnapshot | null): HubFaq[] {
     return [
         { q: `How much do ${NP_PLURAL} make?`, a: howMuchAnswer() },
+        { q: `How much do ${NP_PLURAL} make an hour?`, a: hourlyAnswer() },
+        { q: `Is the median ${NP} salary the same as the mean?`, a: meanAnswer() },
+        { q: `What is the starting salary for a ${brand.niche.descriptor}?`, a: startingPayAnswer(snapshot) },
         { q: `What is the highest paying state for ${NP_PLURAL}?`, a: highestPayingStateAnswer() },
         { q: `What type of ${NP} gets paid the most?`, a: highestPaidTypeAnswer(snapshot) },
         { q: `Which pays more, PA or ${NP}?`, a: paOrNpAnswer() },

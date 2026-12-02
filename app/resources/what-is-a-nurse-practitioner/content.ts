@@ -763,7 +763,9 @@ export const WHAT_IS_A_NURSE_PRACTITIONER: GuideContent = {
         'what does np stand for in medical terms',
         'nurse practitioner definition',
         'dnp vs np',
-        'how to become a nurse practitioner',
+        // "how to become a nurse practitioner" belongs to
+        // /blog/how-to-become-a-nurse-practitioner (one page per intent);
+        // the BECOME section summarizes it and links there.
         'nurse practitioner specialties',
     ],
     h1: `What Is a ${NP_TITLE} (${NP})?`,

@@ -10,12 +10,24 @@ import { scopeRow, stateRows, NATIONAL_BLS, type NpPaySnapshot } from '@/lib/rep
 import {
     buildHubFaqs,
     highestPaidTypeAnswer,
+    hourlyAnswer,
+    meanAnswer,
     paOrNpAnswer,
     publishedByMedian,
+    salaryLeadAnswer,
+    startingPayAnswer,
     statesWhereNpMedianTopsPa,
     twoHundredKAnswer,
 } from '@/lib/salary-guide-hub-faq';
-import { BLS_NATIONAL, topStatesByMedian } from '@/lib/salary-guide-bls-states';
+import { STAT_SOURCES } from '@/lib/stats-sources';
+import {
+    BLS_NATIONAL,
+    BLS_STATE_WAGES,
+    bottomStatesByMedian,
+    formatBlsDollars,
+    formatBlsHourly,
+    topStatesByMedian,
+} from '@/lib/salary-guide-bls-states';
 import { OCCUPATION_WAGES } from '@/lib/salary-guide-occupation-wages';
 
 const rows = (n: number, base: number) =>
@@ -61,7 +73,7 @@ describe('salary guide FAQ', () => {
     it('asks the questions the SERP asks, once each', () => {
         const questions = buildHubFaqs(null).map((f) => f.q);
         expect(new Set(questions).size).toBe(questions.length);
-        for (const q of ['highest paying state', 'type of NP', 'PA or NP', '$200,000', 'RN or NP', 'How much do nurse practitioners make']) {
+        for (const q of ['highest paying state', 'type of NP', 'PA or NP', '$200,000', 'RN or NP', 'How much do nurse practitioners make', 'make an hour', 'starting salary', 'the same as the mean']) {
             expect(questions.some((question) => question.includes(q)), q).toBe(true);
         }
     });
@@ -90,6 +102,73 @@ describe('salary guide FAQ', () => {
         expect(twoHundredKAnswer(null)).toContain('$174,420');
         expect(twoHundredKAnswer(null)).not.toContain('employers that disclose pay');
         expect(twoHundredKAnswer(snapshot())).toContain('4 of the 40 employers that disclose pay in live postings');
+    });
+
+    it('leads the page with a 40 to 60 word answer built from the BLS rows', () => {
+        // Arrange
+        const [high] = topStatesByMedian(1);
+        const [low] = bottomStatesByMedian(1);
+
+        // Act
+        const lead = salaryLeadAnswer();
+        const words = lead.trim().split(/\s+/).length;
+
+        // Assert
+        expect(words).toBeGreaterThanOrEqual(40);
+        expect(words).toBeLessThanOrEqual(60);
+        expect(lead).toMatch(/^The median nurse practitioner salary is /);
+        for (const figure of [
+            STAT_SOURCES.npMedianWageBls.formatted,
+            formatBlsHourly(BLS_NATIONAL.np.hourlyMedian),
+            STAT_SOURCES.salaryPercentile10.formatted,
+            STAT_SOURCES.salaryPercentile90.formatted,
+            `${formatBlsDollars(low.annualMedian)} in ${low.state}`,
+            `${formatBlsDollars(high.annualMedian)} in ${high.state}`,
+        ]) {
+            expect(lead).toContain(figure);
+        }
+        expect(lead).not.toMatch(BANNED);
+    });
+
+    it('answers the hourly, mean and starting pay questions from the same release', () => {
+        const hourly = hourlyAnswer();
+        expect(hourly).toContain(`${formatBlsHourly(BLS_NATIONAL.np.hourlyMedian)} in May 2025`);
+        const ranked = Object.values(BLS_STATE_WAGES)
+            .filter((row) => row.hourlyMedian.value !== null)
+            .sort((a, b) => (b.hourlyMedian.value as number) - (a.hourlyMedian.value as number));
+        expect(hourly).toContain(`${formatBlsHourly(ranked[0].hourlyMedian)} in ${ranked[0].state}`);
+        expect(hourly).toContain(`${formatBlsHourly(ranked[ranked.length - 1].hourlyMedian)} an hour in ${ranked[ranked.length - 1].state}`);
+
+        // The mean is named as the mean, beside the median, never as the median.
+        const mean = meanAnswer();
+        expect(mean).toMatch(/^No\. /);
+        expect(mean).toContain(`the mean annual wage for nurse practitioners was ${formatBlsDollars(BLS_NATIONAL.np.annualMean)}`);
+        expect(mean).toContain(`the median was ${formatBlsDollars(BLS_NATIONAL.np.annualMedian)}`);
+
+        // Starting pay: BLS has no experience breakdown, so without live data the answer says so and prints no posted figure.
+        expect(startingPayAnswer(null)).toContain('BLS does not publish NP wages by years of experience');
+        expect(startingPayAnswer(null)).toContain('no advertised figure is published');
+    });
+
+    it('prints the new-grad advertised median only when the engine publishes it, with its employer count', () => {
+        // Arrange
+        const withNewGrad = {
+            ...snapshot(),
+            experience: [scopeRow({ scopeType: 'experience', scope: 'New-grad friendly roles', summary: summarizeScope('g', rows(7, 100_000)) })],
+        };
+        const tooFew = {
+            ...snapshot(),
+            experience: [scopeRow({ scopeType: 'experience', scope: 'New-grad friendly roles', summary: summarizeScope('t', rows(3, 100_000)) })],
+        };
+
+        // Act
+        const published = startingPayAnswer(withNewGrad);
+        const withheld = startingPayAnswer(tooFew);
+
+        // Assert
+        expect(published).toMatch(/postings marked new-grad friendly advertise a median of \$[\d,]+ across 7 employers/);
+        expect(withheld).not.toContain('advertise a median of');
+        expect(withheld).toContain('no advertised figure is published');
     });
 
     it('names the highest paying state from the BLS rows', () => {

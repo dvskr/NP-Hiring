@@ -5,8 +5,15 @@
  *   how-to-become-a-nurse-practitioner  "how to become a nurse practitioner",
  *                                       "how long does it take to become a
  *                                       nurse practitioner"
- *   fnp-certification-aanp-vs-ancc      "aanp vs ancc", "which fnp exam is
+ *   fnp-certification-aanp-vs-ancc      "fnp-c vs fnp-bc", "fnp-c meaning",
+ *                                       "aanp vs ancc", "which fnp exam is
  *                                       easier"
+ *
+ * The FNP post's head query moved on 2026-12-02 (SEO and AEO pass): the post
+ * is found through the credential searches ("fnp-c meaning", "fnp-bc"), so
+ * the title now leads with "FNP-C vs FNP-BC", keeps "AANP vs ANCC" second,
+ * and the quick answer says what each credential means. The post was
+ * reviewed again that day.
  *
  * Both posts are read through the repo's own loader (lib/blog-mdx-posts.ts),
  * the same code that serves them when no blog_posts row exists, so the FAQ
@@ -43,14 +50,14 @@ const QUICK_ANSWER_MAX_WORDS = 60;
 const FAQ_MIN_ENTRIES = 5;
 const FAQ_MIN_ANSWER_CHARS = 60;
 const SOURCES_MIN_LINKS = 3;
-const REVIEWED_ISO = '2026-11-23T00:00:00.000Z';
-
 interface GuideSpec {
     slug: string;
     /** The head query the title must lead with. */
     leadQuery: string;
     /** The original publish date, which the rewrite keeps. */
     publishedIso: string;
+    /** The last review, the dateModified source. */
+    reviewedIso: string;
     /** Internal links the rewrite brief asked for. */
     requiredLinks: readonly string[];
 }
@@ -60,6 +67,7 @@ const GUIDES: readonly GuideSpec[] = [
         slug: 'how-to-become-a-nurse-practitioner',
         leadQuery: 'How to Become a Nurse Practitioner',
         publishedIso: '2026-10-13T00:00:00.000Z',
+        reviewedIso: '2026-11-23T00:00:00.000Z',
         requiredLinks: [
             '/resources/what-is-a-nurse-practitioner',
             '/resources/np-vs-pa',
@@ -75,8 +83,9 @@ const GUIDES: readonly GuideSpec[] = [
     },
     {
         slug: 'fnp-certification-aanp-vs-ancc',
-        leadQuery: 'AANP vs ANCC',
+        leadQuery: 'FNP-C vs FNP-BC',
         publishedIso: '2026-08-06T00:00:00.000Z',
+        reviewedIso: '2026-12-02T00:00:00.000Z',
         requiredLinks: ['/blog/how-to-become-a-nurse-practitioner', '/blog/np-certification-overview', '/jobs/family-practice'],
     },
 ];
@@ -222,11 +231,11 @@ describe.each(GUIDES)('$slug', (guide) => {
         expect(post?.meta_description).toBe(description);
     });
 
-    it('keeps the original publish date and is reviewed on 2026-11-23, the dateModified source', () => {
+    it('keeps the original publish date and carries its last review date, the dateModified source', () => {
         expect(post?.publish_date).toBe(guide.publishedIso);
         // app/blog/[slug]/page.tsx emits dateModified from reviewed_at.
-        expect(post?.reviewed_at).toBe(REVIEWED_ISO);
-        expect(post?.updated_at).toBe(REVIEWED_ISO);
+        expect(post?.reviewed_at).toBe(guide.reviewedIso);
+        expect(post?.updated_at).toBe(guide.reviewedIso);
     });
 
     it('opens with a Quick answer of 40 to 60 words', () => {

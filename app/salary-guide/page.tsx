@@ -29,7 +29,7 @@ import { BENCHMARK_MIN_EMPLOYERS } from '@/components/tools/benchmark-model';
 import { getActiveJobsByState, loadNpPaySnapshot } from '@/lib/reports/np-pay';
 import { NP_PAY_REPORT_PATH, usd, type NpPaySnapshot } from '@/lib/reports/np-pay-model';
 import { MAX_RANGE_RATIO, ONE_EMPLOYER_NOTE, salaryAsOfLabel, SALARY_SANITY_MAX, SALARY_SANITY_MIN, TIER_RULE_NOTE } from '@/lib/salary-report/stats';
-import { buildHubFaqs } from '@/lib/salary-guide-hub-faq';
+import { buildHubFaqs, salaryLeadAnswer } from '@/lib/salary-guide-hub-faq';
 import AdvertisedPaySection from './advertised-pay-section';
 import { formatStatVintage } from '@/components/SalaryProvenance';
 // The BLS OEWS May 2025 state wages: the all-state table, the highest and
@@ -57,7 +57,11 @@ import {
 // 2026-10-06: reviewed after the 2026-09-30 OEWS May 2025 refresh; the
 // median and both percentiles were re-read that day from the BLS public
 // data API (series OEUN000000000000029117113 / ...111 / ...115).
-const LAST_REVIEWED_DATE = '2026-10-06';
+// 2026-12-02: the answer-first lead, the question headings and three FAQs
+// (hourly, mean, starting pay). The median, both percentiles, the hourly
+// median (...108), the mean (...104) and the California and Alabama state
+// medians were re-read that day from the same API and matched the module.
+const LAST_REVIEWED_DATE = '2026-12-02';
 
 // ── Cited figures (audit B51: single source of truth) ──────────────────
 // Every national salary / growth / shortage / FPA claim on this page
@@ -312,7 +316,7 @@ export default async function SalaryGuidePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: sanitizeJson({
         "@context": "https://schema.org", "@type": "WebPage",
         "name": GUIDE_NAME,
-        "speakable": { "@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"] },
+        "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["h1", ".salary-lead-answer", ".quick-answer-box"] },
         "url": `${brand.baseUrl}/salary-guide`
       }) }} />
 
@@ -334,8 +338,12 @@ export default async function SalaryGuidePage() {
             }}>
               {GUIDE_NAME}
             </h1>
-            <p style={{ fontSize: '17px', color: '#5A4A42', maxWidth: '600px', margin: '0 auto', lineHeight: 1.6 }}>
-              National median <strong>{NATIONAL_SALARY.formatted}</strong> per year (BLS OEWS, {NATIONAL_SALARY_VINTAGE}).
+            {/* Answer first (SEO/AEO pass 2026-12): the first paragraph under
+                the H1 answers "nurse practitioner salary" on its own, in 40
+                to 60 words, every figure read from the BLS module
+                (lib/salary-guide-hub-faq.ts#salaryLeadAnswer). */}
+            <p className="salary-lead-answer" style={{ fontSize: '17px', color: '#5A4A42', maxWidth: '720px', margin: '0 auto', lineHeight: 1.6 }}>
+              {salaryLeadAnswer()}
             </p>
             {/* The trust line: the real review date (a literal, never render
                 time) and the day the live figures describe. */}
@@ -431,7 +439,7 @@ export default async function SalaryGuidePage() {
                   <DollarSign size={24} />
                 </div>
                 <div>
-                  <h2 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>Quick Answer: How Much Do {brand.niche.long}s Make?</h2>
+                  <h2 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>How Much Do {brand.niche.long}s Make a Year?</h2>
                   {/* SEO/AEO release 2026-10: the block answer engines lift
                       now carries ONLY cited figures: the OEWS median and the
                       10th and 90th percentiles, all read from STAT_SOURCES,
@@ -534,7 +542,8 @@ export default async function SalaryGuidePage() {
             {brand.niche.long} Salary by State (BLS, {BLS_OEWS_REFERENCE_PERIOD})
           </h2>
           <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, textAlign: 'center', maxWidth: '720px', margin: '0 auto 28px' }}>
-            Median annual wage for {brand.niche.descriptor}s in each state and DC, from the BLS Occupational Employment and Wage Statistics survey ({BLS_OEWS_REFERENCE_PERIOD}), sorted from the highest state median to the lowest.
+            {/* Answer first: the range, then what the table holds. */}
+            {brand.niche.long} salaries by state run from a median of {formatBlsDollars(LOWEST_PAYING_STATES[0].annualMedian)} in {LOWEST_PAYING_STATES[0].state} to {formatBlsDollars(TOP_PAYING_STATES[0].annualMedian)} in {TOP_PAYING_STATES[0].state}. The table gives the median annual wage for {brand.niche.descriptor}s in each state and DC, from the BLS Occupational Employment and Wage Statistics survey ({BLS_OEWS_REFERENCE_PERIOD}), sorted from the highest state median to the lowest.
             {snapshot ? ` Where at least ${BENCHMARK_MIN_EMPLOYERS} employers disclose pay in live postings, the live column shows the median advertised pay, each employer counted once.` : ''}
           </p>
 
@@ -613,8 +622,8 @@ export default async function SalaryGuidePage() {
               read from the module. */}
           <div className="sal-rank-grid" style={{ display: 'grid', gap: '16px', marginTop: '28px' }}>
             {[
-              { id: 'highest-paying-states', title: `Highest Paying States for ${brand.niche.long}s`, rows: TOP_PAYING_STATES },
-              { id: 'lowest-paying-states', title: `Lowest Paying States for ${brand.niche.long}s`, rows: LOWEST_PAYING_STATES },
+              { id: 'highest-paying-states', title: `Which States Pay ${brand.niche.long}s the Most?`, rows: TOP_PAYING_STATES },
+              { id: 'lowest-paying-states', title: `Which States Pay ${brand.niche.long}s the Least?`, rows: LOWEST_PAYING_STATES },
             ].map((group) => (
               <div key={group.id} id={group.id} style={{ ...clayCard, padding: '22px 24px' }}>
                 <h2 className="font-lora" style={{ fontSize: '19px', fontWeight: 700, color: '#1A2E35', margin: '0 0 12px' }}>{group.title}</h2>
@@ -727,14 +736,15 @@ export default async function SalaryGuidePage() {
             Market Intelligence
           </p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '36px' }}>
-            Why {brand.niche.short} Demand Is High
+            Is Demand for {brand.niche.long}s Growing?
           </h2>
 
+          {/* The question heading's answer, in one sentence, from the two
+              cited STAT_SOURCES entries the bullets here used to print. */}
           <div style={{ ...clayCard, padding: '22px 28px', background: '#FDF2F8', border: '1px solid #FBCFE8' }}>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 24px', fontSize: '13px', color: '#5A4A42' }}>
-              <li>• <strong>{SHORTAGE_POP.formatted}</strong> Americans live in primary-care shortage areas (HRSA)</li>
-              <li>• <strong>{NP_GROWTH.formatted}</strong> projected NP job growth through 2035 (BLS)</li>
-            </ul>
+            <p style={{ margin: 0, fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>
+              Yes. BLS projects <strong>{NP_GROWTH.formatted}</strong> growth in {brand.niche.descriptor} employment through 2035, and <strong>{SHORTAGE_POP.formatted}</strong> Americans live in primary care shortage areas (HRSA).
+            </p>
           </div>
         </div>
       </section>
@@ -747,9 +757,12 @@ export default async function SalaryGuidePage() {
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
             Maximize Your Pay
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '36px' }}>
-            Factors Affecting {brand.niche.short} Salary
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '12px' }}>
+            What Affects a {brand.niche.long}&apos;s Salary?
           </h2>
+          <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, textAlign: 'center', maxWidth: '720px', margin: '0 auto 28px' }}>
+            {brand.niche.short} pay moves with six things: the state, the experience a role asks for, the practice setting, the employment type, the specialty and how you negotiate. Each card below explains one.
+          </p>
 
           <div className="sal-factor-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
             {factorCards.map(card => (
@@ -844,7 +857,8 @@ export default async function SalaryGuidePage() {
               Related guides:{' '}
               <Link href="/resources/what-is-a-nurse-practitioner" style={{ color: '#BE185D', fontWeight: 600 }}>What is a nurse practitioner</Link>,{' '}
               <Link href="/resources/np-vs-pa" style={{ color: '#BE185D', fontWeight: 600 }}>NP vs PA</Link> and{' '}
-              <Link href="/resources/1099-vs-w2" style={{ color: '#BE185D', fontWeight: 600 }}>1099 vs W-2</Link>.
+              <Link href="/resources/1099-vs-w2" style={{ color: '#BE185D', fontWeight: 600 }}>1099 vs W-2</Link>. New to the field? Read{' '}
+              <Link href="/blog/how-to-become-a-nurse-practitioner" style={{ color: '#BE185D', fontWeight: 600 }}>how to become a nurse practitioner</Link>.
             </p>
           </div>
 

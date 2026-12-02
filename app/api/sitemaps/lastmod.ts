@@ -299,7 +299,11 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // states, and every state page its BLS wage card and FAQ. Both also list
   // live postings, so the sitemap dates them by the later of this and their
   // newest job.
-  '/salary-guide': '2026-11-25',
+  // 2026-12-02 (SEO and AEO pass): an answer-first lead under the H1,
+  // question headings with their answers, and FAQs on the hourly median,
+  // the mean and starting pay. The page shows the same day as its review
+  // date (LAST_REVIEWED_DATE in app/salary-guide/page.tsx).
+  '/salary-guide': '2026-12-02',
   '/salary-guide/[state]': '2026-11-25',
   // Every specialty salary page renders from one template: the specialty
   // config and content were rewritten on 2026-09-29 (specialty-config.ts,

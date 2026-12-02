@@ -247,16 +247,25 @@ const CONNECTOR_REBUILD_PAGES: readonly string[] = ['/privacy'];
  * state salary template (its BLS wage card and FAQ), /press (it lists the
  * NP Pay Report and links its CSV) and the two definition guides (the NP vs
  * RN section, the NP vs PA state pay table and their FAQs). Same rule: move
- * the constant and these entries together if it ships later.
+ * the constant and these entries together if it ships later. The hub left
+ * this group for the SEO and AEO pass below.
  */
 const SALARY_BUILD_DAY = '2026-11-25';
 const SALARY_BUILD_PAGES: readonly string[] = [
-    '/salary-guide',
     '/salary-guide/[state]',
     '/press',
     '/resources/what-is-a-nurse-practitioner',
     '/resources/np-vs-pa',
 ];
+
+/**
+ * The UTC day the SEO and AEO pass changed the salary guide hub's copy: the
+ * answer-first lead under the H1, the question headings and their answers,
+ * and three FAQs. The hub prints the same day as its review date. Same
+ * rule: move the constant and these entries together if it ships later.
+ */
+const SEO_AEO_PASS_DAY = '2026-12-02';
+const SEO_AEO_PASS_PAGES: readonly string[] = ['/salary-guide'];
 
 const TOOLS_SUITE_DAY = '2026-11-26';
 const TOOLS_SUITE_PAGES: readonly string[] = [
@@ -468,7 +477,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -485,11 +494,14 @@ describe('lastmod helpers', () => {
             ...CONNECTOR_REBUILD_PAGES,
             ...SALARY_BUILD_PAGES,
             ...TOOLS_SUITE_PAGES,
+            ...SEO_AEO_PASS_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = TOOLS_SUITE_PAGES.includes(pagePath)
+            const expected = SEO_AEO_PASS_PAGES.includes(pagePath)
+                ? SEO_AEO_PASS_DAY
+                : TOOLS_SUITE_PAGES.includes(pagePath)
                 ? TOOLS_SUITE_DAY
                 : SALARY_BUILD_PAGES.includes(pagePath)
                 ? SALARY_BUILD_DAY
