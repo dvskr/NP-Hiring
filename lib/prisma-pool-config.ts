@@ -48,6 +48,18 @@ export const SERVERLESS_CONNECT_TIMEOUT_MS = 10_000;
 export const LONG_LIVED_CONNECT_TIMEOUT_MS = 30_000;
 export const CONNECT_TIMEOUT_CEILING_MS = 120_000;
 
+// 30 s while `next build` renders pages (Next sets NEXT_PHASE for the build
+// and the workers it starts): nobody waits for an answer then, and a read that
+// gives up leaves the page without its data until it is rendered again. The
+// build of 2026-12-02 (4dbc647) logged three connect timeouts at 10 s on two
+// category landings. PMHNP has waited 30 s in builds since 6738b684.
+export const BUILD_CONNECT_TIMEOUT_MS = 30_000;
+
+/** True while `next build` renders pages. */
+export function isBuildPhase(env: Env): boolean {
+    return env.NEXT_PHASE === 'phase-production-build';
+}
+
 // 5 s on serverless since 2026-11-29 (was 20 s on both). Under Fluid compute
 // an instance is suspended between requests and pg's idle timer does not run
 // while it is, so an idle connection stayed open at the Supabase pooler until
@@ -87,7 +99,11 @@ export function resolvePoolSizing(env: Env): PoolSizing {
             (serverless ? SERVERLESS_POOL_MAX : LONG_LIVED_POOL_MAX),
         connectionTimeoutMillis:
             parsePositiveInt(env.DATABASE_POOL_CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_CEILING_MS) ??
-            (serverless ? SERVERLESS_CONNECT_TIMEOUT_MS : LONG_LIVED_CONNECT_TIMEOUT_MS),
+            (isBuildPhase(env)
+                ? BUILD_CONNECT_TIMEOUT_MS
+                : serverless
+                  ? SERVERLESS_CONNECT_TIMEOUT_MS
+                  : LONG_LIVED_CONNECT_TIMEOUT_MS),
         idleTimeoutMillis: serverless ? SERVERLESS_IDLE_TIMEOUT_MS : LONG_LIVED_IDLE_TIMEOUT_MS,
         // Serverless instances must be allowed to exit with idle clients; a
         // long-lived server keeps its warm connections.
