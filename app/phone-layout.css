@@ -315,16 +315,9 @@
     padding: 22px 18px !important;
   }
 
-  /* ── The sign-up form's highlights row: the two choices under its label,
-     which ran a word a line beside them. The wRVU table's count column is
-     narrower, so a code's description has room. ── */
-  .signup-highlights {
-    flex-wrap: wrap;
-  }
-  .signup-highlights > span:last-of-type:not(:first-of-type) {
-    flex-basis: 100%;
-    margin-left: 25px !important;
-  }
+  /* ── The wRVU table's count column is narrower, so a code's description
+     has room. (The sign up form's highlights row wraps on its own now:
+     components/name-badge/name-badge.css.) ── */
   .wrvu-table :is(th, td) {
     padding: 8px 6px !important;
   }

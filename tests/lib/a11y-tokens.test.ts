@@ -12,10 +12,24 @@ function read(rel: string): string {
   return fs.readFileSync(path.resolve(__dirname, '../../', rel), 'utf8');
 }
 
+const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => channel(v / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
 describe('authTokens contrast', () => {
-  it('helperStyle.color is the AA-passing #4B5E68 (not the failing #6B7F8A)', async () => {
+  it('helperStyle.color clears WCAG AA on the white form panel (not the failing #6B7F8A)', async () => {
     const { helperStyle } = await import('@/components/auth/authTokens');
-    expect((helperStyle as React.CSSProperties).color).toBe('#4B5E68');
+    const color = String((helperStyle as React.CSSProperties).color);
+    expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    expect(color.toUpperCase()).not.toBe('#6B7F8A');
+    expect(contrast(color, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
   });
 });
 

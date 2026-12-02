@@ -1,78 +1,102 @@
 /**
- * Shared UX-first form tokens for all auth pages.
- * 
- * Design rationale:
- *  - Inputs: White bg + visible border = maximum readability & contrast (WCAG AA)
- *  - Labels: 14px, dark color, 600 weight = easy to scan
- *  - Focus: Teal ring = clear active-field indicator
- *  - Clay aesthetic reserved for card wrapper, buttons, toggles — not inputs
+ * Form tokens for the sign in, sign up, forgot password and reset password
+ * pages: design A, "Hello, my name is" (owner's choice, 2026-12-01).
+ *
+ * The home page's flat language in the board's own colours: square corners,
+ * 2px oxblood (#7A1C2B) edges, hard offset shadows with no blur, berry
+ * (#BE185D) for the main action. These are the base looks, inline so they beat
+ * the site wide input rules in globals.css; hover, focus and pressed states
+ * live in components/auth/auth-pages.css (.nb-input, .nb-name-input, .nb-eye)
+ * and components/name-badge/name-badge.css (.nb-btn). No inline outline: the
+ * focus rule there draws a transparent one, which Windows high contrast mode
+ * paints.
  */
 import React from 'react';
 
-/* ─── Input ─── */
+const OXBLOOD = '#7A1C2B';
+const BERRY = '#BE185D';
+const INK = '#2B1A1E';
+
+/* ─── Input ───
+   50px tall, 16px text (16px also stops iOS Safari zooming in on focus). */
 export const inputStyle: React.CSSProperties = {
   width: '100%',
-  padding: '12px 14px',
-  borderRadius: '12px',
-  border: '1.5px solid #D1DBE0',
+  height: '50px',
+  padding: '0 14px',
+  borderRadius: 0,
+  border: `2px solid ${OXBLOOD}`,
   background: '#FFFFFF',
-  // 16px prevents iOS Safari from auto-zooming the viewport on input focus.
+  boxShadow: 'none',
   fontSize: '16px',
-  color: '#1A2E35',
-  outline: 'none',
-  transition: 'border-color 0.15s, box-shadow 0.15s',
+  fontWeight: 500,
+  color: INK,
+  transition: 'box-shadow 0.14s ease',
   boxSizing: 'border-box',
 };
 
 export const inputWithRightIcon: React.CSSProperties = {
   ...inputStyle,
-  paddingRight: '44px',
+  paddingRight: '52px',
 };
 
 export const inputWithLeftIcon: React.CSSProperties = {
   ...inputStyle,
-  paddingLeft: '42px',
+  paddingLeft: '44px',
 };
 
-export const inputWithBothIcons: React.CSSProperties = {
-  ...inputStyle,
-  paddingLeft: '42px',
-  paddingRight: '44px',
+/* ─── The first and last name on sign up: written on the badge's line, in
+   the display face, the way a name goes on a "Hello, my name is" sticker. ─── */
+export const nameInputStyle: React.CSSProperties = {
+  width: '100%',
+  height: '58px',
+  padding: '0 4px',
+  borderRadius: 0,
+  border: 'none',
+  borderBottom: `3px solid ${OXBLOOD}`,
+  background: 'transparent',
+  boxShadow: 'none',
+  fontFamily: "var(--font-lora), Georgia, 'Times New Roman', serif",
+  fontSize: '28px',
+  fontWeight: 600,
+  color: '#9D174D',
+  transition: 'box-shadow 0.14s ease, border-color 0.14s ease',
+  boxSizing: 'border-box',
 };
 
 /* ─── Label ─── */
 export const labelStyle: React.CSSProperties = {
   display: 'block',
-  fontSize: '14px',
-  fontWeight: 600,
-  color: '#1A2E35',
+  fontSize: '12.5px',
+  fontWeight: 800,
+  letterSpacing: '0.04em',
+  textTransform: 'uppercase',
+  color: OXBLOOD,
   marginBottom: '6px',
 };
 
 /* ─── Helper text ─── */
 export const helperStyle: React.CSSProperties = {
-  fontSize: '12px',
-  // A11y: #6B7F8A is ~3.92:1 on white (fails WCAG AA for 12px). #4B5E68 is ~5.9:1.
-  color: '#4B5E68',
-  marginTop: '6px',
+  fontSize: '13px',
+  lineHeight: 1.5,
+  // #5A4A42 on the white panel is about 8.4:1 (WCAG AA needs 4.5:1).
+  color: '#5A4A42',
+  margin: '6px 0 0',
 };
 
-/* ─── Left icon ─── */
+/* ─── Icon inside the left of an input (employer company and email) ─── */
 export const leftIconStyle: React.CSSProperties = {
   position: 'absolute',
-  left: '14px',
+  left: '15px',
   top: '50%',
   transform: 'translateY(-50%)',
-  color: '#94A3B0',
+  color: OXBLOOD,
   pointerEvents: 'none',
 };
 
 /* ─── Toggle eye button ───
    44x44 hit area (WCAG 2.5.5, Apple HIG) pinned to the input's right edge,
-   inside the 44px that inputWithRightIcon reserves; the 16px glyph is
-   centred, so it sits where it did before. The old 16px glyph + 4px padding
-   measured 24x24 on mobile. Glyph colour clears 3:1 non-text contrast
-   (WCAG 1.4.11) on the white input. */
+   inside the 52px that inputWithRightIcon reserves; the glyph is centred.
+   Oxblood on white is far past the 3:1 non-text contrast (WCAG 1.4.11). */
 export const EYE_BTN_TAP_TARGET_PX = 44;
 
 export const eyeBtnStyle: React.CSSProperties = {
@@ -84,8 +108,9 @@ export const eyeBtnStyle: React.CSSProperties = {
   height: `${EYE_BTN_TAP_TARGET_PX}px`,
   background: 'none',
   border: 'none',
+  borderRadius: 0,
   cursor: 'pointer',
-  color: '#64748B',
+  color: OXBLOOD,
   padding: 0,
   display: 'flex',
   alignItems: 'center',
@@ -94,133 +119,102 @@ export const eyeBtnStyle: React.CSSProperties = {
 
 /* ─── Error banner ─── */
 export const errorBannerStyle: React.CSSProperties = {
-  background: '#FEF2F2',
-  border: '1.5px solid #FECACA',
-  borderRadius: '12px',
+  background: '#FFF1F2',
+  border: '2px solid #9F1239',
+  borderRadius: 0,
   padding: '12px 14px',
   display: 'flex',
   alignItems: 'start',
   gap: '10px',
 };
 
-/* ─── CTA button (gradient clay) ─── */
+/** Error words in the banner: #9F1239 on #FFF1F2 is about 7:1. */
+export const errorTextStyle: React.CSSProperties = {
+  fontSize: '14px',
+  lineHeight: 1.5,
+  fontWeight: 600,
+  color: '#9F1239',
+  margin: 0,
+};
+
+/** "Confirmation email resent.": #166534 is about 6.5:1 on the banner, 7:1 on white. */
+export const resentStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  fontSize: '14px',
+  fontWeight: 600,
+  color: '#166534',
+  margin: '0 0 2px',
+};
+
+/* ─── The main action: berry, hard shadow, capitals ─── */
 export const ctaButtonStyle = (loading: boolean): React.CSSProperties => ({
   width: '100%',
-  padding: '13px 24px',
-  borderRadius: '14px',
-  border: 'none',
-  background: 'linear-gradient(145deg, #BE185D, #9D174D)',
-  color: '#fff',
-  fontWeight: 700,
-  fontSize: '15px',
+  height: '56px',
+  padding: '0 24px',
+  borderRadius: 0,
+  border: `2px solid ${OXBLOOD}`,
+  background: BERRY,
+  boxShadow: `6px 6px 0 ${OXBLOOD}`,
+  color: '#FFFFFF',
+  fontSize: '16px',
+  fontWeight: 800,
+  letterSpacing: '0.03em',
+  textTransform: 'uppercase',
+  textDecoration: 'none',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '8px',
+  gap: '10px',
   cursor: loading ? 'not-allowed' : 'pointer',
-  opacity: loading ? 0.6 : 1,
-  boxShadow: '0 4px 14px rgba(190,24,93,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
-  transition: 'all 0.15s',
+  opacity: loading ? 0.7 : 1,
+  boxSizing: 'border-box',
 });
 
-/* ─── Pill toggle (clay) ─── */
-export const toggleWrapperStyle: React.CSSProperties = {
-  background: '#F0F5F3',
-  border: '1px solid #E0EDE6',
-  borderRadius: '14px',
-  padding: '4px',
-  display: 'flex',
-};
-
-export const toggleActiveStyle: React.CSSProperties = {
-  flex: 1,
-  display: 'flex',
+/* ─── A white chunky button beside or under the main action ─── */
+export const secondaryButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: '8px',
-  padding: '10px',
-  fontSize: '14px',
-  fontWeight: 600,
-  borderRadius: '11px',
-  border: 'none',
-  cursor: 'pointer',
-  transition: 'all 0.2s',
+  height: '48px',
+  padding: '0 20px',
+  borderRadius: 0,
+  border: `2px solid ${OXBLOOD}`,
   background: '#FFFFFF',
-  color: '#BE185D',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)',
+  boxShadow: `4px 4px 0 ${OXBLOOD}`,
+  color: OXBLOOD,
+  fontSize: '15px',
+  fontWeight: 800,
+  textDecoration: 'none',
+  boxSizing: 'border-box',
 };
 
-export const toggleInactiveStyle: React.CSSProperties = {
-  flex: 1,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '8px',
-  padding: '10px',
-  fontSize: '14px',
-  fontWeight: 500,
-  borderRadius: '11px',
-  border: 'none',
-  cursor: 'pointer',
-  transition: 'all 0.2s',
-  background: 'transparent',
-  color: '#94A3B0',
-  boxShadow: 'none',
-};
-
-/* ─── Opt-in card ─── */
+/* ─── Job highlights and newsletter choices ─── */
 export const optInCardStyle: React.CSSProperties = {
-  background: '#F0F8F5',
-  borderWidth: '1.5px',
-  borderStyle: 'solid',
-  borderColor: '#D1E7DD',
-  borderRadius: '12px',
-  padding: '14px 16px',
+  background: '#D5F5F1',
+  border: `2px solid ${OXBLOOD}`,
+  borderRadius: 0,
+  padding: '2px 14px',
 };
 
-/* ─── Divider (OR line) ─── */
-export const dividerLineStyle: React.CSSProperties = {
-  borderTop: '1.5px solid #E0EDE6',
-};
-
-export const dividerTextStyle: React.CSSProperties = {
-  background: '#FFFFFF',
-  color: '#94A3B0',
-  fontSize: '12px',
-  fontWeight: 600,
-  letterSpacing: '0.05em',
-  textTransform: 'uppercase' as const,
-  padding: '0 12px',
-};
-
-/* ─── Google button (raised but clear) ─── */
+/* ─── Google button: white, hard shadow ─── */
 export const googleBtnStyle: React.CSSProperties = {
   background: '#FFFFFF',
-  color: '#1A2E35',
-  border: '1.5px solid #D1DBE0',
-  borderRadius: '12px',
-  padding: '12px 16px',
+  color: INK,
+  border: `2px solid ${OXBLOOD}`,
+  borderRadius: 0,
+  boxShadow: `4px 4px 0 ${OXBLOOD}`,
+  height: '50px',
+  padding: '0 16px',
   width: '100%',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: '10px',
-  fontSize: '14px',
-  fontWeight: 600,
+  fontSize: '15px',
+  fontWeight: 700,
   cursor: 'pointer',
-  transition: 'all 0.15s',
-};
-
-/* ─── Link text ─── */
-export const linkStyle: React.CSSProperties = {
-  fontWeight: 600,
-  color: '#BE185D',
-  textDecoration: 'none',
-};
-
-export const secondaryTextStyle: React.CSSProperties = {
-  fontSize: '14px',
-  color: '#6B7F8A',
-  margin: 0,
-  textAlign: 'center',
+  boxSizing: 'border-box',
 };
