@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Search, Home, Briefcase, ChevronRight, MapPin, Stethoscope, Compass } from 'lucide-react';
+import { Search, Home, Briefcase, ChevronRight } from 'lucide-react';
 import { brand } from '@/config/brand';
 import { CATEGORY_LABELS } from '@/lib/pseo/category-faq-data';
+import NameBadge from '@/components/name-badge/NameBadge';
+import './not-found.css';
 
 /**
  * P10 pseo-jobs #5: without its own metadata the 404 inherited the root
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * 404 — the single highest-traffic error surface on the board.
+ * 404: the single highest-traffic error surface on the board.
  *
  * Every retired donor URL, every expired job, every mistyped pSEO slug and
  * every stale backlink lands here (middleware 410s a few donor slugs; every
@@ -31,10 +33,17 @@ export const metadata: Metadata = {
  * `next start`, emitted the bare __next_error__ shell (or a 0-byte body
  * from the Route Handler). The IndexNow key file is now answered by
  * middleware.ts. Do not reintroduce a catch-all. P3 #13: it previously
- * offered two generic buttons and two marketing cards — no way to actually
- * find what the visitor came for. It now carries a real search entry point
- * plus the three navigational axes the site is organized around
- * (specialty · state · popular destinations).
+ * offered two generic buttons and two marketing cards, and no way to actually
+ * find what the visitor came for. It carries a real search entry point plus
+ * the three navigational axes the site is organized around (specialty,
+ * state, popular destinations).
+ *
+ * The look is design A, "Hello, my name is" (owner's choice, 2026-12-01): the
+ * site's own header, then a name badge that reads HELLO, MY NAME IS 404 beside
+ * the heading, the search, the two buttons and the home page's stickers. The
+ * specialty, state and popular page links sit on one sheet under the first
+ * screen, the two audiences under it. Styles: app/not-found.css, on the
+ * name badge layer in components/name-badge.
  *
  * Deliberately DB-free: this page is hit by crawlers on dead URLs at
  * unbounded volume, so it must stay statically renderable. Every link below
@@ -42,8 +51,10 @@ export const metadata: Metadata = {
  * label map so a renamed slug can't leave a dead link here.
  */
 
-/** Specialty + modality entry points — labels come from the taxonomy map. */
-const CATEGORY_LINKS: ReadonlyArray<keyof typeof CATEGORY_LABELS> = [
+type CategorySlug = keyof typeof CATEGORY_LABELS;
+
+/** Specialty and modality entry points: labels come from the taxonomy map. */
+const CATEGORY_LINKS: ReadonlyArray<CategorySlug> = [
     'remote',
     'telehealth',
     'family-practice',
@@ -55,12 +66,30 @@ const CATEGORY_LINKS: ReadonlyArray<keyof typeof CATEGORY_LABELS> = [
 ];
 
 /**
- * State entry points. Names + slugs only — no counts, no "top"/"most"
+ * The stickers under the two buttons, in the home page's own words and
+ * colours. A category sticker names its taxonomy slug, so a renamed slug
+ * fails the type check rather than leaving a dead link. The three marked
+ * wideOnly stay off a phone, where five fit the screen.
+ */
+type StickerFill = 'mint' | 'berry' | 'pink' | 'peach' | 'aqua';
+const STICKERS: ReadonlyArray<{ label: string; fill: StickerFill; tilt: number; wideOnly?: boolean } & ({ category: CategorySlug } | { page: string })> = [
+    { label: 'FNP', category: 'family-practice', fill: 'mint', tilt: -2 },
+    { label: 'Peds NP', category: 'pediatric', fill: 'berry', tilt: 1.5, wideOnly: true },
+    { label: 'WHNP', category: 'women-health', fill: 'pink', tilt: -1 },
+    { label: 'Urgent Care', category: 'urgent-care', fill: 'peach', tilt: 2 },
+    { label: 'Acute Care', category: 'acute-care', fill: 'aqua', tilt: -1.5, wideOnly: true },
+    { label: 'Travel NP', category: 'travel', fill: 'mint', tilt: -2, wideOnly: true },
+    { label: 'Salary Guide', page: '/salary-guide', fill: 'berry', tilt: 1.5 },
+    { label: 'Job Alerts', page: '/job-alerts', fill: 'aqua', tilt: -1 },
+];
+
+/**
+ * State entry points. Names and slugs only: no counts, no "top"/"most"
  * ranking claim (that would be an uncited statistic), and no coverage
  * claim about the /jobs/locations index this list links on to: that page
  * renders `stats.states`, a Prisma groupBy over currently-published jobs
  * filtered through its own US whitelist, so it lists only states that hold
- * live inventory today — not a fixed 50/51. Labels here therefore name the
+ * live inventory today, not a fixed 50/51. Labels here therefore name the
  * destination ("All locations"), never its size.
  */
 const STATE_LINKS: ReadonlyArray<{ name: string; slug: string }> = [
@@ -90,224 +119,170 @@ const POPULAR_PAGES: ReadonlyArray<{ href: string; label: string }> = [
     { href: '/post-job', label: 'Post a job' },
 ];
 
-/* ═══ Clay Tokens ═══ */
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '24px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow: '8px 8px 20px rgba(0,0,0,0.07), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6)',
-};
-const sectionTitle: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', gap: '8px',
-    fontSize: '15px', fontWeight: 700, color: '#0F172A', margin: '0 0 14px',
-};
-const pillStyle: React.CSSProperties = {
-    display: 'inline-flex', alignItems: 'center',
-    padding: '8px 14px', borderRadius: '999px',
-    fontSize: '13px', fontWeight: 600, color: '#334155',
-    background: '#F8FAFC', border: '1px solid rgba(0,0,0,0.06)',
-    textDecoration: 'none',
+/* The search field's base look is inline, so it beats the site wide input
+   rules in globals.css; its focus shows on the bar around it. */
+const searchInputStyle: React.CSSProperties = {
+    // Basis auto: the field keeps its 58 pixels when the bar stacks on a phone.
+    flex: '1 1 auto',
+    minWidth: 0,
+    height: '58px',
+    padding: '0 18px',
+    border: 'none',
+    borderRadius: 0,
+    background: 'transparent',
+    boxShadow: 'none',
+    fontSize: '16px',
+    fontWeight: 600,
+    color: '#2B1A1E',
 };
 
 export default function NotFound() {
     return (
-        <main style={{
-            minHeight: '100vh',
-            background: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)',
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'center',
-            padding: '60px 20px',
-            fontFamily: 'var(--font-inter), system-ui, sans-serif',
-        }}>
-            <div style={{ maxWidth: '720px', width: '100%', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div className="nb-ground nb-404">
+            <div className="nb-404__hero">
+                <NameBadge
+                    kicker="My name is"
+                    className="nb-404__badge"
+                    panelClassName="nb-404__panel"
+                    role="img"
+                    aria-label="A name badge: hello, my name is 404"
+                >
+                    <span className="nb-404__number">404</span>
+                </NameBadge>
 
-                {/* ── 404 hero + search ── */}
-                <div style={{
-                    ...clayCard,
-                    background: 'linear-gradient(145deg, #FFFFFF, #F8FAFC)',
-                    overflow: 'hidden',
-                    padding: '44px 40px 36px',
-                    textAlign: 'center' as const,
-                }}>
-                    <div style={{
-                        background: 'linear-gradient(135deg, #BE185D, #F472B6)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        fontSize: '96px',
-                        fontWeight: 900,
-                        lineHeight: '1',
-                        marginBottom: '14px',
-                        fontFamily: 'var(--font-lora), Georgia, serif',
-                        letterSpacing: '-4px',
-                    }}>
-                        404
-                    </div>
-
-                    <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', marginBottom: '10px' }}>
-                        We could not find that page
-                    </h1>
-
-                    <p style={{ fontSize: '15px', color: '#64748B', lineHeight: 1.6, maxWidth: '440px', margin: '0 auto 24px' }}>
-                        The link may be out of date, or the job it pointed to may have been filled or
-                        expired.
+                <div className="nb-404__copy">
+                    <h1 className="nb-404__h1">We could not find that page</h1>
+                    <p className="nb-404__text">
+                        The link may be out of date, or the job it pointed to may have been filled or expired.
                     </p>
 
-                    {/* Plain GET form — works without JavaScript, submits to the
+                    {/* Plain GET form: works without JavaScript, submits to the
                         /jobs search param parsed by lib/filters.ts (`q`). */}
-                    <form
-                        action="/jobs"
-                        method="get"
-                        role="search"
-                        style={{ maxWidth: '440px', margin: '0 auto', textAlign: 'left' }}
-                    >
-                        <label
-                            htmlFor="notfound-search"
-                            style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}
-                        >
+                    <form action="/jobs" method="get" role="search" className="nb-404__search">
+                        <label htmlFor="notfound-search" className="nb-404__label">
                             Search {brand.niche.short} jobs
                         </label>
-                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        <div className="nb-404__bar">
                             <input
                                 id="notfound-search"
                                 type="search"
                                 name="q"
                                 placeholder="Job title, specialty, employer, or city"
                                 autoComplete="off"
-                                style={{
-                                    flex: '1 1 220px', minWidth: 0,
-                                    padding: '12px 16px', borderRadius: '14px',
-                                    fontSize: '14px', color: '#0F172A',
-                                    background: '#FFFFFF',
-                                    border: '1px solid rgba(0,0,0,0.12)',
-                                    boxShadow: 'inset 2px 2px 5px rgba(0,0,0,0.03)',
-                                }}
+                                className="nb-404__input"
+                                style={searchInputStyle}
                             />
-                            <button type="submit" style={{
-                                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                                padding: '12px 22px', borderRadius: '14px',
-                                fontSize: '14px', fontWeight: 700, color: '#FFFFFF',
-                                background: 'linear-gradient(135deg, #BE185D, #9D174D)',
-                                boxShadow: '0 4px 12px rgba(190,24,93,0.3), inset 1px 1px 3px rgba(255,255,255,0.3)',
-                                border: 'none', cursor: 'pointer',
-                            }}>
-                                <Search size={16} />
+                            <button type="submit" className="nb-404__go">
+                                <Search size={18} strokeWidth={2.6} aria-hidden="true" />
                                 Search
                             </button>
                         </div>
                     </form>
-                </div>
 
-                {/* ── Browse by specialty ── */}
-                <div style={{ ...clayCard, padding: '24px 28px' }}>
-                    <h2 style={sectionTitle}>
-                        <Stethoscope size={17} color="#0284C7" />
-                        Browse by specialty
-                    </h2>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {CATEGORY_LINKS.map((slug) => (
-                            <Link key={slug} href={`/jobs/${slug}`} style={pillStyle}>
-                                {CATEGORY_LABELS[slug]}
-                            </Link>
-                        ))}
-                        <Link href="/jobs" style={{ ...pillStyle, color: '#BE185D', background: '#FDF2F8', borderColor: 'rgba(190,24,93,0.18)' }}>
-                            All categories
+                    <div className="nb-404__actions">
+                        <Link href="/jobs" className="nb-big nb-big--berry nb-btn">
+                            <Briefcase size={18} strokeWidth={2.4} aria-hidden="true" />
+                            Find {brand.niche.short} Jobs
+                        </Link>
+                        <Link href="/" className="nb-big nb-big--white nb-btn">
+                            <Home size={18} strokeWidth={2.4} aria-hidden="true" />
+                            Return Home
                         </Link>
                     </div>
-                </div>
 
-                {/* ── Browse by state ── */}
-                <div style={{ ...clayCard, padding: '24px 28px' }}>
-                    <h2 style={sectionTitle}>
-                        <MapPin size={17} color="#059669" />
-                        Browse by state
-                    </h2>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {STATE_LINKS.map((s) => (
-                            <Link key={s.slug} href={`/jobs/state/${s.slug}`} style={pillStyle}>
-                                {s.name}
-                            </Link>
-                        ))}
-                        <Link href="/jobs/locations" style={{ ...pillStyle, color: '#047857', background: '#ECFDF5', borderColor: 'rgba(5,150,105,0.18)' }}>
-                            All locations
-                        </Link>
-                    </div>
-                </div>
-
-                {/* ── Popular destinations ── */}
-                <div style={{ ...clayCard, padding: '24px 28px' }}>
-                    <h2 style={sectionTitle}>
-                        <Compass size={17} color="#9333EA" />
-                        Popular pages
-                    </h2>
-                    <ul style={{
-                        listStyle: 'none', margin: 0, padding: 0,
-                        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '4px',
-                    }}>
-                        {POPULAR_PAGES.map((p) => (
-                            <li key={p.href}>
-                                <Link href={p.href} style={{
-                                    display: 'flex', alignItems: 'center', gap: '10px',
-                                    padding: '10px 10px', borderRadius: '12px',
-                                    textDecoration: 'none',
-                                }}>
-                                    <ChevronRight size={16} color="#94A3B8" style={{ flexShrink: 0 }} />
-                                    <span style={{ flex: 1, minWidth: 0, fontSize: '14px', fontWeight: 700, color: '#0F172A' }}>{p.label}</span>
+                    <ul className="nb-stickers">
+                        {STICKERS.map((s) => (
+                            <li key={s.label} className={s.wideOnly ? 'nb-sticker--wide-only' : undefined}>
+                                <Link
+                                    href={'category' in s ? `/jobs/${s.category}` : s.page}
+                                    className={`nb-sticker nb-sticker--${s.fill}`}
+                                    style={{ '--nb-tilt': `${s.tilt}deg` } as React.CSSProperties}
+                                >
+                                    {s.label}
                                 </Link>
                             </li>
                         ))}
                     </ul>
                 </div>
+            </div>
 
-                {/* ── Audience split ── */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-                    <Link href="/for-job-seekers" style={{
-                        ...clayCard, padding: '20px 22px',
-                        display: 'flex', alignItems: 'center', gap: '14px', textDecoration: 'none',
-                    }}>
-                        <div style={{
-                            width: '42px', height: '42px', borderRadius: '12px',
-                            background: 'linear-gradient(135deg, #E0F2FE, #BAE6FD)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                        }}>
-                            <Search size={19} color="#0284C7" />
-                        </div>
-                        <span style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ display: 'block', fontSize: '15px', fontWeight: 700, color: '#0F172A' }}>Job seekers</span>
-                            <span style={{ display: 'block', fontSize: '13px', color: '#64748B' }}>Career resources and tools</span>
-                        </span>
-                        <ChevronRight size={18} color="#94A3B8" />
-                    </Link>
+            <div className="nb-404__more">
+                <div className="nb-sheet">
+                    {/* Browse by specialty */}
+                    <div className="nb-sheet__col">
+                        <h2 className="nb-sheet__title">Browse by specialty</h2>
+                        <ul className="nb-pills">
+                            {CATEGORY_LINKS.map((slug) => (
+                                <li key={slug}>
+                                    <Link href={`/jobs/${slug}`} className="nb-pill">
+                                        {CATEGORY_LABELS[slug]}
+                                    </Link>
+                                </li>
+                            ))}
+                            <li>
+                                <Link href="/jobs" className="nb-pill nb-pill--all">All categories</Link>
+                            </li>
+                        </ul>
+                    </div>
 
-                    <Link href="/for-employers" style={{
-                        ...clayCard, padding: '20px 22px',
-                        display: 'flex', alignItems: 'center', gap: '14px', textDecoration: 'none',
-                    }}>
-                        <div style={{
-                            width: '42px', height: '42px', borderRadius: '12px',
-                            background: 'linear-gradient(135deg, #F3E8FF, #E9D5FF)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                        }}>
-                            <Briefcase size={19} color="#9333EA" />
-                        </div>
-                        <span style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ display: 'block', fontSize: '15px', fontWeight: 700, color: '#0F172A' }}>Employers</span>
-                            <span style={{ display: 'block', fontSize: '13px', color: '#64748B' }}>Hire {brand.niche.long}s</span>
-                        </span>
-                        <ChevronRight size={18} color="#94A3B8" />
-                    </Link>
+                    {/* Browse by state */}
+                    <div className="nb-sheet__col">
+                        <h2 className="nb-sheet__title">Browse by state</h2>
+                        <ul className="nb-pills">
+                            {STATE_LINKS.map((s) => (
+                                <li key={s.slug}>
+                                    <Link href={`/jobs/state/${s.slug}`} className="nb-pill">
+                                        {s.name}
+                                    </Link>
+                                </li>
+                            ))}
+                            <li>
+                                <Link href="/jobs/locations" className="nb-pill nb-pill--all">All locations</Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Popular destinations */}
+                    <div className="nb-sheet__col">
+                        <h2 className="nb-sheet__title">Popular pages</h2>
+                        <ul className="nb-rows">
+                            {POPULAR_PAGES.map((p) => (
+                                <li key={p.href}>
+                                    <Link href={p.href} className="nb-rowlink">
+                                        <ChevronRight size={16} strokeWidth={2.6} aria-hidden="true" style={{ flexShrink: 0 }} />
+                                        {p.label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
 
-                <p style={{ textAlign: 'center', margin: '4px 0 0' }}>
-                    <Link href="/" style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '8px',
-                        fontSize: '14px', fontWeight: 600, color: '#475569', textDecoration: 'none',
-                    }}>
-                        <Home size={16} />
-                        Back to Homepage
+                {/* Audience split */}
+                <div className="nb-404__ways">
+                    <Link href="/for-job-seekers" className="nb-way nb-btn">
+                        <span className="nb-way__tile nb-way__tile--mint" aria-hidden="true">
+                            <Search size={20} strokeWidth={2.4} />
+                        </span>
+                        <span className="nb-way__words">
+                            <span className="nb-way__name">Job seekers</span>
+                            <span className="nb-way__sub">Career resources and tools</span>
+                        </span>
+                        <ChevronRight size={20} strokeWidth={2.6} aria-hidden="true" />
                     </Link>
-                </p>
+
+                    <Link href="/for-employers" className="nb-way nb-btn">
+                        <span className="nb-way__tile nb-way__tile--pink" aria-hidden="true">
+                            <Briefcase size={20} strokeWidth={2.4} />
+                        </span>
+                        <span className="nb-way__words">
+                            <span className="nb-way__name">Employers</span>
+                            <span className="nb-way__sub">Hire {brand.niche.long}s</span>
+                        </span>
+                        <ChevronRight size={20} strokeWidth={2.6} aria-hidden="true" />
+                    </Link>
+                </div>
             </div>
-        </main>
+        </div>
     );
 }
