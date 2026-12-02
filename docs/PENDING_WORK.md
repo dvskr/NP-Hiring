@@ -32,8 +32,10 @@
 | About 2026-11-21 | First expiry warning emails for promo posts (sent 5 days before a 60-day post ends) | Only if the $199 renewal should be on sale by then: Stripe live and paid posting on (1.1, 1.2), with the 2027 re-price shipped first (code that predates it would sell the renewal at the old price). Otherwise the email offers a free repost, which is fine |
 | When the Stripe key and webhook secret are set in Production (and redeployed) | The career guides at /guides go on sale at their catalog prices ($9 to $49 a guide, bundles $49, $59 and $99; owner decision of 2026-11-26), whatever the posting promo does. Until then every guide and bundle stays free to claim with an email, and no page shows a Buy button. A guide claimed before stays in its reader's library | Stripe live (1.1) and the two Stripe values of 1.2. `ENABLE_PAID_POSTING` is not needed for the guides, so posting stays free and renewals stay closed until it is turned on |
 | Before 2027-01-01 10:00 UTC | The promo ends (midnight Hawaii time, `config.promoEndsAt`) and the paid ladder starts on its own. With no deploy, the pricing copy switches: emails at send time, the employer app on its next render, and each page when its cached render is replaced. A page re-renders at most once an hour (the homepage once a minute), and the first request after that window is still answered with the old render while it triggers the new one, so a page shows the promo once more to its first visitor after the switch, however late that visit comes. /terms does not switch (2.15) | Stripe live (1.1), paid posting on (1.2), pricing decisions made (3.1) |
-| 2026-12-31 | The DEA telemedicine flexibilities for prescribing controlled substances expire unless the special registration rule is published first | CLAUDE re-checks the prescribing post, the remote guide and the telehealth FAQ on the remote, telehealth and psychiatric hubs (2.24) |
+| 2026-12-31 | The fourth DEA telemedicine extension ends. DEA's final special registration rule (91 FR 77660, published 2026-12-02) takes effect 2027-01-01 with a temporary audio-video authority to 2027-08-15; the prescribing post, the remote guide, the telehealth FAQ and the prescriptive authority lookup already say so | Nothing; the two DEA rows below are the next checks |
 | About 2027-03-01 | Promo posts made on 2026-12-31 reach their 60 days | CLAUDE may retire the promo code paths (`docs/pricing-system.md` section 11) |
+| About 2027-06-15 | DEA expects its online application for the telemedicine special registrations to open (91 FR 77660, an expectation, not a fixed date) | CLAUDE confirms it on DEA's site and updates the prescribing post's dates table (2.24) |
+| 2027-08-15 | The temporary authority (21 CFR 1307.42) ends, and so does the window to apply and keep prescribing while DEA reviews (1307.43) | CLAUDE re-checks the prescribing post, the remote guide, the telehealth FAQ on the remote, telehealth and psychiatric hubs, and the prescriptive authority lookup (2.24) |
 | 2030-07-01 | New York's NP Modernization Act sunset date | Re-check New York before then (section 6) |
 
 ## 1. Owner setup (OWNER)
@@ -208,8 +210,9 @@ re-checked against its sources that day; the dates table at the top lists the ne
 - `nurse-practitioner-job-outlook`: refresh after each monthly jobs report it cites.
 - `nurse-practitioner-week-2026`: refresh or redirect after the week ends.
 - `can-nurse-practitioners-prescribe-controlled-substances`, `remote-telehealth-np-jobs-guide` and
-  `TELEHEALTH_RULES_FAQ` in `lib/pseo/category-faq-data.ts`: the DEA flexibilities and the special registration
-  rule, which has been under White House review since 2026-08-25.
+  `TELEHEALTH_RULES_FAQ` in `lib/pseo/category-faq-data.ts`: restated for DEA's final special registration rule
+  (91 FR 77660, published 2026-12-02, effective 2027-01-01); re-date them when DEA opens applications and after
+  2027-08-15 (calendar above).
 - `nurse-practitioner-noncompete-laws`: one reviewer read the Colorado row ("with a limited exception for some
   minority owners") as looser than the session law, which keeps sale of business covenants and caps their length
   for some minority owners. Confirm against the statute, then tighten the cell. The Maine statute page also

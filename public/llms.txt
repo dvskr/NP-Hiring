@@ -104,7 +104,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /blog/np-cover-letter-guide: An NP cover letter should run four short paragraphs that explain why this employer, why now and how your background fits its patients.
 - /blog/np-interview-questions: NP interviews test clinical judgment, behavior under pressure, scope of practice and logistics; the guide gives 40 questions with sample answers.
 - /blog/non-clinical-nurse-practitioner-jobs: Non-clinical NP jobs include utilization review, chart review, case management, pharma, research, informatics and teaching, each with its own requirements.
-- /blog/remote-telehealth-np-jobs-guide: Telehealth NPs need an APRN license in each state where patients are located, and the guide gives the Medicare and DEA telehealth rules as of October 2026.
+- /blog/remote-telehealth-np-jobs-guide: Telehealth NPs need an APRN license in each state where patients are located, and the guide gives the Medicare telehealth rules and DEA's final telemedicine prescribing rule for 2027.
 
 #### Pay and contracts
 - /blog/np-salary-guide: NP pay moves with five factors (state, practice setting, specialty, employment structure and practice authority), and the guide shows how to spot each in a posting.

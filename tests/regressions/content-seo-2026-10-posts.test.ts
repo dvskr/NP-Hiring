@@ -112,6 +112,9 @@ const POSTS: Record<string, readonly AllowedFigure[]> = {
     ],
     'can-nurse-practitioners-prescribe-controlled-substances': [
         { figure: '$888', source: 'https://www.ecfr.gov/current/title-21/section-1301.13' },
+        // The State Telemedicine Registration fee, 21 CFR 1301.13(e)(1)(xiii) as the
+        // final rule of 2026-12-02 adds it (in force 2027-01-01, so not in eCFR yet).
+        { figure: '$55', source: 'https://www.govinfo.gov/content/pkg/FR-2026-12-02/html/2026-24421.htm' },
     ],
     'aprn-compact-states': [],
     'nurse-practitioner-job-outlook': [

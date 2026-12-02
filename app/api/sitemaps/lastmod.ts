@@ -241,7 +241,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/tools/total-comp-comparator': '2026-11-26',
   '/tools/wrvu-calculator': '2026-11-26',
   '/tools/em-coding-calculator': '2026-11-26',
-  '/tools/prescriptive-authority-checker': '2026-11-26',
+  // 2026-12-02 (DEA final telemedicine rule, 91 FR 77660): the federal
+  // telehealth note and the multi-state DEA answer state the 2027 rules.
+  '/tools/prescriptive-authority-checker': '2026-12-02',
   '/tools/clinical-hours-tracker': '2026-11-26',
   '/tools/travel-stipend-calculator': '2026-11-26',
   '/tools/loan-repayment-calculator': '2026-11-26',
