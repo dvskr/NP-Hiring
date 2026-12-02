@@ -7,17 +7,26 @@
  * components/name-badge/name-badge.css. Below 1024 pixels: one column.
  */
 
+/* The page sets its own space under the header. MainContent picks its top
+   padding from the address the visitor asked for (64 pixels on most, none
+   under /jobs, /blog, /salary-guide and its other bare routes, 16 on the
+   account pages), so a fixed pull up put the badge under the bar on those
+   addresses. Here that padding is zeroed instead, whatever it is, and the
+   hero starts right below the header's 100 pixel spacer at every address.
+   A browser without :has() keeps the padding: the badge sits lower, never
+   under the bar. */
+#main-content:has(.nb-404) {
+  padding-top: 0;
+}
 .nb-404 {
   box-sizing: border-box;
   overflow-x: clip;
-  /* MainContent pads every routed page 64 pixels below the header's own
-     spacer; the badge sits up under the header instead, as drawn. */
-  margin-top: -64px;
 }
 .nb-404__hero {
   box-sizing: border-box;
   width: 100%;
   max-width: 1640px;
+  /* The screen below the header's 100 pixel spacer. */
   min-height: calc(100vh - 100px);
   margin: 0 auto;
   padding: 24px clamp(24px, 5vw, 96px) 44px;
