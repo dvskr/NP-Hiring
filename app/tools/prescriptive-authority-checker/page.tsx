@@ -56,7 +56,7 @@ const FAQS = [
   },
   {
     q: 'Can I use one DEA number to prescribe across multiple telehealth states?',
-    a: 'Federal Controlled Substances Act rules tie DEA registration to each state in which you practice and prescribe controlled substances. Multi-state telehealth clinicians prescribing controlled substances generally need state prescriptive authority (plus any state CSR) and a state-specific DEA registration in the state where the patient is physically located.',
+    a: 'Federal Controlled Substances Act rules tie DEA registration to each state in which you practice and prescribe controlled substances. Multi-state telehealth clinicians prescribing controlled substances generally need state prescriptive authority (plus any state CSR) and a state-specific DEA registration in the state where the patient is physically located. Under DEA’s final telemedicine rule, effective January 1, 2027, a practitioner with a special registration for telemedicine (and a standard DEA registration in at least one state) prescribes to patients in each state under a State Telemedicine Registration that DEA issues for that state.',
   },
   {
     q: 'Which states place special limits on Schedule II prescribing?',

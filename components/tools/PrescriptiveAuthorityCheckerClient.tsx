@@ -92,9 +92,12 @@ export default function PrescriptiveAuthorityCheckerClient() {
                   <strong>8-Hour MATE Act Training:</strong> Initial DEA applicants and renewals must attest to completing 8 hours of training on opioid or other substance-use disorders.
                 </li>
                 <li>
-                  <strong>Telehealth Controlled Substances:</strong> Verify current DEA/HHS telemedicine flexibilities and each patient-location state’s in-person exam and PDMP rules before prescribing Schedule II to V medications virtually.
+                  <strong>Telehealth Controlled Substances:</strong> The DEA/HHS telemedicine flexibilities run through December 31, 2026. Under DEA’s final rule (effective January 1, 2027), audio-video prescribing of Schedule II to V without an in-person exam continues through August 15, 2027; after that it generally requires a DEA special registration plus a State Telemedicine Registration for each patient state. Also check each patient-location state’s in-person exam and PDMP rules.
                 </li>
               </ul>
+              <p style={{ margin: '10px 0 0', fontSize: '11.5px', color: '#3730A3' }}>
+                General information, not legal advice.
+              </p>
             </div>
           </div>
 

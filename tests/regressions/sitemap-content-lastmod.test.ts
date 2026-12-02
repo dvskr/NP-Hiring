@@ -275,7 +275,6 @@ const TOOLS_SUITE_PAGES: readonly string[] = [
     '/tools/total-comp-comparator',
     '/tools/wrvu-calculator',
     '/tools/em-coding-calculator',
-    '/tools/prescriptive-authority-checker',
     '/tools/clinical-hours-tracker',
     '/tools/travel-stipend-calculator',
     '/tools/loan-repayment-calculator',
@@ -288,6 +287,15 @@ const TOOLS_SUITE_PAGES: readonly string[] = [
     '/tools/credentialing-timeline-planner',
     '/tools/interview-scorecard-builder',
 ];
+
+/**
+ * The UTC day DEA published its final telemedicine rule (91 FR 77660), and
+ * the page whose copy changed for it: the prescriptive authority lookup's
+ * federal telehealth note and its multi-state DEA answer. Same rule: move
+ * the constant and these entries together if it ships later.
+ */
+const DEA_FINAL_RULE_DAY = '2026-12-02';
+const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-checker'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
@@ -477,7 +485,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -495,12 +503,15 @@ describe('lastmod helpers', () => {
             ...SALARY_BUILD_PAGES,
             ...TOOLS_SUITE_PAGES,
             ...SEO_AEO_PASS_PAGES,
+            ...DEA_FINAL_RULE_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
             const expected = SEO_AEO_PASS_PAGES.includes(pagePath)
                 ? SEO_AEO_PASS_DAY
+                : DEA_FINAL_RULE_PAGES.includes(pagePath)
+                ? DEA_FINAL_RULE_DAY
                 : TOOLS_SUITE_PAGES.includes(pagePath)
                 ? TOOLS_SUITE_DAY
                 : SALARY_BUILD_PAGES.includes(pagePath)

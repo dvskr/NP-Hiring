@@ -238,10 +238,10 @@ const NP_OUTLOOK_SENTENCE = `The BLS projects ${STAT_SOURCES.blsGrowth2035.forma
 
 /**
  * Dated telehealth-rules answer shared by the remote, telehealth and psych
- * specialty hubs. Every date below was verified at its primary source on
- * 2026-10-06; the answer opens "As of October 2026" so it stays accurate
- * as it ages, and must be re-verified when any date passes or OIRA clears
- * the DEA rule.
+ * specialty hubs. The Medicare and fourth extension dates were verified at
+ * their primary sources on 2026-10-06, the DEA final rule on 2026-12-02.
+ * Every date is stated outright, so re-verify when one passes (the next is
+ * 2026-12-31, then 2027-08-15).
  *   - Medicare: Consolidated Appropriations Act, 2026 (Public Law 119-75,
  *     approved February 3, 2026), Sec. 6209 "Extension of certain
  *     telehealth flexibilities" replaces "January 30, 2026" with
@@ -254,14 +254,21 @@ const NP_OUTLOOK_SENTENCE = `The BLS projects ${STAT_SOURCES.blsGrowth2035.forma
  *     2025-24123, 90 FR 61301, published 2025-12-31, effective 2026-01-01,
  *     "through December 31, 2026". Source:
  *     https://www.federalregister.gov/api/v1/documents/2025-24123.json
- *   - OIRA: RIN 1117-AB40 "Special Registrations for Telemedicine and
- *     Limited State Telemedicine Registrations", final rule, received
- *     08/25/2026, still listed under EO 12866 review on 2026-10-06. Source:
- *     https://www.reginfo.gov/public/do/eoReviewSearch
+ *   - DEA final rule: "Special Registrations for Telemedicine and Limited
+ *     State Telemedicine Registrations", FR Doc. 2026-24421, 91 FR 77660,
+ *     RIN 1117-AB40, published 2026-12-02, effective 2027-01-01. New 21 CFR
+ *     1307.42 allows audio-video prescribing of schedules II to V without an
+ *     in-person evaluation "during the period January 1, 2027, until the end
+ *     of the day August 15, 2027"; 1301.11(e) and (f) set the two special
+ *     registrations (III to V; II to V for seven listed specialties, open to
+ *     mid-level practitioners with a board or nursing certification or an
+ *     advanced telemedicine practice agreement) and a State Telemedicine
+ *     Registration for each patient state. Source:
+ *     https://www.govinfo.gov/content/pkg/FR-2026-12-02/html/2026-24421.htm
  */
 const TELEHEALTH_RULES_FAQ: FAQItem = {
-    question: `Which telehealth rules apply to ${NP}s in 2026?`,
-    answer: `As of October 2026, three sets of rules apply. Medicare's telehealth flexibilities, including visits with patients at home and audio-only visits, are extended through December 31, 2027 by Section 6209 of the Consolidated Appropriations Act, 2026 (Public Law 119-75, signed February 3, 2026). The DEA and HHS extended the telemedicine flexibilities for prescribing controlled substances through December 31, 2026 (Federal Register document 2025-24123). The DEA's final rule creating a special registration for telemedicine has been under review at the Office of Information and Regulatory Affairs since August 25, 2026, so check the DEA's current guidance before prescribing controlled substances by telehealth after December 31, 2026. In every case, you need an active license in the state where the patient is located at the time of the visit, which is why telehealth listings name the states where they require licensure.`,
+    question: `Which telehealth rules apply to ${NP}s in 2026 and 2027?`,
+    answer: `Three sets of rules apply. Medicare's telehealth flexibilities, including visits with patients at home and audio-only visits, are extended through December 31, 2027 by Section 6209 of the Consolidated Appropriations Act, 2026 (Public Law 119-75, signed February 3, 2026). For controlled substances, the DEA and HHS telemedicine flexibilities run through December 31, 2026 (Federal Register document 2025-24123). The DEA's final rule (Federal Register document 2026-24421, published December 2, 2026) then allows prescribing over real-time audio and video without an in-person evaluation from January 1 to August 15, 2027. After August 15, 2027, prescribing without an in-person evaluation generally requires a DEA special registration, plus a state telemedicine registration for each state where patients are located; Schedule II needs the advanced registration, open to ${NP}s with a qualifying specialty certification or a physician practice agreement. In every case, you need an active license in the state where the patient is located at the time of the visit, which is why telehealth listings name the states where they require licensure. This is general information, not legal advice.`,
 };
 
 /**
