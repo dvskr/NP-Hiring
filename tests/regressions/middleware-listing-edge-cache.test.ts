@@ -45,6 +45,8 @@ import { CONSENT_COOKIE, CONSENT_MIRROR_COOKIE } from '@/lib/consent';
 const HOST = new URL(brand.baseUrl).host;
 const LONG = 'public, s-maxage=3600, stale-while-revalidate=86400';
 const SHORT = 'public, s-maxage=3600, stale-while-revalidate=3600';
+// City and state listings, twelve hours (cost cut, 2026-12-01).
+const CITY = 'public, s-maxage=43200, stale-while-revalidate=3600';
 const BOARD = 'public, s-maxage=60, stale-while-revalidate=3600';
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36';
 const GOOGLEBOT_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
@@ -84,7 +86,7 @@ afterEach(() => {
 });
 
 describe('page 1 of a /jobs listing is edge-cached for every user agent', () => {
-    it.each(['/jobs/remote', '/jobs/state/texas', '/jobs/psychiatric-mental-health'])(
+    it.each(['/jobs/remote', '/jobs/psychiatric-mental-health'])(
         '%s: a returning visitor with no cookie to write gets the long edge cache',
         async (path) => {
             const res = await middleware(request(path, { cookies: returningVisitor }));
@@ -93,10 +95,19 @@ describe('page 1 of a /jobs listing is edge-cached for every user agent', () => 
         },
     );
 
-    it('a crawler gets the long edge cache on page 1', async () => {
+    it.each(['/jobs/state/texas', '/jobs/remote/texas', '/jobs/remote/city/austin-tx'])(
+        '%s: a city or state listing is held for twelve hours',
+        async (path) => {
+            const res = await middleware(request(path, { cookies: returningVisitor }));
+            expect(res.headers.get('set-cookie')).toBeNull();
+            expect(res.headers.get('CDN-Cache-Control')).toBe(CITY);
+        },
+    );
+
+    it('a crawler gets the twelve-hour edge cache on page 1 of a state listing', async () => {
         const res = await middleware(request('/jobs/state/texas', { ua: GOOGLEBOT_UA }));
         expect(res.headers.get('set-cookie')).toBeNull();
-        expect(res.headers.get('CDN-Cache-Control')).toBe(LONG);
+        expect(res.headers.get('CDN-Cache-Control')).toBe(CITY);
     });
 
     it('a first visit writes the region cookie, so that response is never marked cacheable', async () => {
@@ -219,9 +230,9 @@ describe('page 1 of the /jobs board is edge-cached for a minute for every user a
 });
 
 describe('everything else keeps the old policy', () => {
-    it('page 2 and later: crawlers get the short cache, users get none', async () => {
+    it('page 2 and later: crawlers get the city and state window, users get none', async () => {
         const crawler = await middleware(request('/jobs/state/texas?page=2', { ua: GOOGLEBOT_UA }));
-        expect(crawler.headers.get('CDN-Cache-Control')).toBe(SHORT);
+        expect(crawler.headers.get('CDN-Cache-Control')).toBe(CITY);
         expect(crawler.headers.get('X-Robots-Tag')).toBe('noindex, follow');
 
         const user = await middleware(request('/jobs/state/texas?page=2', { cookies: returningVisitor }));

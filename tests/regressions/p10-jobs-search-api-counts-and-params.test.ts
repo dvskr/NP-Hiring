@@ -146,7 +146,7 @@ function bruteForceCounts(filters: RecruitmentFilterState): FilterCounts {
       hybrid: count(A(wm, { isHybrid: true })),
       onsite: count(A(wm, { isRemote: false, isHybrid: false })),
     },
-    jobType: { 'Full-Time': byType('Full-Time'), 'Part-Time': byType('Part-Time'), 'Contract': byType('Contract'), 'Per Diem': byType('Per Diem'), 'Other': byType(null) },
+    jobType: { 'Full-Time': byType('Full-Time'), 'Part-Time': byType('Part-Time'), 'Contract': byType('Contract'), 'Per Diem': byType('Per Diem') + byType('PRN'), 'Locum Tenens': byType('Locum Tenens'), 'Other': byType(null) },
     salary: {
       any: count(A(sal, anySalaryClause())),
       over100k: count(A(sal, salaryClause(100000)!)),

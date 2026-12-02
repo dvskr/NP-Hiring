@@ -348,7 +348,7 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>Telehealth Positions ({facts.total})</h2>
-              <Link href="/jobs" className="text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: 'var(--color-primary)' }}>View All Jobs →</Link>
+              <Link href="/jobs" className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: 'var(--color-primary)' }}>View All Jobs →</Link>
             </div>
             {jobs.length > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
@@ -501,7 +501,7 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
       {axisGuide && (
         <Band id={`guide-${SLUG}`} eyebrow="Using This Page" title="How to use this page" background={MINT_STAGE}>
           <div
-            className="pseo-clay-card"
+            className="pseo-clay-card pseo-guide-card"
             style={{ ...clayCard, padding: '28px', display: 'flex', gap: '20px', alignItems: 'flex-start', maxWidth: '860px', margin: '0 auto' }}
           >
             <IconWell icon={BookOpen} />

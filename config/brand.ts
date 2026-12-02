@@ -4,7 +4,8 @@
  * Board #2 of the niche-job-board template (created from the template, with
  * niche decisions ported from the earlier hand-forked dvskr/NP-Hiring repo).
  * Scope: all Nurse Practitioner specialties (FNP, AGNP, PMHNP, PNP, NNP,
- * WHNP, ACNP, AGACNP) plus the APRN cohort (CRNA, CNM, CNS).
+ * WHNP, ACNP, AGACNP) plus two APRN roles (CNM, CNS). Nurse anesthetists have
+ * a board of their own (lib/profession-classifier.ts).
  *
  * Fork procedure: docs/fork-checklist.md · launch: docs/pilot-fork-runbook.md
  */

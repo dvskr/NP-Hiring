@@ -17,6 +17,7 @@ import {
     type BlogPost,
 } from '@/lib/blog';
 import { autoLinkCategories } from '@/lib/autoLink';
+import { labelBlogTableCells } from '@/lib/blog-table-labels';
 import { loadEmptyLandingSlugs } from '@/lib/pseo/landing-verdicts';
 import { mayLinkLanding, unlinkClosedLandings } from '@/lib/pseo/live-landing-links';
 import { buildLicenseGuideHowTo, getLicenseGuideState, isLicenseGuideStateIndexable } from '@/lib/blog-license-guides';
@@ -345,6 +346,10 @@ export default async function BlogPostPage({ params }: Props) {
     // injection (state names appearing inside attribute values, etc.) gets
     // caught by the same sanitize-html config the markdown step already used.
     contentHtml = resanitizeBlogHtml(contentHtml);
+    // A phone stacks a table of three or more columns, each cell after its
+    // column's name. After the linkers above, which would put a link inside
+    // an attribute that names a state.
+    contentHtml = labelBlogTableCells(contentHtml);
 
     // Extract headings for TOC
     const headings = extractHeadings(post.content);

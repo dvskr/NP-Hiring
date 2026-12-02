@@ -34,7 +34,8 @@ import { ALL_CATEGORY_SLUGS, CATEGORY_AXES } from '@/lib/pseo/taxonomy-registry'
 
 const ROOT = path.resolve(__dirname, '../..');
 const SPECIALTY_SLUGS: readonly string[] = CATEGORY_AXES.specialty;
-const OPTION_SLUGS: readonly string[] = [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn];
+/** Less nurse anesthesia, whose postings a board of their own lists (2026-12-01). */
+const OPTION_SLUGS: readonly string[] = [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn.filter((slug) => slug !== 'anesthesia')];
 
 const REMOVED_DONOR_KEYS = [
   'behavioral-health',
@@ -66,13 +67,15 @@ describe('P0 #11 — specialty filter options derive from the taxonomy registry'
   });
 
   it('is the full specialty axis plus the APRN axis (not the old 2-checkbox set)', () => {
-    expect(SPECIALTY_FILTER_OPTIONS.length).toBe(SPECIALTY_SLUGS.length + CATEGORY_AXES.aprn.length);
+    expect(SPECIALTY_FILTER_OPTIONS.length).toBe(SPECIALTY_SLUGS.length + CATEGORY_AXES.aprn.length - 1);
     expect(SPECIALTY_FILTER_OPTIONS.length).toBeGreaterThanOrEqual(17);
   });
 
   it('labels the APRN roles as the /jobs hub links do', () => {
     const labels = Object.fromEntries(SPECIALTY_FILTER_OPTIONS.map((opt) => [opt.value, opt.label]));
-    expect(labels.anesthesia).toBe('Nurse Anesthesia (CRNA)');
+    // Nurse anesthesia is no option since 2026-12-01: its postings are listed
+    // on a board of their own (lib/profession-classifier.ts).
+    expect(labels).not.toHaveProperty('anesthesia');
     expect(labels.midwifery).toBe('Nurse Midwifery (CNM)');
     expect(labels['clinical-nurse-specialist']).toBe('Clinical Nurse Specialist (CNS)');
   });

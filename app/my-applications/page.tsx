@@ -405,7 +405,7 @@ export default function MyApplicationsPage() {
                                         transition: 'all 0.2s',
                                     }}
                                 >
-                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+                                    <div className="app-row" style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
                                         {/* Avatar */}
                                         <div style={{
                                             width: '44px', height: '44px', borderRadius: '12px',
@@ -417,7 +417,7 @@ export default function MyApplicationsPage() {
                                         </div>
 
                                         {/* Content */}
-                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div className="app-main" style={{ flex: 1, minWidth: 0 }}>
                                             {/* Title */}
                                             <Link
                                                 href={app.job.isPublished ? jobUrl : '#'}
@@ -435,7 +435,7 @@ export default function MyApplicationsPage() {
                                             </Link>
 
                                             {/* Employer + Location */}
-                                            <p style={{ fontSize: '13px', color: '#6B7F8A', margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                            <p className="app-employer" style={{ fontSize: '13px', color: '#6B7F8A', margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                 {normalizeDisplayText(app.job.employer)}
                                                 <span style={{ color: '#B0C4BC' }}>·</span>
                                                 <MapPin size={12} style={{ color: '#BE185D' }} />
@@ -472,7 +472,7 @@ export default function MyApplicationsPage() {
                                         </div>
 
                                         {/* Right: Status + Actions */}
-                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', flexShrink: 0 }}>
+                                        <div className="app-side" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', flexShrink: 0 }}>
                                             {/* Status Badge */}
                                             <span style={{
                                                 ...clayPill,
@@ -566,6 +566,17 @@ export default function MyApplicationsPage() {
                 }
                 .app-title:hover {
                     color: #BE185D !important;
+                }
+                /* A phone: the status and the buttons stand under the words,
+                   which had 139 pixels beside them. */
+                @media (max-width: 760px) {
+                    .app-row { flex-wrap: wrap; }
+                    .app-main { flex: 1 1 calc(100% - 60px) !important; }
+                    .app-title { white-space: normal !important; }
+                    .app-employer { display: block !important; }
+                    .app-employer > span { margin: 0 4px; }
+                    .app-employer > svg { display: none; }
+                    .app-side { flex: 1 1 100%; flex-direction: row !important; align-items: center !important; justify-content: space-between; }
                 }
                 .app-action-btn:hover {
                     transform: translateY(-2px);

@@ -33,6 +33,7 @@ import path from 'node:path';
 import { brand } from '@/config/brand';
 import { config as pricingConfig } from '@/lib/config';
 import { employerComparisonRows } from '@/lib/employer-comparison';
+import { NP_ELIGIBLE_PROFESSION_CLASSES } from '@/lib/profession-classifier';
 import { REFUND_ANSWER } from '@/lib/pricing-copy';
 import { forEmployersCopy } from '@/app/for-employers/for-employers-copy';
 
@@ -526,15 +527,20 @@ describe('P2 #16 — the comparison table renders as English', () => {
         // moment and forces the re-check, instead of leaving the broader copy
         // sitting unexamined — the same failure mode that produced the
         // original over-claim.
+        //
+        // It did on 2026-12-01: nurse anesthetists have a board of their own
+        // and left the listings. Re-checked: nurse midwives and clinical nurse
+        // specialists stay, so "and advanced practice nursing roles" is still
+        // what the board lists, and the hero keeps it.
         const credentials = read('config/niche/credentials.ts');
         const relevance = read('config/niche/relevance.ts');
-        for (const cohort of ['(CRNA)', '(CNM)', '(CNS)']) {
+        for (const cohort of ['(CNM)', '(CNS)']) {
             expect(credentials, `credentials still offers ${cohort}`).toContain(cohort);
         }
-        expect(relevance).toContain('certified registered nurse anesthetist');
         expect(relevance).toContain('certified nurse-midwife');
         expect(relevance).toContain('clinical nurse specialist');
-        expect(read('config/brand.ts')).toMatch(/plus the APRN cohort/i);
+        expect(NP_ELIGIBLE_PROFESSION_CLASSES).toEqual(expect.arrayContaining(['np_eligible', 'aprn_midwife', 'aprn_cns']));
+        expect(read('config/brand.ts')).toContain('plus two APRN roles (CNM, CNS)');
     });
 
     it('holds the FAQ answers to the same rendering standard (they feed JSON-LD)', () => {

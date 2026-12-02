@@ -87,6 +87,17 @@ export const CATEGORY_AXES = {
 export const ALL_CATEGORY_SLUGS: readonly string[] = Object.values(CATEGORY_AXES).flat();
 
 /**
+ * Categories whose postings another board lists (owner, 2026-12-01: each board
+ * lists its own jobs): nurse anesthesia. The slug stays in the registry, so an
+ * employer's own post of that role still has its category, and every page that
+ * follows the live count closes by itself (a landing with no job answers 404,
+ * lib/pseo/render-gate.ts). A place that names categories without a count (the
+ * Specialty filter, the specialty finder, the number of category pages) leaves
+ * these out.
+ */
+export const OTHER_BOARD_CATEGORY_SLUGS: ReadonlySet<string> = new Set(['anesthesia']);
+
+/**
  * Categories with a /jobs/<category>/[state] sub-route (28 physical
  * `[state]` folders). Middleware 410s state URLs outside this set.
  * Started from the donor's STATE_ELIGIBLE_TAXONOMIES (all modalities and

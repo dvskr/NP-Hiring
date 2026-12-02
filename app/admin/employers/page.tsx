@@ -138,7 +138,7 @@ function OrganizationRow({ org, expanded, onToggle }: RowProps) {
     return (
         <Fragment>
             <tr style={org.hiringStatus === 'untriaged' ? { backgroundColor: 'rgba(245,158,11,0.06)' } : undefined}>
-                <td style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>
+                <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35' }}>
                     <div>{org.name || 'Unknown employer'}</div>
                     {extras.length > 0 && (
                         <div style={{ ...muted, marginTop: 2, fontWeight: 400, whiteSpace: 'normal', maxWidth: 280 }}>
@@ -278,7 +278,7 @@ export default function AdminEmployersPage() {
             <div style={card}>
                 {summary && <BreakdownStrip summary={summary} />}
 
-                <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div className="adm-pad adm-fill" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                     <div style={{ position: 'relative', flex: '1 1 200px' }}>
                         <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                         <input type="text" aria-label="Search organizations" placeholder="Search organization, name, or member email..." value={search}

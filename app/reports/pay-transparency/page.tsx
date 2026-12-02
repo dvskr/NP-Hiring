@@ -141,7 +141,7 @@ interface SectionProps {
 
 function Section({ icon, title, id, children }: SectionProps) {
     return (
-        <section id={id} style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
             <div
                 style={{
                     width: 40,
@@ -203,7 +203,7 @@ export default async function PayTransparencyReportPage() {
                 }}
             />
 
-            <article style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
                 <Breadcrumbs
                     items={[
                         { label: 'Home', href: '/' },

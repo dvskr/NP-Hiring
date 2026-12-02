@@ -169,7 +169,7 @@ export default function UsageWidget() {
         : null;
 
     return (
-        <div style={{
+        <div className="usage-tiles" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
             gap: '10px',

@@ -148,7 +148,7 @@ export default async function DmarcAdminPage() {
   const hasData = latest !== undefined
 
   return (
-    <div style={{ padding: '32px 24px', maxWidth: '1080px', margin: '0 auto' }}>
+    <div className="adm-page" style={{ padding: '32px 24px', maxWidth: '1080px', margin: '0 auto' }}>
       <header style={{ marginBottom: '28px' }}>
         <h1
           style={{
@@ -214,7 +214,7 @@ export default async function DmarcAdminPage() {
             marginBottom: '24px',
           }}
         >
-          <div style={card}>
+          <div className="adm-pad" style={card}>
             <div style={eyebrow}>Week of</div>
             <div style={statValue}>
               {new Date(latest.week_start).toLocaleDateString('en-US', {
@@ -223,13 +223,13 @@ export default async function DmarcAdminPage() {
               })}
             </div>
           </div>
-          <div style={card}>
+          <div className="adm-pad" style={card}>
             <div style={eyebrow}>Emails processed</div>
             <div style={statValue}>
               {(latest.emails_processed ?? 0).toLocaleString()}
             </div>
           </div>
-          <div style={card}>
+          <div className="adm-pad" style={card}>
             <div style={eyebrow}>Compliance rate</div>
             <div
               style={{
@@ -245,7 +245,7 @@ export default async function DmarcAdminPage() {
               {Math.round((latest.compliance_rate ?? 0) * 100)}%
             </div>
           </div>
-          <div style={card}>
+          <div className="adm-pad" style={card}>
             <div style={eyebrow}>Failed authentication</div>
             <div
               style={{
@@ -311,7 +311,7 @@ export default async function DmarcAdminPage() {
       {/* ═══ Sources breakdown ═══ */}
       {data.sources.length > 0 && (
         <div style={{ ...card, padding: 0, overflow: 'hidden', marginBottom: '24px' }}>
-          <div style={{ padding: '16px 22px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
+          <div className="adm-pad" style={{ padding: '16px 22px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
             <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1A2E35' }}>
               Top sending sources this week
             </h2>
@@ -320,7 +320,7 @@ export default async function DmarcAdminPage() {
               Any sender not on this list that claims to be you is a spoofing attempt.
             </p>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+          <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
             <thead style={{ background: '#F8FAFC' }}>
               <tr>
                 <th style={th}>Source</th>
@@ -332,7 +332,7 @@ export default async function DmarcAdminPage() {
             <tbody>
               {data.sources.map((src) => (
                 <tr key={src.source_name} style={{ borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-                  <td style={{ ...td, fontWeight: 600 }}>{src.source_name}</td>
+                  <td className="adm-key" style={{ ...td, fontWeight: 600 }}>{src.source_name}</td>
                   <td style={td}>{src.total.toLocaleString()}</td>
                   <td style={{ ...td, color: src.spf_pass_rate >= 0.95 ? '#059669' : '#DC2626' }}>
                     {Math.round(src.spf_pass_rate * 100)}%
@@ -343,16 +343,16 @@ export default async function DmarcAdminPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
 
       {/* ═══ Domain config snapshot ═══ */}
-      <div style={card}>
+      <div className="adm-pad" style={card}>
         <h2 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700, color: '#1A2E35' }}>
           Current DMARC policy
         </h2>
-        <table style={{ fontSize: '13px', width: '100%' }}>
+        <table className="adm-break" style={{ fontSize: '13px', width: '100%' }}>
           <tbody>
             <tr>
               <td style={{ color: '#64748B', padding: '4px 12px 4px 0', whiteSpace: 'nowrap' }}>

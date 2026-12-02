@@ -189,11 +189,11 @@ export default function WorkExperienceSection({ showMsg }: Props) {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div><label style={labelStyle}>Job Title *</label><input type="text" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} placeholder={brand.niche.medium} style={inputStyle} /></div>
                     <div><label style={labelStyle}>Employer *</label><input type="text" value={form.employerName} onChange={(e) => setForm({ ...form, employerName: e.target.value })} placeholder="ABC Health System" style={inputStyle} /></div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr', gap: '14px' }}>
                     <div><label style={labelStyle}>City</label><input type="text" value={form.employerCity} onChange={(e) => setForm({ ...form, employerCity: e.target.value })} style={inputStyle} /></div>
                     <div>
                         <label style={labelStyle}>State</label>
@@ -212,7 +212,7 @@ export default function WorkExperienceSection({ showMsg }: Props) {
                 </div>
 
                 {/* Dates */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
                         <label style={labelStyle}>Start Date *</label>
                         <div style={{ display: 'flex', gap: '6px' }}>
@@ -262,7 +262,7 @@ export default function WorkExperienceSection({ showMsg }: Props) {
                 </label>
 
                 {/* Supervisor Info */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
                     <div><label style={labelStyle}>Supervisor Name</label><input type="text" value={form.supervisorName} onChange={(e) => setForm({ ...form, supervisorName: e.target.value })} style={inputStyle} /></div>
                     <div><label style={labelStyle}>Supervisor Phone</label><input type="tel" value={form.supervisorPhone} onChange={(e) => setForm({ ...form, supervisorPhone: e.target.value })} style={inputStyle} /></div>
                     <div><label style={labelStyle}>Supervisor Email</label><input type="email" value={form.supervisorEmail} onChange={(e) => setForm({ ...form, supervisorEmail: e.target.value })} style={inputStyle} /></div>
@@ -307,7 +307,7 @@ export default function WorkExperienceSection({ showMsg }: Props) {
                             {entries.map((w) => (
                                 <div key={w.id}>
                                     <div style={{ ...clayInnerCard, padding: 0, overflow: 'hidden' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', cursor: 'pointer' }}
+                                        <div className="row-actions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', cursor: 'pointer' }}
                                             onClick={() => setExpandedCard(expandedCard === w.id ? null : w.id)}>
                                             <div style={{ flex: 1 }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>

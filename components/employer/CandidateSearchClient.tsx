@@ -1152,7 +1152,7 @@ export default function CandidateSearchClient() {
                                 // checkbox.
                                 if (lockedVisibleIds.length === 0) return null;
                                 return (
-                                    <div style={{ ...cardRecessed, padding: '10px 14px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '12px', color: '#6B7F8A' }}>
+                                    <div className="phone-wrap" style={{ ...cardRecessed, padding: '10px 14px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '12px', color: '#6B7F8A' }}>
                                         <Lock size={13} style={{ color: '#BE185D' }} />
                                         <span><strong style={{ color: '#1A2E35' }}>{lockedVisibleIds.length}</strong> locked on this page</span>
                                         {Number.isFinite(creditsRemaining) && (

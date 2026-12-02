@@ -437,7 +437,7 @@ export default function EmployerCostPerHireCalculator({ phase }: EmployerCostPer
 
             {/* Comparison table */}
             <div style={{ overflowX: 'auto', marginBottom: '14px' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', minWidth: '620px' }}>
+                <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', minWidth: '620px' }}>
                     <caption style={{ captionSide: 'bottom', textAlign: 'left', fontSize: '11.5px', color: '#94A3B8', paddingTop: '8px' }}>
                         Cost per hire by channel. Flat-fee figures are priced from our published rates. The other two
                         rows use only the numbers you entered.
@@ -462,19 +462,19 @@ export default function EmployerCostPerHireCalculator({ phase }: EmployerCostPer
                                 </th>
                                 {result.isComparable ? (
                                     <>
-                                        <td style={{ textAlign: 'right', padding: '11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
+                                        <td data-label="Spend" style={{ textAlign: 'right', padding: '11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
                                             {formatUsd(result.totalSpend)}
                                         </td>
-                                        <td style={{ textAlign: 'right', padding: '11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
+                                        <td data-label="Applicants" style={{ textAlign: 'right', padding: '11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
                                             {result.totalApplicants > 0 ? Math.round(result.totalApplicants).toLocaleString('en-US') : EMPTY_VALUE}
                                         </td>
-                                        <td style={{ textAlign: 'right', padding: '11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
+                                        <td data-label="Per applicant" style={{ textAlign: 'right', padding: '11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
                                             {result.costPerApplicant === null ? EMPTY_VALUE : formatUsd(result.costPerApplicant)}
                                         </td>
-                                        <td style={{ textAlign: 'right', padding: '11px 10px', fontWeight: 800, color: '#831843', fontVariantNumeric: 'tabular-nums' }}>
+                                        <td data-label="Per hire" style={{ textAlign: 'right', padding: '11px 10px', fontWeight: 800, color: '#831843', fontVariantNumeric: 'tabular-nums' }}>
                                             {result.costPerHire === null ? EMPTY_VALUE : formatUsd(result.costPerHire)}
                                         </td>
-                                        <td style={{ textAlign: 'right', padding: '11px 0 11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
+                                        <td data-label={vacancyOn ? 'Per hire + vacancy' : 'Per hire + vacancy (off)'} style={{ textAlign: 'right', padding: '11px 0 11px 10px', color: '#5A4A42', fontVariantNumeric: 'tabular-nums' }}>
                                             {vacancyOn && result.costPerHireWithVacancy !== null
                                                 ? formatUsd(result.costPerHireWithVacancy)
                                                 : EMPTY_VALUE}

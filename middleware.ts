@@ -619,6 +619,19 @@ function canonicalHostRedirect(request: NextRequest): NextResponse | null {
 const LISTING_FIRST_PAGE_EDGE_CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
 const JOBS_BOARD_EDGE_CACHE = 'public, s-maxage=60, stale-while-revalidate=3600';
 const CRAWLER_LISTING_EDGE_CACHE = 'public, s-maxage=3600, stale-while-revalidate=3600';
+// City and state listings (/jobs/state/{x}, /jobs/{category}/{state},
+// /jobs/{category}/city/{slug} and the other /jobs/{a}/{b}... paths) are held
+// for 12 hours, every page of them, so each one renders about twice a day
+// instead of every hour. Cost cut, 2026-12-01: these pages read ?page, so
+// their own `revalidate` never applies and every edge miss is a full render.
+// New or closed jobs reach them within about 13 hours (12 plus the stale
+// window); the job pages themselves keep their own 410 gate and ISR.
+const CITY_STATE_LISTING_EDGE_CACHE = 'public, s-maxage=43200, stale-while-revalidate=3600';
+
+/** True for a listing two or more levels under /jobs (a city or state page). */
+function isCityOrStateListingPath(pathname: string): boolean {
+    return /^\/jobs\/[^/]+\/[^/]+/.test(pathname);
+}
 
 // Directory hubs outside /jobs that read ?page, so they render per request
 // like the /jobs listings, and whose HTML reads no cookie or header (M-03:
@@ -1634,10 +1647,16 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
         !isJobDetailUrl &&
         (isJobsBoard || pathname.startsWith('/jobs/') || isEdgeCachedHub);
     const isListingFirstPage = !pageParam;
+    const isCityOrStateListing = isCityOrStateListingPath(pathname);
     if (isEdgeCacheCandidate && isListingFirstPage && (isCrawler || !response.headers.has('set-cookie'))) {
-        response.headers.set('CDN-Cache-Control', isJobsBoard ? JOBS_BOARD_EDGE_CACHE : LISTING_FIRST_PAGE_EDGE_CACHE);
+        const firstPageCache = isJobsBoard
+            ? JOBS_BOARD_EDGE_CACHE
+            : isCityOrStateListing
+              ? CITY_STATE_LISTING_EDGE_CACHE
+              : LISTING_FIRST_PAGE_EDGE_CACHE;
+        response.headers.set('CDN-Cache-Control', firstPageCache);
     } else if (isEdgeCacheCandidate && isCrawler) {
-        response.headers.set('CDN-Cache-Control', CRAWLER_LISTING_EDGE_CACHE);
+        response.headers.set('CDN-Cache-Control', isCityOrStateListing ? CITY_STATE_LISTING_EDGE_CACHE : CRAWLER_LISTING_EDGE_CACHE);
     }
 
     return response;

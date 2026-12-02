@@ -520,7 +520,7 @@ export function buildNewGradSentence(newGradFriendly: number): string | null {
 }
 
 /** True of the hub: revalidate = 3600. Never "daily". */
-export const HUB_REFRESH_NOTE = 'Counts on this page refresh hourly from active postings.';
+export const HUB_REFRESH_NOTE = 'Counts on this page refresh twice a day from active postings.';
 
 /** CITY-C4 and CC-K2 freshness, rendered when at least one row carries a first-posted date. */
 export function buildFreshnessSentence(recency: RecencyFacts): string | null {
@@ -914,7 +914,7 @@ export const COMPANY_CLAIM_CTA = 'Hiring here? Ask to claim this profile.';
 
 /** DIR-L5 editorial. */
 export function buildDirectoryHowToUse(minCityJobs: number): string {
-  return `Each city card links to that city's own job page once it carries ${minCityJobs} or more open roles. Smaller markets are listed by name under Also hiring, and every one of their roles is in the statewide feed. Counts refresh hourly from active postings.`;
+  return `Each city card links to that city's own job page once it carries ${minCityJobs} or more open roles. Smaller markets are listed by name under Also hiring, and every one of their roles is in the statewide feed. Counts refresh twice a day from active postings.`;
 }
 
 // ─── FAQ arrays (one array feeds the accordion and FAQPage) ─────────────────
@@ -953,7 +953,7 @@ export function buildHubFaqs(input: HubFaqInput): FaqEntry[] {
   return compact([
     faq(`How many ${NP} jobs are in ${stateName}?`, [
       `There ${isAre(facts.total)} ${formatCount(facts.total, `open ${NP} role`)} in ${stateName} on ${brand.name}.`,
-      categories, 'Counts refresh hourly.',
+      categories, 'Counts refresh twice a day.',
     ].filter(Boolean).join(' ')),
     // AANP is the source of the tier, not of the details (those were verified
     // against each state's own law), so the attribution sits on the tier.

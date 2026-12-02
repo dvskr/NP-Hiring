@@ -127,15 +127,15 @@ export default async function AdminBlogPreviewPage({ params }: Props) {
                         ? 'This post is published. This preview is the admin copy.'
                         : 'Draft preview. This post is not on the public blog yet.'}
                 </span>
-                <Link href="/admin/blog" style={{ marginLeft: 'auto', color: 'inherit' }}>Back to Blog Management</Link>
+                <Link href="/admin/blog" className="adm-tap" style={{ marginLeft: 'auto', color: 'inherit' }}>Back to Blog Management</Link>
                 {isPublished && (
-                    <Link href={`/blog/${post.slug}`} style={{ color: 'inherit' }}>Open the live page</Link>
+                    <Link href={`/blog/${post.slug}`} className="adm-tap" style={{ color: 'inherit' }}>Open the live page</Link>
                 )}
             </div>
 
             {/* .ed-page carries the public blog's type and color tokens; the
                 inline overrides drop its full-page offsets inside the admin. */}
-            <div className="ed-page" style={{ marginTop: 0, paddingTop: 28, paddingBottom: 32, paddingLeft: 24, paddingRight: 24, minHeight: 'auto', borderRadius: 12 }}>
+            <div className="adm-page ed-page" style={{ marginTop: 0, paddingTop: 28, paddingBottom: 32, paddingLeft: 24, paddingRight: 24, minHeight: 'auto', borderRadius: 12 }}>
                 <article>
                     <h1 style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.2, marginBottom: 10 }}>{post.title}</h1>
                     <p style={{ fontSize: 13, margin: '0 0 24px', color: '#5A5E55' }}>

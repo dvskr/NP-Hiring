@@ -131,7 +131,7 @@ function MetricTile({
     hint?: string;
 }) {
     return (
-        <div style={clayCard}>
+        <div className="adm-pad" style={clayCard}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
                 <div style={{
                     width: '40px', height: '40px', borderRadius: '14px',
@@ -259,10 +259,10 @@ export default function JobHealthDashboard() {
             </div>
 
             {/* Two-column body */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
+            <div className="adm-one" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
 
                 {/* By source */}
-                <div style={clayCard}>
+                <div className="adm-pad" style={clayCard}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                         <Layers size={18} style={{ color: '#BE185D' }} />
                         <h2 style={sectionTitle}>By source</h2>
@@ -272,8 +272,8 @@ export default function JobHealthDashboard() {
                             const deadRate = s.published > 0 ? (s.deadSuspected / s.published) * 100 : 0;
                             const danger = deadRate > 10;
                             return (
-                                <div key={s.source} style={{ ...clayInset, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
+                                <div key={s.source} className="adm-stack" style={{ ...clayInset, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div className="adm-stack" style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
                                         <span style={{ fontWeight: 600, color: '#1A2E35', fontSize: '13px' }}>
                                             {s.source}
                                         </span>
@@ -298,7 +298,7 @@ export default function JobHealthDashboard() {
                 </div>
 
                 {/* Vote outcomes 7d */}
-                <div style={clayCard}>
+                <div className="adm-pad" style={clayCard}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                         <Activity size={18} style={{ color: '#BE185D' }} />
                         <h2 style={sectionTitle}>Outcome distribution (7d)</h2>
@@ -313,7 +313,7 @@ export default function JobHealthDashboard() {
                                 const color = outcomeColor(o.outcome);
                                 return (
                                     <div key={o.outcome} style={clayInset}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                        <div className="adm-pair" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                             <code style={{ fontSize: '12px', color: '#1A2E35', fontWeight: 600 }}>{o.outcome}</code>
                                             <span style={{ fontSize: '12px', color, fontWeight: 600 }}>
                                                 {fmtNumber(o.count)} <span style={muted}>({pct.toFixed(1)}%)</span>
@@ -330,7 +330,7 @@ export default function JobHealthDashboard() {
                 </div>
 
                 {/* Soft-404 patterns */}
-                <div style={clayCard}>
+                <div className="adm-pad" style={clayCard}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                         <Search size={18} style={{ color: '#BE185D' }} />
                         <h2 style={sectionTitle}>Soft-404 pattern hits (7d)</h2>
@@ -340,7 +340,7 @@ export default function JobHealthDashboard() {
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             {data.softPatternHits.map((p) => (
-                                <div key={p.patternId ?? 'unknown'} style={{ ...clayInset, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div key={p.patternId ?? 'unknown'} className="adm-pair" style={{ ...clayInset, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <code style={{ fontSize: '12px', color: '#1A2E35' }}>{p.patternId ?? 'unknown'}</code>
                                     <span style={{ fontSize: '12px', color: '#DC2626', fontWeight: 600 }}>{fmtNumber(p.count)}</span>
                                 </div>
@@ -350,7 +350,7 @@ export default function JobHealthDashboard() {
                 </div>
 
                 {/* Source-presence buckets */}
-                <div style={clayCard}>
+                <div className="adm-pad" style={clayCard}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                         <Radio size={18} style={{ color: '#BE185D' }} />
                         <h2 style={sectionTitle}>Source-presence (live jobs)</h2>
@@ -359,7 +359,7 @@ export default function JobHealthDashboard() {
                         {data.presenceBuckets.map((b) => {
                             const isDanger = b.bucket.includes('dead-suspected');
                             return (
-                                <div key={b.bucket} style={{ ...clayInset, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div key={b.bucket} className="adm-pair" style={{ ...clayInset, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span style={{ fontSize: '12px', color: '#1A2E35', fontWeight: 600 }}>{b.bucket}</span>
                                     <span style={{
                                         fontSize: '12px',
@@ -379,7 +379,7 @@ export default function JobHealthDashboard() {
                 </div>
 
                 {/* Check throughput */}
-                <div style={clayCard}>
+                <div className="adm-pad" style={clayCard}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                         <Activity size={18} style={{ color: '#BE185D' }} />
                         <h2 style={sectionTitle}>Check throughput (7d)</h2>
@@ -388,7 +388,7 @@ export default function JobHealthDashboard() {
                         {data.checkThroughput.length === 0 ? (
                             <div style={muted}>No checks recorded.</div>
                         ) : data.checkThroughput.map((c) => (
-                            <div key={c.checkType} style={{ ...clayInset, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div key={c.checkType} className="adm-pair" style={{ ...clayInset, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <code style={{ fontSize: '12px', color: '#1A2E35' }}>{c.checkType}</code>
                                 <span style={{ fontSize: '12px', color: '#BE185D', fontWeight: 600 }}>{fmtNumber(c.count)}</span>
                             </div>
@@ -397,7 +397,7 @@ export default function JobHealthDashboard() {
                 </div>
 
                 {/* Recent flips — full width via spanning all cols */}
-                <div style={{ ...clayCard, gridColumn: '1 / -1' }}>
+                <div className="adm-pad" style={{ ...clayCard, gridColumn: '1 / -1' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                         <TrendingDown size={18} style={{ color: '#DC2626' }} />
                         <h2 style={sectionTitle}>Recent flips (last 24h, max 25)</h2>
@@ -407,7 +407,7 @@ export default function JobHealthDashboard() {
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             {data.recentFlips.map((j) => (
-                                <div key={j.id} style={{ ...clayInset, display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: '12px', alignItems: 'center' }}>
+                                <div key={j.id} className="adm-flip" style={{ ...clayInset, display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: '12px', alignItems: 'center' }}>
                                     <div style={{ minWidth: 0, overflow: 'hidden' }}>
                                         <div style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                                             {j.title}
@@ -446,6 +446,7 @@ export default function JobHealthDashboard() {
                 </span>
                 <Link
                     href="/admin/cron"
+                    className="adm-tap"
                     style={{
                         display: 'inline-flex', alignItems: 'center', gap: '6px',
                         fontSize: '13px', color: '#BE185D', fontWeight: 600,

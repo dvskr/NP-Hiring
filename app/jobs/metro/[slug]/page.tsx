@@ -495,7 +495,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
               </h2>
               <Link
                 href="/jobs"
-                className="text-sm font-medium hover:opacity-80 transition-opacity"
+                className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity"
                 style={{ color: ACCENT }}
               >
                 View All Jobs →
@@ -509,7 +509,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
               <p style={{ fontSize: '12px', color: '#A09080', margin: '0 0 20px', lineHeight: 1.5 }}>
                 {nearbyCities.length > 0
                   ? `This count includes ${metro.city} plus nearby ${nearbyCities.slice(0, 4).join(', ')}.`
-                  : `Live ${metro.city} listings, refreshed hourly.`}
+                  : `Live ${metro.city} listings, refreshed twice a day.`}
               </p>
             )}
 
@@ -758,7 +758,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
                     <p style={{ fontSize: '13px', color: BODY, margin: '10px 0 0', lineHeight: 1.6 }}>{settingsSentence}</p>
                   )}
                   <p style={{ fontSize: '11px', color: '#A09080', margin: '18px 0 0', lineHeight: 1.6 }}>
-                    Counted from live listings on this board and refreshed hourly.
+                    Counted from live listings on this board and refreshed twice a day.
                     {facts.benchmark ? ' Pay figures use only listings that post an annual salary.' : ''}
                   </p>
                 </div>

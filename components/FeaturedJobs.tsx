@@ -295,6 +295,7 @@ const css = `
        is #7A1C2B on the drawing frame's own #D4E2D4 (7.7:1), on the same
        dashed spine. ── */
     @media (max-width: 760px) {
+        .fjs-dot { display: none; }
         .fjs-spine { counter-reset: fjs-step; }
         .fjs-spine::before { left: 17px; top: 18px; bottom: 18px; }
         .fjs-step { counter-increment: fjs-step; align-items: flex-start; gap: 14px; padding-bottom: 18px; }
@@ -457,8 +458,9 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <p className="fjs-jmeta">
                                             <span style={{ fontWeight: 700, color: '#6b5a5e' }}>{displayText(job.employer)}</span>
-                                            {job.jobType && <><span>·</span><span>{job.jobType}</span></>}
-                                            <span>·</span>
+                                            {/* The dots are left out on a phone, where the line wraps and one would start or end it. */}
+                                            {job.jobType && <><span className="fjs-dot">·</span><span>{job.jobType}</span></>}
+                                            <span className="fjs-dot">·</span>
                                             <span>{mounted ? relativeTime(postedDate) : ''}</span>
                                         </p>
                                         <h3 className="fjs-jtitle font-heading">{displayText(job.title)}</h3>

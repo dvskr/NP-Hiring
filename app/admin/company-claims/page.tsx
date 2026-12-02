@@ -200,7 +200,7 @@ export default function AdminCompanyClaimsPage() {
 
                     <div style={card}>
                         {/* Filter bar */}
-                        <div style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div className="adm-pad adm-wrap" style={{ padding: '14px 20px', borderBottom: '1px solid #E8ECF0', display: 'flex', alignItems: 'center', gap: 12 }}>
                             <span style={{ fontSize: 13, color: '#6B7F8A', fontWeight: 500 }}>Filter:</span>
                             <select value={filter} onChange={e => setFilter(e.target.value as typeof filter)} style={{ ...inputStyle, cursor: 'pointer' }}>
                                 <option value="pending">Pending ({pendingCount})</option>
@@ -231,7 +231,7 @@ export default function AdminCompanyClaimsPage() {
                                         const claimed = c.company.claimVerifiedAt !== null;
                                         return (
                                             <tr key={c.id}>
-                                                <td style={{ ...td, fontWeight: 600, color: '#1A2E35', minWidth: 180 }}>
+                                                <td className="adm-cell" style={{ ...td, fontWeight: 600, color: '#1A2E35', minWidth: 180 }}>
                                                     <a
                                                         href={companyProfilePath(c.company)}
                                                         target="_blank"
@@ -250,7 +250,7 @@ export default function AdminCompanyClaimsPage() {
                                                             : 'No website on file'}
                                                     </div>
                                                 </td>
-                                                <td style={{ ...td, minWidth: 180 }}>
+                                                <td className="adm-cell" style={{ ...td, minWidth: 180 }}>
                                                     <div style={{ color: '#1A2E35', fontWeight: 600, wordBreak: 'break-all' }}>{c.claimantEmail}</div>
                                                     {c.claimantRole && (
                                                         <div style={{ ...muted, marginTop: 2 }}>{c.claimantRole}</div>

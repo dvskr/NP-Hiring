@@ -103,19 +103,22 @@ export default function ResourceDownloadGate({ resourceUrl, resourceTitle }: Res
             <p className="text-sm text-gray-600 mb-4">
                 Enter your email address to download the {resourceTitle}. You will also receive career tips and job market updates.
             </p>
-            <form onSubmit={handleSubmit} className="flex gap-2">
+            {/* On a phone the button sits under the field, both the full
+                width of the card: side by side the field kept its own width
+                and pushed the button off the card. */}
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
                 <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     required
-                    className="flex-1 px-3 py-2.5 rounded-lg text-sm border border-gray-300 focus:ring-2 focus:ring-pink-600 focus:border-pink-600 outline-none"
+                    className="min-w-0 flex-auto sm:flex-1 px-3 py-2.5 rounded-lg text-sm border border-gray-300 focus:ring-2 focus:ring-pink-600 focus:border-pink-600 outline-none"
                 />
                 <button
                     type="submit"
                     disabled={status === 'loading'}
-                    className="px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-50 flex items-center gap-1"
+                    className="px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-1 whitespace-nowrap"
                     style={{ background: 'linear-gradient(135deg, #F472B6, #DB2777)' }}
                 >
                     {status === 'loading' ? (

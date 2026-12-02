@@ -656,7 +656,7 @@ export default async function SettingStatePage({ settingKey, stateSlug, page }: 
                 <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>
                   {config.label} Positions in {stateName} ({facts.total})
                 </h2>
-                <Link href={`/jobs/${config.slug}`} style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textDecoration: 'none' }}>
+                <Link href={`/jobs/${config.slug}`} className="list-view-all" style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textDecoration: 'none' }}>
                   View All Jobs <ArrowRight size={12} style={{ display: 'inline', verticalAlign: 'middle' }} />
                 </Link>
               </div>

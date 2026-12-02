@@ -18,6 +18,7 @@ import { BarChart3, BookOpen, Download, Layers, MapPin, Ruler, Stethoscope } fro
 import Breadcrumbs from '@/components/Breadcrumbs';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import CopyCitation from '@/components/CopyCitation';
+import PhoneRowLimit from '@/components/PhoneRowLimit';
 import { brand } from '@/config/brand';
 import { NP_PAY_REPORT, PAY_TRANSPARENCY_REPORT, REPORTS_HUB_PATH } from '@/lib/reports/editions';
 import { loadNpPaySnapshot } from '@/lib/reports/np-pay';
@@ -70,7 +71,7 @@ const longDay = (iso: string): string =>
 
 function Section({ icon, title, id, children }: { icon: React.ReactNode; title: string; id: string; children: React.ReactNode }) {
     return (
-        <section id={id} style={{ display: 'flex', gap: '14px', marginTop: '36px' }}>
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '36px' }}>
             <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FDF2F8', color: '#BE185D' }}>
                 {icon}
             </div>
@@ -96,7 +97,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub: string
 function BreakdownTable({ caption, scopeLabel, rows }: { caption: string; scopeLabel: string; rows: NpPayScopeRow[] }) {
     return (
         <div style={{ overflowX: 'auto', marginTop: '8px' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="phone-fit" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <caption style={{ captionSide: 'bottom', textAlign: 'left', fontSize: '12px', color: MUTED_TEXT, padding: '8px 0 0' }}>{caption}</caption>
                 <thead>
                     <tr>
@@ -154,7 +155,7 @@ export default async function NpPayReportPage() {
                 ]}
             />
 
-            <article style={{ ...clayCard, maxWidth: '920px', margin: '0 auto', padding: '44px 36px' }}>
+            <article className="page-card" style={{ ...clayCard, maxWidth: '920px', margin: '0 auto', padding: '44px 36px' }}>
                 <Breadcrumbs
                     items={[
                         { label: 'Home', href: '/' },
@@ -202,8 +203,9 @@ export default async function NpPayReportPage() {
                     <p style={{ margin: '0 0 6px' }}>
                         Every state and DC, with the BLS median annual wage and its 10th to 90th percentile range beside the median pay employers advertise on live postings here. A live median appears once at least {BENCHMARK_MIN_EMPLOYERS} employers in the state disclose pay.
                     </p>
+                    <PhoneRowLimit total={snapshot?.states.length ?? 0} noun="rows">
                     <div style={{ overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                        <table className="phone-fit" style={{ width: '100%', borderCollapse: 'collapse' }}>
                             <caption style={{ captionSide: 'bottom', textAlign: 'left', fontSize: '12px', color: MUTED_TEXT, padding: '8px 0 0' }}>
                                 BLS columns: {BLS_STATE_SOURCE_LABEL}, state estimates. Live columns: {brand.name} postings{asOfLabel ? ` as of ${asOfLabel}` : ''}, each employer counted once.
                             </caption>
@@ -231,6 +233,7 @@ export default async function NpPayReportPage() {
                             </tbody>
                         </table>
                     </div>
+                    </PhoneRowLimit>
                     {!snapshot && (
                         <p style={{ color: MUTED_TEXT }}>
                             The state table loads with the live figures. The BLS wages for every state are also on the <Link href="/salary-guide#salary-by-state" style={linkStyle}>salary guide</Link>.

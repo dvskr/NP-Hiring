@@ -61,12 +61,20 @@ export interface ProfessionClassification {
     rule: string;
 }
 
-/** Classes that must never be served on NP listing surfaces. */
+/**
+ * Classes that must never be served on NP listing surfaces. Nurse anesthetists
+ * are one of them since 2026-12-01: their postings are listed on a job board
+ * of their own (owner: each board lists its own jobs). Nurse midwives and
+ * clinical nurse specialists have none, and stay. An employer's own nurse
+ * anesthetist post stays listed too: it is stored with no class
+ * (classifyEmployerJob), because the employer chose this board for it.
+ */
 export const NON_NP_PROFESSION_CLASSES = [
     'pa_only',
     'physician',
     'other_clinical',
     'nonclinical',
+    'aprn_crna',
 ] as const satisfies readonly ProfessionClass[];
 
 const NON_NP_SET: ReadonlySet<ProfessionClass> = new Set(NON_NP_PROFESSION_CLASSES);
@@ -75,7 +83,6 @@ const NON_NP_SET: ReadonlySet<ProfessionClass> = new Set(NON_NP_PROFESSION_CLASS
 export const NP_ELIGIBLE_PROFESSION_CLASSES = [
     'np_eligible',
     'aprn_midwife',
-    'aprn_crna',
     'aprn_cns',
 ] as const satisfies readonly ProfessionClass[];
 

@@ -167,7 +167,7 @@ export default function EmployerAnalyticsClient() {
 
           {data.jobs && data.jobs.length > 0 && (
             <div style={card}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 }}>
+              <div className="phone-wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 }}>
                 <h2 style={{ fontSize: 16, fontWeight: 700, color: '#1A2E35', margin: 0 }}>Per-job breakdown</h2>
                 <div style={{ display: 'inline-flex', gap: 6 }}>
                   {(['views', 'clicks', 'ctr'] as const).map((k) => (
@@ -189,7 +189,7 @@ export default function EmployerAnalyticsClient() {
               </div>
 
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 6px', fontSize: 13 }}>
+                <table className="phone-split phone-split-4" style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 6px', fontSize: 13 }}>
                   <thead>
                     <tr style={{ color: '#8A9BA6', textAlign: 'left', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                       <th style={{ padding: '6px 8px' }}>Job</th>

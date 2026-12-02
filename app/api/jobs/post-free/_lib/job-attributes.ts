@@ -134,8 +134,17 @@ export interface ProfessionFields {
   professionConfidence: number;
 }
 
-/** Same deterministic classifier the ingestion pipeline stores. */
+/**
+ * Same deterministic classifier the ingestion pipeline stores, but for a nurse
+ * anesthetist post: postings of that role are kept off this board's listings
+ * by their class (lib/profession-classifier.ts NON_NP_PROFESSION_CLASSES), and
+ * an employer who chose this board for one is listed, so it is stored with no
+ * class, which every listing passes.
+ */
 export function classifyEmployerJob(title: string, description: string): ProfessionFields {
   const result = classifyProfession(title ?? '', description ?? '');
-  return { professionClass: result.professionClass, professionConfidence: result.confidence };
+  return {
+    professionClass: result.professionClass === 'aprn_crna' ? null : result.professionClass,
+    professionConfidence: result.confidence,
+  };
 }

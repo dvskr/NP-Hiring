@@ -119,6 +119,7 @@ export default function NearbyStatesTable({ rows, variant, caption, className }:
         caption={tableCaption}
         columns={columnsFor(variant)}
         rows={live.map((row) => cellsFor(row, variant))}
+        stackOnPhone={variant !== 'license'}
       />
     </div>
   );

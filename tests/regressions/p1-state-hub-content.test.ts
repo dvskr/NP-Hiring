@@ -529,7 +529,7 @@ describe('HUB-meta and HUB-S10 builders over the hub fixtures', () => {
     const joined = full.map((f) => `${f.question} ${f.answer}`).join(' ');
     expect(joined).not.toMatch(/added daily|updated daily|average/i);
     expect(joined).not.toMatch(DASHES);
-    expect(joined).toContain('Counts refresh hourly.');
+    expect(joined).toContain('Counts refresh twice a day.');
 
     const thin = buildHubFaqs({ stateName: 'Delaware', facts: ONE_JOB, env: delaware, categoryRows: [], stepNames: stepNames('delaware') });
     // Employers (1 employer), remote (0 remote) drop out with their answers.

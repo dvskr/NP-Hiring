@@ -78,9 +78,7 @@ export const ALERT_KEYWORD_SUGGESTIONS: readonly string[] = [
     'Geriatric',
     'Pain Management',
 
-    // APRN cohort beyond NPs
-    'Nurse Anesthetist',
-    'CRNA',
+    // APRN roles beyond NPs this board lists
     'Nurse Midwife',
     'Clinical Nurse Specialist',
 

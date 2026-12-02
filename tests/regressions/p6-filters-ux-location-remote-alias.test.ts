@@ -10,14 +10,16 @@
  *   1. A 'Remote' alias: a remote intent typed as a location maps to the
  *      isRemote boolean (the same structured signal the Work Mode facet
  *      uses), case-insensitively.
- *   2. Honest copy: "State or 'Remote'". City matching was DELIBERATELY
- *      removed (cross-state collisions — "Kansas City, MO" inflated Kansas
- *      counts) and must STAY removed; the copy must not promise it.
+ *   2. Honest copy. City matching was DELIBERATELY removed then (a contains
+ *      match: "Kansas City, MO" inflated Kansas counts) and the copy said
+ *      "State or 'Remote'". Since 2026-12-01 the box answers a whole city
+ *      name, and a city with its state, again (locationClause) and the copy
+ *      says so; a part of a city name must STAY unmatched.
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildWhereClause, isRemoteLocationAlias } from '@/lib/filters';
+import { buildWhereClause, isRemoteLocationAlias, locationClause } from '@/lib/filters';
 import { DEFAULT_FILTERS } from '@/types/filters';
 
 const ROOT = process.cwd();
@@ -63,29 +65,41 @@ describe('buildWhereClause — location matching', () => {
     expect(json).not.toContain('"isRemote"');
   });
 
-  it('city matching STAYS removed (deliberate: cross-state name collisions)', () => {
+  it('a part of a city name STAYS unmatched (deliberate: cross-state name collisions)', () => {
     // `city contains <location>` inflated Kansas counts via "Kansas City, MO".
-    // Reintroducing it is a regression even though the old placeholder
-    // promised it — the fix was to correct the copy, not the matcher.
     const json = whereJson('Kansas');
     expect(json).not.toContain('"city":{"contains"');
+    expect(json).toContain('"city":{"equals":"Kansas","mode":"insensitive"}');
+  });
+
+  it('a city, and a city with its state', () => {
+    expect(locationClause('Austin')).toEqual({
+      OR: [
+        { state: { equals: 'Austin', mode: 'insensitive' } },
+        { stateCode: { equals: 'Austin', mode: 'insensitive' } },
+        { city: { equals: 'Austin', mode: 'insensitive' } },
+      ],
+    });
+    expect(locationClause(' Austin , TX ')).toEqual({
+      city: { equals: 'Austin', mode: 'insensitive' },
+      OR: [
+        { state: { equals: 'TX', mode: 'insensitive' } },
+        { stateCode: { equals: 'TX', mode: 'insensitive' } },
+      ],
+    });
+    expect(locationClause('   ')).toBeNull();
   });
 });
 
 describe('location box copy (components/jobs/LinkedInFilters.tsx)', () => {
   const src = read('components/jobs/LinkedInFilters.tsx');
 
-  it("promises exactly what the matcher does: State or 'Remote'", () => {
-    expect(src).toContain(`placeholder="State or 'Remote'"`);
-    expect(src).toContain('aria-label="Filter by state or remote"');
+  it("promises exactly what the matcher does: a city, a state or 'Remote'", () => {
+    expect(src).toContain(`placeholder="City, state or 'Remote'"`);
+    expect(src).toContain('aria-label="Filter by city, state or remote"');
   });
 
-  it('no longer promises city matching anywhere in the box copy', () => {
-    expect(src).not.toContain("City, state, or 'Remote'");
-    expect(src).not.toContain('aria-label="Filter by city, state, or remote"');
-  });
-
-  it('records WHY city matching is absent, so it is not "fixed" back in', () => {
+  it('records WHY a part of a city name is not matched, so a contains match is not "fixed" back in', () => {
     expect(src).toMatch(/DELIBERATELY removed/);
   });
 });

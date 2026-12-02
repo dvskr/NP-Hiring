@@ -60,6 +60,7 @@ import {
 } from './job-posting-facts';
 import { buildJobBreadcrumbs } from './job-breadcrumbs';
 import { getCachedCityJobCount, getCachedStateSalaryMedianK } from './place-cache';
+import { LINK_SCOPE_TAKE, linkScopeIds, linkScopeValue } from './link-scope-cache';
 import {
   buildJobMetaDescription,
   buildJobPageTitle,
@@ -299,8 +300,10 @@ interface JobLinkListParams {
  * The two used to run as separate functions that each read the employer and
  * the city lists, with the same filter and order and only a different
  * `take`. Each bucket is now the first `bucketLimit` rows of the feed's
- * candidate list for that scope, so a render runs five queries instead of
- * seven. All of them run in parallel.
+ * candidate list for that scope. Since 2026-12-01 each scope's newest ids
+ * come from a daily cache shared by every job page in the scope
+ * (./link-scope-cache.ts), so a render usually runs one query here: the
+ * picked rows by id.
  */
 async function getJobLinkLists({
   currentJobId,
@@ -312,32 +315,44 @@ async function getJobLinkLists({
   relatedLimit = 4,
   bucketLimit = 3,
 }: JobLinkListParams) {
-  // Never a free copy of a live paid post (lib/paid-post-twins.ts): its URL
-  // redirects to that post.
-  const baseWhere = { id: { not: currentJobId }, shadowedByJobId: null, ...PUBLISHED_LISTING_WHERE };
-  const baseOrder = { createdAt: 'desc' as const };
   const candidateLimit = Math.max(relatedLimit, bucketLimit);
-  const none = Promise.resolve([] as Awaited<ReturnType<typeof prisma.job.findMany>>);
+  // Each scope's newest ids come from a cache shared by every job page in
+  // that scope (./link-scope-cache.ts); it keeps one id more than the
+  // largest list, for the job being rendered.
+  const keep = Math.min(candidateLimit, LINK_SCOPE_TAKE - 1);
+  const none: Promise<string[]> = Promise.resolve([]);
+  const scopeIds = (scope: Parameters<typeof linkScopeIds>[0], value: string | null | undefined, when = true) =>
+    value != null && value !== '' && when ? linkScopeIds(scope, linkScopeValue(scope, value)) : none;
 
-  const [sameEmployerJobs, sameCityJobs, sameStateJobs, sameModeJobs, newGradJobs] = await Promise.all([
-    prisma.job.findMany({ where: { ...baseWhere, employer }, take: candidateLimit, orderBy: baseOrder }),
-    city ? prisma.job.findMany({
-      where: { ...baseWhere, city: { equals: city, mode: 'insensitive' } },
-      take: candidateLimit, orderBy: baseOrder,
-    }) : none,
-    state ? prisma.job.findMany({
-      where: { ...baseWhere, state: { equals: state, mode: 'insensitive' } },
-      take: relatedLimit, orderBy: baseOrder,
-    }) : none,
-    mode ? prisma.job.findMany({
-      where: { ...baseWhere, mode: { equals: mode, mode: 'insensitive' } },
-      take: relatedLimit, orderBy: baseOrder,
-    }) : none,
-    newGradFriendly ? prisma.job.findMany({
-      where: { ...baseWhere, newGradFriendly: true },
-      take: bucketLimit, orderBy: baseOrder,
-    }) : none,
+  const [employerIds, cityIds, stateIds, modeIds, newGradIds] = await Promise.all([
+    scopeIds('employer', employer),
+    scopeIds('city', city),
+    scopeIds('state', state),
+    scopeIds('mode', mode),
+    scopeIds('new-grad', 'new-grad', Boolean(newGradFriendly)),
   ]);
+
+  // One read for the picked rows. It re-applies the published filter, so a
+  // job that closed since its scope's ids were cached drops out here. Never
+  // a free copy of a live paid post (lib/paid-post-twins.ts): its URL
+  // redirects to that post.
+  const wanted = [...new Set([...employerIds, ...cityIds, ...stateIds, ...modeIds, ...newGradIds])]
+    .filter((id) => id !== currentJobId);
+  const rows = wanted.length > 0
+    ? await prisma.job.findMany({ where: { id: { in: wanted }, shadowedByJobId: null, ...PUBLISHED_LISTING_WHERE } })
+    : [];
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const pick = (ids: string[], limit: number) =>
+    ids.flatMap((id) => {
+      const row = id === currentJobId ? undefined : byId.get(id);
+      return row ? [row] : [];
+    }).slice(0, limit);
+
+  const sameEmployerJobs = pick(employerIds, keep);
+  const sameCityJobs = pick(cityIds, keep);
+  const sameStateJobs = pick(stateIds, Math.min(relatedLimit, keep));
+  const sameModeJobs = pick(modeIds, Math.min(relatedLimit, keep));
+  const newGradJobs = pick(newGradIds, Math.min(bucketLimit, keep));
 
   // Merge in priority order, deduplicating by id. Stops as soon as we
   // have `relatedLimit` items so we don't pay for sorting beyond the budget.
@@ -731,7 +746,7 @@ function renderRemovedPage({ badge, badgeGradient, heading, subtext, title, empl
           <h2 style={{ fontSize: '13px', fontWeight: 700, color: '#7A6A62', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '16px' }}>
             Explore Open Positions
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+          <div className="gone-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
             {actionCards.map((card) => (
               <a key={card.href} href={card.href}
                 className="gone-card"
@@ -1514,7 +1529,7 @@ export default async function JobPage({ params }: JobPageProps) {
             <Suspense fallback={<ApplyButtonPlaceholder jobPath={canonicalJobPath} applyLink={job.applyLink} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />}>
               <ApplyButton jobId={job.id} applyLink={job.applyLink} jobTitle={job.title} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />
             </Suspense>
-            <div style={{ display: 'grid', gridTemplateColumns: job.sourceType === 'employer' ? '1fr 1fr' : '1fr', gap: '8px' }}>
+            <div className={job.sourceType === 'employer' ? 'apply-bar-pair' : undefined} style={{ display: 'grid', gridTemplateColumns: job.sourceType === 'employer' ? '1fr 1fr' : '1fr', gap: '8px' }}>
               <SaveJobButton
                 jobId={job.id}
                 jobTitle={job.title}

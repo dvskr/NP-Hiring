@@ -330,8 +330,11 @@ export default async function ForProgramsPage() {
               </div>
             </div>
 
-            {/* Right — Pictogram (CSS-only "diploma + job board" composition) */}
+            {/* Right: Pictogram (CSS-only "diploma + job board" composition).
+                Decoration: left out on a phone, where it sat squeezed beside
+                the headline (app/globals.css, data-phone-hide). */}
             <div
+              data-phone-hide=""
               style={{
                 display: 'flex',
                 justifyContent: 'center',
@@ -689,7 +692,9 @@ export default async function ForProgramsPage() {
                   See the live demo <ArrowRight size={14} />
                 </a>
               </div>
+              {/* A drawing of the widget: decoration, left out on a phone. */}
               <div
+                data-phone-hide=""
                 style={{
                   height: '100%',
                   background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
@@ -754,7 +759,9 @@ export default async function ForProgramsPage() {
                 flexDirection: 'column',
               }}
             >
+              {/* A drawing of the report: decoration, left out on a phone. */}
               <div
+                data-phone-hide=""
                 style={{
                   flex: '0 0 auto',
                   background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)',

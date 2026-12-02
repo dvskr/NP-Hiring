@@ -19,9 +19,9 @@
  *
  *   1. "Focused on <niche.short> and APRN Jobs" (yes, no, no). Was "100%
  *      NP-Only Jobs".
- *      Us: the scope is every NP specialty plus CRNA, CNM and CNS
+ *      Us: the scope is every NP specialty plus CNM and CNS
  *      (config/brand.ts), and the servable classes are np_eligible,
- *      aprn_midwife, aprn_crna and aprn_cns (NP_ELIGIBLE_PROFESSION_CLASSES,
+ *      aprn_midwife and aprn_cns (NP_ELIGIBLE_PROFESSION_CLASSES,
  *      lib/profession-classifier.ts). Ingest classifies every job and
  *      inserts a non-NP or low-confidence row unpublished
  *      (lib/ingestion-service.ts), listing queries drop non-NP classes

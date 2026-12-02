@@ -161,7 +161,7 @@ export default function ContactPage() {
 
             {/* Main Content — Two Column */}
             <section style={{ maxWidth: '960px', margin: '0 auto', padding: '0 16px 80px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', alignItems: 'start' }}>
+                <div className="contact-main-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', alignItems: 'start' }}>
 
                     {/* Left: Form (interactive — extracted as a client child) */}
                     <ContactForm />
@@ -222,10 +222,17 @@ export default function ContactPage() {
             </section>
 
             <style>{`
-                @media (max-width: 768px) {
-                    section > div[style*="grid-template-columns: 2fr 1fr"] {
-                        grid-template-columns: 1fr !important;
+                /* A phone. By class: the rendered style attribute reads
+                   "grid-template-columns:2fr 1fr" with no space, so the
+                   attribute selector this used never matched, and the form
+                   was squeezed beside the contact cards, which ran off the
+                   screen. */
+                @media (max-width: 760px) {
+                    .contact-main-grid {
+                        grid-template-columns: minmax(0, 1fr) !important;
                     }
+                }
+                @media (max-width: 768px) {
                     .contact-hero-grid { grid-template-columns: 1fr !important; text-align: center; }
                     .contact-hero-grid > div:last-child { order: -1; }
                 }

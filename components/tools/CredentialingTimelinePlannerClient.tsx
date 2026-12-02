@@ -271,7 +271,7 @@ export default function CredentialingTimelinePlannerClient() {
                       border: m.criticalPath ? '1.5px solid rgba(190,24,93,0.28)' : '1px solid rgba(0,0,0,0.07)',
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
+                    <div className="tool-milestone" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
                       <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#1A2E35' }}>
                         {m.label}
                         {m.criticalPath && (

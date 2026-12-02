@@ -50,7 +50,7 @@ const CATEGORY_LINKS: ReadonlyArray<keyof typeof CATEGORY_LABELS> = [
     'acute-care',
     'primary-care',
     'pediatric',
-    'anesthesia',
+    'women-health',
     'new-grad',
 ];
 

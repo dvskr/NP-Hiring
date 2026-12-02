@@ -161,7 +161,7 @@ export default function EducationSection({ showMsg }: Props) {
                 <button onClick={cancelForm} style={{ background: 'none', border: 'none', cursor: 'pointer', color: clayPalette.textMuted }}><X size={18} /></button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                     <div>
                         <label style={labelStyle}>Degree Type *</label>
                         <select value={form.degreeType} onChange={(e) => setForm({ ...form, degreeType: e.target.value })} style={{ ...inputStyle, cursor: 'pointer' }}>
@@ -178,7 +178,7 @@ export default function EducationSection({ showMsg }: Props) {
                     <label style={labelStyle}>Field of Study / Program</label>
                     <input type="text" value={form.fieldOfStudy} onChange={(e) => setForm({ ...form, fieldOfStudy: e.target.value })} placeholder={`e.g. ${brand.niche.long}`} style={inputStyle} />
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
+                <div className="form-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
                     <div>
                         <label style={labelStyle}>From</label>
                         <div style={{ display: 'flex', gap: '6px' }}>
@@ -252,7 +252,7 @@ export default function EducationSection({ showMsg }: Props) {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: showForm ? '20px' : '16px' }}>
                             {entries.map((e) => (
                                 <div key={e.id}>
-                                    <div style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div className="row-actions" style={{ ...clayInnerCard, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                         <div style={{ flex: 1 }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                 <span style={{ fontWeight: 700, fontSize: '14px', color: clayPalette.textPrimary }}>{e.degreeType}</span>

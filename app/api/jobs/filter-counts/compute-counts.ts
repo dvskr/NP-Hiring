@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import type { FilterCounts } from '@/types/filters';
 import {
   FACET_KEYS,
+  JOB_TYPE_ROWS,
   RECRUITMENT_TYPE_VALUES,
   SPECIALTY_FILTER_OPTIONS,
   anySalaryClause,
@@ -194,13 +195,16 @@ function matcher(idSets: ClauseIdSets) {
   };
 }
 
-const JOB_TYPE_KEYS = ['Full-Time', 'Part-Time', 'Contract', 'Per Diem'] as const;
+/** The sidebar row each stored job type is counted under (lib/filters.ts JOB_TYPE_ROWS). */
+const JOB_TYPE_ROW_BY_STORED: ReadonlyMap<string, string> = new Map(
+  JOB_TYPE_ROWS.flatMap((row) => row.reads.map((stored): [string, string] => [stored, row.label])),
+);
 const EXPERIENCE_LEVEL_KEYS = ['New Grad', 'Mid-Level', 'Senior'] as const;
 
 function emptyCounts(): FilterCounts {
   return {
     workMode: { remote: 0, hybrid: 0, onsite: 0 },
-    jobType: { 'Full-Time': 0, 'Part-Time': 0, 'Contract': 0, 'Per Diem': 0, 'Other': 0 },
+    jobType: { 'Full-Time': 0, 'Part-Time': 0, 'Contract': 0, 'Per Diem': 0, 'Locum Tenens': 0, 'Other': 0 },
     salary: { any: 0, over100k: 0, over150k: 0, over200k: 0 },
     postedWithin: { '24h': 0, '3d': 0, '7d': 0, '30d': 0 },
     specialty: {
@@ -243,8 +247,9 @@ function tallyListingBadges({ counts, plan, matches }: Tally, row: MemoryRow, on
   if (countsToward(onlyFails, 'jobType')) {
     const jobType = row.jobType;
     if (jobType === null || jobType === undefined) counts.jobType.Other += 1;
-    else if ((JOB_TYPE_KEYS as readonly unknown[]).includes(jobType)) {
-      counts.jobType[jobType as (typeof JOB_TYPE_KEYS)[number]] += 1;
+    else if (typeof jobType === 'string') {
+      const label = JOB_TYPE_ROW_BY_STORED.get(jobType) as keyof FilterCounts['jobType'] | undefined;
+      if (label) counts.jobType[label] += 1;
     }
   }
   if (countsToward(onlyFails, 'salary')) {

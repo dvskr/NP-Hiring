@@ -22,6 +22,7 @@ import {
 import { computeCompleteness } from './job-normalizer';
 import { extractWithLLM, type LLMExtractResult } from './llm-enrichment';
 import { classifyJobTags, type CategoryTag } from './pseo/category-tagger';
+import { deriveExperienceLabel } from './experience-label';
 import { collectEmployerEmails } from './employer-email-collector';
 import { mineAndPersistFromJob } from './lead-persistence';
 import { recordSourcePresence, loadHistoricalAvgFetched } from './health/source-presence';
@@ -1333,6 +1334,9 @@ export function buildRenewalEnrichmentDelta(
     jobType: string | null;
     mode: string | null;
     experienceLevel: string | null;
+    minYearsExperience?: number | null;
+    experienceLabel?: string | null;
+    newGradFriendly?: boolean | null;
     setting: string | null;
     population: string | null;
     benefits: string[];
@@ -1370,6 +1374,20 @@ export function buildRenewalEnrichmentDelta(
   fillIfNull('experienceLevel');
   fillIfNull('setting');
   fillIfNull('population');
+
+  // The years the source's text states (lib/stated-years.ts), with the label
+  // that says them: one group, taken only where the row holds neither, so a
+  // figure an employer or a backfill gave is never replaced. The label keeps
+  // the row's own new-graduate mark, which a renewal does not change.
+  if (typeof fresh.minYearsExperience === 'number' && existing.minYearsExperience == null && existing.experienceLabel == null) {
+    const years = {
+      minYearsExperience: fresh.minYearsExperience,
+      maxYearsExperience: typeof fresh.maxYearsExperience === 'number' ? fresh.maxYearsExperience : null,
+    };
+    Object.assign(delta, years, {
+      experienceLabel: deriveExperienceLabel({ ...years, newGradFriendly: existing.newGradFriendly === true }),
+    });
+  }
 
   // Benefits: set-union when fresh has new entries
   if (Array.isArray(fresh.benefits) && fresh.benefits.length > 0) {
@@ -1545,6 +1563,7 @@ export async function renewExistingJob(
       jobType: true,
       mode: true,
       experienceLevel: true,
+      experienceLabel: true,
       setting: true,
       population: true,
       benefits: true,

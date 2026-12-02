@@ -41,7 +41,7 @@ function GroupTable({ group }: { group: Group }) {
             <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: 0, padding: '20px 20px 8px' }}>{group.title}</h3>
             {rows.length > 0 ? (
                 <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <table className="phone-fit phone-fit-flush" style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
                             <tr>
                                 <th scope="col" style={th}>{group.scopeLabel}</th>

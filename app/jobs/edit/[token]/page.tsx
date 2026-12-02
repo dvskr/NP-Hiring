@@ -219,7 +219,7 @@ function EditStepProgressBar({ currentStep, onStepClick, completedSteps }: {
         const isClickable = isCompleted || step.id <= currentStep;
 
         return (
-          <div key={step.id} style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+          <div key={step.id} className="step-item" style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <button
               type="button"
               onClick={() => isClickable && onStepClick(step.id)}
@@ -246,7 +246,7 @@ function EditStepProgressBar({ currentStep, onStepClick, completedSteps }: {
               <span className="edit-step-label">{step.label}</span>
             </button>
             {i < EDIT_STEPS.length - 1 && (
-              <div style={{
+              <div className="step-line" style={{
                 flex: 1, height: '2px', margin: '0 8px',
                 background: isCompleted ? '#10B981' : '#E5E7EB',
                 borderRadius: '1px', transition: 'background 0.3s ease',
@@ -260,6 +260,11 @@ function EditStepProgressBar({ currentStep, onStepClick, completedSteps }: {
         @media (max-width: 640px) {
           .edit-step-label { display: none; }
           .edit-step-btn { padding: 8px !important; }
+        }
+        /* A phone: the same steps as the post-a-job form. */
+        @media (max-width: 760px) {
+          .step-line { min-width: 4px !important; margin: 0 4px !important; }
+          .step-item:last-of-type { flex: 0 0 auto !important; }
         }
       `}</style>
     </div>
@@ -948,7 +953,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
                       field.onChange(value.includes(b) ? value.filter(x => x !== b) : [...value, b]);
                     };
                     return (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '8px' }}>
+                      <div className="benefit-pills" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '8px' }}>
                         {BENEFIT_OPTIONS.map((benefit) => {
                           const selected = value.includes(benefit);
                           return (

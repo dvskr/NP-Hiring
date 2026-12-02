@@ -353,8 +353,11 @@ const RULES: Partial<Record<CategoryTag, CategoryRule>> = {
     },
 
     // ── APRN cohort ──
+    // The role's own names. A nurse practitioner who works beside anesthesia
+    // ("Pre-Anesthesia Nurse Practitioner") is not a nurse anesthetist, and the
+    // category page names that credential.
     anesthesia: {
-        keywords: ['nurse anesthetist', 'anesthesia', 'anesthetist', ' crna', '(crna', '/crna'],
+        keywords: ['nurse anesthetist', 'nurse anesthesia', 'anesthetist', ' crna', '(crna', '/crna'],
         matchDescription: false,
     },
     midwifery: {

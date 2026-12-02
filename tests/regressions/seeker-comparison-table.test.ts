@@ -265,11 +265,13 @@ describe('D25: the seeker comparison rows', () => {
 });
 
 describe('D25: each brand cell stays tied to the code it rests on', () => {
-    it('row 1: the board serves the NP class and the APRN cohort the label names', () => {
+    it('row 1: the board serves the NP class and the APRN roles the label names', () => {
+        // Nurse anesthetists left on 2026-12-01 (a board of their own): two
+        // APRN roles stay, so "and APRN" still names what is listed.
         expect(NP_ELIGIBLE_PROFESSION_CLASSES).toEqual(
-            expect.arrayContaining(['np_eligible', 'aprn_midwife', 'aprn_crna', 'aprn_cns']),
+            expect.arrayContaining(['np_eligible', 'aprn_midwife', 'aprn_cns']),
         );
-        expect(read('config/brand.ts')).toMatch(/plus the APRN cohort/i);
+        expect(read('config/brand.ts')).toContain('plus two APRN roles (CNM, CNS)');
     });
 
     it('row 2: no checkout sells a search, an alert or an application: every Stripe Checkout session sells an employer post, a renewal, a 5-post pack or a career guide', () => {

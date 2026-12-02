@@ -132,7 +132,7 @@ function FunnelStep({
         </div>
       )}
       {!isLast && (
-        <div style={{
+        <div className="adm-step-arrow" style={{
           position: 'absolute', top: '24px', right: '-16px',
           color: '#94A3B8', fontSize: '18px',
         }}>
@@ -207,7 +207,7 @@ export default function AdminDashboard() {
   const { summary: s, sparklines, topJobs, recentActivity, autofill } = analytics;
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 20px' }} suppressHydrationWarning>
+    <div className="adm-page" style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 20px' }} suppressHydrationWarning>
       {/* Header */}
       <div style={{ marginBottom: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
@@ -225,12 +225,12 @@ export default function AdminDashboard() {
       </div>
 
       {/* ─── Engagement Funnel ─── */}
-      <div style={{ ...card, marginBottom: '24px' }}>
+      <div className="adm-pad" style={{ ...card, marginBottom: '24px' }}>
         <h2 style={{ ...heading, fontSize: '18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Activity size={20} style={{ color: '#BE185D' }} />
           Engagement Funnel (30 days)
         </h2>
-        <div className="flex flex-col sm:flex-row items-center" style={{ gap: '16px', justifyContent: 'space-around' }}>
+        <div className="adm-steps flex flex-col sm:flex-row items-center" style={{ gap: '16px', justifyContent: 'space-around' }}>
           <FunnelStep icon={<Eye size={22} style={{ color: '#3B82F6' }} />} label="Job Views" value={s.totalViews} color="#3B82F6" />
           <FunnelStep icon={<MousePointerClick size={22} style={{ color: '#A855F7' }} />} label="Apply Clicks" value={s.totalClicks} rate={s.conversionRates.viewToClick} color="#A855F7" />
           <FunnelStep icon={<FileCheck size={22} style={{ color: '#22C55E' }} />} label="Applications" value={s.totalApplications} rate={s.conversionRates.clickToApply} color="#22C55E" isLast />
@@ -276,8 +276,8 @@ export default function AdminDashboard() {
         ].map((c) => {
           const max = Math.max(...(c.data || []).map(d => d.count), 1);
           return (
-            <div key={c.label} style={card}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <div key={c.label} className="adm-pad" style={card}>
+              <div className="adm-pair adm-chart-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <span style={{ ...heading, fontSize: '14px' }}>{c.label}</span>
                 <span style={{ fontSize: '20px', fontWeight: 800, color: c.color }}>{c.total.toLocaleString()}</span>
               </div>
@@ -308,11 +308,11 @@ export default function AdminDashboard() {
 
       {/* ─── Top Performing Jobs ─── */}
       <div style={{ ...card, marginBottom: '24px', padding: 0 }}>
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="adm-pad adm-wrap" style={{ padding: '20px 24px', borderBottom: '1px solid #E8ECF0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ ...heading, fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <TrendingUp size={20} style={{ color: '#22C55E' }} /> Top Performing Jobs
           </h2>
-          <Link href="/admin/analytics" style={{ fontSize: '13px', color: '#BE185D', textDecoration: 'none', fontWeight: 600 }}>
+          <Link href="/admin/analytics" className="adm-tap" style={{ fontSize: '13px', color: '#BE185D', textDecoration: 'none', fontWeight: 600 }}>
             View All <ArrowRight size={14} style={{ display: 'inline', verticalAlign: 'middle' }} />
           </Link>
         </div>
@@ -374,13 +374,13 @@ export default function AdminDashboard() {
       {/* ─── Recent Activity ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" style={{ marginBottom: '24px' }}>
         {/* Recent Applications */}
-        <div style={card}>
+        <div className="adm-pad" style={card}>
           <h3 style={{ ...heading, fontSize: '15px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <FileCheck size={16} style={{ color: '#22C55E' }} /> Recent Applications
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {recentActivity.applications.map(app => (
-              <div key={app.id} style={clayItemRow}>
+              <div key={app.id} className="adm-break" style={clayItemRow}>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35' }}>
                   {app.user.firstName ? `${app.user.firstName} ${app.user.lastName || ''}` : app.user.email}
                 </div>
@@ -395,13 +395,13 @@ export default function AdminDashboard() {
         </div>
 
         {/* New Users */}
-        <div style={card}>
+        <div className="adm-pad" style={card}>
           <h3 style={{ ...heading, fontSize: '15px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <UserPlus size={16} style={{ color: '#3B82F6' }} /> New Users
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {recentActivity.newUsers.map(u => (
-              <div key={u.id} style={{
+              <div key={u.id} className="adm-pair" style={{
                 ...clayItemRow,
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 gap: '8px', overflow: 'hidden',
@@ -428,13 +428,13 @@ export default function AdminDashboard() {
         </div>
 
         {/* New Subscribers */}
-        <div style={card}>
+        <div className="adm-pad" style={card}>
           <h3 style={{ ...heading, fontSize: '15px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Bell size={16} style={{ color: '#F59E0B' }} /> New Subscribers
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {recentActivity.newSubscribers.map(s => (
-              <div key={s.id} style={{
+              <div key={s.id} className="adm-pair" style={{
                 ...clayItemRow,
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 gap: '8px', overflow: 'hidden',

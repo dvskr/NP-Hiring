@@ -105,7 +105,7 @@ const SPECIALTY_SLUGS = SPECIALTY_FILTER_OPTIONS.map((option) => option.value) a
 const SPECIALTY_LABELS: ReadonlyMap<string, string> = new Map(SPECIALTY_FILTER_OPTIONS.map((option) => [option.value, option.label]));
 /** Practice settings with a /jobs category page. Remote is a work mode, so it is chosen there. */
 const SETTING_SLUGS = CATEGORY_AXES.setting.filter((slug) => slug !== 'remote') as unknown as [string, ...string[]];
-/** The APRN roles' labels already name the role ("Nurse Anesthesia (CRNA)"); an NP specialty's do not. */
+/** The APRN roles' labels already name the role ("Nurse Midwifery (CNM)"); an NP specialty's do not. */
 const APRN_SLUGS: ReadonlySet<string> = new Set<string>(CATEGORY_AXES.aprn);
 
 /** A CRNA, CNM or CNS job, by the tags the category tagger wrote (lib/pseo/category-tagger.ts). */
@@ -133,7 +133,7 @@ const searchInput = {
   specialty: z
     .enum(SPECIALTY_SLUGS)
     .optional()
-    .describe('An NP specialty, such as family-practice, acute-care, pediatric or women-health, or an APRN role: anesthesia (CRNA), midwifery (CNM) or clinical-nurse-specialist (CNS).'),
+    .describe('An NP specialty, such as family-practice, acute-care, pediatric or women-health, or an APRN role: midwifery (CNM) or clinical-nurse-specialist (CNS).'),
   setting: z.enum(SETTING_SLUGS).optional().describe('A practice setting, such as telehealth, outpatient or urgent-care.'),
   min_salary: z.number().int().min(0).max(1_000_000).optional().describe('Minimum annual pay in US dollars.'),
   new_grad_friendly: z.boolean().optional().describe('Only roles open to new graduates.'),
@@ -255,7 +255,7 @@ const MODE_WORDS: Record<(typeof WORK_MODES)[number], string> = {
   onsite: 'on-site',
 };
 
-/** "Family Practice NP jobs", "Nurse Anesthesia (CRNA) jobs", "NP jobs". */
+/** "Family Practice NP jobs", "Nurse Midwifery (CNM) jobs", "NP jobs". */
 function roleJobs(specialty: string | undefined): string {
   if (!specialty) return `${ROLE_TOKEN} jobs`;
   const label = SPECIALTY_LABELS.get(specialty) ?? specialty;

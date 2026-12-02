@@ -180,7 +180,7 @@ function LaunchPromoCard() {
                 <div style={{ padding: '44px 36px 36px' }}>
                     <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Full Package on Every Post</h2>
                     <p style={{ fontSize: '13px', color: '#5A4A42', margin: '0 0 20px', lineHeight: 1.5 }}>No tiers. No downgrades. Whether promo, intro, or featured, you get everything.</p>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 24px' }}>
+                    <ul className="pricing-hero-list" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 24px' }}>
                         {[
                             `${config.durationDays}-day listing`,
                             '★ Featured badge',

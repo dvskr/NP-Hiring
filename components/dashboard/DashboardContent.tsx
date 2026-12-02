@@ -190,7 +190,7 @@ function CompactJobCard({ job, extra }: { job: DashboardJob; extra?: React.React
     const inner = (
         <>
             {/* icon */}
-            <div style={{
+            <div className="mini-job-icon" style={{
                 width: '40px', height: '40px', borderRadius: '12px',
                 background: 'rgba(190,24,93,0.10)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -200,8 +200,8 @@ function CompactJobCard({ job, extra }: { job: DashboardJob; extra?: React.React
             </div>
 
             {/* text */}
-            <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{
+            <div className="mini-job-text" style={{ flex: 1, minWidth: 0 }}>
+                <p className="mini-job-title" style={{
                     fontSize: '14px', fontWeight: 600, color: '#1A2E35',
                     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     margin: 0,
@@ -214,13 +214,13 @@ function CompactJobCard({ job, extra }: { job: DashboardJob; extra?: React.React
                     margin: 0,
                 }}>
                     <span>{normalizeDisplayText(job.employer)}</span>
-                    <span style={{ opacity: 0.4 }}>·</span>
+                    <span className="mini-job-dot" style={{ opacity: 0.4 }}>·</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                         <MapPin size={11} /> {normalizeDisplayText(job.location)}
                     </span>
                     {job.displaySalary && (
                         <>
-                            <span style={{ opacity: 0.4 }}>·</span>
+                            <span className="mini-job-dot" style={{ opacity: 0.4 }}>·</span>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                                 <DollarSign size={11} /> {normalizeDisplaySalary(job.displaySalary)}
                             </span>
@@ -244,11 +244,11 @@ function CompactJobCard({ job, extra }: { job: DashboardJob; extra?: React.React
     )
 
     if (isUnavailable) {
-        return <div style={cardStyle}>{inner}</div>
+        return <div className="mini-job" style={cardStyle}>{inner}</div>
     }
 
     return (
-        <Link href={job.slug ? `/jobs/${job.slug}` : `/jobs/${job.id}`} style={cardStyle}>
+        <Link href={job.slug ? `/jobs/${job.slug}` : `/jobs/${job.id}`} className="mini-job" style={cardStyle}>
             {inner}
         </Link>
     )
@@ -930,7 +930,7 @@ export default function DashboardContent() {
             {/* ═══ Two-column grid ═══ */}
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))',
                 gap: '20px',
             }}>
 
@@ -941,7 +941,7 @@ export default function DashboardContent() {
                             <Clock size={16} style={{ color: '#BE185D' }} /> Recent Applications
                         </span>
                         {applications.length > 0 && (
-                            <Link href="/my-applications" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
+                            <Link href="/my-applications" className="dash-view-all" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
                         )}
                     </div>
 
@@ -969,7 +969,7 @@ export default function DashboardContent() {
                                     key={app.id}
                                     job={app.job}
                                     extra={
-                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', flexShrink: 0 }}>
+                                        <div className="mini-job-side" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', flexShrink: 0 }}>
                                             <span style={{
                                                 fontSize: '10px', fontWeight: 600, padding: '3px 8px',
                                                 borderRadius: '6px', whiteSpace: 'nowrap',
@@ -1000,7 +1000,7 @@ export default function DashboardContent() {
                             <Bookmark size={16} style={{ color: '#818CF8' }} /> Saved Jobs
                         </span>
                         {savedJobs.length > 0 && (
-                            <Link href="/saved" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
+                            <Link href="/saved" className="dash-view-all" style={viewAllLink}>View All <ArrowRight size={13} /></Link>
                         )}
                     </div>
 
@@ -1033,7 +1033,7 @@ export default function DashboardContent() {
                     <h2 style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: 0 }}>
                         Recommended for you
                     </h2>
-                    <Link href="/jobs" style={viewAllLink}>
+                    <Link href="/jobs" className="dash-view-all" style={viewAllLink}>
                         See All Jobs <ArrowRight size={13} />
                     </Link>
                 </div>
@@ -1307,9 +1307,21 @@ export default function DashboardContent() {
                     transition: none !important;
                 }
 
-                /* View All / See All links */
-                a[style*="color: rgb(190,24,93)"][style*="text-decoration: none"]:hover {
+                /* View All / See All links. By class: the style attribute
+                   selector this used never matched what React writes. */
+                .dash-view-all:hover {
                     opacity: 0.8;
+                }
+
+                /* A phone: a job row's words take its width (they had 120 to
+                   140 pixels between an icon every row repeats and the
+                   status), and the status and date stand under them. */
+                @media (max-width: 760px) {
+                    .mini-job { flex-wrap: wrap; gap: 8px !important; }
+                    .mini-job-icon, .mini-job-dot { display: none !important; }
+                    .mini-job-text { flex: 1 1 100% !important; }
+                    .mini-job-title { white-space: normal !important; }
+                    .mini-job-side { width: 100%; flex-direction: row !important; align-items: center !important; justify-content: space-between; }
                 }
 
                 /* Feedback submission celebration pop */

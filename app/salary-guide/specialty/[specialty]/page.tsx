@@ -56,7 +56,7 @@ import { stateToSlug } from '@/lib/pseo/setting-state-config';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { formatCount, truncateOnWord } from '@/lib/display-text';
 import { DESCRIPTION_MAX } from '@/lib/pseo/category-metadata';
-import { getListingFacts, MIX_MIN_POSTINGS_HUB, type ListingFacts } from '@/lib/pseo/listing-facts';
+import { getListingFactsDirect, MIX_MIN_POSTINGS_HUB, type ListingFacts } from '@/lib/pseo/listing-facts';
 import {
     buildLandingStatesSentence,
     buildSpecialtyAuthoritySentence,
@@ -68,6 +68,7 @@ import {
     isSettingStateIndexable,
     MIN_JOBS_FOR_LINK_LIST_ROW,
     pseoStatsFreshnessThreshold,
+    shouldRenderCategoryLanding,
 } from '@/lib/pseo/render-gate';
 import {
     ClayCard,
@@ -200,7 +201,7 @@ async function getCategoryStateRows(slug: string): Promise<CategoryStateStatsRow
 
 /** Canonical listing facts for the specialty pool (SPEC-P1 to P4). */
 function loadFacts(slug: CategoryTag): Promise<ListingFacts> {
-    return getListingFacts(`salary-specialty:${slug}`, specialtyTagWhere(slug));
+    return getListingFactsDirect(`salary-specialty:${slug}`, specialtyTagWhere(slug));
 }
 
 // ─── Static params + metadata ───────────────────────────────────────────────
@@ -320,6 +321,9 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
     const claims: SpecialtyTitleClaims = { hasPay: specialtyIndexBasis(page, live) !== null, hasTopStates };
     const pageUrl = `${brand.baseUrl}/salary-guide/specialty/${page.slug}`;
     const stateEligible = STATE_ELIGIBLE_CATEGORY_SLUGS.includes(page.slug);
+    // The category landing answers 404 at no job (TECH-06), so the two links to
+    // it follow the same count.
+    const landingRenders = shouldRenderCategoryLanding(facts.total);
     // Shared with the Article description and the FAQ so the visible
     // sentence and the structured data can never disagree about whose
     // median this is.
@@ -746,16 +750,18 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
             {/* Cross-links */}
             <section className="sp-band">
                 <div className="sp-grid">
-                    <ClayCard
-                        href={`/jobs/${page.slug}`}
-                        chip="Browse"
-                        index={1}
-                        icon={Briefcase}
-                        title={`Browse ${page.label} jobs`}
-                        desc={ctaLine ?? `Every current ${noun} listing on ${brand.name}, with filters for state, setting and schedule.`}
-                        action="Open the listings"
-                        headingLevel={3}
-                    />
+                    {landingRenders && (
+                        <ClayCard
+                            href={`/jobs/${page.slug}`}
+                            chip="Browse"
+                            index={1}
+                            icon={Briefcase}
+                            title={`Browse ${page.label} jobs`}
+                            desc={ctaLine ?? `Every current ${noun} listing on ${brand.name}, with filters for state, setting and schedule.`}
+                            action="Open the listings"
+                            headingLevel={3}
+                        />
+                    )}
                     <ClayCard
                         href="/salary-guide/specialty"
                         chip="Compare"
@@ -815,9 +821,11 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                         </p>
                     )}
                     <div className="sp-cta-actions">
-                        <Link href={`/jobs/${page.slug}`} style={clayButton}>
-                            Browse {page.credential ?? page.label} jobs <ArrowRight size={16} />
-                        </Link>
+                        {landingRenders && (
+                            <Link href={`/jobs/${page.slug}`} style={clayButton}>
+                                Browse {page.credential ?? page.label} jobs <ArrowRight size={16} />
+                            </Link>
+                        )}
                         <Link
                             href="/job-alerts"
                             style={{ ...clayCard, ...clayButton, background: '#FFFFFF', color: CLAY_INK }}

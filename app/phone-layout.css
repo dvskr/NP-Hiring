@@ -1,0 +1,492 @@
+/* ══════ Phone layout (2026-12-01) ══════
+   What the owner asked for after the phone restructure: on a phone no bento
+   collage, no cramped text, no cards running off the screen, no card that
+   leaves a blank strip beside it, and no pictures a page does not need. Wider
+   screens are untouched: every rule here sits under the phone width the
+   restructure uses (760 pixels, PHONE_FOLD_QUERY in components/PhoneFold.tsx).
+
+   The page templates draw these sections with inline styles and share the
+   class names below, so one set of rules covers every page that uses them:
+   the job type pages, the state hubs, the metro, remote and city pages, the
+   category and city template, and the job seeker, employer, program, pricing
+   and salary guide pages. Each !important outranks an inline style. Every
+   group starts at body, so it also outranks the one-class rules a page draws
+   in its own style element further down the document. */
+
+@media (max-width: 760px) {
+  /* ── A bento section becomes one plain column ── */
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento) > * {
+    grid-column: 1 / -1 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Every tile reads from the left, like the rest of the page (the price
+     panel keeps its own layout). */
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) {
+    text-align: left !important;
+  }
+
+  /* Its tiles keep their words and lose their pictures: the clay icons, and
+     the illustrations beside the text, with the frame that only held one. */
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento) img {
+    display: none !important;
+  }
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento)
+    :is(div, figure, span):has(> img):not(:has(> :not(img))) {
+    display: none !important;
+  }
+
+  /* A line icon above a tile's title, or the chip that holds it, sits at the
+     left, with the words. */
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) > :is(svg, span[aria-hidden="true"]),
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
+      .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) > div:has(> svg:only-child) {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* The small tiles (title and words straight in the tile; the panels keep
+     theirs in an inner box): one compact card each, the same padding, words
+     easy to read. */
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .bento-grid, .seeker-bento)
+    > :is(:has(> :is(h3, h4)), .metro-bento-cell):not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) {
+    padding: 16px 18px !important;
+  }
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .bento-grid, .seeker-bento)
+    > :not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) > :is(h3, h4) {
+    font-size: 15px !important;
+    margin-bottom: 4px !important;
+  }
+  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .bento-grid, .seeker-bento)
+    > :not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) > p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* ── "Keep exploring" tiles: two to a row, words only; a last tile with
+     nothing beside it takes the whole row. ── */
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid, .pseo-explore-grid, .seeker-types-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid, .pseo-explore-grid, .seeker-types-grid) img {
+    display: none !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid, .pseo-explore-grid, .seeker-types-grid)
+    :is(div, figure, span):has(> img):not(:has(> :not(img))) {
+    display: none !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid, .pseo-explore-grid) > * > span[aria-hidden="true"]:first-child {
+    display: none !important;
+  }
+  body .pseo-explore-grid > * > div:first-child:has(> span[aria-hidden="true"]:only-child) {
+    display: none !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid, .pseo-explore-grid) > * {
+    padding: 14px 12px !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid, .pseo-explore-grid, .seeker-types-grid) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* ── The "How to use this page" card: its icon above the words, which ran
+     twenty letters a line beside it. ── */
+  .pseo-guide-card {
+    flex-direction: column;
+    gap: 14px !important;
+    padding: 20px !important;
+  }
+
+  /* ── The shared landing template's three "highlights" cards, one to a row
+     (side by side each ran a word or two a line), and its list of states,
+     two to a row. ── */
+  body .cat-highlights {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .cat-highlights > * {
+    padding: 18px !important;
+  }
+  .cat-state-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* ── Small figure tiles share their row instead of leaving a blank strip
+     at the right. ── */
+  .dir-stats > * {
+    flex: 1 1 calc(50% - 6px);
+  }
+  .pseo-clay-stat {
+    flex: 1 1 96px;
+  }
+  .phone-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  :is(.phone-tiles, .sp-stats, .sg-stats) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Form fields that sit two or three to a row on a wide screen, one to a
+     row (three to a row left a field about 80 pixels). ── */
+  .form-cols {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* ── A table of sentences (a figure, its value, its source and its date;
+     a question, this site, another site): side by side, each column ran a
+     word or two a line. Each row is a short stack: its name, then its other
+     cells full width, each after its column's name. ── */
+  .phone-stack {
+    min-width: 0 !important;
+  }
+  .phone-stack, .phone-stack :is(caption, tbody, tr, th, td) {
+    display: block;
+  }
+  .phone-stack thead {
+    display: none;
+  }
+  .phone-stack tr {
+    padding: 12px 0;
+  }
+  .pseo-clay-table .phone-stack tr + tr {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .phone-stack :is(th, td) {
+    padding: 0 !important;
+    border-bottom: 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  .phone-stack tr > :first-child {
+    font-weight: 700 !important;
+  }
+  .phone-stack tr > :not(:first-child) {
+    margin-top: 6px;
+  }
+  .phone-stack td:empty {
+    display: none;
+  }
+  .phone-stack td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: #1A2E35;
+  }
+  .phone-stack-flush tr {
+    padding: 14px 16px;
+  }
+  .phone-stack-inset tr {
+    padding: 12px;
+  }
+
+  /* ── A table that sets two columns of figures against each other: the
+     row's name across the top, its two figures side by side under it, and
+     the two column heads stay over them. ── */
+  .phone-split, .phone-split :is(thead, tbody) {
+    display: block;
+  }
+  .phone-split tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    padding: 10px 0;
+  }
+  .phone-split tr > :first-child {
+    grid-column: 1 / -1;
+  }
+  .phone-split thead tr > :first-child {
+    display: none;
+  }
+  .phone-split :is(th, td) {
+    padding: 2px 0 !important;
+    text-align: left !important;
+  }
+
+  /* Four short figures under the row's name (an employer's job analytics). */
+  .phone-split-4 tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 10px 12px;
+  }
+  .phone-split-4 tbody tr {
+    margin-top: 6px;
+  }
+
+  /* ── A table of figures keeps its columns and fits its box: the heads
+     wrap and the cells close up, where one line per cell ran the last
+     columns, and the source line under the table, out of sight. ── */
+  .phone-fit {
+    min-width: 0 !important;
+  }
+  .phone-fit :is(th, td) {
+    padding: 9px 5px !important;
+    font-size: 12.5px !important;
+    white-space: normal !important;
+  }
+  .phone-fit thead th {
+    font-size: 11px !important;
+    letter-spacing: 0.02em !important;
+    vertical-align: bottom;
+  }
+  .phone-fit tbody th {
+    text-align: left !important;
+  }
+  .phone-fit :is(th, td):first-child {
+    padding-left: 0 !important;
+  }
+  .phone-fit :is(th, td):last-child {
+    padding-right: 0 !important;
+  }
+  .phone-fit-flush :is(th, td):first-child {
+    padding-left: 14px !important;
+  }
+  .phone-fit-flush :is(th, td):last-child {
+    padding-right: 14px !important;
+  }
+  .pseo-clay-table {
+    padding: 8px 16px 12px !important;
+  }
+
+  /* ── The scope of practice table: a state and its tier on one line, its
+     links under them, where the links ran off the box. ── */
+  .scope-table, .scope-table :is(thead, tbody) {
+    display: block;
+  }
+  .scope-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 10px 0;
+  }
+  .scope-table :is(th, td):not(.hidden) {
+    display: block;
+    padding: 0 !important;
+  }
+  .scope-table thead th:last-child {
+    display: none;
+  }
+  .scope-table tbody td:last-child:not(:first-child) {
+    flex-basis: 100%;
+    text-align: left !important;
+  }
+
+  /* ── The report and policy pages' sections: the icon sits beside the
+     heading, and the words below take the whole width instead of a column
+     indented by the icon. ── */
+  .icon-section {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px !important;
+  }
+  .icon-section > div:last-child {
+    display: contents;
+  }
+  .icon-section > div:last-child > h2 {
+    margin: 0 !important;
+  }
+  .icon-section > div:last-child > :not(h2) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* ── The policy, report and form pages' card: its side padding, 40 pixels
+     on a wide screen, took a quarter of a phone's width from the words. A
+     criterion's name on the accessibility page may wrap: on one line it ran
+     past the right edge. ── */
+  .page-card {
+    padding: 28px 20px 32px !important;
+  }
+  .a11y-criterion {
+    white-space: normal !important;
+  }
+
+  /* ── The salary guide's quick answer: its 32 pixel sides, on a phone. ── */
+  .quick-answer-box {
+    padding: 22px 18px !important;
+  }
+
+  /* ── The sign-up form's highlights row: the two choices under its label,
+     which ran a word a line beside them. The wRVU table's count column is
+     narrower, so a code's description has room. ── */
+  .signup-highlights {
+    flex-wrap: wrap;
+  }
+  .signup-highlights > span:last-of-type:not(:first-of-type) {
+    flex-basis: 100%;
+    margin-left: 25px !important;
+  }
+  .wrvu-table :is(th, td) {
+    padding: 8px 6px !important;
+  }
+  .wrvu-table td:last-child {
+    width: 66px !important;
+  }
+
+  /* ── The alert page's create button keeps its label on one line. ── */
+  .clay-create-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* ── The pricing card's list of what is included, one to a row. ── */
+  .pricing-hero-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* ── A closed job's six links, two to a row; the salary guide's two
+     practice tier panels, one to a row. ── */
+  .gone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .sal-tier-panels {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* ── The state hub's "Explore More" links, one to a row: three fixed
+     columns ran off the screen. ── */
+  .hub-explore-more {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* ── The job card: a button label never breaks in two ("View Job" ran over
+     two lines); the buttons wrap under the posted date, kept right, when
+     one row does not fit. ── */
+  .jc-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .jc-foot-actions {
+    margin-left: auto;
+  }
+  .jc-foot :is(.jc-cta, .jc-apply-btn, .jc-easy-apply-btn) {
+    white-space: nowrap;
+  }
+
+  /* ── Post-a-job and edit forms: the benefits sit side by side (one to a row
+     left the right half of the card blank), and a new screening question has
+     a row to itself, its answer type and the add button the next (the button
+     ran out of the card). ── */
+  .benefit-pills {
+    display: flex !important;
+    flex-wrap: wrap;
+  }
+  .question-add {
+    flex-wrap: wrap;
+  }
+  .question-add > input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .question-add > select {
+    flex: 1 1 auto;
+  }
+
+  /* ── Signed-in pages: a settings row's words take the card's width and its
+     buttons stand under them; a row marked phone-wrap (the talent pool's
+     credits, the heading of the analytics table) wraps rather than break its
+     words and its button; the plan tile shows its words whole. ── */
+  .row-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .row-actions > :first-child {
+    flex: 1 1 100% !important;
+  }
+  .row-actions > :last-child {
+    margin-left: 0 !important;
+  }
+  .phone-wrap {
+    flex-wrap: wrap;
+  }
+  .phone-wrap > button {
+    white-space: nowrap;
+  }
+  .usage-tiles p {
+    white-space: normal !important;
+  }
+
+  /* ── "Message Employer" in a job page's apply bar, and "View all" beside a
+     long heading, stay on one line. ── */
+  .apply-bar-pair {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) !important;
+  }
+  .apply-bar-pair > :nth-child(2) {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    white-space: nowrap;
+  }
+  .related-view-all, .list-view-all {
+    flex-shrink: 0;
+    margin-left: 12px;
+    white-space: nowrap;
+  }
+
+  /* ── The salary guide's "factors" cards: their clay icons go, and the
+     cards are compact. ── */
+  .sal-factor-grid img {
+    display: none !important;
+  }
+  .sal-factor-grid > * {
+    padding: 18px !important;
+  }
+
+  /* ── The job seeker page's tool cards: the words take the whole card. The
+     icon column goes, and with it the 100 pixels it took. ── */
+  body .seeker-resource-grid > * {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body .seeker-resource-grid > * > div:first-child:not(:only-child) {
+    display: none !important;
+  }
+
+  /* ── The employer and program pages' opening section and the program
+     page's widget builder: one column (the program page shares the employer
+     page's class names, but the rules that stack them live on the employer
+     page only). ── */
+  body :is(.emp-hero-grid, .pd-builder-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* ── "How We Compare" (employer, pricing and job seeker pages): the
+     feature names get half the row instead of 40 percent with wide padding,
+     which wrapped them three words to a line; the three tick columns are
+     narrower. ── */
+  :is(.emp-compare-grid .emp-compare-table, .seeker-compare-table) :is(th, td):first-child {
+    width: 52% !important;
+    padding-left: 14px !important;
+    padding-right: 8px !important;
+  }
+  :is(.emp-compare-grid .emp-compare-table, .seeker-compare-table) :is(th, td):not(:first-child) {
+    width: 16% !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  :is(.emp-compare-grid .emp-compare-table, .seeker-compare-table) th:not(:first-child) {
+    font-size: 11px !important;
+  }
+}
+
+/* A picture cell (components/ImmersiveImage.tsx, data-immersive) is
+   decoration wherever it is used, so a phone leaves it out, and the card that
+   only framed one with it. Two blocks on purpose: a browser that does not
+   know :has() drops the whole rule it appears in. */
+@media (max-width: 760px) {
+  [data-immersive] {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  :is(div, figure, span):has(> [data-immersive]:only-child) {
+    display: none !important;
+  }
+}

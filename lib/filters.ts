@@ -5,14 +5,17 @@ import {
     PSYCH_TITLE_SIGNALS,
     PSYCH_EMPLOYER_PATTERNS,
     NP_CREDENTIAL_SIGNALS,
+    NEVER_LISTED_TITLE_MARKERS,
     NON_PSYCH_EMPLOYER_BLOCKLIST,
+    NON_US_EMPLOYERS,
     ROLE_TITLE_REGEX,
     TITLE_CONTEXT_WORDS,
 } from '@/config/niche/relevance';
-import { CATEGORY_AXES } from '@/lib/pseo/taxonomy-registry';
+import { CATEGORY_AXES, OTHER_BOARD_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { NON_NP_PROFESSION_CLASSES } from '@/lib/profession-classifier';
 import { extractSearchQueryIntent, buildSearchConditionSet } from '@/lib/search-query-intent';
 import { liveLinkWhere } from '@/lib/dead-link-threshold';
+import { STATE_CODE_TO_NAME, toStateCode } from '@/lib/us-states';
 import {
     CANONICAL_CATEGORY_SLUGS,
     withTagFallback,
@@ -141,8 +144,9 @@ export function categoryFilterLabel(slug: string): string {
 
 /**
  * /jobs Specialty filter — the clinical specialty axis from the taxonomy
- * registry, then the APRN roles (owner decision D52, 2026-11-19: nurse
- * anesthesia alone had 723 live jobs no filter could reach), matched at
+ * registry, then the APRN roles this board lists (owner decision D52,
+ * 2026-11-19, less nurse anesthesia since 2026-12-01: those postings are
+ * listed on a board of their own, see NON_NP_PROFESSION_CLASSES), matched at
  * query time via the precomputed Job.categoryTags column (withTagFallback
  * keeps not-yet-backfilled rows visible through the ingest classifier's
  * legacy keyword OR). Option values ARE the registry slugs, so the filter
@@ -163,16 +167,15 @@ export interface SpecialtyFilterOption {
  * (lib/pseo/hub-category-links.ts). Option labels only: categoryFilterLabel
  * keeps the plain form, because a job alert created from the filter uses it
  * as a title substring (app/jobs/JobsPageClient.tsx), which
- * "Nurse Anesthesia (CRNA)" would never match.
+ * "Nurse Midwifery (CNM)" would never match.
  */
 const APRN_OPTION_LABELS: Readonly<Record<string, string>> = {
-    'anesthesia': 'Nurse Anesthesia (CRNA)',
     'midwifery': 'Nurse Midwifery (CNM)',
     'clinical-nurse-specialist': 'Clinical Nurse Specialist (CNS)',
 };
 
 export const SPECIALTY_FILTER_OPTIONS: readonly SpecialtyFilterOption[] =
-    [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn].map((slug) => ({
+    [...CATEGORY_AXES.specialty, ...CATEGORY_AXES.aprn].filter((slug) => !OTHER_BOARD_CATEGORY_SLUGS.has(slug)).map((slug) => ({
         value: slug,
         label: APRN_OPTION_LABELS[slug] ?? categoryFilterLabel(slug),
     }));
@@ -667,6 +670,15 @@ export const GLOBAL_EXCLUSIONS: Prisma.JobWhereInput[] = [
       },
     ],
   },
+  // Exclude titles that are never this board's job whatever credential they
+  // carry, and employers outside the United States a feed places in an
+  // American town (config/niche/relevance.ts). No rescue.
+  {
+    OR: [
+      ...NEVER_LISTED_TITLE_MARKERS.map((m): Prisma.JobWhereInput => ({ title: { contains: m, mode: 'insensitive' } })),
+      ...NON_US_EMPLOYERS.map((e): Prisma.JobWhereInput => ({ employer: { contains: e, mode: 'insensitive' } })),
+    ],
+  },
 ];
 
 /**
@@ -831,16 +843,127 @@ export function workModeClause(workMode: readonly string[]): Prisma.JobWhereInpu
   return conditions.length > 0 ? { OR: conditions } : null;
 }
 
+/**
+ * The job type rows of the /jobs sidebar and the stored types each one
+ * selects: a "PRN" posting is per diem work, and a locum posting has a row of
+ * its own. Every stored type of a listed posting is read by one row, so no
+ * posting is reachable by none (2026-12-01: locum and PRN postings were). A
+ * posting whose source names no type is under 'Other', which the sidebar
+ * calls "Not stated".
+ */
+export const JOB_TYPE_ROWS: ReadonlyArray<{ readonly label: string; readonly reads: readonly string[] }> = [
+  { label: 'Full-Time', reads: ['Full-Time'] },
+  { label: 'Part-Time', reads: ['Part-Time'] },
+  { label: 'Contract', reads: ['Contract'] },
+  { label: 'Per Diem', reads: ['Per Diem', 'PRN'] },
+  { label: 'Locum Tenens', reads: ['Locum Tenens'] },
+];
+
+/** The stored types a requested job type selects: its row's, or itself (a link made before the rows were). */
+function jobTypeReads(requested: string): readonly string[] {
+  return JOB_TYPE_ROWS.find((row) => row.label === requested)?.reads ?? [requested];
+}
+
 export function jobTypeClause(jobType: readonly string[]): Prisma.JobWhereInput | null {
   if (jobType.length === 0) return null;
   const hasOther = jobType.includes('Other');
-  const namedTypes = jobType.filter((t) => t !== 'Other');
+  const namedTypes = jobType.filter((t) => t !== 'Other').flatMap(jobTypeReads);
   if (hasOther && namedTypes.length > 0) {
     // Match named types OR NULL
     return { OR: [{ jobType: { in: namedTypes } }, { jobType: null }] };
   }
   if (hasOther) return { jobType: null };
   return { jobType: { in: namedTypes } };
+}
+
+/**
+ * The place typed into the /jobs location box, in every shape its copy
+ * promises: "Remote" (with a place after it, "Remote, Texas", it is both), a
+ * state ("Texas", "TX" or "Washington DC"), a city ("Austin"), and a city with
+ * its state ("Austin, TX", "Austin TX" or "Austin, Texas"). A city is
+ * matched whole and never as a part of a longer name: a contains match is
+ * what counted "Kansas City, MO" under Kansas, the reason the box answered
+ * states alone until 2026-12-01. null for a blank box.
+ */
+export function locationClause(location: string): Prisma.JobWhereInput | null {
+  const trimmed = location.slice(0, MAX_LOCATION_LENGTH).trim();
+  if (!trimmed) return null;
+
+  // "Remote", and the "Remote, US" / "Remote (USA)" / "Remote, Texas" forms
+  // people paste: the flag, plus any place after it. A country is not a place
+  // in our columns. Trimmed with a loop, not one regular expression, so a long
+  // ?location= cannot hold a request.
+  if (REMOTE_PREFIX.test(trimmed)) {
+    const rest = trimEdgeChars(trimmed.slice('remote'.length), REMOTE_LEADING, REMOTE_TRAILING);
+    const place = !rest || REMOTE_COUNTRY_SUFFIX.test(rest) ? null : locationClause(rest);
+    return place ? { AND: [{ isRemote: true }, place] } : { isRemote: true };
+  }
+
+  const [cityPart, statePart] = trimmed.split(',').map((part) => part.trim());
+  if (cityPart && statePart) return cityStateClause(cityPart, statePart);
+
+  const wholeText: Prisma.JobWhereInput = {
+    OR: [
+      { state: { equals: trimmed, mode: 'insensitive' } },
+      { stateCode: { equals: trimmed, mode: 'insensitive' } },
+      { city: { equals: trimmed, mode: 'insensitive' } },
+    ],
+  };
+
+  // The whole box names a state by an alias the columns do not hold
+  // ("Washington DC", "Calif"): match its code too.
+  const wholeCode = toStateCode(trimmed);
+  if (wholeCode) {
+    return [wholeCode, STATE_CODE_TO_NAME[wholeCode]].some((held) => held.toLowerCase() === trimmed.toLowerCase())
+      ? wholeText
+      : { OR: [...(wholeText.OR as Prisma.JobWhereInput[]), { stateCode: { equals: wholeCode, mode: 'insensitive' } }] };
+  }
+
+  // "Austin TX" / "Charlotte North Carolina": a trailing state without the
+  // comma. Read as city and state, with the whole-text match kept beside it.
+  const words = trimmed.split(/\s+/);
+  for (let take = Math.min(3, words.length - 1); take >= 1; take -= 1) {
+    const stateText = words.slice(-take).join(' ');
+    if (!toStateCode(stateText)) continue;
+    return { OR: [cityStateClause(words.slice(0, -take).join(' '), stateText), wholeText] };
+  }
+
+  return wholeText;
+}
+
+/** Country words that may follow "Remote" and add nothing to it. */
+const REMOTE_COUNTRY_SUFFIX = /^(us|usa|u\.s\.?(a\.?)?|united states( of america)?|nationwide|anywhere)$/i;
+
+/** A location box value longer than this is not a place; the rest is ignored. */
+export const MAX_LOCATION_LENGTH = 100;
+
+const REMOTE_PREFIX = /^remote\b/i;
+/** Separators that may sit between "Remote" and a place: "Remote, TX", "Remote (US)", "Remote - Texas". */
+const REMOTE_LEADING = /[\s,;:()/-]/;
+/** Closing punctuation after the place: "Remote (US)", "Remote, US." */
+const REMOTE_TRAILING = /[\s).]/;
+
+/** `text` without the leading and trailing characters the two one-character patterns match. Linear time. */
+function trimEdgeChars(text: string, leading: RegExp, trailing: RegExp): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && leading.test(text[start])) start += 1;
+  while (end > start && trailing.test(text[end - 1])) end -= 1;
+  return text.slice(start, end).trim();
+}
+
+/**
+ * City AND state, the state matched by what was typed or by its resolved
+ * code, so "Austin, TX", "Austin, Texas" and "Austin TX" agree.
+ */
+function cityStateClause(city: string, stateText: string): Prisma.JobWhereInput {
+  return {
+    city: { equals: city, mode: 'insensitive' },
+    OR: [
+      { state: { equals: stateText, mode: 'insensitive' } },
+      { stateCode: { equals: toStateCode(stateText) ?? stateText, mode: 'insensitive' } },
+    ],
+  };
 }
 
 export function salaryClause(salaryMin: number | null): Prisma.JobWhereInput | null {
@@ -1048,24 +1171,13 @@ export function buildWhereClause(
   if (facets.salary) andConditions.push(facets.salary);
   if (facets.postedWithin) andConditions.push(facets.postedWithin);
 
-  // Location. Mirrors /jobs/state/[s] composition: state name OR state
-  // code, plus the 'Remote' alias the location box advertises (see
-  // isRemoteLocationAlias — maps to the isRemote boolean rather than a
-  // state-column string match that can never hit). City matching was
-  // DELIBERATELY removed and must stay removed: `city contains <location>`
-  // inflated Kansas counts via "Kansas City, MO" and similar cross-state
-  // name collisions.
+  // Location (locationClause): 'Remote', a state name or code, a city, or a
+  // city with its state. A city `contains` match was DELIBERATELY removed and
+  // must stay removed: it inflated Kansas counts via "Kansas City, MO" and
+  // similar cross-state name collisions. A whole city name cannot.
   if (filters.location) {
-    if (isRemoteLocationAlias(filters.location)) {
-      andConditions.push({ isRemote: true });
-    } else {
-      andConditions.push({
-        OR: [
-          { state: { equals: filters.location, mode: 'insensitive' } },
-          { stateCode: { equals: filters.location, mode: 'insensitive' } },
-        ],
-      });
-    }
+    const location = locationClause(filters.location);
+    if (location) andConditions.push(location);
   }
 
   // Precise city + state match (from metro/city page CTAs)
@@ -1137,7 +1249,7 @@ export function parseFiltersFromParams(searchParams: URLSearchParams): Recruitme
     minYearsExperience: minYears,
     salaryMin: searchParams.get('salaryMin') ? Number(searchParams.get('salaryMin')) : null,
     postedWithin: searchParams.get('postedWithin') || null,
-    location: searchParams.get('location') || null,
+    location: (searchParams.get('location') || '').slice(0, MAX_LOCATION_LENGTH) || null,
     cityExact: searchParams.get('cityExact') || null,
     stateCode: searchParams.get('stateCode') || null,
     employer: searchParams.get('employer') || null,

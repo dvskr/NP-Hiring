@@ -732,8 +732,10 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
 
 
 
-        {/* Row 6: Footer — Date + CTA Button */}
-        <div style={{
+        {/* Row 6: Footer: Date + CTA Button. On a phone (app/phone-layout.css,
+            .jc-foot) a button label never breaks in two: the buttons wrap
+            under the posted date, kept right, when one row does not fit. */}
+        <div className="jc-foot" style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           marginTop: 'auto', paddingTop: '12px',
           borderTop: '1px solid rgba(0,0,0,0.05)',
@@ -741,7 +743,7 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
           <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-tertiary)', margin: 0 }}>
             {freshness}
           </p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="jc-foot-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span
               className="jc-cta"
               style={{

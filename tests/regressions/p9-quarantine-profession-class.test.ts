@@ -36,6 +36,7 @@ import {
     PROFESSION_PUBLISH_CONFIDENCE_FLOOR,
     type ProfessionClass,
 } from '@/lib/profession-classifier';
+import { classifyEmployerJob } from '@/app/api/jobs/post-free/_lib/job-attributes';
 import { classifyRelevance } from '@/lib/utils/job-filter';
 import { GLOBAL_EXCLUSIONS } from '@/lib/filters';
 import {
@@ -163,6 +164,26 @@ describe('classifyProfession — APRN spelled out in a dual-role title (2026-11-
 
     it('a bare Physician Assistant title is still pa_only', () => {
         expect(classifyProfession('Physician Assistant - Adult Psychiatry', '').professionClass).toBe('pa_only');
+    });
+});
+
+describe('nurse anesthetists have a board of their own (2026-12-01)', () => {
+    it('a posting from a feed is a class the listings never serve', () => {
+        const { professionClass } = classifyProfession('Certified Registered Nurse Anesthetist (CRNA)', '');
+        expect(professionClass).toBe('aprn_crna');
+        expect(isNpServableClass(professionClass)).toBe(false);
+    });
+
+    it("an employer's own post is stored with no class, so it stays listed", () => {
+        expect(classifyEmployerJob('Certified Registered Nurse Anesthetist (CRNA)', '').professionClass).toBeNull();
+        // Every other class is stored as the classifier gives it.
+        expect(classifyEmployerJob('Family Nurse Practitioner', '').professionClass).toBe('np_eligible');
+        expect(classifyEmployerJob('Certified Nurse Midwife', '').professionClass).toBe('aprn_midwife');
+    });
+
+    it('nurse midwives and clinical nurse specialists stay', () => {
+        expect(isNpServableClass('aprn_midwife')).toBe(true);
+        expect(isNpServableClass('aprn_cns')).toBe(true);
     });
 });
 

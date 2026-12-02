@@ -1,0 +1,283 @@
+/* ══════ The admin panel on a phone (2026-12-01) ══════
+   The owner, with a picture of the Job Reports cards: "in admin panel again
+   text is not aligned in cards". The job title sat in a narrow column, one or
+   two words a line, because the date and the status keep their width on the
+   same row, and the rest of the card followed raggedly. The same shape was on
+   most admin pages.
+
+   A phone is 760 pixels and narrower, as in app/phone-layout.css, and every
+   rule here sits under that width: wider screens are untouched. The pages draw
+   with inline styles, so every rule carries !important. A class says what a
+   thing is, not which page it is on, so a new admin page gets its phone layout
+   by naming its rows:
+
+     adm-main    the page area (AdminSidebar names it)
+     adm-page    a page whose own sides are wider than 16 pixels
+     adm-pad     a card, or a band of one: 16 pixels inside
+     adm-stack   words with a date, a pill or buttons beside them: one under
+                 the other, all from the left edge
+     adm-line    something inline that gets a line of its own
+     adm-wrap    short things side by side: what does not fit goes under
+     adm-pair    a name and what belongs to it: one row, a long name may break
+     adm-break   an address, a key or a path, which may break anywhere
+     adm-one     a grid: one column (adm-two: two, adm-three: three)
+     adm-scroll  a table: it scrolls sideways inside its own box
+     adm-cell    the name column of a table: it wraps, so the next one shows
+                 (adm-key: the same for a key or a path)
+     adm-chart   a bar chart: it scrolls sideways inside its own box
+     adm-tabs    tabs: one row that scrolls sideways
+     adm-fill    filters: each row of them fills the width
+     adm-dialog  a dialog: nearly the whole width
+     adm-tap     a link on its own: 40 pixels to tap (adm-links: a row of them)
+
+   tests/regressions/admin-phone.test.ts keeps the pages and this list
+   together. */
+
+@media (max-width: 760px) {
+  /* ── Pages and cards: the same left edge, 16 pixels in ── */
+  .adm-page {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .adm-pad {
+    padding: 16px !important;
+  }
+
+  /* ── Rows ── */
+  .adm-stack {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  .adm-stack > * {
+    flex: none !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+  }
+  /* Inside one, a second stack is a tight group: a name and the line under it. */
+  .adm-stack .adm-stack {
+    gap: 2px !important;
+  }
+  .adm-line {
+    display: block !important;
+    margin-left: 0 !important;
+  }
+  .adm-wrap {
+    flex-wrap: wrap !important;
+    gap: 8px 12px !important;
+  }
+  .adm-pair {
+    gap: 12px !important;
+  }
+  .adm-pair > :first-child {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .adm-pair > :last-child {
+    flex-shrink: 0 !important;
+  }
+  /* A label, an address and a count: one row, the address may break. */
+  .adm-trio {
+    flex-wrap: nowrap !important;
+  }
+  .adm-trio > * {
+    flex: none !important;
+  }
+  .adm-trio > code {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  .adm-break {
+    overflow-wrap: anywhere !important;
+  }
+  /* A stacked row's right side, when it is a column or a row of its own: from
+     the left too. With a button in it, the button stays first and what it
+     answered goes under. */
+  .adm-left {
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+  .adm-under {
+    flex-direction: column-reverse !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  /* A job report: its words and the reporter's address stay inside the card. */
+  .adm-report {
+    padding: 14px 16px !important;
+    overflow-wrap: anywhere !important;
+  }
+  /* The title is easy to hit: room above and below it that moves nothing. */
+  .adm-report a.adm-line {
+    margin-top: -10px !important;
+    margin-bottom: -10px !important;
+    padding: 10px 0 !important;
+  }
+
+  /* ── Grids ── */
+  .adm-one {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .adm-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .adm-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .adm-facts {
+    grid-template-columns: minmax(90px, max-content) minmax(0, 1fr) !important;
+  }
+  /* A job with its outcome, count and age: the job on the first line, the
+     three on the second. */
+  .adm-flip {
+    grid-template-columns: auto auto minmax(0, 1fr) !important;
+  }
+  .adm-flip > :first-child {
+    grid-column: 1 / -1 !important;
+  }
+  .adm-flip > :first-child > * {
+    white-space: normal !important;
+  }
+
+  /* ── The dashboard funnel: one step under the other, the arrows down ── */
+  .adm-steps {
+    flex-direction: column !important;
+  }
+  .adm-step-arrow {
+    position: static !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-top: 10px !important;
+    transform: rotate(90deg) !important;
+  }
+
+  /* ── Tables and charts scroll inside their own box ── */
+  .adm-scroll {
+    overflow-x: auto !important;
+  }
+  .adm-scroll :is(th, td) {
+    white-space: nowrap !important;
+  }
+  .adm-main :is(.adm-cell, .adm-key) {
+    max-width: 240px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  .adm-main .adm-cell {
+    min-width: 240px !important;
+  }
+  .adm-main .adm-key {
+    min-width: 180px !important;
+  }
+  .adm-main .adm-cell > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  /* What an empty table says is centred in the whole table: start it where the
+     phone looks, and break it at the edge of the screen (the float takes the
+     rest of the table's width). */
+  .adm-main td[colspan] {
+    padding-left: 16px !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  .adm-main td[colspan]::before {
+    content: '' !important;
+    float: right !important;
+    width: calc(100% - 100vw + 66px) !important;
+    height: 3em !important;
+  }
+  .adm-chart {
+    height: auto !important;
+    padding: 8px 0 10px 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  /* Wide enough to read, and the last one that fits is cut, which says there
+     is more to the side. */
+  .adm-chart > * {
+    min-width: 30px !important;
+  }
+
+  /* The big number over a chart stands clear of its tallest bar. */
+  .adm-chart-head {
+    margin-bottom: 22px !important;
+  }
+  .adm-legend {
+    padding: 0 16px 14px !important;
+  }
+
+  /* ── Tabs and filters ── */
+  .adm-tabs {
+    overflow-x: auto !important;
+  }
+  .adm-tabs > * {
+    flex: none !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    white-space: nowrap !important;
+  }
+  .adm-fill > :is(select, input) {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .adm-fill > :has(> input) {
+    flex: 1 1 100% !important;
+  }
+
+  /* ── Dialogs ── */
+  .adm-dialog {
+    width: calc(100% - 24px) !important;
+    padding: 18px 16px !important;
+  }
+
+  /* ── Things to tap: 40 pixels at least ── */
+  .adm-main :is(button, select, input:not([type='checkbox']), .adm-tap) {
+    min-height: 40px !important;
+  }
+  .adm-main :is(button, .adm-tap) {
+    min-width: 40px !important;
+  }
+  /* A tracker cell keeps room for its two lines. */
+  .adm-main .adm-mark {
+    min-width: 92px !important;
+  }
+  .adm-main .adm-tap,
+  .adm-main button:has(> svg:only-child) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .adm-main .adm-tap {
+    gap: 4px !important;
+    margin-left: 0 !important;
+  }
+  /* A name that is a link: 40 pixels to tap, and its words stay where a cell
+     aligned at the top has them. */
+  .adm-main .adm-cell > a:not(.adm-tap) {
+    display: inline-block !important;
+    margin: -10px 0 !important;
+    padding: 10px 0 !important;
+  }
+  .adm-main summary {
+    padding: 10px 0 !important;
+  }
+  .adm-links {
+    gap: 0 20px !important;
+  }
+  .adm-links > a {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 40px !important;
+  }
+  .adm-main input[type='checkbox'] {
+    width: 24px !important;
+    height: 24px !important;
+  }
+}
