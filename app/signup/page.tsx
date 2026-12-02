@@ -1,7 +1,7 @@
 import { brand } from '@/config/brand'
 import { redirect } from 'next/navigation'
 import SignUpForm from '@/components/auth/SignUpForm'
-import AuthLayout from '@/components/auth/AuthLayout'
+import AuthLayout, { AuthFormWaiting, SIGN_UP_HEADING } from '@/components/auth/AuthLayout'
 import { getCurrentUser } from '@/lib/auth/protect'
 import { safeInternalPath } from '@/lib/auth/safe-redirect'
 import { Suspense } from 'react'
@@ -33,22 +33,20 @@ export default async function SignUpPage({
   }
 
   return (
-    // P0 #18: the fabricated first-name-only testimonial was removed — same
-    // E-E-A-T rationale as the purged /about testimonials (app/about/
+    // P0 #18: the fabricated first-name-only testimonial was removed, for the
+    // same E-E-A-T reason as the purged /about testimonials (app/about/
     // AboutClient.tsx SEO Fix H11). Reinstate ONLY with a real, opted-in,
-    // attributable quote.
-    <AuthLayout illustration="/illustrations/auth-signup.png">
-      <Suspense
-        fallback={
-          <div className="space-y-4">
-            <div className="h-12 rounded-lg animate-pulse" style={{ background: 'rgba(0,0,0,0.04)' }} />
-            <div className="h-12 rounded-lg animate-pulse" style={{ background: 'rgba(0,0,0,0.04)' }} />
-            <div className="h-12 rounded-lg animate-pulse" style={{ background: 'rgba(0,0,0,0.04)' }} />
-          </div>
-        }
-      >
-        <SignUpForm />
-      </Suspense>
-    </AuthLayout>
+    // attributable quote. SignUpForm draws the page's frame
+    // (components/auth/AuthLayout.tsx): its role switch sets the line under
+    // the heading and the link to sign in.
+    <Suspense
+      fallback={
+        <AuthLayout heading={SIGN_UP_HEADING} picture="sign-up" kicker="My name is" wide>
+          <AuthFormWaiting />
+        </AuthLayout>
+      }
+    >
+      <SignUpForm />
+    </Suspense>
   )
 }

@@ -1,0 +1,545 @@
+/*
+ * The sign in, sign up, forgot password and reset password pages in design A,
+ * "Hello, my name is" (owner's choice, 2026-12-01): the frame
+ * (AuthLayout.tsx) and the states of the form controls. The colours, the
+ * ground, the badge and the chunky button states are in
+ * components/name-badge/name-badge.css; each control's base look is inline,
+ * in authTokens.ts. Below 1024 pixels the pages take their phone layout.
+ */
+
+/* ── The frame ── */
+.nb-auth {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+.nb-auth__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px clamp(20px, 3.6vw, 64px) 0;
+}
+.nb-logo {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nb-logo__mark {
+  display: block;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.nb-logo__word {
+  margin-left: -6px;
+  font-family: var(--nb-serif);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #3D2E24;
+}
+.nb-logo__word em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--nb-berry);
+}
+.nb-logo:focus-visible {
+  outline: 3px solid var(--nb-berry);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.nb-auth__switch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--nb-soft);
+}
+.nb-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 20px;
+  background: #FFFFFF;
+  border: 2px solid var(--nb-ox);
+  box-shadow: 4px 4px 0 var(--nb-ox);
+  color: var(--nb-ox);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nb-chip:hover {
+  color: var(--nb-ox);
+}
+.nb-auth__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 14px clamp(24px, 5vw, 96px) 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(36px, 5vw, 96px);
+}
+.nb-auth--wide .nb-auth__main {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+}
+.nb-auth__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.nb-auth__h1 {
+  margin: 0;
+  font-family: var(--nb-serif);
+  font-weight: 700;
+  font-size: clamp(46px, 5vw, 86px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--nb-ox);
+}
+.nb-auth--wide .nb-auth__h1 {
+  font-size: clamp(44px, 4.5vw, 78px);
+}
+/* The heading's stamped words, tilted a little and stamped in, as on the
+   home page. */
+.nb-stamp {
+  display: inline-block;
+  padding: 0.02em 0.16em 0.06em;
+  background: var(--nb-berry);
+  color: #FFFFFF;
+  transform: rotate(-1.2deg);
+  animation: nb-stamp 0.5s 0.15s both;
+}
+@keyframes nb-stamp {
+  0% { transform: rotate(-1.2deg) scale(1.5); opacity: 0; }
+  55% { transform: rotate(-1.2deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-1.2deg) scale(1); opacity: 1; }
+}
+.nb-auth__line {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--nb-soft);
+  text-wrap: pretty;
+}
+.nb-auth__picture {
+  box-sizing: border-box;
+  height: clamp(320px, 46vh, 560px);
+  border: 3px solid var(--nb-ox);
+  box-shadow: 10px 10px 0 var(--nb-ox);
+  overflow: hidden;
+}
+.nb-auth--wide .nb-auth__picture {
+  height: clamp(300px, 46vh, 540px);
+}
+.nb-auth__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nb-auth__badge {
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+}
+.nb-auth--wide .nb-auth__badge {
+  max-width: 720px;
+}
+.nb-auth__switch-in {
+  display: none;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--nb-soft);
+  text-align: center;
+}
+.nb-legal {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #5A4A42;
+  text-align: center;
+}
+
+/* ── Links and text buttons ── */
+.nb-link {
+  color: var(--nb-berry-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.nb-link--strong {
+  font-weight: 800;
+  text-decoration-thickness: 2px;
+}
+.nb-link:hover {
+  color: var(--nb-berry-dark);
+  text-decoration-thickness: 3px;
+}
+.nb-link--quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.nb-link--quiet:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.nb-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--nb-berry-dark);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nb-text-btn:hover:not(:disabled) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.nb-text-btn:disabled {
+  color: var(--nb-soft);
+  cursor: not-allowed;
+}
+.nb-link:focus-visible,
+.nb-text-btn:focus-visible {
+  outline: 3px solid var(--nb-berry);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ── The Job Seeker / Employer switch ── */
+.nb-roles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 2px solid var(--nb-ox);
+}
+.nb-role {
+  height: 46px;
+  margin: 0;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  background: #FFFFFF;
+  color: var(--nb-ox);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.nb-role + .nb-role {
+  border-left: 2px solid var(--nb-ox);
+}
+.nb-role[aria-pressed='true'] {
+  background: var(--nb-mint);
+}
+.nb-role[aria-pressed='false']:hover {
+  background: var(--nb-blush);
+}
+.nb-role:active {
+  background: var(--nb-mint);
+}
+.nb-role:focus-visible {
+  outline: 3px solid var(--nb-berry);
+  outline-offset: -6px;
+  box-shadow: none;
+}
+
+/* ── The "or" rule ── */
+.nb-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nb-ox);
+}
+.nb-or__line {
+  flex: 1;
+  height: 2px;
+  background: var(--nb-ox);
+  opacity: 0.25;
+}
+
+/* ── Fields ── */
+.nb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+.nb-ground .nb-input::placeholder {
+  color: #7B686C;
+  opacity: 1;
+}
+/* A berry offset shadow marks the field in use; the transparent outline is
+   what Windows high contrast mode paints. */
+.nb-ground .nb-input:focus {
+  outline: 3px solid transparent;
+  box-shadow: 4px 4px 0 var(--nb-berry) !important;
+}
+.nb-ground .nb-name-input::placeholder {
+  color: #8C6F78;
+  opacity: 1;
+}
+.nb-ground .nb-name-input:focus {
+  outline: 3px solid transparent;
+  border-bottom-color: var(--nb-berry) !important;
+  box-shadow: 0 3px 0 var(--nb-berry) !important;
+}
+.nb-eye:hover {
+  background: var(--nb-blush) !important;
+}
+.nb-eye:focus-visible {
+  outline: 3px solid var(--nb-berry);
+  outline-offset: -6px;
+  box-shadow: none;
+}
+.nb-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 20px;
+}
+.nb-pair--tight {
+  gap: 14px 16px;
+}
+.nb-pair__full {
+  grid-column: 1 / -1;
+}
+.nb-row-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ── Job highlights and newsletter choices ── */
+.nb-optin__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.nb-optin__row + .nb-optin__row {
+  border-top: 2px solid rgba(122, 28, 43, 0.25);
+}
+.nb-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--nb-ox);
+  cursor: pointer;
+}
+.nb-check--note {
+  align-items: flex-start;
+  padding: 12px 0;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--nb-soft);
+}
+.nb-check--note input {
+  margin-top: 1px !important;
+}
+.nb-check input,
+.nb-radio input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--nb-berry);
+  cursor: pointer;
+}
+.nb-check input:focus-visible,
+.nb-radio input:focus-visible {
+  outline: 3px solid var(--nb-berry);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.nb-freq {
+  display: flex;
+  gap: 16px;
+}
+.nb-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nb-ox);
+  cursor: pointer;
+}
+
+/* ── Results and waiting states inside the badge ── */
+.nb-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0 2px;
+  text-align: center;
+}
+.nb-done__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: var(--nb-mint);
+  border: 2px solid var(--nb-ox);
+  box-shadow: 4px 4px 0 var(--nb-ox);
+  color: var(--nb-ox);
+}
+.nb-done__tile--alert {
+  background: var(--nb-pink);
+}
+.nb-done__title {
+  margin: 4px 0 0;
+  font-family: var(--nb-serif);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--nb-ox);
+}
+.nb-done__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--nb-soft);
+}
+.nb-done__text strong {
+  color: var(--nb-ink);
+  overflow-wrap: anywhere;
+}
+.nb-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nb-wait__bar {
+  height: 50px;
+  background: rgba(122, 28, 43, 0.06);
+  border: 2px solid rgba(122, 28, 43, 0.12);
+}
+.nb-spin {
+  animation: nb-spin 0.9s linear infinite;
+}
+@keyframes nb-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Narrow desktops: the password pair stacks, so neither field cuts off
+   its words ── */
+@media (min-width: 1024px) and (max-width: 1299px) {
+  .nb-pair--stack-narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Phones and tablets: one column, no picture, the switch inside the badge ── */
+@media (max-width: 1023px) {
+  .nb-auth__top {
+    justify-content: center;
+    padding: 12px 18px 0;
+  }
+  .nb-logo__mark {
+    width: 60px;
+    height: 60px;
+  }
+  .nb-logo__word {
+    margin-left: -4px;
+    font-size: 23px;
+  }
+  .nb-auth__switch {
+    display: none;
+  }
+  .nb-auth__main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    max-width: 600px;
+    padding: 16px 18px 30px;
+  }
+  .nb-auth--wide .nb-auth__main {
+    max-width: 680px;
+  }
+  .nb-auth__intro {
+    gap: 12px;
+  }
+  .nb-auth__h1,
+  .nb-auth--wide .nb-auth__h1 {
+    font-size: 38px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .nb-auth__line {
+    font-size: 16px;
+    text-align: center;
+  }
+  .nb-auth__line--wide-only,
+  .nb-auth__picture {
+    display: none;
+  }
+  .nb-auth__badge,
+  .nb-auth--wide .nb-auth__badge {
+    justify-self: auto;
+    width: auto;
+    max-width: none;
+    margin-right: 8px;
+    box-shadow: 8px 8px 0 var(--nb-ox);
+  }
+  .nb-auth__switch-in {
+    display: block;
+  }
+}
+
+/* Phones: the names stack, so each has a usable width. */
+@media (max-width: 639px) {
+  .nb-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-stamp,
+  .nb-spin {
+    animation: none;
+  }
+  .nb-role {
+    transition: none;
+  }
+}

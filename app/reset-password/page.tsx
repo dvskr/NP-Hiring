@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2, AlertCircle, CheckCircle, Eye, EyeOff, ArrowRight } from 'lucide-react'
-import AuthLayout from '@/components/auth/AuthLayout'
-import { inputWithRightIcon, labelStyle, eyeBtnStyle, errorBannerStyle, ctaButtonStyle } from '@/components/auth/authTokens'
+import AuthLayout, { Stamp } from '@/components/auth/AuthLayout'
+import { inputWithRightIcon, labelStyle, eyeBtnStyle, errorBannerStyle, errorTextStyle, ctaButtonStyle } from '@/components/auth/authTokens'
 import { getPasswordChangeMode, type PasswordChangeMode } from './recovery-session'
 
 function ResetPasswordContent() {
@@ -97,106 +97,99 @@ function ResetPasswordContent() {
 
   const noSession = !linkExpired && !success && mode === 'no-session'
 
-  const renderCard = (children: React.ReactNode) => (
-    <div style={{
-      background: '#FFFFFF', borderRadius: '20px', border: '1px solid #E2E8F0',
-      boxShadow: '0 4px 24px rgba(0,0,0,0.04)', padding: '24px',
-    }}>
-      {children}
-    </div>
-  );
+  // The sign in page's frame and picture (components/auth/AuthLayout.tsx).
+  // No line under the heading: each state's panel carries its message
+  // (owner call, 2026-10-12).
+  const heading = linkExpired ? <>Link <Stamp>Expired</Stamp></>
+    : success ? <>Password <Stamp>Updated</Stamp></>
+    : noSession ? <>Reset Link <Stamp>Required</Stamp></>
+    : <>Set a New <Stamp>Password</Stamp></>
+
+  const requestLinkStyle: React.CSSProperties = { ...ctaButtonStyle(false), width: 'auto', display: 'inline-flex', marginTop: '4px', padding: '0 26px' }
 
   return (
-    <AuthLayout illustration="/illustrations/auth-forgot.png">
-      <h1 style={{
-        fontSize: '28px', fontWeight: 800, color: '#1A2E35',
-        fontFamily: 'var(--font-lora), Georgia, serif',
-        margin: '0 0 20px', letterSpacing: '-0.5px', textAlign: 'center',
-      }}>
-        {linkExpired ? 'Link Expired' : success ? 'Password Updated' : noSession ? 'Reset Link Required' : 'Set a New Password'}
-      </h1>
-      {/* No subtitle: each state's card below already carries its message
-          (owner call, 2026-10-12). */}
-
-      {renderCard(
-        noSession ? (
-          <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', padding: '8px 0' }}>
-            <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#FEF2F2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <AlertCircle className="w-7 h-7" />
-            </div>
-            <p style={{ fontSize: '14px', color: '#6B7F8A', margin: 0 }}>This page needs a valid password reset link. Links expire after 1 hour.</p>
-            <Link href="/forgot-password" style={{ ...ctaButtonStyle(false), width: 'auto', display: 'inline-flex', marginTop: '4px', textDecoration: 'none' }}>
-              Request Reset Link
-            </Link>
-            <Link href="/login" style={{ fontSize: '13px', color: '#6B7F8A', textDecoration: 'none' }}>Return to login</Link>
+    <AuthLayout heading={heading} picture="sign-in" kicker="Welcome back">
+      {noSession ? (
+        <div className="nb-done">
+          <div className="nb-done__tile nb-done__tile--alert" aria-hidden="true">
+            <AlertCircle size={28} strokeWidth={2.2} />
           </div>
-        ) : linkExpired ? (
-          <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', padding: '8px 0' }}>
-            <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#FEF2F2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <AlertCircle className="w-7 h-7" />
-            </div>
-            <p style={{ fontSize: '14px', color: '#6B7F8A', margin: 0 }}>For your security, reset links expire after 1 hour.</p>
-            <Link href="/forgot-password" style={{ ...ctaButtonStyle(false), width: 'auto', display: 'inline-flex', marginTop: '4px', textDecoration: 'none' }}>
-              Request New Link
-            </Link>
-            <Link href="/login" style={{ fontSize: '13px', color: '#6B7F8A', textDecoration: 'none' }}>Return to login</Link>
+          <p className="nb-done__text">This page needs a valid password reset link. Links expire after 1 hour.</p>
+          <Link href="/forgot-password" className="nb-btn" style={requestLinkStyle}>
+            Request Reset Link
+          </Link>
+          <Link href="/login" className="nb-link nb-link--quiet">Return to login</Link>
+        </div>
+      ) : linkExpired ? (
+        <div className="nb-done">
+          <div className="nb-done__tile nb-done__tile--alert" aria-hidden="true">
+            <AlertCircle size={28} strokeWidth={2.2} />
           </div>
-        ) : success ? (
-          <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', padding: '8px 0' }}>
-            <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <CheckCircle className="w-7 h-7" />
-            </div>
-            <p style={{ fontSize: '14px', color: '#6B7F8A', margin: 0 }}>Your password has been updated. Redirecting...</p>
+          <p className="nb-done__text">For your security, reset links expire after 1 hour.</p>
+          <Link href="/forgot-password" className="nb-btn" style={requestLinkStyle}>
+            Request New Link
+          </Link>
+          <Link href="/login" className="nb-link nb-link--quiet">Return to login</Link>
+        </div>
+      ) : success ? (
+        <div className="nb-done">
+          <div className="nb-done__tile" aria-hidden="true">
+            <CheckCircle size={28} strokeWidth={2.2} />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {error && (
-              <div style={errorBannerStyle}>
-                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-                <p style={{ fontSize: '13px', color: '#DC2626', margin: 0 }}>{error}</p>
-              </div>
-            )}
-            {mode === 'reauthenticate' && (
-              <div>
-                <label htmlFor="reset-current" style={labelStyle}>Current password</label>
-                <div style={{ position: 'relative' }}>
-                  <input id="reset-current" type={showCurrentPassword ? 'text' : 'password'} value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password"
-                    style={inputWithRightIcon} placeholder="Your current password" />
-                  <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} style={eyeBtnStyle}
-                    aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}>
-                    {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-            )}
+          <p className="nb-done__text">Your password has been updated. Redirecting...</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="nb-form">
+          {error && (
+            <div role="alert" style={errorBannerStyle}>
+              <AlertCircle size={20} aria-hidden="true" style={{ color: '#9F1239', flexShrink: 0, marginTop: '1px' }} />
+              <p style={errorTextStyle}>{error}</p>
+            </div>
+          )}
+          {mode === 'reauthenticate' && (
             <div>
-              <label htmlFor="reset-password" style={labelStyle}>New password</label>
+              <label htmlFor="reset-current" style={labelStyle}>Current password</label>
               <div style={{ position: 'relative' }}>
-                <input id="reset-password" type={showPassword ? 'text' : 'password'} value={password}
-                  onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password"
-                  style={inputWithRightIcon} placeholder="Minimum 8 characters" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} style={eyeBtnStyle}>
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <input id="reset-current" type={showCurrentPassword ? 'text' : 'password'} value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password"
+                  className="nb-input" style={inputWithRightIcon} placeholder="Your current password" />
+                <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} style={eyeBtnStyle} className="nb-eye"
+                  aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}>
+                  {showCurrentPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
                 </button>
               </div>
             </div>
-            <div>
-              <label htmlFor="reset-confirm" style={labelStyle}>Confirm new password</label>
-              <div style={{ position: 'relative' }}>
-                <input id="reset-confirm" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)} required autoComplete="new-password"
-                  style={inputWithRightIcon} placeholder="Re-enter your password" />
-                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={eyeBtnStyle}>
-                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+          )}
+          <div>
+            <label htmlFor="reset-password" style={labelStyle}>New password</label>
+            <div style={{ position: 'relative' }}>
+              <input id="reset-password" type={showPassword ? 'text' : 'password'} value={password}
+                onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password"
+                className="nb-input" style={inputWithRightIcon} placeholder="Minimum 8 characters" />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} style={eyeBtnStyle} className="nb-eye"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+              </button>
             </div>
-            <button type="submit" disabled={loading} style={ctaButtonStyle(loading)}>
-              {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> Updating...</> : <>Update password <ArrowRight className="w-4 h-4" /></>}
-            </button>
-          </form>
-        )
+          </div>
+          <div>
+            <label htmlFor="reset-confirm" style={labelStyle}>Confirm new password</label>
+            <div style={{ position: 'relative' }}>
+              <input id="reset-confirm" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)} required autoComplete="new-password"
+                className="nb-input" style={inputWithRightIcon} placeholder="Re-enter your password" />
+              <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={eyeBtnStyle} className="nb-eye"
+                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}>
+                {showConfirmPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+          <button type="submit" disabled={loading} className="nb-btn" style={ctaButtonStyle(loading)}>
+            {loading
+              ? <><Loader2 size={20} className="nb-spin" aria-hidden="true" /> Updating...</>
+              : <>Update password <ArrowRight size={19} strokeWidth={2.6} aria-hidden="true" /></>}
+          </button>
+        </form>
       )}
     </AuthLayout>
   )
@@ -205,10 +198,10 @@ function ResetPasswordContent() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <AuthLayout>
-        <div style={{ textAlign: 'center', padding: '32px 0' }}>
-          <Loader2 className="w-10 h-10 animate-spin" style={{ color: '#BE185D', margin: '0 auto 12px' }} />
-          <p style={{ fontSize: '14px', color: '#94A3B0' }}>Loading...</p>
+      <AuthLayout heading={<>Set a New <Stamp>Password</Stamp></>} picture="sign-in" kicker="Welcome back">
+        <div className="nb-done" aria-busy="true">
+          <Loader2 size={36} className="nb-spin" aria-hidden="true" style={{ color: '#BE185D' }} />
+          <p className="nb-done__text">Loading...</p>
         </div>
       </AuthLayout>
     }>

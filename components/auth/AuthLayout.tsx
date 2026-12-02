@@ -1,153 +1,163 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { brand } from '@/config/brand';
+import { WORDMARK } from '@/config/niche/copy';
+import NameBadge from '@/components/name-badge/NameBadge';
+import './auth-pages.css';
 
-interface AuthLayoutProps {
-  children: React.ReactNode;
-  illustration?: string;
-  testimonial?: { quote: string; name: string; title: string } | null;
+/**
+ * The frame of the sign in, sign up, forgot password and reset password pages:
+ * design A, "Hello, my name is" (owner's choice, 2026-12-01). Graph paper
+ * ground; along the top the logo and the switch to the other form; below,
+ * the heading over a framed picture on the left and the form on a name badge
+ * sticker on the right (components/name-badge).
+ *
+ * On a phone or tablet (below 1024 pixels) the picture and the general line
+ * under the heading are left out, and the switch moves into the badge under
+ * the form. The picture is never downloaded at full size there: its sizes hint
+ * asks for a 1 pixel wide copy below 1024 pixels.
+ *
+ * The forms build this frame themselves (LoginContent, SignUpForm and the
+ * forgot and reset password pages), because the line under the heading and
+ * the switch follow the role a visitor picks in the form.
+ */
+
+/** The heading's stamped words: berry, a little tilted, as on the home page. */
+export function Stamp({ children }: { children: React.ReactNode }) {
+    return <span className="nb-stamp">{children}</span>;
 }
 
-export default function AuthLayout({ children, illustration, testimonial }: AuthLayoutProps) {
-  const isSignupArt = Boolean(illustration && illustration.includes('signup'));
-  const formBg = '#FAF3F0';
-  const panelBg = isSignupArt
-    ? 'linear-gradient(155deg, #E8C5BC 0%, #F2DDD3 52%, #F8F0E2 100%)'
-    : 'linear-gradient(160deg, #E6C4BC 0%, #EFE0D6 52%, #EDE4D5 100%)';
+/* The design's headings for sign in and sign up, shared by the forms and by
+   their pages' waiting states. */
+export const SIGN_IN_HEADING = <>Good to <Stamp>see you</Stamp> again.</>;
+export const SIGN_UP_HEADING = <>Nice to <Stamp>meet you</Stamp></>;
 
-  return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: formBg }}>
+export type AuthPicture = 'sign-in' | 'sign-up';
 
-      {/* ═══ LEFT — Form Side ═══ */}
-      <div style={{
-        width: '100%',
-        maxWidth: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '28px 28px 20px',
-        minHeight: '100vh',
-        overflowY: 'auto',
-        background: formBg,
-      }}
-        className="lg:!w-[50%] lg:!max-w-[50%]"
-      >
-        {/* Form area — vertically centered */}
-        <div style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          maxWidth: '460px',
-          width: '100%',
-          margin: '0 auto',
-        }}>
-          {/* Logo: sized to match the 1024x1024 mark's 25% side padding with clean gap */}
-          <Link
-            href="/"
-            style={{
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              textDecoration: 'none', marginBottom: '12px', alignSelf: 'center',
-            }}
-          >
-            <Image
-              src="/logo.png"
-              alt={brand.name}
-              width={76}
-              height={76}
-              sizes="152px"
-              priority
-              quality={90}
-              style={{ width: 76, height: 76, objectFit: 'contain', flexShrink: 0 }}
-            />
-            <span
-              className="font-heading"
-              style={{
-                fontSize: 'clamp(24px, 5vw, 28px)',
-                fontWeight: 700,
-                color: '#1F2937',
-                letterSpacing: '-0.02em',
-                whiteSpace: 'nowrap',
-                lineHeight: 1.1,
-                marginLeft: '-6px',
-              }}
-            >
-              {brand.name}
-            </span>
-          </Link>
+/* The pictures fill their frame edge to edge; the frame carries each
+   picture's own ground colour for the moment before it paints. */
+const PICTURES: Record<AuthPicture, { src: string; width: number; height: number; ground: string; position: string; alt: string }> = {
+    'sign-in': {
+        src: '/auth/sign-in.webp',
+        width: 1500,
+        height: 889,
+        ground: '#ADE8D4',
+        position: '20% 0%',
+        alt: `A ${brand.niche.descriptor} in berry scrubs waving hello at a clinic front desk`,
+    },
+    'sign-up': {
+        src: '/auth/sign-up.webp',
+        width: 1400,
+        height: 1045,
+        ground: '#FCDEC1',
+        position: '50% 0%',
+        alt: `A ${brand.niche.descriptor} and a clinic director shaking hands at the clinic door`,
+    },
+};
 
-          {children}
-        </div>
+export interface AuthSwitch {
+    question: string;
+    label: string;
+    href: string;
+}
 
-        {/* Footer */}
-        <p style={{
-          fontSize: '11px', color: '#5A6B76',
-          marginTop: '20px', lineHeight: 1.6, textAlign: 'center',
-        }}>
-          By continuing, you agree to our{' '}
-          <Link href="/terms" style={{ color: '#BE185D', textDecoration: 'underline' }}>Terms</Link>
-          {' '}and{' '}
-          <Link href="/privacy" style={{ color: '#BE185D', textDecoration: 'underline' }}>Privacy Policy</Link>.
-        </p>
-      </div>
+interface AuthLayoutProps {
+    /** The page's one h1. Put the stamped words in <Stamp>. */
+    heading: React.ReactNode;
+    /** The line under the heading. */
+    line?: React.ReactNode;
+    /** Keep the line on a phone too (the apply return: it says where the visitor goes next). */
+    lineOnPhone?: boolean;
+    picture: AuthPicture;
+    /** The small words under HELLO on the badge. */
+    kicker: string;
+    /** "Don't have an account? Create one": top right on a wide screen, in the badge on a phone. */
+    switchTo?: AuthSwitch;
+    /** Sign up: a wider badge, two fields to a row. */
+    wide?: boolean;
+    children: React.ReactNode;
+}
 
-      {/* ═══ RIGHT — Social Proof (hidden mobile) ═══ */}
-      <div
-        className="hidden lg:flex"
-        style={{
-          width: '50%',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          position: 'relative',
-          background: panelBg,
-          borderLeft: '1px solid rgba(255,255,255,0.6)',
-          padding: '48px',
-          overflow: 'hidden',
-        }}
-      >
-        {illustration && (
-          <div style={{
-            width: '100%', maxWidth: '440px', borderRadius: '20px',
-            overflow: 'hidden', border: '1px solid rgba(255,255,255,0.65)',
-            boxShadow: '0 10px 32px rgba(61, 42, 46, 0.09)',
-          }}>
-            <Image src={illustration} alt="" width={440} sizes="(max-width: 1023px) 1px, 880px" height={330}
-              style={{ width: '100%', height: 'auto', display: 'block' }} priority quality={90} />
-          </div>
-        )}
+export default function AuthLayout({ heading, line, lineOnPhone, picture, kicker, switchTo, wide, children }: AuthLayoutProps) {
+    const pic = PICTURES[picture];
+    return (
+        <div className={wide ? 'nb-ground nb-auth nb-auth--wide' : 'nb-ground nb-auth'}>
+            <header className="nb-auth__top">
+                <Link href="/" className="nb-logo" aria-label={`${brand.name}, home`}>
+                    <Image
+                        src="/logo.png"
+                        alt=""
+                        width={68}
+                        height={68}
+                        sizes="68px"
+                        quality={90}
+                        loading="eager"
+                        className="nb-logo__mark"
+                    />
+                    <span className="nb-logo__word">
+                        {WORDMARK.primary} <em>{WORDMARK.accent}</em>
+                    </span>
+                </Link>
+                {switchTo && (
+                    <div className="nb-auth__switch">
+                        <span>{switchTo.question}</span>
+                        <Link href={switchTo.href} className="nb-chip nb-btn">
+                            {switchTo.label}
+                        </Link>
+                    </div>
+                )}
+            </header>
 
-        {testimonial && (
-          <div style={{
-            background: 'rgba(255,255,255,0.6)', borderRadius: '16px',
-            border: '1px solid rgba(255,255,255,0.5)',
-            maxWidth: '420px', marginTop: '24px', padding: '20px 24px',
-          }}>
-            <p style={{
-              fontSize: '15px', fontWeight: 500, color: '#2A4A5A',
-              lineHeight: 1.65, fontStyle: 'italic',
-              fontFamily: 'var(--font-lora), Georgia, serif', margin: '0 0 12px',
-            }}>
-              {testimonial.quote}
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{
-                width: '34px', height: '34px', borderRadius: '10px',
-                background: 'linear-gradient(145deg, #BE185D, #9D174D)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '13px', fontWeight: 700, color: '#fff', flexShrink: 0,
-              }}>
-                {testimonial.name.charAt(0)}
-              </div>
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#1A2E35' }}>{testimonial.name}</div>
-                <div style={{ fontSize: '11px', color: '#6B7F8A' }}>{testimonial.title}</div>
-              </div>
+            <div className="nb-auth__main">
+                <div className="nb-auth__intro">
+                    <h1 className="nb-auth__h1">{heading}</h1>
+                    {line && (
+                        <p className={lineOnPhone ? 'nb-auth__line' : 'nb-auth__line nb-auth__line--wide-only'}>{line}</p>
+                    )}
+                    <div className="nb-auth__picture" style={{ background: pic.ground }}>
+                        <Image
+                            src={pic.src}
+                            alt={pic.alt}
+                            width={pic.width}
+                            height={pic.height}
+                            sizes="(max-width: 1023px) 1px, 880px"
+                            quality={85}
+                            loading="eager"
+                            fetchPriority="high"
+                            style={{ objectPosition: pic.position }}
+                        />
+                    </div>
+                </div>
+
+                <NameBadge kicker={kicker} className="nb-auth__badge">
+                    {children}
+                    {switchTo && (
+                        <p className="nb-auth__switch-in">
+                            {switchTo.question}{' '}
+                            <Link href={switchTo.href} className="nb-link nb-link--strong">
+                                {switchTo.label}
+                            </Link>
+                        </p>
+                    )}
+                    <p className="nb-legal">
+                        By continuing, you agree to our{' '}
+                        <Link href="/terms" className="nb-link">Terms</Link>
+                        {' '}and{' '}
+                        <Link href="/privacy" className="nb-link">Privacy Policy</Link>.
+                    </p>
+                </NameBadge>
             </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+        </div>
+    );
+}
+
+/** The fields' place while the form waits to load. */
+export function AuthFormWaiting() {
+    return (
+        <div className="nb-wait" aria-busy="true">
+            <div className="nb-wait__bar" />
+            <div className="nb-wait__bar" />
+            <div className="nb-wait__bar" />
+        </div>
+    );
 }
