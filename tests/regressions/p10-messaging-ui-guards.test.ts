@@ -16,11 +16,24 @@ const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'ut
 describe('/messages page', () => {
     const src = read('app/messages/page.tsx');
 
-    it('sends signed-out visitors to /login with a return target the login page honours', () => {
-        expect(src).toContain("router.push('/login?next=/messages')");
+    it('keeps a signed-out visitor on Messages and offers sign in and sign up, both returning here', () => {
+        // Owner, 2026-12-02: the phone tab bar's Messages tab sent a signed-out
+        // visitor straight to an auth form. The page now stays and asks.
+        expect(src).not.toMatch(/router\.push\('\/login/);
+        expect(src).toContain('setSignedOut(true)');
+        expect(src).toContain('href="/login?next=/messages"');
+        expect(src).toContain('href="/signup?next=/messages"');
         expect(src).not.toMatch(/login\?redirect=/);
-        const login = read('components/auth/LoginContent.tsx');
-        expect(login).toMatch(/searchParams\.get\('next'\)/);
+        // Both auth pages honour ?next= as the place to return to.
+        expect(read('components/auth/LoginContent.tsx')).toMatch(/searchParams\.get\('next'\)/);
+        expect(read('app/signup/page.tsx')).toMatch(/params\.next/);
+    });
+
+    it('reads a 401 from the inbox as signed out, not as a load error', () => {
+        const fetcher = src.slice(src.indexOf('const fetchConversations = useCallback'));
+        const unauthorized = fetcher.indexOf('res.status === 401');
+        expect(unauthorized).toBeGreaterThan(-1);
+        expect(unauthorized).toBeLessThan(fetcher.indexOf('setLoadError(true)'));
     });
 
     it('guards the reply send with a synchronous ref, set before the first await', () => {

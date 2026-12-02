@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
     Clock, Building2, Briefcase,
@@ -141,11 +140,14 @@ function Avatar({ user, size = 40 }: { user: OtherUser; size?: number }) {
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  */
 
 export default function MessagesPage() {
-    const router = useRouter();
     const { toast: notifyToast } = useToast();
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
+    // A signed-out visitor who taps Messages (it is on the phone tab bar for
+    // everyone) stays on this page and is asked to sign in here, instead of
+    // being sent straight to an auth form (owner, 2026-12-02).
+    const [signedOut, setSignedOut] = useState(false);
     const [totalUnread, setTotalUnread] = useState(0);
 
     // Thread state
@@ -233,11 +235,11 @@ export default function MessagesPage() {
             const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) {
-                // /login honours ?next= (and ?redirectTo=) as the post-sign-in target.
-                router.push('/login?next=/messages');
+                setSignedOut(true);
+                setLoading(false);
             }
         })();
-    }, [router]);
+    }, []);
 
     // Fetch conversations — a failed fetch sets loadError so the UI can
     // distinguish "could not load" from a genuinely empty inbox.
@@ -246,6 +248,12 @@ export default function MessagesPage() {
         setLoadError(false);
         try {
             const res = await fetch('/api/conversations');
+            if (res.status === 401) {
+                // Signed out: the sign-in card shows, not a load error.
+                setConversations([]);
+                setSignedOut(true);
+                return;
+            }
             if (!res.ok) {
                 setConversations([]);
                 setLoadError(true);
@@ -577,7 +585,46 @@ export default function MessagesPage() {
                 )}
             </div>
 
-            {loading ? (
+            {signedOut ? (
+                <section aria-labelledby="messages-signed-out-title" style={{
+                    textAlign: 'center', padding: '48px 24px',
+                    backgroundColor: '#F7FBF8', border: borderVal, borderRadius: '20px',
+                    boxShadow: '6px 6px 16px rgba(0,0,0,0.05), -3px -3px 10px rgba(255,255,255,0.8), inset 2px 2px 4px rgba(255,255,255,0.6)',
+                }}>
+                    <MessageSquare size={36} aria-hidden="true" style={{ color: '#BE185D', marginBottom: '14px' }} />
+                    <h2 id="messages-signed-out-title" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>
+                        Sign in to see your messages
+                    </h2>
+                    <p style={{ fontSize: '15px', lineHeight: 1.6, color: '#4A5568', margin: '0 auto 24px', maxWidth: '360px' }}>
+                        Your conversations with employers and candidates are kept here. Sign in to read and reply.
+                    </p>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+                        <Link
+                            href="/login?next=/messages"
+                            style={{
+                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                                minWidth: '220px', minHeight: '48px', padding: '12px 28px', borderRadius: '14px',
+                                background: 'linear-gradient(145deg, #9D174D, #BE185D)',
+                                color: '#fff', fontWeight: 600, fontSize: '15px', textDecoration: 'none',
+                                boxShadow: '4px 4px 12px rgba(190,24,93,0.25), inset 0 1px 1px rgba(255,255,255,0.2)',
+                            }}
+                        >
+                            Sign in
+                        </Link>
+                        <Link
+                            href="/signup?next=/messages"
+                            style={{
+                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                                minWidth: '220px', minHeight: '48px', padding: '12px 28px', borderRadius: '14px',
+                                backgroundColor: '#FFFFFF', border: '1px solid rgba(190,24,93,0.35)',
+                                color: '#9D174D', fontWeight: 600, fontSize: '15px', textDecoration: 'none',
+                            }}
+                        >
+                            Create an account
+                        </Link>
+                    </div>
+                </section>
+            ) : loading ? (
                 <div style={{ display: 'flex', justifyContent: 'center', padding: '64px 0' }}>
                     <Loader2 size={32} className="animate-spin" style={{ color: '#F472B6' }} />
                 </div>
