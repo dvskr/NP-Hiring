@@ -105,14 +105,14 @@ export const HUB_ANSWERS: Readonly<Record<AnswerHubSlug, HubAnswerCopy>> = {
     licensureRow: true,
   },
   'part-time': {
-    answer: `Part-time ${NP_PROSE} jobs offer a reduced, fixed weekly schedule, such as set clinic days, half-day clinics, or weekend coverage, in outpatient clinics, telehealth panels, hospitals, and other settings. Pay is often quoted per hour, benefits vary with the hours a role guarantees, and shift-by-shift PRN roles are listed separately under per diem.`,
+    answer: `Part-time ${NP_PROSE} jobs offer a reduced, fixed weekly schedule, such as set clinic days, half-day clinics, or weekend coverage, in outpatient clinics, telehealth panels, hospitals, and other settings. Pay may be quoted per hour, benefits vary with the hours a role guarantees, and shift-by-shift PRN roles are listed separately under per diem.`,
     overview: {
       question: `Can ${A_NP_PROSE} work part-time?`,
       answer: 'Yes. Employers post part-time roles with fixed days, half-day clinics, or weekend coverage, and each listing states the schedule it expects.',
     },
     howTo: {
       question: `What do you need for a part-time ${NP} job?`,
-      answer: 'The same credentials as a full-time role: active national certification in your specialty, a state APRN license with prescriptive authority, and DEA registration to prescribe controlled substances.',
+      answer: 'The same credentials as a full-time role in the same specialty: active national certification in your population focus and an APRN license in the state where you practice, plus DEA registration when the role includes prescribing controlled substances.',
     },
     payQuestion: `How much do part-time ${NP_PROSE}s make?`,
     paySeries: 'part-time',

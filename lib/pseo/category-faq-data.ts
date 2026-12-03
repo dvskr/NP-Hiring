@@ -381,7 +381,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
         },
         {
             question: `How do you get into telehealth as ${A_NP}?`,
-            answer: `You need an active ${NP} certification (ANCC or AANPCB), a master\'s or doctoral degree in ${brand.niche.category}, an active APRN license in each state where your patients are located, and the years of clinical experience each employer specifies. Some entry-level telehealth positions accept new graduates with supervision. Familiarity with EHR systems and telehealth platforms is preferred.`,
+            answer: `You need active national certification in your ${NP} population focus, a master\'s or doctoral degree in ${brand.niche.category}, an active APRN license in each state where your patients are located, and the years of clinical experience each employer specifies. Some entry-level telehealth positions accept new graduates with supervision. Familiarity with EHR systems and telehealth platforms is preferred.`,
         },
         TELEHEALTH_RULES_FAQ,
     ],
@@ -492,7 +492,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
         },
         {
             question: `What qualifications are needed for community health ${NP} roles?`,
-            answer: `You need an active national ${NP} board certification (ANCC or AANPCB), state APRN licensure, DEA registration, and ideally experience working with diverse, underserved populations. Some listings ask for bilingual skills. Some positions accept new graduates with structured supervision.`,
+            answer: `You need active national certification in your ${NP} population focus, state APRN licensure, DEA registration, and ideally experience working with diverse, underserved populations. Some listings ask for bilingual skills. Some positions accept new graduates with structured supervision.`,
         },
         {
             question: `Do community health ${NP}s qualify for loan repayment?`,
