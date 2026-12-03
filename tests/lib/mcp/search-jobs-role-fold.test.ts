@@ -162,8 +162,10 @@ describe('one role posted once for each state', () => {
     const { data, text } = await search();
     const [folded, single] = data.jobs;
     expect(folded.id).toBe(table[0].id);
-    // The title no longer names one state while standing for fourteen.
-    expect(folded.title).toBe('Staff Psychiatric Nurse Practitioner, Remote | Telehealth');
+    // The title no longer names one state while standing for fourteen, and
+    // reads as every card's title does (lib/display-job-title.ts): the feed's
+    // pipes become commas.
+    expect(folded.title).toBe('Staff Psychiatric Nurse Practitioner, Remote, Telehealth');
     expect(folded.alsoPosted).toMatchObject({ postings: 14, placeCount: 14, ownPlace: 'West Virginia' });
     expect(folded.alsoPosted!.places).toHaveLength(12);
     expect(folded.alsoPosted!.places.slice(0, 3)).toEqual(['Idaho', 'Iowa', 'Maine']);
@@ -184,7 +186,7 @@ describe('one role posted once for each state', () => {
     serve(table.filter((r) => r.state === 'Ohio'));
     const { data, text } = await search({ job_location: 'Ohio' });
     expect(data.jobs.map((j) => j.title)).toEqual([
-      'Staff Psychiatric Nurse Practitioner, Remote | Telehealth | Ohio',
+      'Staff Psychiatric Nurse Practitioner, Remote, Telehealth, Ohio',
       'Psychiatric Nurse Practitioner',
     ]);
     expect(data.jobs[0].alsoPosted).toBeUndefined();

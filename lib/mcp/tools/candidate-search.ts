@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { foldRoleFamilies, pageAcrossEmployers, type RoleFamily } from '@/lib/jobs/role-family';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { SPECIALTY_FILTER_OPTIONS, buildWhereClause, filtersToParams } from '@/lib/filters';
 import { buildJobsOrderBy } from '@/lib/utils/job-sort';
 import { CATEGORY_AXES } from '@/lib/pseo/taxonomy-registry';
@@ -277,12 +278,15 @@ export function describeSearch(args: SearchArgs): string {
   return text;
 }
 
-/** The card for a result that stands for several postings: the place comes off its title and goes into the note. */
+/**
+ * The card for a result that stands for several postings: the place comes off its title and goes into the note.
+ * The rest of the title reads as every other card's does (toJobCard): no feed breadcrumb, no separator dash or pipe.
+ */
 function withRepeatPostings(card: JobCard, family: RoleFamily): JobCard {
   if (family.postings < 2) return card;
   return {
     ...card,
-    title: clipLine(family.titleBase, 150),
+    title: clipLine(displayJobTitle(family.titleBase), 150),
     alsoPosted: {
       postings: family.postings,
       placeCount: family.places.length,
