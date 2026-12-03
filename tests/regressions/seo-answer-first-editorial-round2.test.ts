@@ -210,6 +210,23 @@ describe.each(POSTS)('%s', (slug) => {
     });
 });
 
+/**
+ * The two posts that state outside facts end their body with a sources line
+ * of links, placed before the FAQ block so the FAQ schema text (extracted
+ * from that block to the end of the body) never carries it.
+ */
+describe.each([AG, MALPRACTICE])('%s: sources line', (slug) => {
+    const { body } = readPost(slug);
+
+    it('lists its sources as links before the FAQ, and the FAQ schema never carries them', () => {
+        const beforeFaq = body.split(/^## Frequently asked questions/m)[0];
+        const line = beforeFaq.split(/\r?\n/).find((l) => /^Sources\b/.test(l));
+        expect(line, `${slug}: no sources line before the FAQ`).toBeTruthy();
+        expect((line!.match(/\]\(https:\/\//g) ?? []).length).toBeGreaterThanOrEqual(3);
+        for (const { text } of extractMdxFaq(body) ?? []) expect(text).not.toMatch(/^Sources\b|\bSources:/);
+    });
+});
+
 // ─── Adult-gerontology guide ─────────────────────────────────────────────────
 
 describe('agacnp-vs-agpcnp: credentials as the bodies write them (checked 2026-12-03)', () => {
