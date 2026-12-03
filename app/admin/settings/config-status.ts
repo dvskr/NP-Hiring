@@ -115,10 +115,12 @@ export const INTEGRATION_SECTIONS: readonly IntegrationSection[] = [
         rows: [
             {
                 label: 'IndexNow',
-                description: 'Submits new and changed URLs to Bing and Yandex. Either key name is read.',
+                description: 'Submits new and changed URLs to Bing and Yandex, and serves the key file they check. Either key name is read; a value that is not 8 to 128 letters, digits or hyphens disables both.',
                 envKeys: ['INDEXNOW_KEY', 'INDEXNOW_API_KEY'],
                 mode: 'any',
-                readBy: 'lib/indexnow.ts',
+                // The one resolver the submissions (lib/indexnow.ts) and the
+                // served key file (middleware.ts) both use.
+                readBy: 'lib/indexnow-key-file.ts',
             },
             {
                 label: 'Bing Webmaster API',

@@ -271,7 +271,7 @@ export default function ScopeOfPracticePage() {
                             </p>
                             {/* At a glance: jurisdictions per tier and per
                                 compact status, counted from the same rows. */}
-                            <table className="w-full text-sm text-left text-green-900 bg-white/70 rounded-lg overflow-hidden">
+                            <table className="phone-fit w-full text-sm text-left text-green-900 bg-white/70 rounded-lg overflow-hidden">
                                 <caption className="text-left font-semibold mb-2 text-green-900">
                                     {brand.niche.short} practice authority at a glance
                                 </caption>
