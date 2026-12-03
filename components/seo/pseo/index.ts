@@ -12,6 +12,8 @@ export { default as PostedPay, postedPaySentence, type PayFacts, type PostedPayV
 export { default as PracticeCard, practiceParagraphs, AUTHORITY_FILL_INDEX, type PracticeCardVariant } from './PracticeCard';
 export { default as MarketSnapshot } from './MarketSnapshot';
 export { default as NearbyStatesTable, type NearbyStateRow, type NearbyStatesVariant } from './NearbyStatesTable';
+export { default as AnswerFirst } from './AnswerFirst';
+export { default as AtAGlance } from './AtAGlance';
 export {
   ListingsWithSidebar,
   BenefitBento,

@@ -8,6 +8,7 @@
  */
 
 import { pluralize, isAre } from '@/lib/pseo/plural';
+import { indefiniteArticle } from '@/lib/display-text';
 import { brand } from '@/config/brand';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { PSYCH_SPECIALTY_SLUG } from '@/lib/pseo/taxonomy-registry';
@@ -54,6 +55,14 @@ export interface FAQItem {
 // answers read "median", never "average". State-licensure specifics the
 // repo does not hold (fees, CE hours, prescribing limits) point readers at
 // the state board instead of being asserted as facts.
+//
+// SEO, AEO and GEO round 2 (2026-12-03): People Also Ask questions joined
+// the arrays (remote, telehealth, travel, pediatric, dermatology, women's
+// health and the psych hub). A demand question gets the national BLS
+// projection labelled as all NPs plus this board's live count, never a
+// specialty-level claim (demandAnswer); a work-arrangement pay answer says
+// BLS publishes no separate series for it. TELEHEALTH_RULES_FAQ, the DEA
+// entry shipped 2026-12-03, is unchanged.
 export type CategorySlug =
     | 'remote'
     | 'telehealth'
@@ -236,6 +245,29 @@ const NP_FPA_ANSWER = `Practice authority is set state by state, and the tier al
 /** Cited BLS outlook sentence; the projection cycle is named inside the citation. */
 const NP_OUTLOOK_SENTENCE = `The BLS projects ${STAT_SOURCES.blsGrowth2035.formatted} employment growth for ${brand.niche.descriptor}s from 2025 to 2035 (${STAT_SOURCES.blsGrowth2035.source}).`;
 
+/** "an NP": the article for the short niche noun. */
+const A_NP = `${indefiniteArticle(NP)} ${NP}`;
+
+/**
+ * Answer to a People Also Ask demand question about one kind of role
+ * (SEO, AEO and GEO round 2, 2026-12-03). BLS projects employment for all
+ * nurse practitioners together and publishes no projection for a
+ * specialty or a work arrangement, so the answer says so, gives the
+ * national projection labelled as all NPs, and adds this board's own live
+ * count. It makes no specialty-level demand claim.
+ */
+function demandAnswer(subject: string, countLabel: string, totalJobs: number): string {
+    const count = totalJobs > 0
+        ? ` ${brand.name} currently lists ${totalJobs} ${countLabel} ${pluralize(totalJobs, 'position', 'positions')}.`
+        : '';
+    return `BLS does not publish a separate employment projection for ${subject}. Across all ${brand.niche.descriptor}s, the BLS projects ${STAT_SOURCES.blsGrowth2035.formatted} employment growth from 2025 to 2035 (${STAT_SOURCES.blsGrowth2035.source}).${count}`;
+}
+
+/** The note a work-arrangement pay answer carries: BLS publishes no separate series for it. */
+function noSeparateBlsPay(series: string): string {
+    return `BLS does not publish ${series} pay separately.`;
+}
+
 /**
  * Dated telehealth-rules answer shared by the remote, telehealth and psych
  * specialty hubs. The Medicare and fourth extension dates were verified at
@@ -297,6 +329,11 @@ function buildPsychSpecialtyFaqs({ totalJobs, avgSalary }: CategoryFaqInput): FA
             question: `Can ${role}s practice independently?`,
             answer: NP_FPA_ANSWER,
         },
+        // People Also Ask (2026-12-03): answered with what the data shows.
+        {
+            question: `Is there a high demand for ${role}s?`,
+            answer: demandAnswer(`${role}s`, role, totalJobs),
+        },
         TELEHEALTH_RULES_FAQ,
     ];
 }
@@ -308,9 +345,15 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             question: `How many remote ${NP} jobs are available?`,
             answer: `There ${isAre(totalJobs)} currently ${totalJobs} remote ${NP} ${pluralize(totalJobs, 'job opening', 'job openings')} listed on ${brand.name}. Each one is fully remote, with no days on site, and each listing names the states where it requires licensure.`,
         },
+        // People Also Ask (2026-12-03): the from-home question and the pay
+        // question, which BLS answers only for all nurse practitioners.
         {
-            question: `What do remote ${NP} jobs pay?`,
-            answer: medianPayAnswer(`remote ${NP}`, avgSalary),
+            question: `How can you work from home as ${indefiniteArticle(brand.niche.descriptor)} ${brand.niche.descriptor}?`,
+            answer: `Take a fully remote role: every listing on this page is one, with no days on site. Hold an active APRN license in each state where your patients are located, since the Nurse Licensure Compact covers the RN license, not the APRN license, and set up a private, HIPAA-compliant workspace with a reliable connection. Employers name the video and EHR platform in the listing.`,
+        },
+        {
+            question: `How much do remote ${brand.niche.descriptor}s make?`,
+            answer: `${medianPayAnswer(`remote ${NP}`, avgSalary)} ${noSeparateBlsPay('remote')}`,
         },
         {
             question: `Do remote ${NP} jobs require multi-state licensure?`,
@@ -331,13 +374,14 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             question: `What is the difference between telehealth and remote ${NP} jobs?`,
             answer: `Telehealth specifically refers to providing patient care virtually via video or phone. Remote ${NP} jobs may include telehealth patient care but also encompass roles like utilization review, case management, or clinical documentation that are done remotely but do not involve direct patient care via video.`,
         },
+        // People Also Ask (2026-12-03): the pay and the getting-in questions.
         {
-            question: `What do telehealth ${NP} jobs pay?`,
-            answer: `${medianPayAnswer(`telehealth ${NP}`, avgSalary)} Some telehealth listings describe productivity-based pay, so read how patient volume affects the rate.`,
+            question: `How much does ${A_NP} make doing telehealth?`,
+            answer: `${medianPayAnswer(`telehealth ${NP}`, avgSalary)} ${noSeparateBlsPay('telehealth')} Some telehealth listings describe productivity-based pay, so read how patient volume affects the rate.`,
         },
         {
-            question: `What qualifications do I need for telehealth ${NP} jobs?`,
-            answer: `You need an active ${NP} certification (ANCC or AANPCB), state APRN licensure, a master\'s or doctoral degree in ${brand.niche.category}, and the years of clinical experience each employer specifies. Some entry-level telehealth positions accept new graduates with supervision. Familiarity with EHR systems and telehealth platforms is preferred.`,
+            question: `How do you get into telehealth as ${A_NP}?`,
+            answer: `You need an active ${NP} certification (ANCC or AANPCB), a master\'s or doctoral degree in ${brand.niche.category}, an active APRN license in each state where your patients are located, and the years of clinical experience each employer specifies. Some entry-level telehealth positions accept new graduates with supervision. Familiarity with EHR systems and telehealth platforms is preferred.`,
         },
         TELEHEALTH_RULES_FAQ,
     ],
@@ -346,9 +390,15 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             question: `How many travel ${NP} jobs are currently available?`,
             answer: `There ${isAre(totalJobs)} currently ${totalJobs} travel ${NP} ${pluralize(totalJobs, 'position', 'positions')} listed on ${brand.name}. These are short-term assignments with a stated length. Locum tenens assignments have their own listings.`,
         },
+        // People Also Ask (2026-12-03): the pay and demand questions,
+        // answered with what the data shows.
         {
-            question: `How much do travel ${NP} positions pay?`,
-            answer: `${medianPayAnswer(`travel ${NP}`, avgSalary)} Travel packages also carry housing stipends, travel reimbursement, and sometimes completion bonuses, so compare the whole package rather than the rate alone.`,
+            question: `How much do travel ${brand.niche.descriptor}s make?`,
+            answer: `${medianPayAnswer(`travel ${NP}`, avgSalary)} ${noSeparateBlsPay('travel assignment')} Travel packages also carry housing stipends, travel reimbursement, and sometimes completion bonuses, so compare the whole package rather than the rate alone.`,
+        },
+        {
+            question: `Are travel ${brand.niche.descriptor}s in demand?`,
+            answer: demandAnswer('travel assignments', `travel ${NP}`, totalJobs),
         },
         {
             question: `What benefits do travel ${NP} jobs include?`,
@@ -620,6 +670,11 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             question: `Can pediatric ${NP}s practice independently?`,
             answer: NP_FPA_ANSWER,
         },
+        // People Also Ask (2026-12-03): answered with what the data shows.
+        {
+            question: `Is there a demand for pediatric ${brand.niche.descriptor}s?`,
+            answer: demandAnswer(`pediatric ${brand.niche.descriptor}s`, 'pediatric', totalJobs),
+        },
     ],
     'women-health': ({ totalJobs, avgSalary }) => [
         {
@@ -641,6 +696,11 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
         {
             question: `Can women's health ${NP}s practice independently?`,
             answer: NP_FPA_ANSWER,
+        },
+        // People Also Ask (2026-12-03): a comparison of scope, not of worth.
+        {
+            question: 'Is it better to get an FNP or a WHNP certification?',
+            answer: `Neither is better in general: it depends on the patients you want to serve. The FNP certifies through AANPCB (FNP-C) or ANCC (FNP-BC) and covers patients of all ages, while the WHNP-BC through the National Certification Corporation (NCC) focuses on gynecologic, reproductive, prenatal, postpartum, and menopause care. Compare current openings on the family practice and women's health pages.`,
         },
     ],
     'acute-care': ({ totalJobs, avgSalary }) => [
@@ -891,6 +951,16 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
         {
             question: `Is dermatology a good specialty for work-life balance?`,
             answer: `Dermatology is among the more schedule-friendly ${NP} specialties: clinic-based weekday hours with no inpatient call in most practices. Confirm the evening or weekend clinic expectations, which vary by practice.`,
+        },
+        // People Also Ask (2026-12-03): scope from the editorial, demand
+        // from what the data shows.
+        {
+            question: `Can ${A_NP} work in dermatology?`,
+            answer: `Yes. Dermatology ${NP}s manage medical dermatology and perform procedures such as biopsies and cryotherapy, in medical-only groups and in practices that add cosmetic services. Dermatology itself is learned in practice, so employers screen for dermatology experience or provide structured training on top of national certification through AANPCB or ANCC.`,
+        },
+        {
+            question: `Is there a demand for dermatology ${brand.niche.descriptor}s?`,
+            answer: demandAnswer(`dermatology ${brand.niche.descriptor}s`, 'dermatology', totalJobs),
         },
     ],
     orthopedic: ({ totalJobs, avgSalary }) => [

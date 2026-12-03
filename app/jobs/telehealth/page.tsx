@@ -30,6 +30,8 @@ import { JobListViewTracker } from '@/components/analytics/ViewTrackers';
 import CategoryHero, { crumbsFromSchema } from '@/components/CategoryHero';
 import CategoryLocationsExplore from '@/components/seo/CategoryLocationsExplore';
 import {
+    AnswerFirst,
+    AtAGlance,
     ClayCard,
     ClayHead,
     ClayStyles,
@@ -46,6 +48,8 @@ import {
     postedPaySentence,
     type LocationSpreadPlace,
 } from '@/components/seo/pseo';
+import { buildHubPayAnswer } from '@/lib/pseo/answer-first';
+import { HUB_ANSWERS, buildHubGlance } from '@/lib/pseo/hub-answers';
 import { ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { getListingFacts, type StateCount } from '@/lib/pseo/listing-facts';
 import { landingJobCount } from '@/lib/pseo/landing-job-count';
@@ -80,6 +84,18 @@ const clayCard: React.CSSProperties = {
 /** Band grounds for the data bands; adjacent bands never share one. */
 const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
+/** The at-a-glance band sits between the listings and the cream snapshot band. */
+const BLUSH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FDF2F8 50%, #FDFBF7 100%)';
+
+/**
+ * Answer-first copy (2026-12-03, lib/pseo/hub-answers.ts): the opening
+ * under the hero and the question each band answers, with the sentence
+ * that answers it printed first.
+ */
+const COPY = HUB_ANSWERS.telehealth;
+
+/** The sentence that answers a band's question, centered under its heading. */
+const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: '#1A2E35', lineHeight: 1.7 };
 
 export const revalidate = 3600;
 
@@ -281,6 +297,8 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
     });
     const lowInventoryIntro = buildLowInventoryIntro({ label: MID, total: facts.total });
     const aanp = STAT_SOURCES.fullPracticeStates;
+    const glanceRows = buildHubGlance({ slug: SLUG, facts });
+    const payAnswer = buildHubPayAnswer({ noun: `${MID} ${brand.niche.short}`, series: COPY.paySeries, benchmark: facts.benchmark });
 
     // One array drives the BreadcrumbList JSON-LD and the hero's linked trail.
     const breadcrumbTrail = [
@@ -341,6 +359,10 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
         secondaryCtaLabel="Set Alert"
         secondaryCtaHref="/job-alerts"
       />
+
+      {/* ANSWER FIRST: the direct answer to the page's query, directly under
+          the hero, with the copy's review date and the newest listing's date. */}
+      <AnswerFirst answer={COPY.answer} facts={facts} reviewedLabel="Page copy reviewed" />
 
       {/* ═══ JOB LISTINGS ═══ */}
       <div id="listings" style={{ maxWidth: '1440px', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
@@ -405,6 +427,11 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
         </div>
       </div>
 
+      {/* AT A GLANCE: how listings qualify, the data rows that pass their own
+          gates, licensure and the labelled national median; every row names
+          its source and the sources line follows. */}
+      <AtAGlance id={`glance-${SLUG}`} title={`${NOUN} jobs at a glance`} rows={glanceRows} background={BLUSH_STAGE} />
+
       {/* LAND-L1 MARKET SNAPSHOT: who is hiring (the former sidebar employer
           list, now with the sentence and company links), how the roles are
           set up, and how current the listings are. */}
@@ -440,7 +467,8 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Telehealth</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '48px' }}>Built for Virtual Care</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>{COPY.overview.question}</h2>
+          <p style={{ ...directAnswerStyle, marginBottom: '40px' }}>{COPY.overview.answer}</p>
 
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
             {/* ROW 1 */}
@@ -483,19 +511,22 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
         </section>
       </div>
 
-      {/* LAND-L4 POSTED PAY: the gated median, which replaced the page's
-          salary card. Nothing prints below the gate except the counted
-          sentence with the cited national median. */}
-      {payRenders && (
-        <Band id={`pay-${SLUG}`} eyebrow="Compensation" title={`What ${NOUN} listings post`} background="#FDFBF7">
+      {/* LAND-L4 POSTED PAY: the pay question, answered first by the gated
+          median when it publishes and by the cited national median labelled
+          as all NPs (BLS publishes no telehealth series). The posted-pay
+          card, which replaced the page's salary card, renders only when a
+          listing states a salary. */}
+      <Band id={`pay-${SLUG}`} eyebrow="Compensation" title={COPY.payQuestion} background="#FDFBF7">
+        <p style={directAnswerStyle}>{payAnswer}</p>
+        {payRenders && (
           <div className="pseo-clay-split" style={{ gap: '14px', alignItems: 'stretch' }}>
             <PostedPay variant={{ kind: 'category', slug: SLUG }} facts={facts} />
             <div className="pseo-clay-card" style={{ ...clayCard, padding: 0, overflow: 'hidden', display: 'grid' }}>
               <ImmersiveImage src="/images/categories/bento/telehealth-salary.webp" alt={`Telehealth ${brand.niche.short} pay illustration`} minHeight={240} />
             </div>
           </div>
-        </Band>
-      )}
+        )}
+      </Band>
 
       {/* LAND-L5 HOW TO USE THIS PAGE: the paragraph for this taxonomy axis. */}
       {axisGuide && (
@@ -514,7 +545,15 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>What You Need to Know</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>{COPY.howTo.question}</h2>
+          <p style={{ ...directAnswerStyle, marginBottom: '12px' }}>{COPY.howTo.answer}</p>
+          {/* The site's own licensure tools: APRN licenses are issued state
+              by state, which the checker lays out side by side. */}
+          <p style={{ textAlign: 'center', fontSize: '13.5px', margin: '0 auto 36px' }}>
+            <Link href="/tools/licensure-checker" style={clayLink}>Compare state licensure</Link>
+            {' · '}
+            <Link href="/scope-of-practice" style={clayLink}>Scope of practice by state</Link>
+          </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
               <div key="01" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>01</span>
@@ -537,6 +576,14 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Ask about training on webside manner, virtual assessment, and escalation protocols before you start.</p>
               </div>
           </div>
+          {/* Controlled-substance prescribing by telehealth is the DEA
+              guides' subject: link them, never restate their rules here. */}
+          <p style={{ maxWidth: '760px', margin: '28px auto 0', textAlign: 'center', fontSize: '13.5px', color: '#5A4A42', lineHeight: 1.6 }}>
+            Prescribing controlled substances by telehealth? Read the{' '}
+            <Link href="/blog/remote-telehealth-np-jobs-guide" style={clayLink}>remote and telehealth jobs guide</Link>
+            {' '}and the{' '}
+            <Link href="/blog/can-nurse-practitioners-prescribe-controlled-substances" style={clayLink}>controlled substances guide</Link>.
+          </p>
         </section>
       </div>
 
