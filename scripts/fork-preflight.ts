@@ -38,6 +38,7 @@ dotenvConfig({ path: '.env' });
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { brand } from '../config/brand';
+import { resolveIndexNowKey } from '../lib/indexnow-key-file';
 import { POSITIVE_KEYWORDS, NEGATIVE_KEYWORDS } from '../config/niche/relevance';
 import { RELATED_BLOG_SLUGS, HOMEPAGE_FEATURED_POSTS } from '../config/niche/content-map';
 import { scanBrandLeaks, scanNicheCopyDebt } from '../tests/regressions/brand-leak-scan';
@@ -202,6 +203,13 @@ function checkIndexNow(): void {
     const key = envValue('INDEXNOW_KEY');
     if (!apiKey && !key) {
         warn('IndexNow is unconfigured (neither INDEXNOW_KEY nor INDEXNOW_API_KEY). Indexing crons return 200 OK with zero submissions, indistinguishable from success');
+        return;
+    }
+    // The one resolver both sides use: a key outside the protocol's shape is
+    // neither submitted nor served, so it disables IndexNow just as an unset
+    // one does.
+    if (resolveIndexNowKey({ INDEXNOW_KEY: key, INDEXNOW_API_KEY: apiKey }) === null) {
+        warn('The IndexNow key is set but is not 8 to 128 letters, digits or hyphens, so no submission is sent and no key file is served. Regenerate it');
         return;
     }
     if (apiKey && key && apiKey !== key) {

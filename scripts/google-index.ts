@@ -18,7 +18,10 @@
  * Requires env vars in .env.local:
  *   GOOGLE_INDEXING_CREDENTIALS: Google service account JSON
  *   BING_WEBMASTER_API_KEY: Bing Webmaster Tools API key
- *   INDEXNOW_API_KEY: IndexNow key (must match public/{key}.txt)
+ *   INDEXNOW_KEY (or INDEXNOW_API_KEY): the IndexNow key the site serves.
+ *     It must be the production value: middleware.ts serves the key file
+ *     from the deployment's own variable (lib/indexnow-key-file.ts), so a
+ *     local key that differs from it is rejected by the engines.
  *
  * Quotas: Google takes at most the new-content lane's per-run grant
  * (GOOGLE_INDEXING_LANES['new-content'].perInvocation), job pages only;
@@ -35,6 +38,7 @@ import {
     GOOGLE_INDEXING_LANES,
 } from '../lib/search-indexing';
 import { brand } from '../config/brand';
+import { resolveIndexNowKey } from '../lib/indexnow-key-file';
 
 dotenv.config({ path: '.env.local' });
 
@@ -115,11 +119,12 @@ async function main() {
     const configured = {
         google: !!process.env.GOOGLE_INDEXING_CREDENTIALS,
         bing: !!process.env.BING_WEBMASTER_API_KEY,
-        indexnow: !!process.env.INDEXNOW_API_KEY,
+        // The same resolver the submission and the served key file use.
+        indexnow: resolveIndexNowKey(process.env) !== null,
     };
     console.log(`   Google:   ${configured.google ? '✅ configured' : '⚠️  GOOGLE_INDEXING_CREDENTIALS not set'}`);
     console.log(`   Bing:     ${configured.bing ? '✅ configured' : '⚠️  BING_WEBMASTER_API_KEY not set'}`);
-    console.log(`   IndexNow: ${configured.indexnow ? '✅ configured' : '⚠️  INDEXNOW_API_KEY not set'}`);
+    console.log(`   IndexNow: ${configured.indexnow ? '✅ configured' : '⚠️  INDEXNOW_KEY not set, or not 8 to 128 letters, digits or hyphens'}`);
     console.log('');
 
     // Get URLs

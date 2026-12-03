@@ -14,13 +14,20 @@
  * "wait days for Google to notice your enriched content" problem.
  *
  * Protocol summary:
- *   - Host a key file at /{key}.txt containing the key (already in /public).
+ *   - The engines fetch the key file at /{key}.txt and expect the key as
+ *     its body. middleware.ts answers that path from the same environment
+ *     variable this module submits, through lib/indexnow-key-file.ts (the
+ *     one resolver for the key and the one builder for keyLocation). There
+ *     is no static key file under public/: a committed file can only drift
+ *     from the environment.
  *   - POST a JSON body listing URLs to the endpoint.
  *   - Rate limit: 10,000 URLs per day per host. Engines de-prioritize
  *     sites that spam.
  *
  * Env requirements:
- *   - INDEXNOW_KEY: 32-128 char hex string. Must match the file at /key.txt.
+ *   - INDEXNOW_KEY (or INDEXNOW_API_KEY): 8 to 128 letters, digits or
+ *     hyphens. Surrounding whitespace is ignored; any other value disables
+ *     submissions instead of sending a key the engines would reject.
  *
  * Behavior:
  *   - When the key is missing, calls become no-ops (logged) so dev /
@@ -31,26 +38,32 @@
 
 import { brand } from '@/config/brand';
 import { logger } from './logger';
+import { indexNowKeyLocation, resolveIndexNowKey } from './indexnow-key-file';
 
 const ENDPOINT = 'https://api.indexnow.org/IndexNow';
-const HOST = process.env.NEXT_PUBLIC_BASE_URL || brand.baseUrl;
+/**
+ * The submitting site's origin. Env override first so preview and staging
+ * deployments never submit the canonical domain's URLs; trimmed and reduced
+ * to the origin so a pasted newline or a trailing slash cannot reach the
+ * request body or keyLocation.
+ */
+const SITE_ORIGIN = new URL((process.env.NEXT_PUBLIC_BASE_URL ?? '').trim() || brand.baseUrl).origin;
 
 function getKey(): string | null {
   // Historically this module read INDEXNOW_KEY while lib/search-indexing.ts
-  // read INDEXNOW_API_KEY — with only one var set, half the indexing
-  // pipeline silently no-oped while reporting success. Accept either
-  // (own name first) so a single configured key works everywhere;
-  // scripts/fork-preflight.ts still warns until both are set identically.
-  const key = process.env.INDEXNOW_KEY || process.env.INDEXNOW_API_KEY;
-  if (!key || key.length < 8) return null;
-  return key;
+  // read INDEXNOW_API_KEY: with only one var set, half the indexing
+  // pipeline silently no-oped while reporting success. Either name works
+  // (INDEXNOW_KEY first). The key comes from the same resolver middleware.ts
+  // serves the key file with, so the submitted key and the served key are
+  // one value (tests/regressions/indexnow-key-round-trip.test.ts).
+  return resolveIndexNowKey(process.env);
 }
 
 /** Engines cap a submission at 10,000 URLs per host per day. */
 const MAX_URLS_PER_SUBMISSION = 10_000;
 
 function sameHost(urls: string[]): string[] {
-  const host = new URL(HOST).host;
+  const host = new URL(SITE_ORIGIN).host;
   return urls.filter((u) => {
     try {
       return new URL(u).host === host;
@@ -101,11 +114,11 @@ export async function pingIndexNow(urls: string[]): Promise<IndexNowSubmission> 
     return { ok: false, submitted: 0, reason: 'no_key', accepted: [], rejected: urls };
   }
 
-  const host = new URL(HOST).host;
+  const host = new URL(SITE_ORIGIN).host;
   const body = {
     host,
     key,
-    keyLocation: `${HOST}/${key}.txt`,
+    keyLocation: indexNowKeyLocation(SITE_ORIGIN, key),
     urlList: filtered,
   };
 

@@ -93,7 +93,7 @@ Rotate BEFORE going live; update `.env` locally and Vercel after §2:
 
 - [ ] Google Search Console: add property, verify (DNS TXT), submit `https://nphiring.com/api/sitemaps/index` + `/sitemap.xml`
 - [ ] Bing Webmaster: property + API key → `BING_WEBMASTER_API_KEY`, `BING_WEBMASTER_VERIFICATION`
-- [ ] IndexNow: generate key → serve at `/{key}.txt` → set **BOTH** `INDEXNOW_API_KEY` and `INDEXNOW_KEY`
+- [ ] IndexNow: generate a key (8 to 128 letters, digits or hyphens) and set `INDEXNOW_KEY` in the production environment. middleware.ts serves it at `/{key}.txt` from that variable; never commit a key file under `public/`
 - [ ] Google Indexing API service account → `GOOGLE_INDEXING_CREDENTIALS` (stringified JSON), `GSC_SITE_URL`
 - [ ] Claim @nphiring on X/Facebook/Instagram/LinkedIn/YouTube (brand.ts already links them)
 
