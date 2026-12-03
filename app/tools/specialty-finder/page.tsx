@@ -1,9 +1,12 @@
 /**
- * Specialty finder (P3 #2) — indexable tool route.
+ * Specialty finder (P3 #2): indexable tool route.
  *
  * The questions, the affinity sets, and the scoring live in
  * components/tools/specialty-quiz-model.ts. This route is metadata, schema,
- * visible assumptions, and cross-links only.
+ * visible assumptions, and cross-links only. The answer-first copy (the
+ * opening under the H1, the lead questions, the coverage table and the
+ * updated date) lives in ./specialty-finder-copy.ts, built from the same
+ * model, and keeps every rule below.
  *
  * TRUTH RULES
  *  - The output is framed everywhere as "specialties that match the
@@ -18,9 +21,12 @@
  *    their basis stated. No new dollar band is introduced here.
  *  - No certification requirements are published. Naming the wrong certifying
  *    body for a specialty on a YMYL surface is worse than omitting it; the
- *    specialty salary pages carry the sourced ones.
- *  - FAQPage JSON-LD derives from the same FAQS array the visible accordion
- *    renders.
+ *    specialty salary pages carry the sourced ones. The certification
+ *    question is answered by the APRN Consensus Model's alignment (cited to
+ *    NCSBN) and routed to the pages that name the bodies.
+ *  - FAQPage JSON-LD derives from the one FAQS array: its lead questions
+ *    render open as H2s, the rest in the accordion, so schema and page never
+ *    diverge.
  */
 import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
@@ -38,6 +44,16 @@ import {
 } from '@/components/tools/specialty-quiz-model';
 import { TOOL_ACCENT, TOOL_PAGE_CSS, TOOL_HERO_BG, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
 import { STAT_SOURCES } from '@/lib/stats-sources';
+import {
+  CERTIFICATION_QUESTION,
+  CONSENSUS_MODEL_URL,
+  LEAD_QUESTIONS,
+  QUIZ_WORKS_QUESTION,
+  SPECIALTY_FINDER_COPY_UPDATED,
+  formatCopyDate,
+  quizOpening,
+  specialtyCoverageRows,
+} from './specialty-finder-copy';
 
 const PAGE_PATH = '/tools/specialty-finder';
 const PAGE_URL = `${brand.baseUrl}${PAGE_PATH}`;
@@ -89,11 +105,8 @@ const EXCLUSIONS: readonly string[] = [
   'Local demand and pay. Both are geographic, and the salary guide and category pages answer them from live postings instead of from a quiz.',
 ];
 
-const FAQS = [
-  {
-    q: `How do I choose an ${brand.niche.short} specialty?`,
-    a: `Start from the shape of the work rather than the title. The dimensions that actually separate specialties are the ones this tool asks about: which population you want, how sick they should be, whether you want a clinic or a hospital or a screen, how much you want to be the decision-maker, how procedural the day is, whether you keep your patients, and what your week looks like. Once you know your answers to those, the field narrows quickly. Then check two things the tool cannot: which population-focused certification you hold or are willing to pursue, and what your state permits.`,
-  },
+/** Answered in the accordion below the assumptions panel. */
+const MORE_FAQS = [
   {
     q: 'Is this an aptitude or career-aptitude test?',
     a: `No. It compares the preferences you entered against how each specialty is usually practiced and reports how many of them line up. It has no information about your clinical strengths, your training, your certification, or your circumstances, so it cannot tell you what you would be good at, only which specialties look like what you said you wanted.`,
@@ -111,6 +124,17 @@ const FAQS = [
     a: `Treat the top ${TOP_MATCH_COUNT} as a shortlist to investigate, not an answer. Open the live roles for each one and read actual postings. The day-to-day work, the call expectations, and the pay basis show up there in a way no quiz can capture. Then check the specialty pay pages, and check what your state allows before you commit to a path that assumes independent practice.`,
   },
 ] as const;
+
+/**
+ * Every question the page answers, the lead ones first: the FAQPage schema
+ * reads this one array, the lead questions render open as H2s and MORE_FAQS
+ * in the accordion.
+ */
+const FAQS: readonly { q: string; a: string }[] = [...LEAD_QUESTIONS, ...MORE_FAQS];
+
+const COVERAGE_ROWS = specialtyCoverageRows();
+
+const CELL_STYLE = { padding: '10px 8px', color: '#475569', verticalAlign: 'top' } as const;
 
 const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
@@ -165,12 +189,11 @@ export default function SpecialtyFinderPage() {
             <h1 className="font-lora" style={{ fontSize: 'clamp(2rem, 4.4vw, 2.9rem)', fontWeight: 800, lineHeight: 1.12, color: '#1A2E35', margin: '0 0 16px' }}>
               Which {brand.niche.short} specialty is right for me? Take the {QUIZ_QUESTION_COUNT}-question quiz
             </h1>
-            <p style={{ fontSize: '17px', color: '#5A4A42', lineHeight: 1.65, margin: 0 }}>
-              {QUIZ_QUESTION_COUNT} questions about the things that genuinely differ between specialties: who your
-              patients are, how sick they are, where you work, how much you decide, how hands-on the day is, and
-              what your week looks like. We sort {SPECIALTY_PROFILES.length} {brand.niche.short} and advanced
-              practice specialties by how many of your answers each one matches, and show you exactly which answers
-              did the matching.
+            {/* The answer under the H1: 40 to 60 words, its counts read from the
+                quiz model (tests/regressions/seo-answer-first-editorial-round2.test.ts). */}
+            <p style={{ fontSize: '17px', color: '#5A4A42', lineHeight: 1.65, margin: 0 }}>{quizOpening()}</p>
+            <p style={{ fontSize: '12.5px', fontWeight: 600, color: '#7A6A62', margin: '12px 0 0' }}>
+              Updated <time dateTime={SPECIALTY_FINDER_COPY_UPDATED}>{formatCopyDate(SPECIALTY_FINDER_COPY_UPDATED)}</time>
             </p>
             <p style={{ fontSize: '13.5px', color: '#7A6A62', margin: '16px 0 0', lineHeight: 1.6 }}>
               <strong>This is a preference sort, not an assessment.</strong> It does not measure aptitude, it does
@@ -183,6 +206,76 @@ export default function SpecialtyFinderPage() {
       <section style={{ background: TOOL_PANEL_BG, padding: '44px 20px 56px' }}>
         <div style={{ maxWidth: '860px', margin: '0 auto' }}>
           <SpecialtyFinderQuiz />
+        </div>
+      </section>
+
+      {/* The lead questions, open: each H2 is followed directly by its answer,
+          the same words the FAQPage schema carries (FAQS). */}
+      <section style={{ background: '#FFF', padding: '56px 20px 8px' }}>
+        <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '40px' }}>
+          {LEAD_QUESTIONS.map(({ q, a }) => (
+            <div key={q}>
+              <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', lineHeight: 1.25, margin: '0 0 12px' }}>{q}</h2>
+              <p style={{ fontSize: '15.5px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>{a}</p>
+              {q === QUIZ_WORKS_QUESTION && (
+                <>
+                  <div style={{ ...clayCard, padding: '6px 18px 10px', marginTop: '20px', overflowX: 'auto' }}>
+                    <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+                      <caption style={{ captionSide: 'top', textAlign: 'left', fontSize: '13px', fontWeight: 700, color: '#64748B', padding: '12px 0 6px' }}>
+                        The {COVERAGE_ROWS.length} specialties the quiz covers, as its profiles describe them
+                      </caption>
+                      <thead>
+                        <tr style={{ borderBottom: '1.5px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
+                          <th scope="col" style={{ padding: '10px 8px' }}>Specialty</th>
+                          <th scope="col" style={{ padding: '10px 8px' }}>Patients</th>
+                          <th scope="col" style={{ padding: '10px 8px' }}>Acuity</th>
+                          <th scope="col" style={{ padding: '10px 8px' }}>Usual setting</th>
+                          <th scope="col" style={{ padding: '10px 8px' }}>Role</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {COVERAGE_ROWS.map((row) => (
+                          <tr key={row.slug} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                            <th scope="row" style={{ ...CELL_STYLE, textAlign: 'left', fontWeight: 700 }}>
+                              <Link href={row.jobsPath} className="tool-link" style={{ color: TOOL_ACCENT, textDecoration: 'none' }}>{row.label}</Link>
+                            </th>
+                            <td data-label="Patients" style={CELL_STYLE}>{row.patients}</td>
+                            <td data-label="Acuity" style={CELL_STYLE}>{row.acuity}</td>
+                            <td data-label="Usual setting" style={CELL_STYLE}>{row.setting}</td>
+                            <td data-label="Role" style={CELL_STYLE}>{row.role}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p style={{ fontSize: '12.5px', color: '#7A6A62', lineHeight: 1.6, margin: '10px 0 0' }}>
+                    The profiles are this quiz&apos;s editorial descriptions of how each specialty is usually practiced, not
+                    survey data. Each specialty name opens its page, with open roles and its certification requirements.
+                  </p>
+                </>
+              )}
+              {q === CERTIFICATION_QUESTION && (
+                <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, margin: '12px 0 0' }}>
+                  Every track and the bodies that certify it are set out in the{' '}
+                  <Link href="/blog/np-certification-overview" className="tool-link" style={{ color: TOOL_ACCENT, fontWeight: 600, textDecoration: 'none' }}>
+                    {brand.niche.short} certification overview
+                  </Link>
+                  , and each specialty&apos;s credential sits on its{' '}
+                  <Link href="/salary-guide/specialty" className="tool-link" style={{ color: TOOL_ACCENT, fontWeight: 600, textDecoration: 'none' }}>
+                    specialty pay page
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+          ))}
+          <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>
+            <strong>Sources:</strong>{' '}
+            <a href={CONSENSUS_MODEL_URL} target="_blank" rel="noopener noreferrer" className="tool-link" style={{ color: TOOL_ACCENT, fontWeight: 600, textDecoration: 'none' }}>
+              NCSBN, Consensus Model for APRN Regulation
+            </a>
+            . Specialty profiles: this quiz&apos;s own, explained under How the matching works.
+          </p>
         </div>
       </section>
 
@@ -207,7 +300,7 @@ export default function SpecialtyFinderPage() {
             Questions about picking a specialty
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {FAQS.map(({ q, a }) => (
+            {MORE_FAQS.map(({ q, a }) => (
               <details key={q} style={{ ...clayCard, padding: 0, overflow: 'hidden' }}>
                 <summary style={{
                   padding: '18px 22px', cursor: 'pointer', listStyle: 'none',
