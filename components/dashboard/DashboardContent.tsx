@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import { displayText, normalizeDisplayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -206,7 +207,7 @@ function CompactJobCard({ job, extra }: { job: DashboardJob; extra?: React.React
                     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     margin: 0,
                 }}>
-                    {normalizeDisplayText(job.title)}
+                    {displayJobTitle(job.title)}
                 </p>
                 <p style={{
                     fontSize: '12px', color: '#6B7F8A', marginTop: '2px',
@@ -1087,7 +1088,7 @@ export default function DashboardContent() {
                                         <button
                                             type="button"
                                             onClick={() => dismissRecommendation(job.id)}
-                                            aria-label={`Not interested in ${displayText(job.title)} at ${displayText(job.employer)}`}
+                                            aria-label={`Not interested in ${displayJobTitle(job.title)} at ${displayText(job.employer)}`}
                                             style={{
                                                 background: 'none', border: 'none', cursor: 'pointer',
                                                 fontSize: '12px', color: '#8A9BA6', padding: '2px 6px',

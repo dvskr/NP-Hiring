@@ -7,6 +7,7 @@ import { isEstimatedSalary } from '@/app/jobs/[slug]/job-posting-facts';
 import { effectiveExperienceLabel, effectiveNewGradFriendly } from '@/lib/experience-label';
 import { CODE_TO_STATE, STATE_CODES } from '@/lib/pseo/setting-state-config';
 import { formatSalary, slugify } from '@/lib/utils';
+import { displayJobTitle } from '@/lib/display-job-title';
 import type { JobCard, WorkMode } from '@/lib/mcp/widgets/src/contracts';
 import { BOARD_NAME } from './board-words';
 
@@ -208,7 +209,7 @@ export function toJobCard(job: JobCardRow, baseUrl: string): JobCard {
   const pay = jobPayText(job);
   return {
     id: job.id,
-    title: clipLine(job.title, TITLE_MAX),
+    title: clipLine(displayJobTitle(job.title), TITLE_MAX),
     employer: clipLine(job.employer, EMPLOYER_MAX),
     location: displayLocation(job),
     workMode: cardWorkMode(job),

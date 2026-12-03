@@ -9,9 +9,12 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/ToastProvider';
-// Job titles and employer names are employer-authored and often carry dashes
-// as separators; they render through normalizeDisplayText (lib/display-text.ts).
+// Employer names are employer-authored and often carry dashes as separators;
+// they render through normalizeDisplayText (lib/display-text.ts). Job titles
+// render through displayJobTitle (lib/display-job-title.ts), which also drops a
+// feed's breadcrumb.
 import { normalizeDisplayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 
 /** Query param carrying the open thread, so browser Back closes it in place. */
@@ -779,7 +782,7 @@ export default function MessagesPage() {
                                                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                                                         maxWidth: '180px',
                                                     }}>
-                                                        {normalizeDisplayText(conv.jobTitle)}
+                                                        {displayJobTitle(conv.jobTitle)}
                                                     </span>
                                                 )}
                                                 {conv.unreadCount > 0 && (
@@ -953,7 +956,7 @@ export default function MessagesPage() {
                                                     fontSize: '12px', fontWeight: 400,
                                                     color: '#60A5FA', marginLeft: '8px',
                                                 }}>
-                                                    · {normalizeDisplayText(convDetail.jobTitle)}
+                                                    · {displayJobTitle(convDetail.jobTitle)}
                                                 </span>
                                             )}
                                         </div>

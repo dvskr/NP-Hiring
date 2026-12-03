@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -336,7 +337,7 @@ export default async function MidCareerPage({ searchParams }: PageProps) {
       <BreadcrumbSchema items={[{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Mid-Career", url: `${brand.baseUrl}/jobs/mid-career` }]} />
       <JobListViewTracker jobs={jobs.map((j: Job) => ({ id: j.id, title: j.title, employer: j.employer }))} listName={LIST_NAME} indexOffset={skip} />
       {jobs.length > 0 && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: `Mid-Career ${brand.niche.short} Jobs`, numberOfItems: facts.total, itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({ '@type': 'ListItem', position: idx + 1, name: job.title, url: `${brand.baseUrl}/jobs/${job.slug || job.id}` })) }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: `Mid-Career ${brand.niche.short} Jobs`, numberOfItems: facts.total, itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({ '@type': 'ListItem', position: idx + 1, name: displayJobTitle(job.title), url: `${brand.baseUrl}/jobs/${job.slug || job.id}` })) }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
       )}
 
             {/* HERO */}

@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -406,7 +407,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
               itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({
                 '@type': 'ListItem',
                 position: idx + 1,
-                name: job.title,
+                name: displayJobTitle(job.title),
                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
               })),
             }),

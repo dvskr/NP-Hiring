@@ -49,7 +49,7 @@ import { DEAD_LINK_MISS_THRESHOLD, activeIndexableJobWhere } from '@/lib/active-
 // the gated breadcrumb trail, one the <title> and description, one the
 // employer facts card.
 import {
-  cleanRoleTitle,
+  jobPostingTitle,
   employmentTypeLabel,
   isEstimatedSalary,
   isVerifiedFullyRemote,
@@ -76,11 +76,14 @@ import {
   getCachedEmployerJobCount,
 } from './employer-cache';
 import { getPostBySlug } from '@/lib/blog';
-// Employer-authored title / employer / location strings often carry dashes as
-// separators. They stay raw in the row, in every DB query and in JSON-LD
-// (JobStructuredData / BreadcrumbSchema); only the visible render points go
-// through displayText (lib/display-text.ts).
+// Employer-authored employer / location strings often carry dashes as
+// separators. They stay raw in the row and in every DB query; only the
+// visible render points go through displayText (lib/display-text.ts). The
+// title is printed by displayJobTitle (lib/display-job-title.ts), which also
+// drops a feed's breadcrumb and its "Job in <state>" tail; logic below keeps
+// reading the raw job.title.
 import { displayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
@@ -524,7 +527,7 @@ export async function generateMetadata({ params }: JobPageProps) {
   // A 200 + noindex + rich content (links to similar jobs) tells Google to de-index
   // the URL without wasting crawl budget re-crawling 404s.
   if (result.status === 'expired') {
-    const expiredTitle = displayText(result.title) || `${brand.niche.short} Position`;
+    const expiredTitle = displayJobTitle(result.title ?? '') || `${brand.niche.short} Position`;
     const expiredEmployer = displayText(result.employer) || 'Employer';
     const unlisted = result.reason === 'unlisted';
     return {
@@ -540,12 +543,12 @@ export async function generateMetadata({ params }: JobPageProps) {
   }
 
   const job = result.job;
-  const displayTitle = displayText(job.title);
+  const displayTitle = displayJobTitle(job.title);
   const displayEmployer = displayText(job.employer);
   const postedAt = jobPostedAt(job);
   const workModeLabel = resolveWorkModeLabel(job);
   const titleLocation = resolveTitleLocation(job);
-  const roleTitle = cleanRoleTitle(job.title, job);
+  const roleTitle = jobPostingTitle(job.title, job);
   // H-03: the types the chip shows and employmentType emits.
   const jobTypeLabel = employmentTypeLabel(resolveEmploymentTypes(job));
 
@@ -827,7 +830,7 @@ export default async function JobPage({ params }: JobPageProps) {
   // Job exists but expired/unpublished → render rich expired page
   // (not notFound() — see generateMetadata for rationale)
   if (result.status === 'expired') {
-    const expiredTitle = displayText(result.title) || `${brand.niche.short} Position`;
+    const expiredTitle = displayJobTitle(result.title ?? '') || `${brand.niche.short} Position`;
     const expiredEmployer = displayText(result.employer) || 'an employer';
 
     // CS-06: a job the employer's feed stopped listing is closed, not
@@ -856,7 +859,7 @@ export default async function JobPage({ params }: JobPageProps) {
   const job = result.job;
   // Visible-text forms of the employer-authored strings. Every DB query,
   // JSON-LD block and analytics call below keeps reading the raw job.* values.
-  const displayTitle = displayText(job.title);
+  const displayTitle = displayJobTitle(job.title);
   const displayEmployer = displayText(job.employer);
   // GFJ-01: the stored location string, except that "Remote" is shown only
   // for a verified remote job (else the resolved place, as in the title).

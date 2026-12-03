@@ -11,6 +11,8 @@
  * Apply button uses VML for Outlook + gradient anchor for everyone else.
  */
 import { V2, SANS, SERIF } from '@/lib/email-templates-v2';
+// The title as a reader sees it: no feed breadcrumb, no separator dash.
+import { displayJobTitle } from '@/lib/display-job-title';
 
 const COLORS = ['#DB2777', '#E8937A', '#7C8CF5', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#10B981', '#F97316', '#6366F1'];
 
@@ -88,7 +90,7 @@ export function renderJobCardHtml(job: JobCardData, index: number, isLast: boole
               <div style="width:48px;height:48px;border-radius:12px;background:${color};color:#fff;font-size:20px;font-weight:700;text-align:center;line-height:48px;">${initial}</div>
             </td>
             <td valign="top" style="width:auto;">
-              <a href="${job.jobUrl}" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">${escapeHtml(job.title)}</a>
+              <a href="${job.jobUrl}" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">${escapeHtml(displayJobTitle(job.title))}</a>
               <p style="margin:4px 0 0;font-family:${SANS};font-size:13px;font-weight:500;color:${V2.textMuted};">${escapeHtml(job.employer)}</p>
             </td>
           </tr></table>

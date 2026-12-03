@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import { displayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import Link from 'next/link';
 import { MapPin, ArrowUpRight } from 'lucide-react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
@@ -463,7 +464,7 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
                                             <span className="fjs-dot">·</span>
                                             <span>{mounted ? relativeTime(postedDate) : ''}</span>
                                         </p>
-                                        <h3 className="fjs-jtitle font-heading">{displayText(job.title)}</h3>
+                                        <h3 className="fjs-jtitle font-heading">{displayJobTitle(job.title)}</h3>
                                         <p className="fjs-jmeta">
                                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                                 <MapPin size={13} style={{ color: '#BE185D' }} />

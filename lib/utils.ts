@@ -24,13 +24,31 @@ export function formatDate(date: string | Date): string {
   return formatDistanceToNow(dateObj, { addSuffix: true });
 }
 
-function getEffectiveDate(job: { originalPostedAt?: Date | null; createdAt: Date | string } | Date | string): Date {
+/**
+ * The date a job was posted, as its page reports it: JobPosting datePosted,
+ * the job page's own "Posted" line (jobPostedAt in
+ * app/jobs/[slug]/job-posting-facts.ts) and the "Date posted" filters all read
+ * originalPostedAt, the source's own date. A date in the future, or none,
+ * falls back to createdAt, the day the job reached the board. Reading
+ * createdAt alone made a card read "Posted today" for a posting first seen
+ * today beside a months-old datePosted on its own page. Either date may
+ * arrive as an ISO string when the row was JSON-deserialized.
+ */
+export function jobPostedDate(
+  job: { originalPostedAt?: Date | string | null; createdAt: Date | string } | Date | string,
+  now: Date = new Date(),
+): Date {
   if (job instanceof Date || typeof job === 'string') return new Date(job);
-  // Use createdAt (ingestion date) for freshness display — this ensures jobs
-  // in the "Past 24 hours" filter show "Posted today" instead of "Posted 2 days ago".
-  // originalPostedAt is still used for SEO structured data (JobStructuredData.tsx).
-  // createdAt may arrive as an ISO string when the job object was JSON-deserialized.
+  const posted = job.originalPostedAt ? new Date(job.originalPostedAt) : null;
+  if (posted && !Number.isNaN(posted.getTime()) && posted.getTime() <= now.getTime()) return posted;
   return new Date(job.createdAt);
+}
+
+function getEffectiveDate(
+  job: { originalPostedAt?: Date | string | null; createdAt: Date | string } | Date | string,
+  now: Date = new Date(),
+): Date {
+  return jobPostedDate(job, now);
 }
 
 /**
@@ -160,7 +178,7 @@ export function getJobFreshness(
   job: { originalPostedAt?: Date | null; createdAt: Date } | Date,
   now: Date = new Date(),
 ): string {
-  const dateObj = getEffectiveDate(job);
+  const dateObj = getEffectiveDate(job, now);
   // `now` is injected (defaults to the live clock). Callers that need
   // determinism — SSR and unit tests — pass a fixed reference so the
   // server-rendered string matches the client and hydration #418 (S5)

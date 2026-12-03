@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -351,7 +352,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       return {
         '@type': 'ListItem',
         position: i + 1,
-        name: job.title,
+        name: displayJobTitle(job.title),
         url: `${brand.baseUrl}/jobs/${slug}`,
       };
     }),

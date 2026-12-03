@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { displayJobTitle } from '@/lib/display-job-title';
 import type { Prisma } from '@prisma/client';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
@@ -782,7 +783,7 @@ export default async function CityJobsPage({ params }: CityPageProps) {
                             itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({
                                 '@type': 'ListItem',
                                 position: idx + 1,
-                                name: job.title,
+                                name: displayJobTitle(job.title),
                                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
                             })),
                         }).replace(/</g, '\\u003c'),

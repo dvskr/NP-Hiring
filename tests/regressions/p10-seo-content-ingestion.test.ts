@@ -139,7 +139,9 @@ describe('4. feed.xml and ai.txt dashes', () => {
         const src = read('app/feed.xml/route.ts');
         const channel = src.slice(src.indexOf('<channel>'), src.indexOf('${items}'));
         expect(channel).not.toMatch(DASH_RE);
-        expect(src).toContain('feedText(`${job.title} at ${job.employer}${salary}`)');
+        // The item title is the display title (lib/display-job-title.ts), and
+        // the whole line still passes through feedText.
+        expect(src).toContain('feedText(`${displayJobTitle(job.title)} at ${job.employer}${salary}`)');
         expect(src).not.toMatch(/export function feedText/);
     });
 

@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
@@ -459,7 +460,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           name: `${brand.niche.short} Jobs in ${metro.city}, ${metro.stateCode}`,
           numberOfItems: facts.total,
           itemListElement: recentJobs.slice(0, 6).map((job: Job, idx: number) => ({
-            '@type': 'ListItem', position: idx + 1, name: job.title,
+            '@type': 'ListItem', position: idx + 1, name: displayJobTitle(job.title),
             url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
           })),
         }) }} />

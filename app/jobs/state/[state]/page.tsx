@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { displayJobTitle } from '@/lib/display-job-title';
 import type { Prisma } from '@prisma/client';
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
@@ -699,7 +700,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
           '@context': 'https://schema.org', '@type': 'ItemList',
           name: `${NP} Jobs in ${stateName}`, numberOfItems: stats.totalJobs,
           itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({
-            '@type': 'ListItem', position: idx + 1, name: job.title,
+            '@type': 'ListItem', position: idx + 1, name: displayJobTitle(job.title),
             url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
           })),
         }) }} />

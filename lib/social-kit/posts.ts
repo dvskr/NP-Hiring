@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand'
+import { displayJobTitle } from '@/lib/display-job-title'
 import { STATE_CODE_TO_NAME } from '@/lib/us-states'
 import { jobLinkPath } from '@/lib/shortlinks/job-links'
 import type { JdBlock } from '@/lib/jd-blocks'
@@ -266,7 +267,7 @@ function postContext(job: SocialKitJob, base: string): PostContext {
   const lines = factLines(facts).map((line) => ({ label: line.label, value: replaceDashes(line.value) }))
   return {
     job,
-    title: replaceDashes(job.title.trim()),
+    title: replaceDashes(displayJobTitle(job.title)),
     employer: replaceDashes(job.employer.trim()),
     facts: {
       ...facts,

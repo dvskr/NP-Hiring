@@ -25,11 +25,14 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || brand.baseUrl;
 // profile via lib/filters.ts so the three surfaces can't drift.
 import { RECRUITMENT_TYPE_LABELS, type RecruitmentTypeValue } from '@/lib/filters';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
-// Employer-authored title / employer / location strings often carry dashes
-// as separators ("NP — Remote", "Remote - USA"). They stay raw in the row
-// and in JSON-LD; every visible render point goes through displayText so the
-// card never prints a dash (lib/display-text.ts).
+// Employer-authored employer and location strings often carry dashes as
+// separators ("Remote - USA"). They stay raw in the row; every visible render
+// point goes through displayText so the card never prints a dash
+// (lib/display-text.ts). The title has its own reader, displayJobTitle: a
+// feed's breadcrumb, its "Job in <state>" tail and its dashes are dropped
+// from what the card prints, never from the stored row.
 import { displayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { shortEmployerLabel } from '@/lib/employer-display';
 // GA4 select_item is the only event that joins a list impression to the
 // detail-page view, so without it no click-through rate can be computed for
@@ -147,7 +150,7 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
   // in styled badge spans — screen readers and Google's accessibility-tree
   // parser miss them. The aria-label fills in city/state context so the
   // link's purpose is clear (audit 07 M-1).
-  const displayTitle = displayText(job.title);
+  const displayTitle = displayJobTitle(job.title);
   const displayEmployer = displayText(job.employer);
   const cardLocation = displayText(job.isRemote
     ? 'Remote'

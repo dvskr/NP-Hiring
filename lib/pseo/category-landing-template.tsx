@@ -47,6 +47,7 @@
  * never a noindexed filtered /jobs URL.
  */
 import { Metadata } from 'next';
+import { displayJobTitle } from '@/lib/display-job-title';
 import Link from 'next/link';
 import {
     Activity, ArrowRight, Baby, Bell, BookOpen, Bone, Brain, Building2, Calendar,
@@ -729,7 +730,7 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                     itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({
                         '@type': 'ListItem',
                         position: idx + 1,
-                        name: job.title,
+                        name: displayJobTitle(job.title),
                         url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
                     })),
                 }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />

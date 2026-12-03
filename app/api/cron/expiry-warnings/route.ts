@@ -11,6 +11,7 @@ import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { withCronTracking } from '@/lib/cron/track';
 import { config } from '@/lib/config'
 import { brand } from '@/config/brand'
+import { displayJobTitle } from '@/lib/display-job-title'
 import { getEnv, getPaidPostingStatus } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { getPackCreditStatus } from '@/lib/post-packs'
@@ -189,7 +190,7 @@ async function sendPostExpiryEmail(
     const html = emailShellV2(`
       ${headerBlockV2('Your Listing Has Expired', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`Your posting for <strong>${escapeHtml(job.title)}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.viewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
+      ${bodyTextV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.viewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -203,14 +204,14 @@ async function sendPostExpiryEmail(
       ${spacerV2(48)}
       ${closeContentV2()}`,
       unsubscribeFooterV2(unsubToken),
-      `Your posting for ${job.title} has expired. See what you can do next.`
+      `Your posting for ${displayJobTitle(job.title)} has expired. See what you can do next.`
     )
 
     await sendAndLog(
       {
         from: '', // overridden by sendAndLog (transactional sender)
         to: employerJob.contactEmail,
-        subject: `Your job posting has expired: ${job.title}`,
+        subject: `Your job posting has expired: ${displayJobTitle(job.title)}`,
         html,
       },
       'expiry_warning',

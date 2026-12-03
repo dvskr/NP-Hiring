@@ -2,7 +2,7 @@ import { Job } from '@/lib/types';
 import { slugify, canonicalSalaryPeriod, formatSalary, type SalaryPeriodKey } from '@/lib/utils';
 import { brand } from '@/config/brand';
 import {
-  cleanRoleTitle,
+  jobPostingTitle,
   isEstimatedSalary,
   isStubJobDescription,
   isUsListing,
@@ -347,9 +347,13 @@ export function buildJobPostingSchema(job: JobStructuredDataProps['job']): Recor
 
   // GSC Fix: Guard against empty/whitespace description — fallback chain
   const regionName = stateNameForCode(job.stateCode) ?? job.state;
+  // GFJ-15: the role title, without pay, bonus, place or work-mode text, and
+  // without a feed's breadcrumb or dashes (jobPostingTitle): the role part of
+  // the visible H1.
+  const roleTitle = jobPostingTitle(job.title, job);
   const description = (job.description && job.description.trim())
     || (job.descriptionSummary && job.descriptionSummary.trim())
-    || `${cleanRoleTitle(job.title, job)} position at ${job.employer}${job.city && regionName ? ` in ${job.city}, ${regionName}` : ''}`;
+    || `${roleTitle} position at ${job.employer}${job.city && regionName ? ` in ${job.city}, ${regionName}` : ''}`;
 
   // SEO Fix #2: schema URL must match the canonical resolver. Live route reads
   // the trailing UUID and renders any prefix, but Google penalizes URL/canonical
@@ -371,9 +375,9 @@ export function buildJobPostingSchema(job: JobStructuredDataProps['job']): Recor
   const structuredData = stripUndefined({
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
-    // GFJ-15: the role title, without pay, bonus, place or work-mode text.
-    // The visible H1 keeps the employer's wording.
-    title: cleanRoleTitle(job.title, job),
+    // GFJ-15: the role title (above). The visible H1 keeps the rest of the
+    // employer's wording.
+    title: roleTitle,
     description,
     url: canonicalUrl,
     datePosted: datePosted.toISOString(),
