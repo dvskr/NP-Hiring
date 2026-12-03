@@ -634,7 +634,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
         },
         {
             question: `What certification do adult-gerontology ${NP}s need?`,
-            answer: `Primary care AGNPs certify through ANCC (AGPCNP-BC) or AANPCB (A-GNP). Acute care AGNPs certify through ANCC (AGACNP-BC) or the American Association of Critical-Care Nurses (AACN, ACNPC-AG). Both tracks require graduate education and state APRN licensure.`,
+            answer: `Primary care AGNPs certify through ANCC (AGPCNP-BC) or AANPCB (AGNP-C). Acute care AGNPs certify through ANCC (AGACNP-BC) or the American Association of Critical-Care Nurses (AACN, ACNPC-AG). Both tracks require graduate education and state APRN licensure.`,
         },
         {
             question: `What is the median adult-gerontology ${NP} salary?`,

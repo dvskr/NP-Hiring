@@ -318,7 +318,10 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // config and content were rewritten on 2026-09-29 (specialty-config.ts,
   // specialty-content.ts), and the plain copy pass removed the related
   // guides lede on 2026-10-13.
-  '/salary-guide/specialty/[specialty]': '2026-10-13',
+  // 2026-12-03 (answer-first round 2): the adult-gerontology certification
+  // card and FAQ name AANPCB's primary care credential AGNP-C, as NPCB's 2025
+  // annual report lists it, instead of the retired A-GNP.
+  '/salary-guide/specialty/[specialty]': '2026-12-03',
 };
 
 /**

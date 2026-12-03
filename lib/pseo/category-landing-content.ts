@@ -215,15 +215,15 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
         ],
         requirements: [
             'Graduate AGNP program (MSN or DNP) on the primary care or acute care track',
-            'Primary care: AGPCNP-BC through ANCC or A-GNP through AANPCB',
+            'Primary care: AGPCNP-BC through ANCC or AGNP-C through AANPCB',
             'Acute care: AGACNP-BC through ANCC or ACNPC-AG through AACN',
             'Active state APRN licensure and DEA registration, with hospital credentialing and privileging added for acute-care roles',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} The two tracks are paid differently: outpatient AGPCNP roles are typically salary plus productivity, while acute-care-track hospital roles add night, weekend, and holiday differentials on top of base. ${COMPARE_LISTINGS}`,
         answer: 'Adult-gerontology nurse practitioners (AGNPs) care for patients from adolescence through advanced age, on the primary care track (AGPCNP) in outpatient settings or the acute care track (AGACNP) in hospitals. Primary care AGNPs certify through ANCC or AANPCB and acute care AGNPs through ANCC or AACN, and jobs span internal medicine, geriatrics, long-term care, and hospital medicine.',
-        certificationAnswer: 'Primary care AGNPs certify as AGPCNP-BC through ANCC or A-GNP through AANPCB, acute care AGNPs certify as AGACNP-BC through ANCC or ACNPC-AG through AACN, and both tracks need state APRN licensure.',
+        certificationAnswer: 'Primary care AGNPs certify as AGPCNP-BC through ANCC or AGNP-C through AANPCB, acute care AGNPs certify as AGACNP-BC through ANCC or ACNPC-AG through AACN, and both tracks need state APRN licensure.',
         glance: {
-            certification: 'Primary care: AGPCNP-BC (ANCC) or A-GNP (AANPCB). Acute care: AGACNP-BC (ANCC) or ACNPC-AG (AACN)',
+            certification: 'Primary care: AGPCNP-BC (ANCC) or AGNP-C (AANPCB). Acute care: AGACNP-BC (ANCC) or ACNPC-AG (AACN)',
             settings: 'Internal medicine and geriatrics practices, long-term care and skilled nursing facilities, hospital medicine teams, palliative programs',
             bodies: ['ANCC', 'AANPCB', 'AACN'],
         },

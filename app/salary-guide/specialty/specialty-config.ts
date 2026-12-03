@@ -201,7 +201,7 @@ export const SALARY_SPECIALTY_PAGES: readonly SpecialtySalaryPage[] = [
         role: `Adult-Gerontology ${brand.niche.long} (AGNP)`,
         credential: 'AGNP',
         shortTitle: `AGNP (Adult-Gerontology ${brand.niche.short})`,
-        certification: 'ANCC (AGACNP-BC / AGPCNP-BC) or AANPCB (A-GNP)',
+        certification: 'ANCC (AGACNP-BC / AGPCNP-BC) or AANPCB (AGNP-C)',
         premium: { minPct: 5, maxPct: 10, driver: 'a growing aging population' },
         blurb:
             'AGNPs provide primary and acute care for adult and older-adult populations across ' +

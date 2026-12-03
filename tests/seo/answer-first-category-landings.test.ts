@@ -92,7 +92,7 @@ const QUESTION = /^(What|How|Can|Is|Are|Do|Does|Who|Where|When|Why)\b[^?]*\?$/;
 /** Certifying bodies, accreditors and credentials the editorial names. */
 const CERT_TERMS = [
     'AANPCB', 'ANCC', 'AACN', 'PNCB', 'NCC', 'National Certification Corporation', 'NBCRNA', 'AMCB',
-    'ONCC', 'ONCB', 'HPCC', 'COA', 'ACME', 'FNP-C', 'FNP-BC', 'AGPCNP-BC', 'A-GNP', 'AGACNP-BC',
+    'ONCC', 'ONCB', 'HPCC', 'COA', 'ACME', 'FNP-C', 'FNP-BC', 'AGPCNP-BC', 'AGNP-C', 'AGACNP-BC',
     'ACNPC-AG', 'CPNP-PC', 'CPNP-AC', 'NNP-BC', 'WHNP-BC', 'ENP-C', 'AOCNP', 'DCNP', 'ONP-C',
     'ACHPN', 'CANS', 'AGCNS-BC', 'ACCNS',
 ];

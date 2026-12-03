@@ -303,12 +303,14 @@ const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-
  * /scope-of-practice (an answer under the H1, an at-a-glance table, question
  * headings and a new FAQ; it prints the day as its review date) and the
  * specialty finder (an answer-first opening, question headings, a specialty
- * table and FAQs; it prints the day as its updated date). The listing pages
- * the round also changed are dated by their jobs. Same rule: move the
- * constant and these entries together if it ships later.
+ * table and FAQs; it prints the day as its updated date), plus the specialty
+ * salary template, whose adult-gerontology certification card now names
+ * AANPCB's credential AGNP-C. The listing pages the round also changed are
+ * dated by their jobs. Same rule: move the constant and these entries
+ * together if it ships later.
  */
 const ANSWER_FIRST_ROUND_2_DAY = '2026-12-03';
-const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder'];
+const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder', '/salary-guide/specialty/[specialty]'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
