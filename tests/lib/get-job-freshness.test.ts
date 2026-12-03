@@ -84,11 +84,21 @@ describe('getJobFreshness — pure function with injected `now`', () => {
     expect(getJobFreshness(twoHoursAgo, NOW)).toBe('Posted today');
   });
 
-  it('uses createdAt (not originalPostedAt) per getEffectiveDate contract', () => {
+  // The label reads the date JobPosting datePosted reports (originalPostedAt),
+  // the same date the job page's own "Posted" line shows, not the day the job
+  // reached the board: a card must not read "Posted today" for a posting whose
+  // page says it was posted a year ago.
+  it('reads the posting date (originalPostedAt), not the day the job reached the board', () => {
     const job = {
       originalPostedAt: new Date(NOW.getTime() - 365 * DAY), // very old
       createdAt: new Date(NOW.getTime() - 2 * HOUR), // recent
     };
-    expect(getJobFreshness(job, NOW)).toBe('Posted today');
+    expect(getJobFreshness(job, NOW)).toBe('Posted on Jun 1, 2025');
+  });
+
+  it('falls back to createdAt when the source date is missing or in the future', () => {
+    const createdAt = new Date(NOW.getTime() - 2 * HOUR);
+    expect(getJobFreshness({ originalPostedAt: null, createdAt }, NOW)).toBe('Posted today');
+    expect(getJobFreshness({ originalPostedAt: new Date(NOW.getTime() + 3 * DAY), createdAt }, NOW)).toBe('Posted today');
   });
 });

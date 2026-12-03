@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
-import { displayText, normalizeDisplayText } from '@/lib/display-text';
+import { normalizeDisplayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import Link from 'next/link';
 import { Clock, ChevronRight, AlertCircle, Trash2, Loader2, ArrowRight, Bookmark, MapPin, RefreshCw } from 'lucide-react';
 import ConfirmDialog, { type ConfirmConfig } from '@/components/ui/ConfirmDialog';
@@ -430,7 +431,7 @@ export default function MyApplicationsPage() {
                                                     lineHeight: 1.3,
                                                     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                                                 }}>
-                                                    {normalizeDisplayText(app.job.title)}
+                                                    {displayJobTitle(app.job.title)}
                                                 </h3>
                                             </Link>
 
@@ -485,11 +486,11 @@ export default function MyApplicationsPage() {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                 {!isWithdrawn && (
                                                     <button
-                                                        onClick={() => requestWithdraw(app.id, displayText(app.job.title))}
+                                                        onClick={() => requestWithdraw(app.id, displayJobTitle(app.job.title))}
                                                         disabled={withdrawing === app.id}
                                                         className="app-action-btn"
                                                         title="Withdraw application"
-                                                        aria-label={`Withdraw application for ${displayText(app.job.title)}`}
+                                                        aria-label={`Withdraw application for ${displayJobTitle(app.job.title)}`}
                                                         style={{
                                                             width: '28px', height: '28px',
                                                             display: 'flex', alignItems: 'center', justifyContent: 'center',

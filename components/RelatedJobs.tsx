@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import { displayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { MapPin, ArrowRight } from 'lucide-react';
 import { slugify } from '@/lib/utils';
 import Badge from '@/components/ui/Badge';
@@ -65,8 +66,10 @@ export default function RelatedJobs({
           // Prefer stored slug; slugify is legacy-row fallback only.
           const jobSlug = job.slug || slugify(job.title, job.id);
           // Employer-authored strings render through displayText so a dash
-          // used as a separator never reaches the page (lib/display-text.ts).
-          const displayTitle = displayText(job.title);
+          // used as a separator never reaches the page (lib/display-text.ts);
+          // the title through displayJobTitle, which also drops a feed's
+          // breadcrumb and its "Job in <state>" tail.
+          const displayTitle = displayJobTitle(job.title);
           const displayEmployer = displayText(job.employer);
           const shortLocation = (() => {
             if (!job.location) return 'Remote';

@@ -6,6 +6,7 @@ import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { withCronTracking } from '@/lib/cron/track';
 import { logger } from '@/lib/logger';
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { isOutboundPaused } from '@/lib/outbound-kill-switch';
 import { outboundPausedRun } from '@/lib/cron/outbound-pause';
 
@@ -84,7 +85,7 @@ export async function GET(request: NextRequest) {
 
             const payload = JSON.stringify({
                 title: `${newJobs.length} New ${brand.niche.short} Job${newJobs.length > 1 ? 's' : ''}`,
-                body: newJobs.map(j => `${j.title} at ${j.employer}`).join('\n'),
+                body: newJobs.map(j => `${displayJobTitle(j.title)} at ${j.employer}`).join('\n'),
                 url: '/jobs',
                 icon: '/icon-192x192.png',
                 badge: '/favicon-48x48.png',

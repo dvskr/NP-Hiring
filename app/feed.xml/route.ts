@@ -2,6 +2,7 @@ import { brand } from '@/config/brand';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { slugify } from '@/lib/utils';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { activeIndexableJobWhere } from '@/lib/active-job-filter';
 import { getSiteStats } from '@/lib/site-stats';
 
@@ -83,7 +84,7 @@ export async function GET() {
       const desc = job.descriptionSummary || job.description?.slice(0, 300) || '';
       
       return `    <item>
-      <title><![CDATA[${feedText(`${job.title} at ${job.employer}${salary}`)}]]></title>
+      <title><![CDATA[${feedText(`${displayJobTitle(job.title)} at ${job.employer}${salary}`)}]]></title>
       <link>${BASE_URL}/jobs/${slug}</link>
       <guid isPermaLink="true">${BASE_URL}/jobs/${slug}</guid>
       <description><![CDATA[${feedText(desc)}]]></description>

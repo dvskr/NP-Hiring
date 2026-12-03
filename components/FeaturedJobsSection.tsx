@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { displayJobTitle } from '@/lib/display-job-title';
 import FeaturedJobs from '@/components/FeaturedJobs';
 import { Prisma } from '@prisma/client';
 import { classifyJob } from '@/lib/ai/job-classifier';
@@ -215,7 +216,7 @@ export default async function FeaturedJobsSection() {
                             itemListElement: jobs.map((job, idx) => ({
                                 '@type': 'ListItem',
                                 position: idx + 1,
-                                name: job.title,
+                                name: displayJobTitle(job.title),
                                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
                             })),
                         }),

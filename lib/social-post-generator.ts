@@ -8,6 +8,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { SOCIAL_HASHTAGS } from '@/config/niche/copy';
 import { generateJobCardPng, generateFBSummaryPng, type JobCardData } from '@/lib/job-card-generator';
 import {
@@ -132,7 +133,9 @@ export async function fetchTopJobsForSocial(): Promise<SocialJob[]> {
     LIMIT ${JOBS_PER_POST}
   `;
 
-    return jobs;
+    // Every caption and card image prints the title as a reader sees it (no
+    // feed breadcrumb, no separator dash); the links use the stored slug.
+    return jobs.map((job) => ({ ...job, title: displayJobTitle(job.title) }));
 }
 
 // ---------------------------------------------------------------------------

@@ -29,6 +29,7 @@
  * predicate and counts the cities sitemap reads.
  */
 import Link from 'next/link';
+import { displayJobTitle } from '@/lib/display-job-title';
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import ImmersiveImage from '@/components/ImmersiveImage';
@@ -1757,7 +1758,7 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
               itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({
                 '@type': 'ListItem',
                 position: idx + 1,
-                name: job.title,
+                name: displayJobTitle(job.title),
                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
               })),
             })

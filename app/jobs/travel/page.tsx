@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -277,7 +278,7 @@ export default async function TravelJobsPage({ searchParams }: PageProps) {
       {jobs.length > 0 && (
         // Employer-supplied titles go through the repo's \u003c escape chain
         // so an unescaped </script> in a title cannot break out of the block.
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: `${NOUN} Jobs`, numberOfItems: facts.total, itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({ '@type': 'ListItem', position: idx + 1, name: job.title, url: `${brand.baseUrl}/jobs/${job.slug || job.id}` })) }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: `${NOUN} Jobs`, numberOfItems: facts.total, itemListElement: jobs.slice(0, 10).map((job: Job, idx: number) => ({ '@type': 'ListItem', position: idx + 1, name: displayJobTitle(job.title), url: `${brand.baseUrl}/jobs/${job.slug || job.id}` })) }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
       )}
 
       {/* 1. HERO */}

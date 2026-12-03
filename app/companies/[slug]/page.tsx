@@ -3,10 +3,12 @@ import { prisma } from '@/lib/prisma';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import Link from 'next/link';
-import { formatDate } from '@/lib/utils';
 import type { Metadata } from 'next';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import PhoneRowLimit from '@/components/PhoneRowLimit';
+import JobCard from '@/components/JobCard';
+import { JobListViewTracker } from '@/components/analytics/ViewTrackers';
+import type { Job } from '@/lib/types';
 import CategoryFAQAccordion from '@/components/CategoryFAQAccordion';
 import { ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import type { CategoryTag } from '@/lib/pseo/category-tagger';
@@ -42,7 +44,6 @@ import {
     similarEmployerCandidates,
     type SimilarEmployerCandidate,
 } from './similar-employers';
-import { normalizeDisplaySalary } from '@/lib/salary-display';
 import {
     companyProfilePath,
     companySlugFor,
@@ -50,10 +51,13 @@ import {
     type CompanySlugSource,
 } from '@/lib/company-slug';
 import { localJobsPath } from '@/lib/city-link-path';
-// Company names, job titles and locations are employer-authored and often
-// carry dashes as separators. They stay raw in the DB lookups and in both
-// JSON-LD blocks; visible render points go through lib/display-text.ts.
+// Company names and locations are employer-authored and often carry dashes
+// as separators. They stay raw in the DB lookups and in both JSON-LD blocks;
+// visible render points go through lib/display-text.ts. A job title is
+// printed by displayJobTitle (lib/display-job-title.ts), on the cards and in
+// the ItemList that names them.
 import { displayText, normalizeDisplayText, truncateOnWord } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 
 // GSC Fix: ISR caching prevents DB pool exhaustion when Googlebot crawls company pages.
 // Previously defaulted to dynamic (no cache) → every crawl hit the DB.
@@ -177,6 +181,9 @@ const MIN_JOBS_FOR_WORK_ARRANGEMENT = 2;
 
 /** FAQPage rich results need more than one question (components/CategoryFAQ.tsx). */
 const MIN_FAQ_ENTRIES_FOR_SCHEMA = 2;
+
+/** The GA4 list the open-positions cards report their impression and clicks under. */
+const COMPANY_JOBS_LIST_NAME = 'Company Profile Jobs';
 
 /**
  * Absolute, timezone-pinned date for the claim-approval line.
@@ -347,6 +354,20 @@ const loadCompanyProfile = cache(async (slug: string) => {
                     displaySalary: true,
                     isFeatured: true,
                     isRemote: true,
+                    // The clay job card's own columns (components/JobCard.tsx),
+                    // the ones the /jobs board's server-rendered rows carry
+                    // (lib/jobs-board-data.ts BOARD_ROW_SELECT, less the API's
+                    // free-text pay field). No description: a card never
+                    // shows it.
+                    employer: true,
+                    salaryPeriod: true,
+                    isVerifiedEmployer: true,
+                    applyLink: true,
+                    applyOnPlatform: true,
+                    sourceType: true,
+                    sourceProvider: true,
+                    experienceLabel: true,
+                    employerJobs: { select: { companyLogoUrl: true } },
                     // CO-C4 needs the third work-mode branch, CO-C1 the
                     // employer-stated first-posted date, and the CO-C6
                     // new-graduate question its own column.
@@ -489,6 +510,13 @@ export default async function CompanyPage({ params }: Props) {
 
     const { company } = loaded;
     const activeJobCount = company.jobs.length;
+    // The positions as the clay job card reads them: the employer's logo
+    // lifted out of its relation, as the /jobs board's rows carry it
+    // (lib/jobs-board-data.ts). The rows hold the card's columns and no more.
+    const cardJobs = company.jobs.map(({ employerJobs, ...job }) => ({
+        ...job,
+        companyLogoUrl: employerJobs?.companyLogoUrl || null,
+    })) as unknown as Job[];
     // Visible-text form of the name. BreadcrumbSchema, both JSON-LD blocks and
     // the avatar initial keep reading the raw company.name.
     const companyName = displayText(company.name);
@@ -1046,47 +1074,25 @@ export default async function CompanyPage({ params }: Props) {
                         </h2>
                     </div>
 
-                    {/* A phone shows the first ten positions and a Show all
-                        button, since a large employer's list runs for many
-                        screens; every link stays in the page. */}
+                    {/* The positions are the clay job card the /jobs board
+                        draws, in its list layout: the same title, Featured
+                        chip, save, Apply and posted date (read from the
+                        posting's own date, after hydration, so the hour this
+                        page is cached never bakes a relative date in). A
+                        phone shows the first ten and a Show all button, since
+                        a large employer's list runs for many screens; every
+                        link stays in the page. */}
+                    <JobListViewTracker
+                        jobs={cardJobs.map((job) => ({ id: job.id, title: job.title, employer: job.employer }))}
+                        listName={COMPANY_JOBS_LIST_NAME}
+                    />
                     <PhoneRowLimit total={activeJobCount} noun="positions">
-                    <div className="space-y-3 phone-rows-list">
-                        {company.jobs.map((job) => (
-                            <Link
-                                key={job.id}
-                                href={job.slug ? `/jobs/${job.slug}` : `/jobs/${job.id}`}
-                                className="block rounded-lg p-5 transition-all hover:shadow-md group"
-                                style={{
-                                    backgroundColor: 'var(--bg-secondary)',
-                                    border: job.isFeatured ? '1.5px solid rgba(244,114,182,0.4)' : '1px solid var(--border-color)',
-                                    textDecoration: 'none',
-                                }}
-                            >
-                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 mb-1.5">
-                                            <h3 className="ce-hover-title font-semibold text-base transition-colors">
-                                                {normalizeDisplayText(job.title)}
-                                            </h3>
-                                            {job.isFeatured && (
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-pink-100 text-pink-900">
-                                                    Featured
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                            <span>{normalizeDisplayText(job.location)}</span>
-                                            {/* A dot only where the row does not wrap: on a phone it would start a line. */}
-                                            {job.jobType && <span><span className="hidden sm:inline">· </span>{job.jobType}</span>}
-                                            {job.isRemote && <span className="text-pink-700 font-medium">Remote</span>}
-                                            {job.displaySalary && <span><span className="hidden sm:inline">· </span>{normalizeDisplaySalary(job.displaySalary)}</span>}
-                                        </div>
-                                    </div>
-                                    <div className="text-xs flex-shrink-0" style={{ color: 'var(--text-tertiary)' }}>
-                                        Posted {formatDate(job.createdAt.toISOString())}
-                                    </div>
-                                </div>
-                            </Link>
+                    <div className="phone-rows-list" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {/* One unpaginated list, so the map index is the position. */}
+                        {cardJobs.map((job, index) => (
+                            <div key={job.id}>
+                                <JobCard job={job} viewMode="list" listName={COMPANY_JOBS_LIST_NAME} listIndex={index} />
+                            </div>
                         ))}
                     </div>
                     </PhoneRowLimit>
@@ -1238,7 +1244,8 @@ export default async function CompanyPage({ params }: Props) {
                         itemListElement: company.jobs.slice(0, 10).map((job, idx) => ({
                             '@type': 'ListItem',
                             position: idx + 1,
-                            name: job.title,
+                            // The title the card above prints.
+                            name: displayJobTitle(job.title),
                             url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
                         })),
                     }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e'),

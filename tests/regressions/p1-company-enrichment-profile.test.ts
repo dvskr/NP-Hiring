@@ -504,7 +504,9 @@ describe('P1 #12 — interaction + responsive states are real, not dead classes'
             expect(attr.includes('ce-chip'), attr).toBe(attr.includes('transition-colors'));
         }
 
-        expect(src).toContain('className="ce-hover-title font-semibold text-base');
+        // The open positions are the clay JobCard now (2026-12-03), which
+        // carries its own hover; the similar-employer name keeps this rule.
+        expect(src).toContain('<JobCard job={job} viewMode="list"');
         expect(src).toContain('className="ce-hover-title font-semibold text-sm truncate');
     });
 

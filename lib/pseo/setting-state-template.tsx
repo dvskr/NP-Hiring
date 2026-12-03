@@ -19,6 +19,7 @@
  * and the sitemaps cannot disagree.
  */
 import Link from 'next/link';
+import { displayJobTitle } from '@/lib/display-job-title';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import type { Prisma } from '@prisma/client';
@@ -543,7 +544,7 @@ export default async function SettingStatePage({ settingKey, stateSlug, page }: 
               itemListElement: jobs.slice(0, PAGE_SIZE).map((job: Job, idx: number) => ({
                 '@type': 'ListItem',
                 position: idx + 1,
-                name: job.title,
+                name: displayJobTitle(job.title),
                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
               })),
             })

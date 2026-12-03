@@ -13,6 +13,10 @@ import {
   V2, SANS as SANS_V2, SERIF as SERIF_V2,
 } from '@/lib/email-templates-v2';
 import { renderJobCardHtml } from '@/lib/utils/render-job-card';
+// Every subject and body line that names a job prints the title as a reader
+// sees it (no feed breadcrumb, no separator dash); slugs, logs and the send
+// log keep the stored title.
+import { displayJobTitle } from '@/lib/display-job-title';
 import { resolveRenewalOffer, renewalSavingsLabel, type RenewalOffer } from '@/lib/pricing';
 import { LADDER_HEADLINE, PROMO_HEADLINE, PROMO_SUB, ladderLine, packUseByLabel } from '@/lib/pricing-copy';
 import { buildListUnsubscribeHeaders } from '@/lib/email/list-unsubscribe';
@@ -669,7 +673,7 @@ export async function sendConfirmationEmail(
     await sendAndLog({
       from: EMAIL_FROM,
       to: employerEmail,
-      subject: `✅ Your ${brand.niche.short} job post is live: "${jobTitle}"`,
+      subject: `✅ Your ${brand.niche.short} job post is live: "${displayJobTitle(jobTitle)}"`,
       html,
     }, 'job_confirmation', { jobId, mode }, `${BASE_URL}/unsubscribe?token=${unsubToken}`);
 
@@ -735,7 +739,7 @@ export async function sendRenewalConfirmationEmail(
     const html = emailShellV2(`
       ${headerBlockV2('Listing Renewed Successfully', '')}
       ${spacerV2(12)}
-      ${simpleBlock('hero-renewal.png', `Your posting for <strong>${escapeHtml(jobTitle)}</strong> has been renewed and will remain active until ${expiryStr}.`)}
+      ${simpleBlock('hero-renewal.png', `Your posting for <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong> has been renewed and will remain active until ${expiryStr}.`)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -757,7 +761,7 @@ export async function sendRenewalConfirmationEmail(
     await sendAndLog({
       from: EMAIL_FROM,
       to: email,
-      subject: `✅ Job renewed: "${jobTitle}" is live again`,
+      subject: `✅ Job renewed: "${displayJobTitle(jobTitle)}" is live again`,
       html,
     }, 'renewal_confirmation', { jobTitle }, `${BASE_URL}/unsubscribe?token=${unsubscribeToken}`);
 
@@ -937,7 +941,7 @@ function noOfferExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
 function expiryWarningCopy(jobTitle: string, expiryDateStr: string, days: number, options: ExpiryWarningOptions): ExpiryWarningCopy {
   const now = options.now ?? new Date();
   const context: ExpiryCopyContext = {
-    title: `<strong>${escapeHtml(jobTitle)}</strong>`,
+    title: `<strong>${escapeHtml(displayJobTitle(jobTitle))}</strong>`,
     expiryDateStr,
     days,
     dashboardUrl: `${BASE_URL}/employer/dashboard`,
@@ -1041,13 +1045,13 @@ export async function sendRefundConfirmationEmail(
       `
       ${headerBlockV2('Refund processed', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`We've processed a ${refundType.toLowerCase()} of <strong>${formattedAmount}</strong> for your job posting <strong>${escapeHtml(jobTitle)}</strong>.`)}
+      ${bodyTextV2(`We've processed a ${refundType.toLowerCase()} of <strong>${formattedAmount}</strong> for your job posting <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong>.`)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
           <p style="margin:0 0 6px;font-family:${SANS_V2};font-size:13px;font-weight:700;color:${V2.teal};text-transform:uppercase;letter-spacing:0.05em;">${refundType}</p>
           <p style="margin:0;font-family:${SANS_V2};font-size:14px;color:${V2.textPrimary};line-height:1.6;">${formattedAmount} will appear on the original payment method within <strong>5 to 10 business days</strong>, depending on your bank or card issuer.</p>
-          <p style="margin:8px 0 0;font-family:${SANS_V2};font-size:12px;color:${V2.textMuted};line-height:1.5;">Reference for your records: this refund relates to the posting "${escapeHtml(jobTitle)}".</p>
+          <p style="margin:8px 0 0;font-family:${SANS_V2};font-size:12px;color:${V2.textMuted};line-height:1.5;">Reference for your records: this refund relates to the posting "${escapeHtml(displayJobTitle(jobTitle))}".</p>
         </div>
       </td></tr>
       ${spacerV2(28)}
@@ -1063,7 +1067,7 @@ export async function sendRefundConfirmationEmail(
       {
         from: EMAIL_FROM,
         to: email,
-        subject: `${refundType} processed: ${formattedAmount} for "${jobTitle}"`,
+        subject: `${refundType} processed: ${formattedAmount} for "${displayJobTitle(jobTitle)}"`,
         html,
       },
       'refund_confirmation',
@@ -1354,7 +1358,7 @@ export async function sendEmployerMessageNotification(
           </td></tr>
           ${jobTitle ? `<tr><td style="padding:14px 24px;background:#FAFBFA;">
             <p style="margin:0;font-family:${SANS_V2};font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:1px;">Regarding</p>
-            <p style="margin:3px 0 0;font-family:${SERIF_V2};font-size:14px;font-weight:600;color:${V2.textHeading};">${escapeHtml(jobTitle)}</p>
+            <p style="margin:3px 0 0;font-family:${SERIF_V2};font-size:14px;font-weight:600;color:${V2.textHeading};">${escapeHtml(displayJobTitle(jobTitle))}</p>
           </td></tr>` : ''}
         </table>
       </td></tr>
@@ -1372,13 +1376,13 @@ export async function sendEmployerMessageNotification(
       ${spacerV2(48)}
       ${closeContentV2()}`,
       unsubscribeFooterV2('sample'),
-      `${fromLine} sent you a message${jobTitle ? ` about "${escapeHtml(jobTitle)}"` : ''}. View it now.`
+      `${fromLine} sent you a message${jobTitle ? ` about "${escapeHtml(displayJobTitle(jobTitle))}"` : ''}. View it now.`
     );
 
     await sendAndLog({
       from: EMAIL_FROM,
       to: recipientEmail,
-      subject: `📩 New message from ${fromLine}${jobTitle ? ` about ${jobTitle}` : ''}`,
+      subject: `📩 New message from ${fromLine}${jobTitle ? ` about ${displayJobTitle(jobTitle)}` : ''}`,
       html,
     }, 'employer_message', { senderName, jobTitle });
 
@@ -1433,7 +1437,7 @@ export async function sendCandidateInquiryNotification(
           </td></tr>
           ${jobTitle ? `<tr><td style="padding:14px 24px;background:#FAFBFA;">
             <p style="margin:0;font-family:${SANS_V2};font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:1px;">Regarding</p>
-            <p style="margin:3px 0 0;font-family:${SERIF_V2};font-size:14px;font-weight:600;color:${V2.textHeading};">${escapeHtml(jobTitle)}</p>
+            <p style="margin:3px 0 0;font-family:${SERIF_V2};font-size:14px;font-weight:600;color:${V2.textHeading};">${escapeHtml(displayJobTitle(jobTitle))}</p>
           </td></tr>` : ''}
         </table>
       </td></tr>
@@ -1451,13 +1455,13 @@ export async function sendCandidateInquiryNotification(
       ${spacerV2(48)}
       ${closeContentV2()}`,
       unsubscribeFooterV2('sample'),
-      `${escapeHtml(candidateName)} has a question about your "${escapeHtml(jobTitle || 'job')}" posting. Reply now.`
+      `${escapeHtml(candidateName)} has a question about your "${escapeHtml(jobTitle ? displayJobTitle(jobTitle) : 'job')}" posting. Reply now.`
     );
 
     await sendAndLog({
       from: EMAIL_FROM,
       to: recipientEmail,
-      subject: `💬 ${candidateName} has a question about your "${jobTitle || 'job posting'}"`,
+      subject: `💬 ${candidateName} has a question about your "${jobTitle ? displayJobTitle(jobTitle) : 'job posting'}"`,
       html,
     }, 'candidate_inquiry', { candidateName, jobTitle });
 
@@ -1643,7 +1647,7 @@ export async function sendNewApplicationEmail(params: NewApplicationEmailParams)
     const html = emailShellV2(`
       ${headerBlockV2('New Application Received', '')}
       ${spacerV2(12)}
-      ${simpleBlock('hero-new-application.png', `A new application has been submitted for <strong>${escapeHtml(jobTitle)}</strong>.${candidateHeadline ? ` The candidate ${escapeHtml(candidateHeadline)}.` : ''}${candidateExperience ? ` ${candidateExperience}+ years of experience.` : ''}`)}
+      ${simpleBlock('hero-new-application.png', `A new application has been submitted for <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong>.${candidateHeadline ? ` The candidate ${escapeHtml(candidateHeadline)}.` : ''}${candidateExperience ? ` ${candidateExperience}+ years of experience.` : ''}`)}
       ${spacerV2(32)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
         ${primaryButtonV2('Review Application', `${BASE_URL}/employer/dashboard`)}
@@ -1657,7 +1661,7 @@ export async function sendNewApplicationEmail(params: NewApplicationEmailParams)
     await sendAndLog({
       from: EMAIL_FROM,
       to: employerEmail,
-      subject: `📋 New application for "${jobTitle}" from ${candidateName}`,
+      subject: `📋 New application for "${displayJobTitle(jobTitle)}" from ${candidateName}`,
       html,
     }, 'application_notification', { jobTitle, candidateName });
 
@@ -1702,7 +1706,7 @@ export async function sendApplicationConfirmationEmail(params: ApplicationConfir
     const html = emailShellV2(`
       ${headerBlockV2('Application Submitted', '')}
       ${spacerV2(12)}
-      ${simpleBlock('hero-app-confirm.png', `Your application for <strong>${escapeHtml(jobTitle)}</strong> at ${escapeHtml(employerName)} has been submitted successfully. The employer will review your profile and respond if there is a match.`)}
+      ${simpleBlock('hero-app-confirm.png', `Your application for <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong> at ${escapeHtml(employerName)} has been submitted successfully. The employer will review your profile and respond if there is a match.`)}
       ${spacerV2(32)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
         ${primaryButtonV2('Track Your Applications', `${BASE_URL}/my-applications`)}
@@ -1716,7 +1720,7 @@ export async function sendApplicationConfirmationEmail(params: ApplicationConfir
     await sendAndLog({
       from: EMAIL_FROM,
       to: candidateEmail,
-      subject: `✅ Application received: ${jobTitle} at ${employerName}`,
+      subject: `✅ Application received: ${displayJobTitle(jobTitle)} at ${employerName}`,
       html,
     }, 'application_confirmation', { jobTitle, employerName });
 
@@ -1772,7 +1776,7 @@ export async function sendStatusUpdateEmail(params: StatusUpdateEmailParams): Pr
     const html = emailShellV2(`
       ${headerBlockV2('Application Status Update', '')}
       ${spacerV2(12)}
-      ${simpleBlock('hero-status-update.png', `There is an update on your application for <strong>${escapeHtml(jobTitle)}</strong> at <strong>${escapeHtml(employerName)}</strong>. Your application has moved to the <strong>${statusInfo.label.toLowerCase()}</strong> stage. ${statusInfo.message}`)}
+      ${simpleBlock('hero-status-update.png', `There is an update on your application for <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong> at <strong>${escapeHtml(employerName)}</strong>. Your application has moved to the <strong>${statusInfo.label.toLowerCase()}</strong> stage. ${statusInfo.message}`)}
       ${spacerV2(32)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
         ${primaryButtonV2('View Application Details', `${BASE_URL}/my-applications`)}
@@ -1786,7 +1790,7 @@ export async function sendStatusUpdateEmail(params: StatusUpdateEmailParams): Pr
     await sendAndLog({
       from: EMAIL_FROM,
       to: candidateEmail,
-      subject: `${statusInfo.emoji} Application update: ${jobTitle} at ${employerName}`,
+      subject: `${statusInfo.emoji} Application update: ${displayJobTitle(jobTitle)} at ${employerName}`,
       html,
     }, 'status_update', { jobTitle, newStatus });
 

@@ -40,6 +40,7 @@ import { plausibleLocality } from '@/lib/locality';
 import { resolveLocationFallback } from '@/lib/location-fallback';
 import { CODE_TO_STATE, STATE_CODES } from '@/lib/pseo/setting-state-config';
 import { SALARY_CONFLICT_CONFIDENCE } from '@/lib/salary-normalizer';
+import { displayJobTitle } from '@/lib/display-job-title';
 
 /** The row fields these rules read. A structural subset of the Job row. */
 export interface JobPostingFactsInput {
@@ -859,4 +860,17 @@ export function cleanRoleTitle(title: string, row: TitleContext = {}): string {
   const joined = roleSegments(unpaired, job, unmask).join(', ').replace(/\s+/g, ' ').trim();
   if (joined) return joined;
   return original.split(MAJOR_SEPARATOR_RE).map((s) => s.trim()).filter(Boolean).join(', ');
+}
+
+/**
+ * The role title JobPosting.title, the page <title> and the meta description
+ * read: the role cleanRoleTitle keeps (GFJ-15, split on the stored title's own
+ * separators), printed the way the H1 prints a title (displayJobTitle in
+ * lib/display-job-title.ts: no feed breadcrumb such as "NP / Oncology / New
+ * York / Locum tenens /", no "Job in <state>" tail, no separator dash). So the
+ * markup names the role part of the visible H1, never the breadcrumb a feed
+ * put in front of it.
+ */
+export function jobPostingTitle(title: string, row: TitleContext = {}): string {
+  return displayJobTitle(cleanRoleTitle(title, row));
 }

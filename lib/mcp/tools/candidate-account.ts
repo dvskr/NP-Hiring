@@ -7,6 +7,7 @@ import type { ApplicationRow, ApplicationsViewData } from '@/lib/mcp/widgets/src
 import { defineTool, requireAccess, UserFacingError } from '@/lib/mcp/server/types';
 import { BOARD_NAME, roleJobsProse } from './board-words';
 import { clipLine, findPublicJob, jobUrl, parseJobRef } from './shared';
+import { displayJobTitle } from '@/lib/display-job-title';
 
 /** The schedules the alert form stores and the digest matches exactly (app/job-alerts/page.tsx). */
 const JOB_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Per Diem'] as const;
@@ -59,7 +60,7 @@ export const listMyApplications = defineTool({
         // Employer-written or scraped, so bounded as on every other card.
         job: {
           id: row.job.id,
-          title: clipLine(row.job.title, 150),
+          title: clipLine(displayJobTitle(row.job.title), 150),
           employer: clipLine(row.job.employer, 100),
           location: row.job.location ? clipLine(row.job.location, 80) : row.job.location,
           url: live ? jobUrl(ctx.baseUrl, row.job) : null,
@@ -150,7 +151,7 @@ export const saveJob = defineTool({
       update: {},
     });
     return {
-      text: `Saved ${job.title} at ${job.employer}. Saved jobs: ${ctx.baseUrl}/saved`,
+      text: `Saved ${displayJobTitle(job.title)} at ${job.employer}. Saved jobs: ${ctx.baseUrl}/saved`,
       structured: { saved: true, jobId: job.id },
     };
   },

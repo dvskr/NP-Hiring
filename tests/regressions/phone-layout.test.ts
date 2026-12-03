@@ -43,6 +43,26 @@ vi.mock('next/link', () => ({
         return createElement('a', { href, ...rest }, children as never);
     },
 }));
+// The company page draws its positions with the clay JobCard, a client
+// component: its router, image, list hooks and analytics are stood in for
+// here, as tests/unit/apply-gate-surfaces.test.ts does for the card alone.
+vi.mock('next/navigation', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('next/navigation')>()),
+    useSearchParams: () => new URLSearchParams(),
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+}));
+vi.mock('next/image', () => ({
+    default: ({ alt }: { alt?: string }) => createElement('img', { alt: alt ?? '' }),
+}));
+vi.mock('@/lib/hooks/useAppliedJobs', () => ({
+    default: () => ({ isApplied: () => false, markApplied: vi.fn(), getAppliedDate: () => null }),
+}));
+vi.mock('@/lib/hooks/useSavedJobs', () => ({
+    default: () => ({ isSaved: () => false, saveJob: vi.fn(), removeJob: vi.fn() }),
+}));
+vi.mock('@/lib/hooks/useViewedJobs', () => ({
+    useViewedJobs: () => ({ isViewed: () => false, markAsViewed: vi.fn(), isHydrated: true }),
+}));
 vi.mock('@/app/companies/[slug]/live-companies', () => ({
     loadLiveCompanies: async () => [{ name: 'Acme Clinic', normalizedName: 'acme-clinic', jobCount: 23 }],
     loadLiveCompaniesAfterMiss: async () => [],
@@ -568,7 +588,7 @@ describe('the folds, on a small page', () => {
 
 describe('a company page on a phone', () => {
     const job = (i: number) => ({
-        id: `job-${i}`, title: `Nurse Practitioner ${i}`, slug: `nurse-practitioner-${i}`, location: 'Austin, TX', jobType: 'Full-Time',
+        id: `job-${i}`, title: `Nurse Practitioner ${i}`, slug: `nurse-practitioner-${i}`, employer: 'Acme Clinic', location: 'Austin, TX', jobType: 'Full-Time',
         mode: null, displaySalary: null, isFeatured: false, isRemote: false, isHybrid: false, createdAt: new Date('2026-11-01T00:00:00Z'),
         originalPostedAt: null, city: 'Austin', state: 'Texas', stateCode: 'TX', categoryTags: [], newGradFriendly: false,
         normalizedMinSalary: null, normalizedMaxSalary: null, salaryIsEstimated: false,
@@ -585,14 +605,16 @@ describe('a company page on a phone', () => {
 
     it('shows its first ten positions, then Show all; every position stays in the page', async () => {
         const html = await renderCompany(23);
-        const list = /<div class="phone-rows"><div class="space-y-3 phone-rows-list">([\s\S]*?)<\/div><button[^>]*class="phone-rows-more"[^>]*>Show all 23 positions<\/button><\/div>/.exec(html);
+        const list = /<div class="phone-rows"><div class="phone-rows-list"[^>]*>([\s\S]*)<\/div><button[^>]*class="phone-rows-more"[^>]*>Show all 23 positions<\/button><\/div>/.exec(html);
         expect(list, 'the positions sit in a phone row list with its button').not.toBeNull();
+        // One clay job card per position, each the list's own child row.
         expect(list![1].match(/<a href="\/jobs\/nurse-practitioner-\d+"/g)).toHaveLength(23);
+        expect(list![1].match(/class="jc-card jc-list-card"/g)).toHaveLength(23);
     });
 
     it('shows no button when the list is ten or shorter', async () => {
         const html = await renderCompany(10);
-        expect(html).toContain('class="space-y-3 phone-rows-list"');
+        expect(html).toContain('class="phone-rows-list"');
         expect(html).not.toContain('Show all');
     });
 

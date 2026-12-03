@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { normalizeDisplaySalary } from '@/lib/salary-display';
-// Employer-authored title / employer / location strings render through
-// displayText so a dash used as a separator never reaches the embed
-// (lib/display-text.ts). Avatar colour / initial keep the raw employer.
+// Employer-authored employer / location strings render through displayText
+// so a dash used as a separator never reaches the embed (lib/display-text.ts);
+// the title through displayJobTitle (lib/display-job-title.ts), which also
+// drops a feed's breadcrumb. Avatar colour / initial keep the raw employer.
 import { displayText } from '@/lib/display-text';
+import { displayJobTitle } from '@/lib/display-job-title';
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { brand } from '@/config/brand'
@@ -318,7 +320,7 @@ function renderJobCard(job: RenderedJob, program: string | undefined): string {
       ${verifiedBadge}
     </div>
     <div class="pd-body">
-      <h3 class="pd-title">${escape(displayText(job.title))}</h3>
+      <h3 class="pd-title">${escape(displayJobTitle(job.title))}</h3>
       <div class="pd-employer-row">
         <span class="pd-employer">${escape(employerText)}</span>
         ${featuredPill}

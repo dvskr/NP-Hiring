@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -352,7 +353,7 @@ export default async function SeniorPage({ searchParams }: PageProps) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org', '@type': 'ItemList', name: `Senior ${brand.niche.short} Jobs`,
           numberOfItems: facts.total, itemListOrder: 'https://schema.org/ItemListOrderDescending',
-          itemListElement: jobs.slice(0, 10).map((j: Job, i: number) => ({ '@type': 'ListItem', position: i + 1, url: `${brand.baseUrl}/jobs/${j.slug}`, name: j.title })),
+          itemListElement: jobs.slice(0, 10).map((j: Job, i: number) => ({ '@type': 'ListItem', position: i + 1, url: `${brand.baseUrl}/jobs/${j.slug}`, name: displayJobTitle(j.title) })),
         }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
       )}
 
