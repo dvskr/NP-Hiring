@@ -376,8 +376,14 @@ describe('HUB thin content: every figure comes from the canonical facts loader',
     expect(meta).toMatch(/\.\.\.\(!indexable && \{\s*robots: \{\s*index: false,\s*follow: true,/);
     // TECH-08: every page is its own canonical (page N is ?page=N, never page 1).
     expect(meta).toContain('canonical: listingCanonical(`/jobs/state/${stateSlug}`, page)');
-    // The hero deck is the same live summary, not the generic sentence.
-    expect(src).toContain('description={heroDescription}');
+    // The hero deck is built from the live facts, never the generic sentence.
+    // WHY THIS PIN CHANGED (answer-first pass, 2026-12-03): the deck, the
+    // first text under the H1, became the 40 to 60 word answer built from
+    // the same facts (lib/pseo/state-hub-answers.ts), while the meta
+    // description above keeps buildHubDescription. The opening itself is
+    // pinned over all 51 jurisdictions in state-hub-answer-first.test.ts.
+    expect(src).toContain('const openingAnswer = buildStateHubOpening(answerInput);');
+    expect(src).toContain('description={openingAnswer}');
   });
 
   it('counts the live data sections with the one shared seven-line recipe (lib/pseo/state-hub-index.ts)', () => {
