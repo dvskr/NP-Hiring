@@ -52,7 +52,8 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 ### Core
 - /jobs: Main NP job board (supports ?q= keyword search)
 - /jobs/locations: Browse jobs by state
-- /salary-guide: NP salary by state: the BLS May 2025 median wage for all 50 states and DC, the highest and lowest paying states, plus live posted medians where enough employers disclose pay
+- /jobs/state/<state>: NP jobs in one state, opening with the live count, AANP's practice environment and the state's BLS May 2025 median wage, then pay, practice, licensing and demand answers and a facts table with sources
+- /salary-guide: How much NPs make: opens with the BLS May 2025 national median, hourly median, 10th to 90th percentile range and the lowest and highest state medians, then the median wage for all 50 states and DC and live posted medians where enough employers disclose pay
 - /salary-guide/specialty: NP salary by specialty
 - /for-job-seekers: Job search hub with the application guides
 - /blog: Career guides, licensure guides, and industry insights
@@ -76,7 +77,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /resources/np-vs-pa: Nurse practitioner vs physician assistant: education, clinical hours, certification, practice authority, pay and outlook side by side, with both BLS medians for every state and DC
 - /resources/1099-vs-w2: 1099 vs W-2 for nurse practitioners
 - /resources/fpa-guide: What full practice authority means
-- /scope-of-practice: Practice authority rules by state
+- /scope-of-practice: Practice authority rules by state: how many states AANP classifies as full, reduced and restricted practice, every state's own rule and board link, compact status, and whether an NP can practice or prescribe in another state
 - /resources/private-practice-guide: Starting an NP private practice
 
 ### Guides
@@ -91,10 +92,10 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 
 #### Specialties and certification
 - /blog/fnp-vs-pmhnp-vs-agacnp: Choose FNP for breadth across primary care, PMHNP for psychiatric prescribing and telehealth flexibility, and AGACNP for hospital-based acute care.
-- /blog/agacnp-vs-agpcnp: The two adult-gerontology tracks serve the same adults and split on acuity: AGACNP for acute and critical illness, AGPCNP for primary and chronic care.
+- /blog/agacnp-vs-agpcnp: The two adult-gerontology NP tracks split on patient acuity, not setting: acute care certifies as AGACNP-BC (ANCC) or ACNPC-AG (AACN), primary care as AGPCNP-BC (ANCC) or AGNP-C (AANPCB, operating as NPCB).
 - /blog/np-certification-overview: Your population focus decides your certification exam; the guide maps each major NP and APRN track to its credential and certifying body.
-- /blog/fnp-certification-aanp-vs-ancc: FNP-C comes from AANPCB (now operating as NPCB) and FNP-BC from ANCC; both certify the same population focus, so check which your state board accepts.
-- /blog/pmhnp-certification-guide: PMHNP-BC comes from ANCC and, since 2024, PMHNP-C from AANPCB (now operating as NPCB); both certify the same population focus.
+- /blog/fnp-certification-aanp-vs-ancc: FNP-C vs FNP-BC: FNP-BC is ANCC's family NP credential and FNP-C is how family NPs show AANPCB's NP-C credential (AANPCB now operates as NPCB); both last five years and certify the same population focus.
+- /blog/pmhnp-certification-guide: PMHNP-BC vs PMHNP-C: ANCC awards PMHNP-BC and, since 2024, AANPCB (now operating as NPCB) awards PMHNP-C; both certify the same population focus, so confirm your state board accepts the newer PMHNP-C.
 - /blog/np-ceu-requirements-by-state: NP continuing education runs on two separate clocks, state license renewal and national certification, and the guide links all 51 boards for the current rules.
 
 #### Job search
@@ -102,7 +103,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /blog/np-fellowship-residency-programs: NP fellowship and residency programs are optional postgraduate programs that move a new NP into practice with mentoring and protected learning time.
 - /blog/np-resume-guide: An NP resume should use one column, standard headings and a credentials block above experience that names license type, state, certification and certifying body.
 - /blog/np-cover-letter-guide: An NP cover letter should run four short paragraphs that explain why this employer, why now and how your background fits its patients.
-- /blog/np-interview-questions: NP interviews test clinical judgment, behavior under pressure, scope of practice and logistics; the guide gives 40 questions with sample answers.
+- /blog/np-interview-questions: NP interviews test clinical judgment, behavior under pressure, scope of practice and logistics; the guide gives 40 questions with sample answers, how to prepare and what to ask the employer.
 - /blog/non-clinical-nurse-practitioner-jobs: Non-clinical NP jobs include utilization review, chart review, case management, pharma, research, informatics and teaching, each with its own requirements.
 - /blog/remote-telehealth-np-jobs-guide: Telehealth NPs need an APRN license in each state where patients are located, and the guide gives the Medicare telehealth rules and DEA's final telemedicine prescribing rule for 2027.
 
@@ -117,7 +118,8 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /blog/aprn-compact-states: As of October 6, 2026, four states have enacted the APRN Compact and seven are needed, so no NP holds a multistate APRN license yet.
 - /blog/can-nurse-practitioners-prescribe-controlled-substances: Yes, NPs can prescribe controlled substances when their state grants that authority and they hold a DEA registration for that state, within state limits.
 - /blog/np-credentialing-checklist: Credentialing, privileging and payer enrollment are three separate processes with three owners, and the checklist lists every document to assemble.
-- /blog/np-malpractice-insurance-guide: An NP malpractice policy's value turns on its form (occurrence or claims-made) and whose interest it was bought to protect.
+- /blog/np-malpractice-insurance-guide: NP malpractice insurance answers claims about your care up to its limits; an occurrence policy keeps answering for its policy period after you leave, while a claims-made policy leaves a gap that tail or prior-acts coverage closes.
+- /blog/np-license-<state>: A licensure guide for each state and DC: a short answer first (the board, AANP's classification, the state's own practice rule and compact status), an at-a-glance table, then how to apply for and renew an APRN license there, with fees and CE quoted only where checked at a named source.
 
 #### For employers
 - /blog/nurse-practitioner-week-2026: National Nurse Practitioner Week 2026 runs November 8 to 14 (AANP), with recognition ideas NPs value.
@@ -128,7 +130,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /tools/cost-of-living-comparison: Compares posted pay in two cities and what each salary is worth in national-average dollars
 - /tools/licensure-checker: Practice authority, licensure steps and live pay for any state, with a multi-state planner
 - /tools/salary-benchmark: Median and 25th to 75th percentile posted pay by state, for employers checking an offer
-- /tools/specialty-finder: An eight-question quiz that matches your preferences to NP specialties
+- /tools/specialty-finder: An eight-question quiz that ranks NP and advanced practice specialties by how many of your answers each one matches, with a table of each specialty's patients, acuity and usual setting
 - /tools/private-practice-revenue-calculator: Works visits, collections and overhead through to net income before tax for a private practice
 - /tools/cost-per-hire-calculator: Compares a flat-fee posting with sponsored ads and an agency fee on your own numbers
 
@@ -161,6 +163,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - Experience: /jobs/entry-level, /jobs/new-grad, /jobs/mid-career, /jobs/senior
 - Employer type: /jobs/hospital, /jobs/private-practice, /jobs/community-health, /jobs/va, /jobs/correctional
 - Population: /jobs/geriatric, /jobs/veterans, /jobs/lgbtq
+- Every specialty and APRN role page, plus /jobs/urgent-care and /jobs/home-health, opens with a short answer on what the role does, the certification it needs and where it works, with an at-a-glance table; /jobs/remote, /jobs/telehealth and /jobs/part-time open with what the work is and how to qualify
 
 ## Contact
 
