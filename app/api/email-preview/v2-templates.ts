@@ -171,8 +171,6 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
       const jobCards = jobs.map((j) => `
         <tr><td style="padding:0 40px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-            <!-- Accent stripe top -->
-            <tr><td style="height:4px;background:${j.color};border-radius:14px 14px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
             <tr><td style="padding:20px 20px 18px;">
               <!-- Avatar + Title + Employer -->
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
@@ -526,7 +524,6 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
         ${spacerV2(20)}
         <tr><td style="padding:0 40px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-            <tr><td style="height:4px;background:#DB2777;border-radius:14px 14px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
             <tr><td style="padding:20px 20px 18px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
                 <td width="48" valign="top" style="width:48px;padding-right:14px;">

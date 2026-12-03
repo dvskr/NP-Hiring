@@ -235,9 +235,9 @@ const FREE_TOOLS: readonly FreeTool[] = [
  * Every card on the marketing surfaces shares ONE anatomy, first shipped on
  * the blog "reading tape" (components/HomepageBlogSection.tsx) and the
  * featured-jobs strip: white face, 2px #7A1C2B border, hard 5px offset
- * shadow, clay pastel chip, Lora title, muted blurb, and a decorative
- * accent bar beside the action word. The chip fills and bar widths below are
- * the SAME constants the tape uses so the two sections rhyme exactly.
+ * shadow, clay pastel chip, Lora title, muted blurb, and the action word
+ * pinned to the foot. The chip fills below are the SAME constants the tape
+ * uses so the two sections rhyme exactly.
  *
  * STAGE: this band sits between the peach state grid and the powder-blue
  * employer band, so it gets its own stage — blush + berry dot-grid — rather
@@ -247,7 +247,6 @@ const FREE_TOOLS: readonly FreeTool[] = [
  * Static CSS only — NO template interpolations in style blocks (styled-jsx
  * dynamic styles deadlock Turbopack; see project memory). */
 const TOOL_CHIP_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'];
-const TOOL_BAR_WIDTHS = ['38%', '64%', '22%', '50%'];
 
 const FREE_TOOLS_CSS = `
   .ftools-wrap {
@@ -377,22 +376,7 @@ const FREE_TOOLS_CSS = `
   .tool-card__bar {
     margin-top: auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .tool-card__track {
-    flex: 1;
-    height: 4px;
-    background: rgba(122,28,43,0.12);
-    border-radius: 2px;
-    position: relative;
-    overflow: hidden;
-  }
-  .tool-card__fill {
-    position: absolute;
-    top: 0; left: 0; bottom: 0;
-    background: #BE185D;
-    border-radius: 2px;
+    justify-content: flex-end;
   }
   .tool-card__open {
     font-size: 11px;
@@ -448,9 +432,6 @@ function FreeToolsBand() {
                 <h3 className="tool-card__title font-heading">{tool.label}</h3>
                 <p className="tool-card__desc">{tool.blurb}</p>
                 <span className="tool-card__bar" aria-hidden="true">
-                  <span className="tool-card__track">
-                    <span className="tool-card__fill" style={{ width: TOOL_BAR_WIDTHS[i % TOOL_BAR_WIDTHS.length] }} />
-                  </span>
                   <span className="tool-card__open">Open →</span>
                 </span>
               </Link>

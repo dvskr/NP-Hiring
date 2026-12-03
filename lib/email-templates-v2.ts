@@ -215,7 +215,7 @@ export function amberHeaderV2(title: string, subtitle: string = ''): string {
   return `
           <!-- Amber Warning Header Bar -->
           <tr>
-            <td align="center" style="background-color:${V2.bgAmberWarn};padding:14px 0 12px;border-bottom:2px solid ${V2.amber};">
+            <td align="center" style="background-color:${V2.bgAmberWarn};padding:14px 0 12px;">
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;">
                 <tr>
                   <td valign="middle">
@@ -297,11 +297,11 @@ export function secondaryButtonV2(text: string, url: string): string {
 // ═══════════════════════════════════════════════════════════════════════════════
 // Matches: #F3F2EF bg, #EDF2F7 border, 12px radius, 16px/20px padding
 
-export function infoCardV2(content: string, accentColor: string = V2.teal): string {
+export function infoCardV2(content: string): string {
   return `
                 <tr>
                   <td class="content-pad" style="padding:0 40px;">
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:${V2.bgCardAlt};border-radius:12px;border:1px solid ${V2.borderLight};border-left:3px solid ${accentColor};">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:${V2.bgCardAlt};border-radius:12px;border:1px solid ${V2.borderLight};">
                       <tr>
                         <td style="padding:16px 20px;">
                           ${content}

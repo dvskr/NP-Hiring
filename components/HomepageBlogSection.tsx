@@ -20,9 +20,8 @@ const RESOURCE_GUIDES: FeaturedBlogPost[] = [
     { category: 'Contracts', title: '1099 vs W-2 for NPs', description: 'Taxes, benefits, and the real take-home math for contract work.', href: '/resources/1099-vs-w2' },
 ];
 
-/* Clay chip fills alternate; bar widths are a decorative accent only. */
+/* Clay chip fills alternate. */
 const CHIP_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'];
-const BAR_WIDTHS = ['38%', '64%', '22%', '50%'];
 
 /* Static CSS only — NO template interpolations in style blocks (styled-jsx
    dynamic styles deadlock Turbopack; see project memory). */
@@ -161,22 +160,7 @@ const css = `
     .rtape-bar {
         margin-top: auto;
         display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .rtape-track {
-        flex: 1;
-        height: 4px;
-        background: rgba(122,28,43,0.12);
-        border-radius: 2px;
-        position: relative;
-        overflow: hidden;
-    }
-    .rtape-fill {
-        position: absolute;
-        top: 0; left: 0; bottom: 0;
-        background: #BE185D;
-        border-radius: 2px;
+        justify-content: flex-end;
     }
     .rtape-read {
         font-size: 11px;
@@ -237,7 +221,6 @@ export default function HomepageBlogSection() {
                             <h3 className="rtape-title font-heading">{post.title}</h3>
                             <p className="rtape-desc">{post.description}</p>
                             <span className="rtape-bar" aria-hidden="true">
-                                <span className="rtape-track"><span className="rtape-fill" style={{ width: BAR_WIDTHS[i % BAR_WIDTHS.length] }} /></span>
                                 <span className="rtape-read">Read →</span>
                             </span>
                         </Link>

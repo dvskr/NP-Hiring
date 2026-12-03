@@ -494,18 +494,6 @@ export async function generateFBSummaryPng(
                         ],
                     },
                 },
-                // Divider
-                {
-                    type: 'div',
-                    props: {
-                        style: {
-                            height: '2px',
-                            background: 'rgba(100,255,218,0.3)',
-                            marginBottom: '12px',
-                        },
-                        children: '',
-                    },
-                },
                 // Jobs list
                 {
                     type: 'div',

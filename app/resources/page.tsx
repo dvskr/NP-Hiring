@@ -63,11 +63,10 @@ export const metadata: Metadata = {
 
 /* ─── Sticker card system (owner direction 2026-09-10; same anatomy as the
    homepage free-tools band and blog tape): white face, 2px berry border,
-   hard 5px offset shadow, clay chip, Lora title, pinned accent-bar footer.
-   Chip fills and bar widths are the homepage constants. Static CSS lives in
+   hard 5px offset shadow, clay chip, Lora title, the action word pinned to
+   the foot. Chip fills are the homepage constants. Static CSS lives in
    the page <style> block below (no interpolations). ─── */
 const STICKER_CHIP_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'];
-const STICKER_BAR_WIDTHS = ['38%', '64%', '22%', '50%'];
 
 /* Same icon per registry key as the /tools hub (app/tools/page.tsx ICONS). */
 const TOOL_ICONS: Record<ToolIconKey, LucideIcon> = {
@@ -90,12 +89,9 @@ const TOOL_ICONS: Record<ToolIconKey, LucideIcon> = {
   dollar: DollarSign,
 };
 
-function StickerFooter({ index, action }: { index: number; action: string }) {
+function StickerFooter({ action }: { action: string }) {
   return (
     <span className="stk-bar" aria-hidden="true">
-      <span className="stk-track">
-        <span className="stk-fill" style={{ width: STICKER_BAR_WIDTHS[index % STICKER_BAR_WIDTHS.length] }} />
-      </span>
       <span className="stk-action">{action} →</span>
     </span>
   );
@@ -393,7 +389,7 @@ export default async function ResourcesPage() {
                   </span>
                   <h2 className="stk-title font-heading">{g.title}</h2>
                   <p className="stk-desc">{g.desc}</p>
-                  <StickerFooter index={i} action="Read guide" />
+                  <StickerFooter action="Read guide" />
                 </Link>
               ))}
             </div>
@@ -406,7 +402,7 @@ export default async function ResourcesPage() {
                 <p className="stk-desc">
                   Independent contractor vs employee: tax strategies, income comparison, and which model maximizes your earnings.
                 </p>
-                <StickerFooter index={1} action="Read guide" />
+                <StickerFooter action="Read guide" />
               </span>
               <span className="stk-icon stk-icon-lg" aria-hidden="true"><DollarSign size={26} strokeWidth={2.25} /></span>
             </Link>
@@ -420,7 +416,7 @@ export default async function ResourcesPage() {
                 <p className="stk-desc">
                   Sortable, filterable practice-authority explorer with board of nursing links, licensure guides, salary data, and open jobs for every state.
                 </p>
-                <StickerFooter index={0} action="Explore" />
+                <StickerFooter action="Explore" />
               </span>
               <span className="stk-icon stk-icon-lg" aria-hidden="true"><MapPin size={26} strokeWidth={2.25} /></span>
             </Link>
@@ -456,7 +452,7 @@ export default async function ResourcesPage() {
                           {cardTeaser(post.meta_description, WEDGE_TEASER_MAX)}
                         </p>
                       )}
-                      <StickerFooter index={i + 2} action="Read guide" />
+                      <StickerFooter action="Read guide" />
                     </Link>
                   ))}
                 </div>
@@ -582,7 +578,7 @@ export default async function ResourcesPage() {
                           {cardTeaser(post.meta_description, ARTICLE_TEASER_MAX)}
                         </p>
                       )}
-                      <StickerFooter index={i} action="Read" />
+                      <StickerFooter action="Read" />
                     </Link>
                   ))}
                 </div>
@@ -632,7 +628,7 @@ export default async function ResourcesPage() {
                   </span>
                   <h3 className="stk-title font-heading">{t.title}</h3>
                   <p className="stk-desc">{t.blurb}</p>
-                  <StickerFooter index={i} action="Open tool" />
+                  <StickerFooter action="Open tool" />
                 </Link>
               );
             })}
@@ -653,7 +649,7 @@ export default async function ResourcesPage() {
                 <p className="stk-desc">
                   Get a personalized salary estimate based on your state, experience, setting, and specialty.
                 </p>
-                <StickerFooter index={1} action="Use calculator" />
+                <StickerFooter action="Use calculator" />
               </span>
               <span className="stk-icon stk-icon-lg" aria-hidden="true"><Calculator size={26} strokeWidth={2.25} /></span>
             </Link>
@@ -783,22 +779,7 @@ export default async function ResourcesPage() {
         .stk-bar {
           margin-top: auto;
           display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        .stk-track {
-          flex: 1;
-          height: 4px;
-          background: rgba(122,28,43,0.12);
-          border-radius: 2px;
-          position: relative;
-          overflow: hidden;
-        }
-        .stk-fill {
-          position: absolute;
-          top: 0; left: 0; bottom: 0;
-          background: #BE185D;
-          border-radius: 2px;
+          justify-content: flex-end;
         }
         .stk-action {
           font-size: 11px;

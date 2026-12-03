@@ -58,7 +58,6 @@ export const og = {
   surface: 'linear-gradient(145deg, #FFF8F0 0%, #F5E6D3 40%, #FBEFE4 100%)',
   tile: 'linear-gradient(145deg, #FFFFFF, #F5EDE2)',
   pill: 'linear-gradient(145deg, #FFFFFF, #F1E1CE)',
-  accentBar: 'linear-gradient(90deg, #F472B6, #BE185D, #DB7558)',
   berryFill: 'linear-gradient(145deg, #BE185D, #9D174D)',
   clayFill: 'linear-gradient(145deg, #DB7558, #C56B4E)',
   // Deeper clay for white-on-fill chips — the lighter clayFill only reaches
@@ -159,8 +158,8 @@ export function OgIcon({
 // ─── layout primitives ────────────────────────────────────────────────────
 
 /**
- * The card ground: cream gradient, top accent bar, dot texture, two soft
- * clay circles, and the padded content column children render into.
+ * The card ground: cream gradient, dot texture, two soft clay circles, and
+ * the padded content column children render into. No accent bar on an edge.
  */
 export function OgSurface({ children }: { children: ReactNode }) {
   return (
@@ -177,19 +176,6 @@ export function OgSurface({ children }: { children: ReactNode }) {
         color: og.ink,
       }}
     >
-      {/* Top accent bar */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: '6px',
-          display: 'flex',
-          background: og.accentBar,
-        }}
-      />
-
       {/* Dot texture */}
       <div
         style={{
