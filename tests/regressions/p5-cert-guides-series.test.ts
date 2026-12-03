@@ -24,7 +24,10 @@
  * publishes on every category×city FAQ (its CATEGORY_CREDENTIALS map):
  *
  *   FNP    → AANPCB (FNP-C) or ANCC (FNP-BC)
- *   AGPCNP → AANPCB (A-GNP) or ANCC (AGPCNP-BC)
+ *   AGPCNP → AANPCB (AGNP-C) or ANCC (AGPCNP-BC)
+ *            [aanpcert.org, checked 2026-12-03, lists the "Adult-Gerontology
+ *             Primary Care Nurse Practitioner (AGNP)" exam; the older
+ *             hyphenated A-GNP no longer appears there]
  *   AGACNP → ANCC (AGACNP-BC) or AACN (ACNPC-AG)   [critical-care AACN]
  *   PMHNP  → ANCC (PMHNP-BC) or AANPCB (PMHNP-C)
  *            [AANPCB launched PMHNP-C in 2024; ABSNC-accredited Jan 2025,
@@ -325,10 +328,10 @@ describe('truth rules for the certification series', () => {
         expect(near('AGACNP-BC'), 'AGACNP-BC not tied to ANCC').toMatch(/ANCC/);
         expect(near('ACNPC-AG'), 'ACNPC-AG not tied to AACN').toMatch(/AACN/);
         expect(near('AGPCNP-BC'), 'AGPCNP-BC not tied to ANCC').toMatch(/ANCC/);
-        expect(near('A-GNP'), 'A-GNP not tied to AANPCB').toMatch(/AANPCB/);
+        expect(near('AGNP-C'), 'AGNP-C not tied to AANPCB').toMatch(/AANPCB/);
         // The classic wrong pairings, denied.
         expect(body, 'acute credential misattributed to AANPCB').not.toMatch(/AANPCB[^.\n]{0,40}\b(?:AGACNP-BC|ACNPC-AG)\b/);
-        expect(body, 'primary credential misattributed to AACN').not.toMatch(/\bAACN\b[^.\n]{0,40}\b(?:AGPCNP-BC|A-GNP)\b/);
+        expect(body, 'primary credential misattributed to AACN').not.toMatch(/\bAACN\b[^.\n]{0,40}\b(?:AGPCNP-BC|A-GNP|AGNP-C)\b/);
         // The two-AACNs disambiguation is load-bearing on this page.
         expect(body).toMatch(/American Association of Critical-Care Nurses/);
         expect(body).toMatch(/American Association of Colleges of Nursing/);
@@ -416,6 +419,9 @@ describe('truth rules for the certification series', () => {
             'www.nccwebsite.org', 'www.pncb.org',
             // Boards umbrella + the CRNA program accreditor
             'www.ncsbn.org', 'www.coacrna.org',
+            // The federal wage series, cited only to say it has no figure
+            // per track (agacnp-vs-agpcnp FAQ), never to quote a number.
+            'www.bls.gov',
         ]);
         for (const { slug, body } of BODIES) {
             const urls = [...body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
