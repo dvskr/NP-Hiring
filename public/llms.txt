@@ -95,7 +95,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /blog/agacnp-vs-agpcnp: The two adult-gerontology NP tracks split on patient acuity, not setting: acute care certifies as AGACNP-BC (ANCC) or ACNPC-AG (AACN), primary care as AGPCNP-BC (ANCC) or AGNP-C (AANPCB, operating as NPCB).
 - /blog/np-certification-overview: Your population focus decides your certification exam; the guide maps each major NP and APRN track to its credential and certifying body.
 - /blog/fnp-certification-aanp-vs-ancc: FNP-C vs FNP-BC: FNP-BC is ANCC's family NP credential and FNP-C is how family NPs show AANPCB's NP-C credential (AANPCB now operates as NPCB); both last five years and certify the same population focus.
-- /blog/pmhnp-certification-guide: PMHNP-BC vs PMHNP-C: ANCC awards PMHNP-BC and, since 2024, AANPCB (now operating as NPCB) awards PMHNP-C; both certify the same population focus, so confirm your state board accepts the newer PMHNP-C.
+- /blog/pmhnp-certification-guide: ANCC awards PMHNP-BC and, since 2024, AANPCB (now operating as NPCB) awards PMHNP-C; both certify the same population focus, so confirm your state board accepts the newer credential.
 - /blog/np-ceu-requirements-by-state: NP continuing education runs on two separate clocks, state license renewal and national certification, and the guide links all 51 boards for the current rules.
 
 #### Job search
