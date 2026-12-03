@@ -29,6 +29,8 @@ import { JobListViewTracker } from '@/components/analytics/ViewTrackers';
 import CategoryHero, { crumbsFromSchema } from '@/components/CategoryHero';
 import CategoryLocationsExplore from '@/components/seo/CategoryLocationsExplore';
 import {
+  AnswerFirst,
+  AtAGlance,
   ClayCard,
   ClayHead,
   ClayStyles,
@@ -45,10 +47,11 @@ import {
   postedPaySentence,
   type LocationSpreadPlace,
 } from '@/components/seo/pseo';
+import { buildHubPayAnswer } from '@/lib/pseo/answer-first';
+import { HUB_ANSWERS, buildHubGlance, buildPartTimeFaqs } from '@/lib/pseo/hub-answers';
 import { getListingFacts, type StateCount } from '@/lib/pseo/listing-facts';
 import { landingJobCount } from '@/lib/pseo/landing-job-count';
 import {
-  NATIONAL_MEDIAN_SENTENCE,
   buildListingsAuthoritySentence,
   buildLowInventoryIntro,
   buildRecencySentence,
@@ -74,6 +77,18 @@ const clayCard: React.CSSProperties = { background: '#FFFFFF', borderRadius: '20
 /** Band grounds for the data bands; adjacent bands never share one. */
 const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
+/** The at-a-glance band sits between the listings and the cream snapshot band. */
+const BLUSH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FDF2F8 50%, #FDFBF7 100%)';
+
+/**
+ * Answer-first copy (2026-12-03, lib/pseo/hub-answers.ts): the opening
+ * under the hero and the question each band answers, with the sentence
+ * that answers it printed first.
+ */
+const COPY = HUB_ANSWERS['part-time'];
+
+/** The sentence that answers a band's question, centered under its heading. */
+const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: '#1A2E35', lineHeight: 1.7 };
 
 export const revalidate = 3600;
 
@@ -258,31 +273,14 @@ export default async function PartTimePage({ searchParams }: PageProps) {
   });
   const lowInventoryIntro = buildLowInventoryIntro({ label: MID, total: facts.total });
   const aanp = STAT_SOURCES.fullPracticeStates;
+  const glanceRows = buildHubGlance({ slug: SLUG, facts });
+  const payAnswer = buildHubPayAnswer({ noun: `${MID} ${brand.niche.short}`, series: COPY.paySeries, benchmark: facts.benchmark });
 
   // LAND-T15: the pay answer carries the gated median, or the cited national
   // median when the publishing gate fails. No hand-typed band survives here.
-  const faqs = [
-    {
-      q: `How many hours do part-time ${brand.niche.short}s work?`,
-      a: 'Hours are set listing by listing. Some employers describe a fixed number of days each week, others half day clinics or weekend coverage. Open a listing on this page to see the schedule the employer expects, and confirm it before you accept.',
-    },
-    {
-      q: `What do part-time ${brand.niche.short}s earn?`,
-      a: `${paySentence ?? NATIONAL_MEDIAN_SENTENCE} Part-time pay is often quoted per hour rather than per year, so compare offers on the same basis.`,
-    },
-    {
-      q: `Do part-time ${brand.niche.short}s get benefits?`,
-      a: 'Benefits vary by employer and by the hours a role guarantees. Some part-time positions carry prorated health insurance, paid time off and a CME allowance, while shift based roles trade benefits for a higher hourly rate. Ask what the listing includes before you accept.',
-    },
-    {
-      q: 'Can I combine part-time roles?',
-      a: `Yes. Many ${brand.niche.short}s hold more than one part-time position across different settings, for example an outpatient clinic and a telehealth panel. Confirm that any non-compete clause allows it, and check that each employer's malpractice coverage extends to the work you do for them.`,
-    },
-    {
-      q: 'Is part-time work a good option for new graduates?',
-      a: 'Part-time work can suit new graduates who want gradual clinical exposure, but many employers prefer candidates who can commit to consistent days. A first role that names mentorship and supervision in the listing usually builds skills faster.',
-    },
-  ];
+  // One array (lib/pseo/hub-answers.ts) feeds the visible answers and the
+  // FAQPage JSON-LD, People Also Ask questions included.
+  const faqs = buildPartTimeFaqs({ paySentence });
 
   // One array drives the BreadcrumbList JSON-LD and the hero's linked trail.
   const breadcrumbTrail = [
@@ -345,6 +343,10 @@ export default async function PartTimePage({ searchParams }: PageProps) {
         secondaryCtaHref="/job-alerts"
       />
 
+      {/* ANSWER FIRST: the direct answer to the page's query, directly under
+          the hero, with the copy's review date and the newest listing's date. */}
+      <AnswerFirst answer={COPY.answer} facts={facts} reviewedLabel="Page copy reviewed" />
+
       {/* 2. JOB LISTINGS */}
       <div id="listings" style={{ maxWidth: '1440px', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
         <div className="grid lg:grid-cols-4 gap-8">
@@ -402,6 +404,11 @@ export default async function PartTimePage({ searchParams }: PageProps) {
         </div>
       </div>
 
+      {/* AT A GLANCE: how listings qualify, the data rows that pass their own
+          gates and the labelled national median; every row names its source
+          and the sources line follows. */}
+      <AtAGlance id={`glance-${SLUG}`} title={`${NOUN} jobs at a glance`} rows={glanceRows} background={BLUSH_STAGE} />
+
       {/* LAND-L1 MARKET SNAPSHOT: who is hiring (the former sidebar employer
           list, now with the sentence and company links), how the roles are
           set up, and how current the listings are. */}
@@ -437,7 +444,8 @@ export default async function PartTimePage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Part-Time</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '48px' }}>Work on Your Terms</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>{COPY.overview.question}</h2>
+          <p style={{ ...directAnswerStyle, marginBottom: '40px' }}>{COPY.overview.answer}</p>
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
             <div className="cat-bento-hero-1" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
               <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}><h3 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>Flexible Scheduling</h3><p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>Employers describe the days, half day clinics or weekend coverage a role needs, and the listing states them. Choose the pattern that fits the rest of your week.</p></div>
@@ -458,19 +466,22 @@ export default async function PartTimePage({ searchParams }: PageProps) {
         </section>
       </div>
 
-      {/* LAND-L4 POSTED PAY: the gated median, which replaced the page's
-          salary card and its hand-typed band. Nothing prints below the gate
-          except the counted sentence with the cited national median. */}
-      {paySentence && (
-        <Band id={`pay-${SLUG}`} eyebrow="Compensation" title={`What ${NOUN} listings post`} background="#FDFBF7">
+      {/* LAND-L4 POSTED PAY: the pay question, answered first by the gated
+          median when it publishes and by the cited national median labelled
+          as all NPs (BLS publishes no part-time series). The posted-pay
+          card, which replaced the page's salary card and its hand-typed
+          band, renders only when a listing states a salary. */}
+      <Band id={`pay-${SLUG}`} eyebrow="Compensation" title={COPY.payQuestion} background="#FDFBF7">
+        <p style={directAnswerStyle}>{payAnswer}</p>
+        {paySentence && (
           <div className="pseo-clay-split" style={{ gap: '14px', alignItems: 'stretch' }}>
             <PostedPay variant={{ kind: 'category', slug: SLUG }} facts={facts} />
             <div className="pseo-clay-card" style={{ ...clayCard, padding: 0, overflow: 'hidden', display: 'grid' }}>
               <ImmersiveImage src="/images/categories/bento/part-time-salary.webp" alt="Part-time pay" minHeight={240} />
             </div>
           </div>
-        </Band>
-      )}
+        )}
+      </Band>
 
       {/* LAND-L5 HOW TO USE THIS PAGE: the paragraph for this taxonomy axis. */}
       {axisGuide && (
@@ -489,12 +500,19 @@ export default async function PartTimePage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>What You Need</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>{COPY.howTo.question}</h2>
+          <p style={{ ...directAnswerStyle, marginBottom: '40px' }}>{COPY.howTo.answer}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
             {[{ n: '01', t: `${brand.niche.short} Certification`, d: 'Active national certification in your specialty.' }, { n: '02', t: 'State License', d: 'APRN licensure and prescriptive authority.' }, { n: '03', t: 'DEA Registration', d: 'Required for prescribing controlled substances.' }, { n: '04', t: 'Schedule Clarity', d: 'Know your availability. Most employers want consistent days.' }].map(item => (
               <div key={item.n} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}><span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>{item.n}</span><h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>{item.t}</h3><p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{item.d}</p></div>
             ))}
           </div>
+          {/* Controlled-substance prescribing is the DEA guide's subject:
+              link it, never restate its rules here. */}
+          <p style={{ maxWidth: '760px', margin: '28px auto 0', textAlign: 'center', fontSize: '13.5px', color: '#5A4A42', lineHeight: 1.6 }}>
+            State and DEA rules for prescribing controlled substances are in the{' '}
+            <Link href="/blog/can-nurse-practitioners-prescribe-controlled-substances" style={clayLink}>controlled substances guide</Link>.
+          </p>
         </section>
       </div>
 

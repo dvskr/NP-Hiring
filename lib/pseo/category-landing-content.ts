@@ -42,6 +42,17 @@
  *     PSYCH_SPECIALTY_SLUG (taxonomy-registry) and its copy avoids the
  *     reference-niche literals — the niche-copy ratchet forbids new files
  *     from carrying them (tests/regressions/niche-copy-debt.test.ts).
+ *
+ * ANSWER-FIRST FIELDS (SEO, AEO and GEO round 2, 2026-12-03): `answer`,
+ * `certificationAnswer`, `glance` and the optional `roleQuestion` restate
+ * only what the same entry's intro and requirements already say (role
+ * scope, settings, certifying bodies). They carry no figure, no count and
+ * no market claim; live counts and pay come from the page's own data in
+ * lib/pseo/category-landing-answers.ts. `answer` runs 40 to 60 words once
+ * rendered, and an entry that cannot name its own role here (the
+ * behavioral-health entry) writes ROLE_TOKEN, which the template replaces
+ * with the role name it already prints in the H1. Pinned for every entry
+ * by tests/seo/answer-first-category-landings.test.ts.
  */
 
 import { STAT_SOURCES } from '@/lib/stats-sources';
@@ -54,8 +65,25 @@ export interface CategoryHighlight {
     icon: string;
 }
 
+/**
+ * Certifying bodies an at-a-glance row may cite. Each one is linked from
+ * the page's sources line (lib/pseo/category-landing-answers.ts) and must
+ * also be named in the entry's requirements.
+ */
+export type CertifyingBody = 'AANPCB' | 'ANCC' | 'AACN' | 'PNCB' | 'NCC' | 'NBCRNA' | 'AMCB';
+
+/** The at-a-glance rows an entry supplies (the page adds the data rows). */
+export interface CategoryGlance {
+    /** Credentials with their certifying bodies, as the requirements state them. */
+    certification: string;
+    /** Typical settings, as the intro states them. */
+    settings: string;
+    /** The bodies the certification row names, in the order it names them. */
+    bodies: readonly CertifyingBody[];
+}
+
 export interface CategoryLandingContent {
-    /** Role-overview paragraphs: scope, settings, patient population. */
+    /** Role-overview paragraphs: scope, settings, patient population. The first is one sentence: the direct answer under the role question. */
     intro: string[];
     /** Three "why this specialty" cards (text-first bento). */
     highlights: CategoryHighlight[];
@@ -67,7 +95,18 @@ export interface CategoryLandingContent {
      * permitted (see TRUTH RULES above — no band-position claims).
      */
     salaryNarrative: string;
+    /** Answer-first opening shown directly under the hero: 40 to 60 words once rendered. */
+    answer: string;
+    /** One sentence answering "What certification does a {role} need?". */
+    certificationAnswer: string;
+    /** Certification and settings rows of the at-a-glance table. */
+    glance: CategoryGlance;
+    /** A People Also Ask phrasing for the role question, where intro[0] answers it directly. */
+    roleQuestion?: string;
 }
+
+/** Stands for the page's role name in `answer`; see the header. */
+export const ROLE_TOKEN = '{role}';
 
 // ─── Shared, citation-backed strings ────────────────────────────────────────
 
@@ -76,15 +115,22 @@ const NP_MEDIAN_CITED = `${STAT_SOURCES.npMedianWageBls.formatted} (${STAT_SOURC
 
 const COMPARE_LISTINGS = 'Compare posted salary ranges on individual listings for current, real-world figures.';
 
-const MEDIAN_SENTENCE = `Nationally, the median annual wage for nurse practitioners is ${NP_MEDIAN_CITED}.`;
+/**
+ * The opening sentence of every NP salary narrative, and so the direct
+ * answer under the page's pay question: the cited median, labelled as the
+ * figure for all nurse practitioners rather than for the one specialty.
+ */
+export const LANDING_NP_MEDIAN_SENTENCE = `Nationally, the median annual wage for all nurse practitioners is ${NP_MEDIAN_CITED}.`;
+
+const MEDIAN_SENTENCE = LANDING_NP_MEDIAN_SENTENCE;
 
 // ─── Per-category content ───────────────────────────────────────────────────
 
 const BASE_CONTENT: Record<string, CategoryLandingContent> = {
     'urgent-care': {
         intro: [
-            'Urgent care nurse practitioners handle episodic acute complaints, including infections, minor injuries, lacerations, sprains, and flare-ups of chronic disease, for walk-in patients of all ages. Visits are self-contained: assess, treat, and disposition, with no longitudinal panel to carry between shifts.',
-            'Most roles sit in freestanding urgent care centers, retail health clinics, and hospital-affiliated walk-in sites. Shifts often include evenings and weekends, and many clinics run providers on three or four longer shifts per week rather than a five-day clinic schedule.',
+            'Urgent care nurse practitioners handle episodic acute complaints, including infections, minor injuries, lacerations, sprains, and flare-ups of chronic disease, for walk-in patients of all ages.',
+            'Visits are self-contained: assess, treat, and disposition, with no longitudinal panel to carry between shifts. Most roles sit in freestanding urgent care centers, retail health clinics, and hospital-affiliated walk-in sites. Shifts often include evenings and weekends, and many clinics run providers on three or four longer shifts per week rather than a five-day clinic schedule.',
         ],
         highlights: [
             { title: 'Shift-Based Schedules', description: 'Defined shifts with no after-hours panel work: when the clinic closes, the day is done.', icon: 'Clock' },
@@ -98,6 +144,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Procedural skills employers screen for: laceration repair, splinting, incision and drainage, and plain-film interpretation',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Urgent care compensation is usually hourly or shift-based, with evening and weekend differentials and per-visit volume bonuses common on top of base rates. ${COMPARE_LISTINGS}`,
+        answer: 'Urgent care nurse practitioner jobs center on walk-in patients of all ages with infections, minor injuries, lacerations, sprains, and chronic disease flare-ups, handled from assessment to disposition in a single visit. Freestanding urgent care centers, retail health clinics, and hospital-affiliated walk-in sites fill them, typically on the family track with AANPCB or ANCC certification.',
+        certificationAnswer: 'Urgent care employers typically hire family-track nurse practitioners certified as FNP-C through AANPCB or FNP-BC through ANCC, with state APRN licensure and DEA registration, and the ENP specialty credential strengthens candidacy for higher-acuity sites.',
+        glance: {
+            certification: 'FNP-C (AANPCB) or FNP-BC (ANCC); the ENP specialty credential strengthens candidacy at higher-acuity sites',
+            settings: 'Freestanding urgent care centers, retail health clinics, hospital-affiliated walk-in sites',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     'home-health': {
         intro: [
@@ -116,6 +169,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'A valid driver’s license and willingness to cover a defined visit territory',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Home-based roles are paid either as salary or per completed visit. Per-visit models can outrun clinic pay at higher volumes, and most employers add mileage or vehicle allowances. ${COMPARE_LISTINGS}`,
+        answer: 'Home health nurse practitioner jobs bring primary and transitional care to patients where they live: homebound older adults, patients recently discharged from the hospital, and house-call panels run by value-based care groups. The day is a route of home visits, and employers ask for family or adult-gerontology certification through AANPCB or ANCC.',
+        certificationAnswer: 'Home health roles call for national certification through AANPCB or ANCC on the family or adult-gerontology track, matched to the patient population, plus state APRN licensure and DEA registration.',
+        glance: {
+            certification: 'Family or adult-gerontology certification through AANPCB or ANCC',
+            settings: 'Home visit routes for homebound and recently discharged patients, house-call panels, value-based care groups',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     'family-practice': {
         intro: [
@@ -124,7 +184,7 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
         ],
         highlights: [
             { title: 'Lifespan Scope', description: 'One certification covers newborns through older adults, the widest patient population of any NP track.', icon: 'Users' },
-            { title: 'Setting Flexibility', description: 'Clinics, FQHCs, urgent care, retail health, and telehealth all recruit FNPs continuously.', icon: 'Building2' },
+            { title: 'Setting Flexibility', description: 'Clinics, FQHCs, urgent care, retail health, and telehealth all hire FNPs.', icon: 'Building2' },
             { title: 'Foundation for Any Path', description: 'Family practice experience underwrites later moves into specialty, leadership, or independent practice.', icon: 'GraduationCap' },
         ],
         requirements: [
@@ -134,15 +194,23 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers commonly screen for panel-management and EHR fluency, and new-grad-friendly roles add structured supervision',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Family practice offers are usually a clinic base plus productivity (RVU) and quality bonuses, so the same credential prices differently between a fee-for-service practice and a value-based group. ${COMPARE_LISTINGS}`,
+        answer: 'Family nurse practitioner jobs are first-contact primary care roles for patients of all ages, covering preventive visits, chronic disease management, and acute episodic care. Primary care clinics, FQHCs, urgent care, retail health, telehealth panels, and specialty practices hire for them, and the role requires FNP-C certification through AANPCB or FNP-BC through ANCC.',
+        certificationAnswer: 'Family nurse practitioners complete a graduate FNP program, certify as FNP-C through AANPCB or FNP-BC through ANCC, and hold state APRN licensure, with DEA registration for prescribing.',
+        glance: {
+            certification: 'FNP-C (AANPCB) or FNP-BC (ANCC)',
+            settings: 'Primary care clinics, FQHCs, urgent care, retail health, telehealth panels, specialty practices',
+            bodies: ['AANPCB', 'ANCC'],
+        },
+        roleQuestion: 'What can you do with a family nurse practitioner degree?',
     },
     'adult-gerontology': {
         intro: [
             'Adult-gerontology nurse practitioners (AGNPs) care for patients from adolescence through advanced age, with two distinct tracks: primary care (AGPCNP) managing prevention and chronic disease in outpatient settings, and acute care (AGACNP) managing complex and critically ill adults in hospitals.',
-            'The aging population keeps both tracks in demand: internal medicine and geriatrics practices, long-term care and skilled nursing facilities, hospital medicine teams, and palliative programs all hire AGNPs.',
+            'Both tracks open a wide setting mix: internal medicine and geriatrics practices, long-term care and skilled nursing facilities, hospital medicine teams, and palliative programs all hire AGNPs.',
         ],
         highlights: [
             { title: 'Two Career Tracks', description: 'Choose clinic-based primary care or hospital-based acute care, or move between them over a career.', icon: 'Activity' },
-            { title: 'Aging Demand Curve', description: 'An aging patient population keeps both the primary care and acute care tracks in steady demand.', icon: 'TrendingUp' },
+            { title: 'Adult Lifespan Scope', description: 'One population focus covers patients from adolescence through advanced age.', icon: 'Users' },
             { title: 'Complex-Care Depth', description: 'Multimorbidity, polypharmacy, and geriatric syndromes reward clinicians who like hard clinical puzzles.', icon: 'Brain' },
         ],
         requirements: [
@@ -152,6 +220,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Active state APRN licensure and DEA registration, with hospital credentialing and privileging added for acute-care roles',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} The two tracks are paid differently: outpatient AGPCNP roles are typically salary plus productivity, while acute-care-track hospital roles add night, weekend, and holiday differentials on top of base. ${COMPARE_LISTINGS}`,
+        answer: 'Adult-gerontology nurse practitioners (AGNPs) care for patients from adolescence through advanced age, on the primary care track (AGPCNP) in outpatient settings or the acute care track (AGACNP) in hospitals. Primary care AGNPs certify through ANCC or AANPCB and acute care AGNPs through ANCC or AACN, and jobs span internal medicine, geriatrics, long-term care, and hospital medicine.',
+        certificationAnswer: 'Primary care AGNPs certify as AGPCNP-BC through ANCC or A-GNP through AANPCB, acute care AGNPs certify as AGACNP-BC through ANCC or ACNPC-AG through AACN, and both tracks need state APRN licensure.',
+        glance: {
+            certification: 'Primary care: AGPCNP-BC (ANCC) or A-GNP (AANPCB). Acute care: AGACNP-BC (ANCC) or ACNPC-AG (AACN)',
+            settings: 'Internal medicine and geriatrics practices, long-term care and skilled nursing facilities, hospital medicine teams, palliative programs',
+            bodies: ['ANCC', 'AANPCB', 'AACN'],
+        },
     },
     pediatric: {
         intro: [
@@ -170,6 +245,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Pediatric acute-care roles typically expect PALS and children’s-hospital experience',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Pediatric primary care often posts modestly below adult-focused equivalents, while acute-care PNP roles in children’s hospitals close that gap with differentials and higher acuity. ${COMPARE_LISTINGS}`,
+        answer: 'Pediatric nurse practitioners (PNPs) care for infants, children, adolescents, and young adults, covering well-child visits, immunizations, developmental screening, and acute and chronic childhood conditions. PNPs certify through PNCB as CPNP-PC for primary care or CPNP-AC for acute care, and jobs sit in pediatric clinics, school-based health centers, children’s hospitals, and PICUs.',
+        certificationAnswer: 'Pediatric nurse practitioners certify through PNCB as CPNP-PC for primary care or CPNP-AC for acute care after a pediatric graduate program, and hold state APRN licensure and DEA registration.',
+        glance: {
+            certification: 'CPNP-PC (primary care) or CPNP-AC (acute care) through PNCB',
+            settings: 'Pediatric clinics, school-based health centers, community programs, children’s hospitals, PICUs',
+            bodies: ['PNCB'],
+        },
     },
     neonatal: {
         intro: [
@@ -188,6 +270,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Hospital credentialing and privileging define the procedure scope for each role',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} NNP pay is hospital-scale and shift-structured: round-the-clock NICU coverage makes night, weekend, and call premiums a routine component of total pay rather than an occasional add-on. ${COMPARE_LISTINGS}`,
+        answer: 'Neonatal nurse practitioners (NNPs) manage premature and critically ill newborns in Level II to IV NICUs, attending high-risk deliveries, leading resuscitations, and performing procedures such as line placement and intubation. The practice is hospital-based and runs around the clock, and NNPs certify as NNP-BC through the National Certification Corporation (NCC).',
+        certificationAnswer: 'Neonatal nurse practitioners certify as NNP-BC through the National Certification Corporation (NCC) after a graduate neonatal program, and hold state APRN licensure, with Neonatal Resuscitation Program (NRP) completion as standard.',
+        glance: {
+            certification: 'NNP-BC through the National Certification Corporation (NCC)',
+            settings: 'Level II to IV NICUs, high-risk delivery coverage, hospital neonatology teams',
+            bodies: ['NCC'],
+        },
     },
     'women-health': {
         intro: [
@@ -206,6 +295,14 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers commonly screen for colposcopy and LARC (IUD/implant) procedure skills',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} WHNP offers are usually a clinic salary. Procedure-heavy practices and any obstetric call coverage add premiums, so scope details on the listing move the number more than geography alone. ${COMPARE_LISTINGS}`,
+        answer: "Women's health nurse practitioners (WHNPs) provide gynecologic, reproductive, prenatal, and postpartum care, along with menopause management and well-person primary care. WHNPs certify as WHNP-BC through the National Certification Corporation (NCC), and jobs sit in OB/GYN groups, family planning and reproductive health clinics, fertility centers, and public health programs.",
+        certificationAnswer: "Women's health nurse practitioners certify as WHNP-BC through the National Certification Corporation (NCC) after a graduate women's health program, and hold state APRN licensure and DEA registration.",
+        glance: {
+            certification: 'WHNP-BC through the National Certification Corporation (NCC)',
+            settings: 'OB/GYN groups, family planning and reproductive health clinics, fertility centers, public health programs',
+            bodies: ['NCC'],
+        },
+        roleQuestion: 'What can you do with a WHNP certification?',
     },
     'acute-care': {
         intro: [
@@ -224,6 +321,14 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Active state APRN licensure, with hospital credentialing and privileging defining the procedure scope',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Hospital-based acute care pay is built as a base plus shift differentials, with nights, weekends, and holidays stacking on top, so a posted base rate understates what a full shift rotation actually pays. ${COMPARE_LISTINGS}`,
+        answer: 'Acute care nurse practitioners (ACNPs) manage adults with complex, acute, and critical illness in ICUs, step-down units, emergency departments, and hospital specialty services, from rapid assessment and diagnostics to procedures within granted privileges. They certify as AGACNP-BC through ANCC or ACNPC-AG through AACN, and hospital credentialing defines each role’s procedure scope.',
+        certificationAnswer: 'Acute care nurse practitioners certify as AGACNP-BC through ANCC or ACNPC-AG through AACN after an adult-gerontology acute care graduate program, and hold state APRN licensure plus hospital credentialing and privileges.',
+        glance: {
+            certification: 'AGACNP-BC (ANCC) or ACNPC-AG (AACN)',
+            settings: 'ICUs, step-down units, emergency departments, hospital specialty services',
+            bodies: ['ANCC', 'AACN'],
+        },
+        roleQuestion: 'What can you do with an acute care nurse practitioner degree?',
     },
     emergency: {
         intro: [
@@ -242,6 +347,14 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'ACLS and PALS are standard, and a completed trauma course strengthens candidacy',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Emergency compensation is shift-structured rather than salaried in most departments, and night, weekend, and holiday differentials are a standing part of the package instead of an exception. ${COMPARE_LISTINGS}`,
+        answer: 'Emergency nurse practitioners (ENPs) evaluate and treat the full acuity spectrum of the emergency department, from fast-track injuries and infections to supporting resuscitation care, in hospital EDs, freestanding emergency centers, and high-acuity urgent care. Most certify first as FNPs through AANPCB or ANCC, and the ENP-C specialty credential comes from AANPCB.',
+        certificationAnswer: 'Most emergency nurse practitioners certify first as FNPs, FNP-C through AANPCB or FNP-BC through ANCC, then certified FNPs with emergency preparation can earn the ENP-C specialty credential from AANPCB, and some roles accept acute care certification instead.',
+        glance: {
+            certification: 'FNP-C (AANPCB) or FNP-BC (ANCC), then ENP-C (AANPCB); some roles accept acute care certification',
+            settings: 'Hospital emergency departments, fast tracks, freestanding emergency centers, high-acuity urgent care',
+            bodies: ['AANPCB', 'ANCC'],
+        },
+        roleQuestion: 'What can a nurse practitioner do in the ER?',
     },
     oncology: {
         intro: [
@@ -260,6 +373,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers screen for chemotherapy/immunotherapy competencies and oncologic emergency recognition',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Oncology offers turn mostly on setting: academic cancer centers, community oncology groups, and infusion-heavy practices each structure base, productivity, and call differently for the same credential. ${COMPARE_LISTINGS}`,
+        answer: 'Oncology nurse practitioners manage patients through cancer treatment and survivorship: symptom management, treatment monitoring, and toxicity checks for chemotherapy and immunotherapy, in partnership with medical oncologists. Jobs sit in academic cancer centers, community oncology practices, infusion clinics, and survivorship programs, and call for AANPCB or ANCC certification, or PNCB in children’s centers.',
+        certificationAnswer: 'Oncology nurse practitioners hold national certification through AANPCB or ANCC on the family or adult-gerontology track, or through PNCB in children’s cancer centers, plus state APRN licensure and DEA registration.',
+        glance: {
+            certification: 'Family or adult-gerontology certification through AANPCB or ANCC; pediatric certification through PNCB',
+            settings: 'Academic cancer centers, community oncology practices, infusion clinics, survivorship programs',
+            bodies: ['AANPCB', 'ANCC', 'PNCB'],
+        },
     },
     cardiology: {
         intro: [
@@ -278,6 +398,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers screen for ECG interpretation and guideline-directed heart-failure therapy fluency',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Cardiology packages frequently layer call stipends and procedural-clinic premiums onto base, so an inpatient or call-carrying role and a clinic-only role rarely price the same even in one system. ${COMPARE_LISTINGS}`,
+        answer: 'Cardiology nurse practitioners manage cardiovascular disease in heart failure clinics, device and electrophysiology programs, cath lab teams, and cardiovascular surgery step-down units, titrating medications, checking devices, and caring for patients before and after procedures. Clinic roles call for AANPCB or ANCC certification, and inpatient and ICU roles typically for AGACNP-BC through ANCC or ACNPC-AG through AACN.',
+        certificationAnswer: 'Outpatient cardiology roles call for national certification through AANPCB or ANCC on the adult-gerontology or family track, while inpatient and ICU roles typically require AGACNP-BC through ANCC or ACNPC-AG through AACN, with ACLS as standard.',
+        glance: {
+            certification: 'Adult-gerontology or family certification through AANPCB or ANCC; inpatient and ICU roles: AGACNP-BC (ANCC) or ACNPC-AG (AACN)',
+            settings: 'Heart failure clinics, device and electrophysiology programs, cath lab teams, cardiovascular surgery step-down units',
+            bodies: ['AANPCB', 'ANCC', 'AACN'],
+        },
     },
     'primary-care': {
         intro: [
@@ -296,6 +423,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Panel-management, preventive-care, and EHR workflow fluency are the common screening criteria',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Primary care packages lean on panel size and quality incentives rather than shift differentials, and FQHC or shortage-area roles often add loan-repayment programs that change total compensation more than base alone suggests. ${COMPARE_LISTINGS}`,
+        answer: 'Primary care nurse practitioners provide first-contact assessment, prevention, chronic disease management, and care coordination for a continuity panel of patients. They practice in outpatient clinics, FQHCs, value-based care groups, and telehealth panels, on the FNP, AGPCNP, or pediatric primary care track, certified through AANPCB or ANCC, or through PNCB for pediatrics.',
+        certificationAnswer: 'Primary care nurse practitioners certify on a primary care track, FNP or AGPCNP through AANPCB or ANCC, or pediatric primary care through PNCB, and hold state APRN licensure and DEA registration.',
+        glance: {
+            certification: 'FNP or AGPCNP through AANPCB or ANCC; pediatric primary care through PNCB',
+            settings: 'Outpatient clinics, FQHCs, value-based care groups, telehealth panels',
+            bodies: ['AANPCB', 'ANCC', 'PNCB'],
+        },
     },
     hospitalist: {
         intro: [
@@ -314,6 +448,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers screen for admission/discharge workflow fluency and cross-cover judgment',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Hospitalist pay is priced against a block schedule rather than an office week, with night-block and holiday differentials layered onto base, so compare the shift commitment, not just the headline number. ${COMPARE_LISTINGS}`,
+        answer: 'Hospitalist nurse practitioners practice inpatient medicine on hospital medicine teams, handling admissions, daily rounding, cross-cover, and discharge planning while co-managing adult general medicine patients with physician hospitalists. Teams prefer the acute care track, AGACNP-BC through ANCC or ACNPC-AG through AACN, and some consider FNPs with inpatient experience.',
+        certificationAnswer: 'Hospital medicine teams prefer acute care certification, AGACNP-BC through ANCC or ACNPC-AG through AACN, though some services consider family-track nurse practitioners with inpatient experience, and hospital credentialing and privileging define the final scope.',
+        glance: {
+            certification: 'AGACNP-BC (ANCC) or ACNPC-AG (AACN); some services consider FNPs with inpatient experience',
+            settings: 'Hospital medicine teams on inpatient general medicine services',
+            bodies: ['ANCC', 'AACN'],
+        },
     },
     dermatology: {
         intro: [
@@ -332,6 +473,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Active state APRN licensure and DEA registration',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Dermatology offers commonly pair a base with productivity and cosmetic-service bonuses, so in high-volume practices the variable component can be a large share of total compensation. ${COMPARE_LISTINGS}`,
+        answer: 'Dermatology nurse practitioners manage acne, psoriasis, eczema, and skin cancer surveillance and perform biopsies, cryotherapy, and, in many practices, cosmetic services. The work is clinic-based on weekday schedules, in medical and cosmetic practices, and calls for family or adult-gerontology certification through AANPCB or ANCC, with dermatology skills learned in practice.',
+        certificationAnswer: 'Dermatology nurse practitioners hold national certification through AANPCB or ANCC on the family or adult-gerontology track and state APRN licensure, then learn dermatology in practice through derm experience or structured on-the-job training.',
+        glance: {
+            certification: 'Family or adult-gerontology certification through AANPCB or ANCC',
+            settings: 'Medical-only dermatology groups and medical and cosmetic practices',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     orthopedic: {
         intro: [
@@ -350,6 +498,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Active state APRN licensure, with casting, splinting, and joint-injection skills as standard screens',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Orthopedic packages separate on OR involvement: surgical practices add call stipends and first-assist premiums that clinic-only roles do not carry. ${COMPARE_LISTINGS}`,
+        answer: 'Orthopedic nurse practitioners work in sports medicine, joint replacement, and spine practices, providing fracture care, joint injections, and pre- and post-operative management, and surgical roles add first-assist duties in the OR. Roles call for family or adult-gerontology certification through AANPCB or ANCC, and surgical roles require first-assist credentialing under hospital policy.',
+        certificationAnswer: 'Orthopedic nurse practitioners hold national certification through AANPCB or ANCC on the family or adult-gerontology track and state APRN licensure, and surgical roles add RNFA or first-assist credentialing under hospital policy.',
+        glance: {
+            certification: 'Family or adult-gerontology certification through AANPCB or ANCC; first-assist credentialing for surgical roles',
+            settings: 'Sports medicine, joint replacement, and spine practices, with OR days for first-assist roles',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     anesthesia: {
         intro: [
@@ -357,7 +512,7 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'CRNAs staff hospital ORs, ambulatory surgery centers, obstetric units, and endoscopy and interventional suites. In many rural facilities they are the primary anesthesia providers, carrying full perioperative responsibility.',
         ],
         highlights: [
-            { title: 'Top of APRN Pay', description: 'CRNA compensation anchors the highest tier of advanced practice nursing.', icon: 'DollarSign' },
+            { title: 'Whole Perioperative Course', description: 'Each case runs from preoperative assessment through intraoperative care to recovery.', icon: 'HeartPulse' },
             { title: 'OR Autonomy', description: 'Full anesthetic responsibility, case by case, especially in independent and rural practices.', icon: 'Shield' },
             { title: 'Case Variety', description: 'From outpatient endoscopy to major surgery and obstetrics, no two case lists match.', icon: 'Activity' },
         ],
@@ -367,7 +522,14 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Maintain certification through NBCRNA’s Continued Professional Certification (CPC) program',
             'Active state APRN/CRNA licensure, with supervision rules set by state law and facility policy',
         ],
-        salaryNarrative: `CRNA compensation sits at the top of the APRN pay scale and is not benchmarked by the all-NP median of ${NP_MEDIAN_CITED}, which covers nurse practitioners rather than nurse anesthetists. Call burden, case mix, and supervision model drive most of the spread between offers. ${COMPARE_LISTINGS}`,
+        salaryNarrative: `CRNA compensation is not benchmarked by the all-NP median of ${NP_MEDIAN_CITED}, which covers nurse practitioners rather than nurse anesthetists. Call burden, case mix, and supervision model drive most of the spread between offers. ${COMPARE_LISTINGS}`,
+        answer: 'Certified registered nurse anesthetists (CRNAs) plan and deliver general, regional, and sedation anesthesia across surgical, obstetric, and procedural settings, managing patients before, during, and after anesthesia. They graduate from a nurse anesthesia program accredited by the Council on Accreditation (COA), pass the National Certification Examination administered by NBCRNA, and work in hospital ORs and ambulatory surgery centers.',
+        certificationAnswer: 'Certified registered nurse anesthetists pass the National Certification Examination administered by NBCRNA after a COA-accredited nurse anesthesia program, then maintain certification through NBCRNA’s Continued Professional Certification (CPC) program.',
+        glance: {
+            certification: 'National Certification Examination (NBCRNA), maintained through the CPC program',
+            settings: 'Hospital ORs, ambulatory surgery centers, obstetric units, endoscopy and interventional suites',
+            bodies: ['NBCRNA'],
+        },
     },
     midwifery: {
         intro: [
@@ -385,7 +547,14 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Maintain certification through AMCB’s recertification program, alongside state APRN licensure',
             'Call expectations and birth-volume commitments vary by model, so clarify both before accepting',
         ],
-        salaryNarrative: `${MEDIAN_SENTENCE} CNM pay varies more with call structure and birth volume than with geography alone. Hospital-employed, birth-center, and private-practice models each price differently. ${COMPARE_LISTINGS}`,
+        salaryNarrative: `CNM compensation is not benchmarked by the all-NP median of ${NP_MEDIAN_CITED}, which covers nurse practitioners rather than nurse midwives. CNM pay varies more with call structure and birth volume than with geography alone. Hospital-employed, birth-center, and private-practice models each price differently. ${COMPARE_LISTINGS}`,
+        answer: 'Certified nurse midwives (CNMs) provide prenatal care, attend labor and birth, and deliver postpartum, newborn, gynecologic, and well-person care. They graduate from a program accredited by the Accreditation Commission for Midwifery Education (ACME), pass the American Midwifery Certification Board (AMCB) exam, and practice in hospital labor and delivery units, birth centers, and OB/GYN groups.',
+        certificationAnswer: 'Certified nurse midwives pass the national certification examination of the American Midwifery Certification Board (AMCB) after an ACME-accredited graduate midwifery program, maintain it through AMCB’s recertification program, and hold state APRN licensure.',
+        glance: {
+            certification: 'AMCB national certification examination after an ACME-accredited program',
+            settings: 'Hospital labor and delivery units, birth centers, OB/GYN groups, community health programs, home-birth practices',
+            bodies: ['AMCB'],
+        },
     },
     // ── 2026-07 P1 #15 verticals (new taxonomy slugs) ────────────────────────
     // The three specialty folders added by the taxonomy expansion wrap the same
@@ -408,6 +577,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Active state APRN licensure. Medical-director, delegation, and supervision rules for cosmetic procedures are set by state law, so check your state board of nursing',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Aesthetic roles frequently pair a base rate with commission on procedures and retail products, so total compensation depends heavily on patient volume and the practice's service mix. ${COMPARE_LISTINGS}`,
+        answer: 'Aesthetic nurse practitioners deliver cosmetic and medical aesthetic care, including neuromodulator and dermal filler injections, laser and energy-based treatments, and medical-grade skincare planning. Jobs sit in medical spas, dermatology and plastic surgery practices, and NP-owned aesthetic clinics, and call for family or adult-gerontology certification through AANPCB or ANCC plus injectable training.',
+        certificationAnswer: 'Aesthetic nurse practitioners hold national certification through AANPCB or ANCC on the family or adult-gerontology track and state APRN licensure, then add injectable and device training, often through manufacturer-led programs.',
+        glance: {
+            certification: 'Family or adult-gerontology certification through AANPCB or ANCC, plus injectable training',
+            settings: 'Medical spas, dermatology and plastic surgery practices, NP-owned aesthetic clinics',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     'pain-management': {
         intro: [
@@ -426,6 +602,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers screen for opioid stewardship, risk assessment, and interventional-procedure workflow experience',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Pain management pay varies with procedure mix: interventional, block-heavy practices carry productivity upside that medication-management-only roles do not. ${COMPARE_LISTINGS}`,
+        answer: 'Pain management nurse practitioners evaluate and treat acute, chronic, and cancer-related pain with multimodal plans that combine medication management, interventional procedures, physical rehabilitation, and behavioral approaches. Jobs sit in interventional pain clinics, spine and orthopedic groups, cancer centers, and hospital pain services, and call for AANPCB or ANCC certification plus DEA registration.',
+        certificationAnswer: 'Pain management nurse practitioners hold national certification through AANPCB or ANCC on the family or adult-gerontology track, plus state APRN licensure and DEA registration, and confirm controlled-substance and PDMP rules with their state board.',
+        glance: {
+            certification: 'Family or adult-gerontology certification through AANPCB or ANCC, plus DEA registration',
+            settings: 'Interventional pain clinics, anesthesiology-led practices, spine and orthopedic groups, cancer centers, hospital pain services',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     'palliative-hospice': {
         intro: [
@@ -444,6 +627,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers screen for serious-illness communication skills and comfort with complex symptom management',
         ],
         salaryNarrative: `${MEDIAN_SENTENCE} Palliative and hospice programs commonly add mileage allowances or call stipends for home-based and on-call-carrying roles, which can change effective pay well beyond the posted base. ${COMPARE_LISTINGS}`,
+        answer: 'Palliative and hospice nurse practitioners manage symptoms and goals of care for patients with serious, advanced, or life-limiting illness, from pain and dyspnea control to advance care planning and family support. Jobs sit in hospital consult services, clinics, home-based programs, and inpatient hospice units, with certification through AANPCB or ANCC on the adult-gerontology or family track.',
+        certificationAnswer: 'Palliative and hospice nurse practitioners hold national certification through AANPCB or ANCC on the adult-gerontology or family track, plus state APRN licensure and DEA registration for symptom management.',
+        glance: {
+            certification: 'Adult-gerontology or family certification through AANPCB or ANCC',
+            settings: 'Hospital consult services, clinics, home-based programs, inpatient hospice units',
+            bodies: ['AANPCB', 'ANCC'],
+        },
     },
     'clinical-nurse-specialist': {
         intro: [
@@ -462,6 +652,13 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
             'Employers screen for quality-improvement, evidence-based-practice, and staff-education experience',
         ],
         salaryNarrative: `CNS compensation varies with the health system's model for the role: clinical ladder placement, specialty line, and quality-program scope all move the number. ${COMPARE_LISTINGS}`,
+        answer: 'Clinical nurse specialists (CNSs) are APRNs who work across direct patient care in a specialty population, bedside nursing practice, and system-level quality and safety. Health systems deploy them across critical care, medical-surgical, and pediatric service lines, and they certify in their specialty, for example AGCNS-BC through ANCC or the ACCNS credentials through AACN.',
+        certificationAnswer: 'Clinical nurse specialists complete a graduate CNS program in a defined specialty population, then certify, for example as AGCNS-BC through ANCC or with the ACCNS credentials through AACN, and hold state APRN licensure, where CNS title recognition varies by state.',
+        glance: {
+            certification: 'Specialty certification such as AGCNS-BC (ANCC) or the ACCNS credentials (AACN)',
+            settings: 'Critical care, medical-surgical, pediatric, and other specialty service lines in health systems',
+            bodies: ['ANCC', 'AACN'],
+        },
     },
 };
 
@@ -474,12 +671,12 @@ const BASE_CONTENT: Record<string, CategoryLandingContent> = {
 const PSYCH_LANDING_CONTENT: CategoryLandingContent = {
     intro: [
         'Behavioral-health nurse practitioners evaluate, diagnose, and treat conditions spanning mood, anxiety, trauma, and substance use across the lifespan, combining medication management with therapeutic intervention.',
-        'The specialty is unusually setting-flexible: outpatient clinics, hospital units, integrated primary care, correctional health, and telepsychiatry platforms all hire for it, and virtual-first employers have made multi-state practice common.',
+        'The specialty is unusually setting-flexible: outpatient clinics, hospital units, integrated primary care, correctional health, and telepsychiatry platforms all hire for it, and a virtual-first role can span several states when the clinician holds a license in each.',
     ],
     highlights: [
-        { title: 'Telehealth-Forward Specialty', description: 'Virtual-care platforms recruit heavily for this specialty, and multi-state licensure is common.', icon: 'Globe' },
+        { title: 'Telehealth-Ready Specialty', description: 'Virtual-care platforms hire for this specialty, and each state a clinician sees patients in needs its own license.', icon: 'Globe' },
         { title: 'Deep Therapeutic Relationships', description: 'Longitudinal medication management builds continuity most specialties rarely see.', icon: 'Brain' },
-        { title: 'Broad Demand', description: 'Prescriber shortages keep hiring steady across a wide range of states and care settings.', icon: 'TrendingUp' },
+        { title: 'Many Care Settings', description: 'Clinics, hospital units, integrated primary care, and correctional health all staff the role.', icon: 'Building2' },
     ],
     requirements: [
         'Graduate degree (MSN or DNP) in the specialty’s NP track',
@@ -487,7 +684,16 @@ const PSYCH_LANDING_CONTENT: CategoryLandingContent = {
         'Active state APRN licensure and DEA registration, since controlled-substance prescribing is central to the role',
         'Employers screen for both medication-management depth and therapy integration skills',
     ],
-    salaryNarrative: `${MEDIAN_SENTENCE} Compensation in this specialty is shaped more by delivery model than by setting prestige: virtual-first employers price multi-state panels differently from site-based clinics, and prescriber demand keeps both competing for the same candidates. ${COMPARE_LISTINGS}`,
+    salaryNarrative: `${MEDIAN_SENTENCE} Compensation in this specialty is shaped more by delivery model than by setting prestige: virtual-first employers price multi-state panels differently from site-based clinics. ${COMPARE_LISTINGS}`,
+    // ROLE_TOKEN: this file may not name the specialty (see the header), so
+    // the template supplies the role name its own H1 prints.
+    answer: `A ${ROLE_TOKEN} evaluates, diagnoses, and treats mood, anxiety, trauma, and substance use conditions across the lifespan, combining medication management with therapeutic intervention. Roles sit in outpatient clinics, hospital units, integrated primary care, correctional health, and telepsychiatry platforms, and national board certification for the specialty comes from ANCC or AANPCB.`,
+    certificationAnswer: 'National board certification for the specialty comes from ANCC or AANPCB (operating as NPCB), after a graduate degree in the specialty’s NP track, and roles add state APRN licensure and DEA registration for controlled-substance prescribing.',
+    glance: {
+        certification: 'Specialty board certification through ANCC or AANPCB (operating as NPCB)',
+        settings: 'Outpatient clinics, hospital units, integrated primary care, correctional health, telepsychiatry platforms',
+        bodies: ['ANCC', 'AANPCB'],
+    },
 };
 
 export const CATEGORY_LANDING_CONTENT: Record<string, CategoryLandingContent> = {

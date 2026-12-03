@@ -31,6 +31,15 @@
  * category's one predicate (categoryPredicate), the same clause its state
  * and city pages count with (CQ-14).
  *
+ * ANSWER FIRST (SEO, AEO and GEO round 2, 2026-12-03): a 40 to 60 word
+ * answer directly under the hero with an honest date line (the copy's
+ * review literal and the newest listing's date), question headings on the
+ * role, certification and pay sections with the sentence that answers each
+ * printed first, and an at-a-glance table whose rows name their sources.
+ * Builders in lib/pseo/category-landing-answers.ts; copy in
+ * lib/pseo/category-landing-content.ts; pinned for every category by
+ * tests/seo/answer-first-category-landings.test.ts.
+ *
  * PAGINATION (TECH-08, TECH-09, TECH-10, M-01): lib/pseo/listing-pagination
  * sets the page size, the self canonical of every page, noindex, follow on
  * page 2 and later, the 404 past the last page and the crawlable page links.
@@ -62,6 +71,8 @@ import CategoryFAQ from '@/components/CategoryFAQ';
 import SisterBoardHubCallout from '@/components/sister-board/SisterBoardHubCallout';
 import PsychGuidesCard from '@/components/guides/PsychGuidesCard';
 import {
+    AnswerFirst,
+    AtAGlance,
     ClayCard,
     ClayHead,
     ClayStyles,
@@ -84,6 +95,12 @@ import { isCategoryFaqSlug } from '@/lib/pseo/category-faq-data';
 // hardcode asset paths here.
 import { CATEGORY_ASSET_REGISTRY } from '@/lib/pseo/category-asset-registry';
 import { getCategoryLandingContent } from '@/lib/pseo/category-landing-content';
+import {
+    buildLandingGlance,
+    buildLandingQuestions,
+    renderLandingAnswer,
+    roleSectionId,
+} from '@/lib/pseo/category-landing-answers';
 import { CATEGORY_AXES, STATE_ELIGIBLE_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { CODE_TO_STATE, STATE_CODES, stateToSlug } from '@/lib/pseo/setting-state-config';
 import { getListingFacts, type ListingFacts, type StateCount } from '@/lib/pseo/listing-facts';
@@ -262,7 +279,7 @@ export function categorySlugLabel(slug: string): string {
 }
 
 /** Full role name for titles and the H1; the niche noun comes from brand tokens. */
-function landingRole(slug: string): string {
+export function landingRole(slug: string): string {
     return NEW_CATEGORY_COPY[slug]?.role ?? `${categorySlugLabel(slug)} ${brand.niche.long}`;
 }
 
@@ -435,6 +452,11 @@ const clayCard: React.CSSProperties = {
 /** Band grounds for the new data bands; adjacent bands never share one. */
 const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
+/** The at-a-glance band sits between the listings and the cream snapshot band. */
+const BLUSH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FDF2F8 50%, #FDFBF7 100%)';
+
+/** The sentence that answers a question heading, printed directly under it. */
+const directAnswerStyle: React.CSSProperties = { fontSize: '16px', fontWeight: 500, color: '#1A2E35', lineHeight: 1.7, margin: '0 0 14px' };
 
 /**
  * Sibling slugs from the same taxonomy axis (for the internal-links grid).
@@ -637,6 +659,13 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
     // Bespoke editorial (P1 #5) + hero art via the asset-registry contract
     // (P1 #6). Both are optional: pages render cleanly without either.
     const content = getCategoryLandingContent(slug);
+    // Answer-first (2026-12-03, lib/pseo/category-landing-answers.ts): the
+    // opening under the hero, the question headings with their direct
+    // answers, and the at-a-glance rows. A slug without editorial renders
+    // none of them.
+    const answer = content ? renderLandingAnswer(content, role) : null;
+    const questions = content ? buildLandingQuestions({ slug, role, label, content, benchmark: facts.benchmark }) : null;
+    const glanceRows = content ? buildLandingGlance({ slug, content, facts }) : [];
     const assets = CATEGORY_ASSET_REGISTRY[slug];
     const heroArt = assets?.heroImage ? assets : undefined;
     // When this page renders its own live-DB state mesh, suppress the
@@ -754,6 +783,11 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                 </div>
             )}
 
+            {/* ANSWER FIRST: the direct answer to the page's query, directly
+                under the hero, with the copy's review date and the newest
+                listing's date. */}
+            {answer && <AnswerFirst answer={answer} facts={facts} reviewedLabel="Role overview reviewed" />}
+
             {/* JOB LISTINGS: the grid, the LAND-L7 block below the index floor,
                 and a sidebar holding the page's one alert CTA. */}
             <div id="listings" style={{ maxWidth: '1440px', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
@@ -808,6 +842,11 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                 </div>
             </div>
 
+            {/* AT A GLANCE: certification and settings from the editorial,
+                then the data rows that pass their own gates; every row names
+                its source and the sources line follows. */}
+            <AtAGlance id={`glance-${slug}`} title={`${noun} jobs at a glance`} rows={glanceRows} background={BLUSH_STAGE} />
+
             {/* LAND-L1 MARKET SNAPSHOT: who is hiring (the former sidebar
                 employer list, now with the sentence and company links),
                 how the roles are set up, and how current the listings are. */}
@@ -829,25 +868,29 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
             )}
 
             {/* ═══ BESPOKE EDITORIAL (P1 #5): role narrative, requirements,
-                highlights, and salary positioning from category-landing-content ═══ */}
-            {content && (
+                highlights, and salary positioning from category-landing-content.
+                Each heading is the question the section answers (2026-12-03),
+                and the sentence that answers it comes first. ═══ */}
+            {content && questions && (
                 <>
                     {/* ABOUT THE ROLE + REQUIREMENTS */}
                     <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '32px 24px 8px' }}>
                         <div className="cat-editorial-grid" style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '28px', alignItems: 'start' }}>
-                            <section aria-labelledby={`about-${slug}`}>
+                            <section aria-labelledby={roleSectionId(slug)}>
                                 <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>The Role</p>
-                                <h2 id={`about-${slug}`} className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: '#1A2E35', marginBottom: '16px' }}>
-                                    The {label} role at a glance
+                                <h2 id={roleSectionId(slug)} className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: '#1A2E35', marginBottom: '16px', scrollMarginTop: '80px' }}>
+                                    {questions.role.question}
                                 </h2>
-                                {content.intro.map((para, i) => (
+                                <p style={directAnswerStyle}>{questions.role.answer}</p>
+                                {questions.role.detail.map((para, i) => (
                                     <p key={i} style={{ fontSize: '15px', color: '#5A4A42', lineHeight: 1.75, margin: '0 0 14px' }}>{para}</p>
                                 ))}
                             </section>
                             <section aria-labelledby={`requirements-${slug}`} style={{ ...clayCard, padding: '28px' }}>
-                                <h2 id={`requirements-${slug}`} className="font-lora" style={{ fontSize: '19px', fontWeight: 700, color: '#1A2E35', margin: '0 0 16px' }}>
-                                    Requirements &amp; certification
+                                <h2 id={`requirements-${slug}`} className="font-lora" style={{ fontSize: '19px', fontWeight: 700, color: '#1A2E35', margin: '0 0 12px' }}>
+                                    {questions.certification.question}
                                 </h2>
+                                <p style={{ ...directAnswerStyle, fontSize: '14px', lineHeight: 1.6, margin: '0 0 16px' }}>{questions.certification.answer}</p>
                                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     {content.requirements.map((item, i) => (
                                         <li key={i} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
@@ -863,8 +906,10 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                     {/* HIGHLIGHTS TRIO */}
                     <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '32px 24px 8px' }}>
                         <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Highlights</p>
+                        {/* A statement, not a question: the cards below answer
+                            nothing a single sentence could. */}
                         <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '28px' }}>
-                            Why {label}?
+                            What {midSentenceLabel} roles offer
                         </h2>
                         <div className="cat-highlights" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
                             {content.highlights.map((h, i) => {
@@ -887,10 +932,17 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
             {(content || payRenders) && (
                 <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '32px 24px 24px' }}>
                     <div className={content && payRenders ? 'pseo-clay-grid pseo-clay-cols-2' : 'pseo-clay-grid'}>
-                        {content && (
+                        {content && questions && (
                             <div style={{ ...clayCard, padding: '32px' }}>
                                 <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', margin: '0 0 6px' }}>Compensation</p>
-                                <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>{role} salary</h2>
+                                {/* The pay question is asked only where a figure
+                                    answers it: the posted median when the gate
+                                    passed, else the narrative's own first
+                                    sentence, the labelled all-NP median. */}
+                                <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>{questions.pay.heading}</h2>
+                                {questions.pay.lead && (
+                                    <p style={{ ...directAnswerStyle, fontSize: '14.5px', margin: '0 0 10px' }}>{questions.pay.lead}</p>
+                                )}
                                 <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: '0 0 12px' }}>{content.salaryNarrative}</p>
                                 <Link href="/salary-guide" style={{ fontSize: '13px', fontWeight: 700, color: '#BE185D', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                     See the full {brand.niche.short} salary guide <ArrowRight size={14} />
