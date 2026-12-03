@@ -116,7 +116,7 @@ describe('SITE-COPY: links built by the shared helpers', () => {
         const href = `/blog/${CEU_GUIDE_SLUG}`;
         for (const state of LICENSE_GUIDE_STATES) {
             const post = getLicenseGuidePost(state.stateSlug)!;
-            const renewal = post.content.slice(post.content.indexOf(`## Renewing your ${state.name} license`));
+            const renewal = post.content.slice(post.content.indexOf(`## How do you renew an APRN license in ${state.name}?`));
             expect(renewal, state.name).toContain(`[${CEU_GUIDE_TITLE}](${href})`);
         }
     });

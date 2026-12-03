@@ -17,8 +17,8 @@
  *     or fees appear anywhere in this file. Boards set and revise them;
  *     a stale number here is worse than no number, and there is no repo
  *     source of truth for them. Every such question resolves to a board
- *     link. Same policy as the "Renewing your license" section of the
- *     licensure series.
+ *     link. Same policy as the renewal section ("How do you renew an APRN
+ *     license in <state>?") of the licensure series.
  *   - Practice-authority labels come from lib/state-practice-authority.ts
  *     (AANP) via LICENSE_GUIDE_STATES, and the count is read from
  *     lib/stats-sources.ts — never restated as a literal.

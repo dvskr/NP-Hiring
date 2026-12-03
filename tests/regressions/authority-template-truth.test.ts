@@ -678,7 +678,7 @@ describe('1b. the license guide facts table is checked against the verified fact
             markdown.replace('Each entry below is quoted', `${claim} Each entry below is quoted`),
             markdown.replace(renewal, `${renewal}\n${claim}`),
             markdown.replace(`## ${licenseGuideFactsHeading(TEXAS_GUIDE())}`, `## ${licenseGuideFactsHeading(TEXAS_GUIDE())}\n\n${claim}`),
-            markdown.replace('## Renewing your Texas license', `${claim}\n\n## Renewing your Texas license`),
+            markdown.replace('## How do you renew an APRN license in Texas?', `${claim}\n\n## How do you renew an APRN license in Texas?`),
         ];
         for (const text of placements) {
             expect(text).not.toBe(markdown);

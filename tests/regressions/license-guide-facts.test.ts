@@ -279,7 +279,11 @@ describe('a state with facts renders a cited facts section', () => {
     it('prints every value beside its source link and check date, in display order', () => {
         expect(post.content).toContain(heading);
         expect(post.content).toContain('| Topic | What the source states | Source | Checked |');
-        const rows = post.content.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Topic'));
+        // The facts section's own rows: the at-a-glance table above it has
+        // rows of its own and prints no figure.
+        const start = post.content.indexOf(heading);
+        const section = post.content.slice(start, post.content.indexOf('\n## ', start + 3));
+        const rows = section.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Topic'));
         expect(rows.map((r) => r.split(' | ')[0].slice(2))).toEqual([
             'How to apply',
             'Initial application fee',
@@ -297,13 +301,17 @@ describe('a state with facts renders a cited facts section', () => {
 
     it('sits between the application steps and the renewal section', () => {
         const at = post.content.indexOf(heading);
-        expect(at).toBeGreaterThan(post.content.indexOf('## How to apply for Texas APRN licensure'));
-        expect(at).toBeLessThan(post.content.indexOf('## Renewing your Texas license'));
+        expect(at).toBeGreaterThan(post.content.indexOf('## How do you apply for an APRN license in Texas?'));
+        expect(at).toBeLessThan(post.content.indexOf('## How do you renew an APRN license in Texas?'));
     });
 
     it('stops saying the guide never quotes the figures, and points at the section instead', () => {
-        expect(post.content).not.toContain('We deliberately do not quote them here');
-        expect(post.content).toContain('The licensing facts above name the source of each figure and the date it was checked');
+        expect(post.content).not.toContain('This guide does not quote the cycle, the hours or the fees');
+        // The renewal answer names the cited facts it can point to.
+        expect(post.content).toContain('the licensing facts above quote both, each beside its source.');
+        expect(post.content).toContain("for anything the licensing facts do not list, work from the board's own pages");
+        // The at-a-glance table points at the section instead of repeating a figure.
+        expect(post.content).toContain('| Fees, renewal and continuing education | Quoted with their sources in the licensing facts below |');
         const applyFaq = buildLicenseGuideFaq(TEXAS, SAMPLE).find((f) => f.name.startsWith('What do I need to apply'))!;
         expect(applyFaq.text).toContain('The licensing facts on this page name the source of each figure');
         expect(post.faq_json).toContainEqual(applyFaq);
@@ -318,10 +326,20 @@ describe('a state with facts renders a cited facts section', () => {
         expect(html).toContain('<td style="text-align:left">$150 for the initial APRN application</td>');
     });
 
-    it('carries the latest check date as its review date', () => {
-        expect(post.reviewed_at).toBe('2026-10-05T00:00:00.000Z');
-        expect(post.updated_at).toBe('2026-10-05T00:00:00.000Z');
-        expect(getLicenseGuideReviewedAt('texas', SAMPLE)).toBe('2026-10-05T00:00:00.000Z');
+    it('carries the series review date while every fact was checked before it', () => {
+        // The sample's checks (October 2 and 5, 2026) predate the series review.
+        expect(post.reviewed_at).toBe(LICENSE_GUIDE_REVIEWED_AT);
+        expect(post.updated_at).toBe(LICENSE_GUIDE_REVIEWED_AT);
+        expect(getLicenseGuideReviewedAt('texas', SAMPLE)).toBe(LICENSE_GUIDE_REVIEWED_AT);
+    });
+
+    it('carries the latest check date as its review date once a fact is checked after the series review', () => {
+        const later = { TX: { ...TX, ceRequirement: fact('20 contact hours each renewal period, 5 of them in pharmacotherapeutics', '2026-12-20') } };
+        expect(Date.parse('2026-12-20T00:00:00.000Z')).toBeGreaterThan(Date.parse(LICENSE_GUIDE_REVIEWED_AT));
+        const laterPost = getLicenseGuidePost('texas', later)!;
+        expect(laterPost.reviewed_at).toBe('2026-12-20T00:00:00.000Z');
+        expect(laterPost.updated_at).toBe('2026-12-20T00:00:00.000Z');
+        expect(getLicenseGuideReviewedAt('texas', later)).toBe('2026-12-20T00:00:00.000Z');
     });
 
     it('never moves the review date back for a fact checked before the series review', () => {
@@ -347,7 +365,9 @@ describe('a state without facts renders exactly as before', () => {
 
     it('has no facts section and keeps the board-link answer', () => {
         expect(post.content).not.toContain(licenseGuideFactsHeading(WYOMING));
-        expect(post.content).toContain('We deliberately do not quote them here because boards revise them and stale numbers are worse than none.');
+        expect(post.content).toContain('This guide does not quote the cycle, the hours or the fees, because boards revise them and stale numbers are worse than none.');
+        expect(post.content).toContain("the board's renewal pages publish both.");
+        expect(post.content).toContain('| Fees, renewal and continuing education | Set by the board, which publishes them on its own pages |');
         expect(post.content).toContain('Fees, forms, and processing times are set by the board and change, so work directly from the board site rather than third-party summaries.');
         expect(post.reviewed_at).toBe(LICENSE_GUIDE_REVIEWED_AT);
     });

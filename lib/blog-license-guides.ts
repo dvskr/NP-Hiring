@@ -11,6 +11,9 @@
  *
  * DATA SOURCES (truth rules — nothing else is stated as fact):
  *   - Practice authority level: lib/state-practice-authority.ts (AANP).
+ *     The national full practice count is counted from that same dataset
+ *     (lib/full-practice-states.ts), never typed, and dated with the AANP
+ *     map's vintage (getAanpMapVintage).
  *     The tier is only ever described as AANP's classification, in AANP's
  *     own terms (AANP_TIER_MEANING), with a note that states in one tier
  *     differ. It never answers a question about one state.
@@ -35,8 +38,17 @@
  *     renewal cycles, and processing times are quoted ONLY from
  *     lib/license-guide-facts.ts, where every value carries its source link
  *     and the date it was checked, and render in a cited "licensing facts"
- *     section. A state without facts there answers every such question with
- *     a board link (truth rule: link, don't invent).
+ *     section, the only place a guide prints them (the at-a-glance table
+ *     points to it). A state without facts there answers every such
+ *     question with a board link (truth rule: link, don't invent).
+ *
+ * ANSWER FIRST (2026-12-03): each guide opens with a Quick answer of 40 to
+ * 60 words (buildLicenseGuideQuickAnswer, built from the sentences below and
+ * pinned for all 51 by tests/regressions/license-guide-answer-first.test.ts),
+ * then a "<state> NP license at a glance" table read from the same data, and
+ * its section headings ask the questions people search ("Does <state> have
+ * full practice authority?", "How do you apply for an APRN license in
+ * <state>?"), each answered in its first sentence.
  *
  * INDEXING (audit CQ-03, owner decision 2026-09-28): every guide stays live
  * and linked, but renders "noindex, follow" and stays out of the sitemap
@@ -66,6 +78,7 @@ import {
     type PracticeAuthority,
 } from './state-practice-authority';
 import { STAT_SOURCES, type StatSource } from './stats-sources';
+import { buildFullPracticeAnswer, getAanpMapVintage } from './full-practice-states';
 import { getNeighboringStates } from './pseo/neighboring-states';
 import { BENCHMARK_MIN_EMPLOYERS } from '../components/tools/benchmark-model';
 import {
@@ -85,11 +98,14 @@ import { CEU_GUIDE_SLUG, CEU_GUIDE_TITLE } from './blog-ceu-guide';
 /** Date the series content + data sources were authored/verified. Bump on
  *  each editorial review pass (feeds reviewed_at → BlogPosting.dateModified).
  *  2026-09-25: the practice-authority pass that rebuilt every per-state
- *  answer from the audited dataset. lib/blog.ts also uses this date to let
+ *  answer from the audited dataset. 2026-12-03: the answer-first pass (a 40
+ *  to 60 word Quick answer, the at-a-glance table and question headings,
+ *  every one built from the data this file already reads; no data source
+ *  changed, so the AANP, NCSBN and licensing facts dates stand). lib/blog.ts also uses this date to let
  *  the generator supersede a blog_posts mirror synced before it. A state
  *  whose licensing facts were checked later carries that later date instead
  *  (getLicenseGuideReviewedAt), with no bump here. */
-export const LICENSE_GUIDE_REVIEWED_AT = '2026-09-25T00:00:00.000Z';
+export const LICENSE_GUIDE_REVIEWED_AT = '2026-12-03T00:00:00.000Z';
 /** Series publish date (fixed so freshness is never fabricated per-render). */
 export const LICENSE_GUIDE_PUBLISH_DATE = '2026-07-29T00:00:00.000Z';
 
@@ -423,12 +439,14 @@ ${tableRows}
 `;
 }
 
-/** Renewal section body: cites the facts section when the state has one. */
+/** Renewal section body after its direct answer: the evergreen rules, and why figures are or are not quoted. */
 function renewalParagraph(s: LicenseGuideState, hasFacts: boolean): string {
     const evergreen = `Two evergreen rules: keep your national certification current (state renewal typically requires it), and check the [board's renewal checklist](${s.boardUrl}) well before your expiration date so a missing CE item does not lapse your license. For where every state publishes its CE rules and how renewal and certification fit together, see [${CEU_GUIDE_TITLE}](/blog/${CEU_GUIDE_SLUG}).`;
+    // Follows renewAnswer, which already names the board and where the
+    // figures are, so this paragraph does not repeat either.
     return hasFacts
-        ? `Renewal cycles, continuing-education requirements, and fees are set by the ${s.boardName}, and boards revise them. The licensing facts above name the source of each figure and the date it was checked; for anything not listed there, work from the board's own pages. ${evergreen}`
-        : `Renewal cycles, continuing-education requirements, and fees are set by the ${s.boardName}. We deliberately do not quote them here because boards revise them and stale numbers are worse than none. ${evergreen}`;
+        ? `Boards revise these rules, so for anything the licensing facts do not list, work from the board's own pages. ${evergreen}`
+        : `This guide does not quote the cycle, the hours or the fees, because boards revise them and stale numbers are worse than none. ${evergreen}`;
 }
 
 /**
@@ -768,29 +786,198 @@ function ruleDependsOnExperience(s: LicenseGuideState): boolean {
     return /\b(hours?|months?|years?)\b/i.test(stateRule(s));
 }
 
-/** Quick answer: the AANP tier, then the state's own answer. */
-function quickAuthorityAnswer(s: LicenseGuideState): string {
-    const tier = `AANP classifies ${s.name} as a ${TIER_NAME[s.authority]} ${jurisdictionKind(s)}.`;
-    const verdict = physicianVerdict(s);
-    return verdict
-        ? `${tier} Do you need a collaborating or supervising physician? ${verdict.verdict} The practice authority section below quotes the full ${s.name} rule.`
-        : `${tier} ${stateRule(s)}`;
+// ─── Answer first: Quick answer, at a glance, direct answers ────────────────
+
+/**
+ * The national full practice count, counted from lib/state-practice-authority.ts
+ * (through lib/full-practice-states.ts) on every call, never typed: "27 states
+ * plus the District of Columbia" while the dataset holds 27 full-tier states
+ * and DC.
+ */
+export function licenseGuideFullPracticeCount(): string {
+    const { count, includesDc } = buildFullPracticeAnswer();
+    return includesDc ? `${count} states plus the District of Columbia` : `${count} states`;
+}
+
+/** The Quick answer's word range (the answer-first rule for every guide). */
+export const LICENSE_GUIDE_QUICK_ANSWER_WORDS = { min: 40, max: 60 } as const;
+
+/** Words a reader sees: a markdown link counts as its text, bold marks as nothing. */
+export function licenseGuideRenderedWords(markdown: string): number {
+    return markdown
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\*\*/g, '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+}
+
+/** The compact sentence, long form (with what it means for an RN) and short form. */
+function quickCompactSentences(s: LicenseGuideState): { long: string; short: string } {
+    if (s.nlcStatus === 'member') {
+        return {
+            long: `${s.name} is a Nurse Licensure Compact member, which simplifies the RN layer of your credential.`,
+            short: `${s.name} is a Nurse Licensure Compact member.`,
+        };
+    }
+    if (s.nlcStatus === 'pending') {
+        return {
+            long: `${s.name} has enacted the Nurse Licensure Compact, but until it is implemented out-of-state RNs still add an endorsement step.`,
+            short: `${s.name} has enacted the Nurse Licensure Compact, but implementation is pending.`,
+        };
+    }
+    return {
+        long: `${s.name} is not a Nurse Licensure Compact member, so out-of-state RNs add an endorsement step.`,
+        short: `${s.name} is not a Nurse Licensure Compact member.`,
+    };
 }
 
 /**
- * The practice authority section above the rule text: AANP's meaning of
+ * The Quick answer: who issues the license and what an applicant needs, the
+ * AANP tier, the state's own practice answer (its verdict on a collaborating
+ * or supervising physician, or, without a verdict, its rule itself, so no
+ * firmer claim is made than the rule) and the compact status. Every sentence
+ * restates data this file already publishes lower on the page. Candidates
+ * run from the fullest to the shortest and the first whose rendered length
+ * sits in LICENSE_GUIDE_QUICK_ANSWER_WORDS is used: the state's practice
+ * answer is the last part to give way, so a long verdict (Maine) drops the
+ * compact sentence and the application detail instead.
+ */
+export function buildLicenseGuideQuickAnswer(s: LicenseGuideState): string {
+    const board = `[${s.boardName}](${s.boardUrl})`;
+    const apply = `Apply to the ${board} for APRN licensure with an active RN license, a graduate ${NP} degree and national certification where the board requires it.`;
+    const applyShort = `Apply to the ${board} for APRN licensure.`;
+    const tier = `AANP classifies ${s.name} as a ${TIER_NAME[s.authority]} ${jurisdictionKind(s)}.`;
+    const verdict = physicianVerdict(s);
+    const practice = verdict ? `Do you need a collaborating or supervising physician? ${verdict.verdict}` : stateRule(s);
+    const compact = quickCompactSentences(s);
+    const candidates = [
+        [apply, tier, practice, compact.long],
+        [apply, tier, practice, compact.short],
+        [applyShort, tier, practice, compact.long],
+        [applyShort, tier, practice, compact.short],
+        [applyShort, tier, practice],
+        [apply, tier, compact.long],
+        [apply, tier, compact.short],
+    ].map((parts) => parts.join(' '));
+    const { min, max } = LICENSE_GUIDE_QUICK_ANSWER_WORDS;
+    const fits = candidates.find((text) => {
+        const words = licenseGuideRenderedWords(text);
+        return words >= min && words <= max;
+    });
+    // No candidate in range is a data change the answer-first test reports;
+    // the candidate that keeps every part but the compact sentence renders
+    // meanwhile.
+    return fits ?? candidates[4];
+}
+
+/** "Full practice", "Reduced practice", "Restricted practice". */
+function tierLabel(authority: PracticeAuthority): string {
+    const name = TIER_NAME[authority];
+    return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** Heading of the at-a-glance section (also its TOC entry). */
+export function licenseGuideGlanceHeading(s: LicenseGuideState): string {
+    return `${s.name} ${NP} license at a glance`;
+}
+
+/** The at-a-glance row for fees, renewal and CE: where the guide quotes them, if anywhere. */
+export function licenseGuideGlanceFeesValue(hasFacts: boolean): string {
+    return hasFacts
+        ? 'Quoted with their sources in the licensing facts below'
+        : 'Set by the board, which publishes them on its own pages';
+}
+
+/**
+ * The at-a-glance rows: the board, the AANP tier (with the national count,
+ * counted from the dataset, on a full practice guide), the state's physician
+ * verdict, the compact status and certification. Fees, renewal cycles and CE
+ * hours stay in the cited licensing facts section, the only place a guide
+ * prints them; the table says where they are. Exported for the answer-first
+ * test, which reads every row against its data source.
+ */
+export function buildLicenseGuideGlanceRows(
+    s: LicenseGuideState,
+    facts: LicenseGuideFactsTable = LICENSE_GUIDE_FACTS,
+): Array<{ topic: string; value: string }> {
+    const fpa = STAT_SOURCES.fullPracticeStates;
+    const aanp = `[AANP](${fpa.sourceUrl}), ${getAanpMapVintage()}`;
+    const verdict = physicianVerdict(s);
+    const rows: Array<{ topic: string; value: string }> = [
+        { topic: 'Licensing board', value: `[${s.boardName}](${s.boardUrl})` },
+        {
+            topic: 'AANP practice environment',
+            value: s.authority === 'full'
+                ? `Full practice, one of ${licenseGuideFullPracticeCount()} (${aanp})`
+                : `${tierLabel(s.authority)} (${aanp})`,
+        },
+        {
+            // A topic label, not a claim: "supervising physician" stays out of
+            // it (tests/regressions/authority-template-truth.test.ts audits
+            // every guide line for physician supervision the rule lacks).
+            topic: 'Physician collaboration or supervision',
+            value: verdict ? verdict.verdict : `See the ${s.name} practice rule below`,
+        },
+        {
+            topic: 'Nurse Licensure Compact',
+            value: `${nlcTableLabel(s.nlcStatus)} ([NCSBN roster](${NLC_LIVE_ROSTER_URL}), checked ${NLC_VERIFIED_LABEL})`,
+        },
+        { topic: 'National certification', value: `AANPCB or ANCC for ${NP}s, where the board requires it` },
+        {
+            topic: 'Fees, renewal and continuing education',
+            value: licenseGuideGlanceFeesValue(getLicenseGuideFactRows(s.code, facts).length > 0),
+        },
+    ];
+    return rows;
+}
+
+function glanceSection(s: LicenseGuideState, facts: LicenseGuideFactsTable): string {
+    const rows = buildLicenseGuideGlanceRows(s, facts)
+        .map(({ topic, value }) => `| ${topic} | ${value} |`)
+        .join('\n');
+    return `## ${licenseGuideGlanceHeading(s)}
+
+| Topic | ${s.name} |
+|---|---|
+${rows}`;
+}
+
+/**
+ * The practice authority section: the direct answer to "Does <state> have
+ * full practice authority?" in AANP's terms first, then AANP's meaning of
  * the tier (attributed and linked) and why same-tier states differ.
  */
 function authoritySection(s: LicenseGuideState): string {
     const fpa = STAT_SOURCES.fullPracticeStates;
     const aanp = `[${fpa.source}](${fpa.sourceUrl})`;
-    const classification = s.authority === 'full'
-        ? `The AANP classifies ${s.name} as a **full practice authority (FPA)** ${jurisdictionKind(s)}, one of ${fpa.formatted} (${aanp}, ${fpa.asOf}).`
-        : `The AANP classifies ${s.name} as a **${TIER_NAME[s.authority]}** ${jurisdictionKind(s)} (${aanp}).`;
+    const answer = s.authority === 'full'
+        ? `By AANP's classification, yes. AANP classifies ${s.name} as a **full practice authority (FPA)** ${jurisdictionKind(s)}, one of ${licenseGuideFullPracticeCount()} (${aanp}, ${getAanpMapVintage()}).`
+        : `Not by AANP's classification. AANP classifies ${s.name} as a **${TIER_NAME[s.authority]}** ${jurisdictionKind(s)} (${aanp}, ${getAanpMapVintage()}).`;
     return [
-        `${classification} ${AANP_TIER_MEANING[s.authority]}`,
+        `${answer} ${AANP_TIER_MEANING[s.authority]}`,
         `${TIER_VARIES[s.authority]} The ${s.name} rule quoted below is the one that applies here.`,
     ].join('\n\n');
+}
+
+/** Direct answer opening the application section. */
+function applyAnswer(s: LicenseGuideState): string {
+    return `You apply to the [${s.boardName}](${s.boardUrl}) for APRN licensure once you hold an active RN license, a graduate ${NP} degree and, where the board requires it, national certification.`;
+}
+
+/** Direct answer opening the renewal section, naming only facts the page quotes. */
+function renewAnswer(s: LicenseGuideState, rows: readonly LicenseGuideFactRow[]): string {
+    const quoted = new Set(rows.map(({ label }) => label));
+    const hasCycle = quoted.has('Renewal cycle');
+    const hasCe = quoted.has('Continuing education for renewal');
+    const where = hasCycle && hasCe
+        ? 'the licensing facts above quote both, each beside its source'
+        : hasCycle
+            ? 'the licensing facts above quote the cycle beside its source'
+            : hasCe
+                ? 'the licensing facts above quote the continuing education rule beside its source'
+                : "the board's renewal pages publish both";
+    return `You renew through the ${s.boardName} on the cycle it sets, with the continuing education it requires; ${where}.`;
 }
 
 /** Practical close of the section: tier-neutral, true in every state. */
@@ -911,7 +1098,7 @@ export function buildLicenseGuideFaq(
     // state route to full practice authority, as in Illinois) is never
     // hidden behind the tier.
     const authorityAnswer = s.authority === 'full'
-        ? `By AANP's classification, yes. AANP classifies ${s.name} as a full practice ${jurisdictionKind(s)}, one of ${fpa.formatted} (${fpa.source}, ${fpa.asOf}). ${stateRule(s)} ${boardRulePointer(s)}`
+        ? `By AANP's classification, yes. AANP classifies ${s.name} as a full practice ${jurisdictionKind(s)}, one of ${licenseGuideFullPracticeCount()} (${fpa.source}, ${getAanpMapVintage()}). ${stateRule(s)} ${boardRulePointer(s)}`
         : `Not by AANP's classification. AANP classifies ${s.name} as a ${TIER_NAME[s.authority]} ${jurisdictionKind(s)} rather than a full practice ${jurisdictionKind(s)}. ${stateRule(s)} ${boardRulePointer(s)}`;
     const nlcAnswer = s.nlcStatus === 'member'
         ? `Yes, ${s.name} is a Nurse Licensure Compact member (verified against the live NCSBN roster, ${NLC_VERIFIED_LABEL}). The compact covers the RN license underpinning your APRN credential (a multistate RN license works across member states), but APRN licensure itself is still issued individually by each state, including ${s.name}.`
@@ -981,16 +1168,15 @@ function buildMarkdown(s: LicenseGuideState, facts: LicenseGuideFactsTable): str
         .map((f) => `### ${f.name}\n\n${f.text}`)
         .join('\n\n');
 
-    const quickNlc = s.nlcStatus === 'member'
-        ? `${s.name} is a Nurse Licensure Compact member, which simplifies the RN layer of your credential.`
-        : s.nlcStatus === 'pending'
-            ? `${s.name} has enacted the Nurse Licensure Compact but implementation is pending, so for now out-of-state RNs still add an endorsement step.`
-            : `${s.name} sits outside the Nurse Licensure Compact, so out-of-state RNs add an endorsement step.`;
-    return `**Quick answer:** ${quickAuthorityAnswer(s)} ${quickNlc} Applications, fees, and timelines run through the [${s.boardName}](${s.boardUrl}).
+    // The Quick answer ends at the rule below it: the post page hoists the
+    // paragraph up to the first <h2>, which is the at-a-glance heading.
+    return `**Quick answer:** ${buildLicenseGuideQuickAnswer(s)}
 
 ---
 
-## Practice authority in ${s.name}
+${glanceSection(s, facts)}
+
+## Does ${s.name} have full practice authority?
 
 ${authoritySection(s)}
 
@@ -998,21 +1184,21 @@ ${buildLicenseGuideRuleText(s)}
 
 ${authorityJobSearchParagraph(s)}
 
-## The Nurse Licensure Compact and your ${s.code} license
+## Is ${s.name} in the Nurse Licensure Compact?
 
 ${nlcSection(s)}
 
-## How to apply for ${s.name} APRN licensure
+## How do you apply for an APRN license in ${s.name}?
 
-The sequence below is the standard ${s.code} path. Details such as required forms, fees, fingerprinting, and processing times are set by the [${s.boardName}](${s.boardUrl}) and change periodically, so treat the board's current checklist as the source of truth.
+${applyAnswer(s)} The sequence below is the standard ${s.code} path. Details such as required forms, fees, fingerprinting, and processing times are set by the board and change periodically, so treat its current checklist as the source of truth.
 
 ${stepsMd}
 
-${factsSection(s, factRows)}## Renewing your ${s.name} license
+${factsSection(s, factRows)}## How do you renew an APRN license in ${s.name}?
 
-${renewalParagraph(s, factRows.length > 0)}
+${renewAnswer(s, factRows)} ${renewalParagraph(s, factRows.length > 0)}
 
-## What ${NP}s earn in ${s.name}
+## What do ${NP}s earn in ${s.name}?
 
 The national median for ${NP_PROSE}s is ${cite(STAT_SOURCES.npMedianWageBls)}, and employment is projected to grow ${STAT_SOURCES.blsGrowth2035.formatted} (${STAT_SOURCES.blsGrowth2035.source}). ${statePayRuleSentence(s)} The ${s.name} job market snapshot further down this page reports what is currently posted for ${s.code}, and it links the live ${s.code} listings and the ${s.name} salary guide only when those pages have something to show.
 

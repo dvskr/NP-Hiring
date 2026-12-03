@@ -56,6 +56,8 @@ import {
     buildLicenseGuideFaq,
     buildLicenseGuideHowTo,
     licenseGuideFactsHeading,
+    licenseGuideFullPracticeCount,
+    licenseGuideGlanceHeading,
     nlcTableLabel,
     AANP_TIER_MEANING,
     LICENSE_GUIDE_PHYSICIAN_VERDICTS,
@@ -171,12 +173,14 @@ describe('all-or-nothing gate', () => {
             expect(post.status).toBe('published');
             expect(post.category).toBe('state_spotlight');
             expect(post.title).toContain(state.name);
-            // A complete guide, not a stub: all required sections present.
-            expect(post.content).toContain(`## Practice authority in ${state.name}`);
-            expect(post.content).toContain('Nurse Licensure Compact');
-            expect(post.content).toContain(`## How to apply for ${state.name} APRN licensure`);
-            expect(post.content).toContain(`## Renewing your ${state.name} license`);
-            expect(post.content).toContain(`## What NPs earn in ${state.name}`);
+            // A complete guide, not a stub: all required sections present,
+            // asked as the questions readers search (answer-first, 2026-12-03).
+            expect(post.content).toContain(`## ${licenseGuideGlanceHeading(state)}`);
+            expect(post.content).toContain(`## Does ${state.name} have full practice authority?`);
+            expect(post.content).toContain(`## Is ${state.name} in the Nurse Licensure Compact?`);
+            expect(post.content).toContain(`## How do you apply for an APRN license in ${state.name}?`);
+            expect(post.content).toContain(`## How do you renew an APRN license in ${state.name}?`);
+            expect(post.content).toContain(`## What do NPs earn in ${state.name}?`);
             expect(post.content).toContain('## Frequently asked questions');
             expect(post.content.length).toBeGreaterThan(3000);
         }
@@ -474,9 +478,11 @@ describe('substantial per-state variation', () => {
  * The guard that was missing when Massachusetts and New York shipped as
  * 'reduced'.
  *
- * Every FPA guide renders STAT_SOURCES.fullPracticeStates verbatim ("one
- * of 27 states + DC"), and /jobs, /faq, /salary-guide, /editorial-policy
- * and the employer how-to-hire guide render the same figure. The
+ * Every FPA guide renders the count counted from this dataset
+ * (licenseGuideFullPracticeCount: "one of 27 states plus the District of
+ * Columbia"), and /jobs, /faq, /salary-guide, /editorial-policy and the
+ * employer how-to-hire guide render STAT_SOURCES.fullPracticeStates, which
+ * must agree with it. The
  * classification set is what decides which of the 51 guides asserts
  * "you must maintain a collaborative agreement with a physician" — in
  * body copy AND in the FAQPage JSON-LD built from faq_json. If the two
@@ -562,7 +568,11 @@ describe('practice-authority dataset ↔ published FPA count', () => {
             // details require a transition period first. The state's rule
             // follows in the same answer.
             expect(authorityFaq.text).toMatch(/^By AANP's classification, yes\./);
-            expect(authorityFaq.text).toContain(STAT_SOURCES.fullPracticeStates.formatted);
+            // The count is counted from the dataset, never typed, and agrees
+            // with the cited AANP figure the other pages print.
+            expect(authorityFaq.text).toContain(`one of ${licenseGuideFullPracticeCount()}`);
+            expect(post.content).toContain(`one of ${licenseGuideFullPracticeCount()}`);
+            expect(licenseGuideFullPracticeCount().startsWith(`${STAT_SOURCES.fullPracticeStates.value} states`)).toBe(true);
         }
     });
 });
@@ -636,8 +646,8 @@ describe('per-state practice answers come from the audited state rule, never the
     it('tier copy is AANP\'s own definition, attributed and linked, in every guide', () => {
         const aanpUrl = STAT_SOURCES.fullPracticeStates.sourceUrl;
         for (const { state, post } of allPosts) {
-            const start = post.content.indexOf(`## Practice authority in ${state.name}`);
-            const section = post.content.slice(start, post.content.indexOf('## The Nurse Licensure Compact'));
+            const start = post.content.indexOf(`## Does ${state.name} have full practice authority?`);
+            const section = post.content.slice(start, post.content.indexOf(`## Is ${state.name} in the Nurse Licensure Compact?`));
             expect(section, state.name).toContain(AANP_TIER_MEANING[state.authority]);
             expect(section, state.name).toContain(aanpUrl);
             expect(section, `${state.name}: same-tier states differ`).toMatch(/states in the same tier set different conditions/i);
@@ -801,8 +811,8 @@ describe('LIC-L1: state rule text in the static markdown', () => {
             const rule = buildLicenseGuideRuleText(state);
             expect(rule).toContain(details);
             expect(rule).toContain(state.boardUrl);
-            const start = post.content.indexOf(`## Practice authority in ${state.name}`);
-            const end = post.content.indexOf('## The Nurse Licensure Compact');
+            const start = post.content.indexOf(`## Does ${state.name} have full practice authority?`);
+            const end = post.content.indexOf(`## Is ${state.name} in the Nurse Licensure Compact?`);
             expect(start, `${state.name}: practice-authority heading`).toBeGreaterThan(-1);
             expect(end).toBeGreaterThan(start);
             expect(post.content.slice(start, end), `${state.name}: rule text outside its section`).toContain(rule);
@@ -817,9 +827,12 @@ describe('LIC-L1: state rule text in the static markdown', () => {
     it('the review date moves only on a real editorial review', () => {
         // Adding LIC-L1 did not bump it. The 2026-09-25 practice-authority
         // pass did: it rebuilt every per-state answer from the audited
-        // dataset, and lib/blog.ts uses this date to retire mirrors synced
-        // before it (isSupersededLicenseGuideRow).
-        expect(LICENSE_GUIDE_REVIEWED_AT).toBe('2026-09-25T00:00:00.000Z');
+        // dataset. The 2026-12-03 answer-first pass did again: it rewrote the
+        // opening of all 51 guides (the Quick answer and the at-a-glance
+        // table) and asked every section heading as a question. lib/blog.ts
+        // uses this date to retire mirrors synced before it
+        // (isSupersededLicenseGuideRow).
+        expect(LICENSE_GUIDE_REVIEWED_AT).toBe('2026-12-03T00:00:00.000Z');
     });
 });
 

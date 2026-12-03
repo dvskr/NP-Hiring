@@ -128,16 +128,22 @@ describe('license-guide fallback vs editorial control', () => {
      *
      * The review date is the guide's own (getLicenseGuideReviewedAt): the
      * series date LICENSE_GUIDE_REVIEWED_AT, or the later date its licensing
-     * facts were checked. New Mexico's facts were checked after the series
-     * review, so its guide's review date moved with them, and a mirror synced
-     * before the facts landed is superseded too.
+     * facts were checked. New Mexico's facts were checked after the
+     * September series review, which moved its guide's date with them; the
+     * answer-first pass moved the series date to 2026-12-03, after every
+     * facts check so far, so the guide now carries the series date. Either
+     * way a mirror synced before the guide's own date is superseded (the
+     * later-facts branch is pinned with injected facts in
+     * license-guide-facts.test.ts).
      */
     const NM_REVIEWED_AT = getLicenseGuideReviewedAt('new-mexico');
 
     it('New Mexico\'s review date is the later of the series review and its facts check', () => {
-        expect(Date.parse(NM_REVIEWED_AT)).toBeGreaterThan(Date.parse(LICENSE_GUIDE_REVIEWED_AT));
+        expect(Date.parse(NM_REVIEWED_AT)).toBeGreaterThanOrEqual(Date.parse(LICENSE_GUIDE_REVIEWED_AT));
         const latestCheck = getLicenseGuideFactRows('NM').map(({ fact }) => fact.checkedOn).sort().at(-1);
-        expect(NM_REVIEWED_AT).toBe(`${latestCheck}T00:00:00.000Z`);
+        expect(latestCheck).toBeDefined();
+        const latestIso = `${latestCheck}T00:00:00.000Z`;
+        expect(NM_REVIEWED_AT).toBe(latestIso > LICENSE_GUIDE_REVIEWED_AT ? latestIso : LICENSE_GUIDE_REVIEWED_AT);
     });
 
     it('a published row reviewed before the series review is superseded by the generated guide', async () => {
@@ -155,14 +161,14 @@ describe('license-guide fallback vs editorial control', () => {
         expect(post!.content).not.toContain('No collaborative or supervising physician is required');
     });
 
-    it('a published row synced at the series review but before the facts check is superseded too', async () => {
+    it('a published row synced a day before the guide\'s own review date is superseded too', async () => {
         db.rows = [{
             slug: SLUG,
             status: 'published',
             id: 'row-1',
-            title: 'Mirror from before the facts',
+            title: 'Mirror from before the review',
             content: 'db copy',
-            reviewed_at: LICENSE_GUIDE_REVIEWED_AT,
+            reviewed_at: new Date(Date.parse(NM_REVIEWED_AT) - 86_400_000).toISOString(),
         }];
         const post = await getPostBySlug(SLUG);
         expect(post!.id).toBe('license-guide-new-mexico');
