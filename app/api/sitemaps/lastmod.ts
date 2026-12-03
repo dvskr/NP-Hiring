@@ -217,7 +217,11 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // (PAGE_MODIFIED in its content.ts); keep the two in step.
   '/resources/what-is-a-nurse-practitioner': '2026-11-25',
   '/resources/np-vs-pa': '2026-11-25',
-  '/scope-of-practice': '2026-10-13',
+  // 2026-12-03 (answer-first round 2): a 40 to 60 word answer under the H1,
+  // an at-a-glance table of tiers and compact statuses, question headings
+  // and the "practice or prescribe in another state" FAQ. The page prints
+  // the same day as its review date (SOP_LAST_REVIEWED); keep the two in step.
+  '/scope-of-practice': '2026-12-03',
   // 2026-11-07 (guides store): a Career Bundle card under the tools.
   // 2026-11-26 (tools suite): interactive filter bar and 17 new clinician & employer tools.
   '/tools': '2026-11-26',
@@ -230,7 +234,10 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/tools/licensure-checker': '2026-11-07',
   '/tools/salary-benchmark': '2026-10-13',
   // 2026-10-23 (register 2.25): the last breadcrumb names the tool as its title does.
-  '/tools/specialty-finder': '2026-10-23',
+  // 2026-12-03 (answer-first round 2): an answer-first opening, three question
+  // headings, a specialty table and three FAQs; the page prints the same day
+  // (SPECIALTY_FINDER_COPY_UPDATED in specialty-finder-copy.ts).
+  '/tools/specialty-finder': '2026-12-03',
   '/tools/private-practice-revenue-calculator': '2026-10-23',
   // 2026-10-25 (2027 re-price): no plan mode or months field; renewals priced by the post they renew;
   // 2026-10-26 (Phase 3): the 5-post pack mode, its method note and the pack in the ladder lines.

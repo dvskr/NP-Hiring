@@ -16,6 +16,8 @@ import {
     SOP_SOURCE_LINE,
     SOP_STATE_ROWS,
     buildSopFaqs,
+    buildSopGlanceRows,
+    buildSopOpening,
 } from '@/components/ScopeOfPracticeData';
 import { getAanpTierDefinition, getAuthorityColor, getAuthorityLabel } from '@/lib/state-practice-authority';
 import { buildFullPracticeAnswer, buildFullPracticeFaq } from '@/lib/full-practice-states';
@@ -59,6 +61,14 @@ const HERO_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`${brand.
  */
 const FULL_PRACTICE_ANSWER = buildFullPracticeAnswer();
 const PAGE_URL = `${brand.baseUrl}/scope-of-practice`;
+
+/**
+ * Answer first (2026-12-03): the 40 to 60 word opening under the H1 and the
+ * at-a-glance table, both counted from the same dataset as everything else
+ * here (components/ScopeOfPracticeData.ts).
+ */
+const SOP_OPENING = buildSopOpening();
+const SOP_GLANCE_ROWS = buildSopGlanceRows();
 
 /*
  * Absolute title: the root layout template appends " | NP Hiring", which
@@ -196,6 +206,11 @@ export default function ScopeOfPracticePage() {
                         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
                             {brand.niche.short} Scope of Practice by State
                         </h1>
+                        {/* Answer first: the direct answer is the first text
+                            under the H1, counted from the dataset. */}
+                        <p data-answer-first="scope-of-practice" className="text-base md:text-lg text-pink-50 max-w-3xl mx-auto mb-5 leading-relaxed">
+                            {SOP_OPENING}
+                        </p>
                         {/* Real editorial literal (audit B54 pattern): the same
                             constant feeds Article.dateModified — freshness is
                             never fabricated at render time. */}
@@ -251,8 +266,32 @@ export default function ScopeOfPracticePage() {
                                     <ExternalLink className="inline h-3.5 w-3.5 ml-1" aria-hidden="true" />
                                 </a>
                             </p>
-                            <p className="text-sm text-green-800">
+                            <p className="mb-6 text-sm text-green-800">
                                 {FULL_PRACTICE_ANSWER.caveat}
+                            </p>
+                            {/* At a glance: jurisdictions per tier and per
+                                compact status, counted from the same rows. */}
+                            <table className="w-full text-sm text-left text-green-900 bg-white/70 rounded-lg overflow-hidden">
+                                <caption className="text-left font-semibold mb-2 text-green-900">
+                                    {brand.niche.short} practice authority at a glance
+                                </caption>
+                                <thead>
+                                    <tr className="border-b border-green-200">
+                                        <th scope="col" className="px-3 py-2 font-semibold">Classification</th>
+                                        <th scope="col" className="px-3 py-2 font-semibold">Jurisdictions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {SOP_GLANCE_ROWS.map((row) => (
+                                        <tr key={row.label} className="border-b border-green-100 last:border-0">
+                                            <th scope="row" className="px-3 py-2 font-medium">{row.label}</th>
+                                            <td className="px-3 py-2">{row.value}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            <p className="mt-3 text-xs text-green-800">
+                                Sources: {FULL_PRACTICE_ANSWER.source} map, updated {FULL_PRACTICE_ANSWER.vintage}; {NLC_SOURCE_LINE}.
                             </p>
                         </div>
                     </section>
@@ -261,7 +300,7 @@ export default function ScopeOfPracticePage() {
                     <div className="mb-8 md:mb-12">
                         <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
                             <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                The three practice environments
+                                What do full, reduced and restricted practice mean?
                             </h2>
                             <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
                                 The AANP classifies each state&apos;s regulatory environment
@@ -288,9 +327,14 @@ export default function ScopeOfPracticePage() {
                     {/* Interactive explorer */}
                     <div className="mb-8 md:mb-12">
                         <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                                Explore all 50 states + DC
+                            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
+                                What is the {brand.niche.short} scope of practice in each state?
                             </h2>
+                            <p className="mb-6" style={{ color: 'var(--text-secondary)' }}>
+                                Each state&apos;s own rule decides it. The table lists all 50
+                                states and DC with AANP&apos;s classification and compact
+                                status, and the state sections below quote each rule.
+                            </p>
                             <ScopeOfPracticeExplorer rows={[...SOP_STATE_ROWS]} />
                         </div>
                     </div>
@@ -302,10 +346,19 @@ export default function ScopeOfPracticePage() {
                     <div className="mb-8 md:mb-12">
                         <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
                             <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                Where the Nurse Licensure Compact fits
+                                Can an {brand.niche.short} practice or prescribe in another state?
                             </h2>
                             <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                The compact covers the <strong>RN license</strong> that
+                                Only with that state&apos;s own APRN license: APRN licensure,
+                                and with it prescriptive authority, is issued state by state.
+                                For controlled substances, the{' '}
+                                <Link href="/tools/prescriptive-authority-checker" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
+                                    Prescriptive Authority Lookup
+                                </Link>{' '}
+                                covers DEA and state registrations for every state.
+                            </p>
+                            <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
+                                The Nurse Licensure Compact does not change that. It covers the <strong>RN license</strong> that
                                 underpins your APRN credential. A multistate RN license is
                                 recognized across member states. It does not change your
                                 scope of practice: APRN licensure is issued state by state,
@@ -339,7 +392,7 @@ export default function ScopeOfPracticePage() {
                     <div className="mb-8 md:mb-12">
                         <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
                             <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                                State-by-state details
+                                What does each state require of {brand.niche.short}s?
                             </h2>
                             <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
                                 Each state shows its AANP classification and its own

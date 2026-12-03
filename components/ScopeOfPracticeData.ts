@@ -49,6 +49,7 @@ import {
 } from '@/lib/blog-license-guides';
 import { LICENSE_GUIDE_SERIES_PUBLISHED } from '@/config/niche/content-map';
 import { STAT_SOURCES } from '@/lib/stats-sources';
+import { buildFullPracticeAnswer } from '@/lib/full-practice-states';
 
 // ─── Editorial dates (real literals — never render-time; audit B54) ─────────
 
@@ -59,7 +60,7 @@ import { STAT_SOURCES } from '@/lib/stats-sources';
  * Feeds the visible "Last reviewed" line AND Article.dateModified, so the
  * page can never claim freshness its schema contradicts.
  */
-export const SOP_LAST_REVIEWED = '2026-11-30';
+export const SOP_LAST_REVIEWED = '2026-12-03';
 
 /** First publish date of /scope-of-practice (fixed literal). */
 export const SOP_PUBLISHED_AT = '2026-08-06';
@@ -174,6 +175,55 @@ export const SOP_COUNTS = {
     total: SOP_STATE_ROWS.length,
 } as const;
 
+// ─── Answer first (2026-12-03) ──────────────────────────────────────────────
+
+/** The opening's word range: the answer-first rule for the hub. */
+export const SOP_OPENING_WORDS = { min: 40, max: 60 } as const;
+
+/**
+ * The first text under the H1: how many jurisdictions sit in each AANP tier
+ * and what full practice means, in 40 to 60 words. Every count is counted
+ * from the dataset (SOP_COUNTS and lib/full-practice-states.ts), the map's
+ * vintage is read from the stats source, and the full practice meaning is
+ * AANP's own definition, shortened, with the transition caveat the hub's
+ * quick answer already prints.
+ */
+export function buildSopOpening(): string {
+    const NP = brand.niche.short;
+    const { count, includesDc, vintage } = buildFullPracticeAnswer();
+    const full = includesDc ? `${count} states plus the District of Columbia` : `${count} states`;
+    return `AANP classifies ${full} as Full Practice for ${NP}s, ${SOP_COUNTS.reduced} states as Reduced Practice and ${SOP_COUNTS.restricted} as Restricted Practice (map updated ${vintage}). In AANP's terms, full practice means ${NP}s diagnose, treat and prescribe under the board of nursing's exclusive licensure authority; many of these states first require a transition period.`;
+}
+
+/** One row of the hub's at-a-glance table. */
+export interface SopGlanceRow {
+    label: string;
+    value: string;
+}
+
+/**
+ * The at-a-glance table: jurisdictions per AANP tier and per compact status,
+ * every number counted from SOP_STATE_ROWS (the same rows the explorer and
+ * the per-state sections render), never typed.
+ */
+export function buildSopGlanceRows(): SopGlanceRow[] {
+    const { count, includesDc } = buildFullPracticeAnswer();
+    const statuses = SOP_STATE_ROWS.map((row) => row.nlcStatus);
+    const members = statuses.filter((status) => status === 'member').length;
+    const pending = statuses.filter((status) => status === 'pending').length;
+    const nonMembers = statuses.filter((status) => status === 'non-member').length;
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    return [
+        { label: 'Full Practice (AANP)', value: includesDc ? `${count} states plus the District of Columbia` : `${count} states` },
+        { label: 'Reduced Practice (AANP)', value: plural(SOP_COUNTS.reduced, 'state', 'states') },
+        { label: 'Restricted Practice (AANP)', value: plural(SOP_COUNTS.restricted, 'state', 'states') },
+        {
+            label: 'Nurse Licensure Compact (NCSBN)',
+            value: `${plural(members, 'member', 'members')}, ${plural(pending, 'jurisdiction', 'jurisdictions')} enacted with implementation pending, ${plural(nonMembers, 'jurisdiction', 'jurisdictions')} not members`,
+        },
+    ];
+}
+
 // ─── FAQ (one array → visible FAQ section AND FAQPage JSON-LD) ──────────────
 
 export interface SopFaq {
@@ -209,6 +259,13 @@ export function buildSopFaqs(): SopFaq[] {
         {
             question: `Does the Nurse Licensure Compact change an ${NP}'s scope of practice?`,
             answer: `No. The compact covers the RN license underpinning your APRN credential (a multistate RN license is recognized across member states), but APRN licensure, and with it your scope of practice, is issued state by state. The table on this page marks each jurisdiction's compact status (member, enacted with implementation pending, or not a member), verified against the live NCSBN roster on ${NLC_ROSTER_VERIFIED_AT}. In enacted-pending states the compact confers nothing yet: no implementation date is set, so verify the current status with the state board. Membership shifts as legislatures act, so re-check the live roster at ${NLC_LIVE_ROSTER_URL} for each state you plan to cover.`,
+        },
+        {
+            // People Also Ask on "nurse practitioner scope of practice by
+            // state" (Ahrefs SERP, 2026-12-02): "Can an NP prescribe in a
+            // different state?"
+            question: `Can an ${NP} practice or prescribe in another state?`,
+            answer: `Only with that state's own APRN license. APRN licensure, and with it prescriptive authority, is issued state by state, and the Nurse Licensure Compact covers only the RN license beneath it. Prescribing controlled substances adds federal DEA registration and, in some states, a separate state controlled substance registration; the Prescriptive Authority Lookup on this site covers both for every state.`,
         },
     ];
 }
