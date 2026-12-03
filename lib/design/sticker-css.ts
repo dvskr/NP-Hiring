@@ -16,7 +16,7 @@
  * DELIVERY RULE (inventory.md 6.7): this string is a plain template literal
  * with no interpolation, rendered in a plain <style>. styled-jsx with `${}`
  * deadlocks the Turbopack route compile. Per instance values (chip fill,
- * bar width, icon ground) go in inline `style`, never in here. The absence
+ * icon ground) go in inline `style`, never in here. The absence
  * of `${` is pinned by tests/regressions/sticker-kit.test.ts.
  *
  * Tokens (inventory.md 6.1): ink, border and hard shadow #7A1C2B; berry
@@ -28,19 +28,10 @@
 /** Chip and stat fills, cycled by index (homepage constants). */
 export const STICKER_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'] as const;
 
-/** Decorative accent bar widths, cycled by index (homepage constants). */
-export const STICKER_BAR_WIDTHS = ['38%', '64%', '22%', '50%'] as const;
-
 /** Fill for the nth chip or stat; any integer index wraps around the cycle. */
 export function stickerFill(index: number): string {
   const n = STICKER_FILLS.length;
   return STICKER_FILLS[((index % n) + n) % n];
-}
-
-/** Accent bar width for the nth card; any integer index wraps around the cycle. */
-export function stickerBarWidth(index: number): string {
-  const n = STICKER_BAR_WIDTHS.length;
-  return STICKER_BAR_WIDTHS[((index % n) + n) % n];
 }
 
 export const STICKER_CSS = `
@@ -115,22 +106,7 @@ export const STICKER_CSS = `
   .stk-bar {
     margin-top: auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .stk-track {
-    flex: 1;
-    height: 4px;
-    background: rgba(122,28,43,0.12);
-    border-radius: 2px;
-    position: relative;
-    overflow: hidden;
-  }
-  .stk-fill {
-    position: absolute;
-    top: 0; left: 0; bottom: 0;
-    background: #BE185D;
-    border-radius: 2px;
+    justify-content: flex-end;
   }
   .stk-action {
     font-size: 11px;
@@ -508,8 +484,9 @@ export const STICKER_CSS = `
   .stk-cols-5 { grid-template-columns: repeat(5, 1fr); }
 
   /* Breadcrumb band above the hero: the shared Breadcrumbs component is not
-     restyled itself, only framed here (its inline colors need !important) */
-  .pseo-crumb-band { background: #FDFBF7; border-bottom: 2px solid #7A1C2B; padding: 14px 56px; }
+     restyled itself, only framed here (its inline colors need !important).
+     A hairline closes the band; no accent bar under the header. */
+  .pseo-crumb-band { background: #FDFBF7; border-bottom: 1px solid rgba(122,28,43,0.12); padding: 14px 56px; }
   .pseo-crumb-band nav { margin-bottom: 0; }
   .pseo-crumb-band nav ol { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .pseo-crumb-band .bc-link { color: #7A1C2B !important; }

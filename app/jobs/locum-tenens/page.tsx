@@ -540,7 +540,7 @@ export default async function LocumTenensJobsPage({ searchParams }: PageProps) {
               { step: '03', title: 'Tax Planning', text: 'Set up a tax home and track travel expenses, and confirm the treatment of any stipend with a tax professional.' },
               { step: '04', title: 'Housing Stipend', text: 'Decide between a housing stipend and agency-provided housing based on the assignment location.' },
             ].map(r => (
-              <div key={r.step} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+              <div key={r.step} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px', fontFamily: 'var(--font-mono)' }}>{r.step}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>{r.title}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{r.text}</p>

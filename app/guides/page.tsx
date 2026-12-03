@@ -162,7 +162,7 @@ function SingleGuides({ copies }: { readonly copies: PriceCopies }) {
                             <GuidePrice copy={copies[slug]} size="sm" withNote={false} />
                             <span className="gd-meta">{guide.pages} pages</span>
                         </div>
-                        <StickerFooter index={index} action="See chapters" />
+                        <StickerFooter action="See chapters" />
                     </Link>
                 );
             })}

@@ -8,13 +8,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: 'Helvetica',
   },
-  topBar: {
-    height: 6,
-    backgroundColor: '#DB2777',
-    marginHorizontal: -40,
-    marginTop: -40,
-    marginBottom: 30,
-  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -232,8 +225,6 @@ const InvoiceDocument = ({ data }: { data: InvoiceData }) => {
   return (
     <Document>
       <Page size="LETTER" style={styles.page}>
-        <View style={styles.topBar} />
-
         {/* Title + status stamp */}
         <View style={styles.headerRow}>
           <Text style={styles.invoiceTitle}>Invoice</Text>

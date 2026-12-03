@@ -298,7 +298,6 @@ export default function AccessibilityPage() {
                                 style={{
                                     ...clayCard,
                                     padding: '16px 20px',
-                                    borderLeft: '3px solid #BE185D',
                                 }}
                             >
                                 <p style={{ fontSize: '14.5px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>

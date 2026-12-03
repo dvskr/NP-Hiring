@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { STICKER_BAR_WIDTHS, STICKER_CSS, STICKER_FILLS, stickerBarWidth, stickerFill } from '@/lib/design/sticker-css';
+import { STICKER_CSS, STICKER_FILLS, stickerFill } from '@/lib/design/sticker-css';
 import StickerAccordion from '@/components/sticker/StickerAccordion';
 import StickerCard from '@/components/sticker/StickerCard';
 import StickerTile from '@/components/sticker/StickerTile';
@@ -114,12 +114,11 @@ describe('sticker kit: CSS delivery rule', () => {
         }
     });
 
-    it('exports the homepage chip fills and bar widths', () => {
+    it('exports the homepage chip fills, and no decorative footer bar', () => {
         expect([...STICKER_FILLS]).toEqual(['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6']);
-        expect([...STICKER_BAR_WIDTHS]).toEqual(['38%', '64%', '22%', '50%']);
         expect(stickerFill(5)).toBe('#FBCFE8');
-        expect(stickerBarWidth(7)).toBe('50%');
         expect(stickerFill(-1)).toBe('#B9EBD6');
+        expect(STICKER_CSS).not.toMatch(/\.stk-(track|fill)\b/);
     });
 });
 
@@ -167,7 +166,7 @@ describe('sticker kit: parity with /resources', () => {
     const SHARED_SELECTORS = [
         '.stk-grid', '.stk-card', 'a.stk-card', 'a.stk-card:hover', 'a.stk-card:focus-visible',
         '.stk-top', '.stk-chip', '.stk-icon', '.stk-icon-lg', '.stk-title', '.stk-desc',
-        '.stk-bar', '.stk-track', '.stk-fill', '.stk-action', '.stk-wide', '.stk-body',
+        '.stk-bar', '.stk-action', '.stk-wide', '.stk-body',
         '.stk-grid-2 > .stk-card:last-child:nth-child(odd)', '.stk-body .stk-chip',
         '.stk-more', '.stk-more:hover', '.stk-more:focus-visible',
         '.stk-stage', '.stk-stage-grid', '.stk-stage-mint', '.stk-stage-peach', '.stk-stage-blush', '.stk-stage-cream',
@@ -227,7 +226,7 @@ describe('sticker kit: new primitives', () => {
 
     it('hides the current-page crumb inside the crumb band and rules its bottom edge', () => {
         const band = leafRules(STICKER_CSS).find((r) => r.selector === '.pseo-crumb-band');
-        expect(band?.decls).toContain('border-bottom: 2px solid #7A1C2B');
+        expect(band?.decls).toContain('border-bottom: 1px solid rgba(122,28,43,0.12)');
         expect(STICKER_CSS).toMatch(/\.pseo-crumb-band nav ol li:last-child \{ position: absolute; width: 1px; height: 1px;/);
     });
 });
@@ -268,7 +267,7 @@ describe('sticker kit: server markup', () => {
         expect(linked).toMatch(/^<a [^>]*href="\/jobs"/);
         expect(linked).toMatch(/^<a [^>]*class="stk-card"/);
         expect(linked).toContain('<h3 class="stk-title font-heading">Linked</h3>');
-        expect(linked).toContain('<span class="stk-action">Open →</span>');
+        expect(linked).toContain('<span class="stk-bar" aria-hidden="true"><span class="stk-action">Open →</span></span>');
 
         const still = renderToStaticMarkup(React.createElement(StickerCard, { title: 'Static' }));
         expect(still).toMatch(/^<div class="stk-card stk-static">/);

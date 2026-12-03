@@ -482,22 +482,22 @@ export default async function VeteransPage({ searchParams }: PageProps) {
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>What You Need</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
-            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
               <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>01</span>
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>NP Certification</h3>
               <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Active national NP certification in your population focus.</p>
             </div>
-            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
               <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>02</span>
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>State License</h3>
               <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>APRN licensure and prescriptive authority.</p>
             </div>
-            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
               <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>03</span>
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>DEA Number</h3>
               <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>DEA registration for controlled substances.</p>
             </div>
-            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+            <div className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
               <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>04</span>
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>Experience</h3>
               <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Experience with veterans, or in settings that serve them, is a plus.</p>

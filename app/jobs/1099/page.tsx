@@ -548,7 +548,7 @@ export default async function IndependentContractorJobsPage({ searchParams }: Pa
               { step: '03', title: 'Tax Setup', text: 'Obtain an EIN, open a business bank account, and register for quarterly estimated tax payments with the IRS.' },
               { step: '04', title: 'Retirement Plan', text: 'Open a retirement plan of your own, such as a SEP-IRA or a Solo 401(k).' },
             ].map(r => (
-              <div key={r.step} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+              <div key={r.step} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px', fontFamily: 'var(--font-mono)' }}>{r.step}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>{r.title}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{r.text}</p>

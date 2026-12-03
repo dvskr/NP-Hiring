@@ -2,9 +2,8 @@
  * Single source of truth for the job-card HTML used in alert + saved-job-reminder
  * emails (and the preview catalog mirroring them).
  *
- * Each card has the same shape:
- *   • Accent stripe (cycles by index)
- *   • Avatar + Title + Employer
+ * Each card has the same shape (no accent stripe on its edge):
+ *   • Avatar (its colour cycles by index) + Title + Employer
  *   • Salary badge + optional Featured badge under the title
  *   • Location / JobType / Mode chips
  *   • Freshness text (left) + bulletproof Apply button (right)
@@ -83,7 +82,6 @@ export function renderJobCardHtml(job: JobCardData, index: number, isLast: boole
   return `
     <tr><td style="padding:0 40px ${isLast ? '0' : '16px'};">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-        <tr><td style="height:4px;background:${color};border-radius:14px 14px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
         <tr><td style="padding:20px 20px 18px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
             <td width="48" valign="top" style="width:48px;padding-right:14px;">

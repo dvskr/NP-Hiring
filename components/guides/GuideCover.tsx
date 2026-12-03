@@ -54,7 +54,7 @@ export default function GuideCover({ slug, width = BASE_WIDTH, className, style 
     const scale = width / BASE_WIDTH;
     const border = width < 60 ? 1 : 2;
     const shadow = Math.max(2, Math.round(6 * scale));
-    // A thumbnail too small to read prints only its colours and band.
+    // A thumbnail too small to read prints only its colours.
     const showText = width >= 56;
     return (
         <div
@@ -76,8 +76,6 @@ export default function GuideCover({ slug, width = BASE_WIDTH, className, style 
         >
             {/* Spine fold */}
             <div style={{ position: 'absolute', inset: '0 auto 0 0', width: `${10 * scale}px`, background: 'linear-gradient(90deg, rgba(0,0,0,0.28), rgba(255,255,255,0.08))' }} />
-            {/* Accent band */}
-            <div style={{ position: 'absolute', left: `${10 * scale}px`, right: 0, top: `${26 * scale}px`, height: `${Math.max(2, 4 * scale)}px`, background: palette.accent }} />
             {showText && (
                 <div style={{ position: 'absolute', inset: `${40 * scale}px ${14 * scale}px ${14 * scale}px ${22 * scale}px`, display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: `${8.5 * scale}px`, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: palette.accent }}>

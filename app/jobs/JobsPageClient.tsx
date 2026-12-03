@@ -676,9 +676,9 @@ function JobsContent({ initialJobs, initialTotal, initialPage, initialTotalPages
             )}
 
             {/* AI Search Banner — clay surface matching the rest of the
-                /jobs page (white card, soft outer shadow + inset highlight,
-                tinted left edge for status). Error state swaps the accent
-                from teal to soft red without breaking the clay aesthetic. */}
+                /jobs page (white card, soft outer shadow + inset highlight),
+                with no accent bar. The error state shows in the icon pebble,
+                which turns soft red, and in the words. */}
             {(aiResults !== null || aiLoading || aiError) && (
               <div style={{
                 marginBottom: '16px',
@@ -686,7 +686,6 @@ function JobsContent({ initialJobs, initialTotal, initialPage, initialTotalPages
                 background: '#FFFFFF',
                 borderRadius: '20px',
                 border: '1px solid rgba(255,255,255,0.5)',
-                borderLeft: `3px solid ${aiError ? '#EF4444' : '#BE185D'}`,
                 boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap',
               }}>

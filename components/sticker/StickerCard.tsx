@@ -10,7 +10,7 @@ interface StickerCardProps {
   href?: string;
   /** Clay chip text in the top row. */
   chip?: string;
-  /** Position in the grid; drives the chip fill and the accent bar width cycle. */
+  /** Position in the grid; drives the chip fill cycle. */
   index?: number;
   icon?: StickerIcon;
   title: ReactNode;
@@ -28,7 +28,7 @@ interface StickerCardProps {
 
 /**
  * The sticker card (inventory.md 6.2): white face, 2px oxblood border, 5px
- * hard shadow, chip and icon row, Lora title, muted description, accent bar.
+ * hard shadow, chip and icon row, Lora title, muted description, action word.
  */
 export default function StickerCard({
   href,
@@ -56,7 +56,7 @@ export default function StickerCard({
       <Heading className="stk-title font-heading">{title}</Heading>
       {desc && <p className="stk-desc">{desc}</p>}
       {children}
-      {action && <StickerFooter index={index} action={action} />}
+      {action && <StickerFooter action={action} />}
     </>
   );
 

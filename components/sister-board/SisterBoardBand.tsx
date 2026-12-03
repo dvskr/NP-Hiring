@@ -1,6 +1,6 @@
 import { Building2, Search, type LucideIcon } from 'lucide-react';
 import { sisterBoard, type SisterBoardCampaign, type SisterBoardPath } from '@/config/sister-board';
-import { STICKER_BAR_WIDTHS, STICKER_FILLS } from '@/lib/design/sticker-css';
+import { STICKER_FILLS } from '@/lib/design/sticker-css';
 import { sisterBoardUrl } from '@/lib/sister-board';
 import SisterBoardLink from './SisterBoardLink';
 
@@ -11,7 +11,7 @@ import SisterBoardLink from './SisterBoardLink';
  * the powder-blue employer band and the cream blog tape, so it never merges
  * with a neighbour. The cards copy the homepage sticker anatomy (the free
  * tools band in app/page.tsx): white face, 2px #7A1C2B border, hard 5px
- * shadow, clay chip, Lora title, accent bar beside the action word.
+ * shadow, clay chip, Lora title, the action word pinned to the foot.
  *
  * The section carries data-sister-board: the E2E donor-copy guards skip that
  * marker and nothing else, because this band names the other board on purpose.
@@ -123,22 +123,7 @@ export const SISTER_BOARD_BAND_CSS = `
   .sb-card__bar {
     margin-top: auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .sb-card__track {
-    flex: 1;
-    height: 4px;
-    background: rgba(122,28,43,0.12);
-    border-radius: 2px;
-    position: relative;
-    overflow: hidden;
-  }
-  .sb-card__fill {
-    position: absolute;
-    top: 0; left: 0; bottom: 0;
-    background: #BE185D;
-    border-radius: 2px;
+    justify-content: flex-end;
   }
   .sb-card__open {
     font-size: 11px;
@@ -211,9 +196,6 @@ export default function SisterBoardBand() {
                                 <h3 id={titleId} className="sb-card__title font-heading">{card.title}</h3>
                                 <p className="sb-card__desc">{card.desc}</p>
                                 <span className="sb-card__bar">
-                                    <span className="sb-card__track" aria-hidden="true">
-                                        <span className="sb-card__fill" style={{ width: STICKER_BAR_WIDTHS[i % STICKER_BAR_WIDTHS.length] }} />
-                                    </span>
                                     <span className="sb-card__open">{card.action} →</span>
                                 </span>
                             </SisterBoardLink>

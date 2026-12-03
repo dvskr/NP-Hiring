@@ -468,7 +468,7 @@ export default async function FullTimePage({ searchParams }: PageProps) {
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>What You Need</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
             {[{ n: '01', t: 'NP Certification', d: 'Active national NP certification in your specialty.' }, { n: '02', t: 'State License', d: 'APRN licensure and prescriptive authority in the state of the role.' }, { n: '03', t: 'DEA Registration', d: 'Employers list DEA registration when the role prescribes controlled substances.' }, { n: '04', t: 'Experience', d: 'Listings state the clinical experience they expect; some welcome new graduates.' }].map(item => (
-              <div key={item.n} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+              <div key={item.n} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>{item.n}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>{item.t}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{item.d}</p>

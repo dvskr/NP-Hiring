@@ -242,7 +242,7 @@ interface StepsBandProps {
 
 const MAX_STEP_COLUMNS = 4;
 
-/** Numbered steps as clay cards with the berry top rule, the number above the title. */
+/** Numbered steps as clay cards, the number above the title. */
 export function StepsBand({ steps, headingLevel = 3, className }: StepsBandProps) {
   if (steps.length === 0) return null;
   const Heading = `h${headingLevel}` as const;
@@ -255,7 +255,7 @@ export function StepsBand({ steps, headingLevel = 3, className }: StepsBandProps
           <div
             key={step.title}
             className="pseo-clay-card"
-            style={{ ...clayCard, padding: '28px 24px', borderTop: `3px solid ${CLAY_ACCENT}` }}
+            style={{ ...clayCard, padding: '28px 24px' }}
           >
             <span
               style={{
