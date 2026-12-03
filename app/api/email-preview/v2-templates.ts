@@ -5,6 +5,8 @@ import {
   V2, SANS, SERIF,
 } from '@/lib/email-templates-v2';
 import { brand } from '@/config/brand';
+// The sample titles print as the real job cards print them (lib/utils/render-job-card.ts).
+import { displayJobTitle } from '@/lib/display-job-title';
 import { SALARY_GUIDE_EDITION_YEAR } from '@/app/api/salary-guide/pdf-availability';
 
 // (brand.assets.storageBase is no longer referenced here — the salary-guide
@@ -178,7 +180,7 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
                   <div style="width:48px;height:48px;border-radius:12px;background:${j.color};color:#fff;font-size:20px;font-weight:700;text-align:center;line-height:48px;letter-spacing:-0.5px;">${j.o[0]}</div>
                 </td>
                 <td valign="top" style="width:auto;">
-                  <a href="${BASE_URL}/jobs" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">${j.t}</a>
+                  <a href="${BASE_URL}/jobs" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">${displayJobTitle(j.t)}</a>
                   <p style="margin:4px 0 0;font-family:${SANS};font-size:13px;font-weight:500;color:${V2.textMuted};">${j.o}</p>
                 </td>
               </tr></table>
@@ -530,7 +532,7 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
                   <div style="width:48px;height:48px;border-radius:12px;background:#DB2777;color:#fff;font-size:20px;font-weight:700;text-align:center;line-height:48px;letter-spacing:-0.5px;">M</div>
                 </td>
                 <td valign="top" style="width:auto;">
-                  <a href="${BASE_URL}/jobs" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">Remote PMHNP &#8212; Telehealth Platform</a>
+                  <a href="${BASE_URL}/jobs" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">${displayJobTitle('Remote PMHNP \u2014 Telehealth Platform')}</a>
                   <p style="margin:4px 0 0;font-family:${SANS};font-size:13px;font-weight:500;color:${V2.textMuted};">MindPath Health</p>
                 </td>
               </tr></table>
