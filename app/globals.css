@@ -944,10 +944,15 @@ footer {
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
+/* No accent bar on a quote: the typography plugin's left quote border is
+   turned off, and a soft tint with even padding marks the quote instead. */
 .prose blockquote {
   font-family: var(--font-heading);
   font-style: italic;
-  border-left: 3px solid var(--color-primary);
+  border-left: none;
+  padding: 0.75em 1em;
+  background: var(--bg-secondary);
+  border-radius: 8px;
   color: var(--text-secondary);
 }
 .prose a {

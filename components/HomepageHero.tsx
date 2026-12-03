@@ -317,7 +317,7 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
                                 style={{ border: 'none', background: 'transparent', width: '100%', fontSize: '16px', fontWeight: 600, color: '#1f2937', textAlign: 'left' }}
                             />
                         </div>
-                        <div className="ns-search-divider" style={{ width: '3px', background: OXBLOOD, flexShrink: 0 }} />
+                        <div className="ns-search-divider" style={{ width: '1px', background: 'rgba(122,28,43,0.18)', flexShrink: 0 }} />
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '15px 18px', flex: 1, minWidth: 0 }}>
                             <MapPin size={18} style={{ color: '#9b8291', flexShrink: 0 }} aria-hidden="true" />
                             <input
@@ -341,7 +341,6 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
                                 fontWeight: 700,
                                 letterSpacing: '0.02em',
                                 border: 'none',
-                                borderLeft: `3px solid ${OXBLOOD}`,
                                 cursor: 'pointer',
                                 flexShrink: 0,
                                 transition: 'background 0.2s ease',
@@ -518,7 +517,7 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
                 }
                 @media (max-width: 560px) {
                     .ns-search-bar { flex-direction: column; }
-                    .ns-search-divider { width: 100% !important; height: 3px; }
+                    .ns-search-divider { width: 100% !important; height: 1px; }
                     .ns-search-btn { padding: 14px 26px !important; }
                 }
             `}</style>

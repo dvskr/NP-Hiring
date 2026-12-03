@@ -69,7 +69,6 @@ export const GUIDE_PREVIEW_CSS = `
     margin: 28px 0 0;
     padding: 14px 16px;
     background: #FBE7EE;
-    border-left: 4px solid #BE185D;
     font-size: 13.5px;
     line-height: 1.6;
     color: #5A4A42;

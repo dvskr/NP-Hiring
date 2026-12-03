@@ -161,7 +161,6 @@ body #main-content:has(.nb-404) {
   margin: 0;
   padding: 0 26px;
   border: none;
-  border-left: 3px solid var(--nb-ox);
   background: var(--nb-berry);
   color: #FFFFFF;
   font-size: 16px;
@@ -283,9 +282,6 @@ body #main-content:has(.nb-404) {
 .nb-sheet__col {
   min-width: 0;
   padding: 26px 28px 30px;
-}
-.nb-sheet__col + .nb-sheet__col {
-  border-left: 3px solid var(--nb-ox);
 }
 .nb-sheet__title {
   margin: 0 0 16px;
@@ -480,10 +476,6 @@ body #main-content:has(.nb-404) {
   .nb-sheet__col {
     padding: 22px 20px 24px;
   }
-  .nb-sheet__col + .nb-sheet__col {
-    border-left: none;
-    border-top: 3px solid var(--nb-ox);
-  }
   .nb-404__ways {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -504,8 +496,6 @@ body #main-content:has(.nb-404) {
   .nb-404__go {
     justify-content: center;
     height: 50px;
-    border-left: none;
-    border-top: 3px solid var(--nb-ox);
   }
 }
 

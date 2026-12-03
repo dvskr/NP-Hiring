@@ -1,6 +1,6 @@
 import type { ListingFacts } from '@/lib/pseo/listing-facts';
 import { ANSWER_FIRST_REVIEWED, formatReviewedDate, newestListingDate } from '@/lib/pseo/answer-first';
-import { CLAY_ACCENT, CLAY_INK, CLAY_MUTED, clayCard } from './clay';
+import { CLAY_INK, CLAY_MUTED, clayCard } from './clay';
 
 interface AnswerFirstProps {
   /** The 40 to 60 word answer (lib/pseo/answer-first.ts holds the window). */
@@ -23,7 +23,7 @@ export default function AnswerFirst({ answer, facts, reviewedLabel = 'Copy revie
   const newest = newestListingDate(facts);
   return (
     <section aria-label="Quick answer" className="pseo-answer-first" style={{ maxWidth: '1440px', margin: '0 auto', padding: '28px 24px 0' }}>
-      <div style={{ ...clayCard, maxWidth: '880px', padding: '22px 26px', borderLeft: `4px solid ${CLAY_ACCENT}` }}>
+      <div style={{ ...clayCard, maxWidth: '880px', padding: '22px 26px' }}>
         <p className="pseo-answer-text" style={{ margin: 0, fontSize: '16.5px', lineHeight: 1.7, color: CLAY_INK }}>{answer}</p>
         <p style={{ margin: '10px 0 0', fontSize: '12.5px', lineHeight: 1.5, color: CLAY_MUTED }}>
           {reviewedLabel} <time dateTime={ANSWER_FIRST_REVIEWED}>{formatReviewedDate()}</time>.{' '}

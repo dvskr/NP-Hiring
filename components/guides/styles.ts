@@ -143,7 +143,6 @@ export const GUIDES_CSS = `
     background-color: #FBE7EE;
     background-image: radial-gradient(rgba(122,28,43,0.18) 1.2px, transparent 1.4px);
     background-size: 22px 22px;
-    border-right: 2px solid #7A1C2B;
   }
   .gd-hero-copy { padding: 36px 32px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
   .gd-hero-title { font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.15; text-transform: uppercase; color: #7A1C2B; margin: 0; }
@@ -215,7 +214,6 @@ export const GUIDES_CSS = `
   }
   @media (max-width: 860px) {
     .gd-hero { grid-template-columns: 1fr; }
-    .gd-hero-art { border-right: 0; border-bottom: 2px solid #7A1C2B; }
     .gd-split { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {

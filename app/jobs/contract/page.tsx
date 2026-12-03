@@ -524,7 +524,7 @@ export default async function ContractPage({ searchParams }: PageProps) {
               { num: '03', title: 'DEA Number', desc: 'DEA registration if your role involves prescribing controlled substances.' },
               { num: '04', title: 'Experience', desc: `Clinical experience in ${brand.niche.adjective} settings.` },
             ].map(item => (
-              <div key={item.num} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+              <div key={item.num} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>{item.num}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>{item.title}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>

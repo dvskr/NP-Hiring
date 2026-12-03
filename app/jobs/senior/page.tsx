@@ -510,7 +510,7 @@ export default async function SeniorPage({ searchParams }: PageProps) {
               { num: '03', title: 'Leadership Track', desc: 'Demonstrated experience in team supervision, program development, or clinical operations.' },
               { num: '04', title: 'Specialty Depth', desc: 'Expertise in a focused area: acute care, oncology, cardiology, or geriatrics.' },
             ].map(item => (
-              <div key={item.num} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px', borderTop: '3px solid #BE185D' }}>
+              <div key={item.num} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>{item.num}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>{item.title}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>

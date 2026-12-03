@@ -816,7 +816,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: INK, textAlign: 'center', marginBottom: '40px' }}>
             Getting Started in {metro.city}
           </h2>
-          <div className="metro-card" style={{ ...clayCard, padding: '28px 24px', borderTop: `3px solid ${ACCENT}`, maxWidth: '640px', margin: '0 auto' }}>
+          <div className="metro-card" style={{ ...clayCard, padding: '28px 24px', maxWidth: '640px', margin: '0 auto' }}>
             <h3 style={{ fontSize: '15px', fontWeight: 700, color: INK, marginBottom: '8px' }}>Licensure</h3>
             <p style={{ fontSize: '13px', color: BODY, lineHeight: 1.6, margin: 0 }}>{buildLicensureText(metro, licensureNote)}</p>
           </div>

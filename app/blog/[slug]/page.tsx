@@ -765,7 +765,6 @@ export default async function BlogPostPage({ params }: Props) {
                             padding: '16px 20px',
                             background: 'rgba(232,108,44,0.06)',
                             border: '1px solid rgba(232,108,44,0.18)',
-                            borderLeft: '3px solid #E86C2C',
                             borderRadius: '6px',
                             fontSize: '13px',
                             lineHeight: 1.6,

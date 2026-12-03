@@ -255,9 +255,6 @@
   cursor: pointer;
   transition: background-color 0.14s ease;
 }
-.nb-role + .nb-role {
-  border-left: 2px solid var(--nb-ox);
-}
 .nb-role[aria-pressed='true'] {
   background: var(--nb-mint);
 }

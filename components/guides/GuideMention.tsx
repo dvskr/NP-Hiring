@@ -23,7 +23,6 @@ export default function GuideMention({ mention }: { readonly mention: BlogGuideM
                 padding: '16px 20px',
                 background: '#FBF2E6',
                 border: '1px solid rgba(122,28,43,0.18)',
-                borderLeft: '4px solid #BE185D',
                 fontSize: '15px',
                 lineHeight: 1.65,
                 color: '#2b1a1e',

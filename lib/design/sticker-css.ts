@@ -508,8 +508,9 @@ export const STICKER_CSS = `
   .stk-cols-5 { grid-template-columns: repeat(5, 1fr); }
 
   /* Breadcrumb band above the hero: the shared Breadcrumbs component is not
-     restyled itself, only framed here (its inline colors need !important) */
-  .pseo-crumb-band { background: #FDFBF7; border-bottom: 2px solid #7A1C2B; padding: 14px 56px; }
+     restyled itself, only framed here (its inline colors need !important).
+     A hairline closes the band; no accent bar under the header. */
+  .pseo-crumb-band { background: #FDFBF7; border-bottom: 1px solid rgba(122,28,43,0.12); padding: 14px 56px; }
   .pseo-crumb-band nav { margin-bottom: 0; }
   .pseo-crumb-band nav ol { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .pseo-crumb-band .bc-link { color: #7A1C2B !important; }

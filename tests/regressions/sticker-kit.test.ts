@@ -227,7 +227,7 @@ describe('sticker kit: new primitives', () => {
 
     it('hides the current-page crumb inside the crumb band and rules its bottom edge', () => {
         const band = leafRules(STICKER_CSS).find((r) => r.selector === '.pseo-crumb-band');
-        expect(band?.decls).toContain('border-bottom: 2px solid #7A1C2B');
+        expect(band?.decls).toContain('border-bottom: 1px solid rgba(122,28,43,0.12)');
         expect(STICKER_CSS).toMatch(/\.pseo-crumb-band nav ol li:last-child \{ position: absolute; width: 1px; height: 1px;/);
     });
 });
