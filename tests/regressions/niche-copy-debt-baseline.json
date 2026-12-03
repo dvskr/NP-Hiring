@@ -89,6 +89,7 @@
   "lib/consent.ts": 8,
   "lib/deduplicator.ts": 4,
   "lib/description-cleaner.ts": 1,
+  "lib/display-job-title.ts": 6,
   "lib/email-templates-v2.ts": 2,
   "lib/experience-inference.ts": 2,
   "lib/experience-label.ts": 1,
