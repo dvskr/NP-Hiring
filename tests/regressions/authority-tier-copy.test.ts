@@ -293,8 +293,10 @@ describe('5. meta descriptions and hero decks attribute the tier, built the way 
         const cityName = city?.name ?? 'Anytown';
         const stateCode = city?.stateCode ?? STATE_CODES[stateName];
         const built = {
-            // app/jobs/state/[state]/page.tsx: generateMetadata, and the
-            // heroDescription CategoryHero renders as visible text.
+            // app/jobs/state/[state]/page.tsx generateMetadata. Its hero deck
+            // is the answer-first opening since 2026-12-03 ("AANP classifies
+            // X as a Y state."), held to the same BARE_TIER and rule wording
+            // bans in tests/regressions/state-hub-answer-first.test.ts.
             hubMeta: buildHubDescription({ stateName, facts, authorityDescription: getStatePracticeAuthority(stateName)?.description ?? null, topCategories: [] }),
             // lib/pseo/setting-state-template.tsx generateMetadata.
             settingState: buildSettingStateDescription({ label: 'Remote', slug: 'remote', stateName, facts, authorityDescription: env?.authorityDescription ?? null, statsAsOf: null }),

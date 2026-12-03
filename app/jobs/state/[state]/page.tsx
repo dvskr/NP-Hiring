@@ -83,6 +83,25 @@ import { countHubLiveDataSections } from '@/lib/pseo/state-hub-index';
 import { getNearbyStates, getPracticeEnvironment, isLicenseGuideLive } from '@/lib/pseo/practice-environment';
 import { getStatePayBenchmark, publishableSalaryStateNames } from '@/lib/salary-state-pool';
 import { buildLicenseGuideSteps, getLicenseGuideState } from '@/lib/blog-license-guides';
+import { blsStateWage } from '@/lib/salary-guide-bls-states';
+// The answer-first layer (SEO, AEO and GEO pass, 2026-12-03): the opening
+// under the H1, the question sections, the facts table and the People Also
+// Ask FAQ entries. Its header holds the truth rules every answer follows.
+import {
+  buildStateHubDatesLine,
+  buildStateHubDemandAnswer,
+  buildStateHubGlanceRows,
+  buildStateHubLicenseAnswer,
+  buildStateHubOpening,
+  buildStateHubPaaFaqs,
+  buildStateHubPayAnswer,
+  buildStateHubPracticeAnswer,
+  buildStateHubSources,
+  stateHubGlanceHeading,
+  stateHubQuestions,
+  type StateHubAnswerInput,
+} from '@/lib/pseo/state-hub-answers';
+import StateHubGlance from './StateHubGlance';
 import {
   ClayStyles,
   EmployerRoster,
@@ -399,6 +418,19 @@ function withBoardLink(text: string, boardName: string, boardUrl: string): React
   );
 }
 
+/** The text with the first mention of a cited source linked to it (a new tab, never nofollow). */
+function withExternalLink(text: string, link: { label: string; href: string }): React.ReactNode {
+  const at = text.indexOf(link.label);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <a href={link.href} target="_blank" rel="noopener noreferrer" style={clayLink}>{link.label}</a>
+      {text.slice(at + link.label.length)}
+    </>
+  );
+}
+
 /**
  * State-specific job listings page
  */
@@ -544,12 +576,30 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
   const newGradHref = categoryStateHref('new-grad') ?? '/jobs/new-grad';
   const payVariant = { kind: 'location', scopeName: stateName, scopeNoun: 'state' } as const;
   const paySentence = postedPaySentence(payVariant, facts);
+  // The overview bento renders only when one of its cards does: its pay and
+  // practice cards moved to the question band, which always renders.
+  const overviewCards = Boolean(workModeSentence || settingsSentence || recencySentence);
 
   // Practice authority (bento) and licensure path (HUB-S8) from the datasets.
   const practiceAuthority = getStatePracticeAuthority(stateName);
   const practiceEnv = getPracticeEnvironment(stateName);
   const licenseState = getLicenseGuideState(stateSlug);
   const licenseSteps = licenseState ? buildLicenseGuideSteps(licenseState) : [];
+
+  // Answer first: one input for every answer on the page, read from the
+  // live facts, the state's practice environment and its BLS OEWS row.
+  const answerInput: StateHubAnswerInput = {
+    stateName,
+    stateCode,
+    facts,
+    env: practiceEnv,
+    bls: blsStateWage(stateName),
+  };
+  const questions = stateHubQuestions(stateName);
+  const payAnswer = buildStateHubPayAnswer(answerInput);
+  const practiceAnswer = buildStateHubPracticeAnswer(practiceEnv);
+  const licenseAnswer = buildStateHubLicenseAnswer(practiceEnv);
+  const demandAnswer = buildStateHubDemandAnswer(answerInput);
 
   // HUB-S9: nearby states with their canonical counts; the table links a
   // hub only at 1 or more jobs (its own render gate).
@@ -575,19 +625,20 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
   const dioramaSrc = stateDioramaSrc(stateSlug);
   const heroImage = dioramaSrc ?? STATE_HERO_FALLBACK.src;
   const heroBgColor = dioramaSrc ? stateDioramaBg(stateSlug) : STATE_HERO_FALLBACK.bg;
-  // HUB-removals: the generic hero description is replaced by the live
-  // summary the metadata also carries (employers, cities, authority, median).
-  const heroDescription = buildHubDescription({
-    stateName,
-    facts,
-    topCategories: topCategoryLabels,
-  });
+  // HUB-removals replaced the generic hero description with the live
+  // summary; the answer-first pass (2026-12-03) made the deck, the first
+  // text under the H1, a 40 to 60 word answer to the hub's query: the live
+  // count, AANP's tier and the state's BLS median annual wage. The meta
+  // description stays the shorter summary (buildHubDescription above).
+  const openingAnswer = buildStateHubOpening(answerInput);
 
   // ONE array feeds both the visible FAQ accordion and the FAQPage JSON-LD
   // (HUB-S10): every entry inside buildHubFaqs is conditional on the facts
   // it cites, so a question whose render condition fails is absent from
   // the markup and the schema at once, and the schema can never emit a
-  // stub that mismatches the visible answer (B48/B52).
+  // stub that mismatches the visible answer (B48/B52). The People Also Ask
+  // pay and demand questions join the same array, answered by the builders
+  // their question sections render.
   const stateFaqs = [
     ...buildHubFaqs({
       stateName,
@@ -596,6 +647,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
       categoryRows,
       stepNames: licenseSteps.map((step) => step.name),
     }),
+    ...buildStateHubPaaFaqs(answerInput),
   ];
 
   const crumbs = [
@@ -626,6 +678,10 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
   const cardHead: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' };
   const body: React.CSSProperties = { fontSize: '14px', color: '#5A4A42', margin: '0 0 10px', lineHeight: 1.65 };
   const muted: React.CSSProperties = { fontSize: '12.5px', color: '#7A6A62', margin: 0, lineHeight: 1.5 };
+  /* A question card's H2, sized as the cards' own titles, and the direct
+     answer that opens every question section. */
+  const questionTitle: React.CSSProperties = { fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 10px', lineHeight: 1.3 };
+  const answerLead: React.CSSProperties = { fontSize: '15px', fontWeight: 600, color: '#1A2E35', margin: '0 0 10px', lineHeight: 1.6 };
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#FDFBF7' }}>
@@ -679,7 +735,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
             : []),
           { value: `${stats.uniqueEmployerCount}`, label: pluralize(stats.uniqueEmployerCount, 'employer') },
         ]}
-        description={heroDescription}
+        description={openingAnswer}
         ctaLabel={`Browse ${stateName} Jobs`}
         ctaHref="#listings"
         secondaryCtaLabel="Set Alert"
@@ -771,6 +827,18 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
         </div>
       </div>
 
+      {/* At a glance (answer-first pass): one row per fact the state has
+          data for, each beside its source, then the linked sources and the
+          dates, each labelled for what it is (the listings recount is the
+          facts loader's own timestamp, never an editorial review date). */}
+      <StateHubGlance
+        heading={stateHubGlanceHeading(stateName)}
+        stateName={stateName}
+        rows={buildStateHubGlanceRows(answerInput)}
+        sources={buildStateHubSources(answerInput)}
+        datesLine={buildStateHubDatesLine(answerInput)}
+      />
+
       {/* HUB-S2 and S3: where the roles are, by city and by category */}
       {(citiesSentences || categoriesSentence) && (
         <div style={{ padding: '8px 0 48px' }}>
@@ -815,6 +883,79 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
         </div>
       )}
 
+      {/* QUESTIONS (answer-first pass, 2026-12-03): what people search
+          about this state, each an H2 whose first paragraph is the direct
+          answer, then the detail. Pay leads with the state's BLS median and
+          keeps the HUB-S7 posted pay card as its detail; practice answers
+          with the state's own details string and the license guide's
+          verdict, never the AANP tier alone; demand states only the live
+          count here and the national BLS projection, named national. The
+          pay and practice cards were ROW 1 of the overview bento below. */}
+      <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 100%)', padding: '48px 0' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
+          <p style={eyebrow}>Pay, practice and demand in {stateName}</p>
+          <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
+            {/* ROW 1: pay (8col, the picture beside the answer) + HUB-S7
+                posted pay (4col): the gated median with its middle half, or
+                below the gate the counted sentence with the BLS cite. With
+                no posting stating a salary the card is omitted and the pay
+                answer states the publishing rule itself. */}
+            <section aria-labelledby="pay" className="cat-bento-hero-1 cat-bento-card" style={{ ...clayCard, gridColumn: paySentence ? 'span 8' : 'span 12', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+              <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <h2 id="pay" style={questionTitle}>{questions.pay}</h2>
+                <p style={answerLead}>{payAnswer.lead}</p>
+                {(payAnswer.comparison || !paySentence) && (
+                  <p style={body}>{[payAnswer.comparison, paySentence ? null : payAnswer.postedPay].filter(Boolean).join(' ')}</p>
+                )}
+                <ul style={{ ...clayList, margin: '6px 0 0' }}>
+                  <li style={clayRow(false)}>
+                    <Link href={`/salary-guide/${stateSlug}`} style={clayLink}>See the {stateName} salary guide</Link>
+                  </li>
+                  <li style={clayRow(true)}>
+                    <Link href="/resources/np-vs-pa" style={clayLink}>How {NP} and PA pay compare</Link>
+                  </li>
+                </ul>
+              </div>
+              <ImmersiveImage src={ART_SALARY} alt="" minHeight={240} />
+            </section>
+            {paySentence && (
+              <div className="cat-bento-hero-2" style={{ gridColumn: 'span 4', display: 'grid', alignContent: 'start' }}>
+                <PostedPay
+                  variant={payVariant}
+                  facts={facts}
+                  title={`Posted pay in ${stateName}`}
+                  className="cat-bento-card"
+                />
+              </div>
+            )}
+
+            {/* ROW 2: practice (8col, the picture beside the answer) + demand
+                (4col). The AANP chip names the tier only; the answer is the
+                state's own rule. */}
+            {practiceAuthority && practiceAnswer && (
+              <section aria-labelledby="practice" className="cat-bento-hero-1 cat-bento-card" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <h2 id="practice" style={questionTitle}>{questions.practice}</h2>
+                  <p style={answerLead}>{practiceAnswer.lead}</p>
+                  {practiceAnswer.rest && <p style={body}>{practiceAnswer.rest}</p>}
+                  {practiceAnswer.verdict && <p style={body}>{practiceAnswer.verdict}</p>}
+                  <span style={{ display: 'inline-block', width: 'fit-content', padding: '4px 14px', borderRadius: '12px', fontSize: '12px', fontWeight: 700, background: practiceAuthority.authority === 'full' ? '#D1FAE5' : practiceAuthority.authority === 'reduced' ? '#FEF3C7' : '#FEE2E2', color: practiceAuthority.authority === 'full' ? '#065F46' : practiceAuthority.authority === 'reduced' ? '#92400E' : '#991B1B' }}>
+                    AANP classification: {getAuthorityLabel(practiceAuthority.authority)}
+                  </span>
+                  <Link href={`/scope-of-practice#${stateSlug}`} style={{ ...clayLink, fontSize: '13px', marginTop: '12px' }}>Compare practice rules in every state</Link>
+                </div>
+                <ImmersiveImage src={ART_PRACTICE} alt="" minHeight={240} />
+              </section>
+            )}
+            <section aria-labelledby="demand" className="cat-bento-wide cat-bento-card" style={{ ...clayCard, gridColumn: practiceAuthority && practiceAnswer ? 'span 4' : 'span 12', padding: '28px' }}>
+              <h2 id="demand" style={questionTitle}>{questions.demand}</h2>
+              <p style={answerLead}>{demandAnswer.lead}</p>
+              <p style={{ ...body, margin: 0 }}>{withExternalLink(demandAnswer.detail, demandAnswer.source)}</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
       {/* BENTO: State Overview */}
       <div style={{ background: 'linear-gradient(180deg, #FFF8F0 0%, #FDFBF7 100%)', padding: '48px 0' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
@@ -824,45 +965,11 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
           {/* P1 #11: per-state narrative block, deterministic prose built from
               practice authority data, the gated median, live category and
               city inventory and NLC membership. */}
-          <p style={{ fontSize: '15px', color: '#5A4A42', maxWidth: '820px', margin: '0 auto 48px', lineHeight: 1.8 }}>{stateNarrative}</p>
+          <p style={{ fontSize: '15px', color: '#5A4A42', maxWidth: '820px', margin: overviewCards ? '0 auto 48px' : '0 auto', lineHeight: 1.8 }}>{stateNarrative}</p>
 
+          {overviewCards && (
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
-            {/* ROW 1: Practice Authority (8col) + HUB-S7 posted pay (4col) */}
-            {practiceAuthority && (
-              <div className="cat-bento-hero-1" style={{ ...clayCard, gridColumn: paySentence ? 'span 8' : 'span 12', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-                <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>Practice Authority</h3>
-                  <p style={{ fontSize: '14px', color: '#5A4A42', margin: '0 0 12px', lineHeight: 1.6 }}>
-                    {practiceAuthority.details}
-                  </p>
-                  <span style={{ display: 'inline-block', width: 'fit-content', padding: '4px 14px', borderRadius: '12px', fontSize: '12px', fontWeight: 700, background: practiceAuthority.authority === 'full' ? '#D1FAE5' : practiceAuthority.authority === 'reduced' ? '#FEF3C7' : '#FEE2E2', color: practiceAuthority.authority === 'full' ? '#065F46' : practiceAuthority.authority === 'reduced' ? '#92400E' : '#991B1B' }}>
-                    AANP classification: {getAuthorityLabel(practiceAuthority.authority)}
-                  </span>
-                </div>
-                <ImmersiveImage src={ART_PRACTICE} alt="" minHeight={240} />
-              </div>
-            )}
-
-            {/* HUB-S7: the gated median with its middle half, or below the
-                gate the counted sentence with the BLS cite; nothing when no
-                posting states a salary. The picture sits in its own frame so
-                the pay card is never nested inside a second clay surface. */}
-            {paySentence && (
-              <div className="cat-bento-hero-2" style={{ gridColumn: 'span 4', display: 'grid', gap: '14px', alignContent: 'start' }}>
-                <div className="cat-bento-card" style={{ ...clayCard, padding: '0', overflow: 'hidden', display: 'grid' }}>
-                  <ImmersiveImage src={ART_SALARY} alt="" minHeight={200} />
-                </div>
-                <PostedPay
-                  variant={payVariant}
-                  facts={facts}
-                  title={`Posted pay in ${stateName}`}
-                  salaryGuide={{ href: `/salary-guide/${stateSlug}`, renders: true, label: `See the ${stateName} salary guide` }}
-                  className="cat-bento-card"
-                />
-              </div>
-            )}
-
-            {/* ROW 2: HUB-S4 work mode and schedule, an icon well per work
+            {/* ROW 1: HUB-S4 work mode and schedule, an icon well per work
                 mode with a live count (zero buckets omitted). Replaces the
                 four generic setting tiles. The glyphs are decorative; the
                 heading and the sentences carry the meaning. */}
@@ -900,7 +1007,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
               </div>
             )}
 
-            {/* ROW 3: HUB-S5 clinical settings (4col) + HUB-S6 recency (8col,
+            {/* ROW 2: HUB-S5 clinical settings (4col) + HUB-S6 recency (8col,
                 replaces the Growth card and the second alert card) */}
             {settingsSentence && (
               <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 4', padding: '24px 22px' }}>
@@ -942,6 +1049,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
 
@@ -950,7 +1058,21 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
         <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 100%)', padding: '48px 0' }}>
           <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
             <p style={eyebrow}>Licensure and nearby states</p>
-            <h2 className="font-lora" style={bandTitle}>Practicing in {stateName}</h2>
+            {/* Answer first: the band answers "how do you get a license in
+                {state}", so its heading asks it and the first paragraph
+                answers it, the board linked; the compact sentence covers the
+                RN license beneath the APRN one. */}
+            {licenseState && licenseAnswer ? (
+              <>
+                <h2 id="license" className="font-lora" style={{ ...bandTitle, marginBottom: '16px' }}>{questions.license}</h2>
+                <p style={{ fontSize: '15px', color: '#5A4A42', maxWidth: '820px', margin: '0 auto 36px', lineHeight: 1.75 }}>
+                  {withBoardLink(licenseAnswer.lead, licenseState.boardName, licenseState.boardUrl)}
+                  {licenseAnswer.compact && ` ${licenseAnswer.compact}`}
+                </p>
+              </>
+            ) : (
+              <h2 className="font-lora" style={bandTitle}>Practicing in {stateName}</h2>
+            )}
             <div className={`pseo-clay-grid${licenseState && nearbyWithJobs.length > 0 ? ' pseo-clay-cols-2' : ''}`}>
               {licenseState && (
                 <div className="cat-bento-card" style={{ ...clayCard, padding: '28px' }}>
