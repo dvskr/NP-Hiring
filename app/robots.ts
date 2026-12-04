@@ -51,11 +51,20 @@ const PUBLIC_ALLOW = [
 ]
 
 // ── Disallow lists ───────────────────────────────────────────────────
+// The Sentry tunnel (tunnelRoute in next.config.ts). The browser SDK posts
+// its events to it from every rendered page, so a crawler that runs the
+// page's JavaScript posted to it too: in the request log of 2026-12-03 to 04
+// a large share of Googlebot's requests were POST /monitoring, never a page.
+// Every rule group below disallows it (the blocked group disallows '/').
+// Pinned by tests/lib/crawler-policy.test.ts against tunnelRoute.
+const SENTRY_TUNNEL_PATH = '/monitoring'
+
 // Full disallow list — applied to `*` AND every named AI/search crawler.
 // Token-based URLs (edit, checkout, unsubscribe, password reset) must never
 // be crawled or trained on. Internal Next.js data routes too. The account
 // pages above are deliberately absent (TECH-05).
 const FULL_DISALLOW = [
+  SENTRY_TUNNEL_PATH,
   // Block all other API routes. The /api/sitemaps/ and /api/og allows in
   // PUBLIC_ALLOW above carve out the public sub-routes; everything else
   // under /api/ is blocked here. The previous list emitted dead lines for
@@ -130,6 +139,7 @@ const SOCIAL_DISALLOW = [
   // (every og:image on the site) out-matches this prefix. See the rule
   // block comment before it's tempted back to a bare `allow: '/'`.
   '/api/',
+  SENTRY_TUNNEL_PATH,
   '/admin',
   '/dashboard',
   '/auth',
@@ -251,6 +261,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/', ...PUBLIC_ALLOW],
         disallow: [
           '/api/',
+          SENTRY_TUNNEL_PATH,
           '/admin',
           '/dashboard',
           '/auth',

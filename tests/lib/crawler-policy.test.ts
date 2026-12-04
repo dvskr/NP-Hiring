@@ -102,6 +102,27 @@ describe('robots.txt', () => {
         const all = rules.flatMap(agentsOf);
         expect(new Set(all).size).toBe(all.length);
     });
+
+    it('keeps every rule group off the Sentry tunnel, the tunnelRoute in next.config.ts (2026-12-04)', () => {
+        // The browser SDK posts its events there from every rendered page, so
+        // Googlebot's renderer posted to it too; it is never a page.
+        const config = fs.readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
+        const tunnel = config.match(/tunnelRoute:\s*'([^']+)'/)?.[1];
+        expect(tunnel).toBe('/monitoring');
+        expect(rules.length).toBeGreaterThanOrEqual(7);
+        for (const rule of rules) {
+            for (const url of [tunnel!, `${tunnel}?o=4507&p=4508`, `${tunnel}/`]) {
+                expect(allowed(rule, url), `${agentsOf(rule).join(', ')} ${url}`).toBe(false);
+            }
+        }
+        // Only the tunnel: the groups that crawl the site still reach its pages.
+        for (const agent of ['*', 'ClaudeBot', 'GPTBot', 'AhrefsBot', 'meta-externalagent', 'Twitterbot']) {
+            const [rule] = rulesFor(agent);
+            for (const url of ['/', '/jobs', '/jobs/state/texas', '/salary-guide', '/api/sitemaps/index']) {
+                expect(allowed(rule, url), `${agent} ${url}`).toBe(true);
+            }
+        }
+    });
 });
 
 describe('throttledCrawlerOf', () => {
