@@ -71,7 +71,7 @@ const TRAINING: GuideSection = {
             content: [
                 `An ${NP} is first a registered nurse, then completes a graduate ${NP} program (a master's degree, a ` +
                     'post-graduate certificate or a Doctor of Nursing Practice) in one population focus, such as family or ' +
-                    `pediatrics. A physician earns a medical degree: BLS says medical school takes ${MD.medicalSchoolYears} ` +
+                    `pediatrics. A physician completes a medical degree: BLS says medical school takes ${MD.medicalSchoolYears} ` +
                     `years, followed by ${MD.residencyYears} years of internship and residency, depending on the specialty.`,
             ],
         },
