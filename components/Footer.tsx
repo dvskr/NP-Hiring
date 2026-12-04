@@ -33,6 +33,10 @@ const leadColumns: FooterColumn[] = [
       { label: 'Saved Jobs', href: '/saved' },
       { label: 'Job Alerts', href: '/job-alerts' },
       { label: `${brand.niche.short} Salary Guide`, href: '/salary-guide' },
+      // Rank audit 2026-12-04 B8: the pay data report and the tools hub had
+      // a handful of inbound links each, so each gets a sitewide one.
+      { label: `${brand.niche.short} Pay Report`, href: '/reports/np-pay' },
+      { label: `Free ${brand.niche.short} Tools`, href: '/tools' },
       // Backlog 2.10: /scope-of-practice is in the sitemap and, since audit
       // CQ-13, the one state-by-state practice reference, yet no header or
       // footer link reached it. It sits beside the salary guide, the other

@@ -427,11 +427,14 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
               {hubCategoryGroups.length > 0 && ' Each category below has its own page of current openings.'}
             </p>
             {/* M-07: every indexable category landing, grouped by axis, built
-                from the landing index verdicts (lib/pseo/hub-category-links.ts). */}
+                from the landing index verdicts (lib/pseo/hub-category-links.ts).
+                Rank audit 2026-12-04 B8: each link reads the landing's
+                searched phrase ("Part-time nurse practitioner jobs"), so the
+                columns are wide enough for it on one line. */}
             {hubCategoryGroups.length > 0 && (
               <nav
                 aria-label="Job categories"
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px 28px', margin: '4px 0 22px' }}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '18px 28px', margin: '4px 0 22px' }}
               >
                 {hubCategoryGroups.map((group) => (
                   <div key={group.axis}>
@@ -445,7 +448,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
                             href={link.href}
                             style={{ display: 'inline-block', padding: '6px 12px', borderRadius: '999px', background: '#FFFFFF', border: '1px solid rgba(190,24,93,0.2)', color: '#BE185D', fontSize: '14px', fontWeight: 600, textDecoration: 'none' }}
                           >
-                            {link.label}
+                            {link.anchor}
                           </Link>
                         </li>
                       ))}

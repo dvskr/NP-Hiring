@@ -24,6 +24,7 @@ import { CATEGORY_AXES, ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry'
 import {
     HUB_AXIS_HEADINGS,
     buildHubCategoryFaqAnswer,
+    hubCategoryAnchor,
     hubCategoryLabel,
     hubCategoryProse,
     selectHubCategoryGroups,
@@ -70,6 +71,32 @@ describe('selectHubCategoryGroups links every indexable landing and no other', (
         for (const slug of slugs) {
             expect(fs.existsSync(path.join(ROOT, 'app', 'jobs', slug, 'page.tsx')), slug).toBe(true);
         }
+    });
+
+    it('rank audit B8: each link reads its landing\'s searched phrase, in sentence case', () => {
+        expect(hubCategoryAnchor('part-time')).toBe('Part-time nurse practitioner jobs');
+        expect(hubCategoryAnchor('per-diem')).toBe('Per diem nurse practitioner jobs');
+        expect(hubCategoryAnchor('family-practice')).toBe('Family nurse practitioner (FNP) jobs');
+        expect(hubCategoryAnchor('remote')).toBe('Remote nurse practitioner jobs');
+        expect(hubCategoryAnchor('women-health')).toBe("Women's health nurse practitioner jobs");
+        expect(hubCategoryAnchor('1099')).toBe('1099 nurse practitioner jobs');
+        expect(hubCategoryAnchor('va')).toBe('VA nurse practitioner jobs');
+        expect(hubCategoryAnchor('midwifery')).toBe('Nurse midwife (CNM) jobs');
+        expect(hubCategoryAnchor('anesthesia')).toBe('Nurse anesthetist (CRNA) jobs');
+
+        const links = selectHubCategoryGroups(new Set(ALL_CATEGORY_SLUGS)).flatMap((g) => g.links);
+        expect(links.length).toBe(ALL_CATEGORY_SLUGS.length);
+        const aprn = new Set<string>(CATEGORY_AXES.aprn);
+        for (const link of links) {
+            expect(link.anchor, link.slug).toBe(hubCategoryAnchor(link.slug));
+            expect(link.anchor, link.slug).toMatch(/^[A-Z0-9].* jobs$/);
+            expect(link.anchor, link.slug).not.toMatch(/[–—]| - /);
+            // A credential may sit before "jobs": "Family nurse practitioner (FNP) jobs".
+            const withoutCredential = link.anchor.toLowerCase().replace(/ \([a-z]+\)/, '');
+            if (!aprn.has(link.slug)) expect(withoutCredential, link.slug).toContain('nurse practitioner jobs');
+        }
+        // The hub renders the anchor; the FAQ answer keeps the short label.
+        expect(read('app/jobs/page.tsx')).toMatch(/\{link\.anchor\}\s*<\/Link>/);
     });
 
     it('labels read as professional English (house style: no dashes used as punctuation)', () => {

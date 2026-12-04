@@ -13,6 +13,7 @@
  * by taxonomy axis, and no other. A landing joins the hub when it passes the
  * gate and leaves when it falls below it. Pure.
  */
+import { brand } from '@/config/brand';
 import { CATEGORY_AXES } from './taxonomy-registry';
 
 export type HubCategoryAxis = keyof typeof CATEGORY_AXES;
@@ -20,7 +21,10 @@ export type HubCategoryAxis = keyof typeof CATEGORY_AXES;
 export interface HubCategoryLink {
   slug: string;
   href: string;
+  /** Short name for prose, such as the FAQ answer ("Part-Time"). */
   label: string;
+  /** The visible link text: the phrase searches use ("Part-time nurse practitioner jobs"). */
+  anchor: string;
 }
 
 export interface HubCategoryGroup {
@@ -81,6 +85,33 @@ export function hubCategoryProse(label: string): string {
 }
 
 /**
+ * The role noun a landing's title uses where it is not "{label} {niche}":
+ * the family landing names its credential, the aesthetics landing the
+ * adjective, the 1099 landing the bare figure, and the APRN roles their
+ * own title.
+ */
+const ANCHOR_NOUN_OVERRIDES: Readonly<Record<string, string>> = {
+  'family-practice': `Family ${brand.niche.long} (FNP)`,
+  aesthetics: `Aesthetic ${brand.niche.long}`,
+  '1099': `1099 ${brand.niche.long}`,
+  anesthesia: 'Nurse Anesthetist (CRNA)',
+  midwifery: 'Nurse Midwife (CNM)',
+  'clinical-nurse-specialist': 'Clinical Nurse Specialist (CNS)',
+};
+
+/**
+ * The hub's link text for a landing (rank audit 2026-12-04 B8): the phrase
+ * searches use for it, in sentence case, e.g. "Part-time nurse practitioner
+ * jobs" or "Family nurse practitioner (FNP) jobs", so the board's strongest
+ * page passes each landing its own words.
+ */
+export function hubCategoryAnchor(slug: string): string {
+  const noun = ANCHOR_NOUN_OVERRIDES[slug] ?? `${hubCategoryLabel(slug)} ${brand.niche.long}`;
+  const prose = hubCategoryProse(`${noun} Jobs`);
+  return prose.charAt(0).toUpperCase() + prose.slice(1);
+}
+
+/**
  * Every indexable landing, grouped by axis in HUB_AXIS_HEADINGS order and in
  * the registry's order within an axis. An axis with no indexable landing is
  * left out; an empty set gives no group at all.
@@ -89,7 +120,7 @@ export function selectHubCategoryGroups(indexable: ReadonlySet<string>): HubCate
   return HUB_AXIS_HEADINGS.flatMap(([axis, title]): HubCategoryGroup[] => {
     const links = (CATEGORY_AXES[axis] as readonly string[])
       .filter((slug) => indexable.has(slug))
-      .map((slug) => ({ slug, href: `/jobs/${slug}`, label: hubCategoryLabel(slug) }));
+      .map((slug) => ({ slug, href: `/jobs/${slug}`, label: hubCategoryLabel(slug), anchor: hubCategoryAnchor(slug) }));
     return links.length > 0 ? [{ axis, title, links }] : [];
   });
 }

@@ -26,6 +26,7 @@ import {
     FOOTER_CANDIDATE_SLUGS,
     selectFooterCategoryColumns,
 } from '@/lib/pseo/footer-category-links';
+import { NP_PAY_REPORT_PATH } from '@/lib/reports/np-pay-model';
 
 const ROOT = process.cwd();
 // The category columns moved to lib/pseo/footer-category-links.ts (indexing
@@ -128,5 +129,14 @@ describe('Backlog 2.10 — /scope-of-practice is footer-linked', () => {
         expect(footerColumn('For Job Seekers')).toContain(
             "{ label: `${brand.niche.short} Scope of Practice by State`, href: '/scope-of-practice' }",
         );
+    });
+
+    it('rank audit B8: the column links the NP Pay Report and the tools hub, each to a real page', () => {
+        const column = footerColumn('For Job Seekers');
+        expect(column).toContain(`{ label: \`\${brand.niche.short} Pay Report\`, href: '${NP_PAY_REPORT_PATH}' }`);
+        expect(column).toContain("{ label: `Free ${brand.niche.short} Tools`, href: '/tools' }");
+        for (const page of ['app/reports/np-pay/page.tsx', 'app/tools/page.tsx']) {
+            expect(fs.existsSync(path.join(ROOT, page)), page).toBe(true);
+        }
     });
 });
