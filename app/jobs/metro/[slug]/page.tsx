@@ -21,6 +21,7 @@ import {
   buildMetroCategoriesSentence,
   buildMetroDescription,
   buildMetroEmployersFaq,
+  buildMetroPayFaqs,
   buildMetroHeadlineSub,
   buildMetroTitle,
   buildMetroZeroJobsSentence,
@@ -392,7 +393,15 @@ export default async function MetroLandingPage({ params }: PageProps) {
     ? buildMetroEmployersFaq({ city: metro.city, employers: facts.topEmployers })
     : null;
   const reviewedFaqs = metro.faqs.filter((entry) => isPublishable(entry.question) && isPublishable(entry.answer));
-  const faqs = employersFaq ? [...reviewedFaqs, employersFaq] : reviewedFaqs;
+  // Rank audit B9: the pay questions searchers ask, answered from the state's
+  // cited BLS median and, past the gate, the metro's own posted median.
+  const payFaqs = buildMetroPayFaqs({
+    city: metro.city,
+    stateCode: metro.stateCode,
+    stateName: metro.state,
+    benchmark: facts.benchmark,
+  });
+  const faqs = [...reviewedFaqs, ...(employersFaq ? [employersFaq] : []), ...payFaqs];
 
   // METRO-M2: the gated median paragraph, or the counted below-gate sentence
   // with the BLS cite; nothing when no posting states a salary.

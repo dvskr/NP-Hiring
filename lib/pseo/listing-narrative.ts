@@ -20,7 +20,7 @@ import { brand } from '@/config/brand';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { BENCHMARK_MIN_EMPLOYERS, type BenchmarkRow } from '@/components/tools/benchmark-model';
-import { BLS_OEWS_REFERENCE_PERIOD, formatBlsDollars, type BlsStateWage } from '@/lib/salary-guide-bls-states';
+import { BLS_OEWS_REFERENCE_PERIOD, blsStateWage, formatBlsDollars, formatBlsHourly, type BlsStateWage } from '@/lib/salary-guide-bls-states';
 import { formatCount, indefiniteArticle, isAre, joinWithAnd, pluralize, wasWere } from '@/lib/display-text';
 import {
   getAuthorityLabel, getStatePracticeAuthority, STATE_PRACTICE_AUTHORITY, type PracticeAuthority,
@@ -1085,6 +1085,38 @@ export function buildMetroEmployersFaq(input: { city: string; employers: readonl
     question: `Which employers are hiring ${NP}s in the ${input.city} area?`,
     answer: `Employers with open ${NP} roles in the ${input.city} area right now include ${countList(input.employers, 6)}.`,
   };
+}
+
+/**
+ * METRO pay questions (rank audit 2026-12-04 B9): "How much do NPs make in
+ * Houston, TX?" and the per-hour form searchers also ask. BLS publishes no
+ * median for a metro in this data, so the cited benchmark is the state's BLS
+ * median with its vintage; the metro's own posted median joins it only when
+ * the gated benchmark exists (5 or more employers, each counted once).
+ * Nothing is printed for a figure BLS or the gate did not publish.
+ */
+export function buildMetroPayFaqs(input: {
+  city: string;
+  stateCode: string;
+  stateName: string;
+  benchmark: BenchmarkRow | null;
+}): FaqEntry[] {
+  const { city, stateCode, stateName, benchmark } = input;
+  const bls = blsStateWage(stateName);
+  const posted = benchmark
+    ? `Among the ${formatCount(benchmark.employers, 'employer')} with annual pay in current ${city} area postings, the median posted pay is ${formatK(benchmark.median)}, ${EACH_ONCE}.`
+    : null;
+  const annual = bls?.annualMedian.value != null
+    ? `The BLS ${BLS_OEWS_REFERENCE_PERIOD} median annual wage for ${NP_PROSE_PLURAL} in ${stateName} is ${formatBlsDollars(bls.annualMedian)}; BLS does not publish a ${city} area figure here.`
+    : null;
+  const hourly = bls?.hourlyMedian.value != null
+    ? `The BLS ${BLS_OEWS_REFERENCE_PERIOD} median hourly wage for ${NP_PROSE_PLURAL} in ${stateName} is ${formatBlsHourly(bls.hourlyMedian)}. Pay in the ${city} area varies with the employer, the setting and the specialty.`
+    : null;
+  const payAnswer = [annual, posted].filter(Boolean).join(' ');
+  return compact([
+    faq(`How much do ${NP}s make in ${city}, ${stateCode}?`, payAnswer || null),
+    faq(`How much do ${NP}s get paid per hour in ${city}?`, hourly),
+  ]);
 }
 
 /** SAL-S6 additions; the employers question needs 2 or more companies. */

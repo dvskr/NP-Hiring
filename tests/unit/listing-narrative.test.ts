@@ -90,6 +90,7 @@ import {
   buildMetroEmployersFaq,
   buildMetroGuideLine,
   buildMetroHeadlineSub,
+  buildMetroPayFaqs,
   buildMetroTitle,
   buildMetroZeroJobsSentence,
   buildNearbyDirectoriesSentence,
@@ -965,5 +966,36 @@ describe('copy lint over every string the builders produced in this file', () =>
       expect(text).not.toMatch(/\$0\b/);
       expect(text).not.toMatch(/\bN\/A\b/);
     }
+  });
+});
+
+describe('metro pay questions (rank audit B9)', () => {
+  const BENCH_ROW = { scope: 'Houston', tier: 'median' as const, median: 128500, p25: null, p75: null, postings: 12, employers: 7 };
+
+  it('answers from the state BLS median and adds the metro posted median only past the gate', () => {
+    const gated = buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: BENCH_ROW });
+    expect(gated.map((e) => e.question)).toEqual([
+      'How much do NPs make in Houston, TX?',
+      'How much do NPs get paid per hour in Houston?',
+    ]);
+    expect(gated[0].answer).toContain('BLS');
+    expect(gated[0].answer).toContain('Texas');
+    expect(gated[0].answer).toContain('the median posted pay is');
+    const ungated = buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: null });
+    expect(ungated[0].answer).not.toContain('median posted pay');
+    expect(ungated[0].answer).toMatch(/\$[\d,]+/);
+  });
+
+  it('the hourly answer cites the BLS hourly median and never says average or earn', () => {
+    const [, hourly] = buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: null });
+    expect(hourly.answer).toMatch(/median hourly wage/);
+    expect(hourly.answer).toMatch(/\$\d+\.\d{2}/);
+    for (const entry of buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: BENCH_ROW })) {
+      expect(`${entry.question} ${entry.answer}`).not.toMatch(/\baverage\b|\bearn/i);
+    }
+  });
+
+  it('prints nothing for a state BLS did not publish and no metro gate', () => {
+    expect(buildMetroPayFaqs({ city: 'Nowhere', stateCode: 'ZZ', stateName: 'Zedland', benchmark: null })).toEqual([]);
   });
 });
