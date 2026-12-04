@@ -909,13 +909,24 @@ describe('titles print counts only at the display floor and stay inside the SERP
     expect(gated.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(below.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
 
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2]]), allRemote: false }))).toBe(`Acme ${NP} Jobs in Texas`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1]]), allRemote: false }))).toBe(`Acme ${NP} Jobs in Texas and Ohio`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1], ['Iowa', 1]]), allRemote: false }))).toBe(`Acme ${NP} Jobs in 3 States`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: true }))).toBe(`Acme ${NP} Jobs (Remote)`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: false }))).toBe(`Acme ${NP} Jobs`);
+    // Rank audit 2026-12-04 B10: the full role name leads, with the state
+    // suffix while it fits, then without it, then the short "NP Jobs" forms.
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2]]), allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs in Texas`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1]]), allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs in Texas and Ohio`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1], ['Iowa', 1]]), allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs in 3 States`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: true }))).toBe(`Acme ${NP_LONG} Jobs (Remote)`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs`);
+    // The full phrase without the suffix beats the short phrase with it.
+    expect(keep(buildCompanyTitle({ company: 'Acme Health Partners', states: named([['California', 4]]), allRemote: false }))).toBe(`Acme Health Partners ${NP_LONG} Jobs`);
+    // A name too long for the full phrase keeps the short phrase and, while it fits, the suffix.
+    expect(keep(buildCompanyTitle({ company: 'Riverbend Regional Health', states: named([['Ohio', 2]]), allRemote: false }))).toBe(`Riverbend Regional Health ${NP} Jobs in Ohio`);
     const longCompany = 'Consolidated Regional Healthcare Partners of the Southwest';
     expect(keep(buildCompanyTitle({ company: longCompany, states: named([['Texas', 2], ['Ohio', 1]]), allRemote: false }))).toBe(`${longCompany} ${NP} Jobs`);
+    for (const company of ['Acme', 'Acme Health Partners', 'Riverbend Regional Health']) {
+      for (const states of [named([['California', 4]]), named([['Texas', 2], ['Ohio', 1]]), []]) {
+        expect(buildCompanyTitle({ company, states, allRemote: false }).length).toBeLessThanOrEqual(TITLE_PAGE_PART_MAX);
+      }
+    }
     expect(keep(buildCompanyDescription({ company: 'Acme', total: 3, states: named([['Texas', 2], ['Ohio', 1]]), topSpecialty: 'Family Practice', disclosed: 1 })))
       .toBe(`Acme has 3 open ${NP_PROSE} roles on ${BRAND} in Texas and Ohio, mostly Family Practice. 1 of 3 lists pay. Apply from each listing.`);
 

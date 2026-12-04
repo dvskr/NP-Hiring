@@ -1119,6 +1119,15 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         expect(companies[0].lastModified).toEqual(COMPANY_CONTENT);
     });
 
+    it('rank audit B10: lists every company profile its robots index (5 or more active jobs) and none below', async () => {
+        vi.mocked(prisma.company.findMany).mockResolvedValue([
+            { id: 'c5', name: 'Five Clinics', normalizedName: 'five-clinics', _count: { jobs: 5 } },
+            { id: 'c4', name: 'Four Clinics', normalizedName: 'four-clinics', _count: { jobs: 4 } },
+        ] as never);
+        const companies = (await sitemap()).filter((entry) => entry.url.includes('/companies/'));
+        expect(companies.map((entry) => entry.url)).toEqual([`${BASE}/companies/five-clinics`]);
+    });
+
     it('an unreadable content date leaves listing pages undated instead of degrading the sitemap', async () => {
         vi.mocked(prisma.job.aggregate).mockRejectedValue(new Error('db blip'));
         const entries = await byUrl();

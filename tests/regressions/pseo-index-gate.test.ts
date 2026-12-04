@@ -285,9 +285,11 @@ describe('app/sitemap.ts reads the render gates', () => {
         expect(code).not.toContain('shouldIndexListingPage');
     });
 
-    it('company pages keep the 8-job floor until the re-crawl, expressed through the gate', () => {
-        expect(code).toContain('SITEMAP_COMPANY_MIN_JOBS_UNTIL_RECRAWL = 8');
-        expect(code).toContain('shouldIndexCompanyProfile(c._count.jobs) && c._count.jobs >= SITEMAP_COMPANY_MIN_JOBS_UNTIL_RECRAWL');
+    it('company pages are listed by the profile robots gate alone (rank audit B10 retired the interim floor of 8)', () => {
+        expect(code).toContain('shouldIndexCompanyProfile(c._count.jobs)');
+        expect(code).not.toContain('UNTIL_RECRAWL');
+        expect(code).not.toMatch(/c\._count\.jobs >= /);
+        // The behaviour (5 listed, 4 not) is pinned in sitemap-content-lastmod.test.ts.
     });
 
     it('advertises the indexable license guides from the registry, in both the healthy and the degraded list', () => {
@@ -469,6 +471,7 @@ function mockSitemapInventory() {
         // resolves to the same /companies/{slug} under either path builder.
         { id: 'c1', name: 'Alpha Health', normalizedName: 'alpha health', _count: { jobs: 8 } },
         { id: 'c2', name: 'Beta Clinic', normalizedName: 'beta-clinic', _count: { jobs: 7 } },
+        { id: 'c3', name: 'Delta Care', normalizedName: 'delta-care', _count: { jobs: 4 } },
     ] as never);
     // The stored category-landing rows (the cron writes the verdict over
     // distinct postings; totalJobs is the row count).
@@ -643,10 +646,11 @@ describe('primary sitemap emits exactly the URLs the page gates index', () => {
         expect(urls).not.toContain(`${BASE}/jobs/city/fresno-ca`);
     });
 
-    it('company pages: the 8-job floor holds until the re-crawl', async () => {
+    it('company pages: listed exactly at the profile robots floor (5 active jobs; rank audit B10 retired the interim 8)', async () => {
         const urls = (await sitemap()).map((e) => e.url);
         expect(urls).toContain(`${BASE}/companies/alpha-health`);
-        expect(urls).not.toContain(`${BASE}/companies/beta-clinic`);
+        expect(urls).toContain(`${BASE}/companies/beta-clinic`);
+        expect(urls).not.toContain(`${BASE}/companies/delta-care`);
     });
 
     it('degraded mode advertises no inventory-gated page type but keeps the indexable license guides', async () => {

@@ -138,14 +138,6 @@ const US_STATES = [
 /** The sitemap's slug form of a Job.state name ("New York" to "new-york"). */
 const slugify = (s: string): string => s.toLowerCase().replace(/\s+/g, '-')
 
-/**
- * Company profiles: shouldIndexCompanyProfile indexes at 5 or more active
- * jobs, but this sitemap keeps the stricter floor of 8 it has carried until
- * the first re-crawl after the robots change ships (PLAN C.2). Delete this
- * constant and its clause then, so the gate function alone decides.
- */
-const SITEMAP_COMPANY_MIN_JOBS_UNTIL_RECRAWL = 8
-
 // ── pSEO gate reads ──────────────────────────────────────────────────────────
 
 /**
@@ -769,9 +761,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     const companyPages: MetadataRoute.Sitemap = [...companyBySlug.values()]
       // Company index gate (PLAN C.2): shouldIndexCompanyProfile (5 or more
-      // active jobs, the profile's robots) plus the stricter floor this
-      // sitemap keeps until the first re-crawl.
-      .filter(c => shouldIndexCompanyProfile(c._count.jobs) && c._count.jobs >= SITEMAP_COMPANY_MIN_JOBS_UNTIL_RECRAWL)
+      // active jobs), the same predicate as the profile's robots, so the
+      // sitemap lists exactly the profiles that index (rank audit 2026-12-04
+      // B10 retired the interim floor of 8).
+      .filter(c => shouldIndexCompanyProfile(c._count.jobs))
       .map(c => ({
         url: `${baseUrl}${companyProfilePath(c)}`,
         lastModified: companyLastmod.get(c.id) ?? latestJobDate,

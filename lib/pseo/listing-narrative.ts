@@ -1460,15 +1460,27 @@ export function buildSalaryStateDescription(input: { env: PracticeEnvironment; f
   ]);
 }
 
-/** CO-meta title with the state suffix rules of thin-spec 4. */
+/**
+ * CO-meta title with the state suffix rules of thin-spec 4. Rank audit
+ * 2026-12-04 B10: the full role name leads, as searches phrase it
+ * ("{Company} Nurse Practitioner Jobs"), with the state suffix while it fits
+ * and without it next; only a name too long for the full phrase falls back
+ * to the "{Company} NP Jobs" forms.
+ */
 export function buildCompanyTitle(input: { company: string; states: readonly StateCount[]; allRemote: boolean }): string {
   const { company, states, allRemote } = input;
-  const base = `${company} ${NP} Jobs`;
+  const long = `${company} ${NP_LONG} Jobs`;
+  const short = `${company} ${NP} Jobs`;
   const suffix = states.length === 1 ? ` in ${states[0].name}`
     : states.length === 2 ? ` in ${states[0].name} and ${states[1].name}`
       : states.length >= 3 ? ` in ${states.length} States`
         : allRemote ? ' (Remote)' : '';
-  return `${base}${suffix}`.length <= TITLE_PAGE_PART_MAX ? `${base}${suffix}` : base;
+  return firstFittingTitle([
+    suffix && `${long}${suffix}`,
+    long,
+    suffix && `${short}${suffix}`,
+    short,
+  ]);
 }
 
 /** CO-meta description built from the profile's own rows. */
