@@ -109,7 +109,6 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 
 #### Pay and contracts
 - /blog/np-salary-guide: NP pay moves with five factors (state, practice setting, specialty, employment structure and practice authority), and the guide shows how to spot each in a posting.
-- /blog/highest-paying-np-specialties: CRNAs top APRN pay, and inpatient, emergency and acute care NP roles generally pay more than outpatient primary care.
 - /blog/np-salary-negotiation-guide: Negotiate the whole package: get the employer's range first, anchor on state data, and treat CME, PTO, malpractice tail and productivity terms as negotiable.
 - /blog/np-1099-vs-w2: A 1099 NP offer is a business contract, so check payment terms, guaranteed volume, malpractice tail, termination and any noncompete before signing.
 - /blog/nurse-practitioner-noncompete-laws: As of October 2026 there is no federal noncompete ban, so enforceability depends on state law, and several states now void or limit noncompetes for NPs.

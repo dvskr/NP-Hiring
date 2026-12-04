@@ -1088,7 +1088,6 @@ describe('/blog index (app/blog/page.tsx)', () => {
 describe('accuracy pass on the posts that printed hand-typed salary bands (T0-9, spec4 B1(d))', () => {
     const REVIEWED = [
         'np-salary-guide',
-        'highest-paying-np-specialties',
         'fnp-vs-pmhnp-vs-agacnp',
         'new-grad-np-first-job',
         'np-1099-vs-w2',

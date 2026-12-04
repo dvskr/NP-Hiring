@@ -191,7 +191,7 @@ const SPOT_CHECKS: Record<OwnGuideSlug, { sentences: string[]; table: [number, s
     'compensation-report': {
         sentences: ['BLS is the only source that counts all 323,040 employed U.S. NPs, so it is the baseline for this report.', 'Chapter 3 lists all 50 states and the District of Columbia.'],
         table: [1, 'California $168,520 Restricted'],
-        links: ['/salary-guide', '/tools/1099-vs-w2-calculator', '/jobs/new-grad', '/blog/highest-paying-np-specialties'],
+        links: ['/salary-guide', '/tools/1099-vs-w2-calculator', '/jobs/new-grad', '/salary-guide/specialty'],
     },
     'first-year-playbook': {
         sentences: ['Any two red flags together are a reason to keep looking.', 'Never accept referrals as part of the payment. Keep the agreement about supervision and consultation only.'],

@@ -52,3 +52,18 @@ describe('full-time leaves the city-eligible categories', () => {
         expect(redirectAt).toBeLessThan(code.indexOf('No metro landing page exists'));
     });
 });
+
+describe('B18: the highest-paying-specialties post folds into the specialty salary hub', () => {
+    it('answers a permanent redirect to the hub, and no code-served post remains', () => {
+        const config = fs.readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
+        expect(config).toMatch(/source: '\/blog\/highest-paying-np-specialties',\s+destination: '\/salary-guide\/specialty',\s+permanent: true/);
+        expect(fs.existsSync(path.join(process.cwd(), 'content/blog/highest-paying-np-specialties.mdx'))).toBe(false);
+    });
+
+    it('the hub carries the structure of a premium the post held', () => {
+        const hub = fs.readFileSync(path.join(process.cwd(), 'app/salary-guide/specialty/page.tsx'), 'utf8');
+        expect(hub).toContain('Four things create a specialty premium');
+        expect(hub).toContain('leaves out CRNAs');
+        expect(hub).toContain('nurse-anesthetists-nurse-midwives-and-nurse-practitioners.htm');
+    });
+});

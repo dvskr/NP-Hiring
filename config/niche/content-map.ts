@@ -141,7 +141,6 @@ export const RELATED_BLOG_SLUGS: {
         'np-salary-negotiation-guide',
         'np-cover-letter-guide',
         'np-ceu-requirements-by-state',
-        'highest-paying-np-specialties',
         'fnp-vs-pmhnp-vs-agacnp',
         // P5 certification guide series (A3): the track→body router plus the
         // three deep-dives (FNP two-body choice, the PMHNP two-body choice,
@@ -296,12 +295,6 @@ export const HOMEPAGE_FEATURED_POSTS: FeaturedBlogPost[] = [
         title: 'How to Land Your First NP Job as a New Grad',
         description: 'Where new-grad-friendly jobs are, what they pay, and how to evaluate onboarding support.',
         href: '/blog/new-grad-np-first-job',
-    },
-    {
-        category: 'Salary',
-        title: 'The Highest-Paying NP Specialties, Compared',
-        description: 'CRNA, acute care, emergency, and behavioral health, with the reasons behind every premium.',
-        href: '/blog/highest-paying-np-specialties',
     },
     {
         category: 'Career Paths',

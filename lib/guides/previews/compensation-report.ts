@@ -268,7 +268,7 @@ BLS counted 323,040 employed NPs in May 2025. Its annual figures assume 2,080 pa
         {
             question: 'Which nurse practitioner specialty pays the most?',
             answer: "In AANP's 2024 report (2023 earnings), dermatology NPs report the highest mean total compensation, $165,921, followed by psychiatry at $147,898; family practice NPs report $125,226. BLS publishes no NP wage by specialty, so the report uses BLS pay by work setting as the official proxy, and labels aggregator figures as such where no verified data exists, as with acute care, emergency, urgent care, pediatrics and women's health. See how the highest-paying NP specialties compare.",
-            link: { phrase: 'highest-paying NP specialties', href: '/blog/highest-paying-np-specialties' },
+            link: { phrase: 'highest-paying NP specialties', href: '/salary-guide/specialty' },
         },
         {
             question: 'Which state pays nurse practitioners the most?',

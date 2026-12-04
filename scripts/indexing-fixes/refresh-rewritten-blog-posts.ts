@@ -34,7 +34,6 @@ const SLUGS = [
     'np-1099-vs-w2',
     'np-salary-guide',
     'np-salary-negotiation-guide',
-    'highest-paying-np-specialties',
     'remote-telehealth-np-jobs-guide',
     'np-malpractice-insurance-guide',
     'np-ceu-requirements-by-state',

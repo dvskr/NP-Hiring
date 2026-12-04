@@ -41,7 +41,6 @@ const MDX_COVER_IMAGES: Readonly<Record<string, string>> = {
     'aprn-compact-states': '/images/categories/heroes/us-map.webp',
     'can-nurse-practitioners-prescribe-controlled-substances': '/images/categories/bento/state-practice.webp',
     'fnp-certification-aanp-vs-ancc': '/images/categories/bento/mid-career-specialize.webp',
-    'highest-paying-np-specialties': '/images/categories/bento/hospital-salary.webp',
     'how-to-become-a-nurse-practitioner': '/images/categories/heroes/entry-level.webp',
     'how-to-evaluate-np-programs': '/images/categories/bento/entry-level-growth.webp',
     'new-grad-np-first-job': '/images/categories/heroes/new-grad.webp',
