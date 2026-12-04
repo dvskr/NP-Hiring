@@ -66,7 +66,13 @@ import { STAT_SOURCES } from './stats-sources';
 // ─── Identity + editorial dates (real, fixed — never render-time) ────────────
 
 export const CEU_GUIDE_SLUG = 'np-ceu-requirements-by-state';
-export const CEU_GUIDE_TITLE = `${brand.niche.long} Continuing Education (CE/CEU) Requirements by State`;
+/**
+ * 43 characters, so the title plus the layout's brand suffix fits the 60
+ * character SERP budget (rank #1 build, 2026-12-04). The old title,
+ * "Continuing Education (CE/CEU) Requirements by State", ran to 70 and was
+ * cut off; "continuing education" stays in the description and the tags.
+ */
+export const CEU_GUIDE_TITLE = `${brand.niche.long} CE Requirements by State`;
 /**
  * REACHABILITY, not taxonomy aesthetics — do not "correct" this back to
  * 'state_spotlight'.

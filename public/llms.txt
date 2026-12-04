@@ -75,6 +75,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 ### Practice and contract references
 - /resources/what-is-a-nurse-practitioner: What a nurse practitioner is: the role, NP vs RN, the path to practice, certification boards, population foci, DNP vs NP, pay and outlook
 - /resources/np-vs-pa: Nurse practitioner vs physician assistant: education, clinical hours, certification, practice authority, pay and outlook side by side, with both BLS medians for every state and DC
+- /resources/np-vs-doctor: Nurse practitioner vs doctor: training, licensure, practice authority, pay and job outlook, with BLS figures for both
 - /resources/1099-vs-w2: 1099 vs W-2 for nurse practitioners
 - /resources/fpa-guide: What full practice authority means
 - /scope-of-practice: Practice authority rules by state: how many states AANP classifies as full, reduced and restricted practice, every state's own rule and board link, compact status, and whether an NP can practice or prescribe in another state
@@ -129,9 +130,26 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /tools/cost-of-living-comparison: Compares posted pay in two cities and what each salary is worth in national-average dollars
 - /tools/licensure-checker: Practice authority, licensure steps and live pay for any state, with a multi-state planner
 - /tools/salary-benchmark: Median and 25th to 75th percentile posted pay by state, for employers checking an offer
-- /tools/specialty-finder: An eight-question quiz that ranks NP and advanced practice specialties by how many of your answers each one matches, with a table of each specialty's patients, acuity and usual setting
+- /tools/specialty-finder: An eight-question quiz that ranks NP and advanced practice specialties by how many of your answers each one matches, with a table of each specialty's patients, acuity and usual setting, and the NP tracks by population focus
 - /tools/private-practice-revenue-calculator: Works visits, collections and overhead through to net income before tax for a private practice
 - /tools/cost-per-hire-calculator: Compares a flat-fee posting with sponsored ads and an agency fee on your own numbers
+- /tools/offer-analyzer: Grades a written salary offer against live state postings and BLS wage percentiles, with the true hourly rate after charting and call
+- /tools/salary-converter: Converts hourly rates, 3x12 and 4x10 shifts, 7 on 7 off blocks and annual salaries, counting PTO weeks and unpaid charting hours
+- /tools/total-comp-comparator: Compares two offers side by side on base pay, productivity bonus, sign-on clawback, PTO, CME, retirement match and true hourly rate
+- /tools/wrvu-calculator: Works a CPT mix through to annual work RVUs and productivity bonus pay, with a table of the CMS 2026 work RVUs for office visits 99202 to 99215
+- /tools/em-coding-calculator: Levels an outpatient visit from 99202 to 99215 by the 2-of-3 medical decision making rule or by total time, with the work RVU for each level
+- /tools/prescriptive-authority-checker: Controlled substance prescribing rules, state registration requirements, transition hours and DEA telehealth rules for the 50 states and DC
+- /tools/clinical-hours-tracker: Tracks MSN and DNP clinical rotation hours in your browser, exports a CSV log and compares ANCC and AANPCB certification and renewal rules
+- /tools/travel-stipend-calculator: Prices a travel or locum contract: taxed hourly base plus FY2026 GSA lodging and meals stipends, duplicated housing costs and a W-2 salary to compare
+- /tools/loan-repayment-calculator: Compares 10-year net wealth under PSLF, the NHSC and NURSE Corps programs and paying loans off on a higher private practice salary
+- /tools/tail-coverage-calculator: Estimates claims-made malpractice tail cost by policy year, reviews state healthcare noncompete laws and works out a signing bonus counter-ask
+- /tools/job-description-generator: Builds a setting-specific NP job description with state pay transparency checks, HTML or Markdown copy and a handoff to Post a Job
+- /tools/pay-transparency-checker: State salary range disclosure laws for 2026 to 2027, headcount thresholds, salary history bans and remote role rules, with live state pay
+- /tools/cost-of-vacancy-calculator: What an unfilled NP seat costs in missed visits, forgone collections less saved salary and locum bridge spend over 30 to 120 days
+- /tools/clinic-profitability-calculator: Models the return on an NP hire: daily visits, collections per visit, no-show rate, collaborating physician fee, overhead and W-2 or 1099 pay
+- /tools/incident-to-roi-calculator: Compares Medicare billing under the NP's own NPI at 85% of the fee schedule with incident-to billing at 100%, net of supervision time
+- /tools/credentialing-timeline-planner: Plans back from a first billable patient day through licensure, DEA and state registration, CAQH, PECOS and payer enrollment, with a calendar file
+- /tools/interview-scorecard-builder: Builds structured clinical interview questions and a weighted 1 to 5 scorecard for primary care, urgent care, inpatient, dermatology or telehealth roles
 
 ### Comparisons
 - /compare: Dated, source-checked comparisons of NP Hiring with other NP job boards

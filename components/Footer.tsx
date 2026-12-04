@@ -46,6 +46,7 @@ const leadColumns: FooterColumn[] = [
       // informational searches, so they get a sitewide link.
       { label: `What Is an ${brand.niche.short}?`, href: '/resources/what-is-a-nurse-practitioner' },
       { label: `${brand.niche.short} vs PA`, href: '/resources/np-vs-pa' },
+      { label: `${brand.niche.short} vs Doctor`, href: '/resources/np-vs-doctor' },
       // The guides store (2026-11-07): sitemap-listed, so it needs a sitewide link.
       { label: `${brand.niche.short} Career Guides`, href: '/guides' },
       { label: 'FAQ', href: '/faq' },

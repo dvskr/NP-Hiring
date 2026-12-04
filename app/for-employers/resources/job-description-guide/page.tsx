@@ -13,7 +13,9 @@
  * actually emits, so a change on either side fails the suite.
  *
  * TRUTH RULES: no statistics on this page. Advice is framed as
- * recommendation, never as invented data ("X% more applicants").
+ * recommendation, never as invented data ("X% more applicants"). The
+ * duties list is the Bureau of Labor Statistics' own (lib/bls-aprn-duties.ts),
+ * printed with its source and the day it was read.
  * Certification bodies named correctly (AANPCB/ANCC for NPs). Article
  * dateModified renders the LAST_REVIEWED constant — never new Date(). The
  * only clock read is the launch-promo check for the post-a-job button,
@@ -31,6 +33,14 @@ import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { JD_TEMPLATES } from '@/lib/jd-templates';
 import {
+  BLS_APRN_DUTIES,
+  BLS_APRN_DUTIES_LEAD,
+  BLS_APRN_DUTIES_SOURCE,
+  BLS_APRN_DUTIES_URL,
+  DUTIES_PAGE_MODIFIED,
+  DUTIES_READ_ON,
+} from '@/lib/bls-aprn-duties';
+import {
   PenLine, CheckCircle, XCircle, ArrowRight, ClipboardList,
 } from 'lucide-react';
 import { postJobCta } from '../post-job-cta';
@@ -43,7 +53,8 @@ export const revalidate = 3600;
 // Bump on each editorial review pass (repo pattern:
 // app/resources/1099-vs-w2/page.tsx).
 const PUBLISHED_AT = '2026-07-29';
-const LAST_REVIEWED = '2026-07-29';
+// 2026-12-04 (rank #1 build): the duties section and the new <title>.
+const LAST_REVIEWED = '2026-12-04';
 
 const PAGE_URL = `${brand.baseUrl}/for-employers/resources/job-description-guide`;
 // "an NP", not "a NP": the article follows the credential brand.niche.short spells.
@@ -52,10 +63,17 @@ const PAGE_TITLE = `Writing ${NICHE_ARTICLE} ${brand.niche.short} Job Descriptio
 /**
  * The <title>: the search's own phrase first ("nurse practitioner job
  * description"), within the SERP budget. The H1 and the Article headline
- * keep PAGE_TITLE.
+ * keep PAGE_TITLE. Since 2026-12-04 this is the one page whose title opens
+ * with that phrase (rank #1 build B16): the template library leads with its
+ * count and the generator with "NP", so the three stop competing for it,
+ * and "and Duties" names the section searchers want first.
  */
-const SEARCH_TITLE = `${brand.niche.long} Job Description Guide`;
-const PAGE_DESCRIPTION = `A section-by-section employer guide to writing a ${brand.niche.descriptor} job description: structure, title formula, salary transparency, and the mistakes that make qualified clinicians skip your posting.`;
+const SEARCH_TITLE = `${brand.niche.long} Job Description and Duties`;
+const PAGE_DESCRIPTION = `How to write a ${brand.niche.descriptor} job description: the duties BLS lists, the nine sections candidates expect, the title formula and salary range advice.`;
+
+/** "October 29, 2026" from an ISO day, in UTC so the day never shifts. */
+const longDate = (iso: string): string =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const HERO_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`Writing ${NICHE_ARTICLE} ${brand.niche.short} Job Description`)}&type=page`;
 
 export const metadata: Metadata = {
@@ -252,6 +270,42 @@ export default function JobDescriptionGuidePage() {
               { label: 'Job Description Guide' },
             ]}
           />
+
+          {/* Duties (rank #1 build, 2026-12-04): what the role involves, in the
+              Bureau of Labor Statistics' own words, dated and linked. */}
+          <div className="mb-10" id="duties">
+            <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+              {brand.niche.long} Duties
+            </h2>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+              Build the responsibilities section from what the role actually involves. The Bureau of Labor Statistics
+              groups {brand.niche.descriptor}s with the other advanced practice registered nurses and lists their duties
+              this way: &ldquo;{BLS_APRN_DUTIES_LEAD}&rdquo;
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
+              {BLS_APRN_DUTIES.map((duty) => (
+                <li key={duty} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  <CheckCircle className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: '#BE185D' }} aria-hidden="true" />
+                  <span>{duty}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
+              Which of these {NICHE_ARTICLE} {brand.niche.short} may do alone, and under what agreement, is set by each state, so name
+              the practice model in the posting and check the{' '}
+              <Link href="/scope-of-practice" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+                scope of practice rules by state
+              </Link>
+              .
+            </p>
+            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+              Source:{' '}
+              <a href={BLS_APRN_DUTIES_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>
+                {BLS_APRN_DUTIES_SOURCE}
+              </a>
+              , What They Do, last modified {longDate(DUTIES_PAGE_MODIFIED)}, read {longDate(DUTIES_READ_ON)}.
+            </p>
+          </div>
 
           {/* Anatomy */}
           <div className="mb-10">

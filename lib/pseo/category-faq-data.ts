@@ -248,6 +248,9 @@ const NP_OUTLOOK_SENTENCE = `The BLS projects ${STAT_SOURCES.blsGrowth2035.forma
 /** "an NP": the article for the short niche noun. */
 const A_NP = `${indefiniteArticle(NP)} ${NP}`;
 
+/** "family nurse practitioner": the long role name searchers type for FNP. */
+const FNP_LONG = `family ${brand.niche.descriptor}`;
+
 /**
  * Answer to a People Also Ask demand question about one kind of role
  * (SEO, AEO and GEO round 2, 2026-12-03). BLS projects employment for all
@@ -433,7 +436,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             answer: `There ${isAre(totalJobs)} currently ${totalJobs} per diem and PRN ${NP} ${pluralize(totalJobs, 'position', 'positions')} listed on ${brand.name}. Per diem roles let you pick up shifts as needed instead of committing to a fixed weekly schedule.`,
         },
         {
-            question: `How much do per diem ${NP}s earn?`,
+            question: `How much do per diem ${NP}s make?`,
             answer: `${medianPayAnswer(`per diem ${NP}`, avgSalary)} Per diem rates are usually quoted hourly, and some listings add weekend, evening, or holiday differentials.`,
         },
         {
@@ -519,10 +522,20 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             answer: `Full-time W-2 packages typically include health insurance, a retirement plan with employer match, paid time off, CME allowance, and malpractice coverage. Many employers add signing bonuses, licensure and certification fee reimbursement, or loan-repayment support, so total compensation often matters as much as base salary.`,
         },
     ],
+    // Rank #1 build (2026-12-04, B9): the count question became the People
+    // Also Ask one, "Can a nurse practitioner work part-time?", answered with
+    // the live count, and the pay answer names the W-2 and 1099 structures
+    // the 1099 vs W-2 guide compares. The /jobs/part-time page itself reads
+    // its own FAQ array (lib/pseo/hub-answers.ts), which already opens with
+    // that question.
     'part-time': ({ totalJobs }) => [
         {
-            question: `How many part-time ${NP} jobs are available?`,
-            answer: `There ${isAre(totalJobs)} currently ${totalJobs} part-time ${NP} ${pluralize(totalJobs, 'position', 'positions')} listed on ${brand.name}, spanning outpatient clinics, telehealth panels, and hospital coverage shifts.`,
+            question: `Can ${indefiniteArticle(brand.niche.descriptor)} ${brand.niche.descriptor} work part-time?`,
+            // "Yes" leads, so the zero-count filter in getCategoryFaqs would
+            // not catch "currently 0": the count sentence is conditional.
+            answer: totalJobs > 0
+                ? `Yes. There ${isAre(totalJobs)} currently ${totalJobs} part-time ${NP} ${pluralize(totalJobs, 'position', 'positions')} listed on ${brand.name}, spanning outpatient clinics, telehealth panels, and hospital coverage shifts. Each is a role its employer posts as part-time.`
+                : `Yes. Employers post ${NP} roles with a reduced, fixed weekly schedule as part-time positions, though none is listed here right now.`,
         },
         {
             question: `What does part-time ${NP} work usually look like?`,
@@ -530,7 +543,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
         },
         {
             question: `How are part-time ${NP}s paid?`,
-            answer: `Part-time ${NP} roles are usually paid hourly, and the rate has to be weighed against whatever benefits are reduced or excluded. Actual rates vary by state, setting, and specialty. Compare posted ranges on individual listings.`,
+            answer: `Part-time ${NP} roles are usually paid hourly, and the rate has to be weighed against whatever benefits are reduced or excluded. A part-time role can be W-2 employment or 1099 contract work, and the two differ in who withholds taxes and who funds benefits, which the 1099 vs W-2 guide on ${brand.name} compares. Actual rates vary by state, setting, and specialty. Compare posted ranges on individual listings.`,
         },
         {
             question: `Do part-time ${NP} positions include benefits?`,
@@ -569,7 +582,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             answer: `As a 1099 contractor you are self-employed: no taxes are withheld from your pay, you owe self-employment tax and quarterly estimated payments, and you fund your own health insurance and retirement. In exchange you can deduct business expenses and keep far more control over your schedule and caseload.`,
         },
         {
-            question: `Do 1099 ${NP}s earn more than W-2 employees?`,
+            question: `Do 1099 ${NP}s make more than W-2 employees?`,
             answer: `Gross hourly rates for 1099 work are quoted before the payroll taxes and benefits an employer would otherwise cover, so the posted rate is not comparable to a W-2 salary on its own. Whether you net more depends on your tax situation and benefit costs. Compare posted rates on individual listings and model the after-tax picture before choosing.`,
         },
         {
@@ -605,25 +618,37 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
     ],
 
     // ─── NP specialty categories (2026-07 P0 content pass) ──────────────────
+    // Rank #1 build (2026-12-04, B9): the questions say "family nurse
+    // practitioner", the phrase searchers type, where they said "family
+    // practice NP", and the People Also Ask pay question joins. BLS
+    // publishes one wage series for all nurse practitioners, so that
+    // question is answered without a ranking. The other PAA question, "What
+    // can you do with a family nurse practitioner degree?", is the landing's
+    // own role heading (lib/pseo/category-landing-content.ts), so it is not
+    // asked twice on the page.
     'family-practice': ({ totalJobs, avgSalary }) => [
         {
-            question: `What does a family practice ${NP} (FNP) do?`,
+            question: `What does a ${FNP_LONG} (FNP) do?`,
             answer: `Family nurse practitioners deliver primary care across the entire lifespan: preventive visits, chronic disease management, and acute episodic care for children, adults, and older adults. FNPs practice in primary care clinics, FQHCs, urgent care, retail health, and telehealth.`,
         },
         {
-            question: `What certification do family practice ${NP}s need?`,
+            question: `What certification do ${FNP_LONG}s need?`,
             answer: `FNPs complete a graduate (MSN or DNP) family nurse practitioner program, then certify through AANPCB (FNP-C) or ANCC (FNP-BC), alongside state APRN licensure. Employers may also require DEA registration for prescribing.`,
         },
         {
-            question: `What is the median family practice ${NP} salary?`,
-            answer: medianPayAnswer('Family practice NP', avgSalary),
+            question: `What is the median ${FNP_LONG} salary?`,
+            answer: medianPayAnswer(FNP_LONG, avgSalary),
         },
         {
-            question: `Can family practice ${NP}s practice independently?`,
+            question: 'Which FNP jobs pay the most?',
+            answer: `BLS publishes one wage series for all ${brand.niche.descriptor}s, so no federal figure ranks FNP jobs by setting or specialty. Compare the pay each listing states on the same basis, annual or hourly and W-2 or 1099, and see the ${FNP_LONG} salary page on ${brand.name} for the pay employers post.`,
+        },
+        {
+            question: `Can ${FNP_LONG}s practice independently?`,
             answer: NP_FPA_ANSWER,
         },
         {
-            question: `What is the job outlook for family practice ${NP}s?`,
+            question: `What is the job outlook for ${FNP_LONG}s?`,
             answer: `${NP_OUTLOOK_SENTENCE} There ${isAre(totalJobs)} currently ${totalJobs} family practice ${pluralize(totalJobs, 'position', 'positions')} listed here.`,
         },
     ],
@@ -724,6 +749,13 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             question: `How does practice authority work for hospital-based ${NP}s?`,
             answer: `${NP_FPA_ANSWER} In hospitals, your day-to-day scope is additionally defined by the facility's credentialing and privileging process, regardless of state practice authority.`,
         },
+        // People Also Ask (2026-12-04, rank #1 build B9). BLS publishes no
+        // figure per track, so the answer compares no pay it cannot source,
+        // the rule the AGACNP vs AGPCNP post follows.
+        {
+            question: 'Who gets paid more, FNP or AGACNP?',
+            answer: `BLS does not publish pay for FNPs or AGACNPs separately: one series covers all ${brand.niche.descriptor}s, with a national median annual wage of ${NP_MEDIAN_CITED}. ${brand.name} reports the pay employers post on its ${FNP_LONG} and acute care salary pages. When you compare offers, set base pay against base pay, because acute care listings may state night, weekend, and holiday differentials separately.`,
+        },
     ],
     emergency: ({ totalJobs, avgSalary }) => [
         {
@@ -757,7 +789,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             answer: `CRNAs graduate from a nurse anesthesia program accredited by the Council on Accreditation (COA), where admission requires critical-care RN experience, and then pass the National Certification Examination administered by NBCRNA. Certification is maintained through NBCRNA's Continued Professional Certification (CPC) program.`,
         },
         {
-            question: `How much do CRNAs earn?`,
+            question: `How much do CRNAs make?`,
             answer: aprnPayAnswer('CRNA', 'setting, call burden, practice model, and state', avgSalary),
         },
         {
@@ -779,7 +811,7 @@ const CATEGORY_FAQS: Partial<Record<CategorySlug, (props: CategoryFaqInput) => F
             answer: `CNMs complete a graduate midwifery program accredited by the Accreditation Commission for Midwifery Education (ACME), then pass the national certification examination of the American Midwifery Certification Board (AMCB). Certification is maintained through AMCB's recertification program, alongside state APRN licensure.`,
         },
         {
-            question: `How much do certified nurse midwives earn?`,
+            question: `How much do certified nurse midwives make?`,
             answer: aprnPayAnswer('CNM', 'birth volume, call requirements, and setting. Hospital-employed, birth center, and private practice models pay differently', avgSalary),
         },
         {

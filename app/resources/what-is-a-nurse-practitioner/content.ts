@@ -22,7 +22,7 @@ import { PSYCH_SPECIALTY_SLUG } from '@/lib/pseo/taxonomy-registry';
 import { getAanpTierDefinition } from '@/lib/state-practice-authority';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { BLS_NATIONAL, BLS_NATIONAL_SOURCE_URL, BLS_OEWS_READ_ON, BLS_OEWS_REFERENCE_PERIOD, formatBlsDollars } from '@/lib/salary-guide-bls-states';
-import { formatGuideDate, monthYear, type FaqItem, type GuideContent, type GuideSection, type SourceLink, type VerifiedFigure } from './guide-model';
+import { formatGuideDate, monthYear, type FaqItem, type FocusCard, type GuideContent, type GuideSection, type SourceLink, type VerifiedFigure } from './guide-model';
 import { BLS_PROJECTIONS, FACTS_CHECKED_ON, PRIMARY_SOURCES } from './verified-facts';
 
 export const WHAT_IS_A_NURSE_PRACTITIONER_PATH = '/resources/what-is-a-nurse-practitioner';
@@ -390,6 +390,56 @@ const LICENSURE: GuideSection = {
     ],
 };
 
+/**
+ * The NP tracks by population focus, each linked to its jobs hub. Exported so
+ * the specialty quiz (/tools/specialty-finder) prints the same list, from the
+ * same source (the Consensus Model), as this guide.
+ */
+export const POPULATION_FOCUS_TRACKS: readonly FocusCard[] = [
+    {
+        abbreviation: 'FNP',
+        name: 'Family Nurse Practitioner',
+        focus: 'Focus: family/individual across the lifespan, so patients of every age',
+        link: { text: `Family practice ${NP} jobs`, href: '/jobs/family-practice' },
+    },
+    {
+        abbreviation: 'AGPCNP',
+        name: 'Adult-Gerontology Primary Care NP',
+        focus: 'Focus: adults, including older adults, in primary care',
+        link: { text: `Adult-gerontology ${NP} jobs`, href: '/jobs/adult-gerontology' },
+    },
+    {
+        abbreviation: 'AGACNP',
+        name: 'Adult-Gerontology Acute Care NP',
+        focus: 'Focus: adults, including older adults, in acute care',
+        link: { text: `Acute care ${NP} jobs`, href: '/jobs/acute-care' },
+    },
+    {
+        abbreviation: 'PNP',
+        name: 'Pediatric Nurse Practitioner',
+        focus: 'Focus: children, in primary care or acute care',
+        link: { text: `Pediatric ${NP} jobs`, href: '/jobs/pediatric' },
+    },
+    {
+        abbreviation: BEHAVIORAL_ABBREVIATION,
+        name: `${BEHAVIORAL_NAME} Nurse Practitioner`,
+        focus: `Focus: ${BEHAVIORAL_PROSE} across the lifespan`,
+        link: { text: `${BEHAVIORAL_NAME} ${NP} jobs`, href: `/jobs/${BEHAVIORAL_SLUG}` },
+    },
+    {
+        abbreviation: 'WHNP',
+        name: "Women's Health Nurse Practitioner",
+        focus: "Focus: women's health/gender-related care",
+        link: { text: `Women's health ${NP} jobs`, href: '/jobs/women-health' },
+    },
+    {
+        abbreviation: 'NNP',
+        name: 'Neonatal Nurse Practitioner',
+        focus: 'Focus: newborns',
+        link: { text: `Neonatal ${NP} jobs`, href: '/jobs/neonatal' },
+    },
+];
+
 const SPECIALTIES: GuideSection = {
     id: 'specialties',
     heading: `${NP_TITLE} Specialties and Population Foci`,
@@ -411,53 +461,7 @@ const SPECIALTIES: GuideSection = {
                     `each linked to its jobs on ${brand.name}:`,
             ],
         },
-        {
-            kind: 'cards',
-            items: [
-                {
-                    abbreviation: 'FNP',
-                    name: 'Family Nurse Practitioner',
-                    focus: 'Focus: family/individual across the lifespan, so patients of every age',
-                    link: { text: `Family practice ${NP} jobs`, href: '/jobs/family-practice' },
-                },
-                {
-                    abbreviation: 'AGPCNP',
-                    name: 'Adult-Gerontology Primary Care NP',
-                    focus: 'Focus: adults, including older adults, in primary care',
-                    link: { text: `Adult-gerontology ${NP} jobs`, href: '/jobs/adult-gerontology' },
-                },
-                {
-                    abbreviation: 'AGACNP',
-                    name: 'Adult-Gerontology Acute Care NP',
-                    focus: 'Focus: adults, including older adults, in acute care',
-                    link: { text: `Acute care ${NP} jobs`, href: '/jobs/acute-care' },
-                },
-                {
-                    abbreviation: 'PNP',
-                    name: 'Pediatric Nurse Practitioner',
-                    focus: 'Focus: children, in primary care or acute care',
-                    link: { text: `Pediatric ${NP} jobs`, href: '/jobs/pediatric' },
-                },
-                {
-                    abbreviation: BEHAVIORAL_ABBREVIATION,
-                    name: `${BEHAVIORAL_NAME} Nurse Practitioner`,
-                    focus: `Focus: ${BEHAVIORAL_PROSE} across the lifespan`,
-                    link: { text: `${BEHAVIORAL_NAME} ${NP} jobs`, href: `/jobs/${BEHAVIORAL_SLUG}` },
-                },
-                {
-                    abbreviation: 'WHNP',
-                    name: "Women's Health Nurse Practitioner",
-                    focus: "Focus: women's health/gender-related care",
-                    link: { text: `Women's health ${NP} jobs`, href: '/jobs/women-health' },
-                },
-                {
-                    abbreviation: 'NNP',
-                    name: 'Neonatal Nurse Practitioner',
-                    focus: 'Focus: newborns',
-                    link: { text: `Neonatal ${NP} jobs`, href: '/jobs/neonatal' },
-                },
-            ],
-        },
+        { kind: 'cards', items: POPULATION_FOCUS_TRACKS },
         {
             kind: 'paragraph',
             content: [

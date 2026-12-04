@@ -119,3 +119,24 @@ export const PA_MEDIAN_WAGE = {
     asOf: '2025-05',
     sourceUrl: PRIMARY_SOURCES.blsPaWageSeries.url,
 } as const;
+
+/**
+ * Physicians and surgeons, BLS Occupational Outlook Handbook (page last
+ * modified August 27, 2026), read on PHYSICIAN_FACTS_READ_ON from
+ * PRIMARY_SOURCES.blsOohPhysicians.url for /resources/np-vs-doctor. The pay
+ * is the OOH's own median for May 2025, the same OEWS release as
+ * STAT_SOURCES.npMedianWageBls; the Handbook prints it as one figure with no
+ * top-code caveat. Printed exactly as BLS prints them.
+ */
+export const PHYSICIAN_FACTS_READ_ON = '2026-12-04';
+
+export const PHYSICIAN_FACTS = {
+    medianWage: '$275,930',
+    medianWageAsOf: '2025-05',
+    jobs2025: '862,800',
+    growth: '4%',
+    employmentChange: '31,300',
+    medicalSchoolYears: '4',
+    residencyYears: '3 to 9',
+    fellowshipYears: '1 to 3',
+} as const;

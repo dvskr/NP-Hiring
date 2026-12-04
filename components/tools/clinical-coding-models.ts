@@ -19,6 +19,20 @@ export interface CmsWrvuCode {
 }
 
 /**
+ * Where the office visit work RVUs below (99202 to 99205, 99212 to 99215)
+ * were checked on 2026-12-04: CMS's CY 2026 national Physician Fee Schedule
+ * relative value file, October release (RVU26D, released 08/26/2026), the
+ * WORK RVU column of PPRRVU2026_Oct_nonQPP and _QPP, which agree. The
+ * calculator page prints this table with this source.
+ */
+export const CMS_PFS_WRVU_SOURCE = {
+  label: 'CMS, CY 2026 Physician Fee Schedule national relative value file, October release (RVU26D)',
+  url: 'https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files/rvu26d',
+  released: '2026-08-26',
+  checkedOn: '2026-12-04',
+} as const;
+
+/**
  * Curated CMS Physician Fee Schedule work RVU values for high-frequency NP
  * encounters and procedures (CMS PFS CY2026 RVU schedule).
  */

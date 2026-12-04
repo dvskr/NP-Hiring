@@ -20,7 +20,7 @@ import { REFUND_ANSWER, RENEWAL_LINE } from '@/lib/pricing-copy';
 // receipt hero, the pricing card, the CTAs, the pricing FAQ entries and the
 // metadata) comes from this builder, read per render, so the page stops
 // offering free posts on config.promoEndsAt without a deploy.
-import { forEmployersCopy } from './for-employers-copy';
+import { forEmployersCopy, RECRUITERS_FAQ } from './for-employers-copy';
 import {
   Check, ArrowRight, X, Calendar, Star, TrendingUp, Mail, Users, Briefcase, BarChart3, DollarSign, HelpCircle,
   BookOpen, PenLine, ClipboardList,
@@ -126,7 +126,31 @@ const EVERGREEN_FAQS = [
     q: 'Do you offer refunds or volume discounts?',
     a: `${REFUND_ANSWER} Hiring for several roles at once? Email us.`,
   },
+  // Rank #1 build B16 (2026-12-04): the "nurse practitioner recruitment"
+  // People Also Ask question. Its visible answer carries a link the JSON-LD
+  // leaves out.
+  RECRUITERS_FAQ,
 ];
+
+/**
+ * Links a visible FAQ answer ends with, by question. The FAQPage JSON-LD reads
+ * only the question and the answer text, so the link stays on the page.
+ */
+const FAQ_ANSWER_LINKS: ReadonlyMap<string, { href: string; text: string }> = new Map([
+  [RECRUITERS_FAQ.q, RECRUITERS_FAQ.link],
+]);
+
+/** The link after a FAQ answer, when the answer has one. */
+function FaqAnswerLink({ question }: { question: string }) {
+  const link = FAQ_ANSWER_LINKS.get(question);
+  if (!link) return null;
+  return (
+    <>
+      {' '}
+      <Link href={link.href} style={{ color: '#BE185D', fontWeight: 600 }}>{link.text}</Link>
+    </>
+  );
+}
 
 export default async function ForEmployersPage() {
   // One clock read per render: the copy, the FAQ, the comparison table and
@@ -716,7 +740,10 @@ export default async function ForEmployersPage() {
                   </div>
                   {q}
                 </summary>
-                <div style={{ padding: '0 24px 18px 64px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>{a}</div>
+                <div style={{ padding: '0 24px 18px 64px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>
+                  {a}
+                  <FaqAnswerLink question={q} />
+                </div>
               </details>
             ))}
           </div>

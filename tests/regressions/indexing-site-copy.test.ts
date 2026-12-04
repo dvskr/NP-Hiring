@@ -627,8 +627,10 @@ describe('L-02 / CS-10: no page re-appends the brand the layout template adds', 
         const { metadata } = await import('@/app/for-employers/resources/job-description-guide/page');
         expect(String(metadata.title)).not.toMatch(/\ba NP\b/);
         // 2026-11-23: the <title> leads with the search phrase; the H1 and the
-        // OG title keep "Writing an NP Job Description".
-        expect(String(metadata.title)).toBe(`${brand.niche.long} Job Description Guide`);
+        // OG title keep "Writing an NP Job Description". 2026-12-04 (rank #1
+        // build B16): "and Duties", for the duties section the page now opens
+        // with (tests/seo/jd-trio-recruiters-faq-2026-12.test.ts).
+        expect(String(metadata.title)).toBe(`${brand.niche.long} Job Description and Duties`);
         expect(String(metadata.openGraph?.title)).toMatch(/^Writing an? /);
         expect(String(metadata.openGraph?.title)).not.toMatch(/\ba NP\b/);
     }, COLD_IMPORT_TIMEOUT_MS);

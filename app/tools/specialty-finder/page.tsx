@@ -44,6 +44,9 @@ import {
 } from '@/components/tools/specialty-quiz-model';
 import { TOOL_ACCENT, TOOL_PAGE_CSS, TOOL_HERO_BG, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
 import { STAT_SOURCES } from '@/lib/stats-sources';
+// The NP tracks by population focus, the list the definition guide prints,
+// from the same Consensus Model source this page cites (CONSENSUS_MODEL_URL).
+import { POPULATION_FOCUS_TRACKS } from '@/app/resources/what-is-a-nurse-practitioner/content';
 import {
   CERTIFICATION_QUESTION,
   CONSENSUS_MODEL_URL,
@@ -255,6 +258,22 @@ export default function SpecialtyFinderPage() {
                 </>
               )}
               {q === CERTIFICATION_QUESTION && (
+                <>
+                  {/* Rank #1 build B17 (2026-12-04): the tracks by population
+                      focus, server-rendered, each linked to its jobs hub. */}
+                  <p id="population-foci" style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, margin: '16px 0 8px' }}>
+                    The {brand.niche.short} tracks by population focus, as the Consensus Model names the foci:
+                  </p>
+                  <ul style={{ ...clayCard, listStyle: 'none', margin: 0, padding: '8px 18px' }}>
+                    {POPULATION_FOCUS_TRACKS.map((track) => (
+                      <li key={track.abbreviation} style={{ padding: '10px 0', borderBottom: '1px solid #F1F5F9', fontSize: '14px', color: '#475569', lineHeight: 1.6 }}>
+                        <strong style={{ color: '#1A2E35' }}>{track.abbreviation}</strong>, {track.name}. {track.focus}.{' '}
+                        <Link href={track.link.href} className="tool-link" style={{ color: TOOL_ACCENT, fontWeight: 600, textDecoration: 'none' }}>
+                          {track.link.text}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, margin: '12px 0 0' }}>
                   Every track and the bodies that certify it are set out in the{' '}
                   <Link href="/blog/np-certification-overview" className="tool-link" style={{ color: TOOL_ACCENT, fontWeight: 600, textDecoration: 'none' }}>
@@ -266,6 +285,7 @@ export default function SpecialtyFinderPage() {
                   </Link>
                   .
                 </p>
+                </>
               )}
             </div>
           ))}
