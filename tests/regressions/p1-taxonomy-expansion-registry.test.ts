@@ -178,13 +178,14 @@ describe('P1 #14 — [state] tier extension', () => {
     }
   });
 
-  it('eligibility sets still nest: state-eligible ⊂ city-eligible = all', () => {
+  it('eligibility sets still nest: state-eligible ⊂ city-eligible = all but the folded', () => {
     const all = new Set(ALL_CATEGORY_SLUGS);
     for (const slug of STATE_ELIGIBLE_CATEGORY_SLUGS) {
       expect(all.has(slug), `state-eligible slug ${slug} must be a category`).toBe(true);
     }
     expect(STATE_ELIGIBLE_CATEGORY_SLUGS.length).toBeLessThan(ALL_CATEGORY_SLUGS.length);
-    expect([...CITY_ELIGIBLE_CATEGORY_SLUGS].sort()).toEqual([...ALL_CATEGORY_SLUGS].sort());
+    // Rank audit B5: every category except the folded full-time one.
+    expect([...CITY_ELIGIBLE_CATEGORY_SLUGS].sort()).toEqual(ALL_CATEGORY_SLUGS.filter((slug) => slug !== 'full-time').sort());
   });
 
   it('every city-eligible slug has a city-template config', () => {

@@ -94,9 +94,11 @@ describe('registry invariant — the emitting set can never exceed the counting 
     // Both routes import CITY_ELIGIBLE_CATEGORY_SLUGS (asserted above), so
     // index-vs-batch parity reduces to this registry-side invariant: the
     // batch route can never emit a category slug the index does not count.
-    expect(new Set(CITY_ELIGIBLE_CATEGORY_SLUGS)).toEqual(new Set(ALL_CATEGORY_SLUGS));
+    // Rank audit B5: full-time is folded into the city page.
+    expect(new Set(CITY_ELIGIBLE_CATEGORY_SLUGS)).toEqual(new Set(ALL_CATEGORY_SLUGS.filter((slug) => slug !== 'full-time')));
     const citySet = new Set(CITY_ELIGIBLE_CATEGORY_SLUGS);
     for (const slug of STATE_ELIGIBLE_CATEGORY_SLUGS) {
+      if (slug === 'full-time') continue; // folded into the city page (rank audit B5)
       expect(citySet.has(slug), `state-eligible slug ${slug} must be city-eligible`).toBe(true);
     }
   });

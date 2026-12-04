@@ -116,7 +116,7 @@ import { localJobsPath } from '@/lib/city-link-path';
 import { JobListViewTracker, PseoPageViewTracker } from '@/components/analytics/ViewTrackers';
 import { buildCityFacts, buildTaxonomyCityNarrative } from './city-narrative';
 import { CITY_EMPLOYER_LIMIT } from './city-employers';
-import { STATE_ELIGIBLE_CATEGORY_SLUGS } from './taxonomy-registry';
+import { CITY_FOLDED_CATEGORY_SLUGS, STATE_ELIGIBLE_CATEGORY_SLUGS } from './taxonomy-registry';
 // Kept as its own statement: tests/regressions/pseo-consistency-integrity.test.ts
 // (B36) pins the exact single-specifier import line above.
 import { PSYCH_SPECIALTY_SLUG } from './taxonomy-registry';
@@ -1530,7 +1530,9 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
   // 404s. Pseo stats are pre-aggregated, so these queries are fast; rows older
   // than the freshness window are ignored (the sitemaps ignore them too).
   const freshRowsSince = pseoStatsFreshnessThreshold();
-  const allOtherCategoryConfigs = Object.values(ALL_CATEGORY_CONFIGS).filter((c) => c.slug !== config.slug);
+  const allOtherCategoryConfigs = Object.values(ALL_CATEGORY_CONFIGS).filter(
+    (c) => c.slug !== config.slug && !CITY_FOLDED_CATEGORY_SLUGS.has(c.slug),
+  );
 
   // Nearby cities: gate by THIS category clearing the render threshold in each
   // candidate city (the target pages 404 below MIN_JOBS_FOR_CATEGORY_CITY).
