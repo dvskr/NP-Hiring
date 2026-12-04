@@ -90,7 +90,7 @@ const COPY = HUB_ANSWERS['part-time'];
 /** The sentence that answers a band's question, centered under its heading. */
 const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: '#1A2E35', lineHeight: 1.7 };
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 const SLUG = 'part-time';
 const LABEL = 'Part-Time';

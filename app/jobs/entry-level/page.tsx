@@ -75,7 +75,7 @@ const clayCard: React.CSSProperties = { background: '#FFFFFF', borderRadius: '20
 const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 const SLUG = 'entry-level';
 const LABEL = 'Entry-Level';

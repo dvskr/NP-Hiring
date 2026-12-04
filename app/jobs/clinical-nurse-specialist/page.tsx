@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import CategoryLandingPage, { buildCategoryLandingMetadata } from '@/lib/pseo/category-landing-template';
 import { parseListingPage } from '@/lib/pseo/listing-pagination';
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 const CATEGORY_SLUG = 'clinical-nurse-specialist';
 

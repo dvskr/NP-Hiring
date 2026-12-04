@@ -6,16 +6,16 @@
  * keeps it out of the full-route cache, so each request rendered against the
  * database: the crawl's slowest pages were the busiest listings (full-time 8.1
  * s, pediatric 4.9 s, part-time 3.5 s). The scope's facts were already shared
- * for an hour (lib/pseo/listing-facts.ts); the page of rows now is too, keyed
- * by the scope and the page window, so a listing costs one query per hour per
- * page instead of one per request.
+ * for an hour (lib/pseo/listing-facts.ts); the page of rows is shared too,
+ * keyed by the scope and the page window, so a listing costs one query per
+ * quarter hour per page instead of one per request.
  *
- * The window equals LISTING_FACTS_CACHE_SECONDS and so is no shorter than any
- * listing page's own `revalidate` (tests/regressions/listing-rows-cache.test.ts
- * checks each reader): a shorter one would make a page regenerate that often.
- * A row can be up to an hour older than the database, which the cached facts
- * (the count beside it) already are; a closed job's own URL answers 410 from
- * middleware at once.
+ * The window is no shorter than any listing page's own `revalidate`
+ * (tests/regressions/listing-rows-cache.test.ts checks each reader): a shorter
+ * one would make a page regenerate that often. A closed job's own URL answers
+ * 410 from middleware at once, so a cached row whose job has expired since it
+ * was read is dropped at render time (linkableListingRows), by the same date
+ * rule jobLinkTargetWhere applies to job-page links.
  */
 import type { Job, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -23,10 +23,23 @@ import { sharedCachedRead } from '@/lib/data-cache';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
-import { LISTING_FACTS_CACHE_SECONDS } from '@/lib/pseo/listing-facts';
 
-/** Seconds a page of listing rows is shared across requests. */
-export const LISTING_ROWS_CACHE_SECONDS = LISTING_FACTS_CACHE_SECONDS;
+/**
+ * Seconds a page of listing rows is shared across requests. Quarter of an
+ * hour, so a card does not keep linking a job that has closed for long; the
+ * facts beside it keep their own hour (LISTING_FACTS_CACHE_SECONDS).
+ */
+export const LISTING_ROWS_CACHE_SECONDS = 900;
+
+/**
+ * Drop rows whose job will have expired before the page that shows them is
+ * regenerated: the rule of jobLinkTargetWhere (no expiry, or one that outlives
+ * the cache window), applied to rows read up to LISTING_ROWS_CACHE_SECONDS ago.
+ */
+export function linkableListingRows<T extends { expiresAt?: Date | null }>(rows: readonly T[], now: Date = new Date()): T[] {
+  const outlivesPage = now.getTime() + LISTING_ROWS_CACHE_SECONDS * 1000;
+  return rows.filter((row) => !row.expiresAt || row.expiresAt.getTime() > outlivesPage);
+}
 
 /**
  * The Job columns that are dates. The data cache stores JSON, which turns a
@@ -92,5 +105,5 @@ export async function getCachedListingRows(
 ): Promise<Job[]> {
   rowScopes.set(scopeKey, bucket);
   const stored = (await sharedListingRows(scopeKey, skip, take)) as Job[];
-  return stored.map(reviveJobRow);
+  return linkableListingRows(stored.map(reviveJobRow));
 }

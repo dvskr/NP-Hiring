@@ -101,7 +101,7 @@ const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4p
 
 // Force dynamic rendering: not statically generated during build
 // force-dynamic removed: it overrides revalidate and defeats ISR caching
-export const revalidate = 3600; // ISR: cache for 1 hour to reduce DB load under crawl pressure
+export const revalidate = 900; // ISR: cache for 15 minutes (the listing rows window) to reduce DB load under crawl pressure
 
 const SLUG = 'remote';
 const LABEL = 'Remote';

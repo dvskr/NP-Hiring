@@ -1,7 +1,7 @@
 /**
  * Rank audit 2026-12-04, B12: a listing's page of job rows is read through the
- * shared data cache for the same hour as its facts, so a listing costs one
- * query an hour instead of one per request. These tests pin the cache window,
+ * shared data cache for a quarter of an hour, so a listing costs one
+ * query per window instead of one per request. These tests pin the cache window,
  * that no reader's own window is longer, the date revival the JSON round trip
  * needs, and the query the cached read runs.
  */
@@ -18,7 +18,7 @@ vi.mock('next/cache', () => ({
 }));
 
 import { LISTING_FACTS_CACHE_SECONDS } from '@/lib/pseo/listing-facts';
-import { getCachedListingRows, JOB_DATE_COLUMNS, LISTING_ROWS_CACHE_SECONDS, reviveJobRow } from '@/lib/pseo/listing-rows';
+import { getCachedListingRows, JOB_DATE_COLUMNS, LISTING_ROWS_CACHE_SECONDS, linkableListingRows, reviveJobRow } from '@/lib/pseo/listing-rows';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
@@ -27,9 +27,9 @@ const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 describe('the cache windows', () => {
-    it('listing rows share the hour the listing facts share', () => {
-        expect(LISTING_ROWS_CACHE_SECONDS).toBe(3600);
-        expect(LISTING_ROWS_CACHE_SECONDS).toBe(LISTING_FACTS_CACHE_SECONDS);
+    it('listing rows are shared for a quarter of an hour, never longer than the facts', () => {
+        expect(LISTING_ROWS_CACHE_SECONDS).toBe(900);
+        expect(LISTING_ROWS_CACHE_SECONDS).toBeLessThanOrEqual(LISTING_FACTS_CACHE_SECONDS);
     });
 
     it('is no shorter than the revalidate window of any page that reads it', () => {
@@ -75,7 +75,34 @@ describe('date revival', () => {
     });
 });
 
+describe('rows that expire before the page is regenerated', () => {
+    const now = new Date('2026-12-04T12:00:00Z');
+    const at = (seconds: number) => new Date(now.getTime() + seconds * 1000);
+
+    it('keeps rows with no expiry or one beyond the cache window, drops the rest', () => {
+        const rows = [
+            { id: 'open', expiresAt: null },
+            { id: 'far', expiresAt: at(LISTING_ROWS_CACHE_SECONDS + 60) },
+            { id: 'soon', expiresAt: at(LISTING_ROWS_CACHE_SECONDS - 60) },
+            { id: 'edge', expiresAt: at(LISTING_ROWS_CACHE_SECONDS) },
+            { id: 'past', expiresAt: at(-3600) },
+        ];
+        expect(linkableListingRows(rows, now).map((row) => row.id)).toEqual(['open', 'far']);
+    });
+});
+
 describe('getCachedListingRows', () => {
+    beforeEach(() => { findMany.mockReset(); });
+
+    it('does not return a cached row whose job has expired since it was read', async () => {
+        findMany.mockResolvedValue([
+            { id: 'live', createdAt: new Date('2026-11-30T19:17:00Z'), expiresAt: null },
+            { id: 'gone', createdAt: new Date('2026-11-30T19:17:00Z'), expiresAt: new Date(Date.now() - 60_000) },
+        ]);
+        const rows = await getCachedListingRows('category-landing:test-expired', {}, 0, 10);
+        expect(rows.map((row) => row.id)).toEqual(['live']);
+    });
+
     beforeEach(() => { findMany.mockReset(); });
 
     it('runs the canonical, best-sorted, description-free page query and returns Dates', async () => {
