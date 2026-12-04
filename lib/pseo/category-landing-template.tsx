@@ -46,6 +46,7 @@
  * The primary CTAs stay on this page (#listings and its own later pages),
  * never a noindexed filtered /jobs URL.
  */
+import { getCachedListingRows } from '@/lib/pseo/listing-rows';
 import { Metadata } from 'next';
 import { displayJobTitle } from '@/lib/display-job-title';
 import Link from 'next/link';
@@ -57,7 +58,6 @@ import {
 } from 'lucide-react';
 import { brand } from '@/config/brand';
 import { prisma } from '@/lib/prisma';
-import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { canonicalBucketWhere, COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { formatCount, pluralize } from '@/lib/display-text';
@@ -125,7 +125,6 @@ import {
 import { getLandingAxisGuide } from '@/lib/pseo/category-axis-guide';
 import { MIN_JOBS_FOR_INDEX, shouldRenderCategoryLanding } from '@/lib/pseo/render-gate';
 import { loadIndexableLandingSlugs } from '@/lib/pseo/landing-verdicts';
-import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
 import {
     LISTING_PAGE_SIZE,
     ListingPagination,
@@ -654,7 +653,7 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
     const basePath = `/jobs/${slug}`;
     // L-06: cards never need the multi-KB description body.
     const jobs = facts.total > 0
-        ? await prisma.job.findMany({ where: canonicalBucketWhere(landingBucketWhere(slug)), omit: JOB_LISTING_OMIT, orderBy: BEST_SORT_ORDER_BY, skip, take })
+        ? await getCachedListingRows(`category-landing:${slug}`, landingBucketWhere(slug), skip, take)
         : [];
 
     // Bespoke editorial (P1 #5) + hero art via the asset-registry contract

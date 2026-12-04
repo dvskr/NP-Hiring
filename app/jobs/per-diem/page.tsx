@@ -1,3 +1,4 @@
+import { getCachedListingRows } from '@/lib/pseo/listing-rows';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -6,10 +7,8 @@ import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { Bell, BookOpen, ShieldCheck, ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
-import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
 import {
   LISTING_PAGE_SIZE,
   ListingPagination,
@@ -20,7 +19,7 @@ import {
   parseListingPage,
   totalPagesFor,
 } from '@/lib/pseo/listing-pagination';
-import { canonicalBucketWhere, COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
+import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { formatCount, pluralize } from '@/lib/display-text';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import JobCard from '@/components/JobCard';
@@ -111,12 +110,7 @@ function getFacts() {
 }
 
 async function getJobs(skip = 0, take = 10) {
-  return prisma.job.findMany({
-    where: canonicalBucketWhere(BUCKET), omit: JOB_LISTING_OMIT,
-    orderBy: BEST_SORT_ORDER_BY,
-    skip,
-    take,
-  });
+  return getCachedListingRows('category-landing:per-diem', BUCKET, skip, take);
 }
 
 /** LAND-L6 related destinations; slugged cards carry a live canonical count. */
