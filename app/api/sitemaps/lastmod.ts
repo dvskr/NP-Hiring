@@ -203,7 +203,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-11-23 (definition guides release): the What Is a Nurse Practitioner
   // and NP vs PA guide cards.
   '/resources': '2026-11-23',
-  // 2026-11-07 (guides store): a First-Year NP Playbook card.
+  // 2026-11-07 (guides store): a First-Year NP Playbook card. The page prints
+  // this day as its "Last Updated" date and Article dateModified
+  // (LAST_REVIEWED in the page); keep the two in step.
   '/resources/fpa-guide': '2026-11-07',
   // 2026-10-23 (register 2.25): the private practice jobs card follows that
   // landing's job count, and the landing had none at ship.
@@ -276,7 +278,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // line, and rewritten method bullets (app/compare/page.tsx). The entry
   // came later (backlog 2.22): until then the review alone dated the hub.
   // COMPARE_REVIEW_DATE stays: nobody re-checked the claims.
-  '/compare': '2026-10-13',
+  // 2026-12-04 (rank audit B19): the title renders absolute, "NP Hiring vs
+  // Other NP Job Boards: Side by Side", without the brand suffix twice.
+  '/compare': '2026-12-04',
   // CQ-13: the licensure row and advantage now link the scope of practice
   // explorer (lib/compare-data.ts). COMPARE_REVIEW_DATE stays: nobody
   // re-checked the claims.

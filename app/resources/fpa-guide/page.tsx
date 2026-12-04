@@ -16,8 +16,13 @@ import EditorialByline, { editorialSchemaFields } from '@/components/EditorialBy
 // real freshness, not be permanently frozen at the original publish date.
 // Update at least quarterly; sooner if NLC membership or state authority
 // classifications change.
+// 2026-11-07: the day of the page's last copy change (the guides store card,
+// after the 2026-10-13 plain copy pass), which is also the page's sitemap
+// lastmod (PAGE_CONTENT_DATES in app/api/sitemaps/lastmod.ts). The visible
+// "Last Updated" line and Article.dateModified print this day, so the page
+// and the sitemap agree (rank audit 2026-12-04 B19); keep the two in step.
 const PUBLISHED_AT = '2026-03-19';
-const LAST_REVIEWED = '2026-09-28';
+const LAST_REVIEWED = '2026-11-07';
 
 /* ─────────────────────────────────────────────────────────────────────────
  * INDEXING AUDIT CQ-13 (2026-09-28): ONE PAGE PER INTENT

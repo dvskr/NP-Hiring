@@ -312,6 +312,15 @@ const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-
 const ANSWER_FIRST_ROUND_2_DAY = '2026-12-03';
 const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder', '/salary-guide/specialty/[specialty]'];
 
+/**
+ * The UTC day the rank audit's template round (2026-12-04) changed its
+ * code-authored pages' copy: the /compare hub's title renders absolute
+ * (B19). Same rule: move the constant and these entries together if it
+ * ships later.
+ */
+const RANK_AUDIT_TEMPLATES_DAY = '2026-12-04';
+const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare'];
+
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
     '/pricing',
@@ -500,7 +509,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -520,11 +529,14 @@ describe('lastmod helpers', () => {
             ...SEO_AEO_PASS_PAGES,
             ...DEA_FINAL_RULE_PAGES,
             ...ANSWER_FIRST_ROUND_2_PAGES,
+            ...RANK_AUDIT_TEMPLATES_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = ANSWER_FIRST_ROUND_2_PAGES.includes(pagePath)
+            const expected = RANK_AUDIT_TEMPLATES_PAGES.includes(pagePath)
+                ? RANK_AUDIT_TEMPLATES_DAY
+                : ANSWER_FIRST_ROUND_2_PAGES.includes(pagePath)
                 ? ANSWER_FIRST_ROUND_2_DAY
                 : SEO_AEO_PASS_PAGES.includes(pagePath)
                 ? SEO_AEO_PASS_DAY
@@ -618,13 +630,14 @@ describe('lastmod helpers', () => {
         expect(new Date(`${PRICING_RELEASE_DAY}T00:00:00.000Z`).getTime()).toBeGreaterThan(new Date(COMPARE_REVIEW_DATE).getTime());
     });
 
-    it('plain copy pass: the /compare hub carries its ship day, on both sides of the promo end', () => {
+    it('rank audit B19: the /compare hub carries its last copy change, on both sides of the promo end', () => {
         // The plain copy pass retitled the hub, removed its hero line and
-        // rewrote its method bullets (app/compare/page.tsx). That is later
-        // than the claims review, and COMPARE_REVIEW_DATE did not move:
-        // nobody re-checked the claims.
-        const copyDate = new Date(`${CONTENT_RELEASE_DAY}T00:00:00.000Z`);
-        expect(PAGE_CONTENT_DATES[COMPARE_HUB_PATH]).toBe(CONTENT_RELEASE_DAY);
+        // rewrote its method bullets (app/compare/page.tsx), and the rank
+        // audit round made its title absolute. Both are later than the claims
+        // review, and COMPARE_REVIEW_DATE did not move: nobody re-checked the
+        // claims.
+        const copyDate = new Date(`${RANK_AUDIT_TEMPLATES_DAY}T00:00:00.000Z`);
+        expect(PAGE_CONTENT_DATES[COMPARE_HUB_PATH]).toBe(RANK_AUDIT_TEMPLATES_DAY);
         expect(copyDate.getTime()).toBeGreaterThan(new Date(COMPARE_REVIEW_DATE).getTime());
         // The hub prints no price, so its copy does not follow the promo
         // clock and the switch never dates it.
@@ -950,8 +963,9 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
             expect(entries.get(`${BASE}${pagePath}`)?.lastModified, pagePath).toEqual(pageContentDate(pagePath));
             expect(pageContentDate(pagePath)!.getTime(), pagePath).toBeGreaterThan(reviewed.getTime());
         }
-        // The hub prints no price, so the re-price left its date alone.
-        expect(entries.get(`${BASE}${COMPARE_HUB_PATH}`)?.lastModified).toEqual(new Date(`${CONTENT_RELEASE_DAY}T00:00:00.000Z`));
+        // The hub prints no price, so the re-price left its date alone; its
+        // last copy change is the rank audit round's absolute title.
+        expect(entries.get(`${BASE}${COMPARE_HUB_PATH}`)?.lastModified).toEqual(new Date(`${RANK_AUDIT_TEMPLATES_DAY}T00:00:00.000Z`));
         expect(entries.get(`${BASE}/compare/np-hiring-vs-aanp-jobcenter`)?.lastModified)
             .toEqual(new Date(`${PRICING_RELEASE_DAY}T00:00:00.000Z`));
     });
