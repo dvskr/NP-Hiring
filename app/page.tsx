@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Bell, Building2, Calculator, Receipt, ShieldCheck, Stethoscope, type LucideIcon } from 'lucide-react';
 
 import { getSiteStats } from '@/lib/site-stats';
+import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { getIndexableLandingSlugs } from '@/lib/homepage-links';
 import { brand } from '@/config/brand';
 import { config } from '@/lib/config';
@@ -58,6 +59,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const jobCountDisplay = totalJobs > 1000
     ? `${(Math.floor(totalJobs / 100) * 100).toLocaleString()}+`
     : totalJobs.toLocaleString();
+  // A live count is printed only at the display floor, never "0 Jobs".
+  const showCount = totalJobs >= COUNT_DISPLAY_FLOOR;
+  const boardName = `${brand.name}: ${brand.niche.long} Job Board`;
+  const jobsClause = showCount ? `${jobCountDisplay} ${brand.niche.short} jobs` : `${brand.niche.short} jobs`;
 
   return {
     // SEO Fix #7: trim title to ≤60 chars (Google SERP cap). Previous title
@@ -68,8 +73,12 @@ export async function generateMetadata(): Promise<Metadata> {
     // brand at all ("638 NP Jobs: Nurse Practitioner Job Board"). Google's
     // site-name system reads the homepage <title>, so the brand leads it, set
     // as `absolute` so no template can ever append it a second time.
-    title: { absolute: `${brand.name}: ${jobCountDisplay} ${brand.niche.long} Jobs, Updated Daily` },
-    description: `Browse ${jobCountDisplay} ${brand.niche.short} jobs updated daily. Remote, telehealth, and in-person ${brand.niche.short} positions with salary transparency. Free for job seekers.`,
+    //
+    // Rank audit 2026-12-04 B7: the title then says what the site is, a
+    // "Nurse Practitioner Job Board" (the phrase job-board searches and AI
+    // answers use), with the live count last.
+    title: { absolute: showCount ? `${boardName}, ${jobCountDisplay} Jobs` : boardName },
+    description: `A job board for ${brand.niche.descriptor}s: ${jobsClause}, remote, telehealth and in person, updated daily, with posted pay shown. Free for job seekers.`,
     openGraph: {
       title: `${jobCountDisplay} ${brand.niche.short} Jobs: Find Your Next Position`,
       description: `Browse ${jobCountDisplay} ${brand.niche.descriptor} jobs. Remote, hybrid, and in-person positions with salary transparency.`,

@@ -30,6 +30,7 @@ vi.mock('@/lib/site-stats', () => ({
 }));
 
 import { prisma } from '@/lib/prisma';
+import { getSiteStats } from '@/lib/site-stats';
 import { brand } from '@/config/brand';
 import {
     BOARD_DESCRIPTION,
@@ -263,14 +264,36 @@ describe('L-03: the homepage names the brand and the topic', () => {
     it('the <title> leads with the brand, set absolute so no template doubles it', async () => {
         const { generateMetadata } = await import('@/app/page');
         const metadata = await generateMetadata();
+        // Rank audit 2026-12-04 B7: it names the site a job board for the niche.
         expect(metadata.title).toEqual({
-            absolute: `${brand.name}: 638 ${brand.niche.long} Jobs, Updated Daily`,
+            absolute: `${brand.name}: ${brand.niche.long} Job Board, 638 Jobs`,
         });
         const absolute = (metadata.title as { absolute: string }).absolute;
         expect(absolute.length).toBeLessThanOrEqual(60);
         expect(absolute).not.toMatch(DASHES);
+        const description = String(metadata.description);
+        expect(description.startsWith(`A job board for ${brand.niche.descriptor}s: 638 ${brand.niche.short} jobs`)).toBe(true);
+        expect(description.length).toBeLessThanOrEqual(155);
+        expect(description).not.toMatch(DASHES);
         const alt = JSON.stringify(metadata.openGraph);
         expect(alt).not.toMatch(/50 states/);
+    }, COLD_IMPORT_TIMEOUT_MS);
+
+    it('drops the count below the display floor and still fits 60 and 155 characters at a five-digit count', async () => {
+        const { generateMetadata } = await import('@/app/page');
+        const stats = m(getSiteStats);
+        stats.mockResolvedValueOnce({ totalJobs: 0, totalCompanies: 0 }).mockResolvedValueOnce({ totalJobs: 0, totalCompanies: 0 });
+        const empty = await generateMetadata();
+        expect(empty.title).toEqual({ absolute: `${brand.name}: ${brand.niche.long} Job Board` });
+        expect(String(empty.description)).not.toMatch(/\b0 /);
+        expect(String(empty.description).length).toBeLessThanOrEqual(155);
+
+        stats.mockResolvedValueOnce({ totalJobs: 12_345, totalCompanies: 900 }).mockResolvedValueOnce({ totalJobs: 12_345, totalCompanies: 900 });
+        const large = await generateMetadata();
+        const absolute = (large.title as { absolute: string }).absolute;
+        expect(absolute).toBe(`${brand.name}: ${brand.niche.long} Job Board, 12,300+ Jobs`);
+        expect(absolute.length).toBeLessThanOrEqual(60);
+        expect(String(large.description).length).toBeLessThanOrEqual(155);
     }, COLD_IMPORT_TIMEOUT_MS);
 
     it('the H1 is a descriptive phrase and the stamped line is decorative', () => {
@@ -286,6 +309,7 @@ describe('L-03: the homepage names the brand and the topic', () => {
     it('a plain sentence says what the site lists and where it comes from', () => {
         const hero = code(read('components/HomepageHero.tsx'));
         const intro = hero.slice(hero.indexOf('className="ns-intro"'));
+        expect(intro).toMatch(/^className="ns-intro">\s*\{brand\.name\} is a job board for \{brand\.niche\.descriptor\}s\./);
         expect(intro).toContain('employer career sites, USAJOBS, Adzuna and direct employer posts, updated daily');
         expect(intro).toContain('Free for job seekers.');
         expect(intro.slice(0, 400)).not.toMatch(DASHES);
