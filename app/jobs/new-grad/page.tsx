@@ -1,3 +1,4 @@
+import { twinAwareLandingRobots } from '@/lib/pseo/landing-verdicts';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -42,7 +43,6 @@ import {
   labelLongNoun,
   labelNoun,
   labelSentence,
-  shouldIndexCategoryLanding,
 } from '@/lib/pseo/category-metadata';
 import {
   NATIONAL_MEDIAN_SENTENCE,
@@ -328,7 +328,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     // floor (5 or more distinct postings from 3 or more employers), the same
     // verdict the cron stores for the sitemap. Every other view stays follow
     // and keeps its canonical.
-    ...(!shouldIndexCategoryLanding(facts, page) && { robots: { index: false, follow: true } }),
+    robots: await twinAwareLandingRobots(SLUG, facts, page),
   };
 }
 

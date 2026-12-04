@@ -116,10 +116,10 @@ import { localJobsPath } from '@/lib/city-link-path';
 import { JobListViewTracker, PseoPageViewTracker } from '@/components/analytics/ViewTrackers';
 import { buildCityFacts, buildTaxonomyCityNarrative } from './city-narrative';
 import { CITY_EMPLOYER_LIMIT } from './city-employers';
-import { CITY_FOLDED_CATEGORY_SLUGS, STATE_ELIGIBLE_CATEGORY_SLUGS } from './taxonomy-registry';
+import { STATE_ELIGIBLE_CATEGORY_SLUGS } from './taxonomy-registry';
 // Kept as its own statement: tests/regressions/pseo-consistency-integrity.test.ts
 // (B36) pins the exact single-specifier import line above.
-import { PSYCH_SPECIALTY_SLUG } from './taxonomy-registry';
+import { CITY_FOLDED_CATEGORY_SLUGS, PSYCH_SPECIALTY_SLUG } from './taxonomy-registry';
 
 // Categories with a real /jobs/<category>/[state] route. City-only categories
 // (the other 21) 410 at the middleware for state-shaped URLs, so every

@@ -1,3 +1,4 @@
+import { twinAwareLandingRobots } from '@/lib/pseo/landing-verdicts';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -60,7 +61,6 @@ import {
 import {
   buildCategoryLandingDescription,
   buildCategoryLandingTitle,
-  categoryLandingRobots,
   labelLongNoun,
   labelNoun,
   labelSentence,
@@ -222,7 +222,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     // floor (5 or more distinct postings from 3 or more employers), the same
     // verdict the cron stores for the sitemap. Every other view stays follow
     // and keeps its canonical.
-    robots: categoryLandingRobots(facts, page),
+    robots: await twinAwareLandingRobots(SLUG, facts, page),
   };
 }
 

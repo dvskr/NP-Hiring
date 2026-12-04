@@ -1,3 +1,4 @@
+import { twinAwareLandingRobots } from '@/lib/pseo/landing-verdicts';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -59,7 +60,6 @@ import {
 import {
   buildCategoryLandingDescription,
   buildCategoryLandingTitle,
-  categoryLandingRobots,
   labelLongNoun,
   labelNoun,
   labelSentence,
@@ -265,7 +265,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       title,
       description,
     },
-    robots: categoryLandingRobots(facts, page),
+    robots: await twinAwareLandingRobots(SLUG, facts, page),
   };
 }
 
