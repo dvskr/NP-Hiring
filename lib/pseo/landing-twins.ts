@@ -57,10 +57,9 @@ export function landingTwinsToClose(candidates: readonly LandingTwinCandidate[])
     const second = bySlug.get(b);
     if (!first || !second || !first.passes || !second.passes) continue;
     if (siblingOverlap(first.jobIds, second.jobIds) < MAX_SIBLING_OVERLAP_FOR_SETTING_STATE_INDEX) continue;
-    const [larger, smaller] = [first, second].sort(
+    const [, smaller] = [first, second].sort(
       (x, y) => y.postings - x.postings || y.jobIds.length - x.jobIds.length || x.slug.localeCompare(y.slug),
     );
-    void larger;
     closed.add(smaller.slug);
   }
   return closed;
