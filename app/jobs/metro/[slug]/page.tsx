@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -481,7 +482,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
         // TECH-10: the primary CTA stays on this indexable guide.
         ctaHref="#listings"
         secondaryCtaLabel="Set Alert"
-        secondaryCtaHref={`/job-alerts?location=${encodeURIComponent(metro.city)}`}
+        secondaryCtaHref={jobAlertHref({ location: metro.city })}
       />
 
       {/* ═══ JOB LISTINGS ═══ */}
@@ -578,7 +579,8 @@ export default async function MetroLandingPage({ params }: PageProps) {
                 New {metro.city} listings, delivered to your inbox.
               </p>
               <Link
-                href={`/job-alerts?location=${encodeURIComponent(metro.city)}`}
+                href={jobAlertHref({ location: metro.city })}
+                rel={JOB_ALERT_LINK_REL}
                 className="metro-cta" style={{ display: 'block', width: '100%', textAlign: 'center', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', background: ACCENT, color: '#fff', textDecoration: 'none', boxShadow: '3px 3px 8px rgba(190,24,93,0.15)' }}
               >
                 Create Alert

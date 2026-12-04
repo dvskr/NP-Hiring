@@ -10,15 +10,19 @@
  * sitemap entries, before promoting a page from "discovered" to "indexed".
  *
  * Gating rule: every link rendered here was filtered through `pseoStats`
- * with `totalJobs >= 1`. We never link to an empty page. The ingest cron
- * (/api/cron/aggregate-pseo) refreshes `pseoStats` every 12h, so the link
- * set tracks live data within that window.
+ * with `totalJobs >= 1` (state links) or MIN_JOBS_FOR_CATEGORY_CITY (city
+ * links), on a row inside the freshness window (PSEO_STATS_MAX_AGE_HOURS).
+ * The aggregate cron (/api/cron/aggregate-pseo) refreshes the rows twice a
+ * day. A target page trusts only a fresh row and recounts live otherwise
+ * (getCityStats in lib/pseo/category-city-template.tsx), so a stale row is
+ * no evidence the page renders: the sibling cross-link loaders in
+ * lib/pseo/setting-state-template.tsx gate on the same window.
  *
  * Server component — runs in the RSC pass, no client JS shipped.
  */
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { MIN_JOBS_FOR_CATEGORY_CITY } from '@/lib/pseo/render-gate';
+import { MIN_JOBS_FOR_CATEGORY_CITY, pseoStatsFreshnessThreshold } from '@/lib/pseo/render-gate';
 import { prisma } from '@/lib/prisma';
 import { getCityBySlug } from '@/lib/pseo/city-data/cities';
 import { CODE_TO_STATE } from '@/lib/pseo/setting-state-config';
@@ -63,12 +67,14 @@ export default async function CategoryLocationsExplore({
 }: CategoryLocationsExploreProps) {
     // Two parallel pseoStats queries — both indexed on (type, locationSlug)
     // and (categorySlug). totalJobs filter keeps us off the 0-job pages.
+    const freshSince = pseoStatsFreshnessThreshold();
     const [stateRows, cityRows] = await Promise.all([
         prisma.pseoStats.findMany({
             where: {
                 type: 'setting-state',
                 categorySlug,
                 totalJobs: { gte: 1 },
+                updatedAt: { gte: freshSince },
             },
             select: { locationSlug: true, totalJobs: true },
             orderBy: { totalJobs: 'desc' },
@@ -81,6 +87,7 @@ export default async function CategoryLocationsExplore({
                 // Category×city pages 404 below the render gate; setting-state
                 // pages (above) render at 1-2 jobs, so gte: 1 stays correct there.
                 totalJobs: { gte: MIN_JOBS_FOR_CATEGORY_CITY },
+                updatedAt: { gte: freshSince },
             },
             select: { locationSlug: true, totalJobs: true },
             orderBy: { totalJobs: 'desc' },

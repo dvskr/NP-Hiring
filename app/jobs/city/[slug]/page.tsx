@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, CalendarClock, Layers, MapPin, Tags, Wallet } from 'lucide-react';
 import { brand } from '@/config/brand';
+import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { prisma } from '@/lib/prisma';
 import { PUBLISHED_LISTING_WHERE } from '@/lib/pseo/listing-where';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
@@ -724,8 +725,6 @@ export default async function CityJobsPage({ params }: CityPageProps) {
         { name: displayName, url: `${brand.baseUrl}/jobs/city/${slug}` },
     ];
 
-    const alertHref = `/job-alerts?location=${encodeURIComponent(`${displayName}, ${stateCode}`)}`;
-
     // CITY-C7: the three former link modules as one block. Every card's
     // target renders: the state hub and salary guide render at 1 or more
     // state jobs (this city alone carries 3 or more), the directory by its
@@ -879,7 +878,7 @@ export default async function CityJobsPage({ params }: CityPageProps) {
                             <Bell size={28} style={{ color: '#BE185D', marginBottom: '12px' }} />
                             <h3 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#831843', margin: '0 0 8px' }}>Get {displayName} Alerts</h3>
                             <p style={{ fontSize: '13px', color: '#BE185D', marginBottom: '16px', lineHeight: 1.6, fontWeight: 500 }}>New {displayName} listings, delivered to your inbox.</p>
-                            <Link href={alertHref} style={{ display: 'block', width: '100%', textAlign: 'center', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', background: '#BE185D', color: '#fff', textDecoration: 'none' }}>Create Alert</Link>
+                            <Link href={jobAlertHref({ location: `${displayName}, ${stateCode}` })} rel={JOB_ALERT_LINK_REL} style={{ display: 'block', width: '100%', textAlign: 'center', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', background: '#BE185D', color: '#fff', textDecoration: 'none' }}>Create Alert</Link>
                         </div>
 
                         {freshness && (

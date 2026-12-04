@@ -35,7 +35,7 @@ import {
   MIN_JOBS_FOR_CATEGORY_CITY } from './render-gate';
 import { labelNoun } from './category-metadata';
 import { JOB_LISTING_OMIT } from './job-listing-omit';
-import { LISTING_PAGE_SIZE, isPageOutOfRange, listingCanonical, pageOffset } from './listing-pagination';
+import { LISTING_PAGE_SIZE, isPageOutOfRange, listingCanonical, listingPagePath, pageOffset } from './listing-pagination';
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { brand } from '@/config/brand';
 import { Bell, MapPin, Lightbulb, ArrowRight } from 'lucide-react';
@@ -695,7 +695,7 @@ export default async function SettingStatePage({ settingKey, stateSlug, page }: 
                   {totalPages > 1 && (
                     <div className="mt-8 flex items-center justify-center gap-4">
                       {page > 1 ? (
-                        <Link href={`${basePath}?page=${page - 1}`} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
+                        <Link href={listingPagePath(basePath, page - 1)} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
                           Previous
                         </Link>
                       ) : (
@@ -703,7 +703,7 @@ export default async function SettingStatePage({ settingKey, stateSlug, page }: 
                       )}
                       <span className="text-sm" style={{ color: '#5A4A42' }}>Page {page} of {totalPages}</span>
                       {page < totalPages ? (
-                        <Link href={`${basePath}?page=${page + 1}`} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
+                        <Link href={listingPagePath(basePath, page + 1)} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
                           Next
                         </Link>
                       ) : (

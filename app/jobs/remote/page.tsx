@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -364,7 +365,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
         ctaLabel="Browse All Remote Jobs"
         ctaHref="#listings"
         secondaryCtaLabel="Set Alert"
-        secondaryCtaHref="/job-alerts?mode=Remote"
+        secondaryCtaHref={jobAlertHref({ mode: 'Remote' })}
       />
 
       {/* ANSWER FIRST: the direct answer to the page's query, directly under
@@ -452,7 +453,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
                   <p style={{ fontSize: '13px', color: '#BE185D', marginBottom: '16px', lineHeight: 1.6, fontWeight: 500 }}>
                     New {MID} roles delivered to your inbox daily.
                   </p>
-                  <Link href="/job-alerts?mode=Remote" className="remote-cta-primary" style={{
+                  <Link href={jobAlertHref({ mode: 'Remote' })} rel={JOB_ALERT_LINK_REL} className="remote-cta-primary" style={{
                     display: 'block', width: '100%', textAlign: 'center',
                     padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px',
                     background: '#BE185D', color: '#fff', textDecoration: 'none',

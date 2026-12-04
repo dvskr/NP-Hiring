@@ -49,7 +49,7 @@ import {
   PSEO_STATS_MAX_AGE_HOURS,
   MIN_JOBS_FOR_CATEGORY_CITY } from './render-gate';
 import { JOB_LISTING_OMIT } from './job-listing-omit';
-import { LISTING_PAGE_SIZE, listingCanonical, pageOffset } from './listing-pagination';
+import { LISTING_PAGE_SIZE, listingCanonical, listingPagePath, pageOffset } from './listing-pagination';
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { brand } from '@/config/brand';
 import { LICENSE_GUIDE_SERIES_PUBLISHED } from '@/config/niche/content-map';
@@ -1906,7 +1906,7 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
                   {totalPages > 1 && (
                     <nav aria-label="Pagination" style={{ marginTop: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
                       {page > 1 ? (
-                        <Link href={`${basePath}?page=${page - 1}`} className="pseo-pebble" style={clayPebble}>
+                        <Link href={listingPagePath(basePath, page - 1)} className="pseo-pebble" style={clayPebble}>
                           <ArrowLeft size={14} /> Previous
                         </Link>
                       ) : (
@@ -1914,7 +1914,7 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
                       )}
                       <span style={{ fontSize: '13px', color: '#7A6A62' }}>Page {page} of {totalPages}</span>
                       {page < totalPages ? (
-                        <Link href={`${basePath}?page=${page + 1}`} className="pseo-pebble" style={clayPebble}>
+                        <Link href={listingPagePath(basePath, page + 1)} className="pseo-pebble" style={clayPebble}>
                           Next <ArrowRight size={14} />
                         </Link>
                       ) : (

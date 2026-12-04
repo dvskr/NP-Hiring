@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { brand } from '@/config/brand';
+import { JOB_ALERT_LINK_REL, isPrefilledJobAlertHref } from '@/lib/job-alerts/alert-link';
 
 /**
  * The hero art is square and letterboxed to the panel height (380px, 240px
@@ -316,7 +317,7 @@ export default function CategoryHero({
               {ctaLabel} <ArrowRight size={16} />
             </Link>
             {secondaryCtaLabel && secondaryCtaHref && (
-              <Link href={secondaryCtaHref} className="cat-cta-primary" style={{
+              <Link href={secondaryCtaHref} rel={isPrefilledJobAlertHref(secondaryCtaHref) ? JOB_ALERT_LINK_REL : undefined} className="cat-cta-primary" style={{
                 padding: '14px 28px', borderRadius: '999px', fontWeight: 700, fontSize: '14px',
                 background: 'rgba(255,255,255,0.8)', color: '#1A2E35', textDecoration: 'none',
                 display: 'inline-flex', alignItems: 'center', gap: '8px',

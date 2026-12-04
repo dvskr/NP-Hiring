@@ -423,7 +423,10 @@ export default function ProgramEmbedBuilder({ baseUrl }: Props) {
         <a
           href={fallbackUrl}
           target="_blank"
-          rel="noopener"
+          // A sample of the link a program site would post, with its tracking
+          // tags: on this page it is not a page of ours to crawl (the tags
+          // 301 away to the plain /jobs view).
+          rel="nofollow noopener"
           style={{
             display: 'inline-block',
             fontSize: '12.5px',

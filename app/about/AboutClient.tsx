@@ -166,7 +166,7 @@ export default function AboutClient({ totalJobs, totalEmployers, dioramaCounts, 
               <div className="ab-feat"><div className="ab-feat-ico"><Layers size={22} /></div><div><h4>Calibrated Matching</h4><p>Our taxonomy maps exact specialties (acute care, primary care, geriatrics, and women&apos;s health), so you spend less time filtering and more time hiring.</p></div></div>
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 36, flexWrap: 'wrap' }}>
-              <Link href="/employers" className="ab-btn ab-btn-primary">Post a role</Link>
+              <Link href="/for-employers" className="ab-btn ab-btn-primary">Post a role</Link>
             </div>
           </div>
         </div>

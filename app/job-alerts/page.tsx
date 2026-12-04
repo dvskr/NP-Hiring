@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Bell, MapPin, Briefcase, Zap, CheckCircle, AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
 import CategoryHero from '@/components/CategoryHero';
 import { brand } from '@/config/brand';
+import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { alertResultCopy } from '@/lib/job-alerts/alert-result-copy';
 import { SALARY_FILTER_BUCKETS } from '@/config/niche/stats';
 import { EXPERIENCE_FILTER_BUCKETS } from '@/lib/filters';
@@ -618,15 +619,16 @@ function JobAlertsContent() {
               }}>Popular Alert Filters</h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {[
-                  { label: 'Remote', icon: <MapPin size={12} />, href: '/job-alerts?mode=Remote' },
-                  { label: 'Full-Time', icon: <Briefcase size={12} />, href: '/job-alerts?jobType=Full-Time' },
-                  { label: 'California', href: '/job-alerts?location=California' },
-                  { label: 'Texas', href: '/job-alerts?location=Texas' },
-                  { label: 'New York', href: '/job-alerts?location=New+York' },
+                  { label: 'Remote', icon: <MapPin size={12} />, href: jobAlertHref({ mode: 'Remote' }) },
+                  { label: 'Full-Time', icon: <Briefcase size={12} />, href: jobAlertHref({ jobType: 'Full-Time' }) },
+                  { label: 'California', href: jobAlertHref({ location: 'California' }) },
+                  { label: 'Texas', href: jobAlertHref({ location: 'Texas' }) },
+                  { label: 'New York', href: jobAlertHref({ location: 'New York' }) },
                 ].map((link) => (
                   <Link
                     key={link.label}
                     href={link.href}
+                    rel={JOB_ALERT_LINK_REL}
                     style={{
                       ...clayPill,
                       background: '#EDF5F0', color: '#6B7F8A',

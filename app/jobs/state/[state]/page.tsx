@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { displayJobTitle } from '@/lib/display-job-title';
 import type { Prisma } from '@prisma/client';
 import { brand } from '@/config/brand';
+import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
@@ -51,6 +52,7 @@ import {
   LISTING_PAGE_SIZE,
   isPageOutOfRange,
   listingCanonical,
+  listingPagePath,
   pageOffset,
   parseListingPage,
 } from '@/lib/pseo/listing-pagination';
@@ -784,7 +786,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
                 {totalPages > 1 && (
                   <div className="mt-8 flex items-center justify-center gap-4">
                     {page > 1 ? (
-                      <Link href={`${basePath}?page=${page - 1}`} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
+                      <Link href={listingPagePath(basePath, page - 1)} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
                         ← Previous
                       </Link>
                     ) : (
@@ -792,7 +794,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
                     )}
                     <span className="text-sm" style={{ color: '#5A4A42' }}>Page {page} of {totalPages}</span>
                     {page < totalPages ? (
-                      <Link href={`${basePath}?page=${page + 1}`} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
+                      <Link href={listingPagePath(basePath, page + 1)} className="px-4 py-2 text-sm font-medium rounded-lg" style={{ ...clayCard, color: '#1A2E35', padding: '8px 16px' }}>
                         Next →
                       </Link>
                     ) : (
@@ -813,7 +815,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
                 <Bell size={28} style={{ color: '#BE185D', marginBottom: '12px' }} />
                 <h3 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#831843', margin: '0 0 8px' }}>{stateName} Alerts</h3>
                 <p style={{ fontSize: '13px', color: '#BE185D', marginBottom: '16px', lineHeight: 1.6, fontWeight: 500 }}>New {stateName} listings delivered daily.</p>
-                <Link href={`/job-alerts?location=${encodeURIComponent(stateName)}`} className="cat-cta-primary" style={{ display: 'block', width: '100%', textAlign: 'center', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', background: '#BE185D', color: '#fff', textDecoration: 'none', boxShadow: '3px 3px 8px rgba(190,24,93,0.15)' }}>Create Alert</Link>
+                <Link href={jobAlertHref({ location: stateName })} rel={JOB_ALERT_LINK_REL} className="cat-cta-primary" style={{ display: 'block', width: '100%', textAlign: 'center', padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', background: '#BE185D', color: '#fff', textDecoration: 'none', boxShadow: '3px 3px 8px rgba(190,24,93,0.15)' }}>Create Alert</Link>
               </div>
             </div>
             {/* HUB-S1: named employers with counts, company links only where

@@ -360,9 +360,11 @@ describe('HUB thin content: every figure comes from the canonical facts loader',
     ]) {
       expect(src, gone).not.toContain(gone);
     }
-    // The sidebar card is the one alert CTA; the bento copy is gone.
+    // The sidebar card is the one alert CTA; the bento copy is gone. Since
+    // 2026-12-04 its prefilled link is built by jobAlertHref and is nofollow
+    // (tests/regressions/job-alert-links-nofollow.test.ts).
     expect(src.match(/Create Alert/g)).toHaveLength(1);
-    expect(src.match(/\/job-alerts\?location=/g)).toHaveLength(1);
+    expect(src.match(/jobAlertHref\(\{ location: /g)).toHaveLength(1);
   });
 
   it('HUB-meta: title and description come from the builders, robots from the sitemap gate', () => {
