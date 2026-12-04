@@ -15,6 +15,11 @@
  * and the quick answer says what each credential means. The post was
  * reviewed again that day.
  *
+ * Retitled 2026-12-04 (rank #1 build, B4): "fnp-c meaning" is the largest of
+ * those searches, so the title leads with "FNP-C Meaning" and keeps
+ * "FNP-C vs FNP-BC" and "AANP vs ANCC" after it, and the quick answer defines
+ * FNP-C first.
+ *
  * Both posts are read through the repo's own loader (lib/blog-mdx-posts.ts),
  * the same code that serves them when no blog_posts row exists, so the FAQ
  * asserted here is the faq_json the FAQPage JSON-LD is built from.
@@ -83,7 +88,7 @@ const GUIDES: readonly GuideSpec[] = [
     },
     {
         slug: 'fnp-certification-aanp-vs-ancc',
-        leadQuery: 'FNP-C vs FNP-BC',
+        leadQuery: 'FNP-C Meaning',
         publishedIso: '2026-08-06T00:00:00.000Z',
         reviewedIso: '2026-12-02T00:00:00.000Z',
         requiredLinks: ['/blog/how-to-become-a-nurse-practitioner', '/blog/np-certification-overview', '/jobs/family-practice'],

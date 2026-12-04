@@ -123,9 +123,9 @@ interface SeekerGuide {
 }
 
 const APPLICATION_GUIDES: readonly SeekerGuide[] = [
-  { slug: 'np-resume-guide', title: 'The NP Resume Guide (With a Copy-Paste Template)', covers: 'Section order, a correct credentials block, strong bullets and a template that parses cleanly.' },
-  { slug: 'np-cover-letter-guide', title: 'NP Cover Letter Guide: Structure, Template and What to Skip', covers: 'Four short paragraphs, adapted to each posting.' },
-  { slug: 'np-interview-questions', title: '40 NP Interview Questions With Sample Answers', covers: 'From clinical judgment to compensation, with questions to ask back.' },
+  { slug: 'np-resume-guide', title: 'Nurse Practitioner Resume: Format and Template', covers: 'Section order, a correct credentials block, strong bullets and a template that parses cleanly.' },
+  { slug: 'np-cover-letter-guide', title: 'Nurse Practitioner Cover Letter and Template', covers: 'Four short paragraphs, adapted to each posting.' },
+  { slug: 'np-interview-questions', title: 'Nurse Practitioner Interview Questions and Sample Answers', covers: 'From clinical judgment to compensation, with questions to ask back.' },
   { slug: 'np-salary-negotiation-guide', title: 'NP Salary Negotiation: Scripts, RVU Models, and FPA Leverage', covers: 'Anchor on market data, value the whole package and decode RVU pay models.' },
   { slug: 'np-credentialing-checklist', title: 'NP Credentialing Checklist: Documents and Who Owns the Clock', covers: 'Credentialing, privileging and payer enrollment, and every document to assemble.' },
 ];

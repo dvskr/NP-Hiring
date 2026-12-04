@@ -260,7 +260,7 @@ export const HOMEPAGE_FEATURED_POSTS: FeaturedBlogPost[] = [
     // post's own title.
     {
         category: 'Salary',
-        title: 'What Moves Nurse Practitioner Pay: Five Factors Behind an Offer',
+        title: 'What Moves NP Pay: Five Factors Behind an Offer',
         description: 'How state, setting, specialty, employment structure and practice authority move NP pay, and how to spot each one in a posting.',
         href: '/blog/np-salary-guide',
     },
@@ -298,7 +298,7 @@ export const HOMEPAGE_FEATURED_POSTS: FeaturedBlogPost[] = [
     // post's own title.
     {
         category: 'Contracts',
-        title: 'Negotiating a 1099 NP Contract: The Terms to Check Before You Sign',
+        title: '1099 NP Contract: Terms to Check Before You Sign',
         description: 'Pay structure, guaranteed volume, malpractice tail, payment terms, termination and restrictive covenants.',
         href: '/blog/np-1099-vs-w2',
     },
