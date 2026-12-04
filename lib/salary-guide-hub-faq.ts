@@ -87,6 +87,22 @@ export function hourlyAnswer(): string {
 }
 
 /**
+ * The answer under the hub's "{Role} Salary per Hour" heading (rank audit
+ * 2026-12-04 B6): the national BLS hourly median, then the lowest and
+ * highest state hourly medians, every figure generated from the same OEWS
+ * release, never typed.
+ */
+export function hourlyLeadAnswer(): string {
+    const ranked = statesByHourlyDesc();
+    const high = ranked[0];
+    const low = ranked[ranked.length - 1];
+    const range = high && low && high !== low
+        ? ` State medians range from ${formatBlsHourly(low.hourlyMedian)} an hour in ${low.state} to ${formatBlsHourly(high.hourlyMedian)} in ${high.state}.`
+        : '';
+    return `The median hourly wage for ${NP_PLURAL} was ${formatBlsHourly(BLS_NATIONAL.np.hourlyMedian)} in ${BLS_OEWS_REFERENCE_PERIOD}, according to the Bureau of Labor Statistics.${range}`;
+}
+
+/**
  * The mean beside the median, from the same release. BLS publishes a mean
  * wage as well as the median; this answer names each one for what it is,
  * so the page never presents the median as anything but the median.

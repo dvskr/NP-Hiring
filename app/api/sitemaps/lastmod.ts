@@ -316,7 +316,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // question headings with their answers, and FAQs on the hourly median,
   // the mean and starting pay. The page shows the same day as its review
   // date (LAST_REVIEWED_DATE in app/salary-guide/page.tsx).
-  '/salary-guide': '2026-12-02',
+  // 2026-12-04 (rank audit B6): a "Salary per Hour" heading and answer near
+  // the top, its figures re-read from the BLS API that day.
+  '/salary-guide': '2026-12-04',
   '/salary-guide/[state]': '2026-11-25',
   // Every specialty salary page renders from one template: the specialty
   // config and content were rewritten on 2026-09-29 (specialty-config.ts,
@@ -325,7 +327,10 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-03 (answer-first round 2): the adult-gerontology certification
   // card and FAQ name AANPCB's primary care credential AGNP-C, as NPCB's 2025
   // annual report lists it, instead of the retired A-GNP.
-  '/salary-guide/specialty/[specialty]': '2026-12-03',
+  // 2026-12-04 (rank audit B6): titles name the role as searches phrase it
+  // ("Family Nurse Practitioner Salary by State"), without the year, and the
+  // family practice H1 reads "Family Nurse Practitioner (FNP) Salary".
+  '/salary-guide/specialty/[specialty]': '2026-12-04',
 };
 
 /**

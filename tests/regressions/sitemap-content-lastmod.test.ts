@@ -264,9 +264,10 @@ const SALARY_BUILD_PAGES: readonly string[] = [
  * answer-first lead under the H1, the question headings and their answers,
  * and three FAQs. The hub prints the same day as its review date. Same
  * rule: move the constant and these entries together if it ships later.
+ * The hub left this group for the rank audit round (its hourly heading).
  */
 const SEO_AEO_PASS_DAY = '2026-12-02';
-const SEO_AEO_PASS_PAGES: readonly string[] = ['/salary-guide'];
+const SEO_AEO_PASS_PAGES: readonly string[] = [];
 
 const TOOLS_SUITE_DAY = '2026-11-26';
 const TOOLS_SUITE_PAGES: readonly string[] = [
@@ -307,19 +308,22 @@ const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-
  * salary template, whose adult-gerontology certification card now names
  * AANPCB's credential AGNP-C. The listing pages the round also changed are
  * dated by their jobs. Same rule: move the constant and these entries
- * together if it ships later.
+ * together if it ships later. The specialty salary template left this group
+ * for the rank audit round (its titles and H1).
  */
 const ANSWER_FIRST_ROUND_2_DAY = '2026-12-03';
-const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder', '/salary-guide/specialty/[specialty]'];
+const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder'];
 
 /**
  * The UTC day the rank audit's template round (2026-12-04) changed its
  * code-authored pages' copy: the /compare hub's title renders absolute
- * (B19). Same rule: move the constant and these entries together if it
- * ships later.
+ * (B19); the salary guide hub gained its "Salary per Hour" heading and
+ * prints the day as its review date, and the specialty salary template
+ * retitled its pages without the year (B6). Same rule: move the constant
+ * and these entries together if it ships later.
  */
 const RANK_AUDIT_TEMPLATES_DAY = '2026-12-04';
-const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare'];
+const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guide', '/salary-guide/specialty/[specialty]'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [

@@ -11,6 +11,7 @@ import {
     buildHubFaqs,
     highestPaidTypeAnswer,
     hourlyAnswer,
+    hourlyLeadAnswer,
     meanAnswer,
     paOrNpAnswer,
     publishedByMedian,
@@ -29,6 +30,7 @@ import {
     topStatesByMedian,
 } from '@/lib/salary-guide-bls-states';
 import { OCCUPATION_WAGES } from '@/lib/salary-guide-occupation-wages';
+import { readCode } from '../helpers/source';
 
 const rows = (n: number, base: number) =>
     Array.from({ length: n }, (_, i) => ({ state: 'Texas', employer: `E${base}-${i}`, normalizedMinSalary: base + i * 1_000, normalizedMaxSalary: base + 20_000 + i * 1_000 }));
@@ -176,5 +178,31 @@ describe('salary guide FAQ', () => {
         const faq = buildHubFaqs(null).find((f) => f.q.includes('highest paying state'));
         expect(faq?.a).toContain(`${first.state} had the highest median annual wage`);
         expect(buildHubFaqs(null).find((f) => f.q.includes('RN or NP'))?.a).toContain('$97,550');
+    });
+
+    it('rank audit B6: the per-hour answer prints the national and state hourly medians generated from the BLS rows', () => {
+        const ranked = Object.values(BLS_STATE_WAGES)
+            .filter((row) => row.hourlyMedian.value !== null)
+            .sort((a, b) => (b.hourlyMedian.value as number) - (a.hourlyMedian.value as number));
+        const high = ranked[0];
+        const low = ranked[ranked.length - 1];
+        expect(ranked.length).toBe(51);
+        expect(hourlyLeadAnswer()).toBe(
+            `The median hourly wage for nurse practitioners was ${formatBlsHourly(BLS_NATIONAL.np.hourlyMedian)} in May 2025, according to the Bureau of Labor Statistics. `
+            + `State medians range from ${formatBlsHourly(low.hourlyMedian)} an hour in ${low.state} to ${formatBlsHourly(high.hourlyMedian)} in ${high.state}.`,
+        );
+        // The national figure is the cited median wage's hourly form in the same release.
+        expect(BLS_NATIONAL.np.annualMedian.value).toBe(Number(STAT_SOURCES.npMedianWageBls.value));
+        expect(hourlyLeadAnswer()).not.toMatch(BANNED);
+    });
+
+    it('rank audit B6: the hub renders the answer under a "Salary per Hour" heading near the top', () => {
+        const page = readCode('app/salary-guide/page.tsx');
+        const heading = page.indexOf('{brand.niche.long} Salary per Hour</h2>');
+        expect(heading).toBeGreaterThan(-1);
+        // Before the state table section, right under the yearly quick answer.
+        expect(heading).toBeLessThan(page.indexOf('id="salary-by-state"'));
+        expect(heading).toBeGreaterThan(page.indexOf('Make a Year?</h2>'));
+        expect(page.slice(heading, heading + 400)).toContain('{hourlyLeadAnswer()}');
     });
 });

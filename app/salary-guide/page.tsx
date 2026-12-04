@@ -29,7 +29,7 @@ import { BENCHMARK_MIN_EMPLOYERS } from '@/components/tools/benchmark-model';
 import { getActiveJobsByState, loadNpPaySnapshot } from '@/lib/reports/np-pay';
 import { NP_PAY_REPORT_PATH, usd, type NpPaySnapshot } from '@/lib/reports/np-pay-model';
 import { MAX_RANGE_RATIO, ONE_EMPLOYER_NOTE, salaryAsOfLabel, SALARY_SANITY_MAX, SALARY_SANITY_MIN, TIER_RULE_NOTE } from '@/lib/salary-report/stats';
-import { buildHubFaqs, salaryLeadAnswer } from '@/lib/salary-guide-hub-faq';
+import { buildHubFaqs, hourlyLeadAnswer, salaryLeadAnswer } from '@/lib/salary-guide-hub-faq';
 import AdvertisedPaySection from './advertised-pay-section';
 import { formatStatVintage } from '@/components/SalaryProvenance';
 // The BLS OEWS May 2025 state wages: the all-state table, the highest and
@@ -61,7 +61,12 @@ import {
 // (hourly, mean, starting pay). The median, both percentiles, the hourly
 // median (...108), the mean (...104) and the California and Alabama state
 // medians were re-read that day from the same API and matched the module.
-const LAST_REVIEWED_DATE = '2026-12-02';
+// 2026-12-04 (rank audit B6): the "Salary per Hour" heading and its answer.
+// Its three figures, the national hourly median and the Alabama and
+// California state hourly medians (series OEUN000000000000029117108,
+// OEUS010000000000029117108, OEUS060000000000029117108), were re-read that
+// day from the same API and matched the module.
+const LAST_REVIEWED_DATE = '2026-12-04';
 
 // ── Cited figures (audit B51: single source of truth) ──────────────────
 // Every national salary / growth / shortage / FPA claim on this page
@@ -511,6 +516,25 @@ export default async function SalaryGuidePage() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Rank audit 2026-12-04 B6: the hourly question answered under
+                its own heading near the top. Every figure is generated from
+                the BLS OEWS module (lib/salary-guide-hub-faq.ts
+                #hourlyLeadAnswer): the national hourly median and the lowest
+                and highest state hourly medians, never typed. */}
+            <div id="salary-per-hour" className="quick-answer-box emp-bento-card" style={{
+              ...clayCard, gridColumn: 'span 12', padding: '24px 32px',
+              border: '2px solid rgba(190,24,93,0.10)',
+            }}>
+              <h2 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>{brand.niche.long} Salary per Hour</h2>
+              <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>
+                {hourlyLeadAnswer()}{' '}
+                <a href="#salary-by-state" style={{ color: '#BE185D', fontWeight: 600 }}>The table by state</a> gives every state&apos;s median wage.
+              </p>
+              <p style={{ fontSize: '11px', color: '#64748B', margin: '8px 0 0' }}>
+                Source: {BLS_STATE_SOURCE_LABEL}, national and state estimates.
+              </p>
             </div>
 
           </div>

@@ -108,6 +108,7 @@ import {
     buildSpecialtyTitle,
     citedMedian,
     configRange,
+    specialtyHeadingRole,
     formatSalary,
     hasReportedRange,
     medianSentence,
@@ -226,15 +227,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         getSalarySpecialtyIndexBasis(page.slug),
         getSpecialtyTopPayingStates(page.slug),
     ]);
-    const year = facts.computedAt.getUTCFullYear();
-    // CQ-09: the title claims pay and top states only when the page renders
-    // them, and the page indexes only on pay it can back (the verdict the
-    // sitemap reads, from lib/salary-guide-specialty.ts).
+    // CQ-09: the title claims top states only when the page renders them,
+    // and the page indexes only on pay it can back (the verdict the sitemap
+    // reads, from lib/salary-guide-specialty.ts).
     const claims: SpecialtyTitleClaims = {
         hasPay: indexBasis !== null,
         hasTopStates: topStates.length >= MIN_TOP_STATES,
     };
-    const title = buildSpecialtyTitle(page, year, claims);
+    const title = buildSpecialtyTitle(page, claims);
     // SPEC-meta: the live count and the gated board median, with the
     // all-niche BLS median attached only to niche roles; a non-niche role
     // leads with its own cited occupation median.
@@ -515,7 +515,7 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                             margin: '16px 0 14px',
                         }}
                     >
-                        {page.role} Salary
+                        {specialtyHeadingRole(page)} Salary
                     </h1>
 
                     <p

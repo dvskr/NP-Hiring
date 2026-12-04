@@ -67,8 +67,14 @@ interface SpecialtySalaryPageBase {
     role: string;
     /** Credential abbreviation when one exists (FNP, CRNA, CNM, …). */
     credential?: string;
-    /** Compact noun for <title> / OG (e.g. "FNP (Family Practice NP)"). */
+    /** Compact noun for OG and the title's last fallback (e.g. "FNP (Family Practice NP)"). */
     shortTitle: string;
+    /**
+     * The role as searches phrase it, when that differs from `role` without
+     * its credential (e.g. "Family Nurse Practitioner"). Leads the <title>
+     * and the H1 (specialtySearchRole in specialty-content.ts).
+     */
+    searchRole?: string;
     /** Certifying body / credential text — must name the CORRECT body per specialty. */
     certification: string;
     /** Premium band vs the all-NP median — mirrors the hub's published table. */
@@ -152,6 +158,8 @@ export const SALARY_SPECIALTY_PAGES: readonly SpecialtySalaryPage[] = [
         role: `Family Practice ${brand.niche.long} (FNP)`,
         credential: 'FNP',
         shortTitle: `FNP (Family Practice ${brand.niche.short})`,
+        // Searchers write "family nurse practitioner", the credential's own name.
+        searchRole: `Family ${brand.niche.long}`,
         certification: 'AANPCB (FNP-C) or ANCC (FNP-BC)',
         blurb:
             'FNPs deliver primary care across the lifespan in clinics, health systems, and ' +

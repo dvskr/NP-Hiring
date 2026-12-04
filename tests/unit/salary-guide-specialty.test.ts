@@ -35,8 +35,14 @@ import {
     buildSpecialtyTitle,
     citedMedian,
     medianSentence,
+    specialtyHeadingRole,
     specialtyIndexBasis,
+    specialtySearchRole,
 } from '@/app/salary-guide/specialty/specialty-content';
+import { brand } from '@/config/brand';
+import { TITLE_PAGE_PART_MAX } from '@/lib/pseo/category-metadata';
+
+const NP_LONG = brand.niche.long;
 
 const ROOT = process.cwd();
 const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -134,22 +140,39 @@ describe('titles claim only what the page renders', () => {
     const cnm = getSpecialtySalaryPage('midwifery')!;
     const derm = getSpecialtySalaryPage('dermatology')!;
 
-    it('drops "Pay and Top States" from a page with neither', () => {
-        expect(buildSpecialtyTitle(derm, 2026, { hasPay: false, hasTopStates: false }))
-            .toBe(`${derm.shortTitle} Salary Guide 2026`);
+    // Rank audit 2026-12-04 B6: the role as searches phrase it, "by State"
+    // only while the top-paying-states table renders, no year, and the
+    // first form that fits the 48-character page part.
+    it('claims "by State" only while the state table renders', () => {
+        expect(buildSpecialtyTitle(derm, { hasPay: true, hasTopStates: true })).toBe(`Dermatology ${NP_LONG} Salary by State`);
+        expect(buildSpecialtyTitle(derm, { hasPay: false, hasTopStates: true })).toBe(`Dermatology ${NP_LONG} Salary by State`);
+        expect(buildSpecialtyTitle(derm, { hasPay: true, hasTopStates: false })).toBe(`Dermatology ${NP_LONG} Salary`);
+        expect(buildSpecialtyTitle(derm, { hasPay: false, hasTopStates: false })).toBe(`Dermatology ${NP_LONG} Salary`);
     });
 
-    it('the CNM page with its cited median and no state table claims pay only', () => {
-        const title = buildSpecialtyTitle(cnm, 2026, { hasPay: true, hasTopStates: false });
-        expect(title).toBe('CNM (Certified Nurse Midwife) Salary Guide 2026: Median Pay');
-        expect(title).not.toContain('Top States');
+    it('names the family page as searches do, and the non-niche roles by their own title', () => {
+        const fnp = getSpecialtySalaryPage('family-practice')!;
+        expect(buildSpecialtyTitle(fnp, { hasPay: true, hasTopStates: true })).toBe(`Family ${NP_LONG} Salary by State`);
+        expect(specialtyHeadingRole(fnp)).toBe(`Family ${NP_LONG} (FNP)`);
+        const title = buildSpecialtyTitle(cnm, { hasPay: true, hasTopStates: false });
+        expect(title).toBe('Certified Nurse Midwife Salary');
+        expect(specialtyHeadingRole(cnm)).toBe('Certified Nurse Midwife (CNM)');
+        expect(specialtyHeadingRole(derm)).toBe(`Dermatology ${NP_LONG}`);
     });
 
-    it('keeps the full claim when both sections render', () => {
-        expect(buildSpecialtyTitle(derm, 2026, { hasPay: true, hasTopStates: true }))
-            .toBe(`${derm.shortTitle} Salary Guide 2026: Pay and Top States`);
-        expect(buildSpecialtyTitle(derm, 2026, { hasPay: false, hasTopStates: true }))
-            .toBe(`${derm.shortTitle} Salary Guide 2026: Top-Paying States`);
+    it('every page title fits the page part, says "Salary", carries no year and leads with the searched role when it fits', () => {
+        expect(SALARY_SPECIALTY_PAGES.length).toBeGreaterThan(8);
+        for (const page of SALARY_SPECIALTY_PAGES) {
+            for (const claims of [{ hasPay: true, hasTopStates: true }, { hasPay: false, hasTopStates: false }]) {
+                const title = buildSpecialtyTitle(page, claims);
+                expect(title.length, title).toBeLessThanOrEqual(TITLE_PAGE_PART_MAX);
+                expect(title, page.slug).toContain('Salary');
+                expect(title, page.slug).not.toMatch(/\b20\d\d\b/);
+                const searched = `${specialtySearchRole(page)} Salary`;
+                if (searched.length <= TITLE_PAGE_PART_MAX) expect(title.startsWith(searched), title).toBe(true);
+                else expect(title, page.slug).toBe(`${page.shortTitle} Salary`);
+            }
+        }
     });
 
     it('the Article headline names only rendered sections', () => {
@@ -298,8 +321,10 @@ describe('page wiring: robots and title come from the shared verdict', () => {
     it('generateMetadata sets robots from getSalarySpecialtyIndexBasis and titles through the builder', () => {
         expect(page).toContain('getSalarySpecialtyIndexBasis(page.slug)');
         expect(page).toContain('robots: { index: indexBasis !== null, follow: true }');
-        expect(page).toContain('buildSpecialtyTitle(page, year, claims)');
+        expect(page).toContain('buildSpecialtyTitle(page, claims)');
         expect(page).not.toContain('Salary Guide ${year}: Pay and Top States');
+        // The H1 reads the searched role with its credential (B6).
+        expect(page).toMatch(/\{specialtyHeadingRole\(page\)\} Salary\s*<\/h1>/);
     });
 
     it('no page copy says a CRNA or CNM wage is not cited any more', () => {
