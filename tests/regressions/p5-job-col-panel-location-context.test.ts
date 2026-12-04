@@ -246,11 +246,14 @@ describe('P5 A5 (4) — page integration: main column, every breakpoint, ISR int
         expect(src).toMatch(
             /getCachedCityJobCount\(job\.city, locationCityRecord\.state, locationCityRecord\.stateCode\)/,
         );
-        // Both sides leave out the free copies a live paid post hides: the
-        // city page through the canonical predicate (activeIndexableJobWhere's
-        // shadowedByJobId: null), the count here explicitly.
+        // Since 2026-12-04 the count reads the city page's own predicate
+        // (canonicalBucketWhere over the same city bucket), so it also drops
+        // a row past its expiresAt, and both sides leave out the free copies a
+        // live paid post hides (activeIndexableJobWhere's shadowedByJobId:
+        // null). The rows it counts are pinned on fixtures in
+        // tests/regressions/job-link-targets-2026-12-04.test.ts.
         expect(read('app/jobs/[slug]/place-cache.ts')).toMatch(
-            /\.\.\.PUBLISHED_LISTING_WHERE,\s*(?:\/\/[^\n]*\n\s*)?shadowedByJobId:\s*null,\s*city:\s*\{\s*equals:\s*city,\s*mode:\s*'insensitive'\s*\},\s*OR:\s*\[\s*\{\s*state:\s*stateName\s*\},\s*\{\s*stateCode\s*\},?\s*\]/,
+            /where:\s*canonicalBucketWhere\(\{\s*city:\s*\{\s*equals:\s*city,\s*mode:\s*'insensitive'\s*\},\s*OR:\s*\[\s*\{\s*state:\s*stateName\s*\},\s*\{\s*stateCode\s*\},?\s*\]/,
         );
         expect(read('lib/active-job-filter.ts')).toMatch(/isPublished: true,\s*shadowedByJobId: null,/);
     });

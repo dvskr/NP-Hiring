@@ -173,9 +173,10 @@ export function resolveJobCityRecord(
  * Build the render model, or null when the module should not render at all
  * (no dataset match, or a matched record without a usable COL index).
  *
- * @param cityJobCount live count of published jobs in this (city, state) —
- *        the same predicate app/jobs/city/[slug]'s getCityStats counts, so
- *        the link gate here equals the render gate there.
+ * @param cityJobCount live count of jobs in this (city, state) on the
+ *        predicate app/jobs/city/[slug] gates its render on (readCityJobCount
+ *        in app/jobs/[slug]/place-cache.ts), so the link gate here equals the
+ *        render gate there.
  */
 export function buildJobLocationContext(
     input: JobLocationInput,

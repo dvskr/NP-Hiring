@@ -60,7 +60,7 @@ import {
 } from './job-posting-facts';
 import { buildJobBreadcrumbs } from './job-breadcrumbs';
 import { getCachedCityJobCount, getCachedStateSalaryMedianK } from './place-cache';
-import { LINK_SCOPE_TAKE, linkScopeIds, linkScopeValue } from './link-scope-cache';
+import { LINK_SCOPE_TAKE, jobLinkTargetWhere, linkScopeIds, linkScopeValue } from './link-scope-cache';
 import {
   buildJobMetaDescription,
   buildJobPageTitle,
@@ -335,14 +335,14 @@ async function getJobLinkLists({
     scopeIds('new-grad', 'new-grad', Boolean(newGradFriendly)),
   ]);
 
-  // One read for the picked rows. It re-applies the published filter, so a
-  // job that closed since its scope's ids were cached drops out here. Never
-  // a free copy of a live paid post (lib/paid-post-twins.ts): its URL
-  // redirects to that post.
+  // One read for the picked rows. It re-applies the link filter
+  // (jobLinkTargetWhere: live by the middleware's 410 rule, still live when
+  // this page's cached copy runs out, never a free copy of a live paid post),
+  // so a job that closed since its scope's ids were cached drops out here.
   const wanted = [...new Set([...employerIds, ...cityIds, ...stateIds, ...modeIds, ...newGradIds])]
     .filter((id) => id !== currentJobId);
   const rows = wanted.length > 0
-    ? await prisma.job.findMany({ where: { id: { in: wanted }, shadowedByJobId: null, ...PUBLISHED_LISTING_WHERE } })
+    ? await prisma.job.findMany({ where: jobLinkTargetWhere({ id: { in: wanted } }) })
     : [];
   const byId = new Map(rows.map((row) => [row.id, row]));
   const pick = (ids: string[], limit: number) =>
@@ -930,10 +930,10 @@ export default async function JobPage({ params }: JobPageProps) {
     // re-read on each job's render.
     getCachedStateSalaryMedianK(job.state, job.stateCode),
     getRelevantBlogPosts(job),
-    // P5 A5: live inventory behind the module's /jobs/city link. Same
-    // predicate as getCityStats on app/jobs/city/[slug]/page.tsx (isPublished
-    // + insensitive city + state OR stateCode), so this gate counts exactly
-    // what that page's MIN_JOBS render gate counts.
+    // P5 A5: live inventory behind the module's /jobs/city link, counted on
+    // the predicate app/jobs/city/[slug]/page.tsx gates its render on (the
+    // canonical predicate over insensitive city + state OR stateCode), so this
+    // gate counts exactly what that page's MIN_JOBS render gate counts.
     locationCityRecord && job.city
       ? getCachedCityJobCount(job.city, locationCityRecord.state, locationCityRecord.stateCode)
       : Promise.resolve(0),

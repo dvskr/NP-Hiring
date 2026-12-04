@@ -19,7 +19,7 @@
  */
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { PUBLISHED_LISTING_WHERE } from '@/lib/pseo/listing-where';
+import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { getGatedMedianKForWhere } from '@/lib/salary-analytics';
 
 /** Seconds a place-scoped figure is reused across job pages: a day. */
@@ -35,15 +35,21 @@ async function readStateSalaryMedianK(stateName: string | null, stateCode: strin
   });
 }
 
-async function readCityJobCount(city: string, stateName: string, stateCode: string): Promise<number> {
+/**
+ * The count app/jobs/city/[slug]/page.tsx gates its render on (its facts
+ * total: canonicalBucketWhere over its city bucket), so the job page links
+ * the city page only when that page renders. The canonical predicate also
+ * leaves out the free copies a live paid post hides (shadowedByJobId). The
+ * published listing base this read used before has no expiry clause, so a
+ * city whose third job had passed its expiresAt still cleared the floor here
+ * while its own page answered 404.
+ */
+export async function readCityJobCount(city: string, stateName: string, stateCode: string): Promise<number> {
   return prisma.job.count({
-    where: {
-      ...PUBLISHED_LISTING_WHERE,
-      // Not a free copy of a live paid post (lib/paid-post-twins.ts).
-      shadowedByJobId: null,
+    where: canonicalBucketWhere({
       city: { equals: city, mode: 'insensitive' },
       OR: [{ state: stateName }, { stateCode }],
-    },
+    }),
   });
 }
 
@@ -51,7 +57,9 @@ const cachedStateSalaryMedianK = unstable_cache(readStateSalaryMedianK, ['job-pa
   revalidate: JOB_PAGE_PLACE_CACHE_SECONDS,
 });
 
-const cachedCityJobCount = unstable_cache(readCityJobCount, ['job-page-city-job-count'], {
+// v2 (2026-12-04): the count moved to the city page's own predicate; the new
+// key keeps the old figures out of the data cache, which outlives a deploy.
+const cachedCityJobCount = unstable_cache(readCityJobCount, ['job-page-city-job-count', 'v2'], {
   revalidate: JOB_PAGE_PLACE_CACHE_SECONDS,
 });
 
