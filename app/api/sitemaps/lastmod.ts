@@ -217,6 +217,8 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // (PAGE_MODIFIED in its content.ts); keep the two in step.
   '/resources/what-is-a-nurse-practitioner': '2026-11-25',
   '/resources/np-vs-pa': '2026-11-25',
+  // 2026-12-04 (rank #1 build B14): new. PAGE_MODIFIED in its content.ts.
+  '/resources/np-vs-doctor': '2026-12-04',
   // 2026-12-03 (answer-first round 2): a 40 to 60 word answer under the H1,
   // an at-a-glance table of tiers and compact statuses, question headings
   // and the "practice or prescribe in another state" FAQ. The page prints
@@ -237,7 +239,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-03 (answer-first round 2): an answer-first opening, three question
   // headings, a specialty table and three FAQs; the page prints the same day
   // (SPECIALTY_FINDER_COPY_UPDATED in specialty-finder-copy.ts).
-  '/tools/specialty-finder': '2026-12-03',
+  '/tools/specialty-finder': '2026-12-04',
   '/tools/private-practice-revenue-calculator': '2026-10-23',
   // 2026-10-25 (2027 re-price): no plan mode or months field; renewals priced by the post they renew;
   // 2026-10-26 (Phase 3): the 5-post pack mode, its method note and the pack in the ladder lines.
@@ -246,7 +248,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/tools/offer-analyzer': '2026-11-26',
   '/tools/salary-converter': '2026-11-26',
   '/tools/total-comp-comparator': '2026-11-26',
-  '/tools/wrvu-calculator': '2026-11-26',
+  '/tools/wrvu-calculator': '2026-12-04',
   '/tools/em-coding-calculator': '2026-11-26',
   // 2026-12-02 (DEA final telemedicine rule, 91 FR 77660): the federal
   // telehealth note and the multi-state DEA answer state the 2027 rules.

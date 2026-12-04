@@ -34,8 +34,10 @@ import { PSYCH_SPECIALTY_SLUG } from '@/lib/pseo/taxonomy-registry';
 import { editorialSchemaFields } from '@/components/EditorialByline';
 import * as whatIsRoute from '@/app/resources/what-is-a-nurse-practitioner/page';
 import * as npVsPaRoute from '@/app/resources/np-vs-pa/page';
+import * as npVsDoctorRoute from '@/app/resources/np-vs-doctor/page';
 import { WHAT_IS_A_NURSE_PRACTITIONER } from '@/app/resources/what-is-a-nurse-practitioner/content';
 import { NP_VS_PA } from '@/app/resources/np-vs-pa/content';
+import { NP_VS_DOCTOR } from '@/app/resources/np-vs-doctor/content';
 import {
     formatGuideDate,
     monthYear,
@@ -44,7 +46,7 @@ import {
     SITE_ORGANIZATION,
     type GuideContent,
 } from '@/app/resources/what-is-a-nurse-practitioner/guide-model';
-import { BLS_PROJECTIONS, FACTS_CHECKED_ON, PA_MEDIAN_WAGE } from '@/app/resources/what-is-a-nurse-practitioner/verified-facts';
+import { BLS_PROJECTIONS, FACTS_CHECKED_ON, PA_MEDIAN_WAGE, PHYSICIAN_FACTS, PRIMARY_SOURCES } from '@/app/resources/what-is-a-nurse-practitioner/verified-facts';
 import {
     BLS_NATIONAL,
     BLS_NATIONAL_SOURCE_URL,
@@ -63,13 +65,15 @@ const APP_DIR = path.join(ROOT, 'app');
 const PUBLISHED = '2026-11-23';
 /** The salary build's additions (2026-11-25): the NP vs PA state pay table, the NP vs RN section, four FAQs. */
 const MODIFIED = '2026-11-25';
-const GUIDE_DIRS = ['app/resources/what-is-a-nurse-practitioner/', 'app/resources/np-vs-pa/'];
+const GUIDE_DIRS = ['app/resources/what-is-a-nurse-practitioner/', 'app/resources/np-vs-pa/', 'app/resources/np-vs-doctor/'];
 
 interface GuideCase {
     readonly name: string;
     readonly guide: GuideContent;
     readonly route: { default: () => React.ReactElement; metadata: Metadata; revalidate: number | false };
     readonly requiredLinks: readonly string[];
+    /** Article.datePublished and dateModified; the first two guides share the 2026-11 dates. */
+    readonly dates?: { readonly published: string; readonly modified: string };
 }
 
 const CASES: readonly GuideCase[] = [
@@ -104,6 +108,13 @@ const CASES: readonly GuideCase[] = [
         guide: NP_VS_PA,
         route: npVsPaRoute,
         requiredLinks: ['/resources/what-is-a-nurse-practitioner', '/scope-of-practice', '/jobs'],
+    },
+    {
+        name: 'np-vs-doctor',
+        guide: NP_VS_DOCTOR,
+        route: npVsDoctorRoute,
+        requiredLinks: ['/resources/what-is-a-nurse-practitioner', '/resources/np-vs-pa', '/scope-of-practice', '/resources/fpa-guide', '/salary-guide', '/jobs'],
+        dates: { published: '2026-12-04', modified: '2026-12-04' },
     },
 ];
 
@@ -255,7 +266,7 @@ describe.each(CASES)('$name: metadata', ({ guide, route }) => {
 
 // ─── 2 to 4. The rendered page and its structured data ──────────────────────
 
-describe.each(CASES)('$name: the rendered page', ({ guide, route }) => {
+describe.each(CASES)('$name: the rendered page', ({ guide, route, dates, name }) => {
     const html = render(route);
 
     it('has one H1, and the quick answer is the first thing under it', () => {
@@ -303,20 +314,21 @@ describe.each(CASES)('$name: the rendered page', ({ guide, route }) => {
         expect(article.author).toEqual(editorialSchemaFields().author ?? organization);
         expect(article.headline).toBe(guide.title);
         expect(article.description).toBe(guide.description);
-        expect(article.datePublished).toBe(PUBLISHED);
-        expect(article.dateModified).toBe(MODIFIED);
-        expect(guide.datePublished < guide.dateModified).toBe(true);
+        expect(article.datePublished).toBe(dates?.published ?? PUBLISHED);
+        expect(article.dateModified).toBe(dates?.modified ?? MODIFIED);
+        expect(guide.datePublished <= guide.dateModified).toBe(true);
         expect(article.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': `${brand.baseUrl}${guide.path}` });
     });
 
     it('shows the update date the Article JSON-LD carries', () => {
-        expect(html).toMatch(/Updated <time date[Tt]ime="2026-11-25">November 25, 2026<\/time>/);
+        expect(html).toContain(`Updated <time datetime="${guide.dateModified}">${formatGuideDate(guide.dateModified)}</time>`.replace('datetime', html.includes('dateTime=') ? 'dateTime' : 'datetime'));
     });
 
     it('the sources note names the day each kind of figure was checked', () => {
         // The BLS wages were read when the generator ran, everything else on
         // FACTS_CHECKED_ON: the note must not claim one date for both.
-        expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
+        // np-vs-doctor prints no state wage table, so it has no state file read date.
+        if (name !== 'np-vs-doctor') expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
         expect(guide.sourcesNote).toContain(formatGuideDate(FACTS_CHECKED_ON));
     });
 
@@ -597,5 +609,33 @@ describe('the guides add no reference-niche copy', () => {
     it('no file under either guide is in the niche-copy scan', () => {
         const flagged = Object.keys(scanNicheCopyDebt({ root: ROOT })).filter((file) => GUIDE_DIRS.some((dir) => file.startsWith(dir)));
         expect(flagged).toEqual([]);
+    });
+});
+
+describe('np-vs-doctor: the physician figures', () => {
+    const copy = JSON.stringify(NP_VS_DOCTOR);
+
+    it('prints the physician median exactly as BLS prints it, beside the NP median of the same release', () => {
+        expect(PHYSICIAN_FACTS.medianWageAsOf).toBe(STAT_SOURCES.npMedianWageBls.asOf);
+        expect(copy).toContain(PHYSICIAN_FACTS.medianWage);
+        expect(copy).toContain(STAT_SOURCES.npMedianWageBls.formatted);
+    });
+
+    it('cites the BLS physicians page for every physician figure', () => {
+        const urls = NP_VS_DOCTOR.sources.map((source) => source.url);
+        expect(urls).toContain(PRIMARY_SOURCES.blsOohPhysicians.url);
+        const physicianFigures = NP_VS_DOCTOR.figures.filter((figure) => figure.sourceUrl === PRIMARY_SOURCES.blsOohPhysicians.url);
+        expect(physicianFigures.map((figure) => figure.text)).toEqual(
+            expect.arrayContaining([PHYSICIAN_FACTS.medianWage, PHYSICIAN_FACTS.jobs2025, PHYSICIAN_FACTS.growth]),
+        );
+    });
+
+    it('answers the People Also Ask question in its own words', () => {
+        const questions = NP_VS_DOCTOR.faqs.map((faq) => faq.question);
+        expect(questions).toContain('What is the difference between a nurse practitioner and a doctor?');
+    });
+
+    it('never says average or earn', () => {
+        expect(copy).not.toMatch(/(average|earn|earns|earned|earning)/i);
     });
 });
