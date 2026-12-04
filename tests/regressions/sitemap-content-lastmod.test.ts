@@ -336,7 +336,7 @@ const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guid
  * calculator's server-rendered work RVU table, and the new /resources/np-vs-doctor.
  */
 const RANK_ONE_BUILD_DAY = '2026-12-04';
-const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/tools/wrvu-calculator', '/resources/np-vs-doctor'];
+const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/tools/wrvu-calculator', '/resources/np-vs-doctor', '/resources/nurse-practitioner-job-boards'];
 
 /**
  * The UTC day of the answer pages: the four new guides, each printing the day

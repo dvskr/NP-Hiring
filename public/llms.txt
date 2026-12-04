@@ -80,6 +80,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /resources/dnp-vs-np: DNP vs NP: the DNP is a degree and NP a licensed role; how MSN and DNP compare for certification and licensure, and what BLS reports about DNP salary
 - /resources/np-license-by-state: NP and APRN license requirements: the two licenses an NP holds, the steps to licensure, the nurse compact, and every state's board of nursing, practice tier and license guide in one table
 - /resources/np-certification-renewal: NP certification renewal: ANCC, AANPCB and NCC renewal rules side by side, with the cycle, continuing education, pharmacology and practice hours
+- /resources/nurse-practitioner-job-boards: Nurse practitioner job boards compared: NP-only, association and general sites, each claim dated to the day the board's own page was read
 - /resources/1099-vs-w2: 1099 vs W-2 for nurse practitioners
 - /resources/fpa-guide: What full practice authority means
 - /scope-of-practice: Practice authority rules by state: how many states AANP classifies as full, reduced and restricted practice, every state's own rule and board link, compact status, and whether an NP can practice or prescribe in another state

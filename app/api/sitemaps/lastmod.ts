@@ -229,6 +229,8 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/resources/dnp-vs-np': '2026-12-07',
   '/resources/np-license-by-state': '2026-12-07',
   '/resources/np-certification-renewal': '2026-12-07',
+  // 2026-12-04 (rank #1 build B13): new. PAGE_MODIFIED in its content.ts.
+  '/resources/nurse-practitioner-job-boards': '2026-12-04',
   // 2026-12-03 (answer-first round 2): a 40 to 60 word answer under the H1,
   // an at-a-glance table of tiers and compact statuses, question headings
   // and the "practice or prescribe in another state" FAQ. The page prints

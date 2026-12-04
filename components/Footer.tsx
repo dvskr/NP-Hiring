@@ -112,6 +112,7 @@ const tailColumns: FooterColumn[] = [
       // COMPARE_HUB_PATH in lib/compare-data.ts — pinned by
       // tests/regressions/p6-nav-mesh-compare-inbound.test.ts).
       { label: `Compare ${brand.niche.short} Job Boards`, href: '/compare' },
+      { label: `${brand.niche.short} Job Boards Compared`, href: '/resources/nurse-practitioner-job-boards' },
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
       // Content audit P2 #9: /press is `robots: index` but had no inbound link

@@ -62,6 +62,8 @@ import {
 import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { LICENSE_GUIDE_STATES, NLC_ROSTER_VERIFIED_AT, getLicenseGuideState, nlcTableLabel } from '@/lib/blog-license-guides';
 import { getAuthorityLabel, getStatesByAuthority } from '@/lib/state-practice-authority';
+import * as npJobBoardsRoute from '@/app/resources/nurse-practitioner-job-boards/page';
+import { NP_JOB_BOARDS } from '@/app/resources/nurse-practitioner-job-boards/content';
 import {
     formatGuideDate,
     monthYear,
@@ -98,6 +100,7 @@ const GUIDE_DIRS = [
     'app/resources/dnp-vs-np/',
     'app/resources/np-license-by-state/',
     'app/resources/np-certification-renewal/',
+    'app/resources/nurse-practitioner-job-boards/',
 ];
 /** The four answer pages of 2026-12-07: each published and last changed that day. */
 const ANSWER_PAGE_DATES = { published: '2026-12-07', modified: '2026-12-07' } as const;
@@ -206,6 +209,13 @@ const CASES: readonly GuideCase[] = [
         requiredLinks: ['/resources/np-license-by-state', '/blog/np-certification-overview', '/blog/np-ceu-requirements-by-state'],
         dates: ANSWER_PAGE_DATES,
         noteDays: [ANSWER_FACTS_READ_ON],
+    },
+    {
+        name: 'nurse-practitioner-job-boards',
+        guide: NP_JOB_BOARDS,
+        route: npJobBoardsRoute,
+        requiredLinks: ['/jobs', '/salary-guide', '/job-alerts', '/compare/np-hiring-vs-indeed', '/compare/np-hiring-vs-aanp-jobcenter', '/compare/np-hiring-vs-enp-network', '/pricing'],
+        dates: { published: '2026-12-04', modified: '2026-12-04' },
     },
 ];
 
@@ -430,8 +440,8 @@ describe.each(CASES)('$name: the rendered page', ({ guide, route, dates, name, n
             for (const day of noteDays) expect(guide.sourcesNote).toContain(formatGuideDate(day));
             return;
         }
-        if (name !== 'np-vs-doctor') expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
-        expect(guide.sourcesNote).toContain(formatGuideDate(FACTS_CHECKED_ON));
+        if (name !== 'np-vs-doctor' && name !== 'nurse-practitioner-job-boards') expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
+        if (name !== 'nurse-practitioner-job-boards') expect(guide.sourcesNote).toContain(formatGuideDate(FACTS_CHECKED_ON));
     });
 
     it('the BreadcrumbList ends at the page', () => {
@@ -909,5 +919,37 @@ describe('np-certification-renewal: every rule cites its own board', () => {
         const urls = NP_CERTIFICATION_RENEWAL.sources.map((source) => source.url);
         expect(urls).toContain(ANSWER_SOURCES.anccRenewalHandbook.url);
         expect(urls).toContain(ANSWER_SOURCES.anccRenewalHandbook2027.url);
+    });
+});
+
+describe('nurse-practitioner-job-boards: every claim about another board is dated', () => {
+    const table = NP_JOB_BOARDS.sections.flatMap((section) => section.blocks).find((block) => block.kind === 'table');
+    const rows = table && table.kind === 'table' ? table.rows : [];
+
+    it('lists the boards, ours first and disclosed', () => {
+        expect(rows.map((row) => row.label)).toEqual([
+            brand.name, 'AANP JobCenter', 'ENP Network', 'Indeed', 'LinkedIn', 'Health eCareers', 'DocCafe', 'PracticeMatch',
+        ]);
+        expect(plainText(NP_JOB_BOARDS.faqs[NP_JOB_BOARDS.faqs.length - 1].answer)).toContain(`${brand.name} publishes this comparison`);
+    });
+
+    it('every row names the day its own page was read in its last cell', () => {
+        for (const row of rows.slice(1)) {
+            const lastCell = plainText(row.cells[row.cells.length - 1]);
+            expect(lastCell, row.label).toMatch(/(August 6|December 4), 2026/);
+        }
+    });
+
+    it('a board whose page did not load carries no claim, only the not-read notice', () => {
+        for (const row of rows.filter((r) => ['LinkedIn', 'Health eCareers', 'DocCafe', 'PracticeMatch'].includes(r.label))) {
+            for (const cell of row.cells.slice(0, 3)) expect(plainText(cell), row.label).toMatch(/^Not read for this page/);
+        }
+    });
+
+    it('prices are the ones the sources printed', () => {
+        const copy = JSON.stringify(NP_JOB_BOARDS);
+        expect(copy).toContain('$399');
+        expect(copy).toContain('$389');
+        expect(copy).not.toMatch(/(average|earn|earns|earned|earning)/i);
     });
 });

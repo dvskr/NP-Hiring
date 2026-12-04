@@ -349,6 +349,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/resources/dnp-vs-np`, lastModified: pageContentDate('/resources/dnp-vs-np'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/resources/np-license-by-state`, lastModified: pageContentDate('/resources/np-license-by-state'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/resources/np-certification-renewal`, lastModified: pageContentDate('/resources/np-certification-renewal'), changeFrequency: 'monthly', priority: 0.8 },
+    // Rank #1 build B13 (2026-12-04).
+    { url: `${baseUrl}/resources/nurse-practitioner-job-boards`, lastModified: pageContentDate('/resources/nurse-practitioner-job-boards'), changeFrequency: 'monthly', priority: 0.8 },
   ]
 
   // Repo-authored clusters that always render in full (no soft-404 risk),
