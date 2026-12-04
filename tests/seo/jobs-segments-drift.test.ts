@@ -15,6 +15,7 @@ import {
   ALL_CATEGORY_SLUGS,
   STATE_ELIGIBLE_CATEGORY_SLUGS,
   CITY_ELIGIBLE_CATEGORY_SLUGS,
+  CITY_FOLDED_CATEGORY_SLUGS,
   PSEO_INDEXING_CATEGORY_SLUGS,
   JOBS_NAMESPACE_SEGMENTS,
 } from '@/lib/pseo/taxonomy-registry';
@@ -93,6 +94,10 @@ describe('taxonomy-registry drift guard', () => {
     for (const slug of STATE_ELIGIBLE_CATEGORY_SLUGS) {
       expect(all.has(slug), `state-eligible slug ${slug} must be a category`).toBe(true);
     }
-    expect([...CITY_ELIGIBLE_CATEGORY_SLUGS].sort()).toEqual([...ALL_CATEGORY_SLUGS].sort());
+    // Categories folded into the plain city page (rank audit B5) have no city pages of their own.
+    const folded = ALL_CATEGORY_SLUGS.filter((slug) => CITY_FOLDED_CATEGORY_SLUGS.has(slug));
+    const withCityPages = ALL_CATEGORY_SLUGS.filter((slug) => !CITY_FOLDED_CATEGORY_SLUGS.has(slug));
+    expect(folded.length).toBeGreaterThan(0);
+    expect([...CITY_ELIGIBLE_CATEGORY_SLUGS].sort()).toEqual([...withCityPages].sort());
   });
 });

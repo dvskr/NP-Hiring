@@ -396,7 +396,7 @@ describe('P2 #13: metro page wiring', () => {
         // reaches CategoryFAQ, so the accordion and the schema cannot drift.
         expect(METRO_PAGE_SRC).not.toContain("'FAQPage'");
         expect(METRO_PAGE_CODE).toContain('customFaqs={faqs}');
-        expect(METRO_PAGE_CODE).toMatch(/const faqs = employersFaq \? \[\.\.\.reviewedFaqs, employersFaq\] : reviewedFaqs;/);
+        expect(METRO_PAGE_CODE).toMatch(/const faqs = \[\.\.\.reviewedFaqs, \.\.\.\(employersFaq \? \[employersFaq\] : \[\]\), \.\.\.payFaqs\];/);
         expect(METRO_PAGE_CODE).toContain('buildMetroEmployersFaq({ city: metro.city, employers: facts.topEmployers })');
     });
 

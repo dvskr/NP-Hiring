@@ -301,7 +301,9 @@ describe('P3 #9: city links are gated on actually resolving', () => {
       // Interpolated /jobs/city/<expr> links only — a literal path is a fixed,
       // verifiable URL and needs no round-trip reasoning.
       if (!/\/jobs\/city\/\$\{/.test(code)) return false;
-      return !code.includes('cityLinkResolves');
+      // The folded-category redirect checks the dataset's own allow-list,
+      // which is the guard cityLinkResolves wraps.
+      return !code.includes('cityLinkResolves') && !code.includes('isKnownCitySlug(');
     });
     expect(unguarded).toEqual([]);
   });

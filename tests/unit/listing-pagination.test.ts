@@ -173,7 +173,8 @@ describe('the 23 bespoke landings and the shared template', () => {
         expect(src).toContain('<ListingPagination');
         expect(src).toContain(`listingPagePath('/jobs/${slug}', page + 1)`);
         expect(src).toContain('ctaHref="#listings"');
-        expect(src).toContain('omit: JOB_LISTING_OMIT');
+        // The page's rows come from the shared read, which carries the omit.
+        expect(src).toContain('getCachedListingRows(');
         expect(src).toContain('const limit = LISTING_PAGE_SIZE;');
         // TECH-10: no CTA spends the landing's strongest link on a noindexed filtered view.
         expect(src).not.toMatch(/href="\/jobs\?(category|workMode)=/);
@@ -184,7 +185,8 @@ describe('the 23 bespoke landings and the shared template', () => {
         const src = read('lib/pseo/category-landing-template.tsx');
         expect(src).toContain('listingCanonical(`/jobs/${slug}`, page)');
         expect(src).toContain('<ListingPagination');
-        expect(src).toContain('omit: JOB_LISTING_OMIT');
+        expect(src).toContain('getCachedListingRows(');
+        expect(read('lib/pseo/listing-rows.ts')).toContain('omit: JOB_LISTING_OMIT');
         expect(src).toContain('ctaHref="#listings"');
         expect(src).not.toContain('/jobs?category=');
     });
