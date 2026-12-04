@@ -1,3 +1,4 @@
+import { LANDING_TWIN_SLUGS, landingTwinsToClose } from '@/lib/pseo/landing-twins'
 import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
@@ -254,7 +255,7 @@ async function aggregateSettingState(
  * the canonical total, the distinct employers (selectEmployers, alias
  * merging) and the listing-floor verdict over distinct postings.
  */
-async function aggregateCategoryLanding(slug: string, now: Date): Promise<StatsRow> {
+async function aggregateCategoryLanding(slug: string, now: Date): Promise<LandingDraft> {
   const { rows, capped } = await fetchGateRows(landingBucketWhere(slug), now)
   const totalJobs = capped
     ? await prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere(slug), now) })
@@ -262,13 +263,43 @@ async function aggregateCategoryLanding(slug: string, now: Date): Promise<StatsR
   const { distinct } = selectEmployers(rows)
   const postings = distinctPostingTotal(totalJobs, countPostings(rows))
   return {
-    type: 'category-landing',
-    categorySlug: slug,
-    locationSlug: LANDING_LOCATION_SLUG,
-    totalJobs,
-    distinctEmployers: distinct,
-    indexable: shouldIndexCategoryLanding({ activeJobs: postings, distinctEmployers: distinct }),
+    row: {
+      type: 'category-landing',
+      categorySlug: slug,
+      locationSlug: LANDING_LOCATION_SLUG,
+      totalJobs,
+      distinctEmployers: distinct,
+      indexable: shouldIndexCategoryLanding({ activeJobs: postings, distinctEmployers: distinct }),
+    },
+    jobIds: rows.flatMap((row) => (row.id ? [row.id] : [])),
+    postings,
   }
+}
+
+/**
+ * A landing row with what the near-twin comparison reads (B15,
+ * lib/pseo/landing-twins.ts). Only a twin's draft is held back until its
+ * pair has been computed; every other landing writes at once.
+ */
+interface LandingDraft {
+  row: StatsRow
+  jobIds: readonly string[]
+  postings: number
+}
+
+/**
+ * The twin drafts' rows with the smaller half of each overlapping pair closed.
+ * A pair with a half that was not computed this run keeps the verdict it has:
+ * a landing never closes on a comparison that did not happen.
+ */
+function resolveLandingTwins(drafts: readonly LandingDraft[]): StatsRow[] {
+  const closed = landingTwinsToClose(drafts.map((d) => ({
+    slug: d.row.categorySlug,
+    jobIds: d.jobIds,
+    postings: d.postings,
+    passes: d.row.indexable,
+  })))
+  return drafts.map((d) => (closed.has(d.row.categorySlug) ? { ...d.row, indexable: false } : d.row))
 }
 
 /**
@@ -470,14 +501,27 @@ export async function GET(request: NextRequest) {
         console.error('[pseo-agg] Error writing setting-state rows:', error)
       }
 
-      const phaseOneUnits: Array<() => Promise<StatsRow[]>> = [
+      const phaseOneUnits: Array<() => Promise<LandingDraft[]>> = [
         ...ALL_CATEGORY_SLUGS.map((slug) => async () => [await aggregateCategoryLanding(slug, now)]),
       ]
+      // B15: near-twin landings wait here until the whole pass has computed
+      // them, so the smaller of an overlapping pair can close its verdict.
+      const twinDrafts: LandingDraft[] = []
+      const writeTwinDrafts = async () => {
+        if (twinDrafts.length === 0) return
+        const rows = twinDrafts.length === LANDING_TWIN_SLUGS.size
+          ? resolveLandingTwins(twinDrafts)
+          : twinDrafts.map((d) => d.row)
+        twinDrafts.length = 0
+        await writeStatsRows(rows, now)
+        categoryLandingCount += rows.length
+      }
 
       for (const unit of phaseOneUnits) {
         // Budget check: if Phase 1 alone blows the budget, bail without
         // touching the city cursor so Phase 2 work is never skipped-over.
         if (!settingsComplete || Date.now() - startTime > TIME_BUDGET_MS) {
+          await writeTwinDrafts().catch((error) => console.error('[pseo-agg] Error writing twin landing rows:', error))
           console.warn(`[pseo-agg] Timeout safety in Phase 1 after ${settingStateCount} setting-state rows; city cursor stays at ${startOffset}`)
           const cursorPersisted = await persistCityCursor(startOffset)
           return {
@@ -497,12 +541,20 @@ export async function GET(request: NextRequest) {
         }
 
         try {
-          const rows = await unit()
+          const drafts = await unit()
+          const twins = drafts.filter((d) => LANDING_TWIN_SLUGS.has(d.row.categorySlug))
+          twinDrafts.push(...twins)
+          const rows = drafts.filter((d) => !twins.includes(d)).map((d) => d.row)
           await writeStatsRows(rows, now)
           categoryLandingCount += rows.length
         } catch (error) {
           console.error('[pseo-agg] Error in Phase 1 unit:', error)
         }
+      }
+      try {
+        await writeTwinDrafts()
+      } catch (error) {
+        console.error('[pseo-agg] Error writing twin landing rows:', error)
       }
 
       // If mode is state-only, return early

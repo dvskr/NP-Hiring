@@ -30,11 +30,6 @@ const MULTISTATE = 'how to get an NP license in multiple states';
 const CLINIC = 'how to open your own clinic as a nurse practitioner';
 
 export const BLOG_GUIDE_MENTIONS: Readonly<Record<string, BlogGuideMention>> = {
-    'highest-paying-np-specialties': {
-        guide: 'compensation-report',
-        text: `For AANP's specialty figures beside BLS pay by work setting, with the source behind each one, read the summary of our ${COMPENSATION}.`,
-        phrase: COMPENSATION,
-    },
     'np-salary-guide': {
         guide: 'compensation-report',
         text: `To see where an offer sits on the national pay curve, read the summary and methodology of our ${COMPENSATION}.`,

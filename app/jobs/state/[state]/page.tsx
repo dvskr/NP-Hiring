@@ -726,7 +726,9 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
           : `${NP} jobs across the United States`}
         badgeText={`${stats.totalJobs} live ${pluralize(stats.totalJobs, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(crumbs)}
-        headlineLine1={NP}
+        // Rank audit 2026-12-04 B3: the H1 reads the searched phrase,
+        // "Nurse Practitioner Jobs in Texas."
+        headlineLine1={brand.niche.long}
         headlineLine2="Jobs"
         headlineSub={`in ${stateName}.`}
         stats={[

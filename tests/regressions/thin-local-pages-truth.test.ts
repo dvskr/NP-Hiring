@@ -212,10 +212,12 @@ describe('APRN-axis titles name the role, not the role plus a credential', () =>
             .toBe('Nurse Anesthetist Jobs in Austin, TX');
     });
 
-    it('the template builds its hero and metadata from labelNoun', () => {
+    it('the template builds its metadata from labelNoun and its hero from the full role name', () => {
         const src = code();
         expect(src).toContain('const noun = labelNoun(config.slug, config.label);');
-        expect(src).toContain('headlineLine1={noun}');
+        // Rank audit B3: the H1 reads "Part-Time Nurse Practitioner Jobs in Seattle, WA."
+        expect(src).toContain('const longNoun = labelLongNoun(config.slug, config.label);');
+        expect(src).toContain('headlineLine1={longNoun}');
         expect(src).toContain('buildCategoryCityTitle({ labelNoun: noun');
         expect(src).toContain('const sentenceLabel = labelSentence(config.label);');
         expect(labelSentence('Remote')).toBe('remote');

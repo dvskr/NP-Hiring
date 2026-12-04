@@ -103,7 +103,7 @@ import {
   formatK,
   receivesNpMedian,
 } from './listing-narrative';
-import { labelNoun, labelSentence } from './category-metadata';
+import { labelLongNoun, labelNoun, labelSentence } from './category-metadata';
 import { buildCategoryCityAxisGuide } from './category-axis-guide';
 import { getPracticeEnvironment, isLicenseGuideLive } from './practice-environment';
 // P3 #9: the /jobs/city/[slug] route does NOT read the city dataset: it rebuilds
@@ -119,7 +119,7 @@ import { CITY_EMPLOYER_LIMIT } from './city-employers';
 import { STATE_ELIGIBLE_CATEGORY_SLUGS } from './taxonomy-registry';
 // Kept as its own statement: tests/regressions/pseo-consistency-integrity.test.ts
 // (B36) pins the exact single-specifier import line above.
-import { PSYCH_SPECIALTY_SLUG } from './taxonomy-registry';
+import { CITY_FOLDED_CATEGORY_SLUGS, PSYCH_SPECIALTY_SLUG } from './taxonomy-registry';
 
 // Categories with a real /jobs/<category>/[state] route. City-only categories
 // (the other 21) 410 at the middleware for state-shaped URLs, so every
@@ -1488,6 +1488,7 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
   const totalPages = Math.ceil(stats.totalJobs / PAGE_SIZE);
   const basePath = `/jobs/${config.slug}/city/${citySlug}`;
   const noun = labelNoun(config.slug, config.label);
+  const longNoun = labelLongNoun(config.slug, config.label);
   const sentenceLabel = labelSentence(config.label);
   // One count on the page: the copy builders read the same total the hero,
   // the listings heading and the ItemList print (the stats row when fresh,
@@ -1529,7 +1530,9 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
   // 404s. Pseo stats are pre-aggregated, so these queries are fast; rows older
   // than the freshness window are ignored (the sitemaps ignore them too).
   const freshRowsSince = pseoStatsFreshnessThreshold();
-  const allOtherCategoryConfigs = Object.values(ALL_CATEGORY_CONFIGS).filter((c) => c.slug !== config.slug);
+  const allOtherCategoryConfigs = Object.values(ALL_CATEGORY_CONFIGS).filter(
+    (c) => c.slug !== config.slug && !CITY_FOLDED_CATEGORY_SLUGS.has(c.slug),
+  );
 
   // Nearby cities: gate by THIS category clearing the render threshold in each
   // candidate city (the target pages 404 below MIN_JOBS_FOR_CATEGORY_CITY).
@@ -1822,7 +1825,9 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
         heroAlt={`${noun} working in ${city!.name}, ${city!.stateCode}`}
         badgeText={formatStatsBadge(stats.totalJobs, stats.statsAsOf)}
         breadcrumbs={[]}
-        headlineLine1={noun}
+        // Rank audit 2026-12-04 B3: the full role name, "Part-Time Nurse
+        // Practitioner Jobs in Seattle, WA."; an APRN role keeps its own.
+        headlineLine1={longNoun}
         headlineLine2="Jobs"
         headlineSub={`in ${city!.name}, ${city!.stateCode}.`}
         stats={heroStats}

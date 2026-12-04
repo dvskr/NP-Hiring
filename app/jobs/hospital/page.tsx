@@ -1,3 +1,5 @@
+import { getCachedListingRows } from '@/lib/pseo/listing-rows';
+import { twinAwareLandingRobots } from '@/lib/pseo/landing-verdicts';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -6,10 +8,8 @@ import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { BookOpen, Bell, ArrowRight, ShieldCheck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
-import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
 import {
   LISTING_PAGE_SIZE,
   ListingPagination,
@@ -20,7 +20,6 @@ import {
   parseListingPage,
   totalPagesFor,
 } from '@/lib/pseo/listing-pagination';
-import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { pluralize } from '@/lib/display-text';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import JobCard from '@/components/JobCard';
@@ -41,7 +40,6 @@ import {
   labelLongNoun,
   labelNoun,
   labelSentence,
-  shouldIndexCategoryLanding,
 } from '@/lib/pseo/category-metadata';
 import {
   NATIONAL_MEDIAN_SENTENCE,
@@ -111,7 +109,7 @@ function getFacts(): Promise<ListingFacts> {
 }
 
 async function getJobs(skip = 0, take = 10) {
-  return prisma.job.findMany({ where: canonicalBucketWhere(HO_FILTER), omit: JOB_LISTING_OMIT, orderBy: BEST_SORT_ORDER_BY, skip, take });
+  return getCachedListingRows('category-landing:hospital', HO_FILTER, skip, take);
 }
 
 /** LAND-L6 destinations: this page's own explore cards, unchanged. */
@@ -295,7 +293,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     // floor (5 or more distinct postings from 3 or more employers), the same
     // verdict the cron stores for the sitemap. Every other view stays follow
     // and keeps its canonical.
-    ...(!shouldIndexCategoryLanding(facts, page) && { robots: { index: false, follow: true } }),
+    robots: await twinAwareLandingRobots(SLUG, facts, page),
   };
 }
 
@@ -342,8 +340,8 @@ export default async function HospitalPage({ searchParams }: PageProps) {
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Hospital", url: `${brand.baseUrl}/jobs/hospital` }])}
         headlineLine1="Hospital"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, acute inpatient care."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in acute inpatient care."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

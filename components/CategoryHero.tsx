@@ -158,6 +158,20 @@ export function stripUnverifiableFreshness(badgeText: string): string {
  */
 const claimsLiveInventory = (badgeText: string): boolean => /\blive\b/i.test(badgeText);
 
+/**
+ * Longest headline line, in characters, that still sets at the oversized
+ * display size. Rank audit 2026-12-04 B3: headlines name the role in full
+ * ("Nurse Practitioner Jobs"), and at that size a word as long as
+ * "Practitioner" runs past the column, so a longer line sets smaller.
+ */
+export const LONG_HEADLINE_CHARS = 12;
+
+/** The H1's classes: the smaller display size once a line runs past LONG_HEADLINE_CHARS. */
+export function heroHeadlineClass(headlineLine1: string, headlineLine2: string): string {
+  const longest = Math.max(headlineLine1.length, headlineLine2.length);
+  return longest > LONG_HEADLINE_CHARS ? 'cath5-h1 cath5-h1--long' : 'cath5-h1';
+}
+
 export default function CategoryHero({
   bgColor,
   heroImage,
@@ -248,7 +262,7 @@ export default function CategoryHero({
         )}
         {/* ── STAGE: Oversized type + photo ── */}
         <div className="cath5-stage">
-          <h1 className="cath5-h1">
+          <h1 className={heroHeadlineClass(headlineLine1, headlineLine2)}>
             {headlineLine1}<br />
             {headlineLine2}
             {/* M-06: the sub line is display:block, so this space never
@@ -469,6 +483,14 @@ export default function CategoryHero({
           margin: 0;
           color: var(--ink);
         }
+        /* A headline line longer than LONG_HEADLINE_CHARS ("Nurse
+           Practitioner Jobs"): a display size at which "Practitioner" fits
+           the column. Two classes, so the size rules below for the
+           oversized headline never override it. */
+        .cath5-h1.cath5-h1--long {
+          font-size: clamp(44px, 5.2vw, 84px);
+          line-height: .96;
+        }
         .cath5-h1-sub {
           display: block;
           font-family: var(--font-lora), 'Lora', Georgia, serif;
@@ -589,6 +611,7 @@ export default function CategoryHero({
           .cath5-crumbs-slot { flex-basis: 100%; justify-content: flex-start; }
           .cath5-stage { grid-template-columns: 1fr; gap: 16px; }
           .cath5-h1 { font-size: clamp(56px, 15vw, 96px); }
+          .cath5-h1.cath5-h1--long { font-size: clamp(40px, 8vw, 64px); }
           .cath5-h1-sub { font-size: clamp(28px, 7vw, 44px); }
           .cath5-photo { height: 240px; }
           .cath5-footer {
@@ -607,6 +630,7 @@ export default function CategoryHero({
         @media (max-width: 760px) {
           .cath5-stage { grid-template-columns: minmax(0, 1fr); }
           .cath5-h1 { font-size: clamp(40px, 15vw, 96px); overflow-wrap: break-word; }
+          .cath5-h1.cath5-h1--long { font-size: clamp(28px, 9vw, 48px); }
           .cath5-footer-left { grid-template-columns: minmax(0, 1fr); gap: 14px; }
           .cath5-stats { gap: 24px; }
           .cath5-deck { max-width: none; }

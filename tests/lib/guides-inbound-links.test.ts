@@ -26,7 +26,6 @@ const NAMES = /pmhnp|psychiatric|mental health|akari/i;
 
 /** Which guide each named post links: the post's topic decides. */
 const NAMED_POSTS: Record<string, string> = {
-    'highest-paying-np-specialties': 'compensation-report',
     'np-salary-guide': 'compensation-report',
     'nurse-practitioner-job-outlook': 'compensation-report',
     'new-grad-np-first-job': 'first-year-playbook',

@@ -9,6 +9,7 @@ import { updateSession } from '@/lib/supabase/middleware';
 import { rateLimit, rateLimitShared, RATE_LIMITS } from '@/lib/rate-limit';
 import { throttledCrawlerOf } from '@/lib/crawler-policy';
 import { isKnownCitySlug } from '@/lib/pseo/city-data/city-slugs-edge';
+import { fullTimeCityRedirectTarget } from '@/lib/pseo/full-time-city-redirect';
 import { resolveStateSlug } from '@/lib/pseo/setting-state-config';
 import { getAllMetroSlugs } from '@/lib/metro-data';
 import { JOBS_TOP_SEGMENTS, isUnknownJobsTaxonomy } from '@/lib/pseo/jobs-segments-edge';
@@ -1091,6 +1092,15 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
     let cityNotFound = false;
     if (pathname.startsWith('/jobs/')) {
         const segs = pathname.split('/').filter(Boolean); // ['jobs', ...]
+        // Rank audit 2026-12-04 B5: /jobs/full-time/city/{x} is the city page
+        // twice; a permanent redirect to the city's local page.
+        const fullTimeCityTarget = fullTimeCityRedirectTarget(pathname);
+        if (fullTimeCityTarget) {
+            const url = request.nextUrl.clone();
+            url.pathname = fullTimeCityTarget;
+            url.search = '';
+            return NextResponse.redirect(url, 308);
+        }
         // /jobs/state/{x} — state listing
         if (segs.length === 3 && segs[1] === 'state') {
             if (!resolveStateSlug(segs[2])) {

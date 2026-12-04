@@ -614,7 +614,9 @@ describe('P2 #13: thin plan METRO-M1 to M6 (one predicate, gated pay, live facts
 
     it('hero: the badge and H1 sub-line come from the shared builders, one alert card per page', () => {
         expect(METRO_PAGE_CODE).toContain('buildLiveRolesBadge(facts.total)');
-        expect(METRO_PAGE_CODE).toContain('headlineSub={buildMetroHeadlineSub(metro.stateCode)}');
+        // Rank audit B3: the H1 reads "Nurse Practitioner Jobs in Houston, TX."
+        expect(METRO_PAGE_CODE).toContain('headlineLine1={brand.niche.long}');
+        expect(METRO_PAGE_CODE).toContain('headlineSub={buildMetroHeadlineSub(metro.city, metro.stateCode)}');
         expect(METRO_PAGE_CODE).not.toContain('Find your fit');
         expect(METRO_PAGE_CODE).not.toMatch(/label: 'positions'/);
         // Exactly one alert card: the sidebar CTA. The bento alert cell is gone.

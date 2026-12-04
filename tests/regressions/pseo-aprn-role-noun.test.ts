@@ -17,6 +17,7 @@ import { brand } from '@/config/brand';
 import { labelNoun } from '@/lib/pseo/category-metadata';
 import { CATEGORY_AXES } from '@/lib/pseo/taxonomy-registry';
 import { ALL_CATEGORY_CONFIGS } from '@/lib/pseo/category-city-template';
+import { landingRole } from '@/lib/pseo/category-landing-template';
 import { SETTING_CONFIGS } from '@/lib/pseo/setting-state-config';
 
 const ROOT = process.cwd();
@@ -49,9 +50,12 @@ describe('lib/pseo/category-landing-template.tsx names the role through labelNou
         expect(code).toContain('const noun = labelNoun(slug, label);');
     });
 
-    it('the H1 second line drops the NP suffix for a standalone role', () => {
-        expect(code).toContain("headlineLine2={noun === label ? 'Jobs' : `${brand.niche.short} Jobs`}");
+    it('the H1 reads the full role, which names a standalone role without the NP suffix (rank audit B3)', () => {
+        expect(code).toContain('headlineLine1={role}');
+        expect(code).toContain('headlineLine2="Jobs"');
         expect(code).not.toContain('headlineLine2={`${brand.niche.short} Jobs`}');
+        expect(landingRole('anesthesia')).not.toContain(`${brand.niche.short}`);
+        expect(landingRole('family-practice')).toContain(brand.niche.long);
     });
 
     it('the state section heading and the FAQ heading read the noun', () => {

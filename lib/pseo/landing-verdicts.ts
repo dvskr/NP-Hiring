@@ -22,6 +22,8 @@
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { pseoStatsFreshnessThreshold, shouldIndexCategoryLanding, shouldRenderCategoryLanding } from './render-gate';
+import { LANDING_TWIN_SLUGS } from './landing-twins';
+import { categoryLandingRobots } from './category-metadata';
 
 /** Seconds the verdict list is reused across requests. */
 export const LANDING_VERDICT_CACHE_SECONDS = 3600;
@@ -149,5 +151,53 @@ export async function loadEmptyLandingSlugs(surface: string): Promise<ReadonlySe
   } catch (error) {
     console.error(`[${surface}] category-landing rows unavailable:`, error);
     return null;
+  }
+}
+
+/**
+ * The twin landings (lib/pseo/landing-twins.ts) the cron closed as a near-copy
+ * of a larger twin: a fresh stored row whose verdict is false although its
+ * counts clear the listing floor. Allowed to throw.
+ */
+export async function readClosedTwinLandingSlugs(): Promise<string[]> {
+  const rows = await prisma.pseoStats.findMany({
+    where: {
+      type: 'category-landing',
+      locationSlug: LANDING_LOCATION_SLUG,
+      categorySlug: { in: [...LANDING_TWIN_SLUGS] },
+      indexable: false,
+      updatedAt: { gte: pseoStatsFreshnessThreshold() },
+    },
+    select: { categorySlug: true, totalJobs: true, distinctEmployers: true },
+  });
+  return Array.isArray(rows)
+    ? rows
+        .filter((row) => shouldIndexCategoryLanding({ activeJobs: row.totalJobs, distinctEmployers: row.distinctEmployers }))
+        .map((row) => row.categorySlug)
+    : [];
+}
+
+const cachedClosedTwinLandingSlugs = unstable_cache(readClosedTwinLandingSlugs, ['closed-twin-landing-slugs'], {
+  revalidate: LANDING_VERDICT_CACHE_SECONDS,
+});
+
+/**
+ * Robots for a landing page 1 (or later page): the listing floor's verdict,
+ * and a twin the cron closed answers noindex too, so the page agrees with the
+ * sitemap. A slug that is no twin never reads the database, and an unreadable
+ * verdict leaves the page as the floor decides (never closed on an unknown).
+ */
+export async function twinAwareLandingRobots(
+  slug: string,
+  facts: { distinctPostings: number; distinctEmployers: number },
+  page: number,
+): Promise<{ index: boolean; follow: boolean }> {
+  const base = categoryLandingRobots(facts, page);
+  if (!base.index || !LANDING_TWIN_SLUGS.has(slug)) return base;
+  try {
+    return (await cachedClosedTwinLandingSlugs()).includes(slug) ? { index: false, follow: true } : base;
+  } catch (error) {
+    console.error(`[landing-robots] twin verdicts unavailable for ${slug}:`, error);
+    return base;
   }
 }

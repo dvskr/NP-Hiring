@@ -249,11 +249,11 @@ const CONNECTOR_REBUILD_PAGES: readonly string[] = ['/privacy'];
  * NP Pay Report and links its CSV) and the two definition guides (the NP vs
  * RN section, the NP vs PA state pay table and their FAQs). Same rule: move
  * the constant and these entries together if it ships later. The hub left
- * this group for the SEO and AEO pass below.
+ * this group for the SEO and AEO pass below, and the state template for the
+ * rank audit round (its H1).
  */
 const SALARY_BUILD_DAY = '2026-11-25';
 const SALARY_BUILD_PAGES: readonly string[] = [
-    '/salary-guide/[state]',
     '/press',
     '/resources/what-is-a-nurse-practitioner',
     '/resources/np-vs-pa',
@@ -264,9 +264,10 @@ const SALARY_BUILD_PAGES: readonly string[] = [
  * answer-first lead under the H1, the question headings and their answers,
  * and three FAQs. The hub prints the same day as its review date. Same
  * rule: move the constant and these entries together if it ships later.
+ * The hub left this group for the rank audit round (its hourly heading).
  */
 const SEO_AEO_PASS_DAY = '2026-12-02';
-const SEO_AEO_PASS_PAGES: readonly string[] = ['/salary-guide'];
+const SEO_AEO_PASS_PAGES: readonly string[] = [];
 
 const TOOLS_SUITE_DAY = '2026-11-26';
 const TOOLS_SUITE_PAGES: readonly string[] = [
@@ -307,10 +308,23 @@ const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-
  * salary template, whose adult-gerontology certification card now names
  * AANPCB's credential AGNP-C. The listing pages the round also changed are
  * dated by their jobs. Same rule: move the constant and these entries
- * together if it ships later.
+ * together if it ships later. The specialty salary template left this group
+ * for the rank audit round (its titles and H1).
  */
 const ANSWER_FIRST_ROUND_2_DAY = '2026-12-03';
-const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder', '/salary-guide/specialty/[specialty]'];
+const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/tools/specialty-finder'];
+
+/**
+ * The UTC day the rank audit's template round (2026-12-04) changed its
+ * code-authored pages' copy: the /compare hub's title renders absolute
+ * (B19); the salary guide hub gained its "Salary per Hour" heading and
+ * prints the day as its review date, and the specialty salary template
+ * retitled its pages without the year (B6); the state salary template's H1
+ * names the role in full (B3). Same rule: move the constant and these
+ * entries together if it ships later.
+ */
+const RANK_AUDIT_TEMPLATES_DAY = '2026-12-04';
+const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guide', '/salary-guide/specialty/[specialty]', '/salary-guide/[state]'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
@@ -500,7 +514,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -520,11 +534,14 @@ describe('lastmod helpers', () => {
             ...SEO_AEO_PASS_PAGES,
             ...DEA_FINAL_RULE_PAGES,
             ...ANSWER_FIRST_ROUND_2_PAGES,
+            ...RANK_AUDIT_TEMPLATES_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = ANSWER_FIRST_ROUND_2_PAGES.includes(pagePath)
+            const expected = RANK_AUDIT_TEMPLATES_PAGES.includes(pagePath)
+                ? RANK_AUDIT_TEMPLATES_DAY
+                : ANSWER_FIRST_ROUND_2_PAGES.includes(pagePath)
                 ? ANSWER_FIRST_ROUND_2_DAY
                 : SEO_AEO_PASS_PAGES.includes(pagePath)
                 ? SEO_AEO_PASS_DAY
@@ -618,13 +635,14 @@ describe('lastmod helpers', () => {
         expect(new Date(`${PRICING_RELEASE_DAY}T00:00:00.000Z`).getTime()).toBeGreaterThan(new Date(COMPARE_REVIEW_DATE).getTime());
     });
 
-    it('plain copy pass: the /compare hub carries its ship day, on both sides of the promo end', () => {
+    it('rank audit B19: the /compare hub carries its last copy change, on both sides of the promo end', () => {
         // The plain copy pass retitled the hub, removed its hero line and
-        // rewrote its method bullets (app/compare/page.tsx). That is later
-        // than the claims review, and COMPARE_REVIEW_DATE did not move:
-        // nobody re-checked the claims.
-        const copyDate = new Date(`${CONTENT_RELEASE_DAY}T00:00:00.000Z`);
-        expect(PAGE_CONTENT_DATES[COMPARE_HUB_PATH]).toBe(CONTENT_RELEASE_DAY);
+        // rewrote its method bullets (app/compare/page.tsx), and the rank
+        // audit round made its title absolute. Both are later than the claims
+        // review, and COMPARE_REVIEW_DATE did not move: nobody re-checked the
+        // claims.
+        const copyDate = new Date(`${RANK_AUDIT_TEMPLATES_DAY}T00:00:00.000Z`);
+        expect(PAGE_CONTENT_DATES[COMPARE_HUB_PATH]).toBe(RANK_AUDIT_TEMPLATES_DAY);
         expect(copyDate.getTime()).toBeGreaterThan(new Date(COMPARE_REVIEW_DATE).getTime());
         // The hub prints no price, so its copy does not follow the promo
         // clock and the switch never dates it.
@@ -950,8 +968,9 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
             expect(entries.get(`${BASE}${pagePath}`)?.lastModified, pagePath).toEqual(pageContentDate(pagePath));
             expect(pageContentDate(pagePath)!.getTime(), pagePath).toBeGreaterThan(reviewed.getTime());
         }
-        // The hub prints no price, so the re-price left its date alone.
-        expect(entries.get(`${BASE}${COMPARE_HUB_PATH}`)?.lastModified).toEqual(new Date(`${CONTENT_RELEASE_DAY}T00:00:00.000Z`));
+        // The hub prints no price, so the re-price left its date alone; its
+        // last copy change is the rank audit round's absolute title.
+        expect(entries.get(`${BASE}${COMPARE_HUB_PATH}`)?.lastModified).toEqual(new Date(`${RANK_AUDIT_TEMPLATES_DAY}T00:00:00.000Z`));
         expect(entries.get(`${BASE}/compare/np-hiring-vs-aanp-jobcenter`)?.lastModified)
             .toEqual(new Date(`${PRICING_RELEASE_DAY}T00:00:00.000Z`));
     });
@@ -1103,6 +1122,15 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         const companies = entries.filter((entry) => entry.url.includes('/companies/'));
         expect(companies.map((entry) => entry.url)).toEqual([`${BASE}/companies/multicare`]);
         expect(companies[0].lastModified).toEqual(COMPANY_CONTENT);
+    });
+
+    it('rank audit B10: lists every company profile its robots index (5 or more active jobs) and none below', async () => {
+        vi.mocked(prisma.company.findMany).mockResolvedValue([
+            { id: 'c5', name: 'Five Clinics', normalizedName: 'five-clinics', _count: { jobs: 5 } },
+            { id: 'c4', name: 'Four Clinics', normalizedName: 'four-clinics', _count: { jobs: 4 } },
+        ] as never);
+        const companies = (await sitemap()).filter((entry) => entry.url.includes('/companies/'));
+        expect(companies.map((entry) => entry.url)).toEqual([`${BASE}/companies/five-clinics`]);
     });
 
     it('an unreadable content date leaves listing pages undated instead of degrading the sitemap', async () => {

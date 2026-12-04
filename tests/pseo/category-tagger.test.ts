@@ -137,6 +137,22 @@ describe('NP specialty rules — obvious match / must-not-match', () => {
         expect(tags({ title: 'AGACNP - Trauma Service' })).toContain('adult-gerontology');
     });
 
+    it('adult-gerontology: the hyphenated AG-ACNP and AG-PCNP spellings match', () => {
+        for (const title of [
+            'AG-ACNP, Cardiology Service',
+            'Nurse Practitioner (AG-ACNP) Hospitalist',
+            'Nurse Practitioner - AG-PCNP',
+            'AG-PCNP or FNP, Internal Medicine Clinic',
+            'Inpatient NP/AG-ACNP',
+        ]) {
+            expect(tags({ title }), title).toContain('adult-gerontology');
+        }
+    });
+    it('adult-gerontology: unrelated hyphenated titles do not match', () => {
+        expect(tags({ title: 'Nurse Practitioner, Urgent Care (ACNP)' })).not.toContain('adult-gerontology');
+        expect(tags({ title: 'Nurse Practitioner Wag-Control Program' })).not.toContain('adult-gerontology');
+    });
+
     it('acute-care: ICU / critical-care titles match', () => {
         expect(tags({ title: 'Acute Care Nurse Practitioner - ICU' })).toContain('acute-care');
         expect(tags({ title: 'Critical Care NP' })).toContain('acute-care');

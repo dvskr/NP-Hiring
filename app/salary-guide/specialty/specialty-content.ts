@@ -33,6 +33,7 @@ import { brand } from '@/config/brand';
 import { STAT_SOURCES, type StatSource } from '@/lib/stats-sources';
 import type { WorkModeMix } from '@/lib/pseo/listing-facts';
 import { buildSpecialtyFaqAdditions, formatDollars } from '@/lib/pseo/listing-narrative';
+import { TITLE_PAGE_PART_MAX } from '@/lib/pseo/category-metadata';
 import { formatCount } from '@/lib/display-text';
 import { formatStatVintage } from '@/components/SalaryProvenance';
 import type { SpecialtySalaryPage, SpecialtyPremium } from './specialty-config';
@@ -240,15 +241,38 @@ export interface SpecialtyTitleClaims {
 export const MIN_TOP_STATES = 3;
 
 /**
- * <title> for a specialty page. "Pay and Top States" is claimed only when
- * both sections render; a page with neither carries the bare guide name.
+ * The role as searches phrase it, without the credential: the page's
+ * `searchRole` when it sets one ("Family Nurse Practitioner"), else its role
+ * with the trailing credential parenthetical removed.
  */
-export function buildSpecialtyTitle(page: SpecialtySalaryPage, year: number, claims: SpecialtyTitleClaims): string {
-    const base = `${page.shortTitle} Salary Guide ${year}`;
-    if (claims.hasPay && claims.hasTopStates) return `${base}: Pay and Top States`;
-    if (claims.hasPay) return `${base}: Median Pay`;
-    if (claims.hasTopStates) return `${base}: Top-Paying States`;
-    return base;
+export function specialtySearchRole(page: SpecialtySalaryPage): string {
+    return page.searchRole ?? page.role.replace(/\s*\([^()]*\)\s*$/, '');
+}
+
+/**
+ * The H1 role: the searched role with the credential beside it, e.g.
+ * "Family Nurse Practitioner (FNP)", or the searched role alone.
+ */
+export function specialtyHeadingRole(page: SpecialtySalaryPage): string {
+    const role = specialtySearchRole(page);
+    return page.credential ? `${role} (${page.credential})` : role;
+}
+
+/**
+ * <title> for a specialty page (rank audit 2026-12-04 B6): the first that
+ * fits TITLE_PAGE_PART_MAX of "{role} Salary by State" (only while the
+ * top-paying-states table renders), "{role} Salary" and "{shortTitle}
+ * Salary", where {role} is the role as searches phrase it. No year: a
+ * stamped year rolls stale, and the searched phrases carry none.
+ */
+export function buildSpecialtyTitle(page: SpecialtySalaryPage, claims: SpecialtyTitleClaims): string {
+    const role = specialtySearchRole(page);
+    const candidates = [
+        ...(claims.hasTopStates ? [`${role} Salary by State`] : []),
+        `${role} Salary`,
+        `${page.shortTitle} Salary`,
+    ];
+    return candidates.find((candidate) => candidate.length <= TITLE_PAGE_PART_MAX) ?? candidates[candidates.length - 1];
 }
 
 /**

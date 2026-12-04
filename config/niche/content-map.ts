@@ -141,7 +141,6 @@ export const RELATED_BLOG_SLUGS: {
         'np-salary-negotiation-guide',
         'np-cover-letter-guide',
         'np-ceu-requirements-by-state',
-        'highest-paying-np-specialties',
         'fnp-vs-pmhnp-vs-agacnp',
         // P5 certification guide series (A3): the track→body router plus the
         // three deep-dives (FNP two-body choice, the PMHNP two-body choice,
@@ -181,6 +180,22 @@ export const RELATED_BLOG_SLUGS: {
         'np-credentialing-checklist',
         'np-malpractice-insurance-guide',
     ],
+};
+
+/**
+ * The post that takes the `always` slot when the job's specialty has one
+ * that targets a searched phrase (rank audit 2026-12-04 B2); keyed by the
+ * specialty or APRN category tag. Kept apart from RELATED_BLOG_SLUGS, whose
+ * values are all slug lists the wiring suites walk.
+ */
+export const SPECIALTY_RELATED_BLOG_SLUG: Readonly<Record<string, string>> = {
+    'family-practice': 'fnp-certification-aanp-vs-ancc',
+    'acute-care': 'agacnp-vs-agpcnp',
+    'adult-gerontology': 'agacnp-vs-agpcnp',
+    midwifery: 'what-is-an-aprn',
+    'clinical-nurse-specialist': 'what-is-an-aprn',
+    pediatric: 'np-certification-overview',
+    'women-health': 'np-certification-overview',
 };
 
 /**
@@ -280,12 +295,6 @@ export const HOMEPAGE_FEATURED_POSTS: FeaturedBlogPost[] = [
         title: 'How to Land Your First NP Job as a New Grad',
         description: 'Where new-grad-friendly jobs are, what they pay, and how to evaluate onboarding support.',
         href: '/blog/new-grad-np-first-job',
-    },
-    {
-        category: 'Salary',
-        title: 'The Highest-Paying NP Specialties, Compared',
-        description: 'CRNA, acute care, emergency, and behavioral health, with the reasons behind every premium.',
-        href: '/blog/highest-paying-np-specialties',
     },
     {
         category: 'Career Paths',

@@ -203,7 +203,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-11-23 (definition guides release): the What Is a Nurse Practitioner
   // and NP vs PA guide cards.
   '/resources': '2026-11-23',
-  // 2026-11-07 (guides store): a First-Year NP Playbook card.
+  // 2026-11-07 (guides store): a First-Year NP Playbook card. The page prints
+  // this day as its "Last Updated" date and Article dateModified
+  // (LAST_REVIEWED in the page); keep the two in step.
   '/resources/fpa-guide': '2026-11-07',
   // 2026-10-23 (register 2.25): the private practice jobs card follows that
   // landing's job count, and the landing had none at ship.
@@ -276,7 +278,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // line, and rewritten method bullets (app/compare/page.tsx). The entry
   // came later (backlog 2.22): until then the review alone dated the hub.
   // COMPARE_REVIEW_DATE stays: nobody re-checked the claims.
-  '/compare': '2026-10-13',
+  // 2026-12-04 (rank audit B19): the title renders absolute, "NP Hiring vs
+  // Other NP Job Boards: Side by Side", without the brand suffix twice.
+  '/compare': '2026-12-04',
   // CQ-13: the licensure row and advantage now link the scope of practice
   // explorer (lib/compare-data.ts). COMPARE_REVIEW_DATE stays: nobody
   // re-checked the claims.
@@ -312,8 +316,12 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // question headings with their answers, and FAQs on the hourly median,
   // the mean and starting pay. The page shows the same day as its review
   // date (LAST_REVIEWED_DATE in app/salary-guide/page.tsx).
-  '/salary-guide': '2026-12-02',
-  '/salary-guide/[state]': '2026-11-25',
+  // 2026-12-04 (rank audit B6): a "Salary per Hour" heading and answer near
+  // the top, its figures re-read from the BLS API that day.
+  '/salary-guide': '2026-12-04',
+  // 2026-12-04 (rank audit B3): the state template's H1 reads "Nurse
+  // Practitioner Salary in {State}".
+  '/salary-guide/[state]': '2026-12-04',
   // Every specialty salary page renders from one template: the specialty
   // config and content were rewritten on 2026-09-29 (specialty-config.ts,
   // specialty-content.ts), and the plain copy pass removed the related
@@ -321,7 +329,10 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-03 (answer-first round 2): the adult-gerontology certification
   // card and FAQ name AANPCB's primary care credential AGNP-C, as NPCB's 2025
   // annual report lists it, instead of the retired A-GNP.
-  '/salary-guide/specialty/[specialty]': '2026-12-03',
+  // 2026-12-04 (rank audit B6): titles name the role as searches phrase it
+  // ("Family Nurse Practitioner Salary by State"), without the year, and the
+  // family practice H1 reads "Family Nurse Practitioner (FNP) Salary".
+  '/salary-guide/specialty/[specialty]': '2026-12-04',
 };
 
 /**

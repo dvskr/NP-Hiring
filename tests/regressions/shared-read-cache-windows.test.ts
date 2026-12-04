@@ -204,6 +204,7 @@ describe('every shared read', () => {
             "'jobs-board-rows'",
             "'landing-job-count'",
             "'listing-facts'",
+            "'listing-rows'",
             "'live-company-directory'",
             "'live-company-directory-recheck'",
             "'publishable-salary-states'",

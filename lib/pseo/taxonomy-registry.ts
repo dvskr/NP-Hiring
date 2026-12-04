@@ -126,12 +126,22 @@ export const STATE_ELIGIBLE_CATEGORY_SLUGS: readonly string[] = [
 ];
 
 /**
- * Categories with a /jobs/<category>/city/[slug] sub-route. Every
- * category page is city-eligible (matching the donor, where the full
- * taxonomy carried the ~165k category×city URL surface); middleware
- * 410s city URLs outside this set.
+ * Categories folded into the plain city page: full-time is most of the
+ * board's postings, so its city page repeated the city page (rank audit
+ * 2026-12-04 B5). /jobs/full-time/city/{slug} answers a 308 to the city's
+ * local page (lib/pseo/full-time-city-redirect.ts), and no sitemap, link or
+ * explore card offers it.
  */
-export const CITY_ELIGIBLE_CATEGORY_SLUGS: readonly string[] = ALL_CATEGORY_SLUGS;
+export const CITY_FOLDED_CATEGORY_SLUGS: ReadonlySet<string> = new Set(['full-time']);
+
+/**
+ * Categories with a /jobs/<category>/city/[slug] sub-route: every category
+ * page except the folded ones (the donor's full taxonomy carried the ~165k
+ * category×city URL surface); middleware 410s city URLs outside this set.
+ */
+export const CITY_ELIGIBLE_CATEGORY_SLUGS: readonly string[] = ALL_CATEGORY_SLUGS.filter(
+  (slug) => !CITY_FOLDED_CATEGORY_SLUGS.has(slug),
+);
 
 /**
  * Categories whose category×city URLs cron/index-pseo submits to Bing and

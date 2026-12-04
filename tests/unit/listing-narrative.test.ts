@@ -90,6 +90,7 @@ import {
   buildMetroEmployersFaq,
   buildMetroGuideLine,
   buildMetroHeadlineSub,
+  buildMetroPayFaqs,
   buildMetroTitle,
   buildMetroZeroJobsSentence,
   buildNearbyDirectoriesSentence,
@@ -541,7 +542,7 @@ describe('small blocks pluralize at one and carry no trend claims', () => {
 
   it('METRO copy, hero badge and SAL summary', () => {
     expect(keep(buildMetroZeroJobsSentence('Austin'))).toBe('There are no open Austin roles on this site right now. Set an alert and we will email you when one is posted.');
-    expect(keep(buildMetroHeadlineSub('TX'))).toBe('jobs in TX.');
+    expect(keep(buildMetroHeadlineSub('Houston', 'TX'))).toBe('in Houston, TX.');
     expect(keep(buildLiveRolesBadge(1))).toBe('1 live role');
     expect(keep(buildLiveRolesBadge(12))).toBe('12 live roles');
     expect(keep(buildSalaryStateSummary({ stateName: 'Texas', benchmark: BENCH }))).toBe(`Median posted pay for ${NP_PROSE}s in Texas, across 12 employers that disclose pay in live postings.`);
@@ -909,13 +910,24 @@ describe('titles print counts only at the display floor and stay inside the SERP
     expect(gated.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(below.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
 
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2]]), allRemote: false }))).toBe(`Acme ${NP} Jobs in Texas`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1]]), allRemote: false }))).toBe(`Acme ${NP} Jobs in Texas and Ohio`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1], ['Iowa', 1]]), allRemote: false }))).toBe(`Acme ${NP} Jobs in 3 States`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: true }))).toBe(`Acme ${NP} Jobs (Remote)`);
-    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: false }))).toBe(`Acme ${NP} Jobs`);
+    // Rank audit 2026-12-04 B10: the full role name leads, with the state
+    // suffix while it fits, then without it, then the short "NP Jobs" forms.
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2]]), allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs in Texas`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1]]), allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs in Texas and Ohio`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: named([['Texas', 2], ['Ohio', 1], ['Iowa', 1]]), allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs in 3 States`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: true }))).toBe(`Acme ${NP_LONG} Jobs (Remote)`);
+    expect(keep(buildCompanyTitle({ company: 'Acme', states: [], allRemote: false }))).toBe(`Acme ${NP_LONG} Jobs`);
+    // The full phrase without the suffix beats the short phrase with it.
+    expect(keep(buildCompanyTitle({ company: 'Acme Health Partners', states: named([['California', 4]]), allRemote: false }))).toBe(`Acme Health Partners ${NP_LONG} Jobs`);
+    // A name too long for the full phrase keeps the short phrase and, while it fits, the suffix.
+    expect(keep(buildCompanyTitle({ company: 'Riverbend Regional Health', states: named([['Ohio', 2]]), allRemote: false }))).toBe(`Riverbend Regional Health ${NP} Jobs in Ohio`);
     const longCompany = 'Consolidated Regional Healthcare Partners of the Southwest';
     expect(keep(buildCompanyTitle({ company: longCompany, states: named([['Texas', 2], ['Ohio', 1]]), allRemote: false }))).toBe(`${longCompany} ${NP} Jobs`);
+    for (const company of ['Acme', 'Acme Health Partners', 'Riverbend Regional Health']) {
+      for (const states of [named([['California', 4]]), named([['Texas', 2], ['Ohio', 1]]), []]) {
+        expect(buildCompanyTitle({ company, states, allRemote: false }).length).toBeLessThanOrEqual(TITLE_PAGE_PART_MAX);
+      }
+    }
     expect(keep(buildCompanyDescription({ company: 'Acme', total: 3, states: named([['Texas', 2], ['Ohio', 1]]), topSpecialty: 'Family Practice', disclosed: 1 })))
       .toBe(`Acme has 3 open ${NP_PROSE} roles on ${BRAND} in Texas and Ohio, mostly Family Practice. 1 of 3 lists pay. Apply from each listing.`);
 
@@ -954,5 +966,36 @@ describe('copy lint over every string the builders produced in this file', () =>
       expect(text).not.toMatch(/\$0\b/);
       expect(text).not.toMatch(/\bN\/A\b/);
     }
+  });
+});
+
+describe('metro pay questions (rank audit B9)', () => {
+  const BENCH_ROW = { scope: 'Houston', tier: 'median' as const, median: 128500, p25: null, p75: null, postings: 12, employers: 7 };
+
+  it('answers from the state BLS median and adds the metro posted median only past the gate', () => {
+    const gated = buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: BENCH_ROW });
+    expect(gated.map((e) => e.question)).toEqual([
+      'How much do NPs make in Houston, TX?',
+      'How much do NPs get paid per hour in Houston?',
+    ]);
+    expect(gated[0].answer).toContain('BLS');
+    expect(gated[0].answer).toContain('Texas');
+    expect(gated[0].answer).toContain('the median posted pay is');
+    const ungated = buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: null });
+    expect(ungated[0].answer).not.toContain('median posted pay');
+    expect(ungated[0].answer).toMatch(/\$[\d,]+/);
+  });
+
+  it('the hourly answer cites the BLS hourly median and never says average or earn', () => {
+    const [, hourly] = buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: null });
+    expect(hourly.answer).toMatch(/median hourly wage/);
+    expect(hourly.answer).toMatch(/\$\d+\.\d{2}/);
+    for (const entry of buildMetroPayFaqs({ city: 'Houston', stateCode: 'TX', stateName: 'Texas', benchmark: BENCH_ROW })) {
+      expect(`${entry.question} ${entry.answer}`).not.toMatch(/\baverage\b|\bearn/i);
+    }
+  });
+
+  it('prints nothing for a state BLS did not publish and no metro gate', () => {
+    expect(buildMetroPayFaqs({ city: 'Nowhere', stateCode: 'ZZ', stateName: 'Zedland', benchmark: null })).toEqual([]);
   });
 });

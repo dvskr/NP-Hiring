@@ -179,6 +179,45 @@ export default async function SalarySpecialtyIndexPage() {
                 </div>
             </section>
 
+            {/* Why specialties pay differently: the structure of a premium, folded in
+                from the retired highest-paying-specialties post (rank audit
+                2026-12-04 B18). No figure here beyond the cited median above. */}
+            <section className="sp-index-band" aria-labelledby="sp-why-heading">
+                <ClayHead eyebrow="How to read a premium" title="What sets specialty pay" />
+                <div style={{ maxWidth: '760px', color: CLAY_BODY, fontSize: '16px', lineHeight: 1.7 }}>
+                    <h2 id="sp-why-heading" style={{ fontSize: '1.15rem', fontWeight: 700, color: CLAY_INK, margin: '0 0 10px' }}>
+                        Four things create a specialty premium
+                    </h2>
+                    <ol style={{ margin: '0 0 24px', paddingLeft: '1.25rem' }}>
+                        <li><strong>Training scarcity.</strong> The longer and more selective the pipeline, the higher the floor. Nurse anesthesia is the clearest example.</li>
+                        <li><strong>Acuity and liability.</strong> Managing unstable patients in anesthesia, intensive care or emergency settings commands more than managing stable ones.</li>
+                        <li><strong>Schedule burden.</strong> Nights, weekends, holidays and call carry differentials that compound over a year.</li>
+                        <li><strong>Prescriber scarcity.</strong> Where demand for prescribing clinicians outruns supply, compensation follows.</li>
+                    </ol>
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: CLAY_INK, margin: '0 0 10px' }}>
+                        Why the {brand.niche.short} median leaves out CRNAs
+                    </h2>
+                    <p style={{ margin: '0 0 24px' }}>
+                        The Bureau of Labor Statistics reports nurse anesthetists, nurse midwives and nurse practitioners as three
+                        separate occupations, each with its own median wage (
+                        <a href="https://www.bls.gov/ooh/healthcare/nurse-anesthetists-nurse-midwives-and-nurse-practitioners.htm" rel="noopener noreferrer">
+                            BLS Occupational Outlook Handbook
+                        </a>
+                        ). The {median.formatted} median above covers nurse practitioners only ({median.source}). A figure that blends
+                        CRNA pay into an {brand.niche.short} salary overstates what most {brand.niche.short}s are paid, so compare each
+                        role against its own occupation.
+                    </p>
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: CLAY_INK, margin: '0 0 10px' }}>
+                        How a premium shows up in a posting
+                    </h2>
+                    <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                        <li><strong>Separate differentials.</strong> Hospital postings often list a base rate plus night, weekend or holiday differentials. Ask whether the posted figure includes them.</li>
+                        <li><strong>Call pay.</strong> On-call pay may be a flat stipend, an hourly rate or folded into salary, and each produces a different annual total.</li>
+                        <li><strong>Hourly against annual.</strong> Per diem, locum and contract rates usually exclude benefits, so compare them with salaried roles only once you know the scheduled hours.</li>
+                    </ul>
+                </div>
+            </section>
+
             {/* Back to the national guide */}
             <section className="sp-index-band" style={{ paddingBottom: '72px' }}>
                 <ClayHead

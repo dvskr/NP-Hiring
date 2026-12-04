@@ -206,6 +206,14 @@ const nextConfig: NextConfig = {
         destination: '/salary-guide',
         permanent: true,
       },
+      // Rank audit 2026-12-04 B18: the highest-paying-specialties post and the
+      // specialty salary hub answered one search; the post's sourced sections
+      // now live on the hub.
+      {
+        source: '/blog/highest-paying-np-specialties',
+        destination: '/salary-guide/specialty',
+        permanent: true,
+      },
       // Consolidate new-grad job routes
       {
         source: '/new-grad',

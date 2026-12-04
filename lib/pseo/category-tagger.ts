@@ -239,6 +239,9 @@ const RULES: Partial<Record<CategoryTag, CategoryRule>> = {
         keywords: [
             'adult-gerontology', 'adult gerontology', 'gerontological', 'adult nurse practitioner',
             ' agnp', '(agnp', '/agnp', ' agpcnp', '(agpcnp', ' agacnp', '(agacnp',
+            // The hyphenated credential spellings (rank audit 2026-12-04):
+            // AG-ACNP and AG-PCNP, padded like the unhyphenated forms.
+            ' ag-acnp', '(ag-acnp', '/ag-acnp', ' ag-pcnp', '(ag-pcnp', '/ag-pcnp',
         ],
         matchDescription: false,
     },

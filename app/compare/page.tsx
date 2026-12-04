@@ -24,7 +24,9 @@ const OG_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(
 )}&type=page`;
 
 export const metadata: Metadata = {
-    title: `${brand.name} vs Other ${brand.niche.short} Job Boards: Side-by-Side Comparisons`,
+    // Absolute (rank audit 2026-12-04 B19): the layout's " | {brand}" suffix
+    // would name the brand a second time.
+    title: { absolute: `${brand.name} vs Other ${brand.niche.short} Job Boards: Side by Side` },
     description: `Side-by-side comparisons of ${brand.name} with Indeed, the AANP JobCenter, and ENP Network for ${brand.niche.descriptor} job searches and hiring. Every claim dated and checked against each competitor's own pages.`,
     openGraph: {
         title: `${brand.name} vs Other ${brand.niche.short} Job Boards`,

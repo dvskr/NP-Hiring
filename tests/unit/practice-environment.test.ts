@@ -16,6 +16,7 @@ import { LICENSE_GUIDE_STATES, NLC_ROSTER_VERIFIED_AT } from '@/lib/blog-license
 import { STATE_PRACTICE_AUTHORITY } from '@/lib/state-practice-authority';
 import * as settingStateConfig from '@/lib/pseo/setting-state-config';
 import { NEIGHBORING_STATES, getNeighboringStates } from '@/lib/pseo/neighboring-states';
+import { TITLE_PAGE_PART_MAX } from '@/lib/pseo/category-metadata';
 import {
   AUTHORITY_SHORT,
   AUTHORITY_TITLE,
@@ -171,9 +172,58 @@ describe('neighboring states is the single adjacency table', () => {
 });
 
 describe('license guide title and description', () => {
-  it('title reads "{State} NP License Guide: {Authority}, {Compact status}"', () => {
-    const env = getPracticeEnvironment('Texas')!;
-    expect(buildLicenseGuideTitle(env)).toBe(`Texas ${NP} License Guide: Restricted Practice, Compact State`);
+  const cited = (value: string) => ({
+    value,
+    sourceUrl: 'https://example.org/board/aprn',
+    sourceName: 'Example Board of Nursing',
+    checkedOn: '2026-10-02',
+  });
+  /** A facts table in which every named state quotes the facts asked for. */
+  const factsFor = (codes: readonly string[], opts: { fee: boolean; ce: boolean }) =>
+    Object.fromEntries(codes.map((code) => [code, {
+      stateCode: code,
+      initialFee: opts.fee ? cited('$150 for the initial APRN application') : null,
+      renewalCycle: cited('Every two years'),
+      ceRequirement: opts.ce ? cited('20 contact hours each renewal period') : null,
+      processingTime: null,
+      applicationRoute: null,
+      verified: true,
+    }]));
+  const title = (state: string, facts: ReturnType<typeof factsFor>) =>
+    buildLicenseGuideTitle(getPracticeEnvironment(state)!, facts);
+
+  it('takes the first rung of the APRN ladder that fits the page-part budget', () => {
+    const facts = factsFor(['TN', 'CA', 'NC', 'TX'], { fee: true, ce: true });
+    expect(title('Tennessee', facts)).toBe(`Tennessee ${NP} License: APRN Application, Fees, CE`);
+    expect(title('California', facts)).toBe('California APRN License: Application, Fees, CE');
+    expect(title('North Carolina', facts)).toBe('North Carolina APRN License: Application and CE');
+    expect(title('Texas', facts)).toBe(`Texas ${NP} License: APRN Application, Fees, CE`);
+  });
+
+  it('writes the District of Columbia as "DC"', () => {
+    expect(title('District of Columbia', factsFor(['DC'], { fee: true, ce: true })))
+      .toBe(`DC ${NP} License: APRN Application, Fees, CE`);
+  });
+
+  it('never promises a fact the guide does not quote', () => {
+    expect(title('Colorado', factsFor(['CO'], { fee: false, ce: true }))).toBe(`Colorado ${NP} License: APRN Application and CE`);
+    expect(title('Texas', factsFor(['TX'], { fee: true, ce: false }))).toBe(`Texas ${NP} License: APRN Application and Fees`);
+    expect(title('Texas', {})).toBe(`Texas ${NP} License: APRN Application`);
+    // A row filed under the wrong key is not this state's facts.
+    expect(title('Texas', { TX: factsFor(['OK'], { fee: true, ce: true }).OK })).toBe(`Texas ${NP} License: APRN Application`);
+  });
+
+  it('fits TITLE_PAGE_PART_MAX and names the APRN license for every jurisdiction, whatever the facts', () => {
+    const codes = LICENSE_GUIDE_STATES.map((s) => s.code);
+    for (const facts of [undefined, factsFor(codes, { fee: true, ce: true }), {}]) {
+      for (const state of LICENSE_GUIDE_STATES) {
+        const env = getPracticeEnvironment(state.name)!;
+        const t = facts === undefined ? buildLicenseGuideTitle(env) : buildLicenseGuideTitle(env, facts);
+        expect(t.length, t).toBeLessThanOrEqual(TITLE_PAGE_PART_MAX);
+        expect(t, state.name).toContain('APRN');
+        expect(t, state.name).toContain('License');
+      }
+    }
   });
 
   it('description keeps the board clause when it fits and drops it past 160 characters', () => {

@@ -48,7 +48,7 @@
  *   - Each generation ≈ 500 input + 250 output tokens →
  *     500×$3/1M + 250×$15/1M ≈ $0.005 per call.
  *   - Calls per city = 1 + N with --with-taxonomy, where N =
- *     CITY_ELIGIBLE_CATEGORY_SLUGS.length (currently 45 categories — the
+ *     CITY_ELIGIBLE_CATEGORY_SLUGS.length (currently 44 categories — the
  *     count is asserted against the live registry by
  *     tests/regressions/p1-snippet-generator-prompt-niche.test.ts, so these
  *     figures can't silently drift as the taxonomy grows).

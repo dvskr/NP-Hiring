@@ -23,7 +23,7 @@ const NP = brand.niche.short;
 
 // P0 OG sweep: edge-generated card via /api/og — the previous Supabase
 // page-screenshot 400'd on every share (pattern: app/for-employers/page.tsx).
-const BLOG_OG_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`${NP} Career Guides`)}&type=page`;
+const BLOG_OG_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`${NP} Career Articles`)}&type=page`;
 
 // ISR: blog index changes when posts publish/unpublish; 1-hour revalidate is
 // well within the editorial cadence. Previously force-dynamic meant every
@@ -53,10 +53,10 @@ const LICENSURE_HEADING_ID = 'blog-licensure-guides';
  */
 function buildBlogDescription(authoredPosts: number, licenseGuides: number): string {
     const subjects = [
-        authoredPosts > 0 ? formatCount(authoredPosts, `${NP} career guide`) : null,
+        authoredPosts > 0 ? formatCount(authoredPosts, `${NP} career article`) : null,
         licenseGuides > 0 ? formatCount(licenseGuides, 'state licensure guide') : null,
     ].filter((s): s is string => s !== null);
-    const lead = subjects.length > 0 ? joinWithAnd(subjects) : `${NP} career guides`;
+    const lead = subjects.length > 0 ? joinWithAnd(subjects) : `${NP} career articles`;
     return `${lead} covering certification, interviews, salary negotiation and practice rules by state.`;
 }
 
@@ -72,14 +72,16 @@ export async function generateMetadata({
     const licenseGuides = slugs.filter((row) => LICENSE_GUIDE_SLUG_REGEX.test(row.slug)).length;
     const description = buildBlogDescription(slugs.length - licenseGuides, licenseGuides);
     return {
-        title: `${NP} Career Guides: Licensure, Salary and Job Search`,
+        // Rank audit 2026-12-04 B19: "Articles", so the blog hub no longer
+        // shares its name with the guides store (/guides, "NP Career Guides").
+        title: `${NP} Career Articles: Licensure, Pay, Job Search`,
         description,
         openGraph: {
             images: [{
                 url: BLOG_OG_IMAGE,
                 width: 1200,
                 height: 630,
-                alt: `${NP} career guides on salary negotiation, state licensure and job search`,
+                alt: `${NP} career articles on salary negotiation, state licensure and job search`,
             }],
         },
         twitter: { card: 'summary_large_image', images: [BLOG_OG_IMAGE] },
@@ -296,7 +298,7 @@ export default async function BlogIndexPage({
                         fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 800, lineHeight: 1.15,
                         color: '#1A2E35', marginBottom: '32px',
                     }}>
-                        {NP} Career Guides
+                        {NP} Career Articles
                     </h1>
 
                     {/* Stat Pills */}

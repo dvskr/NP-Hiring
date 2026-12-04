@@ -39,6 +39,7 @@ import {
     shouldIndexSalaryGuideState,
 } from '@/lib/pseo/render-gate';
 import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
+import { titleMetadataWithinBudget } from '@/lib/pseo/category-metadata';
 import { formatCount } from '@/lib/display-text';
 import { LicenseGuideBands, type LicenseGuideNearbyRow } from '@/components/blog/LicenseGuideMarketSnapshot';
 import { ArrowRight } from 'lucide-react';
@@ -282,7 +283,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         // title fabricates freshness (a 2026 badge on an unrevised post,
         // silently rolling to 2027) — a YMYL trust hit. If a year belongs
         // in a title, the author writes it into post.title.
-        title,
+        // Title budget: a title past the 48-character page part renders
+        // absolute (no brand suffix), and one past 60 is cut at a clause
+        // break, so no post's <title> runs past what a results page shows.
+        title: titleMetadataWithinBudget(title),
         description,
         keywords: post.target_keyword ? [post.target_keyword] : undefined,
         openGraph: {

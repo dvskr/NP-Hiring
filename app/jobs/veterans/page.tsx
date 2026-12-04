@@ -1,3 +1,5 @@
+import { getCachedListingRows } from '@/lib/pseo/listing-rows';
+import { twinAwareLandingRobots } from '@/lib/pseo/landing-verdicts';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -5,10 +7,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Bell, BookOpen, ShieldCheck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
-import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
 import {
   LISTING_PAGE_SIZE,
   ListingPagination,
@@ -19,7 +19,7 @@ import {
   parseListingPage,
   totalPagesFor,
 } from '@/lib/pseo/listing-pagination';
-import { canonicalBucketWhere, COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
+import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { formatCount, pluralize } from '@/lib/display-text';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import JobCard from '@/components/JobCard';
@@ -59,7 +59,6 @@ import {
 import {
   buildCategoryLandingDescription,
   buildCategoryLandingTitle,
-  categoryLandingRobots,
   labelLongNoun,
   labelNoun,
   labelSentence,
@@ -119,7 +118,7 @@ const ldJson = (obj: unknown): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
 async function getJobs(skip = 0, take = 10) {
-  return prisma.job.findMany({ where: canonicalBucketWhere(WHERE_CLAUSE), omit: JOB_LISTING_OMIT, orderBy: BEST_SORT_ORDER_BY, skip, take });
+  return getCachedListingRows('category-landing:veterans', WHERE_CLAUSE, skip, take);
 }
 
 // FAQs deliberately differentiated from /jobs/va (federal VA employment)
@@ -265,7 +264,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       title,
       description,
     },
-    robots: categoryLandingRobots(facts, page),
+    robots: await twinAwareLandingRobots(SLUG, facts, page),
   };
 }
 
@@ -326,8 +325,8 @@ export default async function VeteransPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Veterans"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, serve veterans."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="serving veterans."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

@@ -811,7 +811,9 @@ export default async function StateSalaryPage({ params }: PageProps) {
                                 margin: '16px 0 14px',
                             }}
                         >
-                            {brand.niche.short} Salary in {stateName}
+                            {/* Rank audit 2026-12-04 B3: the searched phrase,
+                                "Nurse Practitioner Salary in Texas". */}
+                            {brand.niche.long} Salary in {stateName}
                         </h1>
 
                         <p

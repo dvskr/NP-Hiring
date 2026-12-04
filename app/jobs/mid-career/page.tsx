@@ -1,3 +1,4 @@
+import { getCachedListingRows } from '@/lib/pseo/listing-rows';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -6,10 +7,8 @@ import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { BookOpen, Bell, ArrowRight, ShieldCheck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
-import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
 import {
   LISTING_PAGE_SIZE,
   ListingPagination,
@@ -20,7 +19,6 @@ import {
   parseListingPage,
   totalPagesFor,
 } from '@/lib/pseo/listing-pagination';
-import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { pluralize } from '@/lib/display-text';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import JobCard from '@/components/JobCard';
@@ -111,7 +109,7 @@ function getFacts(): Promise<ListingFacts> {
 }
 
 async function getJobs(skip = 0, take = 10) {
-  return prisma.job.findMany({ where: canonicalBucketWhere(MC_FILTER), omit: JOB_LISTING_OMIT, orderBy: BEST_SORT_ORDER_BY, skip, take });
+  return getCachedListingRows('category-landing:mid-career', MC_FILTER, skip, take);
 }
 
 /** LAND-L6 destinations: this page's own explore cards, unchanged. */
@@ -348,8 +346,8 @@ export default async function MidCareerPage({ searchParams }: PageProps) {
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Mid-Career", url: `${brand.baseUrl}/jobs/mid-career` }])}
         headlineLine1="Mid-Career"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs to advance your career."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="to advance your career."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

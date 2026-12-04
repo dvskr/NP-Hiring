@@ -1,3 +1,5 @@
+import { getCachedListingRows } from '@/lib/pseo/listing-rows';
+import { twinAwareLandingRobots } from '@/lib/pseo/landing-verdicts';
 import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -6,10 +8,8 @@ import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { ArrowRight, Bell, BookOpen, ShieldCheck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
-import { JOB_LISTING_OMIT } from '@/lib/pseo/job-listing-omit';
 import {
   LISTING_PAGE_SIZE,
   ListingPagination,
@@ -20,7 +20,7 @@ import {
   parseListingPage,
   totalPagesFor,
 } from '@/lib/pseo/listing-pagination';
-import { canonicalBucketWhere, COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
+import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { formatCount, pluralize } from '@/lib/display-text';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import JobCard from '@/components/JobCard';
@@ -61,7 +61,6 @@ import {
 import {
   buildCategoryLandingDescription,
   buildCategoryLandingTitle,
-  categoryLandingRobots,
   labelLongNoun,
   labelNoun,
   labelSentence,
@@ -117,11 +116,7 @@ function getFacts() {
 }
 
 async function getJobs(skip: number = 0, take: number = 10) {
-  return prisma.job.findMany({
-    where: canonicalBucketWhere(BUCKET), omit: JOB_LISTING_OMIT,
-    orderBy: BEST_SORT_ORDER_BY,
-    skip, take,
-  });
+  return getCachedListingRows('category-landing:inpatient', BUCKET, skip, take);
 }
 
 /** LAND-L6 related destinations; slugged cards carry a live canonical count. */
@@ -237,7 +232,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     // floor (5 or more distinct postings from 3 or more employers), the same
     // verdict the cron stores for the sitemap. Every other view stays follow
     // and keeps its canonical.
-    robots: categoryLandingRobots(facts, page),
+    robots: await twinAwareLandingRobots(SLUG, facts, page),
   };
 }
 
@@ -304,8 +299,8 @@ export default async function InpatientJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Inpatient"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, hospital & acute care."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in hospital and acute care."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

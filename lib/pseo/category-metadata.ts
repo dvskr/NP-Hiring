@@ -27,6 +27,42 @@ export const TITLE_PAGE_PART_MAX = SERP_TITLE_MAX - TITLE_SUFFIX_LENGTH;
 /** Meta description budget shared by every pSEO builder. */
 export const DESCRIPTION_MAX = 155;
 
+/** Shortest clause head a long title may be cut back to (see fitTitleToSerpBudget). */
+const MIN_TITLE_CLAUSE_HEAD = 20;
+
+/**
+ * A hand-written title cut to fit `max` characters: unchanged when it fits;
+ * otherwise the longest whole clause that fits (the text through a question
+ * mark, or before a colon), and only failing that a cut on a word boundary.
+ */
+export function fitTitleToSerpBudget(title: string, max: number = SERP_TITLE_MAX): string {
+  const trimmed = title.trim();
+  if (trimmed.length <= max) return trimmed;
+  const heads: string[] = [];
+  for (const match of trimmed.matchAll(/\?|: /g)) {
+    const at = match.index ?? 0;
+    heads.push(match[0] === '?' ? trimmed.slice(0, at + 1) : trimmed.slice(0, at));
+  }
+  const fitting = heads.filter((head) => head.length >= MIN_TITLE_CLAUSE_HEAD && head.length <= max);
+  return fitting.length > 0 ? fitting[fitting.length - 1] : truncateOnWord(trimmed, max);
+}
+
+/**
+ * `title` metadata for a page whose title is written by hand (a blog post).
+ * Within TITLE_PAGE_PART_MAX the layout appends " | {brand}"; a longer title
+ * is returned absolute so the suffix cannot push the rendered <title> past
+ * SERP_TITLE_MAX, after fitTitleToSerpBudget has cut anything longer.
+ */
+export function titleMetadataWithinBudget(title: string): string | { absolute: string } {
+  const fitted = fitTitleToSerpBudget(title);
+  return fitted.length <= TITLE_PAGE_PART_MAX ? fitted : { absolute: fitted };
+}
+
+/** The <title> text a `title` metadata value renders under the root layout's template. */
+export function renderedTitle(metadataTitle: string | { absolute: string }): string {
+  return typeof metadataTitle === 'string' ? `${metadataTitle} | ${brand.name}` : metadataTitle.absolute;
+}
+
 const STANDALONE_LABEL_SLUGS: ReadonlySet<string> = new Set(CATEGORY_AXES.aprn);
 
 /**

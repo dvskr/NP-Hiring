@@ -78,7 +78,7 @@ describe('content-map wiring', () => {
         expect(RELATED_BLOG_SLUGS.remoteOrTelehealth.length).toBeGreaterThan(0);
         expect(RELATED_BLOG_SLUGS.newGrad.length).toBeGreaterThan(0);
         expect(RELATED_BLOG_SLUGS.generalFallback.length).toBeGreaterThan(0);
-        expect(HOMEPAGE_FEATURED_POSTS.length).toBe(6);
+        expect(HOMEPAGE_FEATURED_POSTS.length).toBe(5);
     });
 
     it('every linked slug resolves to a content/blog/<slug>.mdx source file', () => {
@@ -88,13 +88,12 @@ describe('content-map wiring', () => {
         }
     });
 
-    it('the six priority posts from the content plan all exist', () => {
+    it('the five priority posts from the content plan all exist', () => {
         const slugs = new Set(contentMapSlugs());
         for (const slug of [
             'np-salary-guide',
             'remote-telehealth-np-jobs-guide',
             'new-grad-np-first-job',
-            'highest-paying-np-specialties',
             'fnp-vs-pmhnp-vs-agacnp',
             'np-1099-vs-w2',
         ]) {
@@ -108,7 +107,6 @@ describe('post shape', () => {
         'np-salary-guide',
         'remote-telehealth-np-jobs-guide',
         'new-grad-np-first-job',
-        'highest-paying-np-specialties',
         'fnp-vs-pmhnp-vs-agacnp',
         'np-1099-vs-w2',
     ]) {
@@ -142,7 +140,6 @@ describe('truth rules', () => {
         'np-salary-guide',
         'remote-telehealth-np-jobs-guide',
         'new-grad-np-first-job',
-        'highest-paying-np-specialties',
         'fnp-vs-pmhnp-vs-agacnp',
         'np-1099-vs-w2',
     ].map((slug) => ({ slug, body: parsePost(slug).body }));

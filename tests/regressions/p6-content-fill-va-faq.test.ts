@@ -166,7 +166,9 @@ describe('W3-D — the LAND-L sections and the shared metadata gate are wired', 
         expect(page).toContain("from '@/lib/pseo/category-metadata'");
         expect(page).toContain('buildCategoryLandingTitle(');
         expect(page).toContain('buildCategoryLandingDescription(');
-        expect(page).toContain('categoryLandingRobots(');
+        // B15: the VA and veterans twins read their robots through twinAwareLandingRobots,
+        // which wraps categoryLandingRobots.
+        expect(page).toMatch(/categoryLandingRobots\(|twinAwareLandingRobots\(/);
         // Keywords carry no ranking value and repeated the label (6.2).
         expect(page).not.toMatch(/^\s*keywords:/m);
     });

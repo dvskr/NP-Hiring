@@ -9,7 +9,7 @@
  * noindex pages was the root cause of most GSC coverage issues.
  *
  * Categories come from the taxonomy registry's CITY-eligible set
- * (all 45 slugs, lib/pseo/taxonomy-registry.ts). Also includes
+ * (all 44 slugs, lib/pseo/taxonomy-registry.ts). Also includes
  * state-level URLs for the 28 state-eligible settings.
  *
  * Routes:
@@ -34,7 +34,7 @@ import { listingContentDates, type ListingUrlKey } from '@/app/api/sitemaps/list
 import { SITEMAP_CACHE_CONTROL } from '@/app/api/sitemaps/cache-control';
 
 // Category set comes from the drift-guarded registry. The category x city
-// surface is CITY-eligible (all 45 slugs, see taxonomy-registry.ts), not
+// surface is CITY-eligible (all 44 slugs, see taxonomy-registry.ts), not
 // the 28-slug STATE-eligible subset this route previously used, which left
 // part of the category x city surface with zero sitemap presence. The
 // PseoStats index gates below still prune combos that do not index, so

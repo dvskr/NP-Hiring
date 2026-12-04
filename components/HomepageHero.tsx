@@ -401,9 +401,12 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
                     One plain sentence under the chips, so the page that
                     anchors the domain says what it lists and where the
                     listings come from. Kept below the controls, per the
-                    owner's "nothing under the headline but the search bar". */}
+                    owner's "nothing under the headline but the search bar".
+                    Rank audit 2026-12-04 B7: it opens by naming the site a
+                    job board for the niche, the phrase the title now uses. */}
                 <m.p variants={fadeUp} className="ns-intro">
-                    {brand.name} lists {brand.niche.descriptor} and other APRN openings from
+                    {brand.name} is a job board for {brand.niche.descriptor}s.
+                    It lists {brand.niche.short} and other APRN openings from
                     employer career sites, USAJOBS, Adzuna and direct employer posts, updated daily.
                     Free for job seekers.
                 </m.p>

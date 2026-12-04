@@ -62,6 +62,7 @@ import {
 } from '@/lib/pseo/render-gate';
 import { CATEGORY_AXIS_LABELS, getCategoryAxis, type CategoryAxis } from '@/lib/pseo/category-axis-guide';
 import { ALL_CATEGORY_CONFIGS, formatStatsBadge } from '@/lib/pseo/category-city-template';
+import { CITY_FOLDED_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 import { NAV_ICONS, SHARED_ART } from '@/lib/pseo/category-asset-registry';
 import {
     CLAY_BODY,
@@ -350,7 +351,7 @@ async function getCityCategoryGroups(cityData: CityData | undefined): Promise<Ca
     for (const row of rows) {
         const config = ALL_CATEGORY_CONFIGS[row.categorySlug];
         const axis = getCategoryAxis(row.categorySlug);
-        if (!config || !axis) continue;
+        if (!config || !axis || CITY_FOLDED_CATEGORY_SLUGS.has(row.categorySlug)) continue;
         const entry: CategoryRow = {
             slug: row.categorySlug,
             label: config.label,
@@ -808,16 +809,17 @@ export default async function CityJobsPage({ params }: CityPageProps) {
                 }}
             />
 
-            {/* HERO (CITY-C9): H1 reads "{City} {niche} Jobs in {State}" */}
+            {/* HERO (CITY-C9): H1 reads "Nurse Practitioner Jobs in {City},
+                {ST}." (rank audit 2026-12-04 B3: the searched phrase). */}
             <CategoryHero
                 bgColor={SHARED_ART.usMapHero.bg}
                 heroImage={SHARED_ART.usMapHero.src}
                 heroAlt={`${NP} jobs in ${displayName}, ${stateCode}`}
                 badgeText={formatStatsBadge(facts.total, facts.computedAt)}
                 breadcrumbs={crumbsFromSchema(schemaCrumbs)}
-                headlineLine1={displayName}
-                headlineLine2={`${NP} Jobs`}
-                headlineSub={`in ${stateName}`}
+                headlineLine1={brand.niche.long}
+                headlineLine2="Jobs"
+                headlineSub={`in ${displayName}, ${stateCode}.`}
                 stats={heroStats}
                 description={description}
                 ctaLabel={`View All ${displayName} Jobs`}
