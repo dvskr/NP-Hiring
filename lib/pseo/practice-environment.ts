@@ -23,10 +23,14 @@ import {
 import {
   LICENSE_GUIDE_STATES,
   NLC_ROSTER_VERIFIED_AT,
+  isWellFormedLicenseGuideFact,
+  type LicenseGuideFactsTable,
   type LicenseGuideState,
   type NlcStatus,
 } from '@/lib/blog-license-guides';
+import { LICENSE_GUIDE_FACTS } from '@/lib/license-guide-facts';
 import { indefiniteArticle } from '@/lib/display-text';
+import { TITLE_PAGE_PART_MAX } from './category-metadata';
 import { getNeighboringStates } from './neighboring-states';
 
 export interface PracticeEnvironment {
@@ -145,9 +149,40 @@ export function nlcTitleShort(status: NlcStatus): string {
   return 'Non-Compact State';
 }
 
-/** "{State} NP License Guide: Restricted Practice, Compact State" (LIC-meta). */
-export function buildLicenseGuideTitle(env: PracticeEnvironment): string {
-  return `${env.stateName} ${brand.niche.short} License Guide: ${AUTHORITY_TITLE[env.authority]}, ${nlcTitleShort(env.nlcStatus)}`;
+/** "Application, Fees, CE" for three topics, "Application and CE" for two. */
+function titleTopicList(topics: readonly string[]): string {
+  if (topics.length < 3) return topics.join(' and ');
+  return topics.join(', ');
+}
+
+/**
+ * License guide title (LIC-meta, rank audit 2026-12-04 B1): the first rung
+ * that fits TITLE_PAGE_PART_MAX of
+ *   "{State} NP License: APRN Application, Fees, CE"
+ *   "{State} APRN License: Application, Fees, CE"
+ *   "{State} APRN License: Application and CE"
+ * Searchers write "APRN license", so every rung names it. "Fees" and "CE"
+ * appear only when the guide renders that cited fact (a guide without a
+ * verified fee never promises fees). The practice tier and compact status
+ * stay in the description and the glance table. DC is written "DC".
+ */
+export function buildLicenseGuideTitle(
+  env: PracticeEnvironment,
+  facts: LicenseGuideFactsTable = LICENSE_GUIDE_FACTS,
+): string {
+  const place = env.stateCode === 'DC' ? 'DC' : env.stateName;
+  const entry = facts[env.stateCode];
+  const quotesFee = entry?.stateCode === env.stateCode && isWellFormedLicenseGuideFact(entry.initialFee);
+  const quotesCe = entry?.stateCode === env.stateCode && isWellFormedLicenseGuideFact(entry.ceRequirement);
+  const full = ['Application', ...(quotesFee ? ['Fees'] : []), ...(quotesCe ? ['CE'] : [])];
+  const withoutFees = full.filter((topic) => topic !== 'Fees');
+  const ladder = [
+    `${place} ${brand.niche.short} License: APRN ${titleTopicList(full)}`,
+    `${place} APRN License: ${titleTopicList(full)}`,
+    `${place} APRN License: ${titleTopicList(withoutFees)}`,
+    `${place} APRN License: Application`,
+  ];
+  return ladder.find((title) => title.length <= TITLE_PAGE_PART_MAX) ?? ladder[ladder.length - 1];
 }
 
 /** License guide meta description; the board clause is dropped past 160 characters. */
