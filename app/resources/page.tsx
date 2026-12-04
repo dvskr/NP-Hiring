@@ -26,6 +26,7 @@ import { STATE_PRACTICE_AUTHORITY } from '@/lib/state-practice-authority';
 import { WHAT_IS_A_NURSE_PRACTITIONER, WHAT_IS_A_NURSE_PRACTITIONER_PATH } from '@/app/resources/what-is-a-nurse-practitioner/content';
 import { NP_VS_PA, NP_VS_PA_PATH } from '@/app/resources/np-vs-pa/content';
 import { NP_VS_DOCTOR, NP_VS_DOCTOR_PATH } from '@/app/resources/np-vs-doctor/content';
+import { NP_JOB_BOARDS, NP_JOB_BOARDS_PATH } from '@/app/resources/nurse-practitioner-job-boards/content';
 
 export const revalidate = 86400;
 
@@ -247,6 +248,14 @@ const featuredGuides = [
     badgeColor: '#3B82F6',
   },
   {
+    href: NP_JOB_BOARDS_PATH,
+    title: `${brand.niche.long} Job Boards Compared`,
+    desc: 'Where nurse practitioners look for jobs: NP-only, association and general boards, each claim dated to the day its own page was read.',
+    icon: Scale,
+    badge: 'Comparison',
+    badgeColor: '#3B82F6',
+  },
+  {
     href: NP_VS_DOCTOR_PATH,
     title: `${brand.niche.short} vs Doctor`,
     desc: 'Nurse practitioner and physician training, licensure, practice authority, pay and outlook, with BLS figures.',
@@ -356,6 +365,7 @@ export default async function ResourcesPage() {
           { '@type': 'Article', name: WHAT_IS_A_NURSE_PRACTITIONER.title, url: `${brand.baseUrl}${WHAT_IS_A_NURSE_PRACTITIONER_PATH}` },
           { '@type': 'Article', name: NP_VS_PA.title, url: `${brand.baseUrl}${NP_VS_PA_PATH}` },
           { '@type': 'Article', name: NP_VS_DOCTOR.title, url: `${brand.baseUrl}${NP_VS_DOCTOR_PATH}` },
+          { '@type': 'Article', name: NP_JOB_BOARDS.title, url: `${brand.baseUrl}${NP_JOB_BOARDS_PATH}` },
         ],
       }) }} />
 
