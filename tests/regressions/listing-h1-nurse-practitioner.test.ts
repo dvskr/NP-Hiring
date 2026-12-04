@@ -90,7 +90,7 @@ describe('CategoryHero renders the headline as one H1, sized to its longest line
 function propValue(src: string, from: number, prop: string): string | null {
     const at = src.indexOf(`${prop}=`, from);
     if (at < 0) return null;
-    let i = at + prop.length + 1;
+    const i = at + prop.length + 1;
     if (src[i] === '"') return src.slice(i, src.indexOf('"', i + 1) + 1);
     if (src[i] !== '{') return null;
     let depth = 0;
