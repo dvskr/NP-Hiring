@@ -46,7 +46,7 @@ const clayCard: React.CSSProperties = {
 const CONTACT_EMAIL = brand.email.hello
 const CONTACT_SUBJECT = encodeURIComponent(`${brand.name} widget for our program`)
 const CONTACT_BODY = encodeURIComponent(
-  `Hello Sathish,\n\nI am the program director (or coordinator) at <UNIVERSITY> in <STATE>. I would like to learn more about the free ${brand.niche.short} jobs widget for our career services page.\n\nA few times that work for a 15-minute call:\n  • <DAY/TIME 1>\n  • <DAY/TIME 2>\n  • <DAY/TIME 3>\n\nThank you,\n<NAME>\n<TITLE, PROGRAM>`,
+  `Hello ${brand.name} team,\n\nI am the program director (or coordinator) at <UNIVERSITY> in <STATE>. I would like to learn more about the free ${brand.niche.short} jobs widget for our career services page.\n\nA few times that work for a 15-minute call:\n  • <DAY/TIME 1>\n  • <DAY/TIME 2>\n  • <DAY/TIME 3>\n\nThank you,\n<NAME>\n<TITLE, PROGRAM>`,
 )
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${CONTACT_SUBJECT}&body=${CONTACT_BODY}`
 
