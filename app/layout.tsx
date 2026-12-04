@@ -86,11 +86,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    // Absolute URL so child pages that don't override og:url inherit a real
-    // host (audit 09 M-25). Previously '/' meant Facebook/LinkedIn dedup'd
-    // every page-without-its-own-og:url to the homepage entry, reusing one
-    // cached image across unrelated pages.
-    url: brand.baseUrl,
+    // No og:url here. A page that sets no openGraph of its own inherits this
+    // whole object, so a url here named the home page as the canonical
+    // object of every such page (/security, /accessibility and the other
+    // policy pages in the 2026-11-29 site audit), which is the dedup to the
+    // homepage entry audit 09 M-25 meant to stop. Without it, Facebook and
+    // LinkedIn take the page's own address; a page that needs og:url sets it
+    // in its own openGraph.
     siteName: brand.name,
     title: `${brand.name}: Find ${brand.niche.long} Positions`,
     // Indexing audit M-08: the factual board description, not a ranking claim.

@@ -330,7 +330,9 @@ export default async function ResourcesPage() {
           referenced blogPosts.length (the post grid below the resource
           tiles), which was semantically wrong — the CollectionPage is the
           guide hub, not a blog index. Now lists the actual featured guide
-          URLs and counts them. */}
+          URLs. No numberOfItems: schema.org defines it on ItemList, not on
+          CollectionPage, and the site audit of 2026-11-29 reported it as a
+          validation error; hasPart carries the list. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -345,7 +347,6 @@ export default async function ResourcesPage() {
           { '@type': 'Article', name: WHAT_IS_A_NURSE_PRACTITIONER.title, url: `${brand.baseUrl}${WHAT_IS_A_NURSE_PRACTITIONER_PATH}` },
           { '@type': 'Article', name: NP_VS_PA.title, url: `${brand.baseUrl}${NP_VS_PA_PATH}` },
         ],
-        numberOfItems: 5,
       }) }} />
 
       {/* ═══════════════════════════════════════════════════════════════

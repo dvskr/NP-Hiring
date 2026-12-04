@@ -129,7 +129,6 @@ export default function ToolsHubPage() {
               isAccessibleForFree: true,
               offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             })),
-            numberOfItems: TOOLS.length,
           }),
         }}
       />

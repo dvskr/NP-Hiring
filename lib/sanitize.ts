@@ -287,9 +287,14 @@ export function normalizeContentWhitespace(html: string): string {
  * Uses the sanitize-html library for robust, battle-tested XSS prevention.
  * Allows safe formatting tags but strips scripts, iframes, event handlers,
  * and dangerous URI schemes.
+ *
+ * An <h1> in the content becomes an <h2>: the content always renders inside
+ * a page that owns the one H1 (a job page's title), and a description that
+ * opened with its own <h1> gave the page two (site audit 2026-11-29).
  */
 export function sanitizeHtmlContent(html: string): string {
     return sanitizeHtml(normalizeContentWhitespace(html), {
+        transformTags: { h1: 'h2' },
         allowedTags: sanitizeHtml.defaults.allowedTags.concat([
             'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
             'pre', 'code', 'hr', 'br',
