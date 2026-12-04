@@ -31,8 +31,11 @@ import {
 
 const NP = brand.niche.short;
 
-/** The day this page's copy last changed (an editorial date, not a build date). */
-export const SPECIALTY_FINDER_COPY_UPDATED = '2026-12-03';
+/**
+ * The day this page's copy last changed (an editorial date, not a build date).
+ * 2026-12-04: the tracks by population focus under the certification answer.
+ */
+export const SPECIALTY_FINDER_COPY_UPDATED = '2026-12-04';
 
 /** NCSBN's Consensus Model for APRN Regulation, the primary source the certification answer cites. */
 export const CONSENSUS_MODEL_URL =

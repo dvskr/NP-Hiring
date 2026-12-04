@@ -6,6 +6,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import WrvuCalculatorClient from '@/components/tools/WrvuCalculatorClient';
+import { CMS_PFS_WRVU_SOURCE, CMS_WRVU_TABLE } from '@/components/tools/clinical-coding-models';
 import { TOOL_ACCENT, TOOL_HERO_BG, TOOL_PAGE_CSS, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
 
 export const revalidate = 86400;
@@ -70,6 +71,50 @@ const FAQS = [
 const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
+// ─── Office visit work RVUs, in the server HTML (rank #1 build B17) ─────────
+// The calculator runs in the browser, so before this table a reader or a
+// crawler without JavaScript saw no wRVU value at all. The values come from
+// the calculator's own CMS_WRVU_TABLE, checked against CMS's file on
+// CMS_PFS_WRVU_SOURCE.checkedOn; the visit and decision making levels follow
+// CPT's own structure for 99202 to 99205 and 99212 to 99215.
+
+const OFFICE_VISIT_LEVELS: Readonly<Record<string, { patient: string; mdm: string }>> = {
+  '99202': { patient: 'New', mdm: 'Straightforward' },
+  '99203': { patient: 'New', mdm: 'Low' },
+  '99204': { patient: 'New', mdm: 'Moderate' },
+  '99205': { patient: 'New', mdm: 'High' },
+  '99212': { patient: 'Established', mdm: 'Straightforward' },
+  '99213': { patient: 'Established', mdm: 'Low' },
+  '99214': { patient: 'Established', mdm: 'Moderate' },
+  '99215': { patient: 'Established', mdm: 'High' },
+};
+
+const OFFICE_VISIT_ROWS = CMS_WRVU_TABLE
+  .filter((code) => code.category === 'Outpatient E/M')
+  .map((code) => ({ cpt: code.cpt, wrvu: code.wrvu, ...OFFICE_VISIT_LEVELS[code.cpt] }));
+
+const wrvuOf = (cpt: string): number => CMS_WRVU_TABLE.find((code) => code.cpt === cpt)?.wrvu ?? 0;
+const twoPlaces = (value: number): string => value.toFixed(2);
+
+/** One clinic day, worked from the table: low and moderate established visits. */
+const EXAMPLE_LOW = { cpt: '99213', visits: 6 } as const;
+const EXAMPLE_MODERATE = { cpt: '99214', visits: 10 } as const;
+const EXAMPLE_TOTAL = EXAMPLE_LOW.visits * wrvuOf(EXAMPLE_LOW.cpt) + EXAMPLE_MODERATE.visits * wrvuOf(EXAMPLE_MODERATE.cpt);
+const EXAMPLE_IF_LOW = EXAMPLE_MODERATE.visits * wrvuOf(EXAMPLE_LOW.cpt);
+
+const WORKED_EXAMPLE =
+  `For example, a clinic day with ${EXAMPLE_LOW.visits} established patient visits coded ${EXAMPLE_LOW.cpt} and ` +
+  `${EXAMPLE_MODERATE.visits} coded ${EXAMPLE_MODERATE.cpt} counts ${EXAMPLE_LOW.visits} times ${twoPlaces(wrvuOf(EXAMPLE_LOW.cpt))} ` +
+  `plus ${EXAMPLE_MODERATE.visits} times ${twoPlaces(wrvuOf(EXAMPLE_MODERATE.cpt))}, or ${twoPlaces(EXAMPLE_TOTAL)} work RVUs. ` +
+  `Had those ${EXAMPLE_MODERATE.visits} visits been coded ${EXAMPLE_LOW.cpt}, they would count ${twoPlaces(EXAMPLE_IF_LOW)}, ` +
+  `${twoPlaces(EXAMPLE_MODERATE.visits * wrvuOf(EXAMPLE_MODERATE.cpt) - EXAMPLE_IF_LOW)} fewer.`;
+
+/** "August 26, 2026" from an ISO day, in UTC so the day never shifts. */
+const longDate = (iso: string): string =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+const CELL = { padding: '10px 8px', color: '#475569', textAlign: 'left' as const };
+
 export default function WrvuCalculatorPage() {
   return (
     <>
@@ -133,6 +178,52 @@ export default function WrvuCalculatorPage() {
       <section style={{ background: TOOL_PANEL_BG, padding: '44px 20px 56px' }}>
         <div style={{ maxWidth: '1120px', margin: '0 auto' }}>
           <WrvuCalculatorClient />
+        </div>
+      </section>
+
+      <section id="office-visit-wrvus" style={{ background: '#FFF', padding: '56px 20px 8px' }}>
+        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', lineHeight: 1.25, margin: '0 0 12px' }}>
+            CMS 2026 work RVUs for office visits
+          </h2>
+          <p style={{ fontSize: '15.5px', color: '#5A4A42', lineHeight: 1.7, margin: '0 0 16px' }}>
+            These are the work RVUs CMS sets for office and other outpatient visits in its 2026 Physician Fee Schedule,
+            the values the calculator above counts.
+          </p>
+          <div style={{ ...clayCard, padding: '6px 18px 10px', overflowX: 'auto' }}>
+            <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+              <caption style={{ captionSide: 'top', textAlign: 'left', fontSize: '13px', fontWeight: 700, color: '#64748B', padding: '12px 0 6px' }}>
+                Work RVUs for office visits, CPT 99202 to 99205 and 99212 to 99215
+              </caption>
+              <thead>
+                <tr style={{ borderBottom: '1.5px solid #E2E8F0', color: '#475569' }}>
+                  <th scope="col" style={CELL}>CPT code</th>
+                  <th scope="col" style={CELL}>Patient</th>
+                  <th scope="col" style={CELL}>Medical decision making</th>
+                  <th scope="col" style={{ ...CELL, textAlign: 'right' }}>Work RVU</th>
+                </tr>
+              </thead>
+              <tbody>
+                {OFFICE_VISIT_ROWS.map((row) => (
+                  <tr key={row.cpt} data-cpt={row.cpt} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <th scope="row" style={{ ...CELL, fontWeight: 700, color: '#1A2E35' }}>{row.cpt}</th>
+                    <td data-label="Patient" style={CELL}>{row.patient}</td>
+                    <td data-label="Medical decision making" style={CELL}>{row.mdm}</td>
+                    <td data-label="Work RVU" style={{ ...CELL, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{twoPlaces(row.wrvu)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ fontSize: '15px', color: '#5A4A42', lineHeight: 1.7, margin: '16px 0 0' }}>{WORKED_EXAMPLE}</p>
+          <p style={{ fontSize: '12.5px', color: '#7A6A62', lineHeight: 1.6, margin: '12px 0 0' }}>
+            Source:{' '}
+            <a href={CMS_PFS_WRVU_SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ color: TOOL_ACCENT, fontWeight: 600 }}>
+              {CMS_PFS_WRVU_SOURCE.label}
+            </a>
+            , released {longDate(CMS_PFS_WRVU_SOURCE.released)}, checked {longDate(CMS_PFS_WRVU_SOURCE.checkedOn)}. Payment also
+            depends on practice expense and malpractice RVUs, the locality and the conversion factor, which this table leaves out.
+          </p>
         </div>
       </section>
 
