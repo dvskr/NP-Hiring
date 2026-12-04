@@ -39,6 +39,20 @@ export interface EmployerFaq {
   a: string;
 }
 
+/**
+ * The People Also Ask question on "nurse practitioner recruitment" (rank #1
+ * build B16, 2026-12-04). It reads the same in both promo phases, so the page
+ * appends it with its evergreen entries. The answer says what this board is,
+ * a job board and not a recruiter, and names no fee or audience figure; the
+ * visible answer adds a link to the employer directory (`link`), which the
+ * FAQPage JSON-LD leaves out.
+ */
+export const RECRUITERS_FAQ: EmployerFaq & { link: { href: string; text: string } } = {
+  q: `Are there recruiters for ${brand.niche.descriptor}s?`,
+  a: `Yes. Staffing and recruiting firms place ${brand.niche.descriptor}s in permanent roles, and locum tenens assignments are usually arranged through agencies. ${brand.name} is not a recruiter: it is a job board, so you post the role yourself, candidates apply to you directly, and there is no placement fee. The employer directory shows the organizations hiring ${brand.niche.short}s on ${brand.name} now.`,
+  link: { href: '/companies', text: `See the employers hiring ${brand.niche.short}s` },
+};
+
 /** Everything on /for-employers (and in its metadata) that depends on the promo clock. */
 export interface ForEmployersCopy {
   /** config.isPromoActive(now), also handed to EmployerHowItWorks so its CTA agrees. */

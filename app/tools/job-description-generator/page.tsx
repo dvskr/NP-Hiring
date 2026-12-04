@@ -15,7 +15,11 @@ export const revalidate = 86400;
 
 const PAGE_PATH = '/tools/job-description-generator';
 const PAGE_URL = `${brand.baseUrl}${PAGE_PATH}`;
-const PAGE_TITLE = `${brand.niche.long} Job Description Generator & Templates`;
+// Rank #1 build B16 (2026-12-04): the short niche name first, so the job
+// description guide is the one page whose title opens with the long name plus
+// "Job Description"; it was the long name plus "Job Description Generator &
+// Templates" (54 characters).
+const PAGE_TITLE = `${brand.niche.short} Job Description Generator`;
 const PAGE_DESCRIPTION = `Build a setting-specific ${brand.niche.descriptor} job description from ${JD_TEMPLATES.length} clinical skeletons with state pay-transparency checks, live market pay context, HTML/Markdown copy, and one-click handoff to Post a Job.`;
 const OG_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`${brand.niche.long} Job Description Generator`)}&type=page`;
 
