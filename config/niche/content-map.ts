@@ -184,6 +184,22 @@ export const RELATED_BLOG_SLUGS: {
 };
 
 /**
+ * The post that takes the `always` slot when the job's specialty has one
+ * that targets a searched phrase (rank audit 2026-12-04 B2); keyed by the
+ * specialty or APRN category tag. Kept apart from RELATED_BLOG_SLUGS, whose
+ * values are all slug lists the wiring suites walk.
+ */
+export const SPECIALTY_RELATED_BLOG_SLUG: Readonly<Record<string, string>> = {
+    'family-practice': 'fnp-certification-aanp-vs-ancc',
+    'acute-care': 'agacnp-vs-agpcnp',
+    'adult-gerontology': 'agacnp-vs-agpcnp',
+    midwifery: 'what-is-an-aprn',
+    'clinical-nurse-specialist': 'what-is-an-aprn',
+    pediatric: 'np-certification-overview',
+    'women-health': 'np-certification-overview',
+};
+
+/**
  * Slug prefix of the state-licensure blog series ('np-license-alabama'
  * … 'np-license-wyoming', 50 states + DC).
  *

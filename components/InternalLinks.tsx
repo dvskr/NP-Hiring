@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { MapPin, Briefcase, Wifi, Video, Calendar } from 'lucide-react';
+import { MapPin, Briefcase, Wifi, Video, Calendar, Layers } from 'lucide-react';
 import { brand } from '@/config/brand';
 import { jobTypeValueCategory, type JobTypeCategory } from '@/lib/pseo/category-structural';
+import type { JobHubLink } from '@/lib/pseo/job-hub-links';
 
 interface InternalLinksProps {
     state?: string | null;
@@ -22,6 +23,11 @@ interface InternalLinksProps {
     isTravel?: boolean;
     /** The verified work mode label (resolveWorkModeLabel), never the raw column. */
     mode?: string | null;
+    /**
+     * The specialty landing, its salary page and the part-time landing, each
+     * only while its target indexes (lib/pseo/job-hub-links.ts, rank audit B2).
+     */
+    hubLinks?: readonly JobHubLink[];
 }
 
 /**
@@ -36,6 +42,9 @@ const JOB_TYPE_LANDINGS: Partial<Record<JobTypeCategory, { href: string; label: 
     contract: { href: '/jobs/contract', label: `View Contract ${brand.niche.short} Jobs`, Icon: Briefcase },
     'locum-tenens': { href: '/jobs/locum-tenens', label: `View Locum Tenens ${brand.niche.short} Jobs`, Icon: Briefcase },
 };
+
+/** Links shown: the three place and mode links plus up to three hub links. */
+const MAX_LINKS = 5;
 
 /* ═══ Clay tokens ═══ */
 const clayShadow = '8px 8px 20px rgba(0,0,0,0.07), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.02)';
@@ -52,8 +61,15 @@ export default function InternalLinks({
     jobType,
     isTravel,
     mode,
+    hubLinks = [],
 }: InternalLinksProps) {
     const links: { href: string; label: string; icon: React.ReactNode }[] = [];
+
+    // Hub links lead: the specialty landing and its salary page carry the
+    // board's head terms, so they take the first slots.
+    for (const hub of hubLinks) {
+        links.push({ href: hub.href, label: hub.label, icon: <Layers style={{ width: '14px', height: '14px' }} /> });
+    }
 
     // State page link
     if (state) {
@@ -113,7 +129,7 @@ export default function InternalLinks({
         });
     }
 
-    const displayLinks = links.slice(0, 3);
+    const displayLinks = links.slice(0, MAX_LINKS);
 
     return (
         <section style={{

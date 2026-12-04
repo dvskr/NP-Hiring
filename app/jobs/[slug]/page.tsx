@@ -29,6 +29,8 @@ import { JobViewTracker } from '@/components/analytics/ViewTrackers';
 import SalaryComparisonWidget from '@/components/SalaryComparisonWidget';
 import RelatedBlogPosts, { getRelevantBlogSlugs } from '@/components/RelatedBlogPosts';
 import InternalLinks from '@/components/InternalLinks';
+import { selectJobHubLinks } from '@/lib/pseo/job-hub-links';
+import { loadIndexableLandingSlugsDaily } from '@/lib/pseo/landing-verdicts';
 // P5 A5: per-job location context (COL index, COL-adjusted pay, practice
 // environment) — renders only when (city, state) matches the city dataset.
 import JobLocationContext, {
@@ -59,7 +61,7 @@ import {
   resolveWorkModeLabel,
 } from './job-posting-facts';
 import { buildJobBreadcrumbs } from './job-breadcrumbs';
-import { getCachedCityJobCount, getCachedStateSalaryMedianK } from './place-cache';
+import { getCachedCityJobCount, getCachedIndexableSalarySpecialties, getCachedStateSalaryMedianK } from './place-cache';
 import { LINK_SCOPE_TAKE, jobLinkTargetWhere, linkScopeIds, linkScopeValue } from './link-scope-cache';
 import {
   buildJobMetaDescription,
@@ -467,6 +469,7 @@ async function getRelevantBlogPosts(job: Job) {
       job.description.toLowerCase().includes('new grad'),
     state: job.state,
     jobType: job.jobType,
+    categoryTags: job.categoryTags,
   });
 
   const results = await Promise.allSettled(slugs.map(slug => getPostBySlug(slug)));
@@ -909,6 +912,8 @@ export default async function JobPage({ params }: JobPageProps) {
     stateMedianSalaryK,
     relevantBlogPosts,
     locationCityJobCount,
+    landingVerdicts,
+    indexableSalarySpecialties,
   ] = await Promise.all([
     getJobLinkLists({
       currentJobId: job.id,
@@ -937,6 +942,11 @@ export default async function JobPage({ params }: JobPageProps) {
     locationCityRecord && job.city
       ? getCachedCityJobCount(job.city, locationCityRecord.state, locationCityRecord.stateCode)
       : Promise.resolve(0),
+    // B2: the specialty and part-time hub links, each only while its target
+    // indexes. The landing verdicts are the footer's daily read, so this adds
+    // no query to a render that already loads them.
+    loadIndexableLandingSlugsDaily('job-page'),
+    getCachedIndexableSalarySpecialties(),
   ]);
   const relatedJobs = linkLists.related;
   const internalLinkBuckets = linkLists.buckets;
@@ -1004,6 +1014,12 @@ export default async function JobPage({ params }: JobPageProps) {
   // The travel link only for a job with the travel tag, which /jobs/travel
   // lists (register 2.26).
   const isTravelJob = job.categoryTags?.includes('travel') === true;
+  const jobHubLinks = selectJobHubLinks({
+    categoryTags: job.categoryTags,
+    jobType: primaryJobType,
+    indexableLandings: landingVerdicts,
+    indexableSalarySpecialties,
+  });
 
   // Determine if job is telehealth/remote for internal linking
   const isTelehealth = job.mode?.toLowerCase().includes('telehealth') ||
@@ -1481,6 +1497,7 @@ export default async function JobPage({ params }: JobPageProps) {
                   jobType={primaryJobType}
                   isTravel={isTravelJob}
                   mode={workModeLabel}
+                  hubLinks={jobHubLinks}
                 />
               </div>
             </div>

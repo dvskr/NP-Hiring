@@ -21,6 +21,7 @@ import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import { getGatedMedianKForWhere } from '@/lib/salary-analytics';
+import { getIndexableSalarySpecialtySlugs } from '@/lib/salary-guide-specialty';
 
 /** Seconds a place-scoped figure is reused across job pages: a day. */
 export const JOB_PAGE_PLACE_CACHE_SECONDS = 86400;
@@ -79,4 +80,23 @@ export function getCachedStateSalaryMedianK(stateName: string | null, stateCode:
  */
 export function getCachedCityJobCount(city: string, stateName: string, stateCode: string): Promise<number> {
   return cachedCityJobCount(city, stateName, stateCode);
+}
+
+// The specialty salary pages that index now, for the job page's hub links
+// (rank audit 2026-12-04 B2). One list for every job, read once a day: the
+// verdict scans each specialty's posted pay.
+const cachedIndexableSalarySpecialties = unstable_cache(
+  getIndexableSalarySpecialtySlugs,
+  ['job-page-indexable-salary-specialties'],
+  { revalidate: JOB_PAGE_PLACE_CACHE_SECONDS },
+);
+
+/** Specialty salary pages that index, or none when the read fails (no link then). */
+export async function getCachedIndexableSalarySpecialties(): Promise<string[]> {
+  try {
+    return await cachedIndexableSalarySpecialties();
+  } catch (error) {
+    console.error('[job-page] indexable salary specialties read failed:', error);
+    return [];
+  }
 }

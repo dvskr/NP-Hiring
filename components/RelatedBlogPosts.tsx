@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { BookOpen } from 'lucide-react';
 
-import { RELATED_BLOG_SLUGS } from '@/config/niche/content-map';
+import { RELATED_BLOG_SLUGS, SPECIALTY_RELATED_BLOG_SLUG } from '@/config/niche/content-map';
 
 interface BlogPost {
     slug: string;
@@ -165,11 +165,17 @@ export function getRelevantBlogSlugs(options: {
     isNewGrad?: boolean;
     state?: string | null;
     jobType?: string | null;
+    /** The job's category tags: the first specialty with a mapped post replaces the salary guide slot. */
+    categoryTags?: readonly string[] | null;
 }): string[] {
     const slugs: string[] = [];
 
-    // Always include salary guide
-    slugs.push(...RELATED_BLOG_SLUGS.always);
+    // The slot every page spends on the salary guide goes to the job's
+    // specialty post when it has one (rank audit 2026-12-04 B2).
+    const specialtyPost = (options.categoryTags ?? [])
+        .map((tag) => SPECIALTY_RELATED_BLOG_SLUG[tag])
+        .find((slug): slug is string => typeof slug === 'string');
+    slugs.push(...(specialtyPost ? [specialtyPost] : RELATED_BLOG_SLUGS.always));
 
     if (options.isRemote || options.isTelehealth) {
         slugs.push(...RELATED_BLOG_SLUGS.remoteOrTelehealth);
