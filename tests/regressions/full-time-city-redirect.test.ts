@@ -60,6 +60,14 @@ describe('B18: the highest-paying-specialties post folds into the specialty sala
         expect(fs.existsSync(path.join(process.cwd(), 'content/blog/highest-paying-np-specialties.mdx'))).toBe(false);
     });
 
+    it('no blog post links the folded URL, which now redirects', () => {
+        const dir = path.join(process.cwd(), 'content/blog');
+        const linking = fs.readdirSync(dir)
+            .filter((file) => /\.mdx?$/.test(file))
+            .filter((file) => fs.readFileSync(path.join(dir, file), 'utf8').includes('/blog/highest-paying-np-specialties'));
+        expect(linking).toEqual([]);
+    });
+
     it('the hub carries the structure of a premium the post held', () => {
         const hub = fs.readFileSync(path.join(process.cwd(), 'app/salary-guide/specialty/page.tsx'), 'utf8');
         expect(hub).toContain('Four things create a specialty premium');
