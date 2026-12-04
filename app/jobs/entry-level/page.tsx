@@ -339,8 +339,8 @@ export default async function EntryLevelPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Entry-Level"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, start your career."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="to start your career."
         stats={[
           ...(facts.total > 0
             ? [{ value: `${facts.total}`, label: pluralize(facts.total, 'position') }]

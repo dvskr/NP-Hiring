@@ -342,8 +342,8 @@ export default async function HospitalPage({ searchParams }: PageProps) {
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Hospital", url: `${brand.baseUrl}/jobs/hospital` }])}
         headlineLine1="Hospital"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, acute inpatient care."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in acute inpatient care."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

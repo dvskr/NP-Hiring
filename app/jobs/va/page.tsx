@@ -378,8 +378,8 @@ export default async function VAJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="VA"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, federal benefits."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="with federal benefits."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

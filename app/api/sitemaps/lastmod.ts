@@ -319,7 +319,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-04 (rank audit B6): a "Salary per Hour" heading and answer near
   // the top, its figures re-read from the BLS API that day.
   '/salary-guide': '2026-12-04',
-  '/salary-guide/[state]': '2026-11-25',
+  // 2026-12-04 (rank audit B3): the state template's H1 reads "Nurse
+  // Practitioner Salary in {State}".
+  '/salary-guide/[state]': '2026-12-04',
   // Every specialty salary page renders from one template: the specialty
   // config and content were rewritten on 2026-09-29 (specialty-config.ts,
   // specialty-content.ts), and the plain copy pass removed the related

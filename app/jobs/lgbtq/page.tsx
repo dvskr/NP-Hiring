@@ -302,8 +302,8 @@ export default async function LgbtqPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="LGBTQ+"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs in affirming care."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in affirming care."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

@@ -303,8 +303,8 @@ export default async function GeriatricPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Geriatric"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, care for older adults."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="caring for older adults."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

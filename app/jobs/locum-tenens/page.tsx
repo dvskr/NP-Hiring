@@ -333,8 +333,8 @@ export default async function LocumTenensJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Locum Tenens"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs with travel and flexibility."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="with travel and flexibility."
         stats={[
           ...(facts.total > 0
             ? [{ value: `${facts.total}`, label: pluralize(facts.total, 'position') }]

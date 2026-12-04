@@ -348,8 +348,8 @@ export default async function MidCareerPage({ searchParams }: PageProps) {
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Mid-Career", url: `${brand.baseUrl}/jobs/mid-career` }])}
         headlineLine1="Mid-Career"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs to advance your career."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="to advance your career."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

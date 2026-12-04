@@ -344,8 +344,8 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Telehealth"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs in virtual care."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in virtual care."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

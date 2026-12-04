@@ -808,16 +808,17 @@ export default async function CityJobsPage({ params }: CityPageProps) {
                 }}
             />
 
-            {/* HERO (CITY-C9): H1 reads "{City} {niche} Jobs in {State}" */}
+            {/* HERO (CITY-C9): H1 reads "Nurse Practitioner Jobs in {City},
+                {ST}." (rank audit 2026-12-04 B3: the searched phrase). */}
             <CategoryHero
                 bgColor={SHARED_ART.usMapHero.bg}
                 heroImage={SHARED_ART.usMapHero.src}
                 heroAlt={`${NP} jobs in ${displayName}, ${stateCode}`}
                 badgeText={formatStatsBadge(facts.total, facts.computedAt)}
                 breadcrumbs={crumbsFromSchema(schemaCrumbs)}
-                headlineLine1={displayName}
-                headlineLine2={`${NP} Jobs`}
-                headlineSub={`in ${stateName}`}
+                headlineLine1={brand.niche.long}
+                headlineLine2="Jobs"
+                headlineSub={`in ${displayName}, ${stateCode}.`}
                 stats={heroStats}
                 description={description}
                 ctaLabel={`View All ${displayName} Jobs`}

@@ -249,11 +249,11 @@ const CONNECTOR_REBUILD_PAGES: readonly string[] = ['/privacy'];
  * NP Pay Report and links its CSV) and the two definition guides (the NP vs
  * RN section, the NP vs PA state pay table and their FAQs). Same rule: move
  * the constant and these entries together if it ships later. The hub left
- * this group for the SEO and AEO pass below.
+ * this group for the SEO and AEO pass below, and the state template for the
+ * rank audit round (its H1).
  */
 const SALARY_BUILD_DAY = '2026-11-25';
 const SALARY_BUILD_PAGES: readonly string[] = [
-    '/salary-guide/[state]',
     '/press',
     '/resources/what-is-a-nurse-practitioner',
     '/resources/np-vs-pa',
@@ -319,11 +319,12 @@ const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/t
  * code-authored pages' copy: the /compare hub's title renders absolute
  * (B19); the salary guide hub gained its "Salary per Hour" heading and
  * prints the day as its review date, and the specialty salary template
- * retitled its pages without the year (B6). Same rule: move the constant
- * and these entries together if it ships later.
+ * retitled its pages without the year (B6); the state salary template's H1
+ * names the role in full (B3). Same rule: move the constant and these
+ * entries together if it ships later.
  */
 const RANK_AUDIT_TEMPLATES_DAY = '2026-12-04';
-const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guide', '/salary-guide/specialty/[specialty]'];
+const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guide', '/salary-guide/specialty/[specialty]', '/salary-guide/[state]'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [

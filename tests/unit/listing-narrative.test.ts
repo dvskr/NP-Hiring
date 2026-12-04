@@ -541,7 +541,7 @@ describe('small blocks pluralize at one and carry no trend claims', () => {
 
   it('METRO copy, hero badge and SAL summary', () => {
     expect(keep(buildMetroZeroJobsSentence('Austin'))).toBe('There are no open Austin roles on this site right now. Set an alert and we will email you when one is posted.');
-    expect(keep(buildMetroHeadlineSub('TX'))).toBe('jobs in TX.');
+    expect(keep(buildMetroHeadlineSub('Houston', 'TX'))).toBe('in Houston, TX.');
     expect(keep(buildLiveRolesBadge(1))).toBe('1 live role');
     expect(keep(buildLiveRolesBadge(12))).toBe('12 live roles');
     expect(keep(buildSalaryStateSummary({ stateName: 'Texas', benchmark: BENCH }))).toBe(`Median posted pay for ${NP_PROSE}s in Texas, across 12 employers that disclose pay in live postings.`);

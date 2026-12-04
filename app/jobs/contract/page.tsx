@@ -331,8 +331,8 @@ export default async function ContractPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Contract"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, fixed-term roles."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in fixed-term roles."
         stats={[
           ...(facts.total > 0
             ? [{ value: `${facts.total}`, label: pluralize(facts.total, 'position') }]

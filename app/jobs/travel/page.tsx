@@ -289,8 +289,8 @@ export default async function TravelJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Travel"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, explore the country."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="across the country."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

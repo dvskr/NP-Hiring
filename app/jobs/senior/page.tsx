@@ -365,8 +365,8 @@ export default async function SeniorPage({ searchParams }: PageProps) {
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Senior", url: `${brand.baseUrl}/jobs/senior` }])}
         headlineLine1="Senior"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs in leadership roles."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in leadership roles."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

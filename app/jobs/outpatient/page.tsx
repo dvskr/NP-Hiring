@@ -302,8 +302,8 @@ export default async function OutpatientJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Outpatient"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs in clinics and practices."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in clinics and practices."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

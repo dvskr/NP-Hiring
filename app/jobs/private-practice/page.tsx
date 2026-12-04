@@ -343,8 +343,8 @@ export default async function PrivatePracticePage({ searchParams }: PageProps) {
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Private Practice", url: `${brand.baseUrl}/jobs/private-practice` }])}
         headlineLine1="Private Practice"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs to own your practice."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="to own your practice."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

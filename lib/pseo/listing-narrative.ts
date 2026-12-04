@@ -823,9 +823,12 @@ export function buildMetroZeroJobsSentence(city: string): string {
   return `There are no open ${city} roles on this site right now. Set an alert and we will email you when one is posted.`;
 }
 
-/** METRO hero: "jobs in TX." (H1 reads "{City} NP jobs in TX."). */
-export function buildMetroHeadlineSub(stateCode: string): string {
-  return `jobs in ${stateCode}.`;
+/**
+ * METRO hero sub-line: "in Houston, TX." Rank audit 2026-12-04 B3: the H1
+ * reads the searched phrase, "Nurse Practitioner Jobs in Houston, TX."
+ */
+export function buildMetroHeadlineSub(city: string, stateCode: string): string {
+  return `in ${city}, ${stateCode}.`;
 }
 
 /** Hero badge without a freshness claim. */

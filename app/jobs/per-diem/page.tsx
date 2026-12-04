@@ -327,8 +327,8 @@ export default async function PerDiemPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Per Diem"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs with shifts you choose."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="with shifts you choose."
         stats={[
           ...(facts.total > 0
             ? [{ value: `${facts.total}`, label: pluralize(facts.total, 'position') }]

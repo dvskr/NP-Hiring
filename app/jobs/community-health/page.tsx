@@ -424,8 +424,8 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
         breadcrumbs={crumbsFromSchema([{ name: "Home", url: brand.baseUrl }, { name: "Jobs", url: `${brand.baseUrl}/jobs` }, { name: "Community Health", url: `${brand.baseUrl}/jobs/community-health` }])}
         headlineLine1="Community Health"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, FQHC & public health."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in FQHCs and public health."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0 ? [{ value: `${facts.distinctEmployers}`, label: pluralize(facts.distinctEmployers, 'employer') }] : []),

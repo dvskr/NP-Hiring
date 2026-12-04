@@ -745,11 +745,15 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
                     heroAlt={`${role} illustration`}
                     badgeText={heroBadge}
                     breadcrumbs={breadcrumbTrail.map((crumb) => ({ label: crumb.name, href: crumb.url }))}
-                    headlineLine1={label}
-                    headlineLine2={noun === label ? 'Jobs' : `${brand.niche.short} Jobs`}
-                    // CQ-16: the H1 reads as one noun phrase ("Remote NP Jobs
-                    // in the United States."), never "... NP Jobs find your
-                    // next role.". Non-US postings are excluded at ingest.
+                    // Rank audit 2026-12-04 B3: the H1 names the role in full,
+                    // the same role as the title ("Family Nurse Practitioner
+                    // (FNP) Jobs"); an APRN role keeps its own name.
+                    headlineLine1={role}
+                    headlineLine2="Jobs"
+                    // CQ-16: the H1 reads as one noun phrase ("Family Nurse
+                    // Practitioner (FNP) Jobs in the United States."), never
+                    // "... Jobs find your next role.". Non-US postings are
+                    // excluded at ingest.
                     headlineSub="in the United States."
                     stats={heroStats}
                     description={heroDescription}

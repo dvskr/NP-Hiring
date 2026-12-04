@@ -337,8 +337,8 @@ export default async function IndependentContractorJobsPage({ searchParams }: Pa
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="1099"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs on your terms."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="on your terms."
         stats={[
           ...(facts.total > 0
             ? [{ value: `${facts.total}`, label: pluralize(facts.total, 'position') }]

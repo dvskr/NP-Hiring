@@ -351,8 +351,8 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Remote"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs from anywhere."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="from anywhere."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0

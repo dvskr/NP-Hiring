@@ -473,9 +473,10 @@ export default async function MetroLandingPage({ params }: PageProps) {
         heroAlt={`${brand.niche.short} jobs in ${metro.city}, ${metro.stateCode}`}
         badgeText={facts.total >= 1 ? buildLiveRolesBadge(facts.total) : `${metro.city} metro guide`}
         breadcrumbs={crumbsFromSchema(crumbs)}
-        headlineLine1={metro.city}
-        headlineLine2={brand.niche.short}
-        headlineSub={buildMetroHeadlineSub(metro.stateCode)}
+        // Rank audit 2026-12-04 B3: "Nurse Practitioner Jobs in Houston, TX."
+        headlineLine1={brand.niche.long}
+        headlineLine2="Jobs"
+        headlineSub={buildMetroHeadlineSub(metro.city, metro.stateCode)}
         stats={buildHeroStats(metro, facts, state)}
         description={heroDeck}
         ctaLabel={`View All ${metro.city} Jobs`}

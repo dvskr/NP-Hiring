@@ -293,8 +293,8 @@ export default async function FullTimePage({ searchParams }: PageProps) {
         badgeText={`${facts.total} live ${pluralize(facts.total, 'role')} · updated today`}
         breadcrumbs={crumbsFromSchema(breadcrumbTrail)}
         headlineLine1="Full-Time"
-        headlineLine2={brand.niche.short}
-        headlineSub="jobs, salaried and ongoing."
+        headlineLine2={`${brand.niche.long} Jobs`}
+        headlineSub="in salaried, ongoing roles."
         stats={[
           { value: `${facts.total}`, label: pluralize(facts.total, 'position') },
           ...(facts.distinctEmployers > 0
