@@ -350,6 +350,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/resources/np-vs-pa`, lastModified: pageContentDate('/resources/np-vs-pa'), changeFrequency: 'monthly', priority: 0.8 },
     // Rank #1 build B14 (2026-12-04).
     { url: `${baseUrl}/resources/np-vs-doctor`, lastModified: pageContentDate('/resources/np-vs-doctor'), changeFrequency: 'monthly', priority: 0.8 },
+    // Rank #1 build B13 (2026-12-04).
+    { url: `${baseUrl}/resources/nurse-practitioner-job-boards`, lastModified: pageContentDate('/resources/nurse-practitioner-job-boards'), changeFrequency: 'monthly', priority: 0.8 },
   ]
 
   // Repo-authored clusters that always render in full (no soft-404 risk),

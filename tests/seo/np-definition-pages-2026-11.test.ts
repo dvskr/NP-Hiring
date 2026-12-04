@@ -35,9 +35,11 @@ import { editorialSchemaFields } from '@/components/EditorialByline';
 import * as whatIsRoute from '@/app/resources/what-is-a-nurse-practitioner/page';
 import * as npVsPaRoute from '@/app/resources/np-vs-pa/page';
 import * as npVsDoctorRoute from '@/app/resources/np-vs-doctor/page';
+import * as npJobBoardsRoute from '@/app/resources/nurse-practitioner-job-boards/page';
 import { WHAT_IS_A_NURSE_PRACTITIONER } from '@/app/resources/what-is-a-nurse-practitioner/content';
 import { NP_VS_PA } from '@/app/resources/np-vs-pa/content';
 import { NP_VS_DOCTOR } from '@/app/resources/np-vs-doctor/content';
+import { NP_JOB_BOARDS } from '@/app/resources/nurse-practitioner-job-boards/content';
 import {
     formatGuideDate,
     monthYear,
@@ -65,7 +67,7 @@ const APP_DIR = path.join(ROOT, 'app');
 const PUBLISHED = '2026-11-23';
 /** The salary build's additions (2026-11-25): the NP vs PA state pay table, the NP vs RN section, four FAQs. */
 const MODIFIED = '2026-11-25';
-const GUIDE_DIRS = ['app/resources/what-is-a-nurse-practitioner/', 'app/resources/np-vs-pa/', 'app/resources/np-vs-doctor/'];
+const GUIDE_DIRS = ['app/resources/what-is-a-nurse-practitioner/', 'app/resources/np-vs-pa/', 'app/resources/np-vs-doctor/', 'app/resources/nurse-practitioner-job-boards/'];
 
 interface GuideCase {
     readonly name: string;
@@ -114,6 +116,13 @@ const CASES: readonly GuideCase[] = [
         guide: NP_VS_DOCTOR,
         route: npVsDoctorRoute,
         requiredLinks: ['/resources/what-is-a-nurse-practitioner', '/resources/np-vs-pa', '/scope-of-practice', '/resources/fpa-guide', '/salary-guide', '/jobs'],
+        dates: { published: '2026-12-04', modified: '2026-12-04' },
+    },
+    {
+        name: 'nurse-practitioner-job-boards',
+        guide: NP_JOB_BOARDS,
+        route: npJobBoardsRoute,
+        requiredLinks: ['/jobs', '/salary-guide', '/job-alerts', '/compare/np-hiring-vs-indeed', '/compare/np-hiring-vs-aanp-jobcenter', '/compare/np-hiring-vs-enp-network', '/pricing'],
         dates: { published: '2026-12-04', modified: '2026-12-04' },
     },
 ];
@@ -328,8 +337,8 @@ describe.each(CASES)('$name: the rendered page', ({ guide, route, dates, name })
         // The BLS wages were read when the generator ran, everything else on
         // FACTS_CHECKED_ON: the note must not claim one date for both.
         // np-vs-doctor prints no state wage table, so it has no state file read date.
-        if (name !== 'np-vs-doctor') expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
-        expect(guide.sourcesNote).toContain(formatGuideDate(FACTS_CHECKED_ON));
+        if (name !== 'np-vs-doctor' && name !== 'nurse-practitioner-job-boards') expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
+        if (name !== 'nurse-practitioner-job-boards') expect(guide.sourcesNote).toContain(formatGuideDate(FACTS_CHECKED_ON));
     });
 
     it('the BreadcrumbList ends at the page', () => {
@@ -636,6 +645,38 @@ describe('np-vs-doctor: the physician figures', () => {
     });
 
     it('never says average or earn', () => {
+        expect(copy).not.toMatch(/(average|earn|earns|earned|earning)/i);
+    });
+});
+
+describe('nurse-practitioner-job-boards: every claim about another board is dated', () => {
+    const table = NP_JOB_BOARDS.sections.flatMap((section) => section.blocks).find((block) => block.kind === 'table');
+    const rows = table && table.kind === 'table' ? table.rows : [];
+
+    it('lists the boards, ours first and disclosed', () => {
+        expect(rows.map((row) => row.label)).toEqual([
+            brand.name, 'AANP JobCenter', 'ENP Network', 'Indeed', 'LinkedIn', 'Health eCareers', 'DocCafe', 'PracticeMatch',
+        ]);
+        expect(plainText(NP_JOB_BOARDS.faqs[NP_JOB_BOARDS.faqs.length - 1].answer)).toContain(`${brand.name} publishes this comparison`);
+    });
+
+    it('every row names the day its own page was read in its last cell', () => {
+        for (const row of rows.slice(1)) {
+            const lastCell = plainText(row.cells[row.cells.length - 1]);
+            expect(lastCell, row.label).toMatch(/(August 6|December 4), 2026/);
+        }
+    });
+
+    it('a board whose page did not load carries no claim, only the not-read notice', () => {
+        for (const row of rows.filter((r) => ['LinkedIn', 'Health eCareers', 'DocCafe', 'PracticeMatch'].includes(r.label))) {
+            for (const cell of row.cells.slice(0, 3)) expect(plainText(cell), row.label).toMatch(/^Not read for this page/);
+        }
+    });
+
+    it('prices are the ones the sources printed', () => {
+        const copy = JSON.stringify(NP_JOB_BOARDS);
+        expect(copy).toContain('$399');
+        expect(copy).toContain('$389');
         expect(copy).not.toMatch(/(average|earn|earns|earned|earning)/i);
     });
 });

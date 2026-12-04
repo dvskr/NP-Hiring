@@ -317,7 +317,7 @@ const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice', '/s
  * calculator's server-rendered work RVU table, and the new /resources/np-vs-doctor.
  */
 const RANK_ONE_BUILD_DAY = '2026-12-04';
-const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/tools/wrvu-calculator', '/resources/np-vs-doctor'];
+const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/tools/wrvu-calculator', '/resources/np-vs-doctor', '/resources/nurse-practitioner-job-boards'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
