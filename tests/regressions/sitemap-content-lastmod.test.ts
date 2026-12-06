@@ -83,6 +83,10 @@ import sitemap from '@/app/sitemap';
 import { GET as jobsSitemapGET } from '@/app/api/sitemaps/jobs/[batch]/route';
 import { GET as citiesSitemapGET } from '@/app/api/sitemaps/cities/[batch]/route';
 import { GET as sitemapIndexGET } from '@/app/api/sitemaps/index/route';
+import { NP_VS_RN } from '@/app/resources/np-vs-rn/content';
+import { DNP_VS_NP } from '@/app/resources/dnp-vs-np/content';
+import { NP_LICENSE_BY_STATE } from '@/app/resources/np-license-by-state/content';
+import { NP_CERTIFICATION_RENEWAL } from '@/app/resources/np-certification-renewal/content';
 
 const ROOT = process.cwd();
 const BASE = process.env.NEXT_PUBLIC_BASE_URL || brand.baseUrl;
@@ -200,11 +204,11 @@ const GUIDES_RELEASE_PAGES: readonly string[] = [
  * The UTC day the definition guides shipped, and the pages whose copy that
  * release changed: /resources (the new guides' cards; it left the guides
  * store group). The two guides and /press shipped here too and moved on to
- * the salary build. Same rule: move the constant and these entries together
- * if they ship later.
+ * the salary build, and /resources moved on to the answer pages. Same rule:
+ * move the constant and these entries together if they ship later.
  */
 const DEFINITION_GUIDES_DAY = '2026-11-23';
-const DEFINITION_GUIDES_PAGES: readonly string[] = ['/resources'];
+const DEFINITION_GUIDES_PAGES: readonly string[] = [];
 
 /**
  * The UTC day of the guides store's two changes of 2026-11-26 (owner
@@ -332,6 +336,16 @@ const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guid
  */
 const RANK_ONE_BUILD_DAY = '2026-12-04';
 const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/tools/wrvu-calculator', '/resources/np-vs-doctor'];
+
+/**
+ * The UTC day of the answer pages: the four new guides, each printing the day
+ * as its "Updated" date, and /resources, which gained three of their cards
+ * and a link to the fourth under the licensure checker. Same rule: move the
+ * constant and these entries together if they ship later.
+ */
+const ANSWER_PAGES_DAY = '2026-12-07';
+const ANSWER_PAGES_GUIDES = [NP_VS_RN, DNP_VS_NP, NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
+const ANSWER_PAGES: readonly string[] = ['/resources', ...ANSWER_PAGES_GUIDES.map((guide) => guide.path)];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
@@ -521,7 +535,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -543,11 +557,14 @@ describe('lastmod helpers', () => {
             ...ANSWER_FIRST_ROUND_2_PAGES,
             ...RANK_AUDIT_TEMPLATES_PAGES,
             ...RANK_ONE_BUILD_PAGES,
+            ...ANSWER_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = RANK_AUDIT_TEMPLATES_PAGES.includes(pagePath)
+            const expected = ANSWER_PAGES.includes(pagePath)
+                ? ANSWER_PAGES_DAY
+                : RANK_AUDIT_TEMPLATES_PAGES.includes(pagePath)
                 ? RANK_AUDIT_TEMPLATES_DAY
                 : RANK_ONE_BUILD_PAGES.includes(pagePath)
                 ? RANK_ONE_BUILD_DAY
@@ -603,12 +620,13 @@ describe('lastmod helpers', () => {
         expect(fs.readFileSync(path.join(ROOT, 'app/privacy/page.tsx'), 'utf8')).toContain(`Last updated: ${longDay}</p>`);
     });
 
-    it('content release: /for-programs carries its ship day, and /resources the definition guides release, on both sides of the promo end', () => {
+    it('content release: /for-programs carries its ship day, and /resources the answer pages release, on both sides of the promo end', () => {
         // Both print post titles served from code (lib/blog.ts). The content
         // release added ten posts and retitled the two education guides, so
         // the article grids and the program guide card changed that day.
-        // /resources then gained the Complete Library card (2026-11-07) and the two definition guide cards (2026-11-23).
-        for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', DEFINITION_GUIDES_DAY]] as const) {
+        // /resources then gained the Complete Library card (2026-11-07), the two definition guide cards (2026-11-23)
+        // and the answer page cards and link (2026-12-07).
+        for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', ANSWER_PAGES_DAY]] as const) {
             expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(day);
             // Neither page's copy follows the promo clock (the guide card
             // prints no price), so the switch never dates it: the copy date
@@ -617,6 +635,14 @@ describe('lastmod helpers', () => {
             for (const at of [PROMO_RUNNING, AFTER_SWITCH]) {
                 expect(pageContentDate(pagePath, at), pagePath).toEqual(new Date(`${day}T00:00:00.000Z`));
             }
+        }
+    });
+
+    it('answer pages: each new guide carries the day it prints as its "Updated" date', () => {
+        for (const guide of ANSWER_PAGES_GUIDES) {
+            expect(guide.dateModified, guide.path).toBe(ANSWER_PAGES_DAY);
+            expect(PAGE_CONTENT_DATES[guide.path], guide.path).toBe(guide.dateModified);
+            expect(PROMO_SWITCH_PATHS.has(guide.path), guide.path).toBe(false);
         }
     });
 
@@ -934,11 +960,18 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         expect(undated, 'a listed page has no content date (add it to PAGE_CONTENT_DATES)').toEqual([]);
     });
 
-    it('content release: /for-programs is listed with its ship day and /resources with the definition guides release\'s, before and after the promo end', async () => {
+    it('answer pages: each new guide is listed with its ship day', async () => {
+        const entries = await byUrl();
+        for (const guide of ANSWER_PAGES_GUIDES) {
+            expect(entries.get(`${BASE}${guide.path}`)?.lastModified, guide.path).toEqual(new Date(`${ANSWER_PAGES_DAY}T00:00:00.000Z`));
+        }
+    });
+
+    it('content release: /for-programs is listed with its ship day and /resources with the answer pages release\'s, before and after the promo end', async () => {
         for (const at of [PROMO_RUNNING, AFTER_SWITCH]) {
             vi.setSystemTime(at);
             const entries = await byUrl();
-            for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', DEFINITION_GUIDES_DAY]] as const) {
+            for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', ANSWER_PAGES_DAY]] as const) {
                 expect(entries.get(`${BASE}${pagePath}`)?.lastModified, pagePath).toEqual(new Date(`${day}T00:00:00.000Z`));
             }
         }

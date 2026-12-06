@@ -47,6 +47,12 @@ const leadColumns: FooterColumn[] = [
       { label: `What Is an ${brand.niche.short}?`, href: '/resources/what-is-a-nurse-practitioner' },
       { label: `${brand.niche.short} vs PA`, href: '/resources/np-vs-pa' },
       { label: `${brand.niche.short} vs Doctor`, href: '/resources/np-vs-doctor' },
+      // The answer pages of 2026-12-07 answer measured searches the same way,
+      // so they get the same sitewide link.
+      { label: `${brand.niche.short} vs RN`, href: '/resources/np-vs-rn' },
+      { label: `DNP vs ${brand.niche.short}`, href: '/resources/dnp-vs-np' },
+      { label: `${brand.niche.short} License by State`, href: '/resources/np-license-by-state' },
+      { label: `${brand.niche.short} Certification Renewal`, href: '/resources/np-certification-renewal' },
       // The guides store (2026-11-07): sitemap-listed, so it needs a sitewide link.
       { label: `${brand.niche.short} Career Guides`, href: '/guides' },
       { label: 'FAQ', href: '/faq' },

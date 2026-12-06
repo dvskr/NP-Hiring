@@ -26,6 +26,10 @@ import { STATE_PRACTICE_AUTHORITY } from '@/lib/state-practice-authority';
 import { WHAT_IS_A_NURSE_PRACTITIONER, WHAT_IS_A_NURSE_PRACTITIONER_PATH } from '@/app/resources/what-is-a-nurse-practitioner/content';
 import { NP_VS_PA, NP_VS_PA_PATH } from '@/app/resources/np-vs-pa/content';
 import { NP_VS_DOCTOR, NP_VS_DOCTOR_PATH } from '@/app/resources/np-vs-doctor/content';
+import { NP_VS_RN, NP_VS_RN_PATH } from '@/app/resources/np-vs-rn/content';
+import { DNP_VS_NP, DNP_VS_NP_PATH } from '@/app/resources/dnp-vs-np/content';
+import { NP_LICENSE_BY_STATE, NP_LICENSE_BY_STATE_PATH } from '@/app/resources/np-license-by-state/content';
+import { NP_CERTIFICATION_RENEWAL, NP_CERTIFICATION_RENEWAL_PATH } from '@/app/resources/np-certification-renewal/content';
 
 export const revalidate = 86400;
 
@@ -254,6 +258,32 @@ const featuredGuides = [
     badge: 'Comparison',
     badgeColor: '#3B82F6',
   },
+  // The answer pages of 2026-12-07. The fourth, NP license by state, is
+  // linked under the licensure checker, where a reader checking a state is.
+  {
+    href: NP_VS_RN_PATH,
+    title: `${brand.niche.short} vs RN`,
+    desc: 'Nurse practitioner and registered nurse licenses, education, duties and pay, with both BLS medians for every state and DC.',
+    icon: Scale,
+    badge: 'Comparison',
+    badgeColor: '#3B82F6',
+  },
+  {
+    href: DNP_VS_NP_PATH,
+    title: `DNP vs ${brand.niche.short}`,
+    desc: 'The DNP degree and the NP role: how MSN and DNP compare for certification and licensure, and what BLS reports about pay.',
+    icon: GraduationCap,
+    badge: 'Education',
+    badgeColor: '#0D9488',
+  },
+  {
+    href: NP_CERTIFICATION_RENEWAL_PATH,
+    title: `${brand.niche.short} Certification Renewal`,
+    desc: 'ANCC, AANPCB and NCC renewal rules side by side: the cycle, continuing education, pharmacology and practice hours.',
+    icon: ClipboardCheck,
+    badge: 'Certification',
+    badgeColor: '#6366F1',
+  },
 ];
 
 export default async function ResourcesPage() {
@@ -356,6 +386,10 @@ export default async function ResourcesPage() {
           { '@type': 'Article', name: WHAT_IS_A_NURSE_PRACTITIONER.title, url: `${brand.baseUrl}${WHAT_IS_A_NURSE_PRACTITIONER_PATH}` },
           { '@type': 'Article', name: NP_VS_PA.title, url: `${brand.baseUrl}${NP_VS_PA_PATH}` },
           { '@type': 'Article', name: NP_VS_DOCTOR.title, url: `${brand.baseUrl}${NP_VS_DOCTOR_PATH}` },
+          { '@type': 'Article', name: NP_VS_RN.title, url: `${brand.baseUrl}${NP_VS_RN_PATH}` },
+          { '@type': 'Article', name: DNP_VS_NP.title, url: `${brand.baseUrl}${DNP_VS_NP_PATH}` },
+          { '@type': 'Article', name: NP_LICENSE_BY_STATE.title, url: `${brand.baseUrl}${NP_LICENSE_BY_STATE_PATH}` },
+          { '@type': 'Article', name: NP_CERTIFICATION_RENEWAL.title, url: `${brand.baseUrl}${NP_CERTIFICATION_RENEWAL_PATH}` },
         ],
       }) }} />
 
@@ -495,6 +529,14 @@ export default async function ResourcesPage() {
               practiceAuthority={STATE_PRACTICE_AUTHORITY}
             />
           </div>
+
+          {/* The answer page of 2026-12-07: every state's board of nursing,
+              practice tier, compact status and license guide in one table. */}
+          <p style={{ textAlign: 'center', marginTop: '36px', marginBottom: 0 }}>
+            <Link href={NP_LICENSE_BY_STATE_PATH} className="stk-link">
+              {brand.niche.short} license requirements for every state in one table <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -1027,6 +1069,8 @@ export default async function ResourcesPage() {
         }
         @media (min-width: 769px) and (max-width: 1024px) {
           .res-feat-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          /* An odd number of guide cards in two columns: the last one takes the full row. */
+          .res-feat-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
           .res-state-grid { grid-template-columns: repeat(3, 1fr) !important; }
           .res-article-grid { grid-template-columns: repeat(2, 1fr) !important; }
         }

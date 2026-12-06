@@ -76,6 +76,10 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /resources/what-is-a-nurse-practitioner: What a nurse practitioner is: the role, NP vs RN, the path to practice, certification boards, population foci, DNP vs NP, pay and outlook
 - /resources/np-vs-pa: Nurse practitioner vs physician assistant: education, clinical hours, certification, practice authority, pay and outlook side by side, with both BLS medians for every state and DC
 - /resources/np-vs-doctor: Nurse practitioner vs doctor: training, licensure, practice authority, pay and job outlook, with BLS figures for both
+- /resources/np-vs-rn: Nurse practitioner vs registered nurse: license, education, licensing exam, duties, the nurse compact and pay, with both BLS medians for every state and DC
+- /resources/dnp-vs-np: DNP vs NP: the DNP is a degree and NP a licensed role; how MSN and DNP compare for certification and licensure, and what BLS reports about DNP salary
+- /resources/np-license-by-state: NP and APRN license requirements: the two licenses an NP holds, the steps to licensure, the nurse compact, and every state's board of nursing, practice tier and license guide in one table
+- /resources/np-certification-renewal: NP certification renewal: ANCC, AANPCB and NCC renewal rules side by side, with the cycle, continuing education, pharmacology and practice hours
 - /resources/1099-vs-w2: 1099 vs W-2 for nurse practitioners
 - /resources/fpa-guide: What full practice authority means
 - /scope-of-practice: Practice authority rules by state: how many states AANP classifies as full, reduced and restricted practice, every state's own rule and board link, compact status, and whether an NP can practice or prescribe in another state
