@@ -21,6 +21,12 @@
  *      matches the BLS state module row for row, its counts match the rows,
  *      the RN median is the same release as the NP median, and the new FAQs
  *      are there
+ *  12. the answer pages (2026-12-07): /resources/np-vs-rn, /resources/dnp-vs-np,
+ *      /resources/np-license-by-state and /resources/np-certification-renewal
+ *      pass every check above, and each pins what it is for: the NP vs RN state
+ *      table matches the BLS rows, the DNP page prints no pay figure of its
+ *      own, the license hub lists every state guide and board from the
+ *      registry, and every renewal figure cites its own board
  */
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
@@ -35,9 +41,21 @@ import { editorialSchemaFields } from '@/components/EditorialByline';
 import * as whatIsRoute from '@/app/resources/what-is-a-nurse-practitioner/page';
 import * as npVsPaRoute from '@/app/resources/np-vs-pa/page';
 import * as npVsDoctorRoute from '@/app/resources/np-vs-doctor/page';
+import * as npVsRnRoute from '@/app/resources/np-vs-rn/page';
+import * as dnpVsNpRoute from '@/app/resources/dnp-vs-np/page';
+import * as npLicenseByStateRoute from '@/app/resources/np-license-by-state/page';
+import * as npCertificationRenewalRoute from '@/app/resources/np-certification-renewal/page';
 import { WHAT_IS_A_NURSE_PRACTITIONER } from '@/app/resources/what-is-a-nurse-practitioner/content';
 import { NP_VS_PA } from '@/app/resources/np-vs-pa/content';
 import { NP_VS_DOCTOR } from '@/app/resources/np-vs-doctor/content';
+import { NP_VS_RN } from '@/app/resources/np-vs-rn/content';
+import { DNP_VS_NP } from '@/app/resources/dnp-vs-np/content';
+import { NP_LICENSE_BY_STATE } from '@/app/resources/np-license-by-state/content';
+import { NP_CERTIFICATION_RENEWAL } from '@/app/resources/np-certification-renewal/content';
+import { ANSWER_FACTS_READ_ON, ANSWER_SOURCES, APRN_ROLE_MEDIANS } from '@/app/resources/what-is-a-nurse-practitioner/answer-facts';
+import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
+import { LICENSE_GUIDE_STATES, NLC_ROSTER_VERIFIED_AT, getLicenseGuideState, nlcTableLabel } from '@/lib/blog-license-guides';
+import { getAuthorityLabel, getStatesByAuthority } from '@/lib/state-practice-authority';
 import {
     formatGuideDate,
     monthYear,
@@ -53,6 +71,7 @@ import {
     BLS_OEWS_AS_OF,
     BLS_OEWS_READ_ON,
     BLS_PA_STATE_WAGES,
+    BLS_RN_STATE_WAGES,
     BLS_STATE_SOURCE_URL,
     BLS_STATE_WAGES,
     formatBlsDollars,
@@ -65,7 +84,17 @@ const APP_DIR = path.join(ROOT, 'app');
 const PUBLISHED = '2026-11-23';
 /** The salary build's additions (2026-11-25): the NP vs PA state pay table, the NP vs RN section, four FAQs. */
 const MODIFIED = '2026-11-25';
-const GUIDE_DIRS = ['app/resources/what-is-a-nurse-practitioner/', 'app/resources/np-vs-pa/', 'app/resources/np-vs-doctor/'];
+const GUIDE_DIRS = [
+    'app/resources/what-is-a-nurse-practitioner/',
+    'app/resources/np-vs-pa/',
+    'app/resources/np-vs-doctor/',
+    'app/resources/np-vs-rn/',
+    'app/resources/dnp-vs-np/',
+    'app/resources/np-license-by-state/',
+    'app/resources/np-certification-renewal/',
+];
+/** The four answer pages of 2026-12-07: each published and last changed that day. */
+const ANSWER_PAGE_DATES = { published: '2026-12-07', modified: '2026-12-07' } as const;
 
 interface GuideCase {
     readonly name: string;
@@ -74,6 +103,8 @@ interface GuideCase {
     readonly requiredLinks: readonly string[];
     /** Article.datePublished and dateModified; the first two guides share the 2026-11 dates. */
     readonly dates?: { readonly published: string; readonly modified: string };
+    /** The read dates the sources note must name, when they are not the 2026-11 pair. */
+    readonly noteDays?: readonly string[];
 }
 
 const CASES: readonly GuideCase[] = [
@@ -116,7 +147,64 @@ const CASES: readonly GuideCase[] = [
         requiredLinks: ['/resources/what-is-a-nurse-practitioner', '/resources/np-vs-pa', '/scope-of-practice', '/resources/fpa-guide', '/salary-guide', '/jobs'],
         dates: { published: '2026-12-04', modified: '2026-12-04' },
     },
+    {
+        name: 'np-vs-rn',
+        guide: NP_VS_RN,
+        route: npVsRnRoute,
+        requiredLinks: [
+            '/resources/what-is-a-nurse-practitioner',
+            '/resources/dnp-vs-np',
+            '/resources/np-license-by-state',
+            '/resources/np-certification-renewal',
+            '/blog/aprn-compact-states',
+            '/scope-of-practice',
+            '/salary-guide',
+            '/jobs',
+        ],
+        dates: ANSWER_PAGE_DATES,
+        noteDays: [BLS_OEWS_READ_ON, ANSWER_FACTS_READ_ON],
+    },
+    {
+        name: 'dnp-vs-np',
+        guide: DNP_VS_NP,
+        route: dnpVsNpRoute,
+        requiredLinks: [
+            '/resources/np-vs-rn',
+            '/resources/np-vs-doctor',
+            '/resources/np-license-by-state',
+            '/resources/np-certification-renewal',
+            '/resources/fpa-guide',
+            '/salary-guide',
+        ],
+        dates: ANSWER_PAGE_DATES,
+        noteDays: [ANSWER_FACTS_READ_ON],
+    },
+    {
+        name: 'np-license-by-state',
+        guide: NP_LICENSE_BY_STATE,
+        route: npLicenseByStateRoute,
+        requiredLinks: [
+            '/resources/np-vs-rn',
+            '/resources/dnp-vs-np',
+            '/resources/np-certification-renewal',
+            '/blog/aprn-compact-states',
+            '/scope-of-practice',
+        ],
+        dates: ANSWER_PAGE_DATES,
+        noteDays: [ANSWER_FACTS_READ_ON, NLC_ROSTER_VERIFIED_AT],
+    },
+    {
+        name: 'np-certification-renewal',
+        guide: NP_CERTIFICATION_RENEWAL,
+        route: npCertificationRenewalRoute,
+        requiredLinks: ['/resources/np-license-by-state', '/blog/np-certification-overview', '/blog/np-ceu-requirements-by-state'],
+        dates: ANSWER_PAGE_DATES,
+        noteDays: [ANSWER_FACTS_READ_ON],
+    },
 ];
+
+/** The answer pages, for the checks only they carry. */
+const ANSWER_CASES = CASES.filter((item) => item.dates === ANSWER_PAGE_DATES);
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -215,8 +303,11 @@ function routeExists(pathname: string): boolean {
         dir = path.join(dir, dynamic.name);
     }
     if (!PAGE_FILES.some((file) => fs.existsSync(path.join(dir, file)))) return false;
-    // A blog link must also name a post the site serves from code.
+    // A blog link must also name a post the site serves from code: an MDX
+    // post, or a state license guide the guide registry generates.
     if (segments[0] === 'blog' && segments.length === 2) {
+        const licenseGuide = segments[1].match(LICENSE_GUIDE_SLUG_REGEX);
+        if (licenseGuide) return getLicenseGuideState(licenseGuide[1]) !== null;
         return fs.existsSync(path.join(ROOT, 'content', 'blog', `${segments[1]}.mdx`));
     }
     return true;
@@ -266,7 +357,7 @@ describe.each(CASES)('$name: metadata', ({ guide, route }) => {
 
 // ─── 2 to 4. The rendered page and its structured data ──────────────────────
 
-describe.each(CASES)('$name: the rendered page', ({ guide, route, dates, name }) => {
+describe.each(CASES)('$name: the rendered page', ({ guide, route, dates, name, noteDays }) => {
     const html = render(route);
 
     it('has one H1, and the quick answer is the first thing under it', () => {
@@ -328,6 +419,11 @@ describe.each(CASES)('$name: the rendered page', ({ guide, route, dates, name })
         // The BLS wages were read when the generator ran, everything else on
         // FACTS_CHECKED_ON: the note must not claim one date for both.
         // np-vs-doctor prints no state wage table, so it has no state file read date.
+        // The answer pages name their own read dates (noteDays).
+        if (noteDays) {
+            for (const day of noteDays) expect(guide.sourcesNote).toContain(formatGuideDate(day));
+            return;
+        }
         if (name !== 'np-vs-doctor') expect(guide.sourcesNote).toContain(formatGuideDate(BLS_OEWS_READ_ON));
         expect(guide.sourcesNote).toContain(formatGuideDate(FACTS_CHECKED_ON));
     });
@@ -557,6 +653,8 @@ describe('NP figures are read from lib/stats-sources.ts, never typed', () => {
         try {
             const whatIs = (await import('@/app/resources/what-is-a-nurse-practitioner/content')).WHAT_IS_A_NURSE_PRACTITIONER;
             const vsPa = (await import('@/app/resources/np-vs-pa/content')).NP_VS_PA;
+            const vsRn = (await import('@/app/resources/np-vs-rn/content')).NP_VS_RN;
+            const dnp = (await import('@/app/resources/dnp-vs-np/content')).DNP_VS_NP;
             const expectations: Array<[GuideContent, string[], string[]]> = [
                 [
                     whatIs,
@@ -568,6 +666,12 @@ describe('NP figures are read from lib/stats-sources.ts, never typed', () => {
                     [sentinels.median, sentinels.growth, sentinels.fullPractice],
                     [real.npMedianWageBls.formatted, real.blsGrowth2035.formatted, real.fullPracticeStates.formatted],
                 ],
+                [
+                    vsRn,
+                    [sentinels.median, sentinels.growth, sentinels.fullPractice],
+                    [real.npMedianWageBls.formatted, real.blsGrowth2035.formatted, real.fullPracticeStates.formatted],
+                ],
+                [dnp, [sentinels.median, sentinels.fullPractice], [real.npMedianWageBls.formatted, real.fullPracticeStates.formatted]],
             ];
             for (const [guide, present, absent] of expectations) {
                 const text = copyStrings(guide).join('\n');
@@ -637,5 +741,146 @@ describe('np-vs-doctor: the physician figures', () => {
 
     it('never says average or earn', () => {
         expect(copy).not.toMatch(/(average|earn|earns|earned|earning)/i);
+    });
+});
+
+// ─── 12. The answer pages (2026-12-07) ───────────────────────────────────────
+
+describe.each(ANSWER_CASES)('$name: pay wording', ({ guide, route }) => {
+    it('never says average or earn', () => {
+        const texts = [JSON.stringify(guide), visibleText(render(route))];
+        for (const text of texts) expect(text).not.toMatch(/\b(average|earn|earns|earned|earning)\b/i);
+    });
+});
+
+describe('np-vs-rn: the state pay table', () => {
+    const NP = brand.niche.short;
+    const stateTable = NP_VS_RN.sections
+        .flatMap((section) => section.blocks)
+        .find((block) => block.kind === 'table' && block.columns[0] === 'State');
+    const rows = stateTable && stateTable.kind === 'table' ? stateTable.rows : [];
+    const text = copyStrings(NP_VS_RN).join('\n');
+
+    it('lists the 50 states and DC once each, with both BLS medians as BLS printed them', () => {
+        expect(rows).toHaveLength(51);
+        expect(new Set(rows.map((row) => row.label))).toEqual(new Set(Object.keys(BLS_STATE_WAGES)));
+        for (const row of rows) {
+            const [np, rn, difference] = row.cells.map(plainText);
+            const npFigure = BLS_STATE_WAGES[row.label].annualMedian;
+            const rnFigure = BLS_RN_STATE_WAGES[row.label].annualMedian;
+            expect(np, row.label).toBe(formatBlsDollars(npFigure));
+            expect(rn, row.label).toBe(formatBlsDollars(rnFigure));
+            const diff = (npFigure.value as number) - (rnFigure.value as number);
+            const gap = `$${Math.abs(diff).toLocaleString('en-US')}`;
+            expect(difference, row.label).toBe(diff > 0 ? `${NP} higher by ${gap}` : diff < 0 ? `RN higher by ${gap}` : 'Equal');
+        }
+    });
+
+    it('the counts and the states the copy names are the ones the rows give', () => {
+        const npAhead = rows.filter((row) => plainText(row.cells[2]).startsWith(`${NP} higher`)).length;
+        const rnAhead = rows.filter((row) => plainText(row.cells[2]).startsWith('RN higher')).map((row) => row.label);
+        expect(npAhead).toBeGreaterThan(0);
+        expect(text).toContain(`The ${NP} median is higher in ${npAhead} of them`);
+        // The pay FAQ names every state and DC where the NP median does not lead, with its last column.
+        const notAhead = rows.filter((row) => !plainText(row.cells[2]).startsWith(`${NP} higher`));
+        const exceptions = notAhead.map((row) => `${row.label} (${plainText(row.cells[2])})`).join(', ');
+        expect(text).toContain(`the ${NP} median is higher in every state and DC${exceptions ? ` except ${exceptions}` : ''};`);
+        // Every state where the RN median leads is named, with its gap, and no other.
+        const named = [...text.matchAll(/the RN median is higher in ([^.;]*)/g)].flatMap((match) =>
+            [...match[1].matchAll(/([A-Z][A-Za-z ]+?) \(\$[\d,]+\)/g)].map((state) => state[1]),
+        );
+        expect(new Set(named)).toEqual(new Set(rnAhead));
+    });
+
+    it('prints the national RN median from the same release as the NP median, and their gap', () => {
+        expect(BLS_OEWS_AS_OF).toBe(STAT_SOURCES.npMedianWageBls.asOf);
+        const rn = formatBlsDollars(BLS_NATIONAL.rn.annualMedian);
+        const gap = `$${(Number(STAT_SOURCES.npMedianWageBls.value) - (BLS_NATIONAL.rn.annualMedian.value as number)).toLocaleString('en-US')}`;
+        expect(text).toContain(rn);
+        expect(text).toContain(`a gap of ${gap}`);
+        expect(NP_VS_RN.figures.find((figure) => figure.text === rn)?.sourceUrl).toBe(BLS_NATIONAL_SOURCE_URL);
+    });
+
+    it('answers the questions readers ask about the two roles', () => {
+        const questions = NP_VS_RN.faqs.map((faq) => faq.question);
+        for (const question of [`Is an ${NP} higher than an RN?`, `What does an ${NP} do that an RN does not?`, 'Does the nurse compact cover nurse practitioners?']) {
+            expect(questions).toContain(question);
+        }
+    });
+});
+
+describe('dnp-vs-np: pay by occupation, never by degree', () => {
+    const text = copyStrings(DNP_VS_NP).join('\n');
+
+    it('prints only the three BLS occupation medians as pay figures, all from the NP median release', () => {
+        expect(APRN_ROLE_MEDIANS.asOf).toBe(STAT_SOURCES.npMedianWageBls.asOf);
+        const dollarFigures = new Set(text.match(/\$[\d,]+/g) ?? []);
+        expect(dollarFigures).toEqual(
+            new Set([STAT_SOURCES.npMedianWageBls.formatted, APRN_ROLE_MEDIANS.nurseMidwives.formatted, APRN_ROLE_MEDIANS.nurseAnesthetists.formatted]),
+        );
+    });
+
+    it('answers the salary question with what BLS publishes', () => {
+        const faq = DNP_VS_NP.faqs.find((item) => item.question === 'How much does a DNP make?');
+        expect(plainText(faq?.answer ?? [])).toMatch(/^BLS does not publish pay by degree\. /);
+        expect(DNP_VS_NP.quickAnswer).toContain('no BLS figure isolates DNP salary');
+    });
+
+    it('rests on no source that refused automated reads on the read date', () => {
+        const hosts = DNP_VS_NP.sources.map((source) => new URL(source.url).hostname);
+        for (const refused of ['www.aacnnursing.org', 'www.nonpf.org']) expect(hosts).not.toContain(refused);
+    });
+});
+
+describe('np-license-by-state: the state guide table', () => {
+    const table = NP_LICENSE_BY_STATE.sections
+        .flatMap((section) => section.blocks)
+        .find((block) => block.kind === 'table' && block.columns[0] === 'State');
+    const rows = table && table.kind === 'table' ? table.rows : [];
+
+    it('lists every jurisdiction in the guide registry once, with its board, tier, compact status and guide', () => {
+        expect(rows.map((row) => row.label)).toEqual(LICENSE_GUIDE_STATES.map((s) => s.name));
+        for (const [index, row] of rows.entries()) {
+            const s = LICENSE_GUIDE_STATES[index];
+            expect(row.cells[0]).toEqual([{ text: s.boardName, href: s.boardUrl }]);
+            expect(plainText(row.cells[1])).toBe(getAuthorityLabel(s.authority));
+            expect(plainText(row.cells[2])).toBe(nlcTableLabel(s.nlcStatus));
+            expect(row.cells[3]).toEqual([{ text: `${s.name} ${brand.niche.short} license guide`, href: `/blog/${s.slug}` }]);
+        }
+    });
+
+    it('the three practice environment counts it prints add up to every jurisdiction', () => {
+        const text = copyStrings(NP_LICENSE_BY_STATE).join('\n');
+        const reduced = getStatesByAuthority('reduced').length;
+        const restricted = getStatesByAuthority('restricted').length;
+        const full = getStatesByAuthority('full').length;
+        expect(full + reduced + restricted).toBe(LICENSE_GUIDE_STATES.length);
+        expect(text).toContain(`${STAT_SOURCES.fullPracticeStates.formatted} as Full Practice, ${reduced} states as Reduced Practice and ${restricted} as Restricted Practice`);
+    });
+
+    it('quotes no fee: fees live in each state guide beside their source', () => {
+        expect(copyStrings(NP_LICENSE_BY_STATE).join('\n')).not.toMatch(/\$\d/);
+    });
+});
+
+describe('np-certification-renewal: every rule cites its own board', () => {
+    const BOARD_HOSTS: ReadonlyArray<[RegExp, string]> = [
+        [/^ANCC /, 'www.nursingworld.org'],
+        [/^AANPCB /, 'www.aanpcert.org'],
+        [/^NCC |an NCC /, 'www.nccwebsite.org'],
+    ];
+
+    it('each registered renewal figure points at the board it describes', () => {
+        for (const figure of NP_CERTIFICATION_RENEWAL.figures) {
+            const board = BOARD_HOSTS.find(([pattern]) => pattern.test(figure.claim));
+            if (!board) continue;
+            expect(new URL(figure.sourceUrl).hostname, figure.claim).toBe(board[1]);
+        }
+    });
+
+    it('cites both ANCC handbooks, so a reader on either side of the change date finds their rules', () => {
+        const urls = NP_CERTIFICATION_RENEWAL.sources.map((source) => source.url);
+        expect(urls).toContain(ANSWER_SOURCES.anccRenewalHandbook.url);
+        expect(urls).toContain(ANSWER_SOURCES.anccRenewalHandbook2027.url);
     });
 });
