@@ -43,6 +43,9 @@ export const PAGE_MODIFIED = '2026-12-04';
 /** The day Indeed's own employer pricing page was read for this page. */
 export const INDEED_READ_ON = '2026-12-04';
 
+/** The day the unread boards were retried and LinkedIn's employer page was read. */
+export const RETRY_READ_ON = '2026-12-06';
+
 const NP = brand.niche.short;
 const NP_PROSE = brand.niche.descriptor;
 const NP_SENTENCE = NP_PROSE.charAt(0).toUpperCase() + NP_PROSE.slice(1);
@@ -56,6 +59,8 @@ const INDEED_SEARCH = 'https://www.indeed.com/jobs?q=nurse+practitioner';
 
 const AUG = formatGuideDate(COMPARE_REVIEW_DATE);
 const DEC = formatGuideDate(INDEED_READ_ON);
+const DEC6 = formatGuideDate(RETRY_READ_ON);
+const LINKEDIN_EMPLOYERS = 'https://business.linkedin.com/talent-solutions/post-jobs';
 
 const QUICK_ANSWER =
     `${NP_SENTENCE} job boards fall into three groups: ${NP}-only boards, association boards and general job sites. ` +
@@ -67,7 +72,7 @@ const DISCLOSURE =
     `ranking. ${brand.name} is operated by ${brand.legal.entityName}. We state our own limits the same way: a young board ` +
     'with fewer listings than the general sites.';
 
-const NOT_READ = `Not read for this page: the board's site did not load for our review on ${DEC}.`;
+const NOT_READ = `Not read for this page: the board's site did not load for our reviews on ${DEC} and ${DEC6}.`;
 
 const link = (text: string, href: string): Rich => [{ text, href }];
 
@@ -128,19 +133,24 @@ const COMPARE: GuideSection = {
                 },
                 {
                     label: 'LinkedIn',
-                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC]],
+                    cells: [
+                        ['A professional network with job posting. Its employer page offers Hiring Pro for occasional hiring and Job Slots for year-round hiring.'],
+                        [NOT_READ],
+                        ['No price is listed on its employer page, which says pricing varies with the roles, the location and the number of hires.'],
+                        [DEC6],
+                    ],
                 },
                 {
                     label: 'Health eCareers',
-                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC]],
+                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC6]],
                 },
                 {
                     label: 'DocCafe',
-                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC]],
+                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC6]],
                 },
                 {
                     label: 'PracticeMatch',
-                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC]],
+                    cells: [[NOT_READ], [NOT_READ], [NOT_READ], [DEC6]],
                 },
             ],
         },
@@ -148,7 +158,7 @@ const COMPARE: GuideSection = {
             kind: 'paragraph',
             content: [
                 'Prices and wording on every board change, so treat each cell as a snapshot from the day beside it and check the ',
-                "board's own page before you decide. We list the last boards in the table by name only because we could not read them for this page; ",
+                "board's own page before you decide. We list the boards marked not read by name only because their pages would not load for us; ",
                 'that is not a statement about them.',
             ],
         },
@@ -257,6 +267,7 @@ const SOURCES: readonly SourceLink[] = [
     { label: 'AANP JobCenter: employer pricing', url: AANP_PRICING, note: `the single posting price, read ${AUG}` },
     { label: 'ENP Network: nurse practitioner jobs', url: ENP_JOBS, note: `what the network offers, read ${AUG}` },
     { label: 'ENP Network: for employers', url: ENP_EMPLOYERS, note: `the starting posting price, read ${AUG}` },
+    { label: 'LinkedIn: post a job', url: LINKEDIN_EMPLOYERS, note: `the two posting options and the pricing answer, read ${DEC6}` },
     { label: 'Indeed: how pricing works', url: INDEED_PRICING, note: `free jobs, sponsored job pricing, read ${DEC}` },
     { label: 'Indeed: nurse practitioner job search', url: INDEED_SEARCH, note: `the search filters, read ${AUG}` },
 ];
@@ -268,7 +279,7 @@ const FIGURES: readonly VerifiedFigure[] = [
     { text: '$389', claim: 'ENP Network job posting starting price', sourceUrl: ENP_EMPLOYERS },
     { text: 'three', claim: 'free Indeed jobs per calendar month', sourceUrl: INDEED_PRICING },
     { text: formatGuideDate(COMPARE_REVIEW_DATE), claim: 'day the AANP JobCenter and ENP Network pages were read', sourceUrl: AANP_HOME },
-    { text: formatGuideDate(INDEED_READ_ON), claim: 'day Indeed pricing page was read, and the day other boards failed to load', sourceUrl: INDEED_PRICING },
+    { text: formatGuideDate(INDEED_READ_ON), claim: 'day Indeed pricing page was read, and the first day other boards failed to load', sourceUrl: INDEED_PRICING },
 ];
 
 export const NP_JOB_BOARDS: GuideContent = {
@@ -299,7 +310,7 @@ export const NP_JOB_BOARDS: GuideContent = {
     sources: SOURCES,
     sourcesNote:
         `Claims about the AANP JobCenter and ENP Network were read from their own pages on ${COMPARE_REVIEW_DATE_LABEL}, ` +
-        `and Indeed's pricing on ${DEC}. On ${DEC} the pages of the AANP JobCenter, ENP Network, LinkedIn, Health eCareers, ` +
+        `and Indeed's pricing on ${DEC}. LinkedIn's employer page was read on ${DEC6}. On ${DEC} and again on ${DEC6} the pages of the AANP JobCenter, ENP Network, Health eCareers, ` +
         'DocCafe and PracticeMatch would not load for a re-read, so no later check is claimed for them. Boards change ' +
         'their prices and terms, so confirm on the board before you rely on a cell.',
     figures: FIGURES,
