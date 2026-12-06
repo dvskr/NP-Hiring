@@ -936,14 +936,22 @@ describe('nurse-practitioner-job-boards: every claim about another board is date
     it('every row names the day its own page was read in its last cell', () => {
         for (const row of rows.slice(1)) {
             const lastCell = plainText(row.cells[row.cells.length - 1]);
-            expect(lastCell, row.label).toMatch(/(August 6|December 4), 2026/);
+            expect(lastCell, row.label).toMatch(/(August 6|December 4|December 6), 2026/);
         }
     });
 
     it('a board whose page did not load carries no claim, only the not-read notice', () => {
-        for (const row of rows.filter((r) => ['LinkedIn', 'Health eCareers', 'DocCafe', 'PracticeMatch'].includes(r.label))) {
+        for (const row of rows.filter((r) => ['Health eCareers', 'DocCafe', 'PracticeMatch'].includes(r.label))) {
             for (const cell of row.cells.slice(0, 3)) expect(plainText(cell), row.label).toMatch(/^Not read for this page/);
         }
+    });
+
+    it('LinkedIn states only what its employer page said: no price, and no job seeker claim', () => {
+        const row = rows.find((r) => r.label === 'LinkedIn');
+        expect(row).toBeDefined();
+        expect(plainText(row!.cells[1])).toMatch(/^Not read for this page/);
+        expect(plainText(row!.cells[2])).toContain('No price is listed');
+        expect(plainText(row!.cells[3])).toContain('December 6, 2026');
     });
 
     it('prices are the ones the sources printed', () => {
