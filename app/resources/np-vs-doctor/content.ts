@@ -159,9 +159,9 @@ const LICENSURE: GuideSection = {
         {
             kind: 'paragraph',
             content: [
-                `Licensing for ${NP}s is state by state. Read your state's guide to the APRN application, fees and ` +
-                    'continuing education in the ',
-                { text: `${NP} license guides`, href: '/blog' },
+                `Licensing for ${NP}s is state by state. Find your state's board and its guide to the APRN application, fees ` +
+                    'and continuing education in ',
+                { text: `${NP} license requirements by state`, href: '/resources/np-license-by-state' },
                 '.',
             ],
         },
@@ -275,6 +275,14 @@ const DNP: GuideSection = {
                     'nursing doctorate, which AACN describes as a terminal degree in nursing practice. It is not a medical ' +
                     'degree such as an MD or DO, and it does not change the license: the state board of nursing licenses the ' +
                     `${NP} role and population focus, and state law sets the scope of practice whatever the degree.`,
+            ],
+        },
+        {
+            kind: 'paragraph',
+            content: [
+                "For how a master's and a DNP compare for certification and licensure, and what BLS reports about DNP pay, see ",
+                { text: `DNP vs ${NP}`, href: '/resources/dnp-vs-np' },
+                '.',
             ],
         },
     ],
@@ -430,6 +438,16 @@ export const NP_VS_DOCTOR: GuideContent = {
             href: '/resources/np-vs-pa',
             title: `${NP} vs PA`,
             description: `How ${NP} and physician assistant education, certification, authority and pay compare.`,
+        },
+        {
+            href: '/resources/np-vs-rn',
+            title: `${NP} vs RN`,
+            description: 'Nurse practitioner and registered nurse licenses, duties and pay, with both BLS medians by state.',
+        },
+        {
+            href: '/resources/dnp-vs-np',
+            title: `DNP vs ${NP}`,
+            description: "How a master's and a DNP compare for certification and licensure, and what BLS reports about pay.",
         },
         {
             href: '/scope-of-practice',

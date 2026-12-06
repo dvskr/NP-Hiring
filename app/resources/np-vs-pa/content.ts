@@ -601,6 +601,16 @@ export const NP_VS_PA: GuideContent = {
             description: 'The NP role, the path to practice, certification boards, specialties and pay.',
         },
         {
+            href: '/resources/np-vs-rn',
+            title: `${NP} vs RN`,
+            description: 'Nurse practitioner and registered nurse licenses, duties and pay, with both BLS medians by state.',
+        },
+        {
+            href: '/resources/np-certification-renewal',
+            title: `${NP} certification renewal`,
+            description: 'What ANCC, AANPCB and NCC ask for at renewal, side by side.',
+        },
+        {
             href: '/scope-of-practice',
             title: 'Scope of practice by state',
             description: "Each state's practice authority rule for NPs, with board of nursing links.",

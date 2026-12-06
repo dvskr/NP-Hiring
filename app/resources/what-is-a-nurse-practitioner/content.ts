@@ -240,6 +240,14 @@ const NP_VS_RN: GuideSection = {
                 '.',
             ],
         },
+        {
+            kind: 'paragraph',
+            content: [
+                `For ${NP} and RN side by side, with licenses, the nurse compact and both BLS medians for every state and DC, see `,
+                { text: `${NP} vs RN`, href: '/resources/np-vs-rn' },
+                '.',
+            ],
+        },
     ],
 };
 
@@ -290,7 +298,9 @@ const BECOME: GuideSection = {
                     title: 'Get a state APRN license',
                     detail: [
                         'Apply to the board of nursing in the state where you will practice. BLS notes that most states require ' +
-                            'national certification to become licensed and use an APRN title.',
+                            'national certification to become licensed and use an APRN title. Every state board is linked in ',
+                        { text: `${NP} license requirements by state`, href: '/resources/np-license-by-state' },
+                        '.',
                     ],
                 },
             ],
@@ -348,6 +358,14 @@ const CERTIFICATION: GuideSection = {
                 "Pediatric, neonatal and women's health NPs certify through other national boards, and the ",
                 { text: 'NP certification overview', href: '/blog/np-certification-overview' },
                 ' maps each credential to its board.',
+            ],
+        },
+        {
+            kind: 'paragraph',
+            content: [
+                'For what each board asks for at renewal, see ',
+                { text: `${NP} certification renewal requirements`, href: '/resources/np-certification-renewal' },
+                '.',
             ],
         },
     ],
@@ -601,6 +619,14 @@ const DNP_VS_NP: GuideSection = {
                     'medical degree such as an MD or DO.',
             ],
         },
+        {
+            kind: 'paragraph',
+            content: [
+                "For how a master's and a DNP compare for certification and licensure, and what BLS reports about DNP pay, see ",
+                { text: `DNP vs ${NP}`, href: '/resources/dnp-vs-np' },
+                '.',
+            ],
+        },
     ],
 };
 
@@ -793,6 +819,16 @@ export const WHAT_IS_A_NURSE_PRACTITIONER: GuideContent = {
             href: '/resources/np-vs-pa',
             title: `${NP} vs PA`,
             description: 'Education, clinical hours, certification, practice authority and pay, side by side.',
+        },
+        {
+            href: '/resources/np-vs-rn',
+            title: `${NP} vs RN`,
+            description: 'Licenses, education, duties and pay, with both BLS medians for every state and DC.',
+        },
+        {
+            href: '/resources/dnp-vs-np',
+            title: `DNP vs ${NP}`,
+            description: "How a master's and a DNP compare for certification and licensure, and what BLS reports about pay.",
         },
         {
             href: '/blog/what-is-an-aprn',
