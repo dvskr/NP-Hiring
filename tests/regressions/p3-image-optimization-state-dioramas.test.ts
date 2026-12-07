@@ -17,6 +17,9 @@
  *     27 leftovers (rejected .svg recreations, superseded -v3/-v4/-v5 artwork,
  *     -512/-1120 widths from an earlier CSS size, and 4 byte-identical
  *     duplicates of the -v2 seeker steps) were pruned: 1,133,958 bytes.
+ *     On 2026-12-07 the home page steps moved to public/images/berry/steps
+ *     (lifted off their painted ground), and the 61 files only they used
+ *     went too: 1,142,670 bytes. /faq and /about still show painted ones.
  *
  * Pins:
  *  1. Every slug the site can render still resolves to a file on disk at
@@ -204,29 +207,23 @@ describe('P3 #10: public/images/how-it-works carries no unreachable file', () =>
   function requestableNames(): Set<string> {
     const names = new Set<string>();
 
-    // components/EmployerHowItWorks.tsx + app/faq/page.tsx serve the employer
-    // steps from an exact-DPR ladder; the widths come from the component's own
-    // STEP_SIZES so this cannot drift from what the browser asks for.
-    const ehw = fs.readFileSync(path.join(ROOT, 'components/EmployerHowItWorks.tsx'), 'utf8');
-    const stepSizes = JSON.parse(/const STEP_SIZES = (\[[^\]]+\])/.exec(ehw)![1]) as number[];
-    const bases = [...ehw.matchAll(/base: '(step-employer-[a-z]+)'/g)].map((m) => m[1]);
-    expect(stepSizes.length).toBe(8);
-    expect(bases.length).toBe(4);
-    for (const base of bases) {
-      names.add(`${base}.webp`); // ladder source (regen-image-ladders REGISTRY)
-      for (const w of stepSizes) names.add(`${base}-${w}.webp`);
-    }
+    // app/faq/page.tsx serves its hero from an exact-DPR ladder; the widths
+    // come from the page's own srcSet, so this cannot drift from what the
+    // browser asks for.
+    const faq = fs.readFileSync(path.join(ROOT, 'app/faq/page.tsx'), 'utf8');
+    const ladder = /srcSet=\{(\[[^\]]+\])\s*\n?\s*\.map\(\(w\) => `\/images\/how-it-works\/(step-employer-[a-z]+)-\$\{w\}\.webp/.exec(faq)!;
+    const widths = JSON.parse(ladder[1]) as number[];
+    expect(widths.length).toBe(8);
+    for (const w of widths) names.add(`${ladder[2]}-${w}.webp`);
 
-    // components/FeaturedJobs.tsx serves the four seeker steps at 80 CSS px.
-    const fj = fs.readFileSync(path.join(ROOT, 'components/FeaturedJobs.tsx'), 'utf8');
-    const seekerWidths = JSON.parse(
-      /srcSet=\{(\[[^\]]+\])\s*\n?\s*\.map\(\(w\) => `\/images\/how-it-works\/seeker-step/.exec(fj)![1],
-    ) as number[];
-    expect(seekerWidths.length).toBe(8);
-    for (let i = 1; i <= 4; i += 1) {
-      names.add(`seeker-step${i}-v2.webp`);
-      for (const w of seekerWidths) names.add(`seeker-step${i}-v2-${w}.webp`);
-    }
+    // The ladder sources scripts/regen-image-ladders.mjs still reads here.
+    // REGISTRY means WIRED, so a registered source without a srcSet
+    // consumer leaves its rungs unreachable and fails the orphan check.
+    const regen = fs.readFileSync(path.join(ROOT, 'scripts/regen-image-ladders.mjs'), 'utf8');
+    const from = regen.indexOf('const REGISTRY = [');
+    const registry = regen.slice(from, regen.indexOf('];', from));
+    for (const m of registry.matchAll(/src: 'public\/images\/how-it-works\/([a-z0-9-]+\.webp)'/g)) names.add(m[1]);
+    expect(names.has(`${ladder[2]}.webp`), 'the /faq ladder has its source in REGISTRY').toBe(true);
     return names;
   }
 
@@ -261,10 +258,17 @@ describe('P3 #10: public/images/how-it-works carries no unreachable file', () =>
     const orphans = fs
       .readdirSync(HIW_DIR)
       .filter((f) => !requestable.has(f) && !corpus.some((text) => text.includes(f)));
-    // 27 such files shipped before this pass (1,133,958 bytes): rejected .svg
-    // recreations, superseded -v3/-v4/-v5 artwork, -512/-1120 widths left from
-    // an earlier CSS size, and 4 byte-identical copies of the -v2 seeker steps.
+    // 27 such files shipped before the first pass (1,133,958 bytes): rejected
+    // .svg recreations, superseded -v3/-v4/-v5 artwork, -512/-1120 widths left
+    // from an earlier CSS size, and 4 byte-identical copies of the -v2 seeker
+    // steps. 61 more went on 2026-12-07 with the old home page steps.
     expect(orphans, 'unreferenced image variants are repo + deploy weight').toEqual([]);
+  });
+
+  it('the home page steps are drawn from public/images/berry/steps, not from here', () => {
+    for (const rel of ['components/FeaturedJobs.tsx', 'components/EmployerHowItWorks.tsx']) {
+      expect(fs.readFileSync(path.join(ROOT, rel), 'utf8'), rel).not.toContain('/images/how-it-works/');
+    }
   });
 
   it('kept step-employer-track-v5.webp, which /about still renders', () => {

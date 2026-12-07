@@ -21,7 +21,9 @@ describe('home page footer pull', () => {
 
   it('pads the FAQ band by the same 48px the footer rises', () => {
     expect(faq).toMatch(
-      /\.hp-faq-wrap \{\s*background: #DCEFE3;\s*padding: clamp\(52px, 4\.6vw, 66px\) clamp\(20px, 5vw, 96px\) calc\(clamp\(52px, 4\.6vw, 66px\) \+ 48px\);/,
+      // The home bands share one box (app/globals.css --be-band-*); the
+      // bottom is the shared padding plus the pull.
+      /\.hp-faq-wrap \{\s*background: #DCEFE3;\s*padding: var\(--be-band-pad-y\) var\(--be-band-gutter\) calc\(var\(--be-band-pad-y\) \+ 48px\);/,
     );
   });
 

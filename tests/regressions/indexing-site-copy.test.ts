@@ -588,12 +588,14 @@ describe('CQ-16: copy defects in shared templates', () => {
 describe('L-05 / M-07: homepage and FAQ links', () => {
     it('the join CTA links /signup directly (not /register, which only 308s there)', () => {
         const src = read('components/FeaturedJobs.tsx');
-        expect(src).toContain('<Link href="/signup" className="fjs-join">');
+        // Berry Editorial (2026-12-07): the column became the leaf "How it
+        // works" band, so its classes moved from fjs- to hs-.
+        expect(src).toContain('<Link href="/signup" className="hs-join">');
         expect(src).not.toContain('href="/register"');
     });
 
     it('/for-job-seekers is linked from the homepage and the FAQ', () => {
-        expect(read('components/FeaturedJobs.tsx')).toContain('<Link href="/for-job-seekers" className="fjs-more">');
+        expect(read('components/FeaturedJobs.tsx')).toContain('<Link href="/for-job-seekers" className="hs-more">');
         expect(read('app/faq/page.tsx')).toContain("{ href: '/for-job-seekers', label:");
     });
 

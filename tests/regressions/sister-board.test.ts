@@ -158,8 +158,9 @@ describe('homepage sister band', () => {
         expect(cardRule).toContain('box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07)');
         expect(SISTER_BOARD_BAND_CSS).toMatch(/\.sb-card:focus-visible\s*\{\s*outline: 3px solid #B8185F/);
         expect(SISTER_BOARD_BAND_CSS).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*transition: none;[^}]*\}\s*[^{}]*\{[^}]*transform: none/);
-        // Neighbours: the plum employer band above, the blush blog below.
-        for (const neighbour of ['background-color: #3A1626', 'background-color: #FBE3EC', 'background: #3A1626']) {
+        // Neighbours: the berry employer band above, the blush blog below;
+        // and no plum, the ground of the employer band before Berry Editorial.
+        for (const neighbour of ['background-color: #B8185F', 'background: #B8185F', 'background-color: #3A1626', 'background-color: #FBE3EC', 'background: #3A1626']) {
             expect(SISTER_BOARD_BAND_CSS).not.toContain(neighbour);
         }
         // The band owns its look: nothing from the sticker kit.

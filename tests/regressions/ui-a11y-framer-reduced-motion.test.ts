@@ -67,9 +67,29 @@ describe('B60 — framer-motion components honor prefers-reduced-motion', () => 
         // so nothing in the band loops…
         expect(src).not.toMatch(/infinite/);
         expect(src).not.toContain('@keyframes');
-        // …and the component-scoped stylesheet stills the CTA's lift.
+        // …and the component-scoped stylesheet stills every transition it
+        // owns: the button's lift, the stage picture and words swapping in,
+        // the step tabs, the timer bar behind the step in turn, the numbers.
         expect(src).toMatch(
-            /@media \(prefers-reduced-motion: reduce\) \{\s*\.ehw-cta, \.ehw-arrow \{ transition: none; \}\s*\.ehw-cta:hover, \.ehw-cta:active, \.ehw-cta:hover \.ehw-arrow \{ transform: none; \}\s*\}/,
+            /@media \(prefers-reduced-motion: reduce\) \{\s*\.ehw-cta, \.ehw-arrow, \.ehw-pic, \.ehw-text, \.ehw-tab, \.ehw-tab::before, \.ehw-num \{ transition: none; \}\s*\.ehw-cta:hover, \.ehw-cta:active, \.ehw-cta:hover \.ehw-arrow \{ transform: none; \}\s*\}/,
         );
+    });
+
+    it('EmployerHowItWorks steps take turns by themselves only when motion is allowed', () => {
+        const src = read('components/EmployerHowItWorks.tsx');
+        // `=== false`, not `!reduceMotion`: the hook answers null until it
+        // knows the preference, and an unknown preference must not start
+        // the turns. Out of view, under a pointer or focus, or once a person
+        // has picked a step, they stop as well.
+        expect(src).toContain('const isTimed = hasStage && reduceMotion === false && isInView && !isHeld && !hasPicked;');
+        // The timer bar behind the step in turn runs exactly one turn long.
+        expect(src).toContain('const CYCLE_MS = 4600;');
+        expect(src).toContain('transition: transform 4.6s linear;');
+    });
+
+    it('TopStatesList moves through its states by itself only when motion is allowed', () => {
+        const src = read('components/TopStatesList.tsx');
+        // The same null rule; it also waits while out of view or held.
+        expect(src).toContain('if (reduceMotion !== false || !isInView || isHeld || total < 2) return undefined;');
     });
 });

@@ -6,7 +6,7 @@
  * the served file is any OTHER size, the resample blurs line art. The
  * ladder gives every standard Windows/macOS scaling factor an exact file
  * (1x, 1.25x, 1.5x, 1.75x, 2x, 2.25x, 2.5x, 3x), wired up via srcSet —
- * see components/EmployerHowItWorks.tsx for the consumption pattern.
+ * see the /faq hero in app/faq/page.tsx for the consumption pattern.
  *
  * USAGE
  *   node scripts/regen-image-ladders.mjs
@@ -43,10 +43,9 @@ const DPR_STEPS = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3];
 
 /** Every ladder-served image on the site: source file + CSS display px. */
 const REGISTRY = [
-    { src: 'public/images/how-it-works/step-employer-post.webp', css: 280 },
-    { src: 'public/images/how-it-works/step-employer-reach.webp', css: 280 },
+    // /faq hero. (The home page steps moved to public/images/berry/steps on
+    // 2026-12-07; next/image sizes them, so their ladders were retired.)
     { src: 'public/images/how-it-works/step-employer-browse.webp', css: 280 },
-    { src: 'public/images/how-it-works/step-employer-track.webp', css: 280 },
     // /for-employers comparison-section CTA card
     { src: 'public/images/employers/cta-illustration-v2.webp', css: 260 },
     // /salary-guide "Factors Affecting Salary" icon tiles. NOTE: sources are
@@ -59,11 +58,6 @@ const REGISTRY = [
     { src: 'public/images/salary-guide/factor-employment.webp', css: 48 },
     { src: 'public/images/salary-guide/factor-specialty.webp', css: 48 },
     { src: 'public/images/salary-guide/factor-negotiate.webp', css: 48 },
-    // Homepage "How it works" seeker steps (FeaturedJobs.tsx apricot panel)
-    { src: 'public/images/how-it-works/seeker-step1-v2.webp', css: 80 },
-    { src: 'public/images/how-it-works/seeker-step2-v2.webp', css: 80 },
-    { src: 'public/images/how-it-works/seeker-step3-v2.webp', css: 80 },
-    { src: 'public/images/how-it-works/seeker-step4-v2.webp', css: 80 },
 ];
 
 /**
@@ -81,7 +75,7 @@ const REGISTRY = [
  *   2. `node scripts/regen-image-ladders.mjs public/illustrations/<name>.png <css>`,
  *   3. in the SAME change, replace the raw `<img src>` in `consumer` with a
  *      srcSet over the generated widths (pattern:
- *      components/EmployerHowItWorks.tsx `stepSrcSet`).
+ *      the /faq hero in app/faq/page.tsx).
  *
  * All eleven are 1024×1024 PNG masters rendered at 64–120 CSS px — roughly
  * 400 KB decoded at up to 16x the pixels needed — so the payoff is large.

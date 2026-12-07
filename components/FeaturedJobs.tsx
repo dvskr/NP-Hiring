@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import { displayText } from '@/lib/display-text';
 import { displayJobTitle } from '@/lib/display-job-title';
@@ -9,9 +10,12 @@ import { MapPin, ArrowUpRight } from 'lucide-react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { trackJobListView, buildJobItem } from '@/lib/analytics';
 
-/* ── "How it works" beside "Latest openings", Berry Editorial (2026-12-07).
-   Cream ground. Left: the four seeker steps, each drawing on a round white
-   mat. Right: one white panel listing the newest jobs as numbered rows.
+/* ── "Latest openings", then "How it works", Berry Editorial (2026-12-07).
+   Two bands, each with its own ground and its own layout:
+     1. Latest openings on white paper: a heading column that stays in view
+        beside an editorial list of the newest jobs, one hairline per row.
+     2. How it works on leaf green: the four seeker steps as cream arches in
+        a gentle wave, joined by a dashed route that draws itself.
    Steps keep their original copy; jobs keep the live engine. ── */
 
 interface FeaturedJob {
@@ -40,17 +44,23 @@ function relativeTime(s: string): string {
     return `${Math.floor(d / 30)}mo ago`;
 }
 
-/** Rows the panel lists. */
+/** Rows the list shows. */
 const MAX_ROWS = 8;
 
-/** "01" to "08": the row number, two digits. */
-function rowNumber(index: number): string {
+/** "01" to "08": a row or step number, two digits. */
+function twoDigits(index: number): string {
     return String(index + 1).padStart(2, '0');
 }
 
 const fadeUp = {
     hidden: { opacity: 0, y: 18 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.45 } },
+};
+/* A picture's ancestor fades only: a transform on it can leave Chrome holding
+   a stale low resolution raster of the picture (project memory). */
+const fadeIn = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: 0.55 } },
 };
 const stagger = {
     visible: { transition: { staggerChildren: 0.08 } },
@@ -66,120 +76,58 @@ const STEPS = [
     { title: 'Start Practicing', desc: 'Save jobs, track applications, and follow up with employers, all in one dashboard. Then accept your offer and start your next clinical role.' },
 ];
 
+/* The drawings, lifted off their studio ground (transparent WebP), so each
+   sits straight on its cream arch. */
+const STEP_PICTURES = [1, 2, 3, 4].map((n) => `/images/berry/steps/seeker-step${n}-v2.webp`);
+const SIDE_PICTURE = '/images/berry/scenes/full-time.webp';
+
 /* Static CSS only: NO template interpolations in style blocks (styled-jsx
    dynamic styles deadlock Turbopack's route compile; see project memory). */
 const css = `
-    .fjs-wrap {
-        background: #FFF8F2;
-        padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
-    }
-    .fjs-split {
-        max-width: 1200px;
-        margin: 0 auto;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 48px 60px;
-    }
-    .fjs-col-left {
-        flex: 1 1 400px;
-        min-width: 0;
-    }
-    .fjs-col-right {
-        flex: 1.4 1 520px;
-        min-width: 0;
-        box-sizing: border-box;
-        padding: clamp(14px, 2vw, 28px);
-        border-radius: 32px;
+    /* ═══ 1. Latest openings: white paper ═══ */
+    .lo-wrap {
         background: #FFFFFF;
-        border: 1px solid #EADBD3;
-        box-shadow: 0 26px 52px rgba(58, 22, 38, 0.07);
+        padding: var(--be-band-pad-y) var(--be-band-gutter);
     }
-    .fjs-h2 {
-        margin: 0;
-        font-family: var(--font-heading);
-        font-weight: 400;
-        font-size: clamp(34px, 3.4vw, 48px);
-        line-height: 1.06;
-        letter-spacing: -0.015em;
-        color: #3A1626;
-        text-wrap: balance;
+    .lo-in {
+        max-width: var(--be-band-max);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.6fr);
+        align-items: start;
+        gap: clamp(36px, 5vw, 88px);
     }
-
-    /* ── Steps: each drawing on a round white mat ── */
-    .fjs-spine {
-        list-style: none;
-        margin: clamp(24px, 2.25vw, 32px) 0 0;
-        padding: 0;
+    .lo-side {
+        position: sticky;
+        top: 112px;
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 20px;
     }
-    .fjs-step {
-        display: flex;
-        align-items: flex-start;
-        gap: 22px;
-    }
-    .fjs-stimg-wrap {
-        flex: 0 0 auto;
-        width: clamp(76px, 7.5vw, 108px);
-        height: clamp(76px, 7.5vw, 108px);
-        box-sizing: border-box;
-        padding: 5px;
-        border-radius: 50%;
-        background: #FFFFFF;
-        box-shadow: 0 10px 24px rgba(58, 22, 38, 0.09);
-    }
-    .fjs-stimg-wrap img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-        background: #C7D8C5;
-    }
-    .fjs-stbody {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding-top: 6px;
-    }
-    .fjs-stnum {
-        margin: 0;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #23704E;
-    }
-    .fjs-sttl {
+    .lo-h2 {
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: 22px;
-        line-height: 1.2;
+        font-size: clamp(38px, 4.3vw, 66px);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
         color: #3A1626;
     }
-    .fjs-stxt {
+    .lo-h2 em { font-style: normal; color: #B8185F; }
+    .lo-sub {
         margin: 0;
-        font-size: 15.5px;
+        max-width: 30ch;
+        font-size: 17px;
         line-height: 1.55;
         color: #6B4655;
     }
-
-    /* ── CTA ── */
-    .fjs-cta-row {
-        margin-top: clamp(28px, 2.6vw, 36px);
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px 26px;
-    }
-    .fjs-join {
+    .lo-all {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         min-height: 52px;
-        padding: 0 28px;
+        padding: 0 26px;
         border-radius: 999px;
         background: #B8185F;
         color: #FFFFFF;
@@ -189,124 +137,98 @@ const css = `
         box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.18);
         transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .fjs-join:hover { background: #9C134F; transform: translateY(-2px); }
-    .fjs-join:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 6px 14px rgba(184, 24, 95, 0.14); }
-    .fjs-more {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        font-size: 16px;
-        font-weight: 700;
-        color: #B8185F;
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 5px;
+    .lo-all:hover { background: #9C134F; transform: translateY(-2px); }
+    .lo-all:active { transform: translateY(2px); box-shadow: 0 6px 14px rgba(184, 24, 95, 0.14); }
+    .lo-all:focus-visible, .lo-job:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+    .lo-arch {
+        position: relative;
+        width: min(100%, 290px);
+        aspect-ratio: 4 / 5;
+        margin-top: 14px;
+        /* A half circle on top: half the width is 40% of the height. */
+        border-radius: 50% 50% 28px 28px / 40% 40% 28px 28px;
+        background: #DCEFE3;
+        overflow: hidden;
     }
-    .fjs-more:hover { color: #9C134F; }
-    .fjs-more:focus-visible, .fjs-join:focus-visible, .fjs-all:focus-visible {
-        outline: 3px solid #B8185F;
-        outline-offset: 3px;
-    }
+    .lo-arch img { object-fit: cover; object-position: center bottom; }
 
-    /* ── Latest openings: numbered rows in one white panel ── */
-    .fjs-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px 20px;
-        padding: 2px 10px 12px;
-    }
-    .fjs-latest {
-        margin: 0;
-        font-family: var(--font-heading);
-        font-weight: 400;
-        font-size: clamp(28px, 2.5vw, 36px);
-        line-height: 1.1;
-        letter-spacing: -0.01em;
-        color: #3A1626;
-    }
-    .fjs-all {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-height: 44px;
-        font-size: 16px;
-        font-weight: 700;
-        color: #B8185F;
-        text-decoration: none;
-    }
-    .fjs-all:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .fjs-list {
+    .lo-list {
         list-style: none;
         margin: 0;
         padding: 0;
+        border-bottom: 1px solid #EADBD3;
     }
-    .fjs-row { border-top: 1px solid #EADBD3; }
-    .fjs-job {
+    .lo-row { border-top: 1px solid #EADBD3; }
+    .lo-job {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: 2.5em minmax(0, 1fr) minmax(0, auto) 46px;
         align-items: center;
-        gap: 4px 16px;
-        padding: 13px 10px;
-        border-radius: 18px;
+        gap: 6px clamp(14px, 1.7vw, 24px);
+        padding: clamp(15px, 1.5vw, 21px) 14px;
+        border-radius: 22px;
         text-decoration: none;
         color: #3A1626;
         transition: background-color 0.18s ease;
     }
-    .fjs-job:hover { background: #FBE3EC; }
-    .fjs-job:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
-    .fjs-num {
+    .lo-job:hover { background: #FBE3EC; }
+    .lo-num {
         align-self: start;
-        min-width: 1.6em;
+        padding-top: 3px;
         font-family: var(--font-heading);
-        font-size: 23px;
-        line-height: 1.25;
+        font-size: 21px;
+        line-height: 1.3;
         color: #B8185F;
     }
-    .fjs-jbody {
+    .lo-body {
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 7px;
     }
-    .fjs-jmeta {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.4;
-        color: #6B4655;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 2px 6px;
-    }
-    .fjs-jmeta strong { font-weight: 700; color: #3A1626; }
-    .fjs-jtitle {
+    .lo-title {
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: 19.5px;
-        line-height: 1.3;
+        font-size: clamp(19.5px, 1.72vw, 25px);
+        line-height: 1.2;
+        letter-spacing: -0.005em;
         color: #3A1626;
     }
-    .fjs-jplace {
+    .lo-meta {
         margin: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 2px 16px;
+        gap: 2px 7px;
         font-size: 14.5px;
+        line-height: 1.4;
         color: #6B4655;
     }
-    .fjs-jplace svg { color: #B8185F; flex: 0 0 auto; }
-    .fjs-jsal {
-        color: #B8185F;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
+    .lo-meta strong { font-weight: 700; color: #3A1626; }
+    .lo-facts {
+        min-width: 0;
+        max-width: 250px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+        font-size: 14.5px;
+        line-height: 1.35;
+        color: #6B4655;
+        text-align: right;
     }
-    .fjs-go {
-        width: 42px;
-        height: 42px;
+    .lo-place { display: inline-flex; align-items: center; gap: 5px; }
+    .lo-place svg { color: #B8185F; flex: 0 0 auto; }
+    .lo-sal {
+        font-size: 16.5px;
+        font-weight: 700;
+        color: #B8185F;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .lo-go {
+        width: 46px;
+        height: 46px;
         border-radius: 50%;
         background: #FBE3EC;
         color: #B8185F;
@@ -315,46 +237,240 @@ const css = `
         justify-content: center;
         transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
     }
-    .fjs-job:hover .fjs-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
-    .fjs-arrow { display: inline-block; transition: transform 0.18s ease; }
-    .fjs-join:hover .fjs-arrow, .fjs-all:hover .fjs-arrow { transform: translate(2px, -2px); }
-    @media (prefers-reduced-motion: reduce) {
-        .fjs-join, .fjs-job, .fjs-go, .fjs-arrow { transition: none; }
-        .fjs-join:hover, .fjs-join:active, .fjs-job:hover .fjs-go,
-        .fjs-join:hover .fjs-arrow, .fjs-all:hover .fjs-arrow { transform: none; }
+    .lo-job:hover .lo-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
+    .lo-arrow { display: inline-block; transition: transform 0.18s ease; }
+    .lo-all:hover .lo-arrow, .hs-join:hover .lo-arrow { transform: translate(2px, -2px); }
+
+    @media (max-width: 980px) {
+        .lo-in { grid-template-columns: minmax(0, 1fr); }
+        .lo-side { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+        .lo-h2 { flex-basis: 100%; }
+        .lo-sub { max-width: 44ch; }
+        .lo-arch { display: none; }
     }
-    @media (max-width: 520px) {
-        .fjs-job { gap: 4px 12px; padding: 12px 6px; }
-        .fjs-num { font-size: 19px; }
-        .fjs-jtitle { font-size: 17.5px; }
-        .fjs-go { width: 36px; height: 36px; }
+    @media (max-width: 760px) {
+        .lo-dot { display: none; }
+        .lo-job {
+            grid-template-columns: 2.1em minmax(0, 1fr) 38px;
+            gap: 6px 10px;
+            padding: 15px 4px;
+        }
+        .lo-num { font-size: 19px; }
+        .lo-facts {
+            grid-column: 2 / 3;
+            grid-row: 2;
+            max-width: none;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px 14px;
+            text-align: left;
+        }
+        .lo-go { grid-column: 3; grid-row: 1 / 3; width: 38px; height: 38px; }
+    }
+
+    /* ═══ 2. How it works: leaf green ═══
+       On the leaf (#23704E): cream #FFF8F2 5.7:1, leaf tint #DCEFE3 5.0:1,
+       apricot #FFDCC6 4.7:1. */
+    .hs-wrap {
+        background: #23704E;
+        color: #FFF8F2;
+        padding: var(--be-band-pad-y) var(--be-band-gutter);
+    }
+    .hs-in { max-width: var(--be-band-max); margin: 0 auto; }
+    .hs-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px 56px;
+    }
+    .hs-h2 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(38px, 4.3vw, 66px);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        color: #FFF8F2;
+    }
+    .hs-h2 em { font-style: normal; color: #FFDCC6; }
+    .hs-lede {
+        margin: 0 0 6px;
+        max-width: 36ch;
+        font-size: 17.5px;
+        line-height: 1.55;
+        color: #DCEFE3;
+    }
+
+    /* The four steps. Every measure is a share of the row's width (the gap,
+       the arch, the wave), so the route drawn over them, an SVG in the same
+       units, lands on the arch tops at any width. */
+    .hs-steps {
+        position: relative;
+        list-style: none;
+        margin: clamp(84px, 8.2vw, 122px) 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 2.6%;
+        row-gap: 34px;
+    }
+    .hs-step {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    /* A percentage margin on a grid item reads the column's width. */
+    .hs-step:nth-child(even) { margin-top: 20%; }
+    .hs-arch {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 5 / 6;
+        margin-bottom: 12px;
+        /* A half circle on top: half the width is 41.67% of the height. */
+        border-radius: 50% 50% 26px 26px / 41.67% 41.67% 26px 26px;
+        background: #FFF8F2;
+        overflow: hidden;
+    }
+    .hs-arch img { object-fit: contain; object-position: center 70%; padding: 14% 8% 4%; }
+    .hs-num {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: clamp(38px, 3.5vw, 54px);
+        line-height: 1;
+        color: #FFDCC6;
+    }
+    .hs-ttl {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(21px, 1.72vw, 25px);
+        line-height: 1.2;
+        color: #FFF8F2;
+    }
+    .hs-txt {
+        margin: 0;
+        font-size: 15.5px;
+        line-height: 1.58;
+        color: #DCEFE3;
+    }
+
+    /* The route: a dashed hop from arch top to arch top. Its box is 1000 by
+       124 units of the row's width, and the first arch top sits 64 units
+       down, so the box is lifted by 64 / 124 of its own height. */
+    .hs-route {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        aspect-ratio: 1000 / 124;
+        transform: translateY(-51.6%);
+        overflow: visible;
+        pointer-events: none;
+    }
+    .hs-route path { fill: none; stroke: #FFDCC6; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1 9; }
+    .hs-route circle { fill: #FFDCC6; }
+    @media screen and (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .hs-route {
+                animation: hs-draw linear both;
+                animation-timeline: view();
+                animation-range: entry 35% cover 42%;
+            }
+        }
+    }
+    @keyframes hs-draw {
+        from { clip-path: inset(-60% 100% -60% 0); }
+        to { clip-path: inset(-60% 0 -60% 0); }
+    }
+
+    .hs-cta-row {
+        margin-top: clamp(40px, 4vw, 60px);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 30px;
+    }
+    /* Cream, not berry: a berry key on leaf green reads as a holiday card. */
+    .hs-join {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 54px;
+        padding: 0 30px;
+        border-radius: 999px;
+        background: #FFF8F2;
+        color: #3A1626;
+        font-size: 16.5px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 14px 28px rgba(9, 38, 25, 0.26);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .hs-join:hover { background: #FFDCC6; transform: translateY(-2px); }
+    .hs-join:active { transform: translateY(1px); }
+    .hs-more {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #FFF8F2;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 5px;
+    }
+    .hs-more:hover { color: #FFDCC6; }
+    .hs-join:focus-visible, .hs-more:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lo-all, .lo-job, .lo-go, .lo-arrow, .hs-join { transition: none; }
+        .lo-all:hover, .lo-all:active, .lo-job:hover .lo-go, .hs-join:hover, .hs-join:active,
+        .lo-all:hover .lo-arrow, .hs-join:hover .lo-arrow { transform: none; }
+    }
+
+    /* Two by two: no wave, no route. */
+    @media (max-width: 1100px) {
+        .hs-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: clamp(34px, 4vw, 48px); }
+        .hs-step:nth-child(even) { margin-top: 0; }
+        .hs-arch { max-width: 300px; }
+        .hs-route { display: none; }
     }
 
     /* ── Phone (760px and narrower), the phone restructure the owner
        approved on 2026-11-27: How it works becomes a compact numbered list.
        The step drawings are left out (data-phone-hide, app/globals.css);
        they load lazily, so a phone never fetches them. Each step's number
-       sits on a round leaf-tint mat: #23704E on #DCEFE3, 5:1. The words
-       "Step N" above each title say the same, so they step aside. ── */
+       sits on a round cream mat: #23704E on #FFF8F2, 5.7:1. The large
+       numeral says the same, so it steps aside. ── */
     @media (max-width: 760px) {
-        .fjs-dot { display: none; }
-        .fjs-spine { counter-reset: fjs-step; gap: 18px; }
-        .fjs-step { counter-increment: fjs-step; gap: 14px; }
-        .fjs-step::before {
-            content: counter(fjs-step);
-            flex: 0 0 40px;
+        .hs-steps { grid-template-columns: minmax(0, 1fr); counter-reset: hs-step; row-gap: 22px; }
+        .hs-step {
+            counter-increment: hs-step;
+            display: grid;
+            grid-template-columns: 40px minmax(0, 1fr);
+            column-gap: 14px;
+            row-gap: 5px;
+        }
+        .hs-step::before {
+            content: counter(hs-step);
+            grid-row: 1 / 3;
+            width: 40px;
             height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            background: #DCEFE3;
+            background: #FFF8F2;
             color: #23704E;
             font-family: var(--font-heading);
             font-size: 19px;
         }
-        .fjs-stnum { display: none; }
-        .fjs-stbody { padding-top: 2px; }
+        .hs-num { display: none; }
+        .hs-ttl, .hs-txt { grid-column: 2; }
+        .hs-ttl { padding-top: 6px; }
     }
 `;
 
@@ -391,125 +507,146 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
 
     return (
         <LazyMotion features={domAnimation}>
-        <section className="fjs-wrap">
             <style>{css}</style>
 
-            <div className="fjs-split">
-
-                {/* ═══ LEFT: how it works ═══ */}
-                <m.div
-                    className="fjs-col-left"
-                    initial={reduceMotion ? false : 'hidden'}
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={stagger}
-                >
-                    <m.h2 variants={fadeUp} className="fjs-h2">
-                        How it works
-                    </m.h2>
-
-                    <ol className="fjs-spine">
-                        {STEPS.map((step, i) => (
-                            /* Plain li, NOT m.li: transform-animated ancestors
-                               can leave Chrome holding a stale low-res raster of
-                               the image (see EmployerHowItWorks + project memory). */
-                            <li key={step.title} className="fjs-step">
-                                {/* A step drawing: left out on a phone, where the step takes a number instead. */}
-                                <div className="fjs-stimg-wrap" data-phone-hide="">
-                                    {/* Exact-DPR ladder (scripts/regen-image-ladders.mjs):
-                                        the mat shows the drawing at up to 98 CSS px. */}
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src={`/images/how-it-works/seeker-step${i + 1}-v2-160.webp`}
-                                        srcSet={[80, 100, 120, 140, 160, 180, 200, 240]
-                                            .map((w) => `/images/how-it-works/seeker-step${i + 1}-v2-${w}.webp ${w}w`)
-                                            .join(', ')}
-                                        sizes="(max-width: 1013px) 66px, 98px"
-                                        alt=""
-                                        width={98}
-                                        height={98}
-                                        loading="lazy"
-                                        decoding="async"
-                                    />
-                                </div>
-                                <div className="fjs-stbody">
-                                    <p className="fjs-stnum">Step {i + 1}</p>
-                                    <p className="fjs-sttl">{step.title}</p>
-                                    <p className="fjs-stxt">{step.desc}</p>
-                                </div>
-                            </li>
-                        ))}
-                    </ol>
-
-                    {/* Indexing audit L-05: /register only 308s to /signup,
-                        so link the destination. M-07: /for-job-seekers is
-                        in the sitemap but had no crawlable link from an
-                        indexable page, and this "How it works" column is
-                        the one place on the homepage that describes it. */}
-                    <m.div variants={fadeUp} className="fjs-cta-row">
-                        <Link href="/signup" className="fjs-join">
-                            Join Now <ArrowUpRight size={17} className="fjs-arrow" aria-hidden="true" />
-                        </Link>
-                        <Link href="/for-job-seekers" className="fjs-more">
-                            How it works for job seekers
-                        </Link>
-                    </m.div>
-                </m.div>
-
-                {/* ═══ RIGHT: latest openings ═══ */}
-                <m.div
-                    className="fjs-col-right"
-                    initial={reduceMotion ? false : 'hidden'}
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={stagger}
-                >
-                    <m.div variants={fadeUp} className="fjs-head">
-                        <p className="fjs-latest">Latest openings</p>
-                        <Link href="/jobs" className="fjs-all">
-                            View all <ArrowUpRight size={16} className="fjs-arrow" aria-hidden="true" />
-                        </Link>
+            {/* ═══ 1. Latest openings ═══ */}
+            <section className="lo-wrap" aria-labelledby="latest-openings-heading">
+                <div className="lo-in">
+                    <m.div
+                        className="lo-side"
+                        initial={reduceMotion ? false : 'hidden'}
+                        whileInView="visible"
+                        viewport={{ once: true }}
+                        variants={stagger}
+                    >
+                        <m.h2 variants={fadeUp} className="lo-h2" id="latest-openings-heading">
+                            Latest <em>openings</em>
+                        </m.h2>
+                        <m.p variants={fadeUp} className="lo-sub">
+                            Posted in the last three days, each with a direct way to apply.
+                        </m.p>
+                        <m.div variants={fadeUp}>
+                            <Link href="/jobs" className="lo-all">
+                                View all jobs <ArrowUpRight size={17} className="lo-arrow" aria-hidden="true" />
+                            </Link>
+                        </m.div>
+                        {/* Decoration beside the list: left out on a phone and on a narrow screen. */}
+                        <m.div variants={fadeIn} className="lo-arch" data-phone-hide="">
+                            <Image src={SIDE_PICTURE} alt="" fill sizes="(max-width: 980px) 1px, 290px" loading="lazy" />
+                        </m.div>
                     </m.div>
 
-                    <ol className="fjs-list" aria-label="Latest openings">
+                    <m.ol
+                        className="lo-list"
+                        aria-label="Latest openings"
+                        initial={reduceMotion ? false : 'hidden'}
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.08 }}
+                        variants={stagger}
+                    >
                         {jobs.slice(0, MAX_ROWS).map((job, index) => {
                             const href = job.slug ? `/jobs/${job.slug}` : `/jobs/${job.id}`;
                             const postedDate = job.originalPostedAt || job.createdAt;
 
                             return (
-                                <m.li key={job.id} variants={fadeUp} className="fjs-row">
-                                    <Link href={href} className="fjs-job">
-                                        <span className="fjs-num" aria-hidden="true">{rowNumber(index)}</span>
-                                        <div className="fjs-jbody">
-                                            <p className="fjs-jmeta">
+                                <m.li key={job.id} variants={fadeUp} className="lo-row">
+                                    <Link href={href} className="lo-job">
+                                        <span className="lo-num" aria-hidden="true">{twoDigits(index)}</span>
+                                        <div className="lo-body">
+                                            <h3 className="lo-title">{displayJobTitle(job.title)}</h3>
+                                            <p className="lo-meta">
                                                 <strong>{displayText(job.employer)}</strong>
                                                 {/* The dots are left out on a phone, where the line wraps and one would start or end it. */}
-                                                {job.jobType && <><span className="fjs-dot" aria-hidden="true">·</span><span>{job.jobType}</span></>}
-                                                <span className="fjs-dot" aria-hidden="true">·</span>
+                                                {job.jobType && <><span className="lo-dot" aria-hidden="true">·</span><span>{job.jobType}</span></>}
+                                                <span className="lo-dot" aria-hidden="true">·</span>
                                                 <span>{mounted ? relativeTime(postedDate) : ''}</span>
                                             </p>
-                                            <h3 className="fjs-jtitle">{displayJobTitle(job.title)}</h3>
-                                            <p className="fjs-jplace">
-                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                                    <MapPin size={15} aria-hidden="true" />
-                                                    {displayText(job.location)}
-                                                </span>
-                                                {job.displaySalary && (
-                                                    <span className="fjs-jsal">{normalizeDisplaySalary(job.displaySalary)}</span>
-                                                )}
-                                            </p>
                                         </div>
-                                        <span className="fjs-go" aria-hidden="true">
-                                            <ArrowUpRight size={18} />
+                                        <div className="lo-facts">
+                                            {job.displaySalary && (
+                                                <span className="lo-sal">{normalizeDisplaySalary(job.displaySalary)}</span>
+                                            )}
+                                            <span className="lo-place">
+                                                <MapPin size={15} aria-hidden="true" />
+                                                {displayText(job.location)}
+                                            </span>
+                                        </div>
+                                        <span className="lo-go" aria-hidden="true">
+                                            <ArrowUpRight size={19} />
                                         </span>
                                     </Link>
                                 </m.li>
                             );
                         })}
+                    </m.ol>
+                </div>
+            </section>
+
+            {/* ═══ 2. How it works ═══ */}
+            <section className="hs-wrap" aria-labelledby="how-it-works-heading">
+                <m.div
+                    className="hs-in"
+                    initial={reduceMotion ? false : 'hidden'}
+                    whileInView="visible"
+                    viewport={{ once: true, amount: 0.12 }}
+                    variants={stagger}
+                >
+                    <div className="hs-head">
+                        <m.h2 variants={fadeUp} className="hs-h2" id="how-it-works-heading">
+                            How it <em>works</em>
+                        </m.h2>
+                        <m.p variants={fadeUp} className="hs-lede">
+                            Four steps from your first search to your first day. Free for job seekers.
+                        </m.p>
+                    </div>
+
+                    <ol className="hs-steps">
+                        {STEPS.map((step, i) => (
+                            /* The li fades only (no transform): see fadeIn. */
+                            <m.li key={step.title} variants={fadeIn} className="hs-step">
+                                {/* A step drawing: left out on a phone, where the step takes a number instead. */}
+                                <div className="hs-arch" data-phone-hide="">
+                                    <Image
+                                        src={STEP_PICTURES[i]}
+                                        alt=""
+                                        fill
+                                        sizes="(max-width: 760px) 1px, 300px"
+                                        loading="lazy"
+                                    />
+                                </div>
+                                <p className="hs-num" aria-hidden="true">{twoDigits(i)}</p>
+                                <h3 className="hs-ttl">{step.title}</h3>
+                                <p className="hs-txt">{step.desc}</p>
+                            </m.li>
+                        ))}
+                        {/* The route between the arch tops. Decoration: after the steps, so
+                            the list still holds four items first for a screen reader. */}
+                        <li aria-hidden="true" role="presentation" style={{ display: 'contents' }}>
+                            <svg className="hs-route" viewBox="0 -24 1000 124" preserveAspectRatio="none" focusable="false">
+                                <path d="M115.3 40C172 -22 312 -8 371.8 86.1C426 8 566 -22 628.3 40C685 -22 825 -8 884.8 86.1" vectorEffect="non-scaling-stroke" />
+                                <circle cx="115.3" cy="40" r="4.2" />
+                                <circle cx="371.8" cy="86.1" r="4.2" />
+                                <circle cx="628.3" cy="40" r="4.2" />
+                                <circle cx="884.8" cy="86.1" r="4.2" />
+                            </svg>
+                        </li>
                     </ol>
+
+                    {/* Indexing audit L-05: /register only 308s to /signup,
+                        so link the destination. M-07: /for-job-seekers is
+                        in the sitemap but had no crawlable link from an
+                        indexable page, and this "How it works" band is
+                        the one place on the homepage that describes it. */}
+                    <m.div variants={fadeUp} className="hs-cta-row">
+                        <Link href="/signup" className="hs-join">
+                            Join Now <ArrowUpRight size={17} className="lo-arrow" aria-hidden="true" />
+                        </Link>
+                        <Link href="/for-job-seekers" className="hs-more">
+                            How it works for job seekers
+                        </Link>
+                    </m.div>
                 </m.div>
-            </div>
-        </section>
+            </section>
         </LazyMotion>
     );
 }

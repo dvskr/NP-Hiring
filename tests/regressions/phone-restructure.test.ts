@@ -313,9 +313,13 @@ describe('big decorative pictures are left out on a phone', () => {
 
     it('the home page states keep their pictures only as small icons', () => {
         const code = readCode('components/TopStatesList.tsx');
-        // Berry Editorial (2026-12-07): on a wider screen the island sits in a
-        // 132px circle on its mat, so it asks for that, not a fifth of the screen.
-        expect(code).toContain('sizes="(max-width: 760px) 52px, 132px"');
+        // Berry Editorial (2026-12-07, second pass): a row's island is a 52px
+        // icon at every width. The one large picture, the stage beside the
+        // list, is hidden at 960px and narrower, and its 1 pixel hint keeps a
+        // phone from fetching a big copy.
+        expect(code).toContain('sizes="52px" loading="lazy"');
+        expect(code).toContain('sizes="(max-width: 960px) 1px, 440px"');
+        expect(code).toMatch(/@media \(max-width: 960px\) \{[^@]*\.tsl-stage-col \{ display: none; \}/);
         expect(code).toMatch(/\.tsl-pic \{[^}]*width: 52px;[^}]*height: 52px;/);
     });
 

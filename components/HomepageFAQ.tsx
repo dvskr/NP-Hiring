@@ -20,12 +20,14 @@
  * Rendered as native <details>/<summary> so every answer is present in the
  * SSR HTML — full parity between schema and visible text, zero client JS.
  *
- * Berry Editorial (2026-12-07): a leaf-tint band. The heading and a round
- * watercolour on the left, the questions on hairline rules on the right,
- * each with a round plus mark that turns into a berry minus when open. The
- * first question is served open on a wide screen; it carries
- * data-phone-fold, so on a phone components/PhoneFold.tsx closes it after
- * load and every question starts closed there, as before.
+ * Berry Editorial (2026-12-07): a leaf-tint band. On the left the heading,
+ * with a watercolour in an apricot speech-bubble shape at the foot of the
+ * column. On the right the questions, set large on hairline rules, each
+ * with a round plus mark that turns into a berry minus; an open question
+ * lifts onto a white card. The first question is served open on a wide
+ * screen; it carries data-phone-fold, so on a phone
+ * components/PhoneFold.tsx closes it after load and every question starts
+ * closed there, as before.
  */
 import Image from 'next/image';
 
@@ -172,8 +174,12 @@ export function buildHomepageFaqs(topStates: readonly StateJobCount[]): FAQItem[
     ];
 }
 
-/* Static CSS only: no template interpolation in style blocks. Answers are
-   #4E3440 on #DCEFE3 (9.3:1); the open mark is white on berry (6.3:1).
+/* Static CSS only: no template interpolation in style blocks.
+
+   Contrast. On leaf tint #DCEFE3: a question is ink #3A1626 (13.2:1), its
+   hover #9C134F (6.7:1), the heading's coloured word leaf #23704E (5.0:1).
+   An open question sits on white, where its answer is #4E3440 (11.1:1).
+   The plus mark is berry on white, and white on berry once open (6.3:1).
 
    The FAQ is the home page's last band. As on the artboard, the plum footer
    (components/Footer.tsx) rises 48px over it so its rounded top corners sit
@@ -185,111 +191,143 @@ const FAQ_CSS = `
 :root:has(.hp-faq-wrap) { --site-footer-pull: -48px; }
 .hp-faq-wrap {
     background: #DCEFE3;
-    padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px) calc(clamp(52px, 4.6vw, 66px) + 48px);
+    padding: var(--be-band-pad-y) var(--be-band-gutter) calc(var(--be-band-pad-y) + 48px);
 }
 .hp-faq-inner {
-    max-width: 1200px;
+    max-width: var(--be-band-max);
     margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 36px 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 40px clamp(40px, 6vw, 104px);
 }
+/* The heading on top, its picture at the foot of the column, beside the
+   last questions. */
 .hp-faq-side {
-    flex: 1 1 380px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-}
-.hp-faq-eyeb {
-    margin: 0;
-    font-size: 15.5px;
-    font-weight: 700;
-    color: #23704E;
+    justify-content: space-between;
+    gap: clamp(26px, 2.8vw, 40px);
 }
 .hp-faq-h2 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(32px, 3.1vw, 44px);
-    line-height: 1.08;
-    letter-spacing: -0.015em;
+    font-size: clamp(38px, 4.3vw, 66px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     color: #3A1626;
     text-wrap: balance;
 }
+.hp-faq-h2 em { font-style: normal; color: #23704E; }
+/* A speech bubble: a circle with one corner left nearly square. */
 .hp-faq-pic {
     position: relative;
-    margin-top: 22px;
-    width: min(100%, 280px);
+    width: min(100%, 340px);
     aspect-ratio: 1 / 1;
-    border-radius: 50%;
+    border-radius: 50% 50% 50% 12%;
     overflow: hidden;
-    background: #9FD2BB;
-    box-shadow: 0 0 0 8px #FFFFFF, 0 24px 44px rgba(35, 112, 78, 0.16);
+    background: #FFDCC6;
 }
-.hp-faq-pic img { object-fit: cover; }
+.hp-faq-pic img {
+    object-fit: contain;
+    box-sizing: border-box;
+    padding: 9%;
+}
 .hp-faq-list {
-    flex: 1.65 1 520px;
     min-width: 0;
+    align-self: start;
     border-bottom: 1px solid #B7D6C2;
 }
+.hp-faq-list:has(.hp-faq-item:last-child[open]) { border-bottom-color: transparent; }
 .hp-faq-item { border-top: 1px solid #B7D6C2; }
+/* An open question lifts onto a white card. The card reaches past the rules
+   on both sides, so its words stay in line with the closed questions. */
+.hp-faq-item[open] {
+    margin: 10px -26px;
+    padding: 4px 26px 0;
+    border-top-color: transparent;
+    border-radius: 30px;
+    background: #FFFFFF;
+    box-shadow: 0 18px 40px rgba(35, 112, 78, 0.13);
+}
+.hp-faq-item:first-child[open] { margin-top: 0; }
+.hp-faq-item[open] + .hp-faq-item { border-top-color: transparent; }
 .hp-faq-item summary {
     cursor: pointer;
     list-style: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
-    min-height: 46px;
+    gap: 24px;
+    min-height: 74px;
     box-sizing: border-box;
-    padding: 10px 2px;
-    font-size: 16.5px;
-    font-weight: 600;
-    line-height: 1.35;
+    padding: 14px 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(19px, 1.6vw, 24px);
+    line-height: 1.24;
     color: #3A1626;
-    border-radius: 12px;
+    border-radius: 18px;
+    transition: color 0.18s ease;
 }
 .hp-faq-item summary::-webkit-details-marker { display: none; }
 .hp-faq-item summary::marker { content: ''; }
-.hp-faq-item summary:hover { color: #B8185F; }
+.hp-faq-item summary:hover { color: #9C134F; }
 .hp-faq-item summary:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; box-shadow: none; }
 .hp-faq-mark {
     flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
-    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #FFFFFF;
-    border: 1px solid #B7D6C2;
     color: #B8185F;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 .hp-faq-mark-v {
     transition: transform 0.25s ease;
     transform-box: fill-box;
     transform-origin: center;
 }
-.hp-faq-item[open] .hp-faq-mark { background: #B8185F; border-color: #B8185F; color: #FFFFFF; }
+.hp-faq-item summary:hover .hp-faq-mark,
+.hp-faq-item[open] .hp-faq-mark { background: #B8185F; color: #FFFFFF; }
 .hp-faq-item[open] .hp-faq-mark-v { transform: rotate(90deg); }
 .hp-faq-answer {
     margin: 0;
-    padding: 2px 58px 16px 2px;
-    font-size: 15px;
-    line-height: 1.62;
+    padding: 0 68px 28px 0;
+    max-width: 68ch;
+    font-size: 16px;
+    line-height: 1.68;
     color: #4E3440;
+}
+/* The answer settles in once, as its question opens. */
+.hp-faq-item[open] .hp-faq-answer { animation: hp-faq-answer-in 0.3s ease both; }
+@keyframes hp-faq-answer-in {
+    from { opacity: 0; transform: translateY(-6px); }
+}
+/* One column: the heading and its picture side by side on top. */
+@media (max-width: 1023px) {
+    .hp-faq-inner { grid-template-columns: minmax(0, 1fr); }
+    .hp-faq-side { flex-direction: row; align-items: center; }
+    .hp-faq-pic { flex: 0 0 auto; width: clamp(150px, 24vw, 220px); }
 }
 @media (max-width: 760px) {
     .hp-faq-pic { display: none; }
-    .hp-faq-answer { padding-right: 2px; }
+    .hp-faq-item summary { min-height: 62px; gap: 14px; padding: 12px 0; font-size: 18px; }
+    .hp-faq-mark { width: 38px; height: 38px; }
+    .hp-faq-item[open] { margin: 8px -12px; padding: 2px 12px 0; border-radius: 24px; }
+    .hp-faq-answer { padding: 0 0 22px; font-size: 15.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hp-faq-mark, .hp-faq-mark-v { transition: none; }
+    .hp-faq-item summary, .hp-faq-mark, .hp-faq-mark-v { transition: none; }
+    .hp-faq-item[open] .hp-faq-answer { animation: none; }
+}
+@media print {
+    .hp-faq-item[open] .hp-faq-answer { animation: none; }
 }
 `;
 
@@ -320,12 +358,16 @@ export default async function HomepageFAQ() {
                 <style>{FAQ_CSS}</style>
                 <div className="hp-faq-inner">
                     <div className="hp-faq-side">
-                        <p className="hp-faq-eyeb">Common Questions</p>
                         <h2 id="home-faq-heading" className="hp-faq-h2">
-                            {brand.niche.long} Career & Job FAQs
+                            {brand.niche.long} Career & Job <em>FAQs</em>
                         </h2>
                         <div className="hp-faq-pic">
-                            <Image src="/images/categories/heroes/outpatient.webp" alt="" fill sizes="280px" />
+                            <Image
+                                src="/images/berry/scenes/outpatient.webp"
+                                alt=""
+                                fill
+                                sizes="(max-width: 760px) 1px, (max-width: 1023px) 220px, 340px"
+                            />
                         </div>
                     </div>
 
@@ -335,7 +377,7 @@ export default async function HomepageFAQ() {
                                 <summary>
                                     {faq.question}
                                     <span aria-hidden="true" className="hp-faq-mark">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
                                             <path d="M5 12h14" />
                                             <path className="hp-faq-mark-v" d="M12 5v14" />
                                         </svg>

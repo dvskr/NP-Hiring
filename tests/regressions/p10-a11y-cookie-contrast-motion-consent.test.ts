@@ -59,9 +59,23 @@ describe('P10 a11y-cookie: colour contrast on the axe-flagged nodes', () => {
         expect(contrast(c, '#FBCFE8')).toBeGreaterThanOrEqual(AA);
     });
 
-    it('home: tool card "Open" label on the white card', () => {
-        const c = ruleColor(read('app/page.tsx'), '.tool-card__open');
-        expect(contrast(c, '#FFFFFF')).toBeGreaterThanOrEqual(AA);
+    it('home: tool tile chip and description on every tile ground', () => {
+        // Berry Editorial (2026-12-07): the tiles lost their "Open" label (an
+        // arrow in a circle, hidden from screen readers, took its place), so
+        // the small words left are each tile's chip and description: on
+        // white, blush and leaf tint tiles, and on the one leaf green tile.
+        const page = read('app/page.tsx');
+        const desc = ruleColor(page, '.tool-tile__desc');
+        for (const ground of ['#FFFFFF', '#FFF8F2', '#FBE3EC', '#DCEFE3']) {
+            expect(contrast(desc, ground), `description on ${ground}`).toBeGreaterThanOrEqual(AA);
+        }
+        const chip = ruleColor(page, '.tool-tile__chip');
+        for (const ground of ['#FFF8F2', '#FFFFFF']) {
+            expect(contrast(chip, ground), `chip on ${ground}`).toBeGreaterThanOrEqual(AA);
+        }
+        const leafTile = '#23704E';
+        expect(contrast(ruleColor(page, '.ftools-cell:nth-child(6) .tool-tile__desc'), leafTile)).toBeGreaterThanOrEqual(AA);
+        expect(contrast(ruleColor(page, '.ftools-cell:nth-child(6) .tool-tile__chip'), leafTile)).toBeGreaterThanOrEqual(AA);
     });
 
     it('site chrome: active desktop nav pill on the Berry Editorial nav bar', () => {

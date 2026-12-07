@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { Building2, Search, type LucideIcon } from 'lucide-react';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { sisterBoard, type SisterBoardCampaign, type SisterBoardPath } from '@/config/sister-board';
 import { sisterBoardUrl } from '@/lib/sister-board';
 import SisterBoardLink from './SisterBoardLink';
@@ -7,13 +8,14 @@ import SisterBoardLink from './SisterBoardLink';
 /* Homepage band routing visitors to the sister board (owner decision
  * 2026-10-12): one card for job seekers, one for employers.
  *
- * Berry Editorial (2026-12-07): a cream band between the plum employer band
- * and the blush blog. A watercolour on the left in a 32px frame (left out on
- * a phone, like the other big decorative pictures), the words and two white
- * paper cards on the right: radius 24, a full 1px hairline, one soft shadow.
- * The seeker chip is deep leaf on leaf tint (5:1), the employer chip berry
- * on blush (5.2:1). The band owns its styles; it takes nothing from the
- * sticker kit.
+ * Berry Editorial (2026-12-07): a cream band between the berry employer band
+ * and the blush blog. On the left a watercolour, lifted off its painted
+ * ground, in a leaf tint circle with an apricot circle behind it (left out on
+ * a phone, like the other big decorative pictures); on the right the words
+ * and two white paper cards: radius 24, a full 1px hairline, one soft shadow,
+ * each with a drawing from the site's icon family. The seeker chip is deep
+ * leaf on leaf tint (5:1), the employer chip berry on blush (5.2:1). The band
+ * owns its styles; it takes nothing from the sticker kit.
  *
  * The section carries data-sister-board: the E2E donor-copy guards skip that
  * marker and nothing else, because this band names the other board on purpose.
@@ -23,29 +25,40 @@ import SisterBoardLink from './SisterBoardLink';
 export const SISTER_BOARD_BAND_CSS = `
   .sb-wrap {
     background-color: #FFF8F2;
-    padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
+    padding: var(--be-band-pad-y) var(--be-band-gutter);
   }
   .sb-inner {
-    max-width: 1200px;
+    max-width: var(--be-band-max);
     margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     align-items: center;
-    gap: 40px 56px;
+    gap: 40px clamp(36px, 5vw, 84px);
   }
+  /* The picture: a leaf tint circle on an apricot one, set a little apart. */
   .sb-pic {
     position: relative;
-    flex: 1 1 360px;
-    min-width: 0;
+    width: min(100%, 440px);
+    justify-self: center;
     aspect-ratio: 1 / 1;
-    border-radius: 32px;
-    overflow: hidden;
-    background: #F0D399;
-    box-shadow: 0 26px 52px rgba(58, 22, 38, 0.10);
   }
-  .sb-pic img { object-fit: cover; }
+  .sb-pic::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #FFDCC6;
+    transform: translate(5.5%, 5.5%);
+  }
+  .sb-pic__in {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #DCEFE3;
+  }
+  .sb-pic__in img { object-fit: contain; box-sizing: border-box; padding: 10%; }
   .sb-main {
-    flex: 1.5 1 520px;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -62,22 +75,22 @@ export const SISTER_BOARD_BAND_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(32px, 3.2vw, 46px);
-    line-height: 1.08;
-    letter-spacing: -0.015em;
+    font-size: clamp(34px, 3.7vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
     color: #3A1626;
     text-wrap: balance;
   }
   .sb-lede {
     margin: 0;
-    max-width: 620px;
-    font-size: 17px;
+    max-width: 640px;
+    font-size: 17.5px;
     line-height: 1.6;
     color: #6B4655;
   }
   .sb-grid {
     list-style: none;
-    margin: 14px 0 0;
+    margin: 18px 0 0;
     padding: 0;
     width: 100%;
     display: grid;
@@ -102,6 +115,21 @@ export const SISTER_BOARD_BAND_CSS = `
   }
   .sb-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13); }
   .sb-card:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+  .sb-card__top {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sb-card__icon { display: flex; margin: -4px -6px 0 0; }
+  .sb-card__icon--seekers { --bi-wash: #DCEFE3; }
+  .sb-card__icon .bi-w {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sb-card:hover .sb-card__icon .bi-w { transform: scale(1.14) rotate(-8deg); }
   .sb-card__chip {
     display: inline-flex;
     align-items: center;
@@ -137,8 +165,13 @@ export const SISTER_BOARD_BAND_CSS = `
   .sb-arrow { display: inline-block; transition: transform 0.18s ease; }
   .sb-card:hover .sb-arrow { transform: translateX(3px); }
   @media (prefers-reduced-motion: reduce) {
-    .sb-card, .sb-arrow { transition: none; }
-    .sb-card:hover, .sb-card:hover .sb-arrow { transform: none; }
+    .sb-card, .sb-arrow, .sb-card__icon .bi-w { transition: none; }
+    .sb-card:hover, .sb-card:hover .sb-arrow, .sb-card:hover .sb-card__icon .bi-w { transform: none; }
+  }
+  /* One column: the picture, smaller, on top of the words. */
+  @media (max-width: 1023px) {
+    .sb-inner { grid-template-columns: minmax(0, 1fr); }
+    .sb-pic { width: min(72%, 340px); justify-self: start; }
   }
 `;
 
@@ -146,6 +179,8 @@ interface BandCard {
     path: SisterBoardPath;
     campaign: SisterBoardCampaign;
     icon: LucideIcon;
+    /** The card's drawing, from the site's icon family. */
+    drawing: BerryIconName;
     /** Chip colour: leaf for seekers, berry for employers. */
     tone: 'seekers' | 'employers';
     chip: string;
@@ -157,8 +192,8 @@ interface BandCard {
 const { home } = sisterBoard.copy;
 
 const CARDS: readonly BandCard[] = [
-    { path: 'jobs', campaign: 'homeSeekers', icon: Search, tone: 'seekers', ...home.seekerCard },
-    { path: 'employers', campaign: 'homeEmployers', icon: Building2, tone: 'employers', ...home.employerCard },
+    { path: 'jobs', campaign: 'homeSeekers', icon: Search, drawing: 'search', tone: 'seekers', ...home.seekerCard },
+    { path: 'employers', campaign: 'homeEmployers', icon: Building2, drawing: 'megaphone', tone: 'employers', ...home.employerCard },
 ];
 
 const HEADING_ID = 'sister-board-heading';
@@ -170,12 +205,14 @@ export default function SisterBoardBand() {
 
             <div className="sb-inner">
                 <div className="sb-pic" data-phone-hide="">
-                    <Image
-                        src="/images/categories/heroes/telehealth.webp"
-                        alt="Watercolour of a clinician at a desk on a video visit with a patient, beside a sunny window"
-                        fill
-                        sizes="(max-width: 1023px) 100vw, 470px"
-                    />
+                    <div className="sb-pic__in">
+                        <Image
+                            src="/images/berry/scenes/telehealth.webp"
+                            alt="Watercolour of a clinician at a desk on a video visit with a patient, beside a sunny window"
+                            fill
+                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 340px, 440px"
+                        />
+                    </div>
                 </div>
 
                 <div className="sb-main">
@@ -195,9 +232,14 @@ export default function SisterBoardBand() {
                                         className="sb-card"
                                         labelledBy={titleId}
                                     >
-                                        <span className={`sb-card__chip sb-card__chip--${card.tone}`}>
-                                            <CardIcon size={16} strokeWidth={2.3} aria-hidden="true" />
-                                            {card.chip}
+                                        <span className="sb-card__top">
+                                            <span className={`sb-card__chip sb-card__chip--${card.tone}`}>
+                                                <CardIcon size={16} strokeWidth={2.3} aria-hidden="true" />
+                                                {card.chip}
+                                            </span>
+                                            <span className={`sb-card__icon sb-card__icon--${card.tone}`}>
+                                                <BerryIcon name={card.drawing} size={62} />
+                                            </span>
                                         </span>
                                         <h3 id={titleId} className="sb-card__title">{card.title}</h3>
                                         <p className="sb-card__desc">{card.desc}</p>

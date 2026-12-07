@@ -30,6 +30,11 @@
  *   hero-performance          1040x560 ← illustrations/clay-stat-views.png       (cover)
  *   hero-draft-saved          1040x560 ← illustrations/spot-saved.png            (cover)
  *
+ * (2026-12-07: seeker-step2-v2, seeker-step3-v2 and step-employer-post,
+ * -reach and -track left public/ when the home page steps moved to
+ * public/images/berry/steps. The PNGs above are what ship; those sources
+ * stay in git history.)
+ *
  * `contain` fills the letterbox with the artwork's own sampled corner colour
  * (materialise the extract before .stats() — see components/StateImage.tsx);
  * `cover` is used where the subject is centred with margin to spare.

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, FormEvent } from 'react';
+import { useEffect, useMemo, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,8 +10,11 @@ import { getHeroVariants } from '@/components/header-nav-motion';
 import { brand } from '@/config/brand';
 
 /* Berry Editorial hero (2026-12-07): a split. The words, the search and the
-   clay quick filters on the left, a tall watercolour on the right, and a
-   quiet row of specialty links under both. Nothing sits over the picture. */
+   clay quick filters on the left, a wall of palette shapes on the right (one
+   tall arch that fades through four clinical scenes, a round window, a berry
+   circle and a leaf petal), and a quiet row of specialty links under both.
+   Nothing sits over a picture, and nothing floats or tilts: the wall is a
+   tidy three by three grid. */
 
 /* The clay quick filters keep their own ink. */
 const OXBLOOD = '#7A1C2B';
@@ -108,8 +111,27 @@ export function selectSpecialtyLinks(indexableLandingSlugs: readonly string[]): 
    words a search engine and a screen reader can use. */
 const HERO_HEADING = `${brand.niche.descriptor.charAt(0).toUpperCase()}${brand.niche.descriptor.slice(1)} jobs`;
 
-const HERO_PICTURE_SRC = '/images/categories/heroes/women-health.webp';
-const HERO_PICTURE_ALT = 'Watercolour of a nurse practitioner in a white coat talking with a patient across a small clinic table';
+/* The arch's scenes. Each painting is lifted off its studio ground
+   (public/images/berry/scenes, transparent WebP), so the arch's own apricot
+   shows behind it. The first is the LCP picture: it is in the server HTML,
+   it is never hidden by an entrance, and it is the only one a reader who
+   prefers reduced motion ever loads. The rest mount after first paint and
+   are decoration, so they carry no alt text. */
+const HERO_SCENES = [
+    {
+        src: '/images/berry/scenes/entry-level.webp',
+        alt: 'Watercolour of a new graduate nurse practitioner in a white coat walking a clinic hallway beside a senior colleague',
+    },
+    { src: '/images/berry/scenes/inpatient.webp', alt: '' },
+    { src: '/images/berry/scenes/travel.webp', alt: '' },
+    { src: '/images/berry/scenes/part-time.webp', alt: '' },
+] as const;
+const HERO_ROUND_SRC = '/images/berry/scenes/neonatal.webp';
+const HERO_SCENE_SIZES = '(max-width: 760px) 92vw, (max-width: 1023px) 560px, (max-width: 1700px) 40vw, 700px';
+
+/* How long after first paint the other scenes are asked for. The first fade
+   comes seven seconds into the loop, so they have time to arrive. */
+const HERO_SCENES_DELAY_MS = 2600;
 
 /* Static CSS only: no template interpolation in style blocks (styled-jsx
    dynamic styles deadlock Turbopack). */
@@ -285,23 +307,70 @@ const HERO_CSS = `
     line-height: 1.6;
     color: #6B4655;
 }
-.bh-pic {
-    position: relative;
+/* ── The wall: a three by three grid of palette shapes ── */
+.hw {
     flex: 1 1 400px;
     min-width: 0;
-    aspect-ratio: 7 / 8;
-    border-radius: 32px;
-    overflow: hidden;
-    background: #D9BCB6;
-    box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 16px);
 }
-.bh-pic img {
-    object-fit: cover;
-    animation: bh-drift 26s ease-in-out infinite alternate;
+.hw-t { position: relative; overflow: hidden; }
+/* A half circle on top, small corners below. The arch is two columns wide
+   and the whole wall tall, so half its width is a third of its height. */
+.hw-arch {
+    grid-area: 1 / 1 / 4 / 3;
+    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    background: #FFDCC6;
 }
-@keyframes bh-drift {
-    from { transform: scale(1); }
-    to { transform: scale(1.05); }
+/* A square painting in a tall arch: it fills the height and loses its sides. */
+.hw-scene { object-fit: cover; object-position: center bottom; }
+.hw-scene + .hw-scene { opacity: 0; }
+.hw-arch.is-cycling .hw-scene { animation: hw-fade 28s ease-in-out infinite; }
+.hw-arch.is-cycling .hw-scene:first-child { animation-name: hw-fade-first; }
+.hw-arch.is-cycling .hw-scene:nth-child(2) { animation-delay: 7s; }
+.hw-arch.is-cycling .hw-scene:nth-child(3) { animation-delay: 14s; }
+.hw-arch.is-cycling .hw-scene:nth-child(4) { animation-delay: 21s; }
+@keyframes hw-fade {
+    0% { opacity: 0; }
+    4.3%, 25% { opacity: 1; }
+    29.3%, 100% { opacity: 0; }
+}
+@keyframes hw-fade-first {
+    0%, 25% { opacity: 1; }
+    29.3%, 95.7% { opacity: 0; }
+    100% { opacity: 1; }
+}
+.hw-round {
+    grid-area: 1 / 3 / 2 / 4;
+    border-radius: 50%;
+    background: #FBE3EC;
+}
+.hw-round-in { position: absolute; inset: 5%; }
+.hw-round-in img { object-fit: contain; }
+.hw-dot {
+    grid-area: 2 / 3 / 3 / 4;
+    border-radius: 50%;
+    background: #B8185F;
+}
+.hw-leaf {
+    grid-area: 3 / 3 / 4 / 4;
+    border-radius: 100% 30px 30px 30px;
+    background: #23704E;
+}
+/* The three small shapes pop in after the words; the arch holds the LCP
+   picture, so it never waits for an entrance. */
+@media (prefers-reduced-motion: no-preference) {
+    .hw-round, .hw-dot, .hw-leaf { animation: hw-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .hw-round { animation-delay: 0.18s; }
+    .hw-dot { animation-delay: 0.3s; }
+    .hw-leaf { animation-delay: 0.42s; }
+}
+@keyframes hw-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
 }
 .bh-spec {
     margin-top: clamp(24px, 2.3vw, 40px);
@@ -331,22 +400,22 @@ const HERO_CSS = `
     .bh-sep { display: none; }
     .bh-go { flex: 1 1 100%; }
 }
-@media (min-width: 761px) and (max-width: 1023px) {
-    .bh-pic { aspect-ratio: 5 / 4; }
+@media (max-width: 1023px) {
+    .hw { max-width: 560px; margin: 0 auto; }
 }
 @media (max-width: 760px) {
     .bh-hero { padding-top: 24px; }
     .bh-col { padding: 0 20px; }
     .bh-split { gap: 32px; }
     .bh-copy { flex-basis: 100%; padding-left: 0; }
-    .bh-pic { flex-basis: 100%; }
+    .hw { flex-basis: 100%; }
     .bh-spec { padding: 0; }
 }
 @media (max-width: 560px) {
     .bh-field, .bh-field + .bh-sep + .bh-field { flex: 1 1 100%; padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .bh-role-word, .bh-pic img { animation: none; }
+    .bh-role-word, .hw-arch.is-cycling .hw-scene { animation: none; }
     .bh-go, .bh-arrow, .bh-search, .bh-spec a { transition: none; }
     .bh-go:hover, .bh-go:active, .bh-go:hover .bh-arrow { transform: none; }
 }
@@ -377,6 +446,16 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
        snap to their resting state instead of rising and fading in. */
     const reduceMotion = useReducedMotion();
     const { container, fadeUp } = getHeroVariants(reduceMotion);
+    /* The other scenes join after first paint, all at once, so the four
+       fades start together and stay in step. A reader who prefers reduced
+       motion keeps the first scene and never loads the rest. */
+    const [isCycling, setIsCycling] = useState(false);
+    useEffect(() => {
+        if (reduceMotion !== false) return;
+        const timer = window.setTimeout(() => setIsCycling(true), HERO_SCENES_DELAY_MS);
+        return () => window.clearTimeout(timer);
+    }, [reduceMotion]);
+    const scenes = isCycling ? HERO_SCENES : HERO_SCENES.slice(0, 1);
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -505,16 +584,30 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
                         </m.p>
                     </div>
 
-                    {/* The LCP picture is not part of the entrance fade, so it
-                        paints as soon as it loads. */}
-                    <div className="bh-pic">
-                        <Image
-                            src={HERO_PICTURE_SRC}
-                            alt={HERO_PICTURE_ALT}
-                            fill
-                            priority
-                            sizes="(max-width: 1023px) 100vw, (max-width: 1440px) 42vw, 680px"
-                        />
+                    {/* The LCP picture (the arch's first scene) is not part of
+                        the entrance fade, so it paints as soon as it loads. */}
+                    <div className="hw">
+                        <div className={isCycling ? 'hw-t hw-arch is-cycling' : 'hw-t hw-arch'}>
+                            {scenes.map((scene, index) => (
+                                <Image
+                                    key={scene.src}
+                                    src={scene.src}
+                                    alt={scene.alt}
+                                    aria-hidden={index === 0 ? undefined : true}
+                                    fill
+                                    priority={index === 0}
+                                    sizes={HERO_SCENE_SIZES}
+                                    className="hw-scene"
+                                />
+                            ))}
+                        </div>
+                        <div className="hw-t hw-round" aria-hidden="true">
+                            <div className="hw-round-in">
+                                <Image src={HERO_ROUND_SRC} alt="" fill sizes="(max-width: 760px) 30vw, 230px" />
+                            </div>
+                        </div>
+                        <div className="hw-t hw-dot" aria-hidden="true" />
+                        <div className="hw-t hw-leaf" aria-hidden="true" />
                     </div>
                 </m.div>
 

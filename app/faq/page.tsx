@@ -300,8 +300,7 @@ export default function FAQPage() {
                   {/* Exact-DPR ladder (scripts/regen-image-ladders.mjs) — reuses the
                       already-laddered how-it-works illustration so the priority LCP
                       image paints 1:1 physical pixels at every display scale (the
-                      old Supabase clay_hero_faq.webp 400s — dead bucket). See
-                      components/EmployerHowItWorks.tsx for the pattern. */}
+                      old Supabase clay_hero_faq.webp 400s — dead bucket). */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                       src="/images/how-it-works/step-employer-browse-560.webp"

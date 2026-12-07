@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 
 import { getSiteStats } from '@/lib/site-stats';
 import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
@@ -16,6 +16,7 @@ import HomepageBlogSection from '@/components/HomepageBlogSection';
 import HomepageFAQ from '@/components/HomepageFAQ';
 import EmployerHowItWorks from '@/components/EmployerHowItWorks';
 import SisterBoardBand from '@/components/sister-board/SisterBoardBand';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import dynamic from 'next/dynamic';
 
 // P0 OG sweep: the previous OG image lived in an unpopulated Supabase
@@ -137,7 +138,8 @@ export default async function Home() {
           on the same URL. Removed. */}
       {/* Main content */}
       {/* Berry Editorial (2026-12-07): every section paints its own ground
-          (cream, blush, leaf tint, apricot, plum), so the page sits on cream. */}
+          (cream, blush, white, leaf, apricot, berry, leaf tint), so the page
+          sits on cream. */}
       <div style={{ background: 'var(--be-cream, #FFF8F2)' }}>
         {/* 1. Hero — above the fold */}
         <HomepageHero indexableLandingSlugs={indexableLandingSlugs} />
@@ -145,10 +147,10 @@ export default async function Home() {
         {/* 2. Employers hiring: the clay dough strip on a blush band */}
         <EmployerTrustSection />
 
-        {/* 3. How it works for seekers, beside the latest openings */}
+        {/* 3. Latest openings on white, then the four seeker steps on leaf */}
         <FeaturedJobsSection />
 
-        {/* 4. Top States */}
+        {/* 4. Top states: a ranked list beside a stage of state pictures */}
         <TopStatesSection />
 
         {/* 4b. Free career tools — P2 #14 */}
@@ -191,71 +193,79 @@ interface FreeTool {
   href: string;
   label: string;
   blurb: string;
-  /** Clay icon from public/, set on a round blush mat. */
-  icon: string;
+  /** Its drawing in the site's own icon family (components/berry/BerryIcon.tsx). */
+  icon: BerryIconName;
   /** Small tag: what kind of thing opens. */
   chip: string;
 }
 
+/* The order is the layout: the first tool takes the large tile, the last one
+   the strip across the foot (see the bento rules below). */
 const FREE_TOOLS: readonly FreeTool[] = [
   {
     href: '/salary-guide',
     label: `${brand.niche.short} Salary Calculator`,
     blurb: 'Filter live posted pay by state, experience, and setting.',
-    icon: '/images/categories/nav/salary.webp',
+    icon: 'calculator',
     chip: 'Calculator',
   },
   {
     href: '/tools/licensure-checker',
     label: 'Licensure Checker',
     blurb: 'Select a state to see requirements, practice authority, and timeline.',
-    icon: '/images/categories/nav/location.webp',
+    icon: 'license',
     chip: 'Checker',
   },
   {
     href: '/tools/1099-vs-w2-calculator',
     label: '1099 vs W-2 Calculator',
     blurb: 'See what contract pay actually nets after self-employment tax.',
-    icon: '/images/categories/nav/per-diem.webp',
+    icon: 'scale',
     chip: 'Calculator',
   },
   {
     href: '/resources/fpa-guide',
     label: 'Full Practice Authority Guide',
     blurb: 'What full practice authority means, and how it shapes practice and pay.',
-    icon: '/images/categories/nav/correctional.webp',
+    icon: 'certificate',
     chip: 'Guide',
   },
   {
     href: '/resources/private-practice-guide',
     label: 'Private Practice Startup',
     blurb: 'LLC, credentialing, EHR, and malpractice, step by step.',
-    icon: '/images/categories/nav/outpatient.webp',
+    icon: 'clinic',
     chip: 'Guide',
   },
   {
     href: '/job-alerts',
     label: 'Job Alerts',
     blurb: `New ${brand.niche.short} roles that match your search, by email.`,
-    icon: '/illustrations/spot-alerts-empty.png',
+    icon: 'bell',
     chip: 'Alerts',
   },
 ];
 
-/* ── Berry Editorial tools band (2026-12-07) ──
- * Apricot ground, white paper cards (radius 24, one soft shadow, a full 1px
- * border), each with its clay icon on a round blush mat, a small tag, a
- * Young Serif title, a muted blurb and a berry "Open" at the foot.
+/* ── Berry Editorial tools band (2026-12-07): a bento on apricot ──
+ * Six tiles of different sizes and grounds, each with its own drawing from
+ * the site's icon family: one large white tile (the salary calculator), four
+ * smaller ones (white, blush, leaf tint, white) and a leaf green strip
+ * across the foot (job alerts). A tile lifts on hover, its icon's wash
+ * swells and its arrow turns berry.
+ *
+ * Contrast: #3A1626 and #6B4655 on white, blush and leaf tint are all above
+ * 6:1; on the leaf strip cream #FFF8F2 is 5.7:1 and leaf tint #DCEFE3 5.0:1;
+ * berry #B8185F on apricot is 4.9:1.
  *
  * Static CSS only: NO template interpolations in style blocks (styled-jsx
  * dynamic styles deadlock Turbopack; see project memory). */
 const FREE_TOOLS_CSS = `
   .ftools-wrap {
     background: #FFDCC6;
-    padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
+    padding: var(--be-band-pad-y) var(--be-band-gutter);
   }
   .ftools-inner {
-    max-width: 1200px;
+    max-width: var(--be-band-max);
     margin: 0 auto;
   }
   .ftools-head {
@@ -263,140 +273,253 @@ const FREE_TOOLS_CSS = `
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 18px 32px;
+    gap: 18px 40px;
   }
   .ftools-titles {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-  }
-  .ftools-eyeb {
-    margin: 0;
-    font-size: 15.5px;
-    font-weight: 700;
-    color: #B8185F;
+    gap: 12px;
   }
   .ftools-h2 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(34px, 3.4vw, 48px);
-    line-height: 1.06;
-    letter-spacing: -0.015em;
+    font-size: clamp(38px, 4.3vw, 66px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     color: #3A1626;
     text-wrap: balance;
+  }
+  .ftools-h2 em { font-style: normal; color: #B8185F; }
+  .ftools-sub {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #4E3440;
   }
   .ftools-more {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 52px;
-    padding: 0 28px;
+    padding: 0 26px;
     border-radius: 999px;
     background: #B8185F;
     color: #FFFFFF;
     font-size: 16.5px;
     font-weight: 700;
     text-decoration: none;
-    white-space: nowrap;
     box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.16);
-    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.15s ease, background-color 0.15s ease;
   }
   .ftools-more:hover { background: #9C134F; transform: translateY(-2px); }
-  .ftools-more:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 6px 14px rgba(184, 24, 95, 0.14); }
+  .ftools-more:active { transform: translateY(2px); }
   .ftools-more:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; box-shadow: 0 3px 0 #7E0F40; }
+  .ftools-arrow { display: inline-flex; transition: transform 0.18s ease; }
+  .ftools-more:hover .ftools-arrow { transform: translate(2px, -2px); }
 
-  .ftools-grid {
+  /* ── The bento: twelve columns, two rows of tiles and a strip ── */
+  .ftools-bento {
     list-style: none;
-    margin: clamp(26px, 2.5vw, 36px) 0 0;
+    margin: clamp(30px, 3.4vw, 48px) 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(216px, auto) minmax(216px, auto) auto;
+    gap: clamp(12px, 1.25vw, 18px);
   }
-  .ftools-grid li { display: flex; }
+  .ftools-cell { display: flex; min-width: 0; }
+  .ftools-cell:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
+  .ftools-cell:nth-child(2) { grid-column: 6 / 10; }
+  .ftools-cell:nth-child(3) { grid-column: 10 / 13; }
+  .ftools-cell:nth-child(4) { grid-column: 6 / 9; }
+  .ftools-cell:nth-child(5) { grid-column: 9 / 13; }
+  .ftools-cell:nth-child(6) { grid-column: 1 / 13; }
 
-  .tool-card {
+  .tool-tile {
+    position: relative;
     flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-    padding: 24px 26px 22px;
-    border-radius: 24px;
+    gap: 14px;
+    padding: clamp(20px, 1.9vw, 28px);
+    border-radius: 28px;
     background: #FFFFFF;
-    border: 1px solid #F5CDB5;
-    box-shadow: 0 14px 30px rgba(140, 66, 30, 0.10);
-    text-decoration: none;
     color: #3A1626;
-    transition: transform 0.22s ease, box-shadow 0.22s ease;
-  }
-  .tool-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13); }
-  .tool-card:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
-  .tool-card__top {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 6px;
-  }
-  .tool-card__mat {
-    flex: 0 0 auto;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
+    text-decoration: none;
     overflow: hidden;
-    background: #FBE3EC;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    isolation: isolate;
+    box-shadow: 0 16px 34px rgba(122, 62, 28, 0.10);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
   }
-  .tool-card__mat img {
-    flex: 0 0 auto;
-    display: block;
-    width: 94px;
-    height: 94px;
-    object-fit: cover;
-    filter: brightness(1.05);
-    mix-blend-mode: multiply;
+  .tool-tile:hover { transform: translateY(-5px); box-shadow: 0 26px 48px rgba(122, 62, 28, 0.17); }
+  .tool-tile:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+  .tool-tile__icon { position: relative; display: flex; }
+  .tool-tile__icon svg { width: 96px; height: 96px; }
+  .tool-tile__icon .bi-w {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .tool-card__chip {
-    padding: 4px 12px;
+  .tool-tile:hover .tool-tile__icon .bi-w { transform: scale(1.16) rotate(-10deg); }
+  .tool-tile__chip {
+    position: absolute;
+    top: clamp(20px, 1.9vw, 28px);
+    right: clamp(20px, 1.9vw, 28px);
+    padding: 5px 12px;
     border-radius: 999px;
     border: 1px solid #EADBD3;
-    font-size: 13px;
-    font-weight: 600;
+    background: #FFF8F2;
+    font-size: 12.5px;
+    font-weight: 700;
     color: #6B4655;
   }
-  .tool-card__title {
+  .tool-tile__words {
+    position: relative;
+    margin-top: auto;
+    padding-right: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .tool-tile__title {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: 22px;
-    line-height: 1.2;
+    font-size: clamp(21px, 1.75vw, 25px);
+    line-height: 1.18;
     color: #3A1626;
   }
-  .tool-card__desc {
+  .tool-tile__desc {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.5;
     color: #6B4655;
   }
-  .tool-card__open {
-    margin-top: auto;
-    padding-top: 4px;
-    font-size: 15.5px;
-    font-weight: 700;
+  .tool-tile__go {
+    position: absolute;
+    right: clamp(18px, 1.7vw, 24px);
+    bottom: clamp(18px, 1.7vw, 24px);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #FBE3EC;
     color: #B8185F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
   }
-  .ftools-arrow { display: inline-block; transition: transform 0.18s ease; }
-  .tool-card:hover .ftools-arrow, .ftools-more:hover .ftools-arrow { transform: translateX(3px); }
+  .tool-tile:hover .tool-tile__go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
+
+  /* 1. The large tile: the drawing sits in a blush circle that runs off the
+     top right corner, the title in display size at the foot. */
+  .ftools-cell:nth-child(1) .tool-tile { padding: clamp(26px, 2.6vw, 40px); }
+  .ftools-cell:nth-child(1) .tool-tile__icon {
+    position: absolute;
+    top: -38px;
+    right: -30px;
+    width: min(62%, 330px);
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #FBE3EC;
+    --bi-wash: #FFDCC6;
+  }
+  .ftools-cell:nth-child(1) .tool-tile__icon svg { width: 60%; height: auto; aspect-ratio: 1 / 1; }
+  .ftools-cell:nth-child(1) .tool-tile__chip {
+    top: clamp(26px, 2.6vw, 40px);
+    right: auto;
+    left: clamp(26px, 2.6vw, 40px);
+  }
+  .ftools-cell:nth-child(1) .tool-tile__title { font-size: clamp(32px, 3.3vw, 48px); line-height: 1.04; letter-spacing: -0.015em; }
+  .ftools-cell:nth-child(1) .tool-tile__desc { max-width: 30ch; font-size: 17px; }
+  .ftools-cell:nth-child(1) .tool-tile__words { padding-right: 64px; gap: 10px; }
+  .ftools-cell:nth-child(1) .tool-tile__go { width: 54px; height: 54px; }
+
+  /* 3 and 4: tinted tiles, each icon on a white wash. */
+  .ftools-cell:nth-child(3) .tool-tile { background: #FBE3EC; --bi-wash: #FFFFFF; }
+  .ftools-cell:nth-child(4) .tool-tile { background: #DCEFE3; --bi-wash: #FFFFFF; }
+  .ftools-cell:nth-child(3) .tool-tile__chip, .ftools-cell:nth-child(4) .tool-tile__chip { background: #FFFFFF; border-color: transparent; }
+  .ftools-cell:nth-child(3) .tool-tile__go, .ftools-cell:nth-child(4) .tool-tile__go { background: #FFFFFF; }
+  .ftools-cell:nth-child(3) .tool-tile:hover .tool-tile__go, .ftools-cell:nth-child(4) .tool-tile:hover .tool-tile__go { background: #B8185F; }
+
+  /* 6. The strip: leaf green, the drawing on a round cream mat. */
+  .ftools-cell:nth-child(6) .tool-tile {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(16px, 2vw, 28px);
+    padding: clamp(18px, 1.8vw, 26px) clamp(22px, 2.4vw, 36px);
+    background: #23704E;
+    color: #FFF8F2;
+    box-shadow: 0 16px 34px rgba(9, 38, 25, 0.18);
+  }
+  .ftools-cell:nth-child(6) .tool-tile__icon {
+    flex: 0 0 auto;
+    width: 86px;
+    height: 86px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #FFF8F2;
+  }
+  .ftools-cell:nth-child(6) .tool-tile__icon svg { width: 62px; height: 62px; }
+  .ftools-cell:nth-child(6) .tool-tile__words { flex: 1 1 auto; margin-top: 0; padding-right: 0; gap: 4px; }
+  .ftools-cell:nth-child(6) .tool-tile__title { font-size: clamp(23px, 2.1vw, 30px); color: #FFF8F2; }
+  .ftools-cell:nth-child(6) .tool-tile__desc { font-size: 16px; color: #DCEFE3; }
+  .ftools-cell:nth-child(6) .tool-tile__chip {
+    position: static;
+    order: 3;
+    background: transparent;
+    border-color: rgba(255, 248, 242, 0.5);
+    color: #FFF8F2;
+  }
+  .ftools-cell:nth-child(6) .tool-tile__go { position: static; order: 4; flex: 0 0 auto; width: 48px; height: 48px; background: #FFF8F2; color: #23704E; }
+  .ftools-cell:nth-child(6) .tool-tile:hover .tool-tile__go { background: #FFDCC6; color: #3A1626; }
+
   @media (prefers-reduced-motion: reduce) {
-    .tool-card, .ftools-more, .ftools-arrow { transition: none; }
-    .tool-card:hover, .ftools-more:hover, .ftools-more:active,
-    .tool-card:hover .ftools-arrow, .ftools-more:hover .ftools-arrow { transform: none; }
+    .tool-tile, .tool-tile__go, .tool-tile__icon .bi-w, .ftools-more, .ftools-arrow { transition: none; }
+    .tool-tile:hover, .tool-tile:hover .tool-tile__go, .tool-tile:hover .tool-tile__icon .bi-w,
+    .ftools-more:hover, .ftools-more:active, .ftools-more:hover .ftools-arrow { transform: none; }
+  }
+
+  /* Two columns: the large tile and the strip span both. */
+  @media (max-width: 1023px) {
+    .ftools-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; }
+    .ftools-cell:nth-child(n) { grid-column: auto; grid-row: auto; }
+    .ftools-cell:nth-child(1), .ftools-cell:nth-child(6) { grid-column: 1 / -1; }
+    .tool-tile { min-height: 204px; }
+    .ftools-cell:nth-child(1) .tool-tile { min-height: 300px; }
+    .ftools-cell:nth-child(6) .tool-tile { min-height: 0; }
+  }
+  /* Phone: one column of compact rows, the drawing beside the words. */
+  @media (max-width: 620px) {
+    .ftools-bento { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .ftools-cell:nth-child(n) .tool-tile {
+      min-height: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 22px;
+    }
+    .ftools-cell:nth-child(n) .tool-tile__icon {
+      position: static;
+      width: auto;
+      height: auto;
+      aspect-ratio: auto;
+      border-radius: 0;
+      background: none;
+    }
+    .ftools-cell:nth-child(n) .tool-tile__icon svg { width: 56px; height: 56px; }
+    .ftools-cell:nth-child(6) .tool-tile__icon { width: 56px; height: 56px; border-radius: 50%; background: #FFF8F2; }
+    .ftools-cell:nth-child(6) .tool-tile__icon svg { width: 44px; height: 44px; }
+    .tool-tile__chip, .ftools-cell:nth-child(6) .tool-tile__chip, .tool-tile__go, .ftools-cell:nth-child(6) .tool-tile__go { display: none; }
+    .ftools-cell:nth-child(n) .tool-tile__words { margin-top: 0; padding-right: 0; gap: 4px; }
+    .ftools-cell:nth-child(n) .tool-tile__title { font-size: 20px; line-height: 1.2; letter-spacing: 0; }
+    .ftools-cell:nth-child(n) .tool-tile__desc { font-size: 14.5px; max-width: none; }
   }
 `;
 
@@ -408,33 +531,33 @@ function FreeToolsBand() {
       <div className="ftools-inner">
         <div className="ftools-head">
           <div className="ftools-titles">
-            <p className="ftools-eyeb">Always free</p>
             <h2 id="free-tools-heading" className="ftools-h2">
-              Free {brand.niche.short} career tools
+              Free {brand.niche.short} career <em>tools</em>
             </h2>
+            <p className="ftools-sub">Calculators, checkers and guides, always free.</p>
           </div>
           {/* The tools hub carries the calculators that did not fit above
               (salary benchmark, cost-of-living comparison). Linking the hub
               rather than every tool keeps this band stable as that set grows. */}
           <Link href="/tools" className="ftools-more">
-            All free tools <span className="ftools-arrow" aria-hidden="true">→</span>
+            All free tools <span className="ftools-arrow" aria-hidden="true"><ArrowUpRight size={17} /></span>
           </Link>
         </div>
 
-        <ul className="ftools-grid">
+        <ul className="ftools-bento">
           {FREE_TOOLS.map((tool) => (
-            <li key={tool.href}>
-              <Link href={tool.href} className="tool-card">
-                <span className="tool-card__top">
-                  <span className="tool-card__mat" aria-hidden="true">
-                    <Image src={tool.icon} alt="" width={94} height={94} sizes="94px" />
-                  </span>
-                  <span className="tool-card__chip">{tool.chip}</span>
-                </span>
-                <h3 className="tool-card__title">{tool.label}</h3>
-                <p className="tool-card__desc">{tool.blurb}</p>
-                <span className="tool-card__open" aria-hidden="true">
-                  Open <span className="ftools-arrow">→</span>
+            <li key={tool.href} className="ftools-cell">
+              <Link href={tool.href} className="tool-tile">
+                <div className="tool-tile__icon" aria-hidden="true">
+                  <BerryIcon name={tool.icon} />
+                </div>
+                <span className="tool-tile__chip">{tool.chip}</span>
+                <div className="tool-tile__words">
+                  <h3 className="tool-tile__title">{tool.label}</h3>
+                  <p className="tool-tile__desc">{tool.blurb}</p>
+                </div>
+                <span className="tool-tile__go" aria-hidden="true">
+                  <ArrowUpRight size={19} />
                 </span>
               </Link>
             </li>

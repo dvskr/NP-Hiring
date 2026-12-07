@@ -164,8 +164,14 @@ html.dark select:-webkit-autofill {
   --be-blush: #FBE3EC;      /* section ground */
   --be-leaf-tint: #DCEFE3;  /* section ground */
   --be-apricot: #FFDCC6;    /* section ground */
-  --be-leaf: #23704E;       /* small accents and icons only */
+  --be-leaf: #23704E;       /* accents, icons, and the seeker steps band */
   --be-hairline: #EADBD3;
+  /* The home bands share one content box (2026-12-07): as wide as the
+     hero, and with the same left edge as its heading at every window
+     width, so one line runs down the page. */
+  --be-band-max: 1500px;
+  --be-band-gutter: clamp(20px, 3.5vw, 50px);
+  --be-band-pad-y: clamp(60px, 6.2vw, 104px);
   --be-on-plum: #FFF8F2;    /* text on the plum band */
   --be-on-plum-muted: #E7CFD9;
   --be-radius-frame: 32px;  /* picture frames */
@@ -1741,26 +1747,6 @@ textarea::placeholder {
   }
 }
 
-/* Employer how-it-works — reduce padding on mobile */
-@media (max-width: 768px) {
-  .ehw-inner {
-    padding: 48px 20px !important;
-  }
-  .ehw-inner h2 {
-    font-size: 28px !important;
-    margin-bottom: 40px !important;
-  }
-}
-@media (max-width: 520px) {
-  .ehw-inner {
-    padding: 40px 16px !important;
-  }
-  .ehw-inner h2 {
-    font-size: 24px !important;
-    margin-bottom: 32px !important;
-  }
-}
-
 /* Sticky email bar — sit above bottom nav on mobile, hide on tiny screens */
 @media (max-width: 767px) {
   .sticky-email-bar {
@@ -1820,6 +1806,24 @@ textarea::placeholder {
     animation: none;
   }
 }
+
+/* ── Berry icon family ("ink and wash"): components/berry/BerryIcon.tsx ──
+   One custom family for feature-size spots on Berry surfaces. Every drawing
+   is plum ink line over a soft wash, with fills named by class. The colours
+   are variables, so the element holding an icon can re-theme it (a white
+   wash on a tinted tile: --bi-wash: #FFFFFF). */
+.bi { flex: 0 0 auto; fill: none; stroke: var(--bi-ink, #3A1626); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bi .bi-w { fill: var(--bi-wash, #FBE3EC); stroke: none; }
+.bi .bi-f { fill: var(--bi-paper, #FFFFFF); }
+.bi .bi-t { fill: var(--bi-tint, #FBE3EC); }
+.bi .bi-lt { fill: var(--bi-leaf-tint, #DCEFE3); }
+.bi .bi-p { fill: var(--bi-pop, #B8185F); }
+.bi .bi-l { fill: var(--bi-leaf, #23704E); }
+.bi .bi-s { fill: var(--bi-sun, #FFC9A8); }
+.bi .bi-i { fill: var(--bi-ink, #3A1626); stroke: none; }
+.bi .bi-k { stroke: var(--bi-on-pop, #FFF8F2); stroke-width: 2.2; fill: none; }
+.bi .bi-h { stroke-width: 5.2; }
+.bi .bi-h2 { stroke-width: 3.6; }
 
 /* ── Phone restructure (2026-11-27) ─────────────────────────────────────────
    On a phone (760 pixels and narrower) big decorative pictures are left out:
