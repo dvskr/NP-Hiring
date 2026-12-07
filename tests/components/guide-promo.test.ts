@@ -61,11 +61,16 @@ describe('GuidePromo', () => {
         }
     });
 
-    it('renders the sticker variant with the sticker frame and chip', () => {
+    it('renders the kit variant as a Berry Editorial paper card with its chip and berry pill', () => {
         const html = renderToStaticMarkup(createElement(GuidePromo, { slug: 'complete-library', heading: 'Go deeper', variant: 'sticker' }));
         expect(html).toContain('stk-chip');
-        expect(html).toContain('border:2px solid #7A1C2B');
-        expect(html).toContain('box-shadow:5px 5px 0 #7A1C2B');
+        expect(html).toContain('border:1px solid var(--be-hairline)');
+        expect(html).toContain('border-radius:24px');
+        expect(html).toContain('box-shadow:var(--be-shadow-card)');
+        expect(html).not.toContain('#7A1C2B');
+        // The button is drawn by the stylesheet, not inline, so its hover, press and focus states can change it.
+        expect(html).toContain(`<a class="guide-promo-cta" aria-label="See the bundle: ${BUNDLES['complete-library'].title}" href="/guides/complete-library">`);
+        expect(html).toContain('.guide-promo-sticker .guide-promo-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }');
     });
 });
 

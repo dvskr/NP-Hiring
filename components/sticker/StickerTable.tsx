@@ -7,7 +7,7 @@ export interface StickerTableColumn {
 }
 
 interface StickerTableProps {
-  /** Visible caption above the header row (uppercase berry eyebrow). */
+  /** Visible caption above the header row (a small berry eyebrow). */
   caption: string;
   columns: (string | StickerTableColumn)[];
   /** One array per row, one cell per column, already formatted and gated. */
@@ -21,7 +21,7 @@ function normalize(column: string | StickerTableColumn): StickerTableColumn {
   return typeof column === 'string' ? { label: column } : column;
 }
 
-/** A plain table inside one sticker. Renders nothing without rows. */
+/** A plain table on one paper card: hairline rows, a blush header, rounded corners. Renders nothing without rows. */
 export default function StickerTable({ caption, columns, rows, rowHeader = true, className }: StickerTableProps) {
   if (rows.length === 0) return null;
   const cols = columns.map(normalize);

@@ -1,14 +1,14 @@
 import type { CSSProperties } from 'react';
 import { brand } from '@/config/brand';
 import { GUIDES, type GuideSlug, type OwnGuideSlug } from '@/lib/guides/catalog';
-import { OXBLOOD } from './styles';
 
 /**
  * A drawn book cover for a guide, so the store reads as a shelf of real
  * titles without shipping cover images. Each guide keeps one colour pair
  * everywhere it appears: store, product page, library, bundle stacks and the
- * cross-links on other pages. The cover is framed as a sticker: square
- * corners, the oxblood border and a hard offset shadow, scaled to its width.
+ * cross-links on other pages. The cover sits in a soft rounded frame (Berry
+ * Editorial): rounded corners and a soft blurred shadow, no outline, both
+ * scaled to its width.
  */
 
 export interface CoverPalette {
@@ -52,8 +52,9 @@ export default function GuideCover({ slug, width = BASE_WIDTH, className, style 
     const guide = GUIDES[slug];
     const palette = COVER_PALETTES[slug];
     const scale = width / BASE_WIDTH;
-    const border = width < 60 ? 1 : 2;
-    const shadow = Math.max(2, Math.round(6 * scale));
+    const radius = Math.max(4, Math.round(12 * scale));
+    const shadowDrop = Math.max(2, Math.round(12 * scale));
+    const shadowBlur = Math.max(6, Math.round(26 * scale));
     // A thumbnail too small to read prints only its colours.
     const showText = width >= 56;
     return (
@@ -67,8 +68,8 @@ export default function GuideCover({ slug, width = BASE_WIDTH, className, style 
                 position: 'relative',
                 boxSizing: 'border-box',
                 background: `linear-gradient(160deg, ${palette.ink} 0%, ${palette.ink} 62%, color-mix(in srgb, ${palette.ink} 78%, #000) 100%)`,
-                border: `${border}px solid ${OXBLOOD}`,
-                boxShadow: `${shadow}px ${shadow}px 0 ${OXBLOOD}`,
+                borderRadius: `${radius}px`,
+                boxShadow: `0 ${shadowDrop}px ${shadowBlur}px rgba(58,22,38,0.16)`,
                 overflow: 'hidden',
                 color: '#FFFFFF',
                 ...style,
@@ -81,7 +82,7 @@ export default function GuideCover({ slug, width = BASE_WIDTH, className, style 
                     <span style={{ fontSize: `${8.5 * scale}px`, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: palette.accent }}>
                         {palette.label}
                     </span>
-                    <span className="font-heading" style={{ marginTop: `${8 * scale}px`, fontSize: `${17 * scale}px`, fontWeight: 700, lineHeight: 1.15 }}>
+                    <span className="font-heading" style={{ marginTop: `${8 * scale}px`, fontSize: `${17 * scale}px`, fontWeight: 400, lineHeight: 1.15 }}>
                         {guide.title}
                     </span>
                     <span style={{ marginTop: 'auto', fontSize: `${8.5 * scale}px`, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.75 }}>
@@ -98,11 +99,15 @@ interface CoverStackProps {
     readonly width?: number;
 }
 
-/** A fanned stack of covers for a bundle, front cover last in the list. */
+/**
+ * A stack of covers for a bundle, front cover last in the list: each sits a
+ * step to the right on a gentle arc, upright (no tilted bits).
+ */
 export function CoverStack({ guides, width = 120 }: CoverStackProps) {
     const shown = guides.slice(0, 6);
     const step = Math.round(width * 0.34);
     const mid = (shown.length - 1) / 2;
+    // Room under the stack for the covers' soft shadow.
     const shadowRoom = Math.max(2, Math.round(6 * (width / BASE_WIDTH)));
     return (
         <div
@@ -124,7 +129,6 @@ export function CoverStack({ guides, width = 120 }: CoverStackProps) {
                         position: 'absolute',
                         left: `${index * step}px`,
                         top: `${Math.abs(index - mid) * 4}px`,
-                        transform: `rotate(${(index - mid) * 3}deg)`,
                         zIndex: index,
                     }}
                 />

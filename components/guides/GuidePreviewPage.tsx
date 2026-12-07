@@ -70,11 +70,12 @@ function Hero({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreview
                     <GuideCover slug={guide.slug} width={240} />
                 </div>
                 <div className="gd-product-copy">
-                    <span className="stk-chip" style={{ background: stickerFill(0) }}>{COVER_PALETTES[guide.slug].label}</span>
-                    <h1 id="product-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(1.7rem, 3.6vw, 2.4rem)' }}>
+                    {/* The H1 leads: no tag above it (owner rule, Berry Editorial), so the chip sits with the facts. */}
+                    <h1 id="product-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(1.9rem, 3.8vw, 2.7rem)' }}>
                         {preview.h1}
                     </h1>
                     <p className="gd-intro">{preview.intro}</p>
+                    <span className="stk-chip" style={{ background: stickerFill(0) }}>{COVER_PALETTES[guide.slug].label}</span>
                     <ul className="gd-pill-row" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                         <li className="gd-pill"><FileText size={13} aria-hidden="true" /> {`PDF, ${guide.pages} pages`}</li>
                         <li className="gd-pill"><Layers size={13} aria-hidden="true" /> {`${chapters} chapters`}</li>
@@ -203,7 +204,7 @@ function Audience({ guide, preview }: { readonly guide: Guide; readonly preview:
         <StickerStage variant="cream" aria-labelledby="guide-audience-heading" maxWidth={780}>
             <div className="gd-audience">
                 <h2 id="guide-audience-heading" className="font-heading">
-                    <Users size={20} aria-hidden="true" style={{ color: '#BE185D', flexShrink: 0 }} />
+                    <Users size={22} aria-hidden="true" style={{ color: 'var(--be-berry)', flexShrink: 0 }} />
                     {`Who the ${preview.noun} is for`}
                 </h2>
                 <p>{guide.audience}</p>
@@ -229,9 +230,9 @@ function Faq({ preview }: { readonly preview: GuidePreview }) {
 function Support() {
     return (
         <StickerStage variant="blush" maxWidth={760}>
-            <p style={{ fontSize: '15px', color: '#5A4A42', margin: '0 0 14px', textAlign: 'center' }}>
+            <p style={{ fontSize: '16px', color: 'var(--be-ink-2)', margin: '0 0 14px', textAlign: 'center' }}>
                 Questions about a guide? Email{' '}
-                <a href={`mailto:${brand.email.support}`} className="stk-link" style={{ textTransform: 'none', letterSpacing: 0, fontSize: '15px' }}>{brand.email.support}</a>
+                <a href={`mailto:${brand.email.support}`} className="stk-link">{brand.email.support}</a>
             </p>
             <p style={{ margin: 0, textAlign: 'center' }}>
                 <Link href="/guides" className="stk-link">

@@ -1,32 +1,44 @@
 /**
- * Sticker card system: the one static stylesheet every pSEO page renders
- * through <StickerStyles /> (components/sticker/StickerStyles.tsx).
+ * The card kit's one static stylesheet, rendered through <StickerStyles />
+ * (components/sticker/StickerStyles.tsx) by the guides store pages. The
+ * names keep the "sticker" word they were born with; the look is Berry
+ * Editorial (owner direction 2026-12-07): white paper cards with a radius
+ * of 24, the soft card shadow and at most a hairline, soft pills, round
+ * tinted icon mats, hairline accordion rows, Young Serif headings at weight
+ * 400 in plum, small Onest eyebrows in berry or deep leaf, and berry pill
+ * buttons with a keycap lower edge.
  *
  * Source of truth for the shared rules is app/resources/page.tsx (the first
- * page converted to the system, 2026-09-10 owner direction): every rule that
- * page also declares is copied here byte for byte, so the two surfaces can
- * never drift apart in the shared classes. That page keeps its own copy for
- * now (its tests read the file); the dedupe is a recorded follow-up.
+ * page converted to the system): every rule that page also declares is
+ * copied here declaration for declaration, so the two surfaces can never
+ * drift apart in the shared classes. That page keeps its own copy (its
+ * tests read the file), pinned by tests/regressions/sticker-kit.test.ts.
  *
- * Additions for the pSEO restyle (PLAN.md B.2): compact tiles and pills, a
- * native <details> accordion, divided lists, a scoped JobCard surface
- * override, a table, a 12 column bento grid, a full bleed picture frame and
- * the breadcrumb band the templates wrap the shared Breadcrumbs component in.
+ * Beyond those: compact tiles and pills, a native <details> accordion,
+ * divided lists, a table, a 12 column bento grid, a picture frame and the
+ * breadcrumb band the store pages wrap the shared Breadcrumbs component in.
+ * The clay JobCard is never restyled here: clay is placed as it is.
  *
  * DELIVERY RULE (inventory.md 6.7): this string is a plain template literal
  * with no interpolation, rendered in a plain <style>. styled-jsx with `${}`
  * deadlocks the Turbopack route compile. Per instance values (chip fill,
- * icon ground) go in inline `style`, never in here. The absence
- * of `${` is pinned by tests/regressions/sticker-kit.test.ts.
+ * icon ground) go in inline `style`, never in here. The absence of `${` is
+ * pinned by tests/regressions/sticker-kit.test.ts.
  *
- * Tokens (inventory.md 6.1): ink, border and hard shadow #7A1C2B; berry
- * #BE185D; berry dark #9D174D; card face #fff; title ink #2b1a1e; body
- * muted #7a6d70; lede #5A4A42; action muted #9b8291. Radius 0 everywhere
- * except the clay chip (999px). Shadows are hard offsets with no blur.
+ * Tokens are the Berry Editorial custom properties on :root (app/globals.css):
+ * --be-cream ground, --be-paper cards, --be-ink plum text, --be-muted body,
+ * --be-berry actions and links, --be-blush, --be-leaf-tint and --be-apricot
+ * grounds, --be-leaf small accents, --be-hairline rules, the card and frame
+ * radii, and the card, lift and keycap button shadows. No rule draws a hard
+ * offset shadow, a square card corner, graph paper or an uppercase heading.
  */
 
-/** Chip and stat fills, cycled by index (homepage constants). */
-export const STICKER_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'] as const;
+/**
+ * Chip and stat fills, cycled by index: leaf tint, blush, apricot and the
+ * teal clay tint the home page chips use. Every fill carries plum chip text
+ * well above 4.5:1.
+ */
+export const STICKER_FILLS = ['#DCEFE3', '#FBE3EC', '#FFDCC6', '#D5F5F1'] as const;
 
 /** Fill for the nth chip or stat; any integer index wraps around the cycle. */
 export function stickerFill(index: number): string {
@@ -35,7 +47,7 @@ export function stickerFill(index: number): string {
 }
 
 export const STICKER_CSS = `
-  /* Sticker card system: same anatomy as the homepage tools band */
+  /* Paper card system: white paper, soft shadow, a hairline at most */
   .stk-grid { display: grid; gap: 24px; }
   .stk-card {
     display: flex;
@@ -43,36 +55,37 @@ export const STICKER_CSS = `
     height: 100%;
     box-sizing: border-box;
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 5px 5px 0 #7A1C2B;
-    padding: 20px;
+    border: 1px solid var(--be-hairline);
+    border-radius: var(--be-radius-card);
+    box-shadow: var(--be-shadow-card);
+    padding: 24px;
     text-decoration: none;
     color: inherit;
     text-align: left;
-    transition: transform 0.15s ease;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
   a.stk-card { cursor: pointer; }
-  a.stk-card:hover { transform: translateY(-4px); }
-  a.stk-card:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  a.stk-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58,22,38,0.13); }
+  a.stk-card:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
   .stk-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
   .stk-chip {
     display: inline-block;
     align-self: flex-start;
-    padding: 5px 12px;
+    padding: 4px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.5);
-    box-shadow: 3px 3px 8px rgba(190,24,93,0.10), -2px -2px 5px rgba(255,255,255,0.8), inset 2px 2px 3px rgba(255,255,255,0.7);
-    font-size: 10.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #7A1C2B;
+    border: 1px solid rgba(58,22,38,0.06);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-ink);
   }
   .stk-icon {
     flex: none;
@@ -81,39 +94,38 @@ export const STICKER_CSS = `
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #FBF2E6;
-    border: 2px solid #7A1C2B;
-    box-shadow: 3px 3px 0 #7A1C2B;
-    color: #7A1C2B;
+    border-radius: 50%;
+    background: var(--be-blush);
+    color: var(--be-berry);
   }
-  .stk-icon-lg { width: 60px; height: 60px; box-shadow: 4px 4px 0 #7A1C2B; }
-  /* Raster icon in the tile: the art fills the face edge to edge, and the
-     tile is painted the art's own baked ground (inline) so no seam shows. */
+  .stk-icon-lg { width: 60px; height: 60px; background: var(--be-leaf-tint); color: var(--be-leaf); }
+  /* Raster icon on the round mat: the art fills the circle, and the mat is
+     painted the art's own baked ground (inline) so no seam shows. */
   .stk-icon-art { position: relative; overflow: hidden; }
   .stk-title {
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 1.3;
-    color: #2b1a1e;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: var(--be-ink);
     margin: 0 0 8px;
+    text-wrap: balance;
   }
   .stk-desc {
-    font-size: 12.5px;
-    color: #7a6d70;
-    line-height: 1.5;
-    margin: 0 0 14px;
+    font-size: 15px;
+    color: var(--be-muted);
+    line-height: 1.55;
+    margin: 0 0 16px;
   }
   .stk-bar {
     margin-top: auto;
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
   .stk-action {
-    font-size: 11px;
-    font-weight: 800;
-    color: #9b8291;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--be-berry);
     white-space: nowrap;
   }
   .stk-wide {
@@ -129,209 +141,207 @@ export const STICKER_CSS = `
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 11px 24px;
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
     color: #fff;
-    background: #BE185D;
-    border: 2px solid #7A1C2B;
-    box-shadow: 4px 4px 0 #7A1C2B;
+    background: var(--be-berry);
+    box-shadow: var(--be-shadow-button);
     text-decoration: none;
-    transition: transform 0.15s ease, background 0.2s ease;
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
   }
-  .stk-more:hover { transform: translateY(-2px); background: #9D174D; }
-  .stk-more:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .stk-more:hover { transform: translateY(-2px); background: var(--be-berry-hover); color: #fff; }
+  .stk-more:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }
+  .stk-more:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
   @media (max-width: 560px) {
     .stk-wide { flex-direction: column; align-items: flex-start; }
     .stk-wide .stk-icon-lg { display: none; }
   }
-  /* Stages: each band keeps its own ground (homepage rule) */
-  .stk-stage { position: relative; padding: 88px 20px; }
-  .stk-stage-grid {
-    background-color: #F5F0EB;
-    background-image: linear-gradient(rgba(122,28,43,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(122,28,43,0.07) 1px, transparent 1px);
-    background-size: 44px 44px;
-  }
-  .stk-stage-mint { background-color: #E9F5EE; }
-  .stk-stage-peach {
-    background-color: #FBF2E6;
-    background-image: radial-gradient(rgba(122,28,43,0.14) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
-  }
-  .stk-stage-blush {
-    background-color: #FBE7EE;
-    background-image: radial-gradient(rgba(122,28,43,0.18) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
-  }
-  .stk-stage-cream { background-color: #FDFBF7; }
+  /* Stages: each band keeps its own ground, cream, paper, blush, leaf tint or apricot */
+  .stk-stage { position: relative; padding: 72px 20px; }
+  .stk-stage-grid { background-color: var(--be-cream); }
+  .stk-stage-mint { background-color: var(--be-leaf-tint); }
+  .stk-stage-peach { background-color: var(--be-apricot); }
+  .stk-stage-blush { background-color: var(--be-blush); }
+  /* White paper sits beside cream grounds, so a hairline marks where it starts. */
+  .stk-stage-cream { background-color: var(--be-paper); border-top: 1px solid var(--be-hairline); }
+  .stk-stage-mint .stk-eyebrow { color: var(--be-leaf); }
   /* Content column inside a stage (1100px on /resources; override inline) */
   .stk-inner { max-width: 1100px; margin: 0 auto; }
 
-  /* Headings: pink eyebrow, uppercase berry Lora, muted lede */
-  .stk-head { text-align: center; margin: 0 auto 40px; max-width: 640px; }
+  /* Headings: a small Onest eyebrow, Young Serif in plum, a muted lede */
+  .stk-head { text-align: center; margin: 0 auto 40px; max-width: 680px; }
   .stk-eyebrow {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #BE185D;
-    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-berry);
+    margin: 0 0 10px;
   }
   .stk-h1 {
-    font-weight: 700;
-    font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 5.4vw, 4.2rem);
     line-height: 1.02;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    color: #7A1C2B;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--be-ink);
     margin: 0;
     text-wrap: balance;
   }
   .stk-h2 {
-    font-weight: 700;
-    font-size: clamp(26px, 3vw, 36px);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    color: #7A1C2B;
+    font-weight: 400;
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    color: var(--be-ink);
     margin: 0;
     text-wrap: balance;
   }
-  .stk-lede { font-size: 15px; color: #5A4A42; line-height: 1.6; max-width: 580px; margin: 12px auto 0; }
-  /* Homepage variant: left aligned copy with the action button on the right */
+  .stk-lede { font-size: 17px; color: var(--be-muted); line-height: 1.6; max-width: 600px; margin: 14px auto 0; }
+  /* Left aligned copy with the action button on the right */
   .stk-head-left {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     flex-wrap: wrap;
-    gap: 16px 32px;
+    gap: 18px 32px;
     text-align: left;
     max-width: none;
-    margin: 0 0 30px;
+    margin: 0 0 32px;
   }
-  .stk-head-left .stk-lede { margin: 12px 0 0; }
-  .stk-head-action { margin-top: 20px; }
+  .stk-head-left .stk-lede { margin: 14px 0 0; }
+  .stk-head-action { margin-top: 22px; }
 
-  /* Stat stickers in the hero */
+  /* Stat pills in a hero: a tinted soft pill (fill inline) */
   .stk-stat {
     display: inline-flex;
     align-items: baseline;
     gap: 8px;
-    padding: 10px 18px;
-    border: 2px solid #7A1C2B;
-    box-shadow: 4px 4px 0 #7A1C2B;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(58,22,38,0.06);
   }
-  .stk-stat-value { font-size: 22px; font-weight: 700; color: #7A1C2B; line-height: 1; }
-  .stk-stat-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #7A1C2B; }
-  .stk-stat-row { display: flex; flex-wrap: wrap; gap: 16px; }
+  .stk-stat-value { font-size: 26px; font-weight: 400; color: var(--be-ink); line-height: 1; }
+  .stk-stat-label { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--be-ink-2); }
+  .stk-stat-row { display: flex; flex-wrap: wrap; gap: 14px; }
 
-  /* Large sticker frame around an embedded tool */
-  .stk-frame { background: #fff; border: 2px solid #7A1C2B; box-shadow: 6px 6px 0 #7A1C2B; overflow: hidden; }
-  /* The embedded checker ships its own rounded, shadowed shell: square it off inside the frame */
+  /* Large frame around an embedded tool: radius 32, the frame shadow */
+  .stk-frame { background: #fff; border: 1px solid var(--be-hairline); border-radius: var(--be-radius-frame); box-shadow: 0 26px 52px rgba(58,22,38,0.08); overflow: hidden; }
+  /* The embedded checker ships its own rounded, shadowed shell: the frame carries the look, so the shell sits flat inside it */
   .stk-frame > * { border-radius: 0 !important; box-shadow: none !important; border: 0 !important; margin: 0 !important; }
 
-  /* Full bleed picture frame: the picture cell (components/ImmersiveImage.tsx)
-     runs edge to edge inside a 2px border with a hard shadow, never padded. */
+  /* Picture frame: the picture cell (components/ImmersiveImage.tsx) runs
+     edge to edge inside a radius 32 frame with a soft shadow, never padded. */
   .stk-img {
     display: block;
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 5px 5px 0 #7A1C2B;
+    border-radius: var(--be-radius-frame);
+    box-shadow: 0 26px 52px rgba(58,22,38,0.10);
     overflow: hidden;
   }
   .stk-img > * { display: block; }
 
-  /* State guide tiles: image in a sticker frame, name, action word */
-  .stk-state { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; transition: transform 0.15s ease; }
+  /* State guide tiles: the picture on a round white mat, the name, the action word */
+  .stk-state { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px 16px; border-radius: 28px; text-decoration: none; transition: transform 0.2s ease, background-color 0.2s ease; }
   .stk-state-img {
     position: relative;
     display: block;
-    width: 100%;
+    width: min(100%, 146px);
     aspect-ratio: 1;
     overflow: hidden;
+    border-radius: 50%;
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 5px 5px 0 #7A1C2B;
-    margin-bottom: 8px;
+    box-shadow: 0 0 0 7px #fff, 0 12px 26px rgba(58,22,38,0.14);
+    margin: 7px auto 14px;
   }
-  .stk-state-name { font-size: 15px; font-weight: 700; color: #2b1a1e; text-align: center; line-height: 1.25; }
-  .stk-state:hover { transform: translateY(-4px); }
-  .stk-state:focus-visible { outline: 3px solid #BE185D; outline-offset: 4px; }
+  .stk-state-name { font-size: 19px; font-weight: 400; color: var(--be-ink); text-align: center; line-height: 1.25; }
+  .stk-state:hover { transform: translateY(-4px); background-color: rgba(255,255,255,0.55); }
+  .stk-state:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 4px; }
 
   /* Article category header */
   .stk-cat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .stk-cat-title { font-size: 20px; font-weight: 700; color: #7A1C2B; text-transform: uppercase; letter-spacing: -0.01em; margin: 0; }
+  .stk-cat-title { font-size: 26px; font-weight: 400; color: var(--be-ink); text-transform: none; letter-spacing: -0.01em; margin: 0; }
   .stk-cat-count {
-    font-size: 11px;
-    font-weight: 800;
-    color: #7A1C2B;
-    background: #FDE3C8;
-    border: 2px solid #7A1C2B;
-    padding: 2px 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--be-ink);
+    background: var(--be-apricot);
+    border-radius: 999px;
+    padding: 3px 11px;
   }
 
-  /* Inline text link */
+  /* Inline text link: berry, underlined, the line thickens on hover */
   .stk-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #7A1C2B;
-    text-decoration: none;
-    border-bottom: 2px solid #BE185D;
-    padding-bottom: 2px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-berry);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
   }
-  .stk-link:hover { color: #BE185D; }
-  .stk-link:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
+  .stk-link:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+  .stk-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
 
-  /* Closing call to action: one berry sticker */
+  /* Closing call to action: one plum card with the berry button */
   .stk-cta {
     text-align: center;
-    background: #BE185D;
-    border: 2px solid #7A1C2B;
-    box-shadow: 8px 8px 0 #7A1C2B;
-    padding: 44px 32px;
-    color: #fff;
+    background: var(--be-ink);
+    border-radius: var(--be-radius-frame);
+    box-shadow: 0 26px 52px rgba(58,22,38,0.16);
+    padding: 52px 32px;
+    color: var(--be-on-plum);
   }
-  .stk-icon-on-berry { margin: 0 auto 18px; background: #FBCFE8; }
+  .stk-icon-on-berry { margin: 0 auto 18px; background: var(--be-blush); color: var(--be-berry); }
   .stk-cta-title {
-    font-size: clamp(22px, 2.6vw, 30px);
-    font-weight: 700;
-    text-transform: uppercase;
-    line-height: 1.15;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
     margin: 0 0 10px;
-    color: #fff;
+    color: var(--be-on-plum);
     text-wrap: balance;
   }
-  .stk-cta-lede { font-size: 15px; color: #FDE7F0; margin: 0 0 28px; }
-  .stk-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .stk-cta-lede { font-size: 16px; color: var(--be-on-plum-muted); margin: 0 0 28px; }
   .stk-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 13px 26px;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #7A1C2B;
-    background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 4px 4px 0 #7A1C2B;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
+    background: var(--be-berry);
+    box-shadow: var(--be-shadow-button);
     text-decoration: none;
-    transition: transform 0.15s ease;
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
   }
-  .stk-btn:hover { transform: translateY(-2px); }
-  .stk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .stk-btn-ghost { background: #9D174D; color: #fff; }
+  .stk-btn:hover { transform: translateY(-2px); background: var(--be-berry-hover); color: #fff; }
+  .stk-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }
+  .stk-btn:focus-visible { outline: 3px solid #F6C9DA; outline-offset: 3px; }
+  .stk-btn-ghost { background: transparent; color: var(--be-on-plum); border: 1px solid rgba(255,248,242,0.45); box-shadow: none; }
+  .stk-btn-ghost:hover { background: rgba(255,248,242,0.12); color: var(--be-on-plum); }
+  .stk-btn-ghost:active { box-shadow: none; }
   /* The same button on a light stage (pagination, secondary CTAs) needs the berry outline */
-  .stk-btn-light:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
-  .stk-btn-sm { padding: 9px 16px; font-size: 12px; }
+  .stk-btn-light:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
+  .stk-btn-sm { min-height: 44px; padding: 0 18px; font-size: 14px; }
   .stk-btn[aria-disabled="true"] { box-shadow: none; opacity: 0.55; pointer-events: none; }
 
   /* Compact linked tile: label and an optional count badge */
@@ -339,70 +349,82 @@ export const STICKER_CSS = `
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 12px 16px;
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 4px 4px 0 #7A1C2B;
-    color: #2b1a1e;
+    border: 1px solid var(--be-hairline);
+    border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(58,22,38,0.06);
+    color: var(--be-ink);
     text-decoration: none;
-    transition: transform 0.15s ease;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .stk-tile-label { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
-  .stk-tile:hover { transform: translateY(-2px); }
-  .stk-tile:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .stk-tile-label { flex: 1; min-width: 0; font-size: 17px; font-weight: 400; line-height: 1.25; }
+  .stk-tile:hover { transform: translateY(-2px); box-shadow: var(--be-shadow-lift); }
+  .stk-tile:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
   .stk-tile-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 
-  /* Link pill: the smallest sticker */
+  /* Link pill: a soft pill with a hairline */
   .stk-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 12px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #7A1C2B;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-ink);
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 2px 2px 0 #7A1C2B;
+    border: 1px solid var(--be-hairline);
+    border-radius: 999px;
     text-decoration: none;
-    transition: transform 0.15s ease, background 0.2s ease;
+    transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
   }
   .stk-pill-count {
-    font-size: 10.5px;
-    padding: 1px 6px;
-    background: #FDE3C8;
-    border: 1px solid #7A1C2B;
-    line-height: 1.4;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 1px 8px;
+    background: var(--be-blush);
+    border-radius: 999px;
+    line-height: 1.5;
   }
-  .stk-pill:hover { transform: translateY(-2px); background: #FBF2E6; }
-  .stk-pill:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .stk-pill:hover { transform: translateY(-2px); background: var(--be-blush); color: var(--be-berry); }
+  .stk-pill:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
   .stk-pill-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  /* Accordion: native details and summary, answers always in the HTML */
-  .stk-acc-list { display: flex; flex-direction: column; gap: 14px; }
-  .stk-acc {
-    background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 4px 4px 0 #7A1C2B;
-  }
+  /* Accordion: hairline rows on native details and summary, answers always
+     in the HTML; the plus turns into a minus as its upright stroke lies down */
+  .stk-acc-list { display: flex; flex-direction: column; border-bottom: 1px solid rgba(58,22,38,0.14); }
+  .stk-acc { border-top: 1px solid rgba(58,22,38,0.14); }
   .stk-acc > summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 18px 20px;
+    gap: 18px;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 12px 2px;
     cursor: pointer;
     list-style: none;
   }
   .stk-acc > summary::-webkit-details-marker { display: none; }
-  .stk-acc > summary:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
-  .stk-acc-q { font-size: 16px; font-weight: 700; line-height: 1.35; color: #2b1a1e; margin: 0; }
-  .stk-acc-chevron svg { transition: transform 0.15s ease; }
-  .stk-acc[open] > summary .stk-acc-chevron svg { transform: rotate(180deg); }
-  .stk-acc-body { padding: 0 20px 20px; }
-  .stk-acc .faq-answer { font-size: 14px; color: #5A4A42; line-height: 1.7; margin: 0; }
+  .stk-acc > summary:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; border-radius: 12px; }
+  .stk-acc-q { font-size: 19px; font-weight: 400; line-height: 1.3; letter-spacing: -0.005em; color: var(--be-ink); margin: 0; }
+  .stk-acc > summary:hover .stk-acc-q { color: var(--be-berry); }
+  .stk-acc-chevron {
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid var(--be-hairline);
+    color: var(--be-berry);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .stk-acc[open] > summary .stk-acc-chevron { background: var(--be-berry); border-color: var(--be-berry); color: #fff; }
+  .stk-acc-plus-v { transform-box: fill-box; transform-origin: center; transition: transform 0.25s ease; }
+  .stk-acc[open] > summary .stk-acc-plus-v { transform: rotate(90deg); }
+  .stk-acc-body { padding: 0 54px 20px 2px; }
+  .stk-acc .faq-answer { font-size: 15.5px; color: var(--be-ink-2); line-height: 1.65; margin: 0; }
 
   /* Divided list inside a static card */
   .stk-list { list-style: none; margin: 0; padding: 0; }
@@ -411,63 +433,59 @@ export const STICKER_CSS = `
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 0;
-    border-top: 1px solid rgba(122,28,43,0.12);
-    font-size: 13.5px;
-    color: #2b1a1e;
+    padding: 12px 0;
+    border-top: 1px solid rgba(58,22,38,0.10);
+    font-size: 15px;
+    color: var(--be-ink);
     line-height: 1.4;
   }
   .stk-list > li:first-child { border-top: 0; }
-  .stk-list-meta { flex: none; font-size: 12px; font-weight: 700; color: #7a6d70; white-space: nowrap; }
+  .stk-list-meta { flex: none; font-size: 13.5px; font-weight: 600; color: var(--be-muted); white-space: nowrap; }
   .stk-list a { color: inherit; text-decoration: none; }
-  .stk-list a:hover { color: #BE185D; }
-  .stk-list a:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .stk-list a:hover { color: var(--be-berry); text-decoration: underline; }
+  .stk-list a:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 
-  /* Job listings on pSEO pages: only the JobCard surface changes
-     (components/JobCard.tsx is untouched; its inline styles need !important) */
-  .stk-jobs .jc-card, .stk-jobs .jc-list-card {
-    border-radius: 0 !important;
-    border: 2px solid #7A1C2B !important;
-    box-shadow: 4px 4px 0 #7A1C2B !important;
-    background-color: #fff !important;
-  }
+  /* Job listings: the clay JobCard (components/JobCard.tsx) is placed as it
+     is; no rule here reaches its surface. */
 
-  /* Table (nearby states): one sticker around a plain table */
+  /* Table: hairline rows, a blush header, rounded outer corners (the
+     wrapper's radius clips the header row) */
   .stk-table-wrap {
     overflow-x: auto;
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 5px 5px 0 #7A1C2B;
+    border: 1px solid var(--be-hairline);
+    border-radius: var(--be-radius-card);
+    box-shadow: var(--be-shadow-card);
   }
-  .stk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: #2b1a1e; }
+  .stk-table { width: 100%; border-collapse: collapse; font-size: 15px; color: var(--be-ink); }
   .stk-table caption {
     caption-side: top;
     text-align: left;
-    padding: 14px 18px 6px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #BE185D;
+    padding: 18px 20px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-berry);
   }
   .stk-table th {
     text-align: left;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #7A1C2B;
-    padding: 10px 18px;
-    background: #FBF2E6;
-    border-bottom: 2px solid #7A1C2B;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-ink);
+    padding: 12px 20px;
+    background: var(--be-blush);
+    border-bottom: 1px solid rgba(58,22,38,0.12);
   }
-  .stk-table tbody th { font-size: 13.5px; letter-spacing: 0; text-transform: none; background: transparent; border-bottom: 0; }
-  .stk-table td, .stk-table tbody th { padding: 11px 18px; border-top: 1px solid rgba(122,28,43,0.12); }
+  .stk-table tbody th { font-size: 15px; font-weight: 600; background: transparent; border-bottom: 0; }
+  .stk-table td, .stk-table tbody th { padding: 12px 20px; border-top: 1px solid rgba(58,22,38,0.08); }
   .stk-table tbody tr:first-child td, .stk-table tbody tr:first-child th { border-top: 0; }
   .stk-table .stk-num { text-align: right; font-variant-numeric: tabular-nums; }
-  .stk-table a { color: #7A1C2B; font-weight: 700; text-decoration: none; }
-  .stk-table a:hover { color: #BE185D; }
-  .stk-table a:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .stk-table a { color: var(--be-berry); font-weight: 700; text-decoration: none; }
+  .stk-table a:hover { color: var(--be-berry-hover); text-decoration: underline; }
+  .stk-table a:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 
   /* Bento: 12 columns, two columns under 1024px, one column under 768px */
   .stk-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
@@ -483,22 +501,23 @@ export const STICKER_CSS = `
   .stk-cols-4 { grid-template-columns: repeat(4, 1fr); }
   .stk-cols-5 { grid-template-columns: repeat(5, 1fr); }
 
-  /* Breadcrumb band above the hero: the shared Breadcrumbs component is not
-     restyled itself, only framed here (its inline colors need !important).
-     A hairline closes the band; no accent bar under the header. */
-  .pseo-crumb-band { background: #FDFBF7; border-bottom: 1px solid rgba(122,28,43,0.12); padding: 14px 56px; }
+  /* Breadcrumb band above the hero, on the cream ground: the shared
+     Breadcrumbs component is not restyled itself, only framed here (its
+     inline colors need !important). A hairline closes the band; no accent
+     bar under the header. */
+  .pseo-crumb-band { background: var(--be-cream); border-bottom: 1px solid var(--be-hairline); padding: 14px 56px; }
   .pseo-crumb-band nav { margin-bottom: 0; }
-  .pseo-crumb-band nav ol { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  .pseo-crumb-band .bc-link { color: #7A1C2B !important; }
-  .pseo-crumb-band .bc-link:hover { color: #BE185D !important; }
-  .pseo-crumb-band .bc-link:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .pseo-crumb-band nav ol { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .pseo-crumb-band .bc-link { color: var(--be-berry) !important; }
+  .pseo-crumb-band .bc-link:hover { color: var(--be-berry-hover) !important; text-decoration: underline; text-underline-offset: 4px; }
+  .pseo-crumb-band .bc-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
   /* The current page is the H1 directly below, so its crumb is kept for
      assistive technology but not drawn (owner request, 2026-09-16). */
   .pseo-crumb-band nav ol li:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (prefers-reduced-motion: reduce) {
-    a.stk-card:hover, .stk-more:hover, .stk-state:hover, .stk-btn:hover, .stk-tile:hover, .stk-pill:hover { transform: none; }
-    .stk-acc-chevron svg { transition: none; }
+    a.stk-card:hover, .stk-more:hover, .stk-more:active, .stk-state:hover, .stk-btn:hover, .stk-btn:active, .stk-tile:hover, .stk-pill:hover { transform: none; }
+    a.stk-card, .stk-more, .stk-state, .stk-btn, .stk-tile, .stk-pill, .stk-acc-chevron, .stk-acc-plus-v { transition: none; }
   }
   @media (min-width: 769px) and (max-width: 1024px) {
     .stk-cols-3, .stk-cols-4 { grid-template-columns: repeat(2, 1fr); }
@@ -515,6 +534,7 @@ export const STICKER_CSS = `
     .stk-head-left { margin-bottom: 24px; }
     .stk-stage { padding: 60px 16px; }
     .stk-cta { padding: 36px 20px; }
+    .stk-acc-body { padding: 0 6px 18px 2px; }
     .pseo-crumb-band { padding: 12px 24px; }
   }
 `;

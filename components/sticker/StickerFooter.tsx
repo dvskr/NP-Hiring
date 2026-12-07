@@ -3,7 +3,7 @@ interface StickerFooterProps {
   action: string;
 }
 
-/** Card footer pinned to the bottom: the action word, at the right. Decorative. */
+/** Card footer pinned to the bottom: the berry action word. Decorative. */
 export default function StickerFooter({ action }: StickerFooterProps) {
   return (
     <span className="stk-bar" aria-hidden="true">

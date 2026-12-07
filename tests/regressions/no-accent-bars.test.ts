@@ -64,9 +64,6 @@ const KEPT: readonly Kept[] = [
     // Form controls and focus.
     { file: 'components/auth/authTokens.ts', snippet: 'borderBottom: `3px solid ${OXBLOOD}`', count: 1, why: "sign up: the name field's writing line is the input's own border" },
     { file: 'components/auth/auth-pages.css', selector: '.nb-ground .nb-name-input:focus', count: 1, why: 'sign up: the name field thickens its line while it has focus' },
-    // Link underlines.
-    { file: 'lib/design/sticker-css.ts', selector: '.stk-link', count: 1, why: 'an inline text link, underlined' },
-    { file: 'app/resources/page.tsx', selector: '.stk-link', count: 1, why: 'an inline text link, underlined (the page keeps its own copy of the kit rule)' },
     // Step progress.
     { file: 'app/post-job/page.tsx', snippet: "flex: 1, height: '2px'", count: 1, why: 'post a job stepper: the line between two steps turns green once the step is done' },
     { file: 'app/jobs/edit/[token]/page.tsx', snippet: "flex: 1, height: '2px'", count: 1, why: 'edit a job stepper: the line between two steps turns green once the step is done' },

@@ -8,7 +8,7 @@ import type { StickerIcon } from './types';
 interface StickerCardProps {
   /** With an href the card is a link that lifts on hover; without, a static card. */
   href?: string;
-  /** Clay chip text in the top row. */
+  /** Chip text in the top row: a soft tinted pill. */
   chip?: string;
   /** Position in the grid; drives the chip fill cycle. */
   index?: number;
@@ -27,8 +27,10 @@ interface StickerCardProps {
 }
 
 /**
- * The sticker card (inventory.md 6.2): white face, 2px oxblood border, 5px
- * hard shadow, chip and icon row, Lora title, muted description, action word.
+ * The paper card (inventory.md 6.2, Berry Editorial since 2026-12-07): white
+ * paper, radius 24, the soft card shadow and a hairline, a chip and round
+ * icon mat row, a Young Serif title, a muted description and the berry
+ * action word. A linked card lifts on hover.
  */
 export default function StickerCard({
   href,

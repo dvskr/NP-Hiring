@@ -66,12 +66,13 @@ export const metadata: Metadata = {
   alternates: { canonical: `${brand.baseUrl}/resources` },
 };
 
-/* ─── Sticker card system (owner direction 2026-09-10; same anatomy as the
-   homepage free-tools band and blog tape): white face, 2px berry border,
-   hard 5px offset shadow, clay chip, Lora title, the action word pinned to
-   the foot. Chip fills are the homepage constants. Static CSS lives in
-   the page <style> block below (no interpolations). ─── */
-const STICKER_CHIP_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'];
+/* ─── Paper card system (Berry Editorial, owner direction 2026-12-07; the
+   class names keep the "stk" prefix they were born with): white paper,
+   radius 24, the soft card shadow and a hairline, a tinted chip, a Young
+   Serif title, the berry action word at the foot. Chip fills are the kit's
+   Berry tints (lib/design/sticker-css.ts STICKER_FILLS). Static CSS lives
+   in the page <style> block below (no interpolations). ─── */
+const STICKER_CHIP_FILLS = ['#DCEFE3', '#FBE3EC', '#FFDCC6', '#D5F5F1'];
 
 /* Same icon per registry key as the /tools hub (app/tools/page.tsx ICONS). */
 const TOOL_ICONS: Record<ToolIconKey, LucideIcon> = {
@@ -398,14 +399,12 @@ export default async function ResourcesPage() {
           ═══════════════════════════════════════════════════════════════ */}
       <div className="stk-stage stk-stage-grid">
         <section style={{ maxWidth: '1100px', margin: '0 auto', padding: '48px 20px 80px', textAlign: 'center' }}>
-          <p className="stk-eyebrow">
-            Free Career Resources
-          </p>
+          {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
           <h1 className="stk-h1 font-heading">
             {brand.niche.short} Resources & Guides
           </h1>
 
-          {/* Stat stickers: count stickers render only when the content actually
+          {/* Stat pills: count pills render only when the content actually
               exists (audit F12: no advertised inventory the page cannot deliver).
               "Articles" and "State Guides" count separate posts (articleCount
               above), so no post is counted twice. */}
@@ -439,7 +438,7 @@ export default async function ResourcesPage() {
               ))}
             </div>
 
-            {/* 1099 vs W2: full-width sticker banner */}
+            {/* 1099 vs W2: full-width paper banner */}
             <Link href="/resources/1099-vs-w2" className="stk-card stk-wide">
               <span className="stk-body">
                 <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[2] }}>Compensation</span>
@@ -452,7 +451,7 @@ export default async function ResourcesPage() {
               <span className="stk-icon stk-icon-lg" aria-hidden="true"><DollarSign size={26} strokeWidth={2.25} /></span>
             </Link>
 
-            {/* Scope-of-practice hub: full-width sticker banner (P5 sop-hub:
+            {/* Scope-of-practice hub: full-width paper banner (P5 sop-hub:
                 interactive 51-jurisdiction practice-authority explorer). */}
             <Link href="/scope-of-practice" className="stk-card stk-wide" style={{ marginTop: '24px' }}>
               <span className="stk-body">
@@ -466,7 +465,7 @@ export default async function ResourcesPage() {
               <span className="stk-icon stk-icon-lg" aria-hidden="true"><MapPin size={26} strokeWidth={2.25} /></span>
             </Link>
 
-            {/* The guides store: all six PDF guides (sticker variant: this is a sticker page). */}
+            {/* The guides store: all six PDF guides (the kit variant: this page renders through the card kit). */}
             <GuidePromo
               slug="complete-library"
               variant="sticker"
@@ -481,7 +480,7 @@ export default async function ResourcesPage() {
                 /blog/<slug> would not render. */}
             {educationWedge.length > 0 && (
               <div style={{ marginTop: '28px' }}>
-                <p style={{ fontSize: '11px', fontWeight: 800, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.2em', margin: '0 0 12px' }}>
+                <p className="stk-eyebrow" style={{ margin: '0 0 14px' }}>
                   Before you apply
                 </p>
                 <div className="res-tools-grid stk-grid stk-grid-2" style={{ gridTemplateColumns: `repeat(${educationWedge.length}, 1fr)` }}>
@@ -521,7 +520,7 @@ export default async function ResourcesPage() {
             </h2>
           </div>
 
-          {/* ─── Licensure Checker Tool, framed as one large sticker ─── */}
+          {/* ─── Licensure Checker Tool, in one large rounded frame ─── */}
           <div className="stk-frame" style={{ maxWidth: '1000px', margin: '0 auto' }}>
             <LicensureChecker
               stateGuides={sortedStates}
@@ -694,7 +693,7 @@ export default async function ResourcesPage() {
           </p>
 
           <div className="stk-grid" style={{ gridTemplateColumns: '1fr' }}>
-            {/* Salary Calculator: full-width sticker banner */}
+            {/* Salary Calculator: full-width paper banner */}
             <Link href="/salary-guide" className="stk-card stk-wide">
               <span className="stk-body">
                 <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[1] }}>Interactive</span>
@@ -764,7 +763,8 @@ export default async function ResourcesPage() {
 
       {/* ─── Styles ─── */}
       <style>{`
-        /* Sticker card system: same anatomy as the homepage tools band */
+        /* Paper card system (Berry Editorial): the shared rules match the kit
+           in lib/design/sticker-css.ts declaration for declaration */
         .stk-grid { display: grid; gap: 24px; }
         .stk-card {
           display: flex;
@@ -772,36 +772,37 @@ export default async function ResourcesPage() {
           height: 100%;
           box-sizing: border-box;
           background: #fff;
-          border: 2px solid #7A1C2B;
-          box-shadow: 5px 5px 0 #7A1C2B;
-          padding: 20px;
+          border: 1px solid var(--be-hairline);
+          border-radius: var(--be-radius-card);
+          box-shadow: var(--be-shadow-card);
+          padding: 24px;
           text-decoration: none;
           color: inherit;
           text-align: left;
-          transition: transform 0.15s ease;
+          transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
         a.stk-card { cursor: pointer; }
-        a.stk-card:hover { transform: translateY(-4px); }
-        a.stk-card:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+        a.stk-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58,22,38,0.13); }
+        a.stk-card:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
         .stk-top {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 10px;
-          margin-bottom: 12px;
+          gap: 12px;
+          margin-bottom: 14px;
         }
         .stk-chip {
           display: inline-block;
           align-self: flex-start;
-          padding: 5px 12px;
+          padding: 4px 12px;
           border-radius: 999px;
-          border: 1px solid rgba(255,255,255,0.5);
-          box-shadow: 3px 3px 8px rgba(190,24,93,0.10), -2px -2px 5px rgba(255,255,255,0.8), inset 2px 2px 3px rgba(255,255,255,0.7);
-          font-size: 10.5px;
-          font-weight: 800;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: #7A1C2B;
+          border: 1px solid rgba(58,22,38,0.06);
+          font-size: 13px;
+          font-weight: 700;
+          line-height: 1.4;
+          letter-spacing: 0;
+          text-transform: none;
+          color: var(--be-ink);
         }
         .stk-icon {
           flex: none;
@@ -810,36 +811,35 @@ export default async function ResourcesPage() {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: #FBF2E6;
-          border: 2px solid #7A1C2B;
-          box-shadow: 3px 3px 0 #7A1C2B;
-          color: #7A1C2B;
+          border-radius: 50%;
+          background: var(--be-blush);
+          color: var(--be-berry);
         }
-        .stk-icon-lg { width: 60px; height: 60px; box-shadow: 4px 4px 0 #7A1C2B; }
+        .stk-icon-lg { width: 60px; height: 60px; background: var(--be-leaf-tint); color: var(--be-leaf); }
         .stk-title {
-          font-weight: 700;
-          font-size: 18px;
-          line-height: 1.3;
-          color: #2b1a1e;
+          font-weight: 400;
+          font-size: 21px;
+          line-height: 1.22;
+          letter-spacing: -0.01em;
+          color: var(--be-ink);
           margin: 0 0 8px;
+          text-wrap: balance;
         }
         .stk-desc {
-          font-size: 12.5px;
-          color: #7a6d70;
-          line-height: 1.5;
-          margin: 0 0 14px;
+          font-size: 15px;
+          color: var(--be-muted);
+          line-height: 1.55;
+          margin: 0 0 16px;
         }
         .stk-bar {
           margin-top: auto;
           display: flex;
-          justify-content: flex-end;
+          justify-content: flex-start;
         }
         .stk-action {
-          font-size: 11px;
-          font-weight: 800;
-          color: #9b8291;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--be-berry);
           white-space: nowrap;
         }
         .stk-wide {
@@ -861,184 +861,185 @@ export default async function ResourcesPage() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 11px 24px;
-          font-size: 13px;
-          font-weight: 800;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+          min-height: 52px;
+          box-sizing: border-box;
+          padding: 0 28px;
+          border: 0;
+          border-radius: 999px;
+          font-size: 16px;
+          font-weight: 700;
           color: #fff;
-          background: #BE185D;
-          border: 2px solid #7A1C2B;
-          box-shadow: 4px 4px 0 #7A1C2B;
+          background: var(--be-berry);
+          box-shadow: var(--be-shadow-button);
           text-decoration: none;
-          transition: transform 0.15s ease, background 0.2s ease;
+          transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
         }
-        .stk-more:hover { transform: translateY(-2px); background: #9D174D; }
-        .stk-more:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+        .stk-more:hover { transform: translateY(-2px); background: var(--be-berry-hover); color: #fff; }
+        .stk-more:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }
+        .stk-more:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) {
-          a.stk-card:hover, .stk-more:hover { transform: none; }
+          a.stk-card:hover, .stk-more:hover, .stk-more:active { transform: none; }
+          a.stk-card, .stk-more { transition: none; }
         }
         @media (max-width: 560px) {
           .stk-wide { flex-direction: column; align-items: flex-start; }
           .stk-wide .stk-icon-lg { display: none; }
           .stk-download-gate { flex-basis: auto; width: 100%; }
         }
-        /* Stages: each band keeps its own ground (homepage rule) */
-        .stk-stage { position: relative; padding: 88px 20px; }
-        .stk-stage-grid {
-          background-color: #F5F0EB;
-          background-image: linear-gradient(rgba(122,28,43,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(122,28,43,0.07) 1px, transparent 1px);
-          background-size: 44px 44px;
-        }
-        .stk-stage-mint { background-color: #E9F5EE; }
-        .stk-stage-peach {
-          background-color: #FBF2E6;
-          background-image: radial-gradient(rgba(122,28,43,0.14) 1.2px, transparent 1.4px);
-          background-size: 22px 22px;
-        }
-        .stk-stage-blush {
-          background-color: #FBE7EE;
-          background-image: radial-gradient(rgba(122,28,43,0.18) 1.2px, transparent 1.4px);
-          background-size: 22px 22px;
-        }
-        .stk-stage-cream { background-color: #FDFBF7; }
+        /* Stages: each band keeps its own ground, cream, paper, blush, leaf tint or apricot */
+        .stk-stage { position: relative; padding: 72px 20px; }
+        .stk-stage-grid { background-color: var(--be-cream); }
+        .stk-stage-mint { background-color: var(--be-leaf-tint); }
+        .stk-stage-peach { background-color: var(--be-apricot); }
+        .stk-stage-blush { background-color: var(--be-blush); }
+        /* White paper sits beside cream grounds, so a hairline marks where it starts. */
+        .stk-stage-cream { background-color: var(--be-paper); border-top: 1px solid var(--be-hairline); }
+        .stk-stage-mint .stk-eyebrow { color: var(--be-leaf); }
 
-        /* Headings: pink eyebrow, uppercase berry Lora, muted lede */
-        .stk-head { text-align: center; margin: 0 auto 40px; max-width: 640px; }
+        /* Headings: a small Onest eyebrow, Young Serif in plum, a muted lede */
+        .stk-head { text-align: center; margin: 0 auto 40px; max-width: 680px; }
         .stk-eyebrow {
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
-          color: #BE185D;
-          margin: 0 0 8px;
+          font-size: 15px;
+          font-weight: 700;
+          letter-spacing: 0;
+          text-transform: none;
+          color: var(--be-berry);
+          margin: 0 0 10px;
         }
         .stk-h1 {
-          font-weight: 700;
-          font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+          font-weight: 400;
+          font-size: clamp(2.4rem, 5.4vw, 4.2rem);
           line-height: 1.02;
-          letter-spacing: -0.01em;
-          text-transform: uppercase;
-          color: #7A1C2B;
+          letter-spacing: -0.02em;
+          text-transform: none;
+          color: var(--be-ink);
           margin: 0;
           text-wrap: balance;
         }
         .stk-h2 {
-          font-weight: 700;
-          font-size: clamp(26px, 3vw, 36px);
-          line-height: 1.1;
-          letter-spacing: -0.01em;
-          text-transform: uppercase;
-          color: #7A1C2B;
+          font-weight: 400;
+          font-size: clamp(30px, 3.4vw, 46px);
+          line-height: 1.08;
+          letter-spacing: -0.015em;
+          text-transform: none;
+          color: var(--be-ink);
           margin: 0;
           text-wrap: balance;
         }
-        .stk-lede { font-size: 15px; color: #5A4A42; line-height: 1.6; max-width: 580px; margin: 12px auto 0; }
+        .stk-lede { font-size: 17px; color: var(--be-muted); line-height: 1.6; max-width: 600px; margin: 14px auto 0; }
 
-        /* Stat stickers in the hero */
+        /* Stat pills in the hero: a tinted soft pill (fill inline) */
         .stk-stat {
           display: inline-flex;
           align-items: baseline;
           gap: 8px;
-          padding: 10px 18px;
-          border: 2px solid #7A1C2B;
-          box-shadow: 4px 4px 0 #7A1C2B;
+          padding: 12px 22px;
+          border-radius: 999px;
+          border: 1px solid rgba(58,22,38,0.06);
         }
-        .stk-stat-value { font-size: 22px; font-weight: 700; color: #7A1C2B; line-height: 1; }
-        .stk-stat-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #7A1C2B; }
+        .stk-stat-value { font-size: 26px; font-weight: 400; color: var(--be-ink); line-height: 1; }
+        .stk-stat-label { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--be-ink-2); }
 
-        /* Large sticker frame around an embedded tool */
-        .stk-frame { background: #fff; border: 2px solid #7A1C2B; box-shadow: 6px 6px 0 #7A1C2B; overflow: hidden; }
-        /* The embedded checker ships its own rounded, shadowed shell: square it off inside the frame */
+        /* Large frame around an embedded tool: radius 32, the frame shadow */
+        .stk-frame { background: #fff; border: 1px solid var(--be-hairline); border-radius: var(--be-radius-frame); box-shadow: 0 26px 52px rgba(58,22,38,0.08); overflow: hidden; }
+        /* The embedded checker ships its own rounded, shadowed shell: the frame carries the look, so the shell sits flat inside it */
         .stk-frame > * { border-radius: 0 !important; box-shadow: none !important; border: 0 !important; margin: 0 !important; }
 
-        /* State guide tiles: image in a sticker frame, name, action word */
-        .stk-state { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; transition: transform 0.15s ease; }
+        /* State guide tiles: the picture on a round white mat, the name, the action word */
+        .stk-state { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px 16px; border-radius: 28px; text-decoration: none; transition: transform 0.2s ease, background-color 0.2s ease; }
         .stk-state-img {
           position: relative;
           display: block;
-          width: 100%;
+          width: min(100%, 146px);
           aspect-ratio: 1;
           overflow: hidden;
+          border-radius: 50%;
           background: #fff;
-          border: 2px solid #7A1C2B;
-          box-shadow: 5px 5px 0 #7A1C2B;
-          margin-bottom: 8px;
+          box-shadow: 0 0 0 7px #fff, 0 12px 26px rgba(58,22,38,0.14);
+          margin: 7px auto 14px;
         }
-        .stk-state-name { font-size: 15px; font-weight: 700; color: #2b1a1e; text-align: center; line-height: 1.25; }
-        .stk-state:hover { transform: translateY(-4px); }
-        .stk-state:focus-visible { outline: 3px solid #BE185D; outline-offset: 4px; }
+        .stk-state-name { font-size: 19px; font-weight: 400; color: var(--be-ink); text-align: center; line-height: 1.25; }
+        .stk-state:hover { transform: translateY(-4px); background-color: rgba(255,255,255,0.55); }
+        .stk-state:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 4px; }
 
         /* Article category header */
         .stk-cat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-        .stk-cat-title { font-size: 20px; font-weight: 700; color: #7A1C2B; text-transform: uppercase; letter-spacing: -0.01em; margin: 0; }
+        .stk-cat-title { font-size: 26px; font-weight: 400; color: var(--be-ink); text-transform: none; letter-spacing: -0.01em; margin: 0; }
         .stk-cat-count {
-          font-size: 11px;
-          font-weight: 800;
-          color: #7A1C2B;
-          background: #FDE3C8;
-          border: 2px solid #7A1C2B;
-          padding: 2px 9px;
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--be-ink);
+          background: var(--be-apricot);
+          border-radius: 999px;
+          padding: 3px 11px;
         }
 
-        /* Inline text link */
+        /* Inline text link: berry, underlined, the line thickens on hover */
         .stk-link {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          font-size: 12px;
-          font-weight: 800;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: #7A1C2B;
-          text-decoration: none;
-          border-bottom: 2px solid #BE185D;
-          padding-bottom: 2px;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0;
+          text-transform: none;
+          color: var(--be-berry);
+          text-decoration: underline;
+          text-decoration-thickness: 1px;
+          text-underline-offset: 5px;
         }
-        .stk-link:hover { color: #BE185D; }
-        .stk-link:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
+        .stk-link:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+        .stk-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
 
-        /* Closing call to action: one berry sticker */
+        /* Closing call to action: one plum card with the berry button */
         .stk-cta {
           text-align: center;
-          background: #BE185D;
-          border: 2px solid #7A1C2B;
-          box-shadow: 8px 8px 0 #7A1C2B;
-          padding: 44px 32px;
-          color: #fff;
+          background: var(--be-ink);
+          border-radius: var(--be-radius-frame);
+          box-shadow: 0 26px 52px rgba(58,22,38,0.16);
+          padding: 52px 32px;
+          color: var(--be-on-plum);
         }
-        .stk-icon-on-berry { margin: 0 auto 18px; background: #FBCFE8; }
+        .stk-icon-on-berry { margin: 0 auto 18px; background: var(--be-blush); color: var(--be-berry); }
         .stk-cta-title {
-          font-size: clamp(22px, 2.6vw, 30px);
-          font-weight: 700;
-          text-transform: uppercase;
-          line-height: 1.15;
+          font-size: clamp(28px, 3vw, 40px);
+          font-weight: 400;
+          text-transform: none;
+          letter-spacing: -0.015em;
+          line-height: 1.1;
           margin: 0 0 10px;
-          color: #fff;
+          color: var(--be-on-plum);
           text-wrap: balance;
         }
-        .stk-cta-lede { font-size: 15px; color: #FDE7F0; margin: 0 0 28px; }
+        .stk-cta-lede { font-size: 16px; color: var(--be-on-plum-muted); margin: 0 0 28px; }
         .stk-btn {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 13px 26px;
-          font-size: 13px;
-          font-weight: 800;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: #7A1C2B;
-          background: #fff;
-          border: 2px solid #7A1C2B;
-          box-shadow: 4px 4px 0 #7A1C2B;
+          min-height: 52px;
+          box-sizing: border-box;
+          padding: 0 28px;
+          border: 0;
+          border-radius: 999px;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0;
+          text-transform: none;
+          color: #fff;
+          background: var(--be-berry);
+          box-shadow: var(--be-shadow-button);
           text-decoration: none;
-          transition: transform 0.15s ease;
+          transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
         }
-        .stk-btn:hover { transform: translateY(-2px); }
-        .stk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-        .stk-btn-ghost { background: #9D174D; color: #fff; }
+        .stk-btn:hover { transform: translateY(-2px); background: var(--be-berry-hover); color: #fff; }
+        .stk-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }
+        .stk-btn:focus-visible { outline: 3px solid #F6C9DA; outline-offset: 3px; }
+        .stk-btn-ghost { background: transparent; color: var(--be-on-plum); border: 1px solid rgba(255,248,242,0.45); box-shadow: none; }
+        .stk-btn-ghost:hover { background: rgba(255,248,242,0.12); color: var(--be-on-plum); }
+        .stk-btn-ghost:active { box-shadow: none; }
         @media (prefers-reduced-motion: reduce) {
-          .stk-state:hover, .stk-btn:hover { transform: none; }
+          .stk-state:hover, .stk-btn:hover, .stk-btn:active { transform: none; }
+          .stk-state, .stk-btn { transition: none; }
         }
         @media (max-width: 768px) {
           .res-feat-grid { grid-template-columns: 1fr !important; }
@@ -1050,8 +1051,8 @@ export default async function ResourcesPage() {
         }
         /* A phone (760 pixels and narrower): each column may shrink to the
            screen (a plain 1fr column grows to its widest content), and the
-           50 state guides are compact tiles, two to a row, words only, where
-           a picture each made them about seven screens long. */
+           50 state guides are compact paper tiles, two to a row, words only,
+           where a picture each made them about seven screens long. */
         @media (max-width: 760px) {
           .res-feat-grid, .res-article-grid, .res-tools-grid { grid-template-columns: minmax(0, 1fr) !important; }
           .res-state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
@@ -1062,10 +1063,12 @@ export default async function ResourcesPage() {
             gap: 2px;
             padding: 12px 14px;
             background: #fff;
-            border: 2px solid #7A1C2B;
-            box-shadow: 3px 3px 0 #7A1C2B;
+            border: 1px solid var(--be-hairline);
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(58,22,38,0.06);
           }
-          .stk-state-name { text-align: left; }
+          .stk-state:hover { background-color: #fff; }
+          .stk-state-name { text-align: left; font-size: 17px; }
         }
         @media (min-width: 769px) and (max-width: 1024px) {
           .res-feat-grid { grid-template-columns: repeat(2, 1fr) !important; }

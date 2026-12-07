@@ -69,7 +69,7 @@ interface VerifyAnswer {
 
 const noteStyle: React.CSSProperties = {
     display: 'flex', alignItems: 'flex-start', gap: '8px', textAlign: 'left',
-    fontSize: '13.5px', color: '#5A4A42', margin: 0, lineHeight: 1.55, maxWidth: '460px',
+    fontSize: '13.5px', color: 'var(--be-muted)', margin: 0, lineHeight: 1.55, maxWidth: '460px',
 };
 
 function ReadyView({ result }: { readonly result: Verified }) {
@@ -77,14 +77,14 @@ function ReadyView({ result }: { readonly result: Verified }) {
     const noun = single ? 'guide' : 'guides';
     return (
         <div style={{ display: 'grid', justifyItems: 'center', gap: '18px' }}>
-            <CheckCircle size={40} style={{ color: '#BE185D' }} aria-hidden="true" />
+            <CheckCircle size={40} style={{ color: 'var(--be-berry)' }} aria-hidden="true" />
             <h1 className="stk-h2 font-heading">{single ? 'Your guide is ready' : 'Your guides are ready'}</h1>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px' }} aria-hidden="true">
                 {result.guides.map((slug) => (
                     <GuideCover key={slug} slug={slug} width={result.guides.length > 3 ? 64 : 88} />
                 ))}
             </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '14px', color: '#2b1a1e', display: 'grid', gap: '4px' }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '14px', color: 'var(--be-ink)', display: 'grid', gap: '4px' }}>
                 {result.guides.map((slug) => <li key={slug}>{GUIDES[slug].title}</li>)}
             </ul>
             {result.inLibrary ? (
@@ -92,18 +92,18 @@ function ReadyView({ result }: { readonly result: Verified }) {
                     Open your library <ArrowRight size={16} aria-hidden="true" />
                 </Link>
             ) : (
-                <p style={{ fontSize: '15px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+                <p style={{ fontSize: '15px', color: 'var(--be-muted)', margin: 0, lineHeight: 1.6 }}>
                     Open the link in your purchase email to download your {noun} on this device.
                 </p>
             )}
             {result.emailed ? (
                 <p style={noteStyle}>
-                    <Mail size={16} style={{ color: '#BE185D', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+                    <Mail size={16} style={{ color: 'var(--be-berry)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
                     We emailed you a private link to your library. Keep it: it opens your {noun} on any device.
                 </p>
             ) : result.emailWaiting ? (
                 <p style={noteStyle}>
-                    <Loader2 size={16} className="animate-spin" style={{ color: '#BE185D', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+                    <Loader2 size={16} className="animate-spin" style={{ color: 'var(--be-berry)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
                     Sending your library email.
                 </p>
             ) : (
@@ -208,8 +208,8 @@ export default function GuidesSuccessPage() {
                 <div aria-live="polite" className="stk-card stk-static" style={{ maxWidth: '640px', margin: '0 auto', padding: '40px 28px', textAlign: 'center', height: 'auto' }}>
                     {state.kind === 'loading' && (
                         <div style={{ display: 'grid', justifyItems: 'center', gap: '14px' }}>
-                            <Loader2 size={36} className="animate-spin" style={{ color: '#BE185D' }} aria-hidden="true" />
-                            <p style={{ fontSize: '16px', color: '#2b1a1e', margin: 0 }}>Confirming your payment and preparing your guides</p>
+                            <Loader2 size={36} className="animate-spin" style={{ color: 'var(--be-berry)' }} aria-hidden="true" />
+                            <p style={{ fontSize: '16px', color: 'var(--be-ink)', margin: 0 }}>Confirming your payment and preparing your guides</p>
                         </div>
                     )}
 
@@ -217,8 +217,8 @@ export default function GuidesSuccessPage() {
                         <div role="alert" style={{ display: 'grid', justifyItems: 'center', gap: '14px' }}>
                             <AlertTriangle size={36} style={{ color: '#B45309' }} aria-hidden="true" />
                             <h1 className="stk-h2 font-heading">We could not confirm your purchase</h1>
-                            <p style={{ fontSize: '15px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>{state.message}</p>
-                            <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+                            <p style={{ fontSize: '15px', color: 'var(--be-muted)', margin: 0, lineHeight: 1.6 }}>{state.message}</p>
+                            <p style={{ fontSize: '14px', color: 'var(--be-muted)', margin: 0, lineHeight: 1.6 }}>
                                 If you were charged, your library link is on its way by email. You can also write to{' '}
                                 <a href={`mailto:${brand.email.support}`} className="stk-link" style={{ textTransform: 'none', letterSpacing: 0, fontSize: '14px' }}>{brand.email.support}</a> with your receipt.
                             </p>

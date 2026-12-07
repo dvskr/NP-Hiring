@@ -24,6 +24,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { STICKER_CSS, STICKER_FILLS, stickerFill } from '@/lib/design/sticker-css';
 import StickerAccordion from '@/components/sticker/StickerAccordion';
 import StickerCard from '@/components/sticker/StickerCard';
+import StickerHead from '@/components/sticker/StickerHead';
 import StickerTile from '@/components/sticker/StickerTile';
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -114,11 +115,45 @@ describe('sticker kit: CSS delivery rule', () => {
         }
     });
 
-    it('exports the homepage chip fills, and no decorative footer bar', () => {
-        expect([...STICKER_FILLS]).toEqual(['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6']);
-        expect(stickerFill(5)).toBe('#FBCFE8');
-        expect(stickerFill(-1)).toBe('#B9EBD6');
+    it('exports the Berry Editorial tint fills, and no decorative footer bar', () => {
+        // Leaf tint, blush, apricot and the teal clay tint (Berry Editorial, 2026-12-07).
+        expect([...STICKER_FILLS]).toEqual(['#DCEFE3', '#FBE3EC', '#FFDCC6', '#D5F5F1']);
+        expect(stickerFill(5)).toBe('#FBE3EC');
+        expect(stickerFill(-1)).toBe('#D5F5F1');
         expect(STICKER_CSS).not.toMatch(/\.stk-(track|fill)\b/);
+    });
+
+    it('draws Berry Editorial paper, never the old sticker material', () => {
+        const rules = leafRules(STICKER_CSS);
+        const decls = (selector: string) => rules.find((r) => r.selector === selector)?.decls ?? '';
+        // Paper card: radius 24, the soft card shadow, a hairline border.
+        expect(decls('.stk-card')).toContain('border: 1px solid var(--be-hairline)');
+        expect(decls('.stk-card')).toContain('border-radius: var(--be-radius-card)');
+        expect(decls('.stk-card')).toContain('box-shadow: var(--be-shadow-card)');
+        // Berry pill buttons with the keycap edge, pressed down on :active.
+        for (const button of ['.stk-more', '.stk-btn']) {
+            expect(decls(button), button).toContain('border-radius: 999px');
+            expect(decls(button), button).toContain('background: var(--be-berry)');
+            expect(decls(button), button).toContain('box-shadow: var(--be-shadow-button)');
+            expect(decls(`${button}:hover`), button).toContain('background: var(--be-berry-hover)');
+            expect(decls(`${button}:active`), button).toContain('transform: translateY(2px)');
+        }
+        // Young Serif display type at its one weight, never uppercase.
+        for (const heading of ['.stk-h1', '.stk-h2', '.stk-title', '.stk-cat-title', '.stk-cta-title', '.stk-acc-q']) {
+            expect(decls(heading), heading).toContain('font-weight: 400');
+            expect(decls(heading), heading).not.toContain('uppercase');
+        }
+        // Picture frames at radius 32.
+        expect(decls('.stk-frame')).toContain('border-radius: var(--be-radius-frame)');
+        expect(decls('.stk-img')).toContain('border-radius: var(--be-radius-frame)');
+        // No oxblood outline, no hard offset shadow, no square corner, no graph paper, no uppercase.
+        expect(STICKER_CSS).not.toMatch(/#7A1C2B/i);
+        expect(STICKER_CSS).not.toMatch(/box-shadow:\s*-?\d+px -?\d+px 0 /);
+        // (.stk-frame > * flattens the embedded widget's own shell inside the rounded frame.)
+        const squared = rules.filter((r) => r.selector !== '.stk-frame > *' && /border-radius:\s*0\s*[;!]/.test(`${r.decls};`));
+        expect(squared.map((r) => r.selector)).toEqual([]);
+        expect(STICKER_CSS).not.toMatch(/linear-gradient|radial-gradient/);
+        expect(STICKER_CSS).not.toContain('text-transform: uppercase');
     });
 });
 
@@ -200,20 +235,16 @@ describe('sticker kit: new primitives', () => {
     it('declares every B.2 addition', () => {
         for (const selector of [
             '.stk-tile', '.stk-pill', '.stk-acc', '.stk-list', '.stk-table', '.stk-bento', '.stk-img',
-            '.stk-jobs .jc-card, .stk-jobs .jc-list-card', '.pseo-crumb-band',
+            '.pseo-crumb-band',
         ]) {
             expect(STICKER_CSS, selector).toContain(`${selector} {`);
         }
     });
 
-    it('overrides only the JobCard surface, with square corners and a hard shadow', () => {
-        const rule = leafRules(STICKER_CSS).find((r) => r.selector === '.stk-jobs .jc-card, .stk-jobs .jc-list-card');
-        expect(rule?.decls).toContain('border-radius: 0 !important');
-        expect(rule?.decls).toContain('border: 2px solid #7A1C2B !important');
-        expect(rule?.decls).toContain('box-shadow: 4px 4px 0 #7A1C2B !important');
-        expect(rule?.decls).toContain('background-color: #fff !important');
-        const jobRules = leafRules(STICKER_CSS).filter((r) => r.selector.includes('.stk-jobs'));
-        expect(jobRules).toHaveLength(1);
+    it('never restyles the clay JobCard: no kit rule reaches its surface', () => {
+        // Clay is placed as it is (Berry Editorial, 2026-12-07).
+        const jobRules = leafRules(STICKER_CSS).filter((r) => /\.jc-(card|list-card)\b|\.stk-jobs\b/.test(r.selector));
+        expect(jobRules).toHaveLength(0);
     });
 
     it('collapses the bento grid at 1024 and 768', () => {
@@ -226,7 +257,7 @@ describe('sticker kit: new primitives', () => {
 
     it('hides the current-page crumb inside the crumb band and rules its bottom edge', () => {
         const band = leafRules(STICKER_CSS).find((r) => r.selector === '.pseo-crumb-band');
-        expect(band?.decls).toContain('border-bottom: 1px solid rgba(122,28,43,0.12)');
+        expect(band?.decls).toContain('border-bottom: 1px solid var(--be-hairline)');
         expect(STICKER_CSS).toMatch(/\.pseo-crumb-band nav ol li:last-child \{ position: absolute; width: 1px; height: 1px;/);
     });
 });
@@ -256,6 +287,14 @@ describe('sticker kit: server markup', () => {
         expect(src).toMatch(/<p className="faq-answer">[\s\S]{0,200}\{faq\.answer\}/);
     });
 
+    it('StickerAccordion draws a plus whose upright stroke lies down while the row is open', () => {
+        const html = renderToStaticMarkup(React.createElement(StickerAccordion, { items: faqs }));
+        expect(html.match(/<path class="stk-acc-plus-v" d="M12 5v14"><\/path>/g)).toHaveLength(2);
+        expect(STICKER_CSS).toMatch(/\.stk-acc\[open\] > summary \.stk-acc-plus-v \{ transform: rotate\(90deg\); \}/);
+        const { reduced } = splitReducedMotion(STICKER_CSS);
+        expect(reduced).toContain('.stk-acc-plus-v');
+    });
+
     it('StickerAccordion renders nothing for an empty list', () => {
         expect(renderToStaticMarkup(React.createElement(StickerAccordion, { items: [] }))).toBe('');
     });
@@ -272,6 +311,14 @@ describe('sticker kit: server markup', () => {
         const still = renderToStaticMarkup(React.createElement(StickerCard, { title: 'Static' }));
         expect(still).toMatch(/^<div class="stk-card stk-static">/);
         expect(still).not.toContain('stk-bar');
+    });
+
+    it('StickerHead never draws an eyebrow above the page H1 (owner rule), and keeps it above a section heading', () => {
+        const h1 = renderToStaticMarkup(React.createElement(StickerHead, { eyebrow: 'Guides', title: 'Page title', headingLevel: 1 }));
+        expect(h1).not.toContain('stk-eyebrow');
+        expect(h1).toContain('<h1 class="stk-h1 font-heading">Page title</h1>');
+        const h2 = renderToStaticMarkup(React.createElement(StickerHead, { eyebrow: 'Bundles', title: 'Section title' }));
+        expect(h2).toContain('<p class="stk-eyebrow">Bundles</p><h2 class="stk-h2 font-heading">Section title</h2>');
     });
 
     it('StickerTile omits a zero count and formats a positive one', () => {

@@ -15,7 +15,7 @@ interface StickerTileProps {
   className?: string;
 }
 
-/** Compact linked tile: optional icon, label, optional count badge. */
+/** Compact linked paper tile: optional icon mat, label, optional count pill. */
 export default function StickerTile({ href, label, count, icon, className }: StickerTileProps) {
   const badge = countText(count);
   return (

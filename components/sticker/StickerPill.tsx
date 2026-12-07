@@ -9,7 +9,7 @@ interface StickerPillProps {
   className?: string;
 }
 
-/** Link pill: the smallest sticker, for nearby places and sibling categories. */
+/** Link pill: a soft white pill with a hairline, for nearby places and sibling categories. */
 export default function StickerPill({ href, label, count, className }: StickerPillProps) {
   const badge = countText(count);
   return (

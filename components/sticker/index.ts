@@ -1,5 +1,6 @@
 /**
- * Sticker kit: server components over lib/design/sticker-css.ts.
+ * Card kit (named "sticker" for its first look; Berry Editorial since
+ * 2026-12-07): server components over lib/design/sticker-css.ts.
  * Render <StickerStyles /> once per page, then compose bands from the rest.
  */
 export { default as StickerStyles } from './StickerStyles';
