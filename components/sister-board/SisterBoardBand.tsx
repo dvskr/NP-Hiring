@@ -1,17 +1,19 @@
+import Image from 'next/image';
 import { Building2, Search, type LucideIcon } from 'lucide-react';
 import { sisterBoard, type SisterBoardCampaign, type SisterBoardPath } from '@/config/sister-board';
-import { STICKER_FILLS } from '@/lib/design/sticker-css';
 import { sisterBoardUrl } from '@/lib/sister-board';
 import SisterBoardLink from './SisterBoardLink';
 
 /* Homepage band routing visitors to the sister board (owner decision
- * 2026-10-12): one sticker card for job seekers, one for employers.
+ * 2026-10-12): one card for job seekers, one for employers.
  *
- * STAGE: lavender with a berry dot grid, the owner's pick. It sits between
- * the powder-blue employer band and the cream blog tape, so it never merges
- * with a neighbour. The cards copy the homepage sticker anatomy (the free
- * tools band in app/page.tsx): white face, 2px #7A1C2B border, hard 5px
- * shadow, clay chip, Lora title, the action word pinned to the foot.
+ * Berry Editorial (2026-12-07): a cream band between the plum employer band
+ * and the blush blog. A watercolour on the left in a 32px frame (left out on
+ * a phone, like the other big decorative pictures), the words and two white
+ * paper cards on the right: radius 24, a full 1px hairline, one soft shadow.
+ * The seeker chip is deep leaf on leaf tint (5:1), the employer chip berry
+ * on blush (5.2:1). The band owns its styles; it takes nothing from the
+ * sticker kit.
  *
  * The section carries data-sister-board: the E2E donor-copy guards skip that
  * marker and nothing else, because this band names the other board on purpose.
@@ -20,125 +22,123 @@ import SisterBoardLink from './SisterBoardLink';
  * the Turbopack route compile). */
 export const SISTER_BOARD_BAND_CSS = `
   .sb-wrap {
-    position: relative;
-    background-color: #EFE8F7;
-    background-image: radial-gradient(rgba(122,28,43,0.14) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
-    padding: 72px 0 76px;
+    background-color: #FFF8F2;
+    padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
   }
   .sb-inner {
-    position: relative;
-    max-width: 980px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 56px;
   }
-  .sb-head { max-width: 640px; margin-bottom: 30px; }
-  .sb-eyeb {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #BE185D;
-    margin: 0 0 6px;
+  .sb-pic {
+    position: relative;
+    flex: 1 1 360px;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #BCA3CC;
+    box-shadow: 0 26px 52px rgba(58, 22, 38, 0.10);
   }
-  .sb-h2 {
-    font-weight: 700;
-    font-size: clamp(26px, 3vw, 36px);
-    margin: 0;
-    color: #7A1C2B;
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
-  }
-  .sb-lede {
-    font-size: 15px;
-    color: #5A4A42;
-    margin: 10px 0 0;
-    line-height: 1.6;
-  }
-  .sb-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  @media (min-width: 720px) { .sb-grid { grid-template-columns: repeat(2, 1fr); } }
-
-  .sb-card {
+  .sb-pic img { object-fit: cover; }
+  .sb-main {
+    flex: 1.5 1 520px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 5px 5px 0 #7A1C2B;
-    padding: 22px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.15s ease;
+    align-items: flex-start;
+    gap: 14px;
   }
-  .sb-card:hover { transform: translateY(-4px); }
-  .sb-card:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
-  .sb-card__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .sb-card__chip {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.5);
-    box-shadow: 3px 3px 8px rgba(190,24,93,0.10), -2px -2px 5px rgba(255,255,255,0.8), inset 2px 2px 3px rgba(255,255,255,0.7);
-    font-size: 10.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #7A1C2B;
-  }
-  .sb-card__icon {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #FBF2E6;
-    border: 2px solid #7A1C2B;
-    box-shadow: 3px 3px 0 #7A1C2B;
-    color: #7A1C2B;
-  }
-  .sb-card__title {
+  .sb-eyeb {
+    margin: 0;
+    font-size: 15.5px;
     font-weight: 700;
-    font-size: 18px;
-    line-height: 1.3;
-    color: #2b1a1e;
-    margin: 0 0 8px;
+    color: #B8185F;
+  }
+  .sb-h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(32px, 3.2vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
+  }
+  .sb-lede {
+    margin: 0;
+    max-width: 620px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #6B4655;
+  }
+  .sb-grid {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+    gap: 18px;
+  }
+  .sb-grid li { display: flex; }
+  .sb-card {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px 24px 20px;
+    border-radius: 24px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+    box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07);
+    text-decoration: none;
+    color: #3A1626;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .sb-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13); }
+  .sb-card:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+  .sb-card__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 10px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .sb-card__chip--seekers { background: #DCEFE3; color: #23704E; }
+  .sb-card__chip--employers { background: #FBE3EC; color: #B8185F; }
+  .sb-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.22;
+    color: #3A1626;
   }
   .sb-card__desc {
-    font-size: 12.5px;
-    color: #7a6d70;
-    line-height: 1.5;
-    margin: 0 0 14px;
-  }
-  .sb-card__bar {
-    margin-top: auto;
-    display: flex;
-    justify-content: flex-end;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #6B4655;
   }
   .sb-card__open {
-    font-size: 11px;
-    font-weight: 800;
-    color: #7A5C6B;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #B8185F;
   }
+  .sb-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .sb-card:hover .sb-arrow { transform: translateX(3px); }
   @media (prefers-reduced-motion: reduce) {
-    .sb-card:hover { transform: none; }
-  }
-  @media (max-width: 768px) {
-    .sb-wrap { padding: 52px 0 56px; }
-    .sb-head { margin-bottom: 22px; }
+    .sb-card, .sb-arrow { transition: none; }
+    .sb-card:hover, .sb-card:hover .sb-arrow { transform: none; }
   }
 `;
 
@@ -146,6 +146,8 @@ interface BandCard {
     path: SisterBoardPath;
     campaign: SisterBoardCampaign;
     icon: LucideIcon;
+    /** Chip colour: leaf for seekers, berry for employers. */
+    tone: 'seekers' | 'employers';
     chip: string;
     title: string;
     desc: string;
@@ -155,8 +157,8 @@ interface BandCard {
 const { home } = sisterBoard.copy;
 
 const CARDS: readonly BandCard[] = [
-    { path: 'jobs', campaign: 'homeSeekers', icon: Search, ...home.seekerCard },
-    { path: 'employers', campaign: 'homeEmployers', icon: Building2, ...home.employerCard },
+    { path: 'jobs', campaign: 'homeSeekers', icon: Search, tone: 'seekers', ...home.seekerCard },
+    { path: 'employers', campaign: 'homeEmployers', icon: Building2, tone: 'employers', ...home.employerCard },
 ];
 
 const HEADING_ID = 'sister-board-heading';
@@ -167,40 +169,46 @@ export default function SisterBoardBand() {
             <style>{SISTER_BOARD_BAND_CSS}</style>
 
             <div className="sb-inner">
-                <div className="sb-head">
-                    <p className="sb-eyeb">{home.eyebrow}</p>
-                    <h2 id={HEADING_ID} className="sb-h2 font-heading">{home.heading}</h2>
-                    <p className="sb-lede">{home.lede}</p>
+                <div className="sb-pic" data-phone-hide="">
+                    <Image
+                        src="/images/categories/heroes/therapy-session.webp"
+                        alt="Watercolour of a clinician with a clipboard listening to a client in a cosy therapy room"
+                        fill
+                        sizes="(max-width: 1023px) 100vw, 470px"
+                    />
                 </div>
 
-                <div className="sb-grid">
-                    {CARDS.map((card, i) => {
-                        const CardIcon = card.icon;
-                        const titleId = `sb-card-${card.campaign}`;
-                        return (
-                            <SisterBoardLink
-                                key={card.campaign}
-                                href={sisterBoardUrl(card.path, card.campaign)}
-                                label={`${card.chip}: ${card.action}`}
-                                className="sb-card"
-                                labelledBy={titleId}
-                            >
-                                <span className="sb-card__top">
-                                    <span className="sb-card__chip" style={{ background: STICKER_FILLS[i % STICKER_FILLS.length] }}>
-                                        {card.chip}
-                                    </span>
-                                    <span className="sb-card__icon" aria-hidden="true">
-                                        <CardIcon size={18} strokeWidth={2.25} />
-                                    </span>
-                                </span>
-                                <h3 id={titleId} className="sb-card__title font-heading">{card.title}</h3>
-                                <p className="sb-card__desc">{card.desc}</p>
-                                <span className="sb-card__bar">
-                                    <span className="sb-card__open">{card.action} →</span>
-                                </span>
-                            </SisterBoardLink>
-                        );
-                    })}
+                <div className="sb-main">
+                    <p className="sb-eyeb">{home.eyebrow}</p>
+                    <h2 id={HEADING_ID} className="sb-h2">{home.heading}</h2>
+                    <p className="sb-lede">{home.lede}</p>
+
+                    <ul className="sb-grid">
+                        {CARDS.map((card) => {
+                            const CardIcon = card.icon;
+                            const titleId = `sb-card-${card.campaign}`;
+                            return (
+                                <li key={card.campaign}>
+                                    <SisterBoardLink
+                                        href={sisterBoardUrl(card.path, card.campaign)}
+                                        label={`${card.chip}: ${card.action}`}
+                                        className="sb-card"
+                                        labelledBy={titleId}
+                                    >
+                                        <span className={`sb-card__chip sb-card__chip--${card.tone}`}>
+                                            <CardIcon size={16} strokeWidth={2.3} aria-hidden="true" />
+                                            {card.chip}
+                                        </span>
+                                        <h3 id={titleId} className="sb-card__title">{card.title}</h3>
+                                        <p className="sb-card__desc">{card.desc}</p>
+                                        <span className="sb-card__open">
+                                            {card.action} <span className="sb-arrow" aria-hidden="true">→</span>
+                                        </span>
+                                    </SisterBoardLink>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 </div>
             </div>
         </section>

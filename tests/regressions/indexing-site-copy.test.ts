@@ -350,7 +350,7 @@ describe('the homepage describes /resources/fpa-guide as the concept guide it no
 
 type HeroModule = typeof import('@/components/HomepageHero');
 
-describe('H-04: hero quick filters and stickers', () => {
+describe('H-04: hero quick filters and specialty links', () => {
     let hero: HeroModule;
 
     beforeAll(async () => {
@@ -366,13 +366,13 @@ describe('H-04: hero quick filters and stickers', () => {
         expect(src).not.toContain("query: 'New Grad Friendly'");
     });
 
-    it('with no indexable landing, only the salary guide sticker renders', () => {
-        const stickers = hero.selectHeroStickers([]);
-        expect(stickers.map((s) => s.href)).toEqual(['/salary-guide']);
+    it('with no indexable landing, only the salary guide link renders', () => {
+        const links = hero.selectSpecialtyLinks([]);
+        expect(links.map((s) => s.href)).toEqual(['/salary-guide']);
     });
 
-    it('renders only indexable landings, in priority order, and keeps the salary guide slot', () => {
-        const stickers = hero.selectHeroStickers([
+    it('renders only indexable landings, in priority order, after the salary guide', () => {
+        const links = hero.selectSpecialtyLinks([
             'family-practice',
             'pediatric',
             'psychiatric-mental-health',
@@ -384,28 +384,39 @@ describe('H-04: hero quick filters and stickers', () => {
             'primary-care',
             'emergency',
         ]);
-        const hrefs = stickers.map((s) => s.href);
-        expect(hrefs).toHaveLength(10);
-        expect(hrefs[5]).toBe('/salary-guide');
+        const hrefs = links.map((s) => s.href);
+        // The Berry Editorial row (2026-12-07) leads with the salary guide;
+        // the sticker layout kept it in slot 5.
+        expect(hrefs).toEqual([
+            '/salary-guide',
+            '/jobs/family-practice',
+            '/jobs/pediatric',
+            '/jobs/psychiatric-mental-health',
+            '/jobs/urgent-care',
+            '/jobs/per-diem',
+            '/jobs/acute-care',
+            '/jobs/travel',
+            '/jobs/women-health',
+            '/jobs/primary-care',
+        ]);
         // The two landings that were live "noindex" with 0 jobs are skipped,
-        // and the next candidate fills the slot.
+        // and the next candidate fills the place.
         expect(hrefs).not.toContain('/jobs/private-practice');
         expect(hrefs).not.toContain('/jobs/adult-gerontology');
-        expect(hrefs).toContain('/jobs/urgent-care');
-        expect(hrefs).toContain('/jobs/primary-care');
-        // Nine category slots: the tenth indexable candidate waits its turn.
+        // Nine category links: the tenth indexable candidate waits its turn.
         expect(hrefs).not.toContain('/jobs/emergency');
     });
 
-    it('a sticker keeps its slot styling whatever category lands in it', () => {
-        const [first] = hero.selectHeroStickers(['pediatric']);
-        expect(first.href).toBe('/jobs/pediatric');
-        expect(first.pos).toEqual({ top: '12%', left: '4%' });
+    it('a specialty link carries only its label, its href and what it opens', () => {
+        const [, first] = hero.selectSpecialtyLinks(['pediatric']);
+        expect(first).toEqual({ label: 'Peds NP', href: '/jobs/pediatric', aria: 'Browse pediatric NP jobs' });
+        // The accessible name starts with the visible label (WCAG 2.5.3).
+        expect(read('components/HomepageHero.tsx')).toContain('aria-label={`${link.label}: ${link.aria}`}');
     });
 
-    it('never links a quick-filter landing from a sticker (no duplicate links)', () => {
-        const stickers = hero.selectHeroStickers(['remote', 'telehealth', 'full-time', 'part-time', 'new-grad']);
-        expect(stickers.map((s) => s.href)).toEqual(['/salary-guide']);
+    it('never links a quick-filter landing from the specialty row (no duplicate links)', () => {
+        const links = hero.selectSpecialtyLinks(['remote', 'telehealth', 'full-time', 'part-time', 'new-grad']);
+        expect(links.map((s) => s.href)).toEqual(['/salary-guide']);
     });
 });
 

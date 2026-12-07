@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Bell, Building2, Calculator, Receipt, ShieldCheck, Stethoscope, type LucideIcon } from 'lucide-react';
+import Image from 'next/image';
 
 import { getSiteStats } from '@/lib/site-stats';
 import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
@@ -136,15 +136,16 @@ export default async function Home() {
           Re-emitting it here produced duplicate WebSite nodes that conflict
           on the same URL. Removed. */}
       {/* Main content */}
-      <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #F5D5C4 15%, #F0C4AF 50%, #FDFBF7 100%)' }}>
+      {/* Berry Editorial (2026-12-07): every section paints its own ground
+          (cream, blush, leaf tint, apricot, plum), so the page sits on cream. */}
+      <div style={{ background: 'var(--be-cream, #FFF8F2)' }}>
         {/* 1. Hero — above the fold */}
         <HomepageHero indexableLandingSlugs={indexableLandingSlugs} />
 
-        {/* 2. Employer Clay Dough Strip */}
+        {/* 2. Employers hiring: the clay dough strip on a blush band */}
         <EmployerTrustSection />
 
-
-        {/* ── Remaining sections (being redesigned) ── */}
+        {/* 3. How it works for seekers, beside the latest openings */}
         <FeaturedJobsSection />
 
         {/* 4. Top States */}
@@ -190,8 +191,9 @@ interface FreeTool {
   href: string;
   label: string;
   blurb: string;
-  icon: LucideIcon;
-  /** Clay chip label — what kind of thing opens (mirrors the blog tape's category chip). */
+  /** Clay icon from public/, set on a round blush mat. */
+  icon: string;
+  /** Small tag: what kind of thing opens. */
   chip: string;
 }
 
@@ -200,207 +202,201 @@ const FREE_TOOLS: readonly FreeTool[] = [
     href: '/salary-guide',
     label: `${brand.niche.short} Salary Calculator`,
     blurb: 'Filter live posted pay by state, experience, and setting.',
-    icon: Calculator,
+    icon: '/images/categories/nav/salary.webp',
     chip: 'Calculator',
   },
   {
     href: '/tools/licensure-checker',
     label: 'Licensure Checker',
     blurb: 'Select a state to see requirements, practice authority, and timeline.',
-    icon: Stethoscope,
+    icon: '/images/categories/nav/location.webp',
     chip: 'Checker',
   },
   {
     href: '/tools/1099-vs-w2-calculator',
     label: '1099 vs W-2 Calculator',
     blurb: 'See what contract pay actually nets after self-employment tax.',
-    icon: Receipt,
+    icon: '/images/categories/nav/per-diem.webp',
     chip: 'Calculator',
   },
   {
     href: '/resources/fpa-guide',
     label: 'Full Practice Authority Guide',
     blurb: 'What full practice authority means, and how it shapes practice and pay.',
-    icon: ShieldCheck,
+    icon: '/images/categories/nav/correctional.webp',
     chip: 'Guide',
   },
   {
     href: '/resources/private-practice-guide',
     label: 'Private Practice Startup',
     blurb: 'LLC, credentialing, EHR, and malpractice, step by step.',
-    icon: Building2,
+    icon: '/images/categories/nav/outpatient.webp',
     chip: 'Guide',
   },
   {
     href: '/job-alerts',
     label: 'Job Alerts',
     blurb: `New ${brand.niche.short} roles that match your search, by email.`,
-    icon: Bell,
+    icon: '/illustrations/spot-alerts-empty.png',
     chip: 'Alerts',
   },
 ];
 
-/* ── Sticker-card system (owner direction, 2026-09-10) ──
- * Every card on the marketing surfaces shares ONE anatomy, first shipped on
- * the blog "reading tape" (components/HomepageBlogSection.tsx) and the
- * featured-jobs strip: white face, 2px #7A1C2B border, hard 5px offset
- * shadow, clay pastel chip, Lora title, muted blurb, and the action word
- * pinned to the foot. The chip fills below are the SAME constants the tape
- * uses so the two sections rhyme exactly.
+/* ── Berry Editorial tools band (2026-12-07) ──
+ * Apricot ground, white paper cards (radius 24, one soft shadow, a full 1px
+ * border), each with its clay icon on a round blush mat, a small tag, a
+ * Young Serif title, a muted blurb and a berry "Open" at the foot.
  *
- * STAGE: this band sits between the peach state grid and the powder-blue
- * employer band, so it gets its own stage — blush + berry dot-grid — rather
- * than inheriting the page gradient (which made it read as a continuation
- * of the states section) or repeating the tape's cream line-grid.
- *
- * Static CSS only — NO template interpolations in style blocks (styled-jsx
+ * Static CSS only: NO template interpolations in style blocks (styled-jsx
  * dynamic styles deadlock Turbopack; see project memory). */
-const TOOL_CHIP_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'];
-
 const FREE_TOOLS_CSS = `
   .ftools-wrap {
-    position: relative;
-    background-color: #FBE7EE;
-    background-image: radial-gradient(rgba(122,28,43,0.18) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
-    padding: 72px 0 76px;
+    background: #FFDCC6;
+    padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
   }
   .ftools-inner {
-    position: relative;
-    z-index: 1;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
   }
   .ftools-head {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px 32px;
     flex-wrap: wrap;
-    margin-bottom: 30px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px 32px;
+  }
+  .ftools-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .ftools-eyeb {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #BE185D;
-    margin: 0 0 6px;
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #B8185F;
   }
   .ftools-h2 {
-    font-weight: 700;
-    font-size: clamp(26px, 3vw, 36px);
     margin: 0;
-    color: #7A1C2B;
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(34px, 3.4vw, 48px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
   }
   .ftools-more {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 11px 24px;
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #fff;
-    background: #BE185D;
-    border: 2px solid #7A1C2B;
-    box-shadow: 4px 4px 0 #7A1C2B;
+    min-height: 52px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: #B8185F;
+    color: #FFFFFF;
+    font-size: 16.5px;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    transition: transform 0.15s ease, background 0.2s ease;
+    box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.16);
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .ftools-more:hover { transform: translateY(-2px); background: #9D174D; }
-  .ftools-more:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .ftools-more:hover { background: #9C134F; transform: translateY(-2px); }
+  .ftools-more:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 6px 14px rgba(184, 24, 95, 0.14); }
+  .ftools-more:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; box-shadow: 0 3px 0 #7E0F40; }
 
   .ftools-grid {
+    list-style: none;
+    margin: clamp(26px, 2.5vw, 36px) 0 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 22px;
   }
-  @media (min-width: 640px) { .ftools-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .ftools-grid { grid-template-columns: repeat(3, 1fr); } }
+  .ftools-grid li { display: flex; }
 
   .tool-card {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 5px 5px 0 #7A1C2B;
-    padding: 20px;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 24px 26px 22px;
+    border-radius: 24px;
+    background: #FFFFFF;
+    border: 1px solid #F5CDB5;
+    box-shadow: 0 14px 30px rgba(140, 66, 30, 0.10);
     text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.15s ease;
+    color: #3A1626;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
-  .tool-card:hover { transform: translateY(-4px); }
-  .tool-card:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .tool-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13); }
+  .tool-card:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
   .tool-card__top {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 6px;
   }
-  .tool-card__chip {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.5);
-    box-shadow: 3px 3px 8px rgba(190,24,93,0.10), -2px -2px 5px rgba(255,255,255,0.8), inset 2px 2px 3px rgba(255,255,255,0.7);
-    font-size: 10.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #7A1C2B;
-  }
-  .tool-card__icon {
-    flex: none;
-    width: 36px;
-    height: 36px;
+  .tool-card__mat {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #FBE3EC;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #FBF2E6;
-    border: 2px solid #7A1C2B;
-    box-shadow: 3px 3px 0 #7A1C2B;
-    color: #7A1C2B;
+    isolation: isolate;
+  }
+  .tool-card__mat img {
+    flex: 0 0 auto;
+    display: block;
+    width: 94px;
+    height: 94px;
+    object-fit: cover;
+    filter: brightness(1.05);
+    mix-blend-mode: multiply;
+  }
+  .tool-card__chip {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #EADBD3;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6B4655;
   }
   .tool-card__title {
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 1.3;
-    color: #2b1a1e;
-    margin: 0 0 8px;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.2;
+    color: #3A1626;
   }
   .tool-card__desc {
-    font-size: 12.5px;
-    color: #7a6d70;
-    line-height: 1.5;
-    margin: 0 0 14px;
-  }
-  .tool-card__bar {
-    margin-top: auto;
-    display: flex;
-    justify-content: flex-end;
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: #6B4655;
   }
   .tool-card__open {
-    font-size: 11px;
-    font-weight: 800;
-    color: #7A5C6B;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #B8185F;
   }
+  .ftools-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .tool-card:hover .ftools-arrow, .ftools-more:hover .ftools-arrow { transform: translateX(3px); }
   @media (prefers-reduced-motion: reduce) {
-    .tool-card:hover, .ftools-more:hover { transform: none; }
-  }
-  @media (max-width: 768px) {
-    .ftools-wrap { padding: 52px 0 56px; }
-    .ftools-head { margin-bottom: 22px; }
+    .tool-card, .ftools-more, .ftools-arrow { transition: none; }
+    .tool-card:hover, .ftools-more:hover, .ftools-more:active,
+    .tool-card:hover .ftools-arrow, .ftools-more:hover .ftools-arrow { transform: none; }
   }
 `;
 
@@ -411,9 +407,9 @@ function FreeToolsBand() {
 
       <div className="ftools-inner">
         <div className="ftools-head">
-          <div>
+          <div className="ftools-titles">
             <p className="ftools-eyeb">Always free</p>
-            <h2 id="free-tools-heading" className="ftools-h2 font-heading">
+            <h2 id="free-tools-heading" className="ftools-h2">
               Free {brand.niche.short} career tools
             </h2>
           </div>
@@ -421,32 +417,29 @@ function FreeToolsBand() {
               (salary benchmark, cost-of-living comparison). Linking the hub
               rather than every tool keeps this band stable as that set grows. */}
           <Link href="/tools" className="ftools-more">
-            All free tools →
+            All free tools <span className="ftools-arrow" aria-hidden="true">→</span>
           </Link>
         </div>
 
-        <div className="ftools-grid">
-          {FREE_TOOLS.map((tool, i) => {
-            const ToolIcon = tool.icon;
-            return (
-              <Link key={tool.href} href={tool.href} className="tool-card">
+        <ul className="ftools-grid">
+          {FREE_TOOLS.map((tool) => (
+            <li key={tool.href}>
+              <Link href={tool.href} className="tool-card">
                 <span className="tool-card__top">
-                  <span className="tool-card__chip" style={{ background: TOOL_CHIP_FILLS[i % TOOL_CHIP_FILLS.length] }}>
-                    {tool.chip}
+                  <span className="tool-card__mat" aria-hidden="true">
+                    <Image src={tool.icon} alt="" width={94} height={94} sizes="94px" />
                   </span>
-                  <span className="tool-card__icon" aria-hidden="true">
-                    <ToolIcon size={18} strokeWidth={2.25} />
-                  </span>
+                  <span className="tool-card__chip">{tool.chip}</span>
                 </span>
-                <h3 className="tool-card__title font-heading">{tool.label}</h3>
+                <h3 className="tool-card__title">{tool.label}</h3>
                 <p className="tool-card__desc">{tool.blurb}</p>
-                <span className="tool-card__bar" aria-hidden="true">
-                  <span className="tool-card__open">Open →</span>
+                <span className="tool-card__open" aria-hidden="true">
+                  Open <span className="ftools-arrow">→</span>
                 </span>
               </Link>
-            );
-          })}
-        </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -145,15 +145,25 @@ describe('homepage sister band', () => {
         }
     });
 
-    it('keeps the sticker anatomy on its own lavender stage with static css', () => {
+    it('keeps the Berry Editorial paper cards on its own cream stage with static css', () => {
         expect(SISTER_BOARD_BAND_CSS).not.toContain('${');
-        expect(SISTER_BOARD_BAND_CSS).toContain('background-color: #EFE8F7');
-        expect(SISTER_BOARD_BAND_CSS).toContain('border: 2px solid #7A1C2B');
-        expect(SISTER_BOARD_BAND_CSS).toContain('box-shadow: 5px 5px 0 #7A1C2B');
-        expect(SISTER_BOARD_BAND_CSS).toMatch(/:focus-visible\s*\{\s*outline: 3px solid #BE185D/);
-        expect(SISTER_BOARD_BAND_CSS).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*transform: none/);
-        // Neighbours: powder-blue employer band above, cream blog tape below.
-        for (const neighbour of ['#D9EBF6', '#F5F0EB']) expect(SISTER_BOARD_BAND_CSS).not.toContain(neighbour);
+        // Berry Editorial (2026-12-07): cream ground, white paper cards with a
+        // full hairline and one soft shadow, a berry focus ring.
+        const wrap = SISTER_BOARD_BAND_CSS.slice(SISTER_BOARD_BAND_CSS.indexOf('.sb-wrap {'));
+        expect(wrap.slice(0, wrap.indexOf('}'))).toContain('background-color: #FFF8F2');
+        const card = SISTER_BOARD_BAND_CSS.slice(SISTER_BOARD_BAND_CSS.indexOf('.sb-card {'));
+        const cardRule = card.slice(0, card.indexOf('}'));
+        expect(cardRule).toContain('border-radius: 24px');
+        expect(cardRule).toContain('border: 1px solid #EADBD3');
+        expect(cardRule).toContain('box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07)');
+        expect(SISTER_BOARD_BAND_CSS).toMatch(/\.sb-card:focus-visible\s*\{\s*outline: 3px solid #B8185F/);
+        expect(SISTER_BOARD_BAND_CSS).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*transition: none;[^}]*\}\s*[^{}]*\{[^}]*transform: none/);
+        // Neighbours: the plum employer band above, the blush blog below.
+        for (const neighbour of ['background-color: #3A1626', 'background-color: #FBE3EC', 'background: #3A1626']) {
+            expect(SISTER_BOARD_BAND_CSS).not.toContain(neighbour);
+        }
+        // The band owns its look: nothing from the sticker kit.
+        expect(read('components/sister-board/SisterBoardBand.tsx')).not.toContain('sticker-css');
     });
 
     it('sits after the employer band and before the blog tape', () => {

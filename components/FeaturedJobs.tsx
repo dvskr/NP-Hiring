@@ -9,10 +9,10 @@ import { MapPin, ArrowUpRight } from 'lucide-react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { trackJobListView, buildJobItem } from '@/lib/analytics';
 
-/* ── "How it works + Latest openings", F1 split poster (user-approved
-   mock, 2026-07-09). Cream stage with soft blurred clay blobs + a faint
-   scatter of medical "+" marks instead of the grid — CSS only, no storage
-   images. Steps keep their original copy; jobs keep the live engine. ── */
+/* ── "How it works" beside "Latest openings", Berry Editorial (2026-12-07).
+   Cream ground. Left: the four seeker steps, each drawing on a round white
+   mat. Right: one white panel listing the newest jobs as numbered rows.
+   Steps keep their original copy; jobs keep the live engine. ── */
 
 interface FeaturedJob {
     id: string;
@@ -40,20 +40,20 @@ function relativeTime(s: string): string {
     return `${Math.floor(d / 30)}mo ago`;
 }
 
+/** Rows the panel lists. */
+const MAX_ROWS = 8;
+
+/** "01" to "08": the row number, two digits. */
+function rowNumber(index: number): string {
+    return String(index + 1).padStart(2, '0');
+}
+
 const fadeUp = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-const fadeLeft = {
-    hidden: { opacity: 0, x: -20 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.5 } },
-};
-const fadeRight = {
-    hidden: { opacity: 0, x: 20 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, y: 18 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.45 } },
 };
 const stagger = {
-    visible: { transition: { staggerChildren: 0.12 } },
+    visible: { transition: { staggerChildren: 0.08 } },
 };
 
 /* Each step says only what the board does: semantic search is off by
@@ -66,257 +66,295 @@ const STEPS = [
     { title: 'Start Practicing', desc: 'Save jobs, track applications, and follow up with employers, all in one dashboard. Then accept your offer and start your next clinical role.' },
 ];
 
-/* Faint background "+" marks (healthcare cross motif) — position/size/tilt.
-   They sit at 7–10% opacity under everything; decorative only. */
-const PLUS_MARKS = [
-    { top: '6%', left: '3%', size: 30, rotate: 12 },
-    { top: '18%', left: '46%', size: 22, rotate: -8 },
-    { top: '9%', left: '78%', size: 36, rotate: 6 },
-    { top: '38%', left: '92%', size: 24, rotate: -14 },
-    { top: '52%', left: '40%', size: 30, rotate: 10 },
-    { top: '64%', left: '2%', size: 22, rotate: -6 },
-    { top: '78%', left: '70%', size: 34, rotate: 14 },
-    { top: '88%', left: '30%', size: 24, rotate: -10 },
-    { top: '30%', left: '20%', size: 20, rotate: 4 },
-];
-
-/* Static CSS only — NO template interpolations in style blocks (styled-jsx
+/* Static CSS only: NO template interpolations in style blocks (styled-jsx
    dynamic styles deadlock Turbopack's route compile; see project memory). */
 const css = `
     .fjs-wrap {
-        /* solid soft-green panel — separates this band from the cream
-           hero/strip above without any gradient or blob atmosphere */
-        background: #E9F5EE;
-        position: relative;
-        overflow: hidden;
+        background: #FFF8F2;
+        padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
     }
-    .fjs-plus {
-        position: absolute;
-        pointer-events: none;
-        color: rgba(122, 28, 43, 0.09);
-        font-weight: 800;
-        line-height: 1;
-        user-select: none;
-    }
-
-    /* ── Split layout ── */
     .fjs-split {
-        display: flex;
-        max-width: 1360px;
+        max-width: 1200px;
         margin: 0 auto;
-        gap: 44px;
-        padding-top: 72px;
-    }
-    /* The how-it-works tree lives on its own warm panel — a flat poster
-       card on the green band (split-bg treatment). */
-    .fjs-steps-panel {
-        background: #FBF2E6;
-        border: 2px solid #7A1C2B;
-        box-shadow: 6px 6px 0 #7A1C2B;
-        padding: 26px 26px 30px;
-    }
-    .fjs-steps-panel .fjs-h2 {
-        font-size: 30px;
-        font-weight: 700;
-        color: #7A1C2B;
-        margin: 0 0 24px;
-        line-height: 1.1;
-        text-transform: uppercase;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 48px 60px;
     }
     .fjs-col-left {
-        width: 460px;
-        flex-shrink: 0;
-        padding: 0 0 80px 56px;
-        position: relative;
+        flex: 1 1 400px;
+        min-width: 0;
     }
     .fjs-col-right {
-        flex: 1;
+        flex: 1.4 1 520px;
         min-width: 0;
-        padding: 0 56px 80px 0;
+        box-sizing: border-box;
+        padding: clamp(14px, 2vw, 28px);
+        border-radius: 32px;
+        background: #FFFFFF;
+        border: 1px solid #EADBD3;
+        box-shadow: 0 26px 52px rgba(58, 22, 38, 0.07);
     }
-    @media (max-width: 1023px) {
-        .fjs-split { flex-direction: column; gap: 0; }
-        .fjs-col-left { width: 100%; padding: 0 24px 48px; }
-        .fjs-col-right { padding: 0 24px 48px; }
-    }
-    @media (max-width: 520px) {
-        .fjs-col-left { padding: 0 16px 32px; }
-        .fjs-col-right { padding: 0 16px 32px; }
+    .fjs-h2 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(34px, 3.4vw, 48px);
+        line-height: 1.06;
+        letter-spacing: -0.015em;
+        color: #3A1626;
+        text-wrap: balance;
     }
 
-    /* ── Steps: images on a dashed spine ── */
+    /* ── Steps: each drawing on a round white mat ── */
     .fjs-spine {
-        position: relative;
-        padding-left: 0;
-    }
-    .fjs-spine::before {
-        content: '';
-        position: absolute;
-        left: 39px;
-        top: 24px;
-        bottom: 24px;
-        width: 0;
-        border-left: 2px dashed rgba(122, 28, 43, 0.20);
+        list-style: none;
+        margin: clamp(24px, 2.25vw, 32px) 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
     .fjs-step {
-        position: relative;
         display: flex;
-        align-items: center;
-        gap: 20px;
-        padding-bottom: 32px;
+        align-items: flex-start;
+        gap: 22px;
     }
-    .fjs-step:last-child { padding-bottom: 0; }
     .fjs-stimg-wrap {
-        position: relative;
-        z-index: 1;
-        width: 80px;
-        height: 80px;
-        flex-shrink: 0;
-        border: 2px solid #7A1C2B;
-        box-shadow: 4px 4px 0 #7A1C2B;
-        border-radius: 16px;
-        overflow: hidden;
-        background: #D4E2D4;
+        flex: 0 0 auto;
+        width: clamp(76px, 7.5vw, 108px);
+        height: clamp(76px, 7.5vw, 108px);
+        box-sizing: border-box;
+        padding: 5px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        box-shadow: 0 10px 24px rgba(58, 22, 38, 0.09);
+    }
+    .fjs-stimg-wrap img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #C7D8C5;
+    }
+    .fjs-stbody {
+        min-width: 0;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+        padding-top: 6px;
+    }
+    .fjs-stnum {
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #23704E;
     }
     .fjs-sttl {
-        font-size: 14px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: #7A1C2B;
-        margin: 0 0 4px;
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 1.2;
+        color: #3A1626;
     }
     .fjs-stxt {
-        font-size: 13px;
-        color: #6b5a5e;
         margin: 0;
+        font-size: 15.5px;
         line-height: 1.55;
+        color: #6B4655;
     }
 
     /* ── CTA ── */
+    .fjs-cta-row {
+        margin-top: clamp(28px, 2.6vw, 36px);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 26px;
+    }
     .fjs-join {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        margin-top: 30px;
-        padding: 13px 30px;
-        font-size: 13px;
-        font-weight: 800;
-        color: #fff;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        background: #BE185D;
-        border: 2px solid #7A1C2B;
-        box-shadow: 4px 4px 0 #7A1C2B;
+        gap: 8px;
+        min-height: 52px;
+        padding: 0 28px;
+        border-radius: 999px;
+        background: #B8185F;
+        color: #FFFFFF;
+        font-size: 16.5px;
+        font-weight: 700;
         text-decoration: none;
-        transition: transform 0.15s ease, background 0.2s ease;
+        box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.18);
+        transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .fjs-join:hover { transform: translateY(-2px); background: #9D174D; }
-    .fjs-cta-row {
+    .fjs-join:hover { background: #9C134F; transform: translateY(-2px); }
+    .fjs-join:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 6px 14px rgba(184, 24, 95, 0.14); }
+    .fjs-more {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #B8185F;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 5px;
+    }
+    .fjs-more:hover { color: #9C134F; }
+    .fjs-more:focus-visible, .fjs-join:focus-visible, .fjs-all:focus-visible {
+        outline: 3px solid #B8185F;
+        outline-offset: 3px;
+    }
+
+    /* ── Latest openings: numbered rows in one white panel ── */
+    .fjs-head {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 12px 22px;
+        justify-content: space-between;
+        gap: 6px 20px;
+        padding: 2px 10px 12px;
     }
-    .fjs-more {
-        margin-top: 30px;
-        font-size: 13px;
-        font-weight: 700;
-        color: #7A1C2B;
-        text-decoration: underline;
-        text-underline-offset: 3px;
+    .fjs-latest {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(28px, 2.5vw, 36px);
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+        color: #3A1626;
     }
-    .fjs-more:hover { color: #BE185D; }
-    .fjs-more:focus-visible, .fjs-join:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
-
-    /* ── Job cards: flat, hard-shadowed ── */
-    .fjs-job {
-        display: flex;
+    .fjs-all {
+        display: inline-flex;
         align-items: center;
-        gap: 16px;
-        background: #fff;
-        border: 2px solid #7A1C2B;
-        box-shadow: 4px 4px 0 #7A1C2B;
-        padding: 15px 18px;
-        margin-bottom: 14px;
-        text-decoration: none;
-        transition: transform 0.15s ease;
-    }
-    .fjs-job:hover { transform: translateY(-2px); }
-    .fjs-job:hover .fjs-go { background: #BE185D; color: #fff; }
-    .fjs-jtitle {
+        gap: 6px;
+        min-height: 44px;
+        font-size: 16px;
         font-weight: 700;
-        font-size: 19px;
+        color: #B8185F;
+        text-decoration: none;
+    }
+    .fjs-all:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .fjs-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .fjs-row { border-top: 1px solid #EADBD3; }
+    .fjs-job {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 16px;
+        padding: 13px 10px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: #3A1626;
+        transition: background-color 0.18s ease;
+    }
+    .fjs-job:hover { background: #FBE3EC; }
+    .fjs-job:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
+    .fjs-num {
+        align-self: start;
+        min-width: 1.6em;
+        font-family: var(--font-heading);
+        font-size: 23px;
         line-height: 1.25;
-        color: #38212B;
-        margin: 3px 0 6px;
+        color: #B8185F;
+    }
+    .fjs-jbody {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
     }
     .fjs-jmeta {
-        font-size: 12.5px;
-        color: #8a7f83;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.4;
+        color: #6B4655;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 6px;
+    }
+    .fjs-jmeta strong { font-weight: 700; color: #3A1626; }
+    .fjs-jtitle {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: 19.5px;
+        line-height: 1.3;
+        color: #3A1626;
+    }
+    .fjs-jplace {
         margin: 0;
         display: flex;
-        align-items: center;
-        gap: 8px;
         flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 16px;
+        font-size: 14.5px;
+        color: #6B4655;
     }
+    .fjs-jplace svg { color: #B8185F; flex: 0 0 auto; }
     .fjs-jsal {
-        color: #BE185D;
-        font-weight: 800;
+        color: #B8185F;
+        font-weight: 700;
         font-variant-numeric: tabular-nums;
-        font-size: 13.5px;
     }
     .fjs-go {
-        width: 34px;
-        height: 34px;
-        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #FBE3EC;
+        color: #B8185F;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 2px solid #7A1C2B;
-        box-shadow: 2px 2px 0 #7A1C2B;
-        background: #B9EBD6;
-        color: #7A1C2B;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .fjs-job:hover .fjs-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
+    .fjs-arrow { display: inline-block; transition: transform 0.18s ease; }
+    .fjs-join:hover .fjs-arrow, .fjs-all:hover .fjs-arrow { transform: translate(2px, -2px); }
+    @media (prefers-reduced-motion: reduce) {
+        .fjs-join, .fjs-job, .fjs-go, .fjs-arrow { transition: none; }
+        .fjs-join:hover, .fjs-join:active, .fjs-job:hover .fjs-go,
+        .fjs-join:hover .fjs-arrow, .fjs-all:hover .fjs-arrow { transform: none; }
     }
     @media (max-width: 520px) {
-        .fjs-jtitle { font-size: 16px; }
-        .fjs-job { gap: 12px; padding: 13px 14px; }
-        .fjs-steps-panel { padding: 20px 18px 24px; }
-        .fjs-steps-panel .fjs-h2 { font-size: 24px; }
+        .fjs-job { gap: 4px 12px; padding: 12px 6px; }
+        .fjs-num { font-size: 19px; }
+        .fjs-jtitle { font-size: 17.5px; }
+        .fjs-go { width: 36px; height: 36px; }
     }
 
     /* ── Phone (760px and narrower), the phone restructure the owner
        approved on 2026-11-27: How it works becomes a compact numbered list.
        The step drawings are left out (data-phone-hide, app/globals.css);
        they load lazily, so a phone never fetches them. Each step's number
-       is #7A1C2B on the drawing frame's own #D4E2D4 (7.7:1), on the same
-       dashed spine. ── */
+       sits on a round leaf-tint mat: #23704E on #DCEFE3, 5:1. The words
+       "Step N" above each title say the same, so they step aside. ── */
     @media (max-width: 760px) {
         .fjs-dot { display: none; }
-        .fjs-spine { counter-reset: fjs-step; }
-        .fjs-spine::before { left: 17px; top: 18px; bottom: 18px; }
-        .fjs-step { counter-increment: fjs-step; align-items: flex-start; gap: 14px; padding-bottom: 18px; }
+        .fjs-spine { counter-reset: fjs-step; gap: 18px; }
+        .fjs-step { counter-increment: fjs-step; gap: 14px; }
         .fjs-step::before {
             content: counter(fjs-step);
-            position: relative;
-            z-index: 1;
-            flex: 0 0 36px;
-            height: 36px;
+            flex: 0 0 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid #7A1C2B;
-            box-shadow: 3px 3px 0 #7A1C2B;
-            border-radius: 10px;
-            background: #D4E2D4;
-            color: #7A1C2B;
-            font-size: 15px;
-            font-weight: 800;
+            border-radius: 50%;
+            background: #DCEFE3;
+            color: #23704E;
+            font-family: var(--font-heading);
+            font-size: 19px;
         }
+        .fjs-stnum { display: none; }
+        .fjs-stbody { padding-top: 2px; }
     }
 `;
 
@@ -356,17 +394,9 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
         <section className="fjs-wrap">
             <style>{css}</style>
 
-            {/* ── Background: faint plus marks on the solid panel ── */}
-            <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-                {PLUS_MARKS.map((p, i) => (
-                    <span key={i} className="fjs-plus" style={{ top: p.top, left: p.left, fontSize: p.size, transform: `rotate(${p.rotate}deg)` }}>+</span>
-                ))}
-            </div>
+            <div className="fjs-split">
 
-            {/* ── SPLIT: Steps panel left / Jobs right ── */}
-            <div className="fjs-split" style={{ position: 'relative', zIndex: 1 }}>
-
-                {/* ═══ LEFT: how-it-works tree on its own warm panel ═══ */}
+                {/* ═══ LEFT: how it works ═══ */}
                 <m.div
                     className="fjs-col-left"
                     initial={reduceMotion ? false : 'hidden'}
@@ -374,59 +404,56 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
                     viewport={{ once: true }}
                     variants={stagger}
                 >
-                    <div className="fjs-steps-panel">
-                        <m.h2 variants={fadeLeft} className="fjs-h2 font-heading">
-                            How it works
-                        </m.h2>
+                    <m.h2 variants={fadeUp} className="fjs-h2">
+                        How it works
+                    </m.h2>
 
-                        <div className="fjs-spine">
-                            {STEPS.map((step, i) => (
-                                /* Plain div, NOT m.div: transform-animated ancestors
-                                   can leave Chrome holding a stale low-res raster of
-                                   the image (see EmployerHowItWorks + project memory). */
-                                <div key={step.title} className="fjs-step">
-                                    {/* A step drawing: left out on a phone, where the step takes a number instead. */}
-                                    <div className="fjs-stimg-wrap" data-phone-hide="">
-                                        {/* Exact-DPR ladder at the slot's 80px CSS size
-                                            (scripts/regen-image-ladders.mjs) — 1:1
-                                            physical pixels at every display scaling. */}
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={`/images/how-it-works/seeker-step${i + 1}-v2-160.webp`}
-                                            srcSet={[80, 100, 120, 140, 160, 180, 200, 240]
-                                                .map((w) => `/images/how-it-works/seeker-step${i + 1}-v2-${w}.webp ${w}w`)
-                                                .join(', ')}
-                                            sizes="80px"
-                                            alt=""
-                                            width={80}
-                                            height={80}
-                                            style={{ objectFit: 'cover', width: '100%', height: '100%', display: 'block' }}
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-                                    </div>
-                                    <div>
-                                        <p className="fjs-sttl">{step.title}</p>
-                                        <p className="fjs-stxt">{step.desc}</p>
-                                    </div>
+                    <ol className="fjs-spine">
+                        {STEPS.map((step, i) => (
+                            /* Plain li, NOT m.li: transform-animated ancestors
+                               can leave Chrome holding a stale low-res raster of
+                               the image (see EmployerHowItWorks + project memory). */
+                            <li key={step.title} className="fjs-step">
+                                {/* A step drawing: left out on a phone, where the step takes a number instead. */}
+                                <div className="fjs-stimg-wrap" data-phone-hide="">
+                                    {/* Exact-DPR ladder (scripts/regen-image-ladders.mjs):
+                                        the mat shows the drawing at up to 98 CSS px. */}
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={`/images/how-it-works/seeker-step${i + 1}-v2-160.webp`}
+                                        srcSet={[80, 100, 120, 140, 160, 180, 200, 240]
+                                            .map((w) => `/images/how-it-works/seeker-step${i + 1}-v2-${w}.webp ${w}w`)
+                                            .join(', ')}
+                                        sizes="(max-width: 1013px) 66px, 98px"
+                                        alt=""
+                                        width={98}
+                                        height={98}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
                                 </div>
-                            ))}
-                        </div>
+                                <div className="fjs-stbody">
+                                    <p className="fjs-stnum">Step {i + 1}</p>
+                                    <p className="fjs-sttl">{step.title}</p>
+                                    <p className="fjs-stxt">{step.desc}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
 
-                        {/* Indexing audit L-05: /register only 308s to /signup,
-                            so link the destination. M-07: /for-job-seekers is
-                            in the sitemap but had no crawlable link from an
-                            indexable page, and this "How it works" column is
-                            the one place on the homepage that describes it. */}
-                        <m.div variants={fadeLeft} className="fjs-cta-row">
-                            <Link href="/signup" className="fjs-join">
-                                Join Now <ArrowUpRight size={15} />
-                            </Link>
-                            <Link href="/for-job-seekers" className="fjs-more">
-                                How it works for job seekers
-                            </Link>
-                        </m.div>
-                    </div>
+                    {/* Indexing audit L-05: /register only 308s to /signup,
+                        so link the destination. M-07: /for-job-seekers is
+                        in the sitemap but had no crawlable link from an
+                        indexable page, and this "How it works" column is
+                        the one place on the homepage that describes it. */}
+                    <m.div variants={fadeUp} className="fjs-cta-row">
+                        <Link href="/signup" className="fjs-join">
+                            Join Now <ArrowUpRight size={17} className="fjs-arrow" aria-hidden="true" />
+                        </Link>
+                        <Link href="/for-job-seekers" className="fjs-more">
+                            How it works for job seekers
+                        </Link>
+                    </m.div>
                 </m.div>
 
                 {/* ═══ RIGHT: latest openings ═══ */}
@@ -437,51 +464,49 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
                     viewport={{ once: true }}
                     variants={stagger}
                 >
-                    <m.div variants={fadeRight} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                        <p style={{ fontSize: '12px', fontWeight: 800, color: '#7A1C2B', textTransform: 'uppercase', letterSpacing: '0.15em', margin: 0 }}>
-                            Latest openings
-                        </p>
-                        <Link
-                            href="/jobs"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px', fontWeight: 700, color: '#BE185D', textDecoration: 'none' }}
-                        >
-                            View all <ArrowUpRight size={13} />
+                    <m.div variants={fadeUp} className="fjs-head">
+                        <p className="fjs-latest">Latest openings</p>
+                        <Link href="/jobs" className="fjs-all">
+                            View all <ArrowUpRight size={16} className="fjs-arrow" aria-hidden="true" />
                         </Link>
                     </m.div>
 
-                    {jobs.slice(0, 8).map((job) => {
-                        const href = job.slug ? `/jobs/${job.slug}` : `/jobs/${job.id}`;
-                        const postedDate = job.originalPostedAt || job.createdAt;
+                    <ol className="fjs-list" aria-label="Latest openings">
+                        {jobs.slice(0, MAX_ROWS).map((job, index) => {
+                            const href = job.slug ? `/jobs/${job.slug}` : `/jobs/${job.id}`;
+                            const postedDate = job.originalPostedAt || job.createdAt;
 
-                        return (
-                            <m.div key={job.id} variants={fadeRight}>
-                                <Link href={href} className="fjs-job">
-                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                        <p className="fjs-jmeta">
-                                            <span style={{ fontWeight: 700, color: '#6b5a5e' }}>{displayText(job.employer)}</span>
-                                            {/* The dots are left out on a phone, where the line wraps and one would start or end it. */}
-                                            {job.jobType && <><span className="fjs-dot">·</span><span>{job.jobType}</span></>}
-                                            <span className="fjs-dot">·</span>
-                                            <span>{mounted ? relativeTime(postedDate) : ''}</span>
-                                        </p>
-                                        <h3 className="fjs-jtitle font-heading">{displayJobTitle(job.title)}</h3>
-                                        <p className="fjs-jmeta">
-                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                                <MapPin size={13} style={{ color: '#BE185D' }} />
-                                                {displayText(job.location)}
-                                            </span>
-                                            {job.displaySalary && (
-                                                <span className="fjs-jsal">{normalizeDisplaySalary(job.displaySalary)}</span>
-                                            )}
-                                        </p>
-                                    </div>
-                                    <span className="fjs-go" aria-hidden="true">
-                                        <ArrowUpRight size={17} />
-                                    </span>
-                                </Link>
-                            </m.div>
-                        );
-                    })}
+                            return (
+                                <m.li key={job.id} variants={fadeUp} className="fjs-row">
+                                    <Link href={href} className="fjs-job">
+                                        <span className="fjs-num" aria-hidden="true">{rowNumber(index)}</span>
+                                        <div className="fjs-jbody">
+                                            <p className="fjs-jmeta">
+                                                <strong>{displayText(job.employer)}</strong>
+                                                {/* The dots are left out on a phone, where the line wraps and one would start or end it. */}
+                                                {job.jobType && <><span className="fjs-dot" aria-hidden="true">·</span><span>{job.jobType}</span></>}
+                                                <span className="fjs-dot" aria-hidden="true">·</span>
+                                                <span>{mounted ? relativeTime(postedDate) : ''}</span>
+                                            </p>
+                                            <h3 className="fjs-jtitle">{displayJobTitle(job.title)}</h3>
+                                            <p className="fjs-jplace">
+                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                                    <MapPin size={15} aria-hidden="true" />
+                                                    {displayText(job.location)}
+                                                </span>
+                                                {job.displaySalary && (
+                                                    <span className="fjs-jsal">{normalizeDisplaySalary(job.displaySalary)}</span>
+                                                )}
+                                            </p>
+                                        </div>
+                                        <span className="fjs-go" aria-hidden="true">
+                                            <ArrowUpRight size={18} />
+                                        </span>
+                                    </Link>
+                                </m.li>
+                            );
+                        })}
+                    </ol>
                 </m.div>
             </div>
         </section>

@@ -35,6 +35,31 @@ const MAX_WITH_FALLBACK = 18;
  */
 export const EMPLOYER_STRIP_CACHE_SECONDS = 3600;
 
+/**
+ * Berry Editorial band (2026-12-07): a blush ground with the clay strip set
+ * in it as one rounded panel. The strip itself (components/ClayDoughStrip.tsx)
+ * is clay and keeps its own cream ground, chips and eyebrow untouched; only
+ * the band around it is drawn here. Static CSS, no interpolation.
+ */
+const EMPLOYER_BAND_CSS = `
+.emp-band {
+    background: #FBE3EC;
+    padding: 30px clamp(20px, 5vw, 96px);
+}
+.emp-band__frame {
+    max-width: 1200px;
+    margin: 0 auto;
+    border-radius: 32px;
+    overflow: hidden;
+    border: 1px solid #F3CCDA;
+    box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07);
+}
+@media (max-width: 760px) {
+    .emp-band { padding: 22px 16px; }
+    .emp-band__frame { border-radius: 24px; }
+}
+`;
+
 /** One company's live job count, as grouped from the canonical job pool. */
 export interface CompanyJobCount {
     companyId: string;
@@ -151,5 +176,12 @@ export default async function EmployerTrustSection() {
         ? `${Math.floor(totalJobs / 100) * 100}+`
         : totalJobs.toLocaleString();
 
-    return <ClayDoughStrip employers={employers} jobCountDisplay={jobCountDisplay} />;
+    return (
+        <div className="emp-band">
+            <style>{EMPLOYER_BAND_CSS}</style>
+            <div className="emp-band__frame">
+                <ClayDoughStrip employers={employers} jobCountDisplay={jobCountDisplay} />
+            </div>
+        </div>
+    );
 }

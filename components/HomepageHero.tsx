@@ -1,32 +1,28 @@
 'use client';
 
-import { useEffect, useMemo, useState, FormEvent } from 'react';
+import { useMemo, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Search, MapPin, Globe, Monitor, Clock, Clock3, GraduationCap } from 'lucide-react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { getHeroVariants } from '@/components/header-nav-motion';
 import { brand } from '@/config/brand';
 
-/* ── "No Sugar" palette (user-approved mock, 2026-07-09) ──
-   Oxblood ink + berry accent + soft-green highlight on the site's cream.
-   Flat surfaces, hard offset shadows, square corners — no clay here by
-   design: this section is the loud front door; the rest of the site keeps
-   its clay language. */
+/* Berry Editorial hero (2026-12-07): a split. The words, the search and the
+   clay quick filters on the left, a tall watercolour on the right, and a
+   quiet row of specialty links under both. Nothing sits over the picture. */
+
+/* The clay quick filters keep their own ink. */
 const OXBLOOD = '#7A1C2B';
-const BERRY = '#BE185D';
-const BERRY_DARK = '#9D174D';
-const SOFT_GREEN = '#B9EBD6';
-const CREAM = '#F5F0EB';
 
-/* Roles stamped into the berry block. "NP" first so the server-rendered
-   frame is the generic one; client cycling starts after mount, so there is
-   no hydration mismatch. */
+/* Roles that fade through the blush pill in the "<role> jobs." line. "NP"
+   is first and is the only one visible before any animation runs, so the
+   server frame, the first client frame and the reduced-motion frame agree.
+   The fade is pure CSS (HERO_CSS), so there is no timer and no state. */
 const STAMP_ROLES = ['NP', 'FNP', 'PMHNP', 'AGNP', 'WHNP', 'PEDS', 'ACNP'];
-const STAMP_INTERVAL_MS = 1700;
 
-/* Clay quick filters — the soft, touchable counterpart to the flat No Sugar
-   type above them ("clay + no sugar": you READ flat blocks, you TOUCH clay).
+/* Clay quick filters: the soft, touchable chips under the search bar.
 
    Indexing audit H-04: each chip links its category landing page, not a
    `/jobs?q=` keyword search. Every search URL answers "noindex, follow" with
@@ -44,64 +40,41 @@ const quickFilters = [
 const CHIP_SHADOW = '4px 4px 10px rgba(190,24,93,0.10), -2px -2px 6px rgba(255,255,255,0.8), inset 2px 2px 4px rgba(255,255,255,0.7), inset -1px -1px 2px rgba(0,0,0,0.03)';
 const CHIP_SHADOW_HOVER = '6px 6px 14px rgba(190,24,93,0.15), -3px -3px 8px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(255,255,255,0.7), inset -1px -1px 2px rgba(0,0,0,0.03)';
 
-/* No Sugar role stickers — flat, tilted, hard-shadowed links into real
-   category pages, scattered along the hero's edges. Hidden below 900px where
-   the edges get too tight.
+/* Specialty links: the quiet row under the split, into real category pages.
 
-   The look (position, tilt, colour, entrance delay) belongs to the SLOT; the
-   link belongs to the STICKER. That split is what lets the set follow the
-   index gate (indexing audit H-04): a category sticker renders only while its
-   landing page is indexable (the aggregate-pseo 'category-landing' verdict,
-   read on the server in app/page.tsx), and the next candidate takes the
-   freed slot, so the hero never links a landing Google is told to drop or
-   one that shows zero positions. Private Practice and AGNP were both live
-   "noindex, follow" with 0 jobs when the audit ran. */
-interface StickerSlot {
-    bg: string;
-    fg: string;
-    pos: { top: string; left?: string; right?: string };
-    rotate: number;
-    delay: number; // entrance stagger, seconds
-}
-interface StickerLink {
+   The row follows the index gate (indexing audit H-04): a category link
+   renders only while its landing page is indexable (the aggregate-pseo
+   'category-landing' verdict, read on the server in app/page.tsx), and the
+   next candidate takes its place, so the hero never links a landing Google
+   is told to drop or one that shows zero positions. Private Practice and
+   AGNP were both live "noindex, follow" with 0 jobs when the audit ran. */
+export interface HeroSpecialtyLink {
     label: string;
     href: string;
+    /** What the link opens, read after the visible label. */
     aria: string;
 }
-export type PlacedSticker = StickerLink & StickerSlot;
 
 const LANDING_PREFIX = '/jobs/';
 
-/** The category landing slug a sticker opens (`/jobs/{slug}`), else null. */
+/** The category landing slug a link opens (`/jobs/{slug}`), else null. */
 function landingSlugOf(href: string): string | null {
     return href.startsWith(LANDING_PREFIX) ? href.slice(LANDING_PREFIX.length) : null;
 }
 
-/* Top positions cap at 72% so nothing renders under the hero's lower edge.
-   Slots 0 to 4 run down the left edge, 5 to 9 down the right. */
-const STICKER_SLOTS: readonly StickerSlot[] = [
-    { bg: SOFT_GREEN, fg: OXBLOOD, pos: { top: '12%', left: '4%' }, rotate: -4, delay: 0.1 },
-    { bg: BERRY, fg: '#fff', pos: { top: '27%', left: '8%' }, rotate: 3, delay: 0.35 },
-    { bg: '#FBCFE8', fg: OXBLOOD, pos: { top: '42%', left: '3%' }, rotate: -2, delay: 0.6 },
-    { bg: '#FDE3C8', fg: OXBLOOD, pos: { top: '57%', left: '9%' }, rotate: 5, delay: 0.85 },
-    { bg: '#D5F5F1', fg: OXBLOOD, pos: { top: '72%', left: '4%' }, rotate: -3, delay: 1.1 },
-    { bg: '#FDE3C8', fg: OXBLOOD, pos: { top: '13%', right: '5%' }, rotate: 3, delay: 0.25 },
-    { bg: '#D5F5F1', fg: OXBLOOD, pos: { top: '28%', right: '3%' }, rotate: -5, delay: 0.5 },
-    { bg: SOFT_GREEN, fg: OXBLOOD, pos: { top: '44%', right: '7%' }, rotate: 2, delay: 0.75 },
-    { bg: BERRY, fg: '#fff', pos: { top: '58%', right: '4%' }, rotate: -3, delay: 1.0 },
-    { bg: '#FBCFE8', fg: OXBLOOD, pos: { top: '72%', right: '9%' }, rotate: 4, delay: 1.25 },
-];
+/* At most this many category links, so the row stays one line on a wide
+   screen. The salary guide comes on top of them. */
+const MAX_CATEGORY_LINKS = 9;
 
 /* The salary guide is not a listing page and has no category gate, so it
-   keeps its top-right slot whatever the category set does. */
-const SALARY_GUIDE_SLOT = 5;
-const SALARY_GUIDE_STICKER: StickerLink = { label: 'Salary Guide', href: '/salary-guide', aria: 'Open the NP salary guide' };
+   always leads the row, whatever the category set does. */
+const SALARY_GUIDE_LINK: HeroSpecialtyLink = { label: 'Salary Guide', href: '/salary-guide', aria: 'Open the NP salary guide' };
 
 /* Category candidates in priority order. No overlap with the clay quick
    filters under the search bar (Remote, Telehealth, Full-Time, Part-Time,
-   New Grad live there). More candidates than slots, so a landing that drops
+   New Grad live there). More candidates than places, so a landing that drops
    out of the index is replaced rather than leaving a hole. */
-const CATEGORY_STICKERS: readonly StickerLink[] = [
+const CATEGORY_LINKS: readonly HeroSpecialtyLink[] = [
     { label: 'FNP', href: '/jobs/family-practice', aria: 'Browse family practice NP jobs' },
     { label: 'Peds NP', href: '/jobs/pediatric', aria: 'Browse pediatric NP jobs' },
     { label: 'PMHNP', href: '/jobs/psychiatric-mental-health', aria: 'Browse psychiatric-mental health NP jobs' },
@@ -117,31 +90,277 @@ const CATEGORY_STICKERS: readonly StickerLink[] = [
 ];
 
 /**
- * The stickers to render, placed into slots: the salary guide in its fixed
- * slot, then every candidate whose landing is in `indexableLandingSlugs`, in
- * priority order, until the slots run out. Slots left over stay empty.
+ * The specialty links to render: the salary guide first, then every
+ * candidate whose landing is in `indexableLandingSlugs`, in priority order,
+ * up to MAX_CATEGORY_LINKS.
  */
-export function selectHeroStickers(indexableLandingSlugs: readonly string[]): PlacedSticker[] {
+export function selectSpecialtyLinks(indexableLandingSlugs: readonly string[]): HeroSpecialtyLink[] {
     const indexable = new Set(indexableLandingSlugs);
-    const queue = CATEGORY_STICKERS.filter((sticker) => {
-        const slug = landingSlugOf(sticker.href);
+    const categories = CATEGORY_LINKS.filter((link) => {
+        const slug = landingSlugOf(link.href);
         return slug !== null && indexable.has(slug);
-    });
-    let next = 0;
-    const placed: PlacedSticker[] = [];
-    STICKER_SLOTS.forEach((slot, index) => {
-        const link = index === SALARY_GUIDE_SLOT ? SALARY_GUIDE_STICKER : queue[next++];
-        if (link) placed.push({ ...link, ...slot });
-    });
-    return placed;
+    }).slice(0, MAX_CATEGORY_LINKS);
+    return [SALARY_GUIDE_LINK, ...categories];
 }
 
-const RESTAMP_INTERVAL_MS = 4000;
-
-/* The visible H1 (indexing audit L-03). The big stamped line below it is the
-   brand hook, and it only ever said "NP jobs.", which is thin as the one
-   heading on the page that anchors the domain. */
+/* The visible H1 (indexing audit L-03). The "<role> jobs." line below it is
+   decorative, so the one heading that anchors the domain names the topic in
+   words a search engine and a screen reader can use. */
 const HERO_HEADING = `${brand.niche.descriptor.charAt(0).toUpperCase()}${brand.niche.descriptor.slice(1)} jobs`;
+
+const HERO_PICTURE_SRC = '/images/categories/heroes/women-health.webp';
+const HERO_PICTURE_ALT = 'Watercolour of a nurse practitioner in a white coat talking with a patient across a small clinic table';
+
+/* Static CSS only: no template interpolation in style blocks (styled-jsx
+   dynamic styles deadlock Turbopack). */
+const HERO_CSS = `
+.bh-hero {
+    position: relative;
+    margin: -80px 0 0;
+    background: var(--be-cream, #FFF8F2);
+    color: var(--be-ink, #3A1626);
+    padding: clamp(112px, 9vw, 140px) 0 clamp(30px, 2.8vw, 48px);
+    overflow-x: clip;
+}
+.bh-col {
+    box-sizing: border-box;
+    max-width: 1608px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+.bh-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 56px;
+}
+.bh-copy {
+    flex: 1.25 1 520px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: clamp(0px, 1.8vw, 30px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.ns-h1 {
+    margin: 0;
+    max-width: 6.4em;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(50px, 6.2vw, 108px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.bh-role {
+    margin: clamp(14px, 1.4vw, 24px) 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0.26em;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(30px, 3vw, 54px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+}
+.bh-role-pill {
+    display: inline-grid;
+    padding: 0.04em 0.34em 0.1em;
+    border-radius: 0.3em;
+    background: #FBE3EC;
+    color: #B8185F;
+}
+.bh-role-word {
+    grid-area: 1 / 1;
+    justify-self: center;
+    opacity: 0;
+    animation: bh-role-b 11.9s ease-in-out infinite;
+}
+.bh-role-word:first-child {
+    opacity: 1;
+    animation-name: bh-role-a;
+    animation-delay: 2.5s;
+}
+.bh-role-word:nth-child(2) { animation-delay: 4.01s; }
+.bh-role-word:nth-child(3) { animation-delay: 5.71s; }
+.bh-role-word:nth-child(4) { animation-delay: 7.41s; }
+.bh-role-word:nth-child(5) { animation-delay: 9.11s; }
+.bh-role-word:nth-child(6) { animation-delay: 10.81s; }
+.bh-role-word:nth-child(7) { animation-delay: 12.51s; }
+@keyframes bh-role-a {
+    0%, 11.1% { opacity: 1; transform: translateY(0); }
+    12.7% { opacity: 0; transform: translateY(-0.14em); }
+    12.8%, 98.4% { opacity: 0; transform: translateY(0.14em); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes bh-role-b {
+    0% { opacity: 0; transform: translateY(0.14em); }
+    1.6%, 12.7% { opacity: 1; transform: translateY(0); }
+    14.29%, 100% { opacity: 0; transform: translateY(-0.14em); }
+}
+.bh-search {
+    position: relative;
+    margin: clamp(26px, 2.6vw, 40px) 0 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: clamp(540px, 44vw, 760px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 7px 7px 20px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+    box-shadow: 0 0 34px rgba(184, 24, 95, 0.08), 0 16px 38px rgba(58, 22, 38, 0.08);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.bh-search:focus-within {
+    border-color: #B8185F;
+    box-shadow: 0 0 0 3px rgba(184, 24, 95, 0.22), 0 0 46px rgba(184, 24, 95, 0.24), 0 18px 40px rgba(58, 22, 38, 0.10);
+}
+.bh-field {
+    flex: 1.15 1 170px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bh-field + .bh-sep + .bh-field {
+    flex: 1 1 150px;
+    padding-left: 6px;
+}
+.bh-field svg { flex: 0 0 auto; color: #B8185F; }
+.bh-hero .hero-search-input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    font-family: inherit;
+    font-size: clamp(16px, 1.15vw, 19px);
+    font-weight: 500;
+    color: #3A1626;
+}
+.bh-hero .hero-search-input::placeholder { color: #8A6676; opacity: 1; }
+.bh-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 30px;
+    background: #EADBD3;
+}
+.bh-go {
+    flex: 0 0 auto;
+    min-height: 54px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    background: #B8185F;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: clamp(16px, 1.1vw, 18px);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.16);
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.bh-go:hover { background: #9C134F; transform: translateY(-2px); }
+.bh-go:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 6px 14px rgba(184, 24, 95, 0.14); }
+.bh-go:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; box-shadow: 0 3px 0 #7E0F40; }
+.bh-arrow { display: inline-block; transition: transform 0.18s ease; }
+.bh-go:hover .bh-arrow { transform: translateX(3px); }
+.bh-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+.ns-intro {
+    margin: 22px 0 0;
+    max-width: 610px;
+    font-size: clamp(16px, 1.15vw, 18.5px);
+    line-height: 1.6;
+    color: #6B4655;
+}
+.bh-pic {
+    position: relative;
+    flex: 1 1 400px;
+    min-width: 0;
+    aspect-ratio: 7 / 8;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #D9BCB6;
+    box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
+}
+.bh-pic img {
+    object-fit: cover;
+    animation: bh-drift 26s ease-in-out infinite alternate;
+}
+@keyframes bh-drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+}
+.bh-spec {
+    margin-top: clamp(24px, 2.3vw, 40px);
+    box-sizing: border-box;
+    padding: 0 clamp(0px, 1.8vw, 30px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 clamp(18px, 2.2vw, 38px);
+}
+.bh-spec a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #3A1626;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.bh-spec a svg { flex: 0 0 auto; color: #23704E; }
+.bh-spec a:hover { color: #B8185F; text-decoration: underline; text-underline-offset: 4px; }
+.bh-spec a:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; border-radius: 6px; box-shadow: none; }
+@media (max-width: 960px) {
+    .bh-search { border-radius: 30px; padding-left: 16px; }
+    .bh-sep { display: none; }
+    .bh-go { flex: 1 1 100%; }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+    .bh-pic { aspect-ratio: 5 / 4; }
+}
+@media (max-width: 760px) {
+    .bh-hero { padding-top: 104px; }
+    .bh-col { padding: 0 20px; }
+    .bh-split { gap: 32px; }
+    .bh-copy { flex-basis: 100%; padding-left: 0; }
+    .bh-pic { flex-basis: 100%; }
+    .bh-spec { padding: 0; }
+}
+@media (max-width: 560px) {
+    .bh-field, .bh-field + .bh-sep + .bh-field { flex: 1 1 100%; padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bh-role-word, .bh-pic img { animation: none; }
+    .bh-go, .bh-arrow, .bh-search, .bh-spec a { transition: none; }
+    .bh-go:hover, .bh-go:active, .bh-go:hover .bh-arrow { transform: none; }
+}
+`;
+
+/** The small leaf mark in front of each specialty link. */
+function LeafMark() {
+    return (
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 19c0-8.5 5.5-14 14-14 0 8.5-5.5 14-14 14z" />
+            <path d="M5 19l8-8" />
+        </svg>
+    );
+}
 
 interface HomepageHeroProps {
     /** Category landing slugs whose page is indexable right now (app/page.tsx). */
@@ -149,43 +368,15 @@ interface HomepageHeroProps {
 }
 
 export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHeroProps) {
-    const stickers = useMemo(() => selectHeroStickers(indexableLandingSlugs), [indexableLandingSlugs]);
-    const stickerCount = stickers.length;
+    const specialtyLinks = useMemo(() => selectSpecialtyLinks(indexableLandingSlugs), [indexableLandingSlugs]);
     const router = useRouter();
     const [searchQuery, setSearchQuery] = useState('');
     const [locationQuery, setLocationQuery] = useState('');
-    const [roleIndex, setRoleIndex] = useState(0);
-    /* {idx, n}: which sticker re-stamps, and a nonce so the same sticker can
-       re-stamp twice in a row (key change forces the remount that replays
-       the stamp-in animation). */
-    const [restamp, setRestamp] = useState({ idx: -1, n: 0 });
     /* Entrance stagger. Under prefers-reduced-motion the variants carry a
        zero-duration, zero-delay transition, so the headline, search and chips
        snap to their resting state instead of rising and fading in. */
     const reduceMotion = useReducedMotion();
     const { container, fadeUp } = getHeroVariants(reduceMotion);
-
-    /* Cycle the stamped role. Skipped entirely under prefers-reduced-motion
-       (the word stays "NP" and nothing animates). */
-    useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const id = setInterval(
-            () => setRoleIndex((i) => (i + 1) % STAMP_ROLES.length),
-            STAMP_INTERVAL_MS,
-        );
-        return () => clearInterval(id);
-    }, []);
-
-    /* Every few seconds a random sticker re-stamps. */
-    useEffect(() => {
-        if (stickerCount === 0) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const id = setInterval(
-            () => setRestamp((r) => ({ idx: Math.floor(Math.random() * stickerCount), n: r.n + 1 })),
-            RESTAMP_INTERVAL_MS,
-        );
-        return () => clearInterval(id);
-    }, [stickerCount]);
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -196,334 +387,147 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
         router.push(queryString ? `/jobs?${queryString}` : '/jobs');
     };
 
-    const stampedRole = STAMP_ROLES[roleIndex];
-
     return (
         <LazyMotion features={domAnimation}>
-        <section
-            style={{
-                position: 'relative',
-                margin: 0,
-                marginTop: -80,
-                overflow: 'hidden',
-                background: CREAM,
-                /* content-driven height — no minHeight, so the hero ends right
-                   after the filter chips and the next section tucks up close */
-            }}
-        >
-            {/* ── Graph-paper grid, oxblood-tinted ── */}
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    inset: 0,
-                    pointerEvents: 'none',
-                    backgroundImage:
-                        'linear-gradient(rgba(122,28,43,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(122,28,43,0.09) 1px, transparent 1px)',
-                    backgroundSize: '44px 44px',
-                }}
-            />
+        <section className="bh-hero">
+            <style>{HERO_CSS}</style>
+            <div className="bh-col">
+                <m.div variants={container} initial="hidden" animate="show" className="bh-split">
+                    <div className="bh-copy">
+                        <m.h1 variants={fadeUp} className="ns-h1">
+                            {HERO_HEADING}
+                        </m.h1>
 
-            <m.div
-                variants={container}
-                initial="hidden"
-                animate="show"
-                style={{
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    textAlign: 'center',
-                    /* just enough top clearance for the floating pill nav */
-                    padding: '96px 24px 96px',
-                    width: '100%',
-                    maxWidth: '1100px',
-                    margin: '0 auto',
-                }}
-            >
-                {/* ── H1 (indexing audit L-03) ──
-                    The page's one heading names the topic in words a search
-                    engine and a screen reader can use. It sits ABOVE the
-                    stamp line as its eyebrow, so the owner's 2026-09-11
-                    direction still holds: nothing between the stamp line
-                    and the search bar. */}
-                <m.h1 variants={fadeUp} className="ns-h1">
-                    {HERO_HEADING}
-                </m.h1>
-
-                {/* ── Display line: <role> JOBS. ──
-                    Owner direction 2026-09-11: a single line — the cycling
-                    role stamp and the word "jobs." Nothing under it but the
-                    search bar. Decorative restatement of the H1 above, so it
-                    is hidden from assistive tech (the cycling stamp would
-                    otherwise read as a stream of abbreviations). */}
-                <m.p
-                    variants={fadeUp}
-                    aria-hidden="true"
-                    className="font-heading"
-                    style={{
-                        /* Lora tops out at 700 — heavier values would synthesize */
-                        fontWeight: 700,
-                        fontSize: 'clamp(2.4rem, 6.2vw, 5rem)',
-                        lineHeight: 0.98,
-                        letterSpacing: '-0.01em',
-                        textTransform: 'uppercase',
-                        color: OXBLOOD,
-                        /* headline sits straight on the search bar now — no subline */
-                        margin: '0 0 36px',
-                    }}
-                >
-                    <span
-                        style={{
-                            background: BERRY,
-                            color: '#fff',
-                            padding: '0 12px',
-                            display: 'inline-block',
-                            transform: 'rotate(-1.2deg)',
-                        }}
-                    >
-                        {/* key remount re-fires the stamp animation each cycle */}
-                        <span key={stampedRole} className="ns-stamp">{stampedRole}</span>
-                    </span>
-                    {' '}jobs.
-                </m.p>
-
-                {/* ── Search — flat, hard-shadowed ── */}
-                <m.form
-                    variants={fadeUp}
-                    onSubmit={handleSubmit}
-                    role="search"
-                    style={{ width: '100%', maxWidth: '640px' }}
-                >
-                    <div
-                        className="ns-search-bar"
-                        style={{
-                            display: 'flex',
-                            alignItems: 'stretch',
-                            background: '#fff',
-                            border: `3px solid ${OXBLOOD}`,
-                            boxShadow: `8px 8px 0 ${OXBLOOD}`,
-                        }}
-                    >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '15px 18px', flex: 1, minWidth: 0 }}>
-                            <Search size={18} style={{ color: '#9b8291', flexShrink: 0 }} aria-hidden="true" />
-                            <input
-                                aria-label="Job title or keyword"
-                                placeholder="Role or specialty"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                autoComplete="off"
-                                className="hero-search-input"
-                                style={{ border: 'none', background: 'transparent', width: '100%', fontSize: '16px', fontWeight: 600, color: '#1f2937', textAlign: 'left' }}
-                            />
-                        </div>
-                        <div className="ns-search-divider" style={{ width: '1px', background: 'rgba(122,28,43,0.18)', flexShrink: 0 }} />
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '15px 18px', flex: 1, minWidth: 0 }}>
-                            <MapPin size={18} style={{ color: '#9b8291', flexShrink: 0 }} aria-hidden="true" />
-                            <input
-                                aria-label="City or remote"
-                                placeholder="City or 'Remote'"
-                                value={locationQuery}
-                                onChange={(e) => setLocationQuery(e.target.value)}
-                                autoComplete="off"
-                                className="hero-search-input"
-                                style={{ border: 'none', background: 'transparent', width: '100%', fontSize: '16px', fontWeight: 600, color: '#1f2937', textAlign: 'left' }}
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            className="ns-search-btn"
-                            style={{
-                                background: BERRY,
-                                color: '#fff',
-                                padding: '0 26px',
-                                fontSize: '14px',
-                                fontWeight: 700,
-                                letterSpacing: '0.02em',
-                                border: 'none',
-                                cursor: 'pointer',
-                                flexShrink: 0,
-                                transition: 'background 0.2s ease',
-                            }}
-                            onMouseEnter={(e) => { e.currentTarget.style.background = BERRY_DARK; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.background = BERRY; }}
+                        {/* ── Display line: <role> jobs. ──
+                            A decorative restatement of the H1, so it is hidden
+                            from assistive tech (the fading roles would otherwise
+                            read as a stream of abbreviations). */}
+                        <m.p
+                            variants={fadeUp}
+                            aria-hidden="true"
+                            className="bh-role"
                         >
-                            Search →
-                        </button>
-                    </div>
-                </m.form>
+                            <span className="bh-role-pill">
+                                {STAMP_ROLES.map((role) => (
+                                    <span key={role} className="bh-role-word">{role}</span>
+                                ))}
+                            </span>
+                            <span>jobs.</span>
+                        </m.p>
 
-                {/* ── Clay quick filters ── */}
-                <m.div
-                    variants={fadeUp}
-                    style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '10px', marginTop: '26px' }}
-                >
-                    {quickFilters.map((filter) => {
-                        const Icon = filter.icon;
-                        return (
-                            <Link
-                                key={filter.label}
-                                href={filter.href}
-                                style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    padding: '12px 20px',
-                                    borderRadius: '24px',
-                                    fontSize: '13px',
-                                    fontWeight: 600,
-                                    background: '#D5F5F1',
-                                    color: OXBLOOD,
-                                    textDecoration: 'none',
-                                    border: '1px solid rgba(255,255,255,0.5)',
-                                    boxShadow: CHIP_SHADOW,
-                                    transition: 'all 0.2s ease',
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = '#B9EBD6';
-                                    e.currentTarget.style.transform = 'translateY(-2px)';
-                                    e.currentTarget.style.boxShadow = CHIP_SHADOW_HOVER;
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = '#D5F5F1';
-                                    e.currentTarget.style.transform = 'translateY(0)';
-                                    e.currentTarget.style.boxShadow = CHIP_SHADOW;
-                                }}
-                            >
-                                <Icon size={14} />
-                                {filter.label}
-                            </Link>
-                        );
-                    })}
+                        {/* ── Search ── */}
+                        <m.form
+                            variants={fadeUp}
+                            onSubmit={handleSubmit}
+                            role="search"
+                            className="bh-search"
+                        >
+                            <span className="bh-field">
+                                <Search size={20} strokeWidth={2.3} aria-hidden="true" />
+                                <input
+                                    aria-label="Job title or keyword"
+                                    placeholder="Role or specialty"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    autoComplete="off"
+                                    className="hero-search-input"
+                                />
+                            </span>
+                            <span className="bh-sep" aria-hidden="true" />
+                            <span className="bh-field">
+                                <MapPin size={20} strokeWidth={2.3} aria-hidden="true" />
+                                <input
+                                    aria-label="City or remote"
+                                    placeholder="City or 'Remote'"
+                                    value={locationQuery}
+                                    onChange={(e) => setLocationQuery(e.target.value)}
+                                    autoComplete="off"
+                                    className="hero-search-input"
+                                />
+                            </span>
+                            <button type="submit" className="bh-go">
+                                Search <span className="bh-arrow" aria-hidden="true">→</span>
+                            </button>
+                        </m.form>
+
+                        {/* ── Clay quick filters ── */}
+                        <m.div variants={fadeUp} className="bh-chips">
+                            {quickFilters.map((filter) => {
+                                const Icon = filter.icon;
+                                return (
+                                    <Link
+                                        key={filter.label}
+                                        href={filter.href}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            padding: '12px 20px',
+                                            borderRadius: '24px',
+                                            fontSize: '13px',
+                                            fontWeight: 600,
+                                            background: '#D5F5F1',
+                                            color: OXBLOOD,
+                                            textDecoration: 'none',
+                                            border: '1px solid rgba(255,255,255,0.5)',
+                                            boxShadow: CHIP_SHADOW,
+                                            transition: 'all 0.2s ease',
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.currentTarget.style.background = '#B9EBD6';
+                                            e.currentTarget.style.transform = 'translateY(-2px)';
+                                            e.currentTarget.style.boxShadow = CHIP_SHADOW_HOVER;
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.currentTarget.style.background = '#D5F5F1';
+                                            e.currentTarget.style.transform = 'translateY(0)';
+                                            e.currentTarget.style.boxShadow = CHIP_SHADOW;
+                                        }}
+                                    >
+                                        <Icon size={14} />
+                                        {filter.label}
+                                    </Link>
+                                );
+                            })}
+                        </m.div>
+
+                        {/* ── What the site is (indexing audit L-03) ──
+                            One plain sentence under the chips, so the page that
+                            anchors the domain says what it lists and where the
+                            listings come from. Rank audit 2026-12-04 B7: it
+                            opens by naming the site a job board for the niche,
+                            the phrase the title now uses. */}
+                        <m.p variants={fadeUp} className="ns-intro">
+                            {brand.name} is a job board for {brand.niche.descriptor}s.
+                            It lists {brand.niche.short} and other APRN openings from
+                            employer career sites, USAJOBS, Adzuna and direct employer posts, updated daily.
+                            Free for job seekers.
+                        </m.p>
+                    </div>
+
+                    {/* The LCP picture is not part of the entrance fade, so it
+                        paints as soon as it loads. */}
+                    <div className="bh-pic">
+                        <Image
+                            src={HERO_PICTURE_SRC}
+                            alt={HERO_PICTURE_ALT}
+                            fill
+                            priority
+                            sizes="(max-width: 1023px) 100vw, (max-width: 1440px) 42vw, 680px"
+                        />
+                    </div>
                 </m.div>
 
-                {/* ── What the site is (indexing audit L-03) ──
-                    One plain sentence under the chips, so the page that
-                    anchors the domain says what it lists and where the
-                    listings come from. Kept below the controls, per the
-                    owner's "nothing under the headline but the search bar".
-                    Rank audit 2026-12-04 B7: it opens by naming the site a
-                    job board for the niche, the phrase the title now uses. */}
-                <m.p variants={fadeUp} className="ns-intro">
-                    {brand.name} is a job board for {brand.niche.descriptor}s.
-                    It lists {brand.niche.short} and other APRN openings from
-                    employer career sites, USAJOBS, Adzuna and direct employer posts, updated daily.
-                    Free for job seekers.
-                </m.p>
-            </m.div>
-
-            {/* ── Role stickers — clickable, edge-scattered. Rendered after the
-                 content column so their hit areas sit on top; the container
-                 itself is click-transparent. ── */}
-            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2 }}>
-                {stickers.map((s, i) => {
-                    const isRestamping = restamp.idx === i;
-                    return (
-                        <Link
-                            /* key change on restamp remounts → replays stamp-in */
-                            key={isRestamping ? `${s.label}-${restamp.n}` : s.label}
-                            href={s.href}
-                            aria-label={s.aria}
-                            className="ns-stk"
-                            style={{
-                                top: s.pos.top,
-                                left: s.pos.left,
-                                right: s.pos.right,
-                                background: s.bg,
-                                color: s.fg,
-                                transform: `rotate(${s.rotate}deg)`,
-                                /* stagger only applies to the page-load entrance */
-                                animationDelay: isRestamping ? '0s, 0s' : `${s.delay}s, ${s.delay}s`,
-                            }}
-                        >
-                            {s.label}
+                {/* ── Specialty links: index-gated (H-04), the salary guide first ── */}
+                <nav aria-label="Browse by specialty" className="bh-spec">
+                    {specialtyLinks.map((link) => (
+                        <Link key={link.href} href={link.href} aria-label={`${link.label}: ${link.aria}`}>
+                            <LeafMark />
+                            {link.label}
                         </Link>
-                    );
-                })}
+                    ))}
+                </nav>
             </div>
-
-            <style jsx global>{`
-                .ns-h1 {
-                    margin: 0 0 14px;
-                    font-size: 13px;
-                    font-weight: 800;
-                    line-height: 1.3;
-                    letter-spacing: 0.2em;
-                    text-transform: uppercase;
-                    color: #BE185D;
-                }
-                .ns-intro {
-                    margin: 26px auto 0;
-                    max-width: 560px;
-                    font-size: 14px;
-                    line-height: 1.6;
-                    color: #5A4A42;
-                }
-                @keyframes ns-stamp-in {
-                    0% { transform: scale(1.6) rotate(-4deg); opacity: 0; }
-                    60% { transform: scale(0.94) rotate(1deg); opacity: 1; }
-                    100% { transform: scale(1) rotate(0); }
-                }
-                .ns-stamp {
-                    display: inline-block;
-                    min-width: 4.2ch;
-                    text-align: center;
-                    animation: ns-stamp-in 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-                }
-                .ns-stk {
-                    position: absolute;
-                    pointer-events: auto;
-                    padding: 8px 14px;
-                    font-weight: 800;
-                    font-size: 12px;
-                    text-transform: uppercase;
-                    letter-spacing: 0.06em;
-                    white-space: nowrap;
-                    text-decoration: none;
-                    border: 2px solid #7A1C2B;
-                    box-shadow: 4px 4px 0 #7A1C2B;
-                    cursor: pointer;
-                    opacity: 0;
-                    animation:
-                        ns-stk-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) forwards,
-                        ns-stk-drift 6s ease-in-out infinite alternate;
-                    transition: transform 0.2s ease;
-                }
-                /* final frame sets ONLY opacity so the inline rotate(Ndeg)
-                   comes back once the entrance finishes */
-                @keyframes ns-stk-in {
-                    0% { opacity: 0; transform: scale(1.7) rotate(-8deg); }
-                    70% { opacity: 1; transform: scale(0.95); }
-                    100% { opacity: 1; }
-                }
-                .ns-stk:hover,
-                .ns-stk:focus-visible {
-                    transform: scale(1.12) rotate(0deg) !important;
-                    z-index: 6;
-                }
-                .ns-stk:focus-visible {
-                    outline: 3px solid #BE185D;
-                    outline-offset: 2px;
-                }
-                /* drift animates margin (not transform) so it never fights the
-                   inline rotation or the hover scale */
-                @keyframes ns-stk-drift {
-                    from { margin-top: -5px; }
-                    to { margin-top: 6px; }
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    .ns-stamp { animation: none; }
-                    .ns-stk { animation: none; opacity: 1; }
-                }
-                @media (max-width: 900px) {
-                    .ns-stk { display: none; }
-                }
-                @media (max-width: 560px) {
-                    .ns-search-bar { flex-direction: column; }
-                    .ns-search-divider { width: 100% !important; height: 1px; }
-                    .ns-search-btn { padding: 14px 26px !important; }
-                }
-            `}</style>
         </section>
         </LazyMotion>
     );

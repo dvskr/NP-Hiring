@@ -19,8 +19,15 @@
  *
  * Rendered as native <details>/<summary> so every answer is present in the
  * SSR HTML — full parity between schema and visible text, zero client JS.
+ *
+ * Berry Editorial (2026-12-07): a leaf-tint band. The heading and a round
+ * watercolour on the left, the questions on hairline rules on the right,
+ * each with a round plus mark that turns into a berry minus when open. The
+ * first question is served open on a wide screen; it carries
+ * data-phone-fold, so on a phone components/PhoneFold.tsx closes it after
+ * load and every question starts closed there, as before.
  */
-import { ChevronDown } from 'lucide-react';
+import Image from 'next/image';
 
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
@@ -165,6 +172,127 @@ export function buildHomepageFaqs(topStates: readonly StateJobCount[]): FAQItem[
     ];
 }
 
+/* Static CSS only: no template interpolation in style blocks. Answers are
+   #4E3440 on #DCEFE3 (9.3:1); the open mark is white on berry (6.3:1).
+
+   The FAQ is the home page's last band. As on the artboard, the plum footer
+   (components/Footer.tsx) rises 48px over it so its rounded top corners sit
+   on leaf tint, not cream: the page sets --site-footer-pull while this band
+   is on it, and the band carries the same 48px as extra bottom padding, so
+   the footer never covers a question. Every other page leaves the pull
+   unset. */
+const FAQ_CSS = `
+:root:has(.hp-faq-wrap) { --site-footer-pull: -48px; }
+.hp-faq-wrap {
+    background: #DCEFE3;
+    padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px) calc(clamp(52px, 4.6vw, 66px) + 48px);
+}
+.hp-faq-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 36px 64px;
+}
+.hp-faq-side {
+    flex: 1 1 380px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+.hp-faq-eyeb {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #23704E;
+}
+.hp-faq-h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(32px, 3.1vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.hp-faq-pic {
+    position: relative;
+    margin-top: 22px;
+    width: min(100%, 280px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #9FD2BB;
+    box-shadow: 0 0 0 8px #FFFFFF, 0 24px 44px rgba(35, 112, 78, 0.16);
+}
+.hp-faq-pic img { object-fit: cover; }
+.hp-faq-list {
+    flex: 1.65 1 520px;
+    min-width: 0;
+    border-bottom: 1px solid #B7D6C2;
+}
+.hp-faq-item { border-top: 1px solid #B7D6C2; }
+.hp-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 10px 2px;
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #3A1626;
+    border-radius: 12px;
+}
+.hp-faq-item summary::-webkit-details-marker { display: none; }
+.hp-faq-item summary::marker { content: ''; }
+.hp-faq-item summary:hover { color: #B8185F; }
+.hp-faq-item summary:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; box-shadow: none; }
+.hp-faq-mark {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid #B7D6C2;
+    color: #B8185F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.hp-faq-mark-v {
+    transition: transform 0.25s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.hp-faq-item[open] .hp-faq-mark { background: #B8185F; border-color: #B8185F; color: #FFFFFF; }
+.hp-faq-item[open] .hp-faq-mark-v { transform: rotate(90deg); }
+.hp-faq-answer {
+    margin: 0;
+    padding: 2px 58px 16px 2px;
+    font-size: 15px;
+    line-height: 1.62;
+    color: #4E3440;
+}
+@media (max-width: 760px) {
+    .hp-faq-pic { display: none; }
+    .hp-faq-answer { padding-right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hp-faq-mark, .hp-faq-mark-v { transition: none; }
+}
+`;
+
 export default async function HomepageFAQ() {
     const topStates = await getTopStatesByJobCount();
     const faqs = buildHomepageFaqs(topStates);
@@ -188,71 +316,37 @@ export default async function HomepageFAQ() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
-            <div style={{ background: '#FDFBF7' }}>
-                <section style={{ maxWidth: '1000px', margin: '0 auto', padding: '56px 20px' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-                        Common Questions
-                    </p>
-                    <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>
-                        {brand.niche.long} Career & Job FAQs
-                    </h2>
+            <section className="hp-faq-wrap" aria-labelledby="home-faq-heading">
+                <style>{FAQ_CSS}</style>
+                <div className="hp-faq-inner">
+                    <div className="hp-faq-side">
+                        <p className="hp-faq-eyeb">Common Questions</p>
+                        <h2 id="home-faq-heading" className="hp-faq-h2">
+                            {brand.niche.long} Career & Job FAQs
+                        </h2>
+                        <div className="hp-faq-pic">
+                            <Image src="/images/categories/heroes/outpatient.webp" alt="" fill sizes="280px" />
+                        </div>
+                    </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div className="hp-faq-list">
                         {faqs.map((faq) => (
-                            <details
-                                key={faq.question}
-                                className="hp-faq-item"
-                                style={{
-                                    background: '#FFFFFF',
-                                    borderRadius: '16px',
-                                    border: '1px solid rgba(255,255,255,0.5)',
-                                    boxShadow: '4px 4px 12px rgba(0,0,0,0.04), -2px -2px 8px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
-                                    overflow: 'hidden',
-                                }}
-                            >
-                                <summary
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        gap: '16px',
-                                        padding: '20px 24px',
-                                        cursor: 'pointer',
-                                        listStyle: 'none',
-                                        fontSize: '15px',
-                                        fontWeight: 600,
-                                        color: '#1A2E35',
-                                        lineHeight: 1.4,
-                                    }}
-                                >
+                            <details key={faq.question} className="hp-faq-item" open={faq === faqs[0]} data-phone-fold="">
+                                <summary>
                                     {faq.question}
-                                    <span
-                                        aria-hidden="true"
-                                        className="hp-faq-chevron"
-                                        style={{
-                                            width: '28px', height: '28px', borderRadius: '8px',
-                                            background: '#FDF2F8',
-                                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                            flexShrink: 0,
-                                        }}
-                                    >
-                                        <ChevronDown size={16} style={{ color: '#BE185D' }} />
+                                    <span aria-hidden="true" className="hp-faq-mark">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+                                            <path d="M5 12h14" />
+                                            <path className="hp-faq-mark-v" d="M12 5v14" />
+                                        </svg>
                                     </span>
                                 </summary>
-                                <div style={{ padding: '0 24px 20px', borderTop: '1px solid rgba(0,0,0,0.04)' }}>
-                                    <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: '16px 0 0' }}>{faq.answer}</p>
-                                </div>
+                                <p className="hp-faq-answer">{faq.answer}</p>
                             </details>
                         ))}
                     </div>
-                </section>
-            </div>
-            <style>{`
-                .hp-faq-item summary::-webkit-details-marker { display: none; }
-                .hp-faq-item summary::marker { content: ''; }
-                .hp-faq-item .hp-faq-chevron { transition: transform 0.2s ease; }
-                .hp-faq-item[open] .hp-faq-chevron { transform: rotate(180deg); }
-            `}</style>
+                </div>
+            </section>
         </>
     );
 }
