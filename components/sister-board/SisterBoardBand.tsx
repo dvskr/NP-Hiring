@@ -40,7 +40,7 @@ export const SISTER_BOARD_BAND_CSS = `
     aspect-ratio: 1 / 1;
     border-radius: 32px;
     overflow: hidden;
-    background: #BCA3CC;
+    background: #F0D399;
     box-shadow: 0 26px 52px rgba(58, 22, 38, 0.10);
   }
   .sb-pic img { object-fit: cover; }
@@ -171,8 +171,8 @@ export default function SisterBoardBand() {
             <div className="sb-inner">
                 <div className="sb-pic" data-phone-hide="">
                     <Image
-                        src="/images/categories/heroes/therapy-session.webp"
-                        alt="Watercolour of a clinician with a clipboard listening to a client in a cosy therapy room"
+                        src="/images/categories/heroes/telehealth.webp"
+                        alt="Watercolour of a clinician at a desk on a video visit with a patient, beside a sunny window"
                         fill
                         sizes="(max-width: 1023px) 100vw, 470px"
                     />
