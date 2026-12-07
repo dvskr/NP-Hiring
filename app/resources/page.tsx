@@ -444,7 +444,7 @@ export default async function ResourcesPage() {
                 <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[2] }}>Compensation</span>
                 <h2 className="stk-title font-heading">1099 vs W2 for {brand.niche.short}s: Complete Comparison</h2>
                 <p className="stk-desc">
-                  Independent contractor vs employee: tax strategies, income comparison, and which model maximizes your earnings.
+                  Independent contractor vs employee: tax strategies, income comparison, and which model leaves you more after taxes and benefits.
                 </p>
                 <StickerFooter action="Read guide" />
               </span>
