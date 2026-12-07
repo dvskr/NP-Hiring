@@ -22,9 +22,11 @@ import { REFUND_ANSWER, RENEWAL_LINE } from '@/lib/pricing-copy';
 // offering free posts on config.promoEndsAt without a deploy.
 import { forEmployersCopy, RECRUITERS_FAQ } from './for-employers-copy';
 import {
-  Check, ArrowRight, X, Calendar, Star, TrendingUp, Mail, Users, Briefcase, BarChart3, DollarSign, HelpCircle,
+  Check, ArrowRight, X, Calendar, Star, TrendingUp, Mail, Users, Briefcase, BarChart3, DollarSign, Plus, Minus,
   BookOpen, PenLine, ClipboardList,
 } from 'lucide-react';
+// Berry Editorial (owner's pick, 2026-12-07): the page's look, by class.
+import './for-employers.css';
 
 const STORAGE_BASE = brand.assets.storageBase;
 
@@ -51,32 +53,6 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: `${brand.baseUrl}/for-employers` },
   };
 }
-
-/* ═══ Design Tokens — matched to homepage ═══ */
-const clayCard: React.CSSProperties = {
-  background: '#FFFFFF', borderRadius: '20px',
-  border: '1px solid rgba(255,255,255,0.5)',
-  boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
-
-const iconBg: React.CSSProperties = {
-  width: '48px',
-  height: '48px',
-  borderRadius: '12px',
-  background: '#D4E2D4',
-  color: '#1E3A5F',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginBottom: '16px',
-};
-
-const iconBgCentered: React.CSSProperties = {
-  ...iconBg,
-  margin: '0 auto 14px',
-};
-
-
 
 /**
  * Comparison table (content audit P2 #16 — "make the comparison-table cells
@@ -147,10 +123,33 @@ function FaqAnswerLink({ question }: { question: string }) {
   return (
     <>
       {' '}
-      <Link href={link.href} style={{ color: '#BE185D', fontWeight: 600 }}>{link.text}</Link>
+      <Link href={link.href} className="fe-link">{link.text}</Link>
     </>
   );
 }
+
+/* The receipt's line items mirror the Full Package bento below; numbers come
+   from lib/config so pricing changes stay in one place. */
+function receiptItems(): string[] {
+  return [
+    `${config.durationDays}-day listing`,
+    'Featured badge',
+    // Derived from lib/config, not typed in — a limit change
+    // must never leave a stale number on the receipt (P2 #16).
+    `${config.limits.candidateUnlocksPerPosting} candidate unlocks`,
+    `${config.limits.inmailsPerPosting} InMails`,
+    'Live analytics',
+    'Daily alert placement',
+  ];
+}
+
+/* Exact-DPR ladder (scripts/regen-image-ladders.mjs) plus the 1024 pixel
+   master, so the browser paints the hero picture 1:1 at every display
+   scaling. */
+const HERO_PICTURE_SRCSET = [
+  ...[260, 325, 390, 455, 520, 585, 650, 780].map((w) => `/images/employers/cta-illustration-v2-${w}.webp ${w}w`),
+  '/images/employers/cta-illustration-v2.webp 1024w',
+].join(', ');
 
 export default async function ForEmployersPage() {
   // One clock read per render: the copy, the FAQ, the comparison table and
@@ -182,42 +181,25 @@ export default async function ForEmployersPage() {
       />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: RECEIPT HERO — "free through <promoEndsLabel>" while
-          the promo runs, the ladder once it has ended (backlog 2.1)
-          (user-approved EH4 mock, 2026-07-10; re-priced 2026-09-12 for the
-          launch promo + 2027 ladder). Cream + faint grid stage matching
-          the homepage; the old salmon band, its dead Supabase
-          illustration, and the stat pills (which rendered a literal
-          "0+ Job Seekers" on this young board) are gone.
+          SECTION 1: HERO — "free through <promoEndsLabel>" while the promo
+          runs, the ladder once it has ended (backlog 2.1). Berry Editorial
+          (2026-12-07): on the cream ground the heading in Young Serif, the
+          lede and two pills beside the handshake picture in a 32px frame;
+          under them the receipt, a white paper ticket that lists what every
+          post includes. The stat pills (which rendered a literal "0+ Job
+          Seekers" on this young board) stay gone.
           ═══════════════════════════════════════════════════════════════ */}
-      <section
-        style={{
-          backgroundColor: '#F5F0EB',
-          backgroundImage:
-            'linear-gradient(rgba(122,28,43,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(122,28,43,0.07) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-          padding: '64px 0 72px',
-        }}
-      >
-        <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '0 24px' }}>
-          <div className="emp-hero-grid" style={{ display: 'grid', gridTemplateColumns: '1.15fr 0.85fr', gap: '48px', alignItems: 'center' }}>
+      <section className="fe-hero" aria-labelledby="fe-hero-heading">
+        <div className="fe-col">
+          <div className="emp-hero-grid fe-hero__grid">
             {/* Left — statement */}
-            <div>
-              <p style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#BE185D', margin: '0 0 16px' }}>
-                For hiring teams
-              </p>
-              <h1 className="font-heading" style={{
-                fontSize: 'clamp(34px, 4.4vw, 54px)', fontWeight: 700, lineHeight: 1.05,
-                textTransform: 'uppercase', color: '#7A1C2B', margin: '0 0 18px', letterSpacing: '-0.01em',
-              }}>
+            <div className="fe-hero__words">
+              <h1 id="fe-hero-heading" className="fe-hero__h1">
                 {copy.headline}.<br />
                 The whole {brand.niche.short} market.
               </h1>
 
-              <p style={{
-                fontSize: '16px', color: '#5f4a50', lineHeight: 1.7, fontWeight: 600,
-                margin: '0 0 28px', maxWidth: '460px',
-              }}>
+              <p className="fe-hero__lede">
                 {/* P2 #16: the hero used to assert "Every candidate here is a
                     nurse practitioner", the same unverifiable audience claim the
                     comparison table below deleted — we can verify what we list,
@@ -240,82 +222,65 @@ export default async function ForEmployersPage() {
                 flagged out of scope, so your posting is not buried under unrelated listings.
               </p>
 
-              {/* CTA Buttons — No Sugar */}
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <Link href="/post-job" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '9px',
-                  padding: '14px 28px', fontSize: '14px', fontWeight: 800,
-                  textTransform: 'uppercase', letterSpacing: '0.05em',
-                  color: '#fff', background: '#BE185D',
-                  border: '2px solid #7A1C2B', boxShadow: '5px 5px 0 #7A1C2B',
-                  textDecoration: 'none', transition: 'transform 0.15s ease',
-                }}>
-                  {copy.postCta} <ArrowRight size={16} />
+              <div className="fe-hero__actions">
+                <Link href="/post-job" className="fe-btn fe-btn--berry">
+                  {copy.postCta} <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                <Link href="/pricing" style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '9px',
-                  padding: '14px 28px', fontSize: '14px', fontWeight: 800,
-                  textTransform: 'uppercase', letterSpacing: '0.05em',
-                  color: '#7A1C2B', background: '#fff',
-                  border: '2px solid #7A1C2B', boxShadow: '5px 5px 0 #7A1C2B',
-                  textDecoration: 'none', transition: 'transform 0.15s ease',
-                }}>
+                <Link href="/pricing" className="fe-btn fe-btn--quiet">
                   View Pricing
                 </Link>
               </div>
             </div>
 
-            {/* Right — the receipt. Line items mirror the Full Package bento
-                below; numbers come from lib/config so pricing changes stay
-                in one place. */}
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <div className="emp-receipt" style={{
-                width: '100%', maxWidth: '340px', background: '#fff',
-                border: '2px solid #7A1C2B', boxShadow: '7px 7px 0 #7A1C2B',
-                padding: '26px 26px 20px', fontFamily: "Consolas, 'Courier New', monospace",
-                transform: 'rotate(1.2deg)',
-              }}>
-                <p className="font-heading" style={{ textTransform: 'uppercase', textAlign: 'center', fontSize: '16px', fontWeight: 700, color: '#7A1C2B', margin: '0 0 4px', letterSpacing: '0.06em' }}>
-                  {brand.name} · Job Post
-                </p>
-                <p style={{ textAlign: 'center', fontSize: '10.5px', color: '#9b8291', margin: '0 0 14px', letterSpacing: '0.05em' }}>
-                  *** EVERYTHING INCLUDED ***
-                </p>
-                {[
-                  `${config.durationDays}-day listing`,
-                  'Featured badge',
-                  // Derived from lib/config, not typed in — a limit change
-                  // must never leave a stale number on the receipt (P2 #16).
-                  `${config.limits.candidateUnlocksPerPosting} candidate unlocks`,
-                  `${config.limits.inmailsPerPosting} InMails`,
-                  'Live analytics',
-                  'Daily alert placement',
-                ].map((item) => (
-                  <div key={item} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', color: '#4a3a40', padding: '7px 0', borderBottom: '1px dashed rgba(122,28,43,0.25)' }}>
-                    <span>{item}</span>
-                    <Check size={14} style={{ color: '#7A1C2B', flexShrink: 0 }} />
-                  </div>
-                ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', fontWeight: 700, color: '#7A1C2B', padding: '12px 0 4px' }}>
-                  <span>TOTAL / POST</span>
-                  <span>{copy.receiptTotal}</span>
-                </div>
-                <div style={{
-                  background: '#B9EBD6', border: '2px solid #7A1C2B', boxShadow: '3px 3px 0 #7A1C2B',
-                  textAlign: 'center', fontWeight: 800, fontSize: '12px', textTransform: 'uppercase',
-                  letterSpacing: '0.08em', color: '#7A1C2B', padding: '9px', marginTop: '14px',
-                  transform: 'rotate(-1.5deg)',
-                }}>
-                  {copy.receiptStamp}
-                </div>
-                {/* Ladder disclosure (P2 #16 posture, re-pointed 2026-09-12):
-                    while the receipt sells the promo price, a buyer should
-                    learn what happens after it ends here, not after posting;
-                    once it has ended, this is the price list itself. */}
-                <p style={{ fontSize: '10px', color: '#7a6470', margin: '10px 0 0', lineHeight: 1.5, textAlign: 'center', letterSpacing: '0.01em' }}>
-                  {copy.ladder} Every post runs {config.durationDays} days.
-                </p>
+            {/* Right — the picture, nothing laid over it. A phone leaves it
+                out (globals.css: a frame holding only a call-to-action
+                picture). */}
+            <div className="fe-hero__frame">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/employers/cta-illustration-v2-520.webp"
+                srcSet={HERO_PICTURE_SRCSET}
+                sizes="(max-width: 760px) 1px, (max-width: 1023px) 70vw, 520px"
+                alt={`Successful ${brand.niche.short} hiring celebration`}
+                width={520} height={520}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </div>
+          </div>
+
+          {/* The receipt: a white paper ticket. Line items mirror the Full
+              Package bento below; numbers come from lib/config. */}
+          <div className="emp-receipt fe-receipt">
+            <div className="fe-receipt__head">
+              <p className="fe-eyebrow">For hiring teams</p>
+              <p className="fe-receipt__title">{brand.name} · Job Post</p>
+              <p className="fe-receipt__note">Everything included</p>
+            </div>
+            <ul className="fe-receipt__items">
+              {receiptItems().map((item) => (
+                <li key={item}>
+                  <span className="fe-receipt__tick" aria-hidden="true"><Check size={14} strokeWidth={2.6} /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="fe-receipt__sum">
+              <div className="fe-receipt__total">
+                <span>Total / post</span>
+                <span>{copy.receiptTotal}</span>
               </div>
+              <div className="fe-receipt__stamp">
+                {copy.receiptStamp}
+              </div>
+              {/* Ladder disclosure (P2 #16 posture, re-pointed 2026-09-12):
+                  while the receipt sells the promo price, a buyer should
+                  learn what happens after it ends here, not after posting;
+                  once it has ended, this is the price list itself. */}
+              <p className="fe-receipt__ladder">
+                {copy.ladder} Every post runs {config.durationDays} days.
+              </p>
             </div>
           </div>
         </div>
@@ -329,144 +294,101 @@ export default async function ForEmployersPage() {
       <EmployerHowItWorks promoActive={copy.promoActive} />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: BENTO GRID FEATURES
+          SECTION 3: BENTO GRID FEATURES, on blush: white paper cards, the
+          pictures on soft cream mats, round icon tiles.
           ═══════════════════════════════════════════════════════════════ */}
-      <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
-        <section style={{ maxWidth: '1000px', margin: '0 auto', padding: '80px 20px 56px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            {copy.bentoEyebrow}
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '8px' }}>
-            Every Post Gets the Full Package
-          </h2>
-          <p style={{ fontSize: '15px', color: '#5A4A42', textAlign: 'center', maxWidth: '480px', margin: '0 auto 48px', lineHeight: 1.6 }}>
-            {copy.bentoIntro}
-          </p>
+      <section className="fe-band fe-band--blush" aria-labelledby="fe-package-heading">
+        <div className="fe-col fe-col--narrow">
+          <div className="fe-head fe-head--center">
+            <p className="fe-eyebrow">{copy.bentoEyebrow}</p>
+            <h2 id="fe-package-heading" className="fe-h2">Every Post Gets the Full Package</h2>
+            <p className="fe-intro">{copy.bentoIntro}</p>
+          </div>
 
           {/* ─── Bento Grid ─── */}
-          <div className="bento-grid" style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(12, 1fr)',
-            gridTemplateRows: 'auto',
-            gap: '14px',
-          }}>
+          <div className="bento-grid fe-bento">
 
             {/* ROW 1: 60-Day Listing (8 cols) + Featured Badge (4 cols) */}
-            <div className="bento-hero-1 emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden',
-              display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center',
-            }}>
-              <div style={{ padding: '32px 28px' }}>
-                <div style={iconBg}>
-                  <Calendar size={24} />
-                </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>{config.durationDays}-Day Listing</h3>
-                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+            <div className="bento-hero-1 emp-bento-card fe-card fe-card--split fe-span-8">
+              <div className="fe-card__body">
+                <div className="fe-tile"><Calendar size={22} /></div>
+                <h3 className="fe-h3 fe-h3--lg">{config.durationDays}-Day Listing</h3>
+                <p className="fe-card__text">
                   {copy.listingRun}
                 </p>
               </div>
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)', padding: '16px' }}>
-                <Image src="/images/employers/bento-60day.webp" alt="60-day job listing calendar" width={280} height={200} style={{ width: '100%', maxWidth: '280px', height: 'auto', borderRadius: '12px' }} quality={90} />
+              <div className="fe-mat">
+                <Image src="/images/employers/bento-60day.webp" alt="60-day job listing calendar" width={280} height={200} className="fe-mat__img" quality={90} />
               </div>
             </div>
 
-            <div className="bento-hero-2 emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden',
-              display: 'flex', flexDirection: 'column',
-            }}>
-              <div style={{ flex: '0 0 auto', background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Image src="/images/employers/bento-featured.webp" alt="Featured badge on job listing" width={200} height={140} style={{ width: '100%', maxWidth: '200px', height: 'auto', borderRadius: '10px' }} quality={90} />
+            <div className="bento-hero-2 emp-bento-card fe-card fe-card--stack fe-span-4">
+              <div className="fe-mat fe-mat--top">
+                <Image src="/images/employers/bento-featured.webp" alt="Featured badge on job listing" width={200} height={140} className="fe-mat__img fe-mat__img--small" quality={90} />
               </div>
-              <div style={{ padding: '24px 22px', flex: 1 }}>
-                <div style={iconBg}>
-                  <Star size={22} />
-                </div>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: '0 0 6px' }}>Featured Badge</h3>
-                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: 0, lineHeight: 1.5 }}>
+              <div className="fe-card__body fe-card__body--tight">
+                <div className="fe-tile"><Star size={20} /></div>
+                <h3 className="fe-h3">Featured Badge</h3>
+                <p className="fe-card__text fe-card__text--small">
                   Stand out with a prominent Featured tag on your listing and in search results.
                 </p>
               </div>
             </div>
 
-            {/* ROW 2: 4 compact cards (3 cols each) — CENTERED */}
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <TrendingUp size={22} />
-              </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Top Search Placement</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Featured listings rank higher, which means more visibility and more clicks.</p>
+            {/* ROW 2: 4 compact cards (3 cols each) */}
+            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
+              <div className="fe-tile"><TrendingUp size={20} /></div>
+              <h3 className="fe-h3 fe-h3--sm">Top Search Placement</h3>
+              <p className="fe-card__text fe-card__text--small">Featured listings rank higher, which means more visibility and more clicks.</p>
             </div>
 
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <Mail size={22} />
-              </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Daily Job Alerts</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Highlighted in daily email digests to opted-in {brand.niche.short}s.</p>
+            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
+              <div className="fe-tile"><Mail size={20} /></div>
+              <h3 className="fe-h3 fe-h3--sm">Daily Job Alerts</h3>
+              <p className="fe-card__text fe-card__text--small">Highlighted in daily email digests to opted-in {brand.niche.short}s.</p>
             </div>
 
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <Users size={22} />
-              </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>View full profiles: contact info, resume, and LinkedIn.</p>
+            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
+              <div className="fe-tile"><Users size={20} /></div>
+              <h3 className="fe-h3 fe-h3--sm">{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</h3>
+              <p className="fe-card__text fe-card__text--small">View full profiles: contact info, resume, and LinkedIn.</p>
             </div>
 
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <Briefcase size={22} />
-              </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>{config.limits.inmailsPerPosting} InMails</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Message candidates directly, with no guessing at email addresses.</p>
+            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
+              <div className="fe-tile"><Briefcase size={20} /></div>
+              <h3 className="fe-h3 fe-h3--sm">{config.limits.inmailsPerPosting} InMails</h3>
+              <p className="fe-card__text fe-card__text--small">Message candidates directly, with no guessing at email addresses.</p>
             </div>
 
             {/* ROW 3: Analytics (8 cols) + Pricing (4 cols) */}
-            <div className="bento-hero-3 emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden',
-              display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center',
-            }}>
-              <div style={{ padding: '32px 28px' }}>
-                <div style={iconBg}>
-                  <BarChart3 size={24} />
-                </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>Live Analytics</h3>
-                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+            <div className="bento-hero-3 emp-bento-card fe-card fe-card--split fe-span-8">
+              <div className="fe-card__body">
+                <div className="fe-tile"><BarChart3 size={22} /></div>
+                <h3 className="fe-h3 fe-h3--lg">Live Analytics</h3>
+                <p className="fe-card__text">
                   Track views, clicks, and applications in real time. See exactly where your candidates come from.
                 </p>
               </div>
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(145deg, #FFF7ED, #FFEDD5)', padding: '16px' }}>
-                <Image src="/images/employers/bento-analytics.webp" alt="Analytics dashboard with charts" width={280} height={200} style={{ width: '100%', maxWidth: '280px', height: 'auto', borderRadius: '12px' }} quality={90} />
+              <div className="fe-mat">
+                <Image src="/images/employers/bento-analytics.webp" alt="Analytics dashboard with charts" width={280} height={200} className="fe-mat__img" quality={90} />
               </div>
             </div>
 
-            <div className="bento-pricing emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 4',
-              padding: '28px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'center',
-              background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-              border: '2px solid rgba(190,24,93,0.15)',
-            }}>
-              <div style={{ ...iconBg, background: 'rgba(190,24,93,0.1)', color: '#BE185D' }}>
-                <DollarSign size={22} />
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#831843', margin: '0 0 6px' }}>{copy.headline}</h3>
-              <p style={{ fontSize: '13px', color: '#BE185D', margin: '0 0 16px', lineHeight: 1.6, fontWeight: 500 }}>
+            <div className="bento-pricing emp-bento-card fe-card fe-card--price fe-span-4">
+              <div className="fe-tile fe-tile--berry"><DollarSign size={20} /></div>
+              <h3 className="fe-h3 fe-h3--serif">{copy.headline}</h3>
+              <p className="fe-card__text fe-price__text">
                 {copy.ladder}<br />
                 {RENEWAL_LINE} No hidden fees.
               </p>
-              <Link href="/post-job" className="emp-cta-primary" style={{
-                padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px',
-                background: '#BE185D', color: '#fff', textDecoration: 'none',
-                display: 'inline-flex', alignItems: 'center', gap: '6px', width: 'fit-content',
-                boxShadow: '3px 3px 8px rgba(190,24,93,0.15)',
-              }}>
-                Post a Job <ArrowRight size={14} />
+              <Link href="/post-job" className="fe-btn fe-btn--berry fe-btn--small">
+                Post a Job <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
 
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════════
           SECTION 3.5: EMPLOYER TESTIMONIALS (admin-approved only — the
@@ -476,69 +398,68 @@ export default async function ForEmployersPage() {
       <FeaturedTestimonials />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4: COMPARISON + CTA (split screen, same section)
+          SECTION 4: COMPARISON + CTA (split screen, same section), on cream:
+          the table on a white paper card, the call to action on blush.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Why Switch
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '44px' }}>
-            How We Compare
-          </h2>
+      <section className="fe-band fe-band--cream" aria-labelledby="fe-compare-heading">
+        <div className="fe-col">
+          <div className="fe-head fe-head--center">
+            <p className="fe-eyebrow">Why Switch</p>
+            <h2 id="fe-compare-heading" className="fe-h2">How We Compare</h2>
+          </div>
 
           {/* Split: Table (left) + CTA Card (right) */}
-          <div className="emp-compare-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '24px', alignItems: 'start' }}>
+          <div className="emp-compare-grid fe-compare">
 
             {/* LEFT — Comparison Table. Header cells carry scope so screen
                 readers can tie a ✓/✗ back to its column (the icons alone are
                 decorative, so each cell also renders sr-only text). */}
-            <div className="emp-compare-table" style={{ ...clayCard, padding: '0', overflow: 'hidden' }}>
-              <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', tableLayout: 'fixed' }}>
+            <div className="emp-compare-table fe-table-card">
+              <div className="fe-table-scroll">
+              <table className="fe-table">
                 <caption className="sr-only">
                   Feature comparison between {brand.name}, Indeed, and LinkedIn for employers posting{' '}
                   {brand.niche.long} roles. &quot;Limited&quot; means the capability exists but is restricted, costs
                   extra, or varies by plan.
                 </caption>
                 <thead>
-                  <tr style={{ background: 'linear-gradient(135deg, rgba(190,24,93,0.08), rgba(190,24,93,0.02))' }}>
-                    <th scope="col" style={{ width: '40%', padding: '16px 24px', textAlign: 'left', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Feature</th>
-                    <th scope="col" style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 800, color: '#BE185D', borderBottom: '2px solid rgba(190,24,93,0.2)', fontSize: '12px' }}>{brand.name}</th>
-                    <th scope="col" style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px' }}>Indeed</th>
-                    <th scope="col" style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px' }}>LinkedIn</th>
+                  <tr>
+                    <th scope="col" className="fe-table__feature-head">Feature</th>
+                    <th scope="col" className="fe-table__us-head">{brand.name}</th>
+                    <th scope="col">Indeed</th>
+                    <th scope="col">LinkedIn</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {comparisonRows.map((row, i) => {
+                  {comparisonRows.map((row) => {
                     const renderCell = (val: true | false | 'partial', isUs: boolean) => {
                       if (val === true) return (
                         <>
-                          <Check size={16} aria-hidden="true" style={{ color: isUs ? '#BE185D' : '#64748B', display: 'block', margin: '0 auto' }} />
+                          <Check size={17} strokeWidth={2.6} aria-hidden="true" className={isUs ? 'fe-yes fe-yes--us' : 'fe-yes'} />
                           <span className="sr-only">Included</span>
                         </>
                       );
-                      if (val === 'partial') return <span style={{ fontSize: '11px', color: '#B45309', fontWeight: 600 }}>Limited</span>;
+                      if (val === 'partial') return <span className="fe-limited">Limited</span>;
                       return (
                         <>
-                          <X size={16} aria-hidden="true" style={{ color: '#9CA3AF', display: 'block', margin: '0 auto' }} />
+                          <X size={16} aria-hidden="true" className="fe-no" />
                           <span className="sr-only">Not offered</span>
                         </>
                       );
                     };
                     return (
-                      <tr key={row.feature} style={{ background: i % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.015)' }}>
-                        <th scope="row" style={{ padding: '12px 24px', borderBottom: '1px solid rgba(0,0,0,0.04)', textAlign: 'left', fontWeight: 500 }}>
-                          <span style={{ color: '#1A2E35', fontWeight: 500 }}>{row.feature}</span>
-                          {row.note && <span style={{ display: 'block', fontSize: '11px', color: '#64748B', marginTop: '2px', fontWeight: 400 }}>{row.note}</span>}
+                      <tr key={row.feature}>
+                        <th scope="row">
+                          <span className="fe-table__feature">{row.feature}</span>
+                          {row.note && <span className="fe-table__note">{row.note}</span>}
                         </th>
-                        <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)', background: 'rgba(190,24,93,0.03)' }}>
+                        <td className="fe-table__us">
                           {renderCell(row.us, true)}
                         </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
+                        <td>
                           {renderCell(row.indeed, false)}
                         </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
+                        <td>
                           {renderCell(row.linkedin, false)}
                         </td>
                       </tr>
@@ -549,77 +470,34 @@ export default async function ForEmployersPage() {
               </div>
               {/* Honesty footnote — competitor packaging changes constantly and
                   we do not want a stale cell here read as a factual claim. */}
-              <p style={{ fontSize: '11.5px', color: '#64748B', lineHeight: 1.6, margin: 0, padding: '14px 24px 18px', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-                <strong style={{ color: '#475569' }}>Limited</strong> means the capability exists but is restricted,
+              <p className="fe-table__foot">
+                <strong>Limited</strong> means the capability exists but is restricted,
                 costs extra, or varies by plan. The Indeed and LinkedIn columns describe their
                 publicly documented standard offerings, which change often, so check their sites before deciding.
                 Spot something out of date?{' '}
-                <a href={`mailto:${brand.email.contact}`} style={{ color: '#BE185D', textDecoration: 'underline' }}>
+                <a href={`mailto:${brand.email.contact}`} className="fe-link">
                   Tell us
                 </a>{' '}
                 and we will correct it.
               </p>
             </div>
 
-            {/* RIGHT — Vertical CTA Card (image top, content bottom) */}
-            <div style={{
-              ...clayCard, padding: '0', overflow: 'hidden',
-              display: 'flex', flexDirection: 'column',
-            }}>
-              {/* Image */}
-              <div style={{
-                background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                {/* Exact-DPR ladder (scripts/regen-image-ladders.mjs) so the
-                    browser paints 1:1 physical pixels at every display
-                    scaling — see EmployerHowItWorks for the pattern. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/employers/cta-illustration-v2-520.webp"
-                  srcSet={[260, 325, 390, 455, 520, 585, 650, 780]
-                    .map((w) => `/images/employers/cta-illustration-v2-${w}.webp ${w}w`)
-                    .join(', ')}
-                  sizes="260px"
-                  alt={`Successful ${brand.niche.short} hiring celebration`}
-                  width={260} height={260}
-                  style={{ width: '100%', maxWidth: '260px', height: 'auto', borderRadius: '14px', display: 'block' }}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Content */}
-              <div style={{ padding: '28px 24px' }}>
-                <h3 className="font-lora" style={{
-                  fontSize: '20px', fontWeight: 700,
-                  color: '#1A2E35', margin: '0 0 10px',
-                }}>
-                  Ready to Hire Your{' '}
-                  <span style={{ color: '#BE185D' }}>Next {brand.niche.short}</span>?
-                </h3>
-                <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: '0 0 20px' }}>
-                  {copy.ctaBlurb}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <Link href="/post-job" className="emp-cta-primary" style={{
-                    padding: '12px 24px', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
-                    background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
-                    textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    boxShadow: '4px 4px 12px rgba(190,24,93,0.2), inset 1px 1px 2px rgba(255,255,255,0.15)',
-                  }}>
-                    {copy.postCta} <ArrowRight size={15} />
-                  </Link>
-                  <Link href="/contact" className="emp-cta-secondary" style={{
-                    padding: '12px 24px', borderRadius: '12px', fontWeight: 600, fontSize: '14px',
-                    background: '#fff', color: '#1A2E35', textDecoration: 'none',
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                    border: '1px solid rgba(0,0,0,0.08)',
-                    boxShadow: '2px 2px 6px rgba(0,0,0,0.04)',
-                  }}>
-                    Contact Us
-                  </Link>
-                </div>
+            {/* RIGHT — the call to action on a blush card */}
+            <div className="fe-cta">
+              <h3 className="fe-cta__title">
+                Ready to Hire Your{' '}
+                <span className="fe-cta__accent">Next {brand.niche.short}</span>?
+              </h3>
+              <p className="fe-cta__text">
+                {copy.ctaBlurb}
+              </p>
+              <div className="fe-cta__actions">
+                <Link href="/post-job" className="fe-btn fe-btn--berry">
+                  {copy.postCta} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link href="/contact" className="fe-btn fe-btn--quiet">
+                  Contact Us
+                </Link>
               </div>
             </div>
 
@@ -629,18 +507,22 @@ export default async function ForEmployersPage() {
 
       {/* ═══════════════════════════════════════════════════════════════
           SECTION 4.5: HIRING RESOURCES (P1 #18 employer content hub —
-          links only; the hub + guides live at /for-employers/resources)
+          links only; the hub + guides live at /for-employers/resources),
+          on leaf tint: three paper cards in a row.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 100%)', padding: '72px 20px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Free Hiring Resources
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>
-            Guides for Hiring Teams
-          </h2>
+      <section className="fe-band fe-band--leaf" aria-labelledby="fe-resources-heading">
+        <div className="fe-col fe-col--narrow">
+          <div className="fe-head fe-head--split">
+            <div>
+              <p className="fe-eyebrow fe-eyebrow--leaf">Free Hiring Resources</p>
+              <h2 id="fe-resources-heading" className="fe-h2">Guides for Hiring Teams</h2>
+            </div>
+            <Link href="/for-employers/resources" className="fe-link fe-link--more">
+              Browse all employer resources
+            </Link>
+          </div>
 
-          <div className="emp-resources-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+          <div className="emp-resources-grid fe-resources">
             {[
               {
                 href: '/for-employers/resources/how-to-hire',
@@ -663,22 +545,16 @@ export default async function ForEmployersPage() {
                 blurb: `Setting-specific skeletons for outpatient, inpatient, telehealth, and specialty roles.`,
               },
             ].map((r) => (
-              <Link key={r.href} href={r.href} className="emp-bento-card" style={{ ...clayCard, padding: '24px 22px', textDecoration: 'none', display: 'block' }}>
-                <div style={iconBg}>{r.icon}</div>
-                <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#1A2E35', margin: '0 0 6px' }}>{r.title}</h3>
-                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: '0 0 12px', lineHeight: 1.55 }}>{r.blurb}</p>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#BE185D' }}>
-                  Read the guide <ArrowRight size={13} />
+              <Link key={r.href} href={r.href} className="emp-bento-card fe-card fe-resource">
+                <div className="fe-tile">{r.icon}</div>
+                <h3 className="fe-h3 fe-h3--serif">{r.title}</h3>
+                <p className="fe-card__text fe-card__text--small">{r.blurb}</p>
+                <span className="fe-resource__go">
+                  Read the guide <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </Link>
             ))}
           </div>
-
-          <p style={{ textAlign: 'center', marginTop: '24px' }}>
-            <Link href="/for-employers/resources" style={{ fontSize: '13px', fontWeight: 600, color: '#7A1C2B', textDecoration: 'underline' }}>
-              Browse all employer resources
-            </Link>
-          </p>
         </div>
       </section>
 
@@ -688,23 +564,24 @@ export default async function ForEmployersPage() {
           only above the postings AND distinct-employer thresholds in
           components/tools/benchmark-model.ts, and inferred-pay rows are
           excluded. The standalone route is /tools/salary-benchmark.)
+          On apricot; the widget keeps its own look.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)', padding: '72px 20px' }}>
-        <div style={{ maxWidth: '820px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Free Benchmark
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '8px' }}>
-            What should you pay a {brand.niche.long}?
-          </h2>
-          <p style={{ fontSize: '15px', color: '#5A4A42', textAlign: 'center', maxWidth: '520px', margin: '0 auto 32px', lineHeight: 1.6 }}>
-            Median and 25th to 75th percentile posted pay by state, from live listings.
-          </p>
+      <section className="fe-band fe-band--apricot" aria-labelledby="fe-benchmark-heading">
+        <div className="fe-col fe-col--slim">
+          <div className="fe-head fe-head--center">
+            <p className="fe-eyebrow">Free Benchmark</p>
+            <h2 id="fe-benchmark-heading" className="fe-h2">
+              What should you pay a {brand.niche.long}?
+            </h2>
+            <p className="fe-intro">
+              Median and 25th to 75th percentile posted pay by state, from live listings.
+            </p>
+          </div>
 
           <EmployerBenchmarkWidget compact />
 
-          <p style={{ textAlign: 'center', marginTop: '20px' }}>
-            <Link href="/tools/salary-benchmark" style={{ fontSize: '13px', fontWeight: 600, color: '#7A1C2B', textDecoration: 'underline' }}>
+          <p className="fe-center-link">
+            <Link href="/tools/salary-benchmark" className="fe-link">
               Open the full benchmark tool
             </Link>
           </p>
@@ -713,34 +590,26 @@ export default async function ForEmployersPage() {
 
       {/* ═══════════════════════════════════════════════════════════════
           SECTION 5: FAQ (renders from employerFaqs — the same array that
-          feeds the FAQPage JSON-LD above; markup matches /pricing)
+          feeds the FAQPage JSON-LD above), on cream: the heading on the
+          left, the questions on hairlines on the right.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ padding: '80px 16px', background: '#FFF' }}>
-        <div style={{ maxWidth: '700px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Common Questions
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '32px' }}>Frequently Asked Questions</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <section className="fe-band fe-band--cream" aria-labelledby="fe-faq-heading">
+        <div className="fe-col fe-faq">
+          <div className="fe-faq__head">
+            <p className="fe-eyebrow fe-eyebrow--leaf">Common Questions</p>
+            <h2 id="fe-faq-heading" className="fe-h2">Frequently Asked Questions</h2>
+          </div>
+          <div className="fe-faq__list">
             {employerFaqs.map(({ q, a }) => (
-              <details key={q} style={{ ...clayCard, padding: 0, overflow: 'hidden' }}>
-                <summary style={{
-                  padding: '18px 24px', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', gap: '12px',
-                  fontSize: '15px', fontWeight: 600, color: '#1A2E35', listStyle: 'none',
-                }}>
-                  <div style={{
-                    width: '28px', height: '28px', borderRadius: '8px',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'linear-gradient(145deg, #BE185D, #9D174D)',
-                    boxShadow: '2px 2px 5px rgba(190,24,93,0.12)',
-                    flexShrink: 0,
-                  }}>
-                    <HelpCircle size={14} color="#fff" />
-                  </div>
+              <details key={q} className="fe-faq__item">
+                <summary className="fe-faq__q">
                   {q}
+                  <span className="fe-faq__pm" aria-hidden="true">
+                    <Plus size={15} strokeWidth={2.8} className="fe-faq__plus" />
+                    <Minus size={15} strokeWidth={2.8} className="fe-faq__minus" />
+                  </span>
                 </summary>
-                <div style={{ padding: '0 24px 18px 64px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>
+                <div className="fe-faq__a">
                   {a}
                   <FaqAnswerLink question={q} />
                 </div>
@@ -749,71 +618,6 @@ export default async function ForEmployersPage() {
           </div>
         </div>
       </section>
-
-      {/* ═══ Responsive overrides ═══ */}
-      <style>{`
-        /* ─── Hover effects ─── */
-        .emp-cta-primary {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
-        }
-        .emp-cta-primary:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 10px 32px rgba(190,24,93,0.35), inset 1px 1px 2px rgba(255,255,255,0.2) !important;
-          filter: brightness(1.05);
-        }
-        .emp-cta-secondary {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-        .emp-cta-secondary:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
-          border-color: rgba(190,24,93,0.3) !important;
-        }
-        .emp-bento-card {
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .emp-bento-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important;
-        }
-        .emp-compare-table tr {
-          transition: background 0.2s ease;
-        }
-        .emp-compare-table tbody tr:hover {
-          background: rgba(190,24,93,0.04) !important;
-        }
-        .emp-stat-pill {
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .emp-stat-pill:hover {
-          transform: translateY(-2px) scale(1.02);
-          box-shadow: 6px 6px 20px rgba(0,0,0,0.1), -3px -3px 10px rgba(255,255,255,0.9) !important;
-        }
-
-        /* ─── Responsive ─── */
-        @media (max-width: 768px) {
-          .emp-hero-grid { grid-template-columns: 1fr !important; }
-          .emp-compare-grid { grid-template-columns: 1fr !important; }
-          .emp-resources-grid { grid-template-columns: 1fr !important; }
-          .emp-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .bento-grid { grid-template-columns: 1fr !important; }
-          .bento-hero-1, .bento-hero-2, .bento-hero-3, .bento-pricing {
-            grid-column: span 1 !important;
-          }
-          .bento-hero-1, .bento-hero-3 {
-            grid-template-columns: 1fr !important;
-          }
-          .bento-grid > div { grid-column: span 1 !important; }
-        }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .bento-grid { grid-template-columns: repeat(6, 1fr) !important; }
-          .bento-hero-1, .bento-hero-3 { grid-column: span 6 !important; }
-          .bento-hero-2, .bento-pricing { grid-column: span 6 !important; }
-          .bento-grid > div:not(.bento-hero-1):not(.bento-hero-2):not(.bento-hero-3):not(.bento-pricing) {
-            grid-column: span 3 !important;
-          }
-        }
-      `}</style>
     </>
   );
 }
