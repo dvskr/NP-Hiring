@@ -93,7 +93,7 @@ export default function OnboardingProfessionalForm({ initial }: { initial: Initi
     const minimallyComplete = headline.trim().length > 0 && selectedSpecialties.size > 0;
 
     return (
-        <main style={{ minHeight: '100vh', background: '#F0F5F1', padding: '40px 16px' }}>
+        <main style={{ minHeight: '100vh', background: 'var(--be-cream)', padding: '40px 16px' }}>
             <div style={{ maxWidth: '640px', margin: '0 auto' }}>
                 <div style={{
                     background: '#FFFFFF', borderRadius: '20px', padding: '32px',

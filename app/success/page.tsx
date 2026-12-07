@@ -131,7 +131,7 @@ function SuccessContent() {
 
   // ─── Clay design tokens (match post-job/preview/dashboard pages) ───
   const pageWrap: React.CSSProperties = {
-    background: '#F5F0EB',
+    background: 'var(--be-cream)',
     minHeight: '100vh',
     padding: '0 16px 60px',
   };
@@ -298,7 +298,7 @@ function SuccessContent() {
 
 function LoadingFallback() {
   return (
-    <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '32px 16px' }}>
+    <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '32px 16px' }}>
       <div style={{
         maxWidth: '640px', margin: '0 auto',
         background: '#FFFFFF', borderRadius: '24px',

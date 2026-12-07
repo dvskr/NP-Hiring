@@ -601,7 +601,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
   // Loading state
   if (loading) {
     return (
-      <div style={{ background: '#F5F0EB', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--be-cream)', minHeight: '100vh' }}>
         <div className="max-w-3xl mx-auto px-4 py-8">
           <div className="flex items-center justify-center py-12">
             <div className="flex items-center gap-3">
@@ -617,7 +617,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
   // Error state (invalid token)
   if (error && !job) {
     return (
-      <div style={{ background: '#F5F0EB', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--be-cream)', minHeight: '100vh' }}>
         <div className="max-w-3xl mx-auto px-4 py-8">
           <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
             <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
@@ -633,7 +633,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
   }
 
   return (
-    <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '16px 0 60px' }}>
+    <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '16px 0 60px' }}>
       <div className="max-w-3xl mx-auto px-4">
 
       {/* Success Message */}

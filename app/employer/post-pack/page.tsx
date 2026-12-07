@@ -100,7 +100,7 @@ export default async function PostPackPage({ searchParams }: PostPackPageProps) 
   }
 
   return (
-    <main style={{ background: '#F5F0EB', minHeight: '100vh', padding: '32px 16px 64px' }}>
+    <main style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '32px 16px 64px' }}>
       <div style={{ maxWidth: '720px', margin: '0 auto' }}>
         {sessionId && <PackCheckoutReturn sessionId={sessionId} />}
 

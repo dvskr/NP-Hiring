@@ -411,7 +411,7 @@ export default function PreviewPage() {
     : 'Looks Good, Post Job';
 
   return (
-    <div className="preview-page" style={{ background: '#F5F0EB', minHeight: '100vh', paddingLeft: '16px', paddingRight: '16px' }}>
+    <div className="preview-page" style={{ background: 'var(--be-cream)', minHeight: '100vh', paddingLeft: '16px', paddingRight: '16px' }}>
       <div style={{ maxWidth: '780px', margin: '0 auto' }}>
 
         {/* Header */}
@@ -460,7 +460,7 @@ export default function PreviewPage() {
 
           <div className="preview-frame" style={{
             padding: '20px', borderRadius: '16px',
-            background: '#F5F0EB',
+            background: 'var(--be-cream)',
             border: '2px dashed rgba(0,0,0,0.08)',
             overflow: 'hidden',
           }}>
@@ -483,7 +483,7 @@ export default function PreviewPage() {
           {/* Faux-window framed exactly like the live page background */}
           <div className="preview-frame" style={{
             borderRadius: '16px',
-            backgroundColor: '#F5F0EB', // matches live page (and navbar)
+            backgroundColor: 'var(--be-cream)', // matches live page (and navbar)
             border: '2px dashed rgba(0,0,0,0.08)',
             padding: '20px',
             overflow: 'hidden',

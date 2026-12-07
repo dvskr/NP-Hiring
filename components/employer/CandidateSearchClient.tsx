@@ -33,7 +33,7 @@ const EXPERIENCE_OPTIONS = [
 
 /* ═══════════════════════════════════════════
    CLAY DESIGN TOKENS — match the redesigned employer dashboard
-   (cream #F5F0EB page bg, white cards, neutral inset surfaces)
+   (Berry cream page bg, white cards, neutral inset surfaces)
    ═══════════════════════════════════════════ */
 const cardBase: React.CSSProperties = {
     background: '#FFFFFF',
@@ -495,7 +495,7 @@ export default function CandidateSearchClient() {
     ].filter(Boolean).length;
 
     return (
-        <div style={{ background: '#F5F0EB' }}>
+        <div style={{ background: 'var(--be-cream)' }}>
             {/* Hero header removed — the top nav already labels this page
                 'Browse Talent Pool', and the count of available candidates
                 shows in the result-count line below the search bar. */}

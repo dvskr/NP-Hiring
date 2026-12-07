@@ -441,7 +441,7 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
     ];
 
     return (
-        <div style={{ background: '#F5F0EB', overflowX: 'hidden' }}>
+        <div style={{ background: 'var(--be-cream)', overflowX: 'hidden' }}>
             {/* overflowX: hidden is a defensive guard against any child grid /
                 flex / image accidentally forcing a horizontal scroll on
                 phones — it doesn't fix the underlying overflow source, but
@@ -453,7 +453,7 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
             {/* ═══ Hero Header ═══ */}
             <div style={{
                 padding: '16px 16px 20px',
-                background: 'linear-gradient(180deg, #EDE7E0 0%, #F5F0EB 100%)',
+                background: 'var(--be-cream)',
                 borderBottom: '1px solid #E5DDD3',
             }}>
                 <div style={{ maxWidth: '1100px', margin: '0 auto' }}>

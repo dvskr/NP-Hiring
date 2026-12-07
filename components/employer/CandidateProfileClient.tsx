@@ -198,7 +198,7 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
 
     if (loading) {
         return (
-            <div style={{ background: '#F5F0EB', padding: '80px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ background: 'var(--be-cream)', padding: '80px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ textAlign: 'center' }}>
                     <Loader2 size={32} className="animate-spin" style={{ color: '#BE185D', margin: '0 auto 12px', display: 'block' }} />
                     <p style={{ color: '#8A9BA6', fontSize: '14px' }}>Loading candidate profile…</p>
@@ -216,7 +216,7 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
             ? 'Candidate contact info, resume, and LinkedIn unlock once you have at least one active job posting.'
             : null;
         return (
-            <div style={{ background: '#F5F0EB', padding: '80px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ background: 'var(--be-cream)', padding: '80px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ ...cardBase, padding: '48px 32px', textAlign: 'center', maxWidth: '460px' }}>
                     {isNoPosting ? (
                         <Briefcase size={36} style={{ color: '#BE185D', margin: '0 auto 12px', display: 'block' }} />
@@ -266,11 +266,11 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
     const safeStates = candidate.licenseStates || [];
 
     return (
-        <div style={{ background: '#F5F0EB' }}>
+        <div style={{ background: 'var(--be-cream)' }}>
             {/* Header band */}
             <div style={{
                 padding: '20px 16px',
-                background: 'linear-gradient(180deg, #EDE7E0 0%, #F5F0EB 100%)',
+                background: 'var(--be-cream)',
                 borderBottom: '1px solid #E5E7EB',
             }}>
                 <div style={{ maxWidth: '800px', margin: '0 auto' }}>
