@@ -71,7 +71,7 @@ const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'unde
 
 export default function SecurityPage() {
     return (
-        <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
             <BreadcrumbSchema
                 items={[
                     { name: 'Home', url: brand.baseUrl },

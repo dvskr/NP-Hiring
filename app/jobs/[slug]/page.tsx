@@ -707,7 +707,7 @@ function renderRemovedPage({ badge, badgeGradient, heading, subtext, title, empl
   ];
 
   return (
-    <div style={{ backgroundColor: '#F5F0EB', minHeight: '100vh' }}>
+    <div style={{ backgroundColor: 'var(--be-cream)', minHeight: '100vh' }}>
       {/* Inline hover styles */}
       <style dangerouslySetInnerHTML={{ __html: `
         .gone-card { transition: transform 0.25s ease, box-shadow 0.25s ease; cursor: pointer; }
@@ -1044,7 +1044,7 @@ export default async function JobPage({ params }: JobPageProps) {
         job={schemaJob}
       />
       <JobViewTracker job={{ id: job.id, title: job.title, employer: job.employer, jobType: job.jobType || undefined, stateCode: job.stateCode || undefined, sourceProvider: job.sourceProvider || undefined, normalizedMinSalary: job.normalizedMinSalary }} />
-      <div style={{ backgroundColor: '#F5F0EB', minHeight: '100vh', paddingTop: '1px', paddingBottom: '40px' }}>
+      <div style={{ backgroundColor: 'var(--be-cream)', minHeight: '100vh', paddingTop: '1px', paddingBottom: '40px' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 lg:pb-8">
         {/* Breadcrumbs */}
         <Breadcrumbs items={breadcrumbItems} />

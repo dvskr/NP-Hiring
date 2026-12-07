@@ -144,7 +144,7 @@ export default async function NpPayReportPage() {
     const jsonLd = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
     return (
-        <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
             {dataset && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(dataset) }} />}
             <BreadcrumbSchema

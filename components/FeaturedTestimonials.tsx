@@ -62,7 +62,8 @@ export function formatAttribution(employerName: string, displayAs: string): stri
 /**
  * Muted label/footnote colour. The 'compact' variant renders inside the
  * checkout trust rail, which paints no background of its own and therefore
- * inherits body { background-color: #F5F0EB } from app/globals.css. The
+ * inherits the body ground from app/globals.css: #F5F0EB when this was
+ * measured, the lighter Berry Editorial cream #FFF8F2 since 2026-12-07. The
  * site's usual #6B7280 measures 4.269:1 there — under the 4.5:1 AA minimum
  * for normal-size text, and neither the 13px uppercase heading nor the
  * 11.5px footnote qualifies as large text. #5A6E7A measures 4.700:1 on

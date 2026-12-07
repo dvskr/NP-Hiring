@@ -123,7 +123,7 @@ export default function DataRequestPage() {
     };
 
     return (
-        <div style={{ background: '#F5F0EB', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
             <article className="page-card" style={{ ...clayCard, maxWidth: '720px', margin: '0 auto', padding: '48px 40px' }}>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', background: '#EFF6FF', color: '#1D4ED8', borderRadius: '20px', fontSize: '13px', fontWeight: 700, marginBottom: '16px' }}>
                     <ScrollText size={14} /> Privacy Rights

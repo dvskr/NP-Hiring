@@ -70,8 +70,12 @@ function contrast(a: string, b: string): number {
     return (x + 0.05) / (y + 0.05);
 }
 
-/** The two backgrounds the trust pages actually paint text on. */
-const TRUST_SURFACES = ['#FFFFFF', '#F5F0EB'];
+/**
+ * The backgrounds the trust pages paint text on: white cards on the Berry
+ * Editorial cream #FFF8F2 (2026-12-07). The older, darker cream #F5F0EB stays
+ * in the list as the strict bound it was.
+ */
+const TRUST_SURFACES = ['#FFFFFF', '#FFF8F2', '#F5F0EB'];
 const AA_NORMAL_TEXT = 4.5;
 
 /**

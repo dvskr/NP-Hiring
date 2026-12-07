@@ -36,7 +36,8 @@ import { ShieldCheck, Clock, LifeBuoy } from 'lucide-react';
 /**
  * Muted label colour for this rail. It sits on the bare page background —
  * app/post-job/checkout/page.tsx renders no wrapper background, so the aside
- * inherits body { background-color: #F5F0EB } from app/globals.css. The
+ * inherits the body ground from app/globals.css: #F5F0EB when this was
+ * measured, the lighter Berry Editorial cream #FFF8F2 since 2026-12-07. The
  * site's usual #6B7280 measures 4.269:1 there, under the 4.5:1 AA minimum for
  * normal-size text, and a 13px uppercase heading does not qualify as large
  * text (that needs >=18.66px bold). #5A6E7A measures 4.700:1 on #F5F0EB and
