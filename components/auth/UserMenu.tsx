@@ -53,10 +53,14 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
     ? `${user.firstName[0]}${user.lastName?.[0] || ''}`
     : user.email[0].toUpperCase()
 
+  // Berry Editorial (the owner's pick, 2026-12-07): the account menu is a
+  // white paper card with a full hairline, plum text and a blush hover, the
+  // same material as the header bar it opens from. Hover and focus live in
+  // the stylesheet at the end, never in mouse handlers.
   const menuItemStyle: React.CSSProperties = {
     display: 'flex', alignItems: 'center', gap: '12px',
-    padding: '10px 16px', fontSize: '14px', fontWeight: 500,
-    color: 'var(--text-primary)', textDecoration: 'none',
+    padding: '10px 16px', fontSize: '14px', fontWeight: 600,
+    color: '#3A1626', textDecoration: 'none',
     transition: 'background 0.15s', cursor: 'pointer',
     background: 'none', border: 'none', width: '100%', textAlign: 'left',
   }
@@ -67,7 +71,7 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
         onClick={() => setIsOpen(!isOpen)}
         style={{
           display: 'flex', alignItems: 'center', gap: '8px',
-          padding: '6px 12px', borderRadius: '10px',
+          minHeight: '46px', padding: '0 12px 0 7px', borderRadius: '999px',
           background: 'none', border: 'none', cursor: 'pointer',
           transition: 'background 0.15s',
           position: 'relative',
@@ -88,7 +92,7 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
         ) : (
           <div style={{
             width: '32px', height: '32px', borderRadius: '50%',
-            background: 'linear-gradient(135deg, #F472B6, #DB2777)',
+            background: '#B8185F',
             color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: '13px', fontWeight: 600,
           }}>
@@ -96,15 +100,15 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
           </div>
         )}
         <span className="hidden md:block" style={{
-          fontSize: '14px', fontWeight: 500,
-          color: '#4A5E6A',
+          fontSize: '15px', fontWeight: 600,
+          color: '#3A1626',
           maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
           {displayName}
         </span>
         <ChevronDown style={{
           width: '16px', height: '16px',
-          color: '#94A3B8',
+          color: '#6B4655',
           transition: 'transform 0.2s',
           transform: isOpen ? 'rotate(180deg)' : 'rotate(0)',
         }} />
@@ -114,7 +118,7 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
             position: 'absolute', top: '4px', right: '4px',
             width: '10px', height: '10px', borderRadius: '50%',
             background: '#F97316',
-            border: '2px solid #F7FBF8',
+            border: '2px solid #FFFFFF',
           }} />
         )}
       </button>
@@ -127,7 +131,7 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
               style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                backgroundColor: 'rgba(58, 22, 38, 0.35)',
                 zIndex: 999,
               }}
               onClick={() => setIsOpen(false)}
@@ -141,44 +145,42 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
             // Cap at 280px on phones >= 320px wide; shrink with viewport on narrower devices.
             width: '280px',
             maxWidth: 'calc(100vw - 32px)',
-            // Match the floating nav's page bg (#F5F0EB) so the dropdown
-            // reads as a contiguous extension of the nav, not a separate
-            // floating card sitting on the page.
-            backgroundColor: '#F5F0EB',
-            border: '1px solid rgba(213, 232, 224, 0.6)',
-            borderRadius: '18px',
-            boxShadow: '8px 8px 24px rgba(0,0,0,0.12), -4px -4px 12px rgba(255,255,255,0.6)',
+            // The header bar's material: white paper, the full hairline and
+            // a soft plum shadow.
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EADBD3',
+            borderRadius: '24px',
+            boxShadow: '0 18px 38px rgba(58,22,38,0.16)',
             overflow: 'hidden',
             zIndex: 1000,
           } : {
             position: 'absolute', right: 0, marginTop: '8px',
             width: '260px',
-            // Match the floating nav's page bg (#F5F0EB) so the dropdown
-            // reads as a contiguous extension of the nav, not a separate
-            // floating card sitting on the page.
-            backgroundColor: '#F5F0EB',
-            border: '1px solid rgba(213, 232, 224, 0.6)',
-            borderRadius: '18px',
-            boxShadow: '8px 8px 24px rgba(0,0,0,0.10), -4px -4px 12px rgba(255,255,255,0.6), inset 2px 2px 4px rgba(255,255,255,0.5)',
+            // The header bar's material: white paper, the full hairline and
+            // a soft plum shadow.
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EADBD3',
+            borderRadius: '24px',
+            boxShadow: '0 18px 38px rgba(58,22,38,0.14)',
             overflow: 'hidden',
             zIndex: 100,
           }}>
             {/* User info header */}
             <div style={{
               padding: '16px',
-              borderBottom: '1px solid rgba(213, 232, 224, 0.6)',
+              borderBottom: '1px solid #EADBD3',
             }}>
-              <p style={{ fontSize: '14px', fontWeight: 600, color: '#1A2E35', margin: 0 }}>
+              <p style={{ fontSize: '14px', fontWeight: 700, color: '#3A1626', margin: 0 }}>
                 {displayName}
               </p>
-              <p style={{ fontSize: '12px', color: '#6B7F8A', margin: '2px 0 0' }}>
+              <p style={{ fontSize: '12px', color: '#6B4655', margin: '2px 0 0' }}>
                 {user.email}
               </p>
               <span style={{
                 display: 'inline-block', marginTop: '6px',
-                padding: '2px 10px', borderRadius: '12px',
-                fontSize: '11px', fontWeight: 600,
-                background: 'rgba(244,114,182,0.12)', color: '#F472B6',
+                padding: '2px 10px', borderRadius: '999px',
+                fontSize: '11px', fontWeight: 700,
+                background: '#FBE3EC', color: '#9C134F',
                 textTransform: 'capitalize',
               }}>
                 {user.role.replace('_', ' ')}
@@ -192,7 +194,7 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
                 onClick={() => setIsOpen(false)}
                 style={{
                   display: 'block', padding: '10px 16px',
-                  borderBottom: '1px solid rgba(213, 232, 224, 0.6)',
+                  borderBottom: '1px solid #EADBD3',
                   textDecoration: 'none',
                 }}
               >
@@ -200,19 +202,16 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#4A5E6A' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#4E3440' }}>
                     Profile
                   </span>
-                  <span style={{
-                    fontSize: '12px', fontWeight: 700,
-                    color: profileCompleteness <= 30 ? '#EF4444' : profileCompleteness <= 60 ? '#F59E0B' : '#22C55E',
-                  }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#3A1626' }}>
                     {profileCompleteness}% complete
                   </span>
                 </div>
                 <div style={{
                   width: '100%', height: '4px', borderRadius: '2px',
-                  background: '#E8F0EB',
+                  background: '#F3E9E4',
                   overflow: 'hidden',
                 }}>
                   <div style={{
@@ -250,11 +249,11 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
             </div>
 
             {/* Sign out */}
-            <div style={{ borderTop: '1px solid rgba(213, 232, 224, 0.6)', padding: '4px 0' }}>
+            <div style={{ borderTop: '1px solid #EADBD3', padding: '4px 0' }}>
               <button
                 onClick={handleSignOut}
                 className="um-menu-item"
-                style={{ ...menuItemStyle, color: '#EF4444' }}
+                style={{ ...menuItemStyle, color: '#B42318' }}
               >
                 <LogOut style={{ width: '16px', height: '16px' }} />
                 Sign out
@@ -265,8 +264,15 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
       )}
 
       <style>{`
-        .um-trigger:hover { background: rgba(190,24,93,0.06) !important; }
-        .um-menu-item:hover { background: #EDF5F0 !important; }
+        .um-trigger:hover { background: #FBE3EC !important; }
+        .um-menu-item:hover { background: #FBE3EC !important; }
+        .um-trigger:focus-visible,
+        .um-menu-item:focus-visible {
+          outline: 3px solid #B8185F;
+          outline-offset: -3px;
+          box-shadow: none;
+        }
+        .um-trigger:focus-visible { outline-offset: 2px; }
       `}</style>
     </div>
   )

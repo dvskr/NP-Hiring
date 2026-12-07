@@ -1,15 +1,21 @@
 /**
- * The phone menu's look (components/PhoneMenu.tsx), in the header's own soft
- * blush palette (components/Header.tsx, owner decision 5): the card wears the
- * bar's fill #FCEEF0 with its berry hairline and shadow, rows are set in the
- * bar's ink #3D2A2E, and the page on screen takes the desktop pills' current
- * look, #7A1C2B on the rgba(190,24,93,0.12) tint. Post a Job is the solid
- * berry #9D174D of Sign up and the desktop Post Job button; the focus ring is
- * the header's #BE185D outline. Every text colour clears 4.5:1 on its ground
- * (tests/regressions/header-soft-blush.test.ts).
+ * The phone menu's look (components/PhoneMenu.tsx), in the header's Berry
+ * Editorial material (components/Header.tsx, the owner's pick of 2026-12-07):
+ * the round button is the artboard's cream circle with the #EADBD3 hairline,
+ * and the card is white paper (radius 24, the full hairline, a soft plum
+ * shadow). Rows are set in plum #3A1626; the page on screen takes the desktop
+ * links' current look, #9C134F on the blush #FBE3EC. Group labels are small
+ * berry Onest in normal case (no uppercase sticker labels), and hairlines
+ * part the groups and the account row. Post a Job is the berry pill with the
+ * keycap edge, as on the desktop bar; Browse Jobs is the plum pill; Create
+ * account is the quiet cream pill with the hairline, as Log in is. The focus
+ * ring is a 3px berry outline. Every text colour clears 4.5:1 on its ground
+ * (tests/regressions/header-berry-editorial.test.ts).
  *
  * Every state lives in this stylesheet rather than in inline styles, as in
- * the header: an inline box-shadow would beat the keyboard focus ring.
+ * the header: an inline box-shadow would beat the keyboard focus ring. Each
+ * focus rule restates the element's own shadow, so the global ring's shadow
+ * never replaces it.
  *
  * The card sits just under the bar (the bar's footprint is 100 pixels: 18 +
  * 64 + 18) and ends above the bottom bar, whose height BottomNav publishes as
@@ -30,16 +36,22 @@ export const PHONE_MENU_CSS = `
   justify-content: center;
   padding: 0;
   border-radius: 999px;
-  color: #3D2A2E;
-  background-color: #FFFFFF;
-  border: 1px solid rgba(122,28,43,0.15);
+  color: #3A1626;
+  background-color: #FFF8F2;
+  border: 1px solid #EADBD3;
   cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.phone-menu-button:hover,
+.phone-menu-button[aria-expanded="true"] {
+  color: #9C134F;
+  background-color: #FBE3EC;
 }
 .phone-menu-backdrop {
   position: fixed;
   inset: 0;
   z-index: 98;
-  background-color: rgba(61,42,46,0.10);
+  background-color: rgba(58,22,38,0.18);
   animation: phone-menu-fade 0.16s ease-out;
 }
 .phone-menu-card {
@@ -54,17 +66,18 @@ export const PHONE_MENU_CSS = `
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 18px 16px 14px;
-  border-radius: 18px;
-  background-color: #FCEEF0;
-  border: 1px solid rgba(122,28,43,0.15);
-  box-shadow: 0 10px 30px rgba(122,28,43,0.12), 0 2px 6px rgba(90,74,66,0.06);
+  border-radius: 24px;
+  background-color: #FFFFFF;
+  border: 1px solid #EADBD3;
+  box-shadow: 0 18px 38px rgba(58,22,38,0.14);
+  color: #3A1626;
   animation: phone-menu-in 0.16s ease-out;
 }
 .phone-menu-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 .phone-menu-cta {
   display: flex;
@@ -74,26 +87,39 @@ export const PHONE_MENU_CSS = `
   padding: 0 12px;
   border-radius: 999px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
   text-decoration: none;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
 .phone-menu-browse {
-  color: #FFFFFF;
-  background-color: #3D2A2E;
+  color: #FFF8F2;
+  background-color: #3A1626;
+  box-shadow: none;
 }
 .phone-menu-post {
   color: #FFFFFF;
-  background-color: #9D174D;
-  box-shadow: 0 4px 12px rgba(157,23,77,0.25);
+  background-color: #B8185F;
+  box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184,24,95,0.16);
+}
+.phone-menu-post:hover {
+  background-color: #9C134F;
+}
+.phone-menu-post:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7E0F40;
+}
+.phone-menu-card > nav {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #EADBD3;
 }
 .phone-menu-label {
-  margin: 14px 4px 4px;
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #7A1C2B;
+  margin: 10px 12px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #B8185F;
 }
 .phone-menu-link {
   display: flex;
@@ -102,20 +128,23 @@ export const PHONE_MENU_CSS = `
   gap: 12px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
-  color: #3D2A2E;
+  color: #3A1626;
   background-color: transparent;
 }
+.phone-menu-link:hover {
+  background-color: #FFF8F2;
+}
 .phone-menu-link[aria-current="page"] {
-  color: #7A1C2B;
-  background-color: rgba(190,24,93,0.12);
+  color: #9C134F;
+  background-color: #FBE3EC;
 }
 .phone-menu-chevron {
   flex-shrink: 0;
-  color: #7A1C2B;
+  color: #B8185F;
 }
 .phone-menu-account {
   display: flex;
@@ -124,21 +153,21 @@ export const PHONE_MENU_CSS = `
   gap: 10px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(122,28,43,0.10);
+  border-top: 1px solid #EADBD3;
 }
 .phone-menu-create {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 46px;
+  padding: 0 20px;
   border-radius: 999px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
-  color: #3D2A2E;
-  background-color: transparent;
-  border: 2px solid #3D2A2E;
+  color: #3A1626;
+  background-color: #FFF8F2;
+  border: 1px solid #EADBD3;
 }
 .phone-menu-small {
   display: flex;
@@ -154,13 +183,21 @@ export const PHONE_MENU_CSS = `
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  color: #6B5B53;
+  color: #6B4655;
+}
+.phone-menu-small-link:hover {
+  color: #B8185F;
+  text-decoration: underline;
 }
 .phone-menu-button:focus-visible,
 .phone-menu-card a:focus-visible,
 .phone-menu-card button:focus-visible {
-  outline: 2px solid #BE185D;
+  outline: 3px solid #B8185F;
   outline-offset: 2px;
+  box-shadow: none;
+}
+.phone-menu-card .phone-menu-post:focus-visible {
+  box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184,24,95,0.16);
 }
 @keyframes phone-menu-in {
   from { opacity: 0; transform: translateY(-6px); }
@@ -171,5 +208,8 @@ export const PHONE_MENU_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .phone-menu-card,
   .phone-menu-backdrop { animation: none; }
+  .phone-menu-button,
+  .phone-menu-cta { transition: none; }
+  .phone-menu-post:active { transform: none; }
 }
 `;

@@ -23,6 +23,8 @@ import { blankComments, readCode } from '../helpers/source';
 
 const ROOT = process.cwd();
 const PAGE_COLOUR = '#F5F0EB';
+/** The header strip's own fallback: the Berry Editorial cream ground (2026-12-07). */
+const HEADER_STRIP_FALLBACK = 'var(--be-cream)';
 
 const css = (rel: string): string => blankComments(fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n'));
 const NOT_FOUND_CSS = css('app/not-found.css');
@@ -75,7 +77,8 @@ describe('the header strip on the 404', () => {
         const header = readCode('components/Header.tsx');
         const strip = header.match(/className="fixed top-0 left-0 right-0 z-\[100\]"\s*style=\{\{([^}]*)\}\}/);
         expect(strip, 'the fixed strip around the bar').not.toBeNull();
-        expect(strip![1]).toContain(`background: 'var(--site-header-strip, ${PAGE_COLOUR})'`);
+        expect(strip![1]).toContain(`background: 'var(--site-header-strip, ${HEADER_STRIP_FALLBACK})'`);
+        expect(readCode('app/globals.css')).toMatch(/--be-cream:\s*#FFF8F2;/);
     });
 
     it('is given its paper by the 404 alone, scoped to a page that draws the 404', () => {

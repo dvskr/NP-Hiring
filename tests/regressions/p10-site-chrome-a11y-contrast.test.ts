@@ -26,7 +26,8 @@ function contrast(a: string, b: string): number {
     return (x + 0.05) / (y + 0.05);
 }
 
-const FOOTER_BG = '#1c1917';
+/** The footer's plum band (Berry Editorial, 2026-12-07; was #1c1917). */
+const FOOTER_BG = '#3A1626';
 
 describe('P10 site-chrome-a11y: colour contrast', () => {
     const footer = read('components/Footer.tsx');
