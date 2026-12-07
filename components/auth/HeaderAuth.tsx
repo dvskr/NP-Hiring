@@ -24,17 +24,21 @@ interface HeaderAuthProps {
 }
 
 /*
- * Signed-out Log in / Sign up pills in the soft blush header (owner decision
- * 5, option B, 2026-09-29): Log in is white with #3D2A2E text and a berry
- * hairline; Sign up is solid #9D174D with white text. The neumorphic white
- * inset highlights went with the mint bar.
+ * Signed-out Log in / Sign up pills in the Berry Editorial header (the
+ * owner's pick, 2026-12-07; the approved artboard's first section): Log in is
+ * a quiet cream pill (#FFF8F2) with the #EADBD3 hairline and plum #3A1626
+ * text; Sign up is the berry pill (#B8185F, white Onest 700) with its keycap
+ * lower edge (0 3px 0 #7E0F40). Both lift 2px on hover; Sign up turns
+ * #9C134F and presses down on click, its edge shrinking to 1px.
  *
  * Every state lives in this stylesheet, never in inline styles or mouse
  * handlers. The old handlers wrote an inline box-shadow, which beats the
  * global :focus-visible ring (so keyboard focus showed nothing), and their
  * primary check compared the inline background colour to an rgb() string
  * written without spaces, a form browsers never produce, so one hover left
- * Sign up pale pink until reload.
+ * Sign up pale pink until reload. The focus ring is a 3px berry outline; the
+ * focus rule restates each pill's own shadow, so the global ring's shadow
+ * never replaces the keycap edge.
  *
  * React 19 hoists the <style> into <head> and keeps one copy however many
  * HeaderAuth instances render (the desktop bar, and the phone menu's account
@@ -51,55 +55,66 @@ const HEADER_AUTH_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  height: 46px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 .header-auth-login {
-  padding: 0 18px;
-  height: 38px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #3D2A2E;
-  background-color: #FFFFFF;
-  border: 1px solid rgba(122,28,43,0.14);
+  padding: 0 21px;
+  color: #3A1626;
+  background-color: #FFF8F2;
+  border: 1px solid #EADBD3;
+  box-shadow: none;
 }
 .header-auth-login:hover {
-  color: #7A1C2B;
-  background-color: #FFF7F9;
-  border-color: rgba(122,28,43,0.28);
+  color: #B8185F;
+  background-color: #FFFFFF;
+  border-color: #E2CBC1;
+  box-shadow: 0 3px 0 #E2CBC1, 0 14px 26px rgba(58,22,38,0.10);
 }
 .header-auth-signup {
-  padding: 0 20px;
-  height: 40px;
-  font-size: 15px;
-  font-weight: 600;
+  padding: 0 23px;
   color: #FFFFFF;
-  background-color: #9D174D;
-  border: 1px solid #9D174D;
-  box-shadow: 0 4px 12px rgba(157,23,77,0.25);
+  background-color: #B8185F;
+  border: 0;
+  box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184,24,95,0.16);
 }
 .header-auth-signup:hover {
-  background-color: #831843;
-  border-color: #831843;
-  box-shadow: 0 6px 16px rgba(157,23,77,0.30);
+  color: #FFFFFF;
+  background-color: #9C134F;
 }
 .header-auth-pill:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
-.header-auth-pill:active {
-  transform: scale(0.98);
+.header-auth-login:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.header-auth-signup:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7E0F40;
 }
 .header-auth-pill:focus-visible {
-  outline: 2px solid #BE185D;
-  outline-offset: 2px;
+  outline: 3px solid #B8185F;
+  outline-offset: 3px;
+}
+.header-auth-login:focus-visible {
+  box-shadow: none;
+}
+.header-auth-signup:focus-visible {
+  box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184,24,95,0.16);
 }
 @media (prefers-reduced-motion: reduce) {
   .header-auth-pill { transition: none; }
   .header-auth-pill:hover,
-  .header-auth-pill:active { transform: none; }
+  .header-auth-login:active,
+  .header-auth-signup:active { transform: none; }
 }
 `
 
@@ -229,8 +244,8 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
   if (loading) {
     return (
       <div className="flex items-center gap-3">
-        <div className="w-16 h-8 motion-safe:animate-pulse rounded-xl" style={{
-          backgroundColor: 'rgba(122,28,43,0.08)',
+        <div className="w-36 h-[46px] motion-safe:animate-pulse rounded-full" style={{
+          backgroundColor: '#FBE3EC',
         }} />
       </div>
     )

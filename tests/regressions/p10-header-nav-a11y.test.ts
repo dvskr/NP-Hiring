@@ -100,10 +100,14 @@ describe('Header.tsx source guards', () => {
 
     it('nav pills write no inline box-shadow and have a :focus-visible outline', () => {
         expect(src).not.toMatch(/style\.boxShadow\s*=\s*'none'/);
-        const pill = src.slice(src.indexOf('className="nav-pill-floating"'), src.indexOf('<NavIcon'));
+        // The link tag, up to its label (Berry Editorial, 2026-12-07: the
+        // links carry no icon, so the slice ends at the label).
+        const at = src.indexOf('className="nav-pill-floating"');
+        expect(at).toBeGreaterThan(-1);
+        const pill = src.slice(at, src.indexOf('{link.label}', at));
         expect(pill).not.toContain('style=');
         expect(pill).not.toContain('onMouseLeave');
-        expect(src).toMatch(/\.nav-pill-floating:focus-visible\s*\{\s*outline:\s*2px solid/);
+        expect(src).toMatch(/\.nav-pill-floating:focus-visible\s*\{\s*outline:\s*3px solid/);
     });
 });
 

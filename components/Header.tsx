@@ -2,24 +2,28 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { DollarSign, Building2, BookOpen, Search, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import HeaderAuth from '@/components/auth/HeaderAuth';
 import PhoneMenu from '@/components/PhoneMenu';
 import { WORDMARK } from '@/config/niche/copy';
-import { brand } from '@/config/brand';
 import { roleLinks } from '@/lib/nav/role-links';
 
 /*
- * Header: floating pill navbar, centered nav items.
+ * Header: Berry Editorial (the owner's pick, 2026-12-07), the long bar of the
+ * approved artboard's first section.
  *
- * Palette: option B "soft blush" (owner decision 5, 2026-09-29), replacing the
- * mint bar. Bar #FCEEF0 with a berry hairline rgba(122,28,43,0.15) and a soft
- * berry shadow; menu text #3D2A2E; hover tint rgba(190,24,93,0.08) with text
- * #7A1C2B; current page #7A1C2B on rgba(190,24,93,0.12); focus ring #BE185D.
- * The neumorphic white inset highlights went with the mint. Contrast against
- * the bar and the tints is pinned in tests/regressions/header-soft-blush.test.ts.
+ * A white pill bar (radius 999) with a full #EADBD3 hairline and a soft plum
+ * shadow, running nearly the full window width on a cream strip. On the left
+ * NP's logo mark and the board's name in Young Serif, plum with the accent
+ * word in berry; in the middle the nav links in Onest, plum, with a blush
+ * tint and berry text on hover and on the page on screen; on the right Log in
+ * as a quiet cream pill and Sign up as the berry pill with its keycap edge
+ * (components/auth/HeaderAuth.tsx). An employer's Post Job is the same berry
+ * pill. Every state lives in the stylesheet below, never in mouse handlers:
+ * an inline box-shadow beats the keyboard focus ring. Contrast is pinned in
+ * tests/regressions/header-berry-editorial.test.ts.
  *
  * On a phone (below 1024 pixels) the bar holds the logo and the board's name
  * on the left and the phone menu's round button on the right, on every page
@@ -44,10 +48,10 @@ export default function Header() {
 
   // Public nav — shown when NOT logged in
   const publicNavLinks = [
-    { href: '/jobs', label: 'Browse Jobs', icon: Search },
-    { href: '/salary-guide', label: 'Salary Guide', icon: DollarSign },
-    { href: '/for-employers', label: 'Employers', icon: Building2 },
-    { href: '/resources', label: 'Resources', icon: BookOpen },
+    { href: '/jobs', label: 'Browse Jobs' },
+    { href: '/salary-guide', label: 'Salary Guide' },
+    { href: '/for-employers', label: 'Employers' },
+    { href: '/resources', label: 'Resources' },
   ];
 
   // A signed-in visitor's own links (lib/nav/role-links.ts), the same list
@@ -67,102 +71,95 @@ export default function Header() {
     <>
       {/* Spacer — pushes page content down past the position:fixed nav.
           Total nav footprint = 18px top + 64px nav pill + 18px bottom = 100px.
-          The strip is now symmetric (was 12/0) so the floating nav reads as
-          vertically centered inside its background panel instead of flush
-          against the bottom edge. (Floating pill, owner direction 2026-09-12: gutters on top,
-          left and right, no max-width cap. The hero pulls up under it by 80.) */}
+          The strip is symmetric so the floating bar reads as vertically
+          centered inside its band. The hero pulls up under it by 80. */}
       <div style={{ height: 100 }} />
 
-      {/* Floating navbar wrapper. Solid background matching the page bg so
-          the padding strip above + below + on the sides of the visible nav
-          pill stays opaque when the page scrolls — without it, content slips
-          up through the transparent strip and renders behind the nav.
-          pointer-events: none stays on the wrapper so clicks pass through to
-          the page below the nav. A page may give the strip its own ground
-          through --site-header-strip (the 404's graph paper, app/not-found.css);
-          every other page leaves it unset and gets the page colour. */}
+      {/* Floating navbar wrapper. Solid background matching the page's
+          cream ground so the strip above, below and beside the bar stays
+          opaque when the page scrolls; without it, content slips up through
+          the strip and renders behind the bar. pointer-events: none stays on
+          the wrapper so clicks pass through to the page below the bar. A page
+          may give the strip its own ground through --site-header-strip
+          (app/not-found.css); every other page leaves it unset and gets the
+          cream. The side gutters grow from 16 to 24 pixels, so the bar runs
+          nearly the full window width at every size. */}
       <div
         className="fixed top-0 left-0 right-0 z-[100]"
         style={{
-          padding: '18px 16px',
+          padding: '18px clamp(16px, 1.6vw, 24px)',
           pointerEvents: 'none',
-          background: 'var(--site-header-strip, #F5F0EB)',
+          background: 'var(--site-header-strip, var(--be-cream))',
         }}
       >
         <header
           className="transition-all duration-300"
           style={{
-            // Responsive cap — held at 1360px on viewports ≤ ~1448px (no
-            // change vs. the previous fixed value), then scales with the
-            // viewport up to a ceiling of 1680px on very wide screens.
-            // Wrapper padding (16px each side) still bounds it on narrow.
-            // Floating pill (owner direction 2026-09-12): spans the full width
-            // minus the wrapper's 16px side gutters, no max-width cap.
-            // Soft blush (owner decision 5): the resting shadow is the one the
-            // owner picked; once the page scrolls it deepens in the same hue so
-            // the bar still lifts off the content sliding under it.
+            // The long bar (owner rule: the nav runs nearly the full window
+            // width, and it may grow on wide screens): no max-width cap, the
+            // wrapper's gutters bound it. At rest the artboard's soft plum
+            // shadow; once the page scrolls it deepens in the same hue so the
+            // bar lifts off the content sliding under it.
             maxWidth: 'none',
             width: '100%',
             height: 64,
-            borderRadius: '18px',
-            backgroundColor: '#FCEEF0',
-            border: '1px solid rgba(122,28,43,0.15)',
+            boxSizing: 'border-box',
+            borderRadius: '999px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EADBD3',
             boxShadow: scrolled
-              ? '0 10px 30px rgba(122,28,43,0.12), 0 2px 6px rgba(90,74,66,0.06)'
-              : '0 6px 22px rgba(122,28,43,0.08), 0 1px 3px rgba(90,74,66,0.05)',
+              ? '0 16px 36px rgba(58,22,38,0.12)'
+              : '0 12px 32px rgba(58,22,38,0.07)',
             display: 'flex',
             alignItems: 'center',
-            paddingLeft: 'clamp(12px, 2vw, 32px)',
-            paddingRight: 'clamp(12px, 2vw, 32px)',
+            paddingLeft: 'clamp(12px, 1.2vw, 16px)',
+            paddingRight: '7px',
             pointerEvents: 'auto',
             transition: 'box-shadow 0.3s ease, transform 0.3s ease',
           }}
           suppressHydrationWarning
         >
           {/* ═══ LEFT: Logo ═══ */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-              {/* SEO Fix L8: next/image automatically picks the right format
-                  (avif/webp), generates a srcset, and sets fetchpriority on
-                  the LCP-relevant header logo. priority=true since this is
-                  above the fold on every page. */}
+          <div className="flex items-center flex-shrink-0">
+            <Link href="/" className="hdr-logo">
+              {/* NP's own logo mark, cropped tight (public/logo-mark.png).
+                  The board's name beside it names the link, so the picture
+                  is decorative. next/image picks the format and the srcset;
+                  `sizes` keeps the download to the 38px it shows at, and
+                  priority, since the bar is above the fold on every page. */}
               <Image
-                src="/logo.png"
-                alt={brand.name}
-                width={56}
-                height={56}
+                src="/logo-mark.png"
+                alt=""
+                width={38}
+                height={50}
                 priority
-                // Without `sizes`, next/image defaults to 100vw and the browser
-                // downloads a 1080px+ srcset candidate for a 56px logo on every
-                // page. `56px` lets it pick the smallest matching candidate.
-                sizes="56px"
-                style={{ width: 56, height: 56, objectFit: 'contain', flexShrink: 0 }}
-              quality={90} />
+                sizes="38px"
+                style={{ width: 38, height: 50, objectFit: 'contain', flexShrink: 0 }}
+                quality={90}
+              />
               {/* The board's name shows on a phone too, a little smaller on
                   the narrowest screens (the .hdr-word rule below), so the bar
                   stays one row beside the menu button. */}
               <span
                 className="font-heading hdr-word"
                 style={{
-                  fontSize: '20px',
-                  fontWeight: 700,
-                  color: '#3D2E24',
+                  fontSize: '25px',
+                  fontWeight: 400,
+                  color: '#3A1626',
                   letterSpacing: '-0.01em',
                   whiteSpace: 'nowrap',
                   lineHeight: 1,
-                  marginLeft: '-6px',
                 }}
               >
                 {WORDMARK.primary}{' '}
-                <span style={{ fontStyle: 'italic', color: '#BE185D', fontWeight: 600 }}>{WORDMARK.accent}</span>
+                <span style={{ color: '#B8185F' }}>{WORDMARK.accent}</span>
               </span>
             </Link>
           </div>
 
           {/* ═══ CENTER: Nav ═══ */}
-          <nav className="hidden lg:flex items-center justify-center flex-1 gap-1 mx-4">
+          <nav className="hidden lg:flex items-center justify-center flex-1 min-w-0 gap-0.5 mx-3">
             {navLinks.map((link) => {
-              const NavIcon = link.icon;
               const active = isActive(link.href);
               return (
                 <Link
@@ -171,7 +168,6 @@ export default function Header() {
                   className="nav-pill-floating"
                   aria-current={active ? 'page' : undefined}
                 >
-                  <NavIcon size={15} style={{ opacity: 0.85 }} />
                   {link.label}
                 </Link>
               );
@@ -203,75 +199,95 @@ export default function Header() {
         </header>
       </div>
 
-      {/* Floating nav hover styles */}
+      {/* The bar's stylesheet. Static, no interpolation. */}
       <style>{`
-        /* Desktop nav pills. Every state lives here rather than in inline
+        /* The logo link: the mark and the board's name, side by side. */
+        .hdr-logo {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 52px;
+          padding-right: 6px;
+          border-radius: 999px;
+          text-decoration: none;
+        }
+        .hdr-logo:focus-visible {
+          outline: 3px solid #B8185F;
+          outline-offset: 3px;
+          box-shadow: none;
+        }
+        /* Desktop nav links. Every state lives here rather than in inline
            styles set from mouse handlers: an inline box-shadow beats any
            stylesheet rule, which erased the keyboard focus ring. The ring is
-           an outline so it never competes with the pill's own shadows. */
+           an outline, and no state paints a shadow, so nothing competes
+           with it. */
         .nav-pill-floating {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          padding: 7px 16px;
-          border-radius: 12px;
-          font-size: 13.5px;
-          font-weight: 500;
-          color: #3D2A2E;
+          min-height: 44px;
+          padding: 0 clamp(11px, 1.1vw, 17px);
+          border-radius: 999px;
+          font-size: clamp(14.5px, 1.05vw, 15.5px);
+          font-weight: 600;
+          color: #3A1626;
           background-color: transparent;
           border: 1px solid transparent;
           box-shadow: none;
           text-decoration: none;
           white-space: nowrap;
-          transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+          transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
         }
         .nav-pill-floating:hover:not([aria-current="page"]) {
-          background-color: rgba(190,24,93,0.08);
-          color: #7A1C2B;
+          background-color: #FBE3EC;
+          color: #B8185F;
         }
         .nav-pill-floating[aria-current="page"] {
-          font-weight: 600;
-          color: #7A1C2B;
-          background-color: rgba(190,24,93,0.12);
+          color: #9C134F;
+          background-color: #FBE3EC;
         }
         .nav-pill-floating:focus-visible {
-          outline: 2px solid #BE185D;
-          outline-offset: 2px;
+          outline: 3px solid #B8185F;
+          outline-offset: 3px;
+          box-shadow: none;
         }
         .nav-pill-floating:active {
           transform: scale(0.98);
         }
-        /* Employer "Post Job" CTA: the same solid berry as Sign up. Every
+        /* Employer "Post Job": the berry pill of Sign up, with its keycap
+           lower edge. It lifts 2px on hover and presses down on click. Every
            state lives here, not in inline styles or mouse handlers, because
-           an inline box-shadow beats the global :focus-visible ring. */
+           an inline box-shadow beats the keyboard focus ring. */
         .header-post-job {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          padding: 8px 16px;
-          border-radius: 12px;
-          font-size: 13.5px;
+          height: 46px;
+          box-sizing: border-box;
+          padding: 0 20px;
+          border-radius: 999px;
+          font-size: 15.5px;
           font-weight: 700;
           color: #FFFFFF;
-          background-color: #9D174D;
-          border: 1px solid #9D174D;
-          box-shadow: 0 4px 12px rgba(157,23,77,0.25);
+          background-color: #B8185F;
+          border: 0;
+          box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184,24,95,0.16);
           text-decoration: none;
           white-space: nowrap;
-          transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+          transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
         }
         .header-post-job:hover {
-          background-color: #831843;
-          border-color: #831843;
-          box-shadow: 0 6px 16px rgba(157,23,77,0.30);
-          transform: translateY(-1px);
-        }
-        .header-post-job:focus-visible {
-          outline: 2px solid #BE185D;
-          outline-offset: 2px;
+          color: #FFFFFF;
+          background-color: #9C134F;
+          transform: translateY(-2px);
         }
         .header-post-job:active {
-          transform: scale(0.98);
+          transform: translateY(2px);
+          box-shadow: 0 1px 0 #7E0F40;
+        }
+        .header-post-job:focus-visible {
+          outline: 3px solid #B8185F;
+          outline-offset: 3px;
+          box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184,24,95,0.16);
         }
         @media (prefers-reduced-motion: reduce) {
           .nav-pill-floating,
@@ -284,9 +300,9 @@ export default function Header() {
            breakpoint so it fits beside the menu button. The 26px bell pebble
            plus padding and border comes to 42px, so a 44px floor keeps the
            icon-only control at the touch minimum (content stays centered).
-           The board's name beside the logo keeps its 20 pixels where the
-           screen allows and shrinks on the narrowest phones, so the bar stays
-           on one row. */
+           The board's name beside the logo keeps its size where the screen
+           allows and shrinks on the narrowest phones, so the bar stays on
+           one row. */
         @media (max-width: 1023px) {
           #nav-alert-slot .jp-alert-btn .jp-alert-label { display: none; }
           #nav-alert-slot .jp-alert-btn {
@@ -295,7 +311,7 @@ export default function Header() {
             min-width: 44px;
             justify-content: center;
           }
-          .hdr-word { font-size: clamp(16px, 5.4vw, 20px) !important; }
+          .hdr-word { font-size: clamp(18px, 5.6vw, 22px) !important; }
         }
       `}</style>
     </>
@@ -303,8 +319,8 @@ export default function Header() {
 }
 
 /**
- * Primary employer CTA, `+ Post Job`, in the desktop bar. A solid berry pill
- * (the same fill as Sign up), visually distinct from the ghost-style nav pills
+ * Primary employer CTA, `+ Post Job`, in the desktop bar. The berry pill with
+ * its keycap edge (the same as Sign up), distinct from the quiet nav links
  * next to it. Surfaces the employer's main money action from every page in
  * one tap; on a phone the menu's Post a Job button does the same. Styled by
  * the .header-post-job rules in Header's stylesheet so hover never writes an
@@ -317,7 +333,7 @@ function PostJobCTA() {
       className="header-post-job"
       aria-label="Post a new job"
     >
-      <Plus size={15} strokeWidth={2.5} />
+      <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
       Post Job
     </Link>
   );
