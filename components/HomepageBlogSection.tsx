@@ -1,16 +1,16 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { HOMEPAGE_FEATURED_POSTS, type FeaturedBlogPost } from '@/config/niche/content-map';
 
-/* ── "Reading tape" (user-approved R4 mock, 2026-07-10) ──
- * A slow horizontal conveyor of post cards on the cream + grid stage —
- * the same motion language as the employer sticker tape, so the page
- * rhymes. CSS-only marquee (no framer-motion, no client JS): pauses on
- * hover, static under prefers-reduced-motion.
+/* ── Blog band, Berry Editorial (2026-12-07) ──
+ * A blush band with a static editorial layout: the first post as a large
+ * white card with a watercolour, the rest as a ruled list beside it. No
+ * marquee and no client JS.
  *
  * EMPTY-BLOG FALLBACK: HOMEPAGE_FEATURED_POSTS is empty until NP posts
  * are authored (see config/niche/content-map.ts). Instead of vanishing,
- * the tape carries the three live resource guides so the section always
+ * the band carries the three live resource guides so the section always
  * has real, non-404 content.
  */
 
@@ -20,211 +20,271 @@ const RESOURCE_GUIDES: FeaturedBlogPost[] = [
     { category: 'Contracts', title: '1099 vs W-2 for NPs', description: 'Taxes, benefits, and the real take-home math for contract work.', href: '/resources/1099-vs-w2' },
 ];
 
-/* Clay chip fills alternate. */
-const CHIP_FILLS = ['#D5F5F1', '#FBCFE8', '#FDE3C8', '#B9EBD6'];
+/* The lead card's picture: a watercolour that sits with any post, so it is
+   decorative (empty alt); the card's title says what opens. */
+const LEAD_PICTURE_SRC = '/images/categories/heroes/1099.webp';
 
-/* Static CSS only — NO template interpolations in style blocks (styled-jsx
+/* Static CSS only: NO template interpolations in style blocks (styled-jsx
    dynamic styles deadlock Turbopack; see project memory). */
 const css = `
     .rtape-wrap {
-        position: relative;
-        overflow: hidden;
-        background-color: #F5F0EB;
-        background-image:
-            linear-gradient(rgba(122,28,43,0.07) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(122,28,43,0.07) 1px, transparent 1px);
-        background-size: 44px 44px;
-        padding: 72px 0 76px;
+        background: #FBE3EC;
+        padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
+    }
+    .rtape-inner {
+        max-width: 1200px;
+        margin: 0 auto;
     }
     .rtape-head {
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 16px;
         flex-wrap: wrap;
-        max-width: 1360px;
-        margin: 0 auto 30px;
-        padding: 0 48px;
-        position: relative;
-        z-index: 2;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px 32px;
+    }
+    .rtape-titles {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
     .rtape-eyeb {
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: #BE185D;
-        margin: 0 0 6px;
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #B8185F;
     }
     .rtape-h2 {
-        font-weight: 700;
-        font-size: clamp(26px, 3vw, 36px);
         margin: 0;
-        color: #7A1C2B;
-        text-transform: uppercase;
-        letter-spacing: -0.01em;
-        line-height: 1.1;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(34px, 3.4vw, 48px);
+        line-height: 1.06;
+        letter-spacing: -0.015em;
+        color: #3A1626;
+        text-wrap: balance;
     }
     .rtape-more {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 11px 24px;
-        font-size: 13px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #fff;
-        background: #BE185D;
-        border: 2px solid #7A1C2B;
-        box-shadow: 4px 4px 0 #7A1C2B;
+        min-height: 52px;
+        box-sizing: border-box;
+        padding: 0 28px;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid #EFC3D4;
+        color: #3A1626;
+        font-size: 16.5px;
+        font-weight: 700;
         text-decoration: none;
-        transition: transform 0.15s ease, background 0.2s ease;
+        box-shadow: 0 10px 22px rgba(184, 24, 95, 0.10);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .rtape-more:hover { transform: translateY(-2px); background: #9D174D; }
-    .rtape-more:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+    .rtape-more:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(184, 24, 95, 0.14); }
+    .rtape-more:active { transform: translateY(1px); }
+    .rtape-more:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
 
-    .rtape-row {
-        position: relative;
-        overflow: hidden;
-        padding: 8px 0 14px;
-    }
-    /* Edge fades into the cream stage */
-    .rtape-row::before,
-    .rtape-row::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 90px;
-        z-index: 3;
-        pointer-events: none;
-    }
-    .rtape-row::before { left: 0; background: linear-gradient(to right, #F5F0EB, transparent); }
-    .rtape-row::after { right: 0; background: linear-gradient(to left, #F5F0EB, transparent); }
-
-    @keyframes rtape-slide {
-        to { transform: translateX(-50%); }
-    }
-    .rtape-tape {
+    .rtape-body {
+        margin-top: clamp(24px, 2.25vw, 32px);
         display: flex;
-        gap: 22px;
-        width: max-content;
-        padding: 0 48px;
-        animation: rtape-slide 42s linear infinite;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 26px 40px;
     }
-    .rtape-row:hover .rtape-tape { animation-play-state: paused; }
-
+    .rtape-lead {
+        flex: 1 1 360px;
+        min-width: 0;
+        display: flex;
+    }
     .rtape-card {
-        width: 300px;
-        flex: none;
+        flex: 1 1 auto;
         display: flex;
         flex-direction: column;
-        background: #fff;
-        border: 2px solid #7A1C2B;
-        box-shadow: 5px 5px 0 #7A1C2B;
-        padding: 20px;
+        gap: 12px;
+        padding: 12px 12px 24px;
+        border-radius: 24px;
+        background: #FFFFFF;
+        box-shadow: 0 18px 38px rgba(184, 24, 95, 0.10);
         text-decoration: none;
-        cursor: pointer;
-        transition: transform 0.15s ease;
+        color: #3A1626;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
-    .rtape-card:hover { transform: translateY(-4px); }
-    .rtape-card:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+    .rtape-card:hover { transform: translateY(-4px); box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13); }
+    .rtape-card:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+    .rtape-pic {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        border-radius: 16px;
+        aspect-ratio: 16 / 10;
+        background: #ECCC93;
+    }
+    .rtape-pic img {
+        object-fit: cover;
+        transition: transform 0.45s ease;
+    }
+    .rtape-card:hover .rtape-pic img { transform: scale(1.06); }
+    .rtape-lead-text {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 6px 14px 0;
+    }
     .rtape-chip {
-        display: inline-block;
-        align-self: flex-start;
-        padding: 5px 12px;
+        padding: 4px 12px;
         border-radius: 999px;
-        border: 1px solid rgba(255,255,255,0.5);
-        box-shadow: 3px 3px 8px rgba(190,24,93,0.10), -2px -2px 5px rgba(255,255,255,0.8), inset 2px 2px 3px rgba(255,255,255,0.7);
-        font-size: 10.5px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #7A1C2B;
-        margin-bottom: 12px;
+        background: #FBE3EC;
+        font-size: 13px;
+        font-weight: 700;
+        color: #B8185F;
     }
     .rtape-title {
-        font-weight: 700;
-        font-size: 18px;
-        line-height: 1.3;
-        color: #2b1a1e;
-        margin: 0 0 8px;
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(22px, 1.95vw, 28px);
+        line-height: 1.18;
+        letter-spacing: -0.01em;
+        color: #3A1626;
     }
     .rtape-desc {
-        font-size: 12.5px;
-        color: #7a6d70;
-        line-height: 1.5;
-        margin: 0 0 14px;
-    }
-    .rtape-bar {
-        margin-top: auto;
-        display: flex;
-        justify-content: flex-end;
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #6B4655;
     }
     .rtape-read {
-        font-size: 11px;
-        font-weight: 800;
-        color: #9b8291;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        white-space: nowrap;
+        margin-top: auto;
+        padding-top: 4px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #B8185F;
     }
+
+    .rtape-list {
+        flex: 1.75 1 500px;
+        min-width: 0;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .rtape-list li { border-top: 1px solid #EDBFD0; }
+    .rtape-list li:last-child { border-bottom: 1px solid #EDBFD0; }
+    .rtape-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 11px 14px 12px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: #3A1626;
+        transition: background-color 0.18s ease;
+    }
+    .rtape-row:hover { background-color: rgba(255, 255, 255, 0.66); }
+    .rtape-row:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
+    .rtape-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .rtape-row-chip {
+        font-size: 13px;
+        font-weight: 700;
+        color: #B8185F;
+    }
+    .rtape-row-read {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 24px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #B8185F;
+    }
+    .rtape-row-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: 19px;
+        line-height: 1.26;
+        color: #3A1626;
+    }
+    .rtape-row-desc {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.5;
+        color: #6B4655;
+    }
+    .rtape-arrow { display: inline-block; transition: transform 0.18s ease; }
+    .rtape-more:hover .rtape-arrow, .rtape-card:hover .rtape-arrow, .rtape-row:hover .rtape-arrow { transform: translateX(3px); }
     @media (prefers-reduced-motion: reduce) {
-        .rtape-tape { animation: none; }
-    }
-    @media (max-width: 768px) {
-        .rtape-wrap { padding: 52px 0 56px; }
-        .rtape-head { padding: 0 24px; margin-bottom: 22px; }
-        .rtape-tape { padding: 0 24px; }
-        .rtape-card { width: 260px; }
+        .rtape-more, .rtape-card, .rtape-pic img, .rtape-row, .rtape-arrow { transition: none; }
+        .rtape-more:hover, .rtape-more:active, .rtape-card:hover, .rtape-card:hover .rtape-pic img,
+        .rtape-more:hover .rtape-arrow, .rtape-card:hover .rtape-arrow, .rtape-row:hover .rtape-arrow { transform: none; }
     }
 `;
 
 export default function HomepageBlogSection() {
     const hasPosts = HOMEPAGE_FEATURED_POSTS.length > 0;
     const items = hasPosts ? HOMEPAGE_FEATURED_POSTS : RESOURCE_GUIDES;
-
-    /* The -50% marquee needs two identical halves, and each half must be
-       wider than the viewport or the loop shows a gap. With few posts,
-       repeat the set inside each half. */
-    const repeatsPerHalf = Math.max(1, Math.ceil(6 / items.length));
-    const half = Array.from({ length: repeatsPerHalf }, () => items).flat();
-    const tape = [...half, ...half];
+    const [lead, ...rest] = items;
 
     return (
         <section className="rtape-wrap" aria-label="Career guides from the blog">
             <style>{css}</style>
 
-            <div className="rtape-head">
-                <div>
-                    <p className="rtape-eyeb">Career guides</p>
-                    <h2 className="rtape-h2 font-heading">From the blog</h2>
+            <div className="rtape-inner">
+                <div className="rtape-head">
+                    <div className="rtape-titles">
+                        <p className="rtape-eyeb">Career guides</p>
+                        <h2 className="rtape-h2">From the blog</h2>
+                    </div>
+                    <Link href={hasPosts ? '/blog' : '/resources'} className="rtape-more">
+                        {hasPosts ? 'More posts' : 'All resources'} <span className="rtape-arrow" aria-hidden="true">→</span>
+                    </Link>
                 </div>
-                <Link href={hasPosts ? '/blog' : '/resources'} className="rtape-more">
-                    {hasPosts ? 'More posts →' : 'All resources →'}
-                </Link>
-            </div>
 
-            <div className="rtape-row">
-                <div className="rtape-tape">
-                    {tape.map((post, i) => (
-                        <Link key={`${post.href}-${i}`} href={post.href} className="rtape-card"
-                            /* duplicate copies are decorative for the loop —
-                               hide them from the accessibility tree */
-                            aria-hidden={i >= items.length ? true : undefined}
-                            tabIndex={i >= items.length ? -1 : undefined}
-                        >
-                            <span className="rtape-chip" style={{ background: CHIP_FILLS[i % CHIP_FILLS.length] }}>
-                                {post.category}
+                <div className="rtape-body">
+                    <article className="rtape-lead">
+                        <Link href={lead.href} className="rtape-card">
+                            <span className="rtape-pic">
+                                <Image src={LEAD_PICTURE_SRC} alt="" fill sizes="(max-width: 960px) 100vw, 440px" />
                             </span>
-                            <h3 className="rtape-title font-heading">{post.title}</h3>
-                            <p className="rtape-desc">{post.description}</p>
-                            <span className="rtape-bar" aria-hidden="true">
-                                <span className="rtape-read">Read →</span>
-                            </span>
+                            <div className="rtape-lead-text">
+                                <span className="rtape-chip">{lead.category}</span>
+                                <h3 className="rtape-title">{lead.title}</h3>
+                                <p className="rtape-desc">{lead.description}</p>
+                                <span className="rtape-read" aria-hidden="true">
+                                    Read <span className="rtape-arrow">→</span>
+                                </span>
+                            </div>
                         </Link>
-                    ))}
+                    </article>
+
+                    {rest.length > 0 && (
+                        <ul className="rtape-list">
+                            {rest.map((post) => (
+                                <li key={post.href}>
+                                    <Link href={post.href} className="rtape-row">
+                                        <span className="rtape-row-top">
+                                            <span className="rtape-row-chip">{post.category}</span>
+                                            <span className="rtape-row-read" aria-hidden="true">
+                                                Read <span className="rtape-arrow">→</span>
+                                            </span>
+                                        </span>
+                                        <h3 className="rtape-row-title">{post.title}</h3>
+                                        <p className="rtape-row-desc">{post.description}</p>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
             </div>
         </section>

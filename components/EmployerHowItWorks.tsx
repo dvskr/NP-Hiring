@@ -14,10 +14,9 @@ const stagger = {
     visible: { transition: { staggerChildren: 0.15 } },
 };
 
-/* Bold thick-outline WebP set (commit 80c4759) served from an exact-DPR
-   size ladder: at 280px CSS the browser needs 280×DPR physical pixels and
-   finds an EXACT file for every standard Windows scaling (100%→280 …
-   250%→700) — painted 1:1, zero resampling, which keeps line art crisp.
+/* Bold thick-outline WebP set (commit 80c4759) served from a size ladder.
+   The Berry Editorial frame shows each drawing 208px wide, cropped to 4:3,
+   so the browser takes the 280 file at 100% scaling and 420 at 200%.
    DO NOT rewire these to the hand-authored .svg recreations (d869d87):
    they lost too much fidelity and were explicitly rejected by the owner. */
 const STEP_SIZES = [280, 350, 420, 490, 560, 630, 700, 840];
@@ -33,138 +32,168 @@ const STEPS = [
     { base: 'step-employer-track', title: 'Track & Hire', desc: 'See per-job views, apply clicks, and CTR in the analytics dashboard. Export CSV to your ATS or hiring spreadsheet anytime.' },
 ];
 
+/* Berry Editorial plum band (2026-12-07): cream words on #3A1626, the berry
+   CTA under the heading, and the four steps as two-up cards, each drawing in
+   a cream frame cropped to 4:3. Text on plum: #FFF8F2 (14.9:1), the eyebrow
+   and step labels #F6C9DA (10.8:1), body #EBD3DC (11.3:1). Focus rings on
+   plum are #F6C9DA so they show against the ground.
+
+   Static CSS only: no template interpolation in style blocks. */
 const css = `
     .ehw-wrap {
-        /* Diorama-style band: lighter sky field so the image tiles read as
-           cards, the same presentation pattern as the Top States dioramas. */
-        background-color: #D9EBF6;
-        position: relative;
-        overflow: hidden;
-        border-top: 1px solid rgba(0, 0, 0, 0.04);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        background: #3A1626;
+        color: #FFF8F2;
+        padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
     }
-    .ehw-wrap::before {
-        content: '';
-        position: absolute;
-        top: -200px;
-        left: -100px;
-        width: 500px;
-        height: 500px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(190,24,93,0.02) 0%, transparent 70%);
-        pointer-events: none;
+    .ehw-inner {
+        max-width: 1200px;
+        margin: 0 auto;
     }
-    .ehw-wrap::after {
-        content: '';
-        position: absolute;
-        bottom: -150px;
-        right: -80px;
-        width: 400px;
-        height: 400px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(190,24,93,0.02) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    .ehw-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 40px;
-    }
-    @media (max-width: 900px) {
-        .ehw-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
-    }
-    @media (max-width: 520px) {
-        .ehw-grid { grid-template-columns: 1fr; gap: 28px; }
-    }
-
-    .ehw-step {
-        position: relative;
+    .ehw-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
         text-align: center;
     }
+    .ehw-eyeb {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #F6C9DA;
+    }
+    .ehw-h2 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: clamp(36px, 3.75vw, 54px);
+        line-height: 1.05;
+        letter-spacing: -0.015em;
+        color: #FFF8F2;
+        text-wrap: balance;
+    }
+    .ehw-cta {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 54px;
+        box-sizing: border-box;
+        padding: 0 30px;
+        border-radius: 999px;
+        background: #B8185F;
+        color: #FFFFFF;
+        font-size: 16.5px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        box-shadow: 0 3px 0 #7E0F40, 0 14px 34px rgba(232, 82, 150, 0.32);
+        transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ehw-cta:hover { background: #9C134F; transform: translateY(-2px); }
+    .ehw-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 8px 18px rgba(232, 82, 150, 0.24); }
+    .ehw-cta:focus-visible { outline: 3px solid #F6C9DA; outline-offset: 3px; }
+    .ehw-arrow { display: inline-block; transition: transform 0.18s ease; }
+    .ehw-cta:hover .ehw-arrow { transform: translate(2px, -2px); }
 
-    /* Horizontal connecting line behind dots */
-    .ehw-line {
-        position: absolute;
-        top: 302px; /* image box 280 + dot margin 16 + half dot */
-        left: 12.5%;
-        right: 12.5%;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, rgba(0,0,0,0.06), rgba(0,0,0,0.06), transparent);
-        z-index: 0;
+    .ehw-grid {
+        list-style: none;
+        margin: clamp(30px, 2.8vw, 40px) 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+        gap: 22px 24px;
     }
-    @media (max-width: 900px) {
-        .ehw-line { display: none; }
+    .ehw-step {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px 24px;
+        padding: 14px;
+        border-radius: 28px;
+        background: rgba(255, 248, 242, 0.06);
+        border: 1px solid rgba(255, 248, 242, 0.12);
     }
-
-    /* Glowing dot */
-    .ehw-dot {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #BE185D, #9D174D);
-        box-shadow: 0 0 12px rgba(190,24,93,0.25);
-        margin: 16px auto;
-        position: relative;
-        z-index: 1;
+    .ehw-frame {
+        flex: 0 0 auto;
+        width: min(100%, 224px);
+        box-sizing: border-box;
+        padding: 8px;
+        border-radius: 22px;
+        background: #FFF8F2;
     }
-    .ehw-dot::after {
-        content: '';
-        position: absolute;
-        left: -4px;
-        top: -4px;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        border: 1px solid rgba(190,24,93,0.15);
-        animation: ehwPulse 2s ease-in-out infinite;
+    .ehw-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 15px;
+        background: #C7D8C5;
     }
-    @keyframes ehwPulse {
-        0%, 100% { transform: scale(1); opacity: 0.5; }
-        50% { transform: scale(1.5); opacity: 0; }
+    .ehw-body {
+        flex: 1 1 220px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
     }
-    @media (max-width: 768px) {
-        .ehw-inner { padding: 48px 20px !important; }
-        .ehw-inner h2 { font-size: 28px !important; margin-bottom: 40px !important; }
+    .ehw-num {
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #F6C9DA;
     }
-    @media (max-width: 520px) {
-        .ehw-inner { padding: 40px 16px !important; }
-        .ehw-inner h2 { font-size: 24px !important; margin-bottom: 32px !important; }
+    .ehw-title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 1.2;
+        color: #FFF8F2;
     }
-    /* B60: the infinite dot pulse is decorative — stop it for users who
-       prefer reduced motion (component-scoped styles aren't reachable from
-       the global gate at the end of globals.css). */
+    .ehw-text {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: #EBD3DC;
+    }
     @media (prefers-reduced-motion: reduce) {
-        .ehw-dot::after { animation: none; }
+        .ehw-cta, .ehw-arrow { transition: none; }
+        .ehw-cta:hover, .ehw-cta:active, .ehw-cta:hover .ehw-arrow { transform: none; }
     }
 
     /* Phone (760px and narrower), the phone restructure the owner approved
        on 2026-11-27: the four steps become a compact numbered list. The step
        drawings are left out (data-phone-hide, app/globals.css); they load
-       lazily, so a phone never fetches them. Each number is white on the
-       berry of the step dots (6:1). */
+       lazily, so a phone never fetches them. Each number is plum on a
+       #F6C9DA disc (10.8:1), and the "Step N" label steps aside. */
     @media (max-width: 760px) {
-        .ehw-grid { grid-template-columns: 1fr; gap: 16px; counter-reset: ehw-step; }
-        .ehw-step { counter-increment: ehw-step; text-align: left; min-height: 38px; padding-left: 52px; }
+        .ehw-grid { gap: 12px; counter-reset: ehw-step; }
+        .ehw-step {
+            counter-increment: ehw-step;
+            flex-wrap: nowrap;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 22px;
+        }
         .ehw-step::before {
             content: counter(ehw-step);
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 38px;
+            flex: 0 0 38px;
             height: 38px;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            background: linear-gradient(135deg, #BE185D, #9D174D);
-            color: #FFFFFF;
-            font-size: 16px;
-            font-weight: 800;
+            background: #F6C9DA;
+            color: #3A1626;
+            font-family: var(--font-heading);
+            font-size: 18px;
         }
-        .ehw-dot { display: none; }
-        .ehw-step p { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
-        .ehw-inner h2 { margin-bottom: 28px !important; }
+        .ehw-num { display: none; }
+        .ehw-body { flex: 1 1 auto; }
+        .ehw-title { font-size: 19px; }
     }
 `;
 
@@ -192,7 +221,7 @@ export default function EmployerHowItWorks({ promoActive: promoActiveProp }: Emp
 
     return (
         <LazyMotion features={domAnimation}>
-        <section className="ehw-wrap">
+        <section className="ehw-wrap" aria-labelledby="employer-steps-heading">
             <style>{css}</style>
 
             <m.div
@@ -200,120 +229,56 @@ export default function EmployerHowItWorks({ promoActive: promoActiveProp }: Emp
                 whileInView="visible"
                 viewport={{ once: true, margin: '-60px' }}
                 variants={stagger}
-                style={{ maxWidth: '1440px', margin: '0 auto', padding: '80px 48px', position: 'relative', zIndex: 1 }}
                 className="ehw-inner"
             >
-                {/* Header */}
-                <m.p
-                    variants={fadeUp}
-                    style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '12px' }}
-                >
-                    Built for hiring managers
-                </m.p>
-                <m.h2
-                    variants={fadeUp}
-                    className="font-lora"
-                    style={{ fontSize: '44px', fontWeight: 700, color: '#111827', margin: '0 0 64px', lineHeight: 1.15 }}
-                >
-                    How employers hire
-                </m.h2>
-
-                {/* Horizontal 4-step grid */}
-                <div style={{ position: 'relative' }}>
-                    <div className="ehw-line" />
-                    <div className="ehw-grid">
-                        {STEPS.map((step) => (
-                            /* Plain div, NOT m.div: a transform-animated ancestor can
-                               leave Chrome holding a stale low-res raster of the image
-                               (composited-layer caching), which reads as permanent blur.
-                               Crisp art beats an entrance fade. */
-                            <div key={step.title} className="ehw-step">
-                                {/* Diorama-style tile — identical treatment to the
-                                    Top States cards: rounded, image fills the card,
-                                    hard-edged shadow, hover lift. Left out on a
-                                    phone, where the step takes a number instead. */}
-                                <div
-                                    data-phone-hide=""
-                                    style={{
-                                        width: 280,
-                                        height: 280,
-                                        margin: '0 auto',
-                                        borderRadius: '24px',
-                                        overflow: 'hidden',
-                                        backgroundColor: '#D4E2D4',
-                                        /* hard-edged shadow — zero blur radius, so no
-                                           fuzzy halo bleeds around the artwork.
-                                           No hover motion by owner request: these are
-                                           static, non-interactive illustrations. */
-                                        boxShadow: '6px 6px 0 rgba(21,72,105,0.12)',
-                                    }}
-                                >
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src={`/images/how-it-works/${step.base}-560.webp`}
-                                        srcSet={stepSrcSet(step.base)}
-                                        sizes="280px"
-                                        alt={step.title}
-                                        width={280}
-                                        height={280}
-                                        style={{ objectFit: 'cover', width: '100%', height: '100%', display: 'block' }}
-                                        loading="lazy"
-                                        decoding="async"
-                                    />
-                                </div>
-
-                                {/* Glowing dot */}
-                                <div className="ehw-dot" />
-
-                                {/* Title */}
-                                <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
-                                    {step.title}
-                                </h4>
-
-                                {/* Description */}
-                                <p style={{ fontSize: '13px', color: '#4B5563', margin: 0, lineHeight: 1.55, maxWidth: '240px', marginLeft: 'auto', marginRight: 'auto' }}>
-                                    {step.desc}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
+                {/* Header, with the CTA right under it */}
+                <div className="ehw-head">
+                    <m.p variants={fadeUp} className="ehw-eyeb">
+                        Built for hiring managers
+                    </m.p>
+                    <m.h2 variants={fadeUp} id="employer-steps-heading" className="ehw-h2">
+                        How employers hire
+                    </m.h2>
+                    <m.div variants={fadeUp}>
+                        <Link href="/post-job" className="ehw-cta">
+                            {promoActive ? `Post a Job (Free Through ${config.promoEndsLabel})` : 'Post a Job'} <ArrowUpRight size={17} className="ehw-arrow" aria-hidden="true" />
+                        </Link>
+                    </m.div>
                 </div>
 
-                {/* CTA */}
-                <m.div variants={fadeUp} style={{ textAlign: 'center', marginTop: '56px' }}>
-                    <Link
-                        href="/post-job"
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            padding: '13px 32px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            color: '#fff',
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.08em',
-                            background: 'linear-gradient(135deg, #c05a7a, #e8788c)',
-                            borderRadius: '12px',
-                            boxShadow: '0 4px 20px rgba(200,90,120,0.3)',
-                            textDecoration: 'none',
-                            transition: 'transform 0.3s, box-shadow 0.3s',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-3px)';
-                            e.currentTarget.style.boxShadow = '0 8px 32px rgba(200,90,120,0.45)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'translateY(0)';
-                            e.currentTarget.style.boxShadow = '0 4px 20px rgba(200,90,120,0.3)';
-                        }}
-                    >
-                        {promoActive ? `Post a Job (Free Through ${config.promoEndsLabel})` : 'Post a Job'} <ArrowUpRight size={15} />
-                    </Link>
-                </m.div>
+                {/* Four steps, two up */}
+                <ol className="ehw-grid">
+                    {STEPS.map((step, i) => (
+                        /* Plain li, NOT m.li: a transform-animated ancestor can
+                           leave Chrome holding a stale low-res raster of the image
+                           (composited-layer caching), which reads as permanent blur.
+                           Crisp art beats an entrance fade. */
+                        <li key={step.title} className="ehw-step">
+                            {/* The drawing in a cream frame. Left out on a phone,
+                                where the step takes a number instead. */}
+                            <div className="ehw-frame" data-phone-hide="">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={`/images/how-it-works/${step.base}-560.webp`}
+                                    srcSet={stepSrcSet(step.base)}
+                                    sizes="208px"
+                                    alt={step.title}
+                                    width={208}
+                                    height={156}
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </div>
+                            <div className="ehw-body">
+                                <p className="ehw-num">Step {i + 1}</p>
+                                <h3 className="ehw-title">{step.title}</h3>
+                                <p className="ehw-text">{step.desc}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
             </m.div>
         </section>
-
         </LazyMotion>
     );
 }
