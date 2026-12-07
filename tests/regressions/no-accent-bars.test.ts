@@ -61,9 +61,14 @@ const KEPT: readonly Kept[] = [
     { file: 'app/admin/outreach/OutreachClient.tsx', snippet: 'borderBottom: active ?', count: 1, why: 'admin tabs: underline on the active tab' },
     { file: 'app/admin/users/page.tsx', snippet: 'borderBottom: active ?', count: 1, why: 'admin tabs: underline on the active tab' },
     { file: 'app/messages/page.tsx', snippet: 'borderLeft: activeConvId === conv.id ?', count: 1, why: 'inbox: marks the open conversation' },
-    // Form controls and focus.
-    { file: 'components/auth/authTokens.ts', snippet: 'borderBottom: `3px solid ${OXBLOOD}`', count: 1, why: "sign up: the name field's writing line is the input's own border" },
-    { file: 'components/auth/auth-pages.css', selector: '.nb-ground .nb-name-input:focus', count: 1, why: 'sign up: the name field thickens its line while it has focus' },
+    // Keys: buttons keep their depth edge; cards, callouts and headers do not.
+    { file: 'app/page.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'components/auth/HeaderAuth.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'components/EmployerHowItWorks.tsx', snippet: '0 3px 0 #7E0F40', count: 1, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'components/FeaturedJobs.tsx', snippet: '0 3px 0 #7E0F40', count: 1, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'components/Header.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'components/HomepageHero.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'components/phone-menu.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     // Step progress.
     { file: 'app/post-job/page.tsx', snippet: "flex: 1, height: '2px'", count: 1, why: 'post a job stepper: the line between two steps turns green once the step is done' },
     { file: 'app/jobs/edit/[token]/page.tsx', snippet: "flex: 1, height: '2px'", count: 1, why: 'edit a job stepper: the line between two steps turns green once the step is done' },

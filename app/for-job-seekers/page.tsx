@@ -11,9 +11,11 @@ import { getSiteStats } from '@/lib/site-stats';
 // evidence for every cell in its header (pattern: lib/employer-comparison.ts).
 import { SEEKER_COMPARISON_CHECKED_MONTH, SEEKER_COMPARISON_ROWS } from '@/lib/seeker-comparison';
 import {
-  ArrowRight, Search, Users, Briefcase, MapPin,
+  ArrowRight, Search, MapPin,
   Check, X, Star, DollarSign, Bell, Bookmark, FileText, SlidersHorizontal, BookOpen, Gift, Award,
 } from 'lucide-react';
+import './for-job-seekers.css';
+import './seeker-sections.css';
 
 export const revalidate = 3600;
 
@@ -40,29 +42,14 @@ export const metadata: Metadata = {
   alternates: { canonical: `${brand.baseUrl}/for-job-seekers` },
 };
 
-/* ═══ Design Tokens ═══ */
-const clayCard: React.CSSProperties = {
-  background: '#FFFFFF', borderRadius: '20px',
-  border: '1px solid rgba(255,255,255,0.5)',
-  boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
-
-const iconBg: React.CSSProperties = {
-  width: '48px',
-  height: '48px',
-  borderRadius: '12px',
-  background: '#D4E2D4',
-  color: '#1E3A5F',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginBottom: '16px',
-};
-
-const iconBgCentered: React.CSSProperties = {
-  ...iconBg,
-  margin: '0 auto 14px',
-};
+/*
+ * The colours a comparison cell carries in its own style attribute, so the
+ * rendered table can be checked for AA contrast without its stylesheet
+ * (tests/regressions/seeker-comparison-table.test.ts). The competitor
+ * headings sit on the cream table head; "Limited" sits on a white row.
+ */
+const COMPETITOR_HEAD_COLOUR = '#6B4655';
+const LIMITED_COLOUR = '#B45309';
 
 /* Hero figures come from the canonical cached SiteStat snapshot (the same
    source as the homepage), so the shared hero never shows two different
@@ -96,14 +83,14 @@ async function getStats() {
 function comparisonMark(value: true | false | 'partial', isUs: boolean) {
   if (value === true) return (
     <>
-      <Check size={16} aria-hidden="true" style={{ color: isUs ? '#BE185D' : '#64748B', display: 'block', margin: '0 auto' }} />
+      <Check size={17} strokeWidth={2.6} aria-hidden="true" className={isUs ? 'sk-yes sk-yes--us' : 'sk-yes'} />
       <span className="sr-only">Included</span>
     </>
   );
-  if (value === 'partial') return <span style={{ fontSize: '11px', color: '#B45309', fontWeight: 600 }}>Limited</span>;
+  if (value === 'partial') return <span className="sk-limited" style={{ color: LIMITED_COLOUR }}>Limited</span>;
   return (
     <>
-      <X size={16} aria-hidden="true" style={{ color: '#9CA3AF', display: 'block', margin: '0 auto' }} />
+      <X size={16} aria-hidden="true" className="sk-no" />
       <span className="sr-only">Not offered</span>
     </>
   );
@@ -138,27 +125,88 @@ const NEW_GRAD_GUIDES: readonly SeekerGuide[] = [
 function GuideList({ guides, numbered }: { guides: readonly SeekerGuide[]; numbered: boolean }) {
   const ListTag = numbered ? 'ol' : 'ul';
   return (
-    <ListTag style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+    <ListTag className="sk-guide-list">
       {guides.map((g, i) => (
         <li key={g.slug}>
-          <Link href={`/blog/${g.slug}`} className="emp-bento-card seeker-guide-link" style={{
-            ...clayCard, borderRadius: '14px', padding: '16px 20px', textDecoration: 'none',
-            display: 'grid', gridTemplateColumns: numbered ? '32px 1fr auto' : '1fr auto', gap: '14px', alignItems: 'center',
-          }}>
+          <Link
+            href={`/blog/${g.slug}`}
+            className={numbered ? 'emp-bento-card sk-guide sk-guide--numbered' : 'emp-bento-card sk-guide'}
+          >
             {numbered && (
-              <span aria-hidden="true" className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#BE185D' }}>{i + 1}</span>
+              <span aria-hidden="true" className="sk-guide__num">{i + 1}</span>
             )}
             <span>
-              <span style={{ display: 'block', fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '3px' }}>{g.title}</span>
-              <span style={{ display: 'block', fontSize: '13px', color: '#7A6A62', lineHeight: 1.5 }}>{g.covers}</span>
+              <span className="sk-guide__title">{g.title}</span>
+              <span className="sk-guide__covers">{g.covers}</span>
             </span>
-            <ArrowRight size={16} aria-hidden="true" style={{ color: '#BE185D' }} />
+            <ArrowRight size={17} aria-hidden="true" className="sk-guide__arrow" />
           </Link>
         </li>
       ))}
     </ListTag>
   );
 }
+
+/** The four work settings, each a soft-framed picture over its words. */
+const WORK_SETTINGS = [
+  { title: 'Remote / Telehealth', desc: 'See patients from anywhere via telehealth', href: '/jobs?mode=Remote', img: '/images/job-seekers/remote-telehealth.webp' },
+  { title: 'In-Person Clinical', desc: 'Hospital, clinic, and outpatient roles', href: '/jobs?mode=In-Person', img: '/images/job-seekers/clinical-inperson.webp' },
+  { title: 'Private Practice', desc: 'Start or join a private practice', href: '/resources/private-practice-guide', img: '/images/job-seekers/private-practice.webp' },
+  { title: 'Part-Time / PRN', desc: 'Flexible schedules and per diem', href: '/jobs?jobType=Part-Time', img: '/images/job-seekers/parttime-prn.webp' },
+] as const;
+
+/** The four career tools. `tone` picks the ground of the mat behind each icon. */
+const CAREER_TOOLS = [
+  {
+    title: `2026 ${brand.niche.short} Salary Guide`,
+    // D25 (2026-10-17): was "State-by-state salary data ... See what
+    // NPs actually earn". A state shows a median only above the
+    // publishing gate (components/tools/benchmark-model.ts), and the
+    // state figures are posted pay, not earnings.
+    desc: 'National pay data, posted pay by state where enough listings show it, experience-based ranges, and negotiation strategies.',
+    href: '/salary-guide',
+    IconComponent: DollarSign,
+    tone: 'blush',
+    cta: 'View Salary Data',
+  },
+  {
+    title: '50-State Licensure Guides',
+    // 2026-10-06: "processing times for every state" overclaimed;
+    // the series quotes a processing time only where a dated,
+    // cited licensing fact exists (lib/blog-license-guides.ts).
+    desc: 'Practice authority, the APRN licensure path and board links for every state, with dated licensing facts where we have verified them.',
+    href: '/resources',
+    IconComponent: BookOpen,
+    tone: 'leaf',
+    cta: 'Check Your State',
+  },
+  {
+    title: `${brand.niche.short} Career Blog`,
+    // 2026-10-06: "written by NPs for NPs" named an authorship the
+    // site cannot show (brand.editorial.author is unset; see
+    // config/brand.ts). The claim now matches /editorial-policy.
+    desc: 'Interview tips, resume advice, CE requirements, and industry trends, with cited figures that carry a source and a date.',
+    href: '/blog',
+    IconComponent: FileText,
+    tone: 'apricot',
+    cta: 'Read Articles',
+  },
+  {
+    title: 'Full Practice Authority Guide',
+    // CQ-13: the concept guide; each state's rule is on /scope-of-practice.
+    desc: 'What full practice authority means, and how full, reduced and restricted practice differ.',
+    href: '/resources/fpa-guide',
+    IconComponent: Award,
+    tone: 'leaf',
+    cta: 'Learn About FPA',
+  },
+] as const;
+
+const TOOL_MAT_CLASS: Record<(typeof CAREER_TOOLS)[number]['tone'], string> = {
+  blush: 'sk-tool__mat sk-tool__mat--blush',
+  leaf: 'sk-tool__mat sk-tool__mat--leaf',
+  apricot: 'sk-tool__mat sk-tool__mat--apricot',
+};
 
 export default async function ForJobSeekersPage() {
   const stats = await getStats();
@@ -176,75 +224,73 @@ export default async function ForJobSeekersPage() {
           SECTION 1: HERO (page-local, 2026-10-06)
           This page used to mount components/HomepageHero, so it carried the
           homepage's own H1 word for word: two URLs competing for one
-          heading. It now has its own H1, matched to its title, on the same
-          cream graph-paper stage as the homepage and /for-employers. The
-          search is a plain GET form to /jobs (the same q and location
-          parameters HomepageHero sends), so it works before any script runs.
+          heading. It now has its own H1, matched to its title. The search
+          is a plain GET form to /jobs (the same q and location parameters
+          HomepageHero sends), so it works before any script runs.
+          Berry Editorial (2026-12-07): a cream split, the heading in Young
+          Serif, the lede, the search bar with its berry pill, and the jump
+          for joy picture in a 32px frame on its own sage ground, shown no
+          larger than its pixels. The "For job seekers" eyebrow that sat
+          above the heading now heads the comparison below.
           ═══════════════════════════════════════════════════════════════ */}
-      <section
-        style={{
-          backgroundColor: '#F5F0EB',
-          backgroundImage:
-            'linear-gradient(rgba(122,28,43,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(122,28,43,0.07) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-          padding: '64px 0 72px',
-        }}
-      >
-        <div style={{ maxWidth: '880px', margin: '0 auto', padding: '0 20px', textAlign: 'center' }}>
-          <p style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#BE185D', margin: '0 0 16px' }}>
-            For job seekers
-          </p>
-          <h1 className="font-heading" style={{
-            fontSize: 'clamp(32px, 4.4vw, 52px)', fontWeight: 700, lineHeight: 1.08,
-            color: '#7A1C2B', margin: '0 0 18px', letterSpacing: '-0.01em',
-          }}>
-            Find Your Next {brand.niche.long} Role
-          </h1>
-          <p style={{ fontSize: '16px', color: '#5f4a50', lineHeight: 1.7, fontWeight: 600, margin: '0 auto 28px', maxWidth: '600px' }}>
-            Search {brand.niche.descriptor} and APRN jobs in every specialty, see pay whenever the employer posts it,
-            and use guides for every step from resume to first day.
-          </p>
+      <section className="sk-hero" aria-labelledby="sk-hero-heading">
+        <div className="sk-col">
+          <div className="sk-hero__grid">
+            <div>
+              <h1 id="sk-hero-heading" className="sk-hero__h1">
+                Find Your Next {brand.niche.long} Role
+              </h1>
+              <p className="sk-hero__lede">
+                Search {brand.niche.descriptor} and APRN jobs in every specialty, see pay whenever the employer posts it,
+                and use guides for every step from resume to first day.
+              </p>
 
-          <form action="/jobs" method="get" role="search" className="seeker-hero-search" style={{
-            display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center',
-            maxWidth: '720px', margin: '0 auto 22px',
-          }}>
-            <input
-              type="search"
-              name="q"
-              aria-label="Job title, specialty or keyword"
-              placeholder="Job title, specialty or keyword"
-              style={{
-                flex: '1 1 240px', minWidth: 0, padding: '14px 16px', fontSize: '15px',
-                border: '2px solid #7A1C2B', background: '#FFFFFF', color: '#1A2E35',
-              }}
-            />
-            <input
-              type="text"
-              name="location"
-              aria-label="City or state"
-              placeholder="City or state"
-              style={{
-                flex: '1 1 180px', minWidth: 0, padding: '14px 16px', fontSize: '15px',
-                border: '2px solid #7A1C2B', background: '#FFFFFF', color: '#1A2E35',
-              }}
-            />
-            <button type="submit" className="seeker-hero-submit" style={{
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              padding: '14px 26px', fontSize: '14px', fontWeight: 800,
-              textTransform: 'uppercase', letterSpacing: '0.05em',
-              color: '#fff', background: '#BE185D',
-              border: '2px solid #7A1C2B', boxShadow: '5px 5px 0 #7A1C2B', cursor: 'pointer',
-            }}>
-              <Search size={16} aria-hidden="true" /> Search jobs
-            </button>
-          </form>
+              <form action="/jobs" method="get" role="search" className="seeker-hero-search sk-search">
+                <div className="sk-search__field">
+                  <Search size={18} strokeWidth={2.4} aria-hidden="true" className="sk-search__icon" />
+                  <input
+                    type="search"
+                    name="q"
+                    aria-label="Job title, specialty or keyword"
+                    placeholder="Job title, specialty or keyword"
+                    className="sk-search__input"
+                  />
+                </div>
+                <div className="sk-search__field sk-search__field--place">
+                  <MapPin size={18} strokeWidth={2.4} aria-hidden="true" className="sk-search__icon" />
+                  <input
+                    type="text"
+                    name="location"
+                    aria-label="City or state"
+                    placeholder="City or state"
+                    className="sk-search__input"
+                  />
+                </div>
+                <button type="submit" className="sk-search__go">
+                  <Search size={16} aria-hidden="true" /> Search jobs
+                </button>
+              </form>
 
-          <p style={{ fontSize: '14px', color: '#5f4a50', margin: 0 }}>
-            <Link href="/job-alerts" style={{ color: '#7A1C2B', fontWeight: 700 }}>Set a job alert</Link>
-            {' '}or{' '}
-            <Link href="#seeker-guides" style={{ color: '#7A1C2B', fontWeight: 700 }}>read the job search guides</Link>
-          </p>
+              <p className="sk-hero__more">
+                <Link href="/job-alerts" className="sk-link">Set a job alert</Link>
+                {' '}or{' '}
+                <Link href="#seeker-guides" className="sk-link">read the job search guides</Link>
+              </p>
+            </div>
+
+            {/* The picture, nothing laid over it. A phone leaves it out
+                (globals.css: a frame holding only a call-to-action picture). */}
+            <div className="sk-hero__frame">
+              <Image
+                src="/images/job-seekers/cta-dream-role.webp"
+                alt={`Start your ${brand.niche.short} job search`}
+                width={280} height={280}
+                sizes="280px"
+                loading="eager"
+                className="sk-hero__img"
+              />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -252,59 +298,50 @@ export default async function ForJobSeekersPage() {
       <FeaturedJobsSection />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4: BENTO FEATURES — What You Get (warm cream)
+          SECTION 4: BENTO FEATURES, what you get, on blush: paper cards,
+          the two pictures on mats of their own sage ground, and the free
+          band as a leaf tint card across the grid.
           ═══════════════════════════════════════════════════════════════ */}
-      <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
-        <section style={{ maxWidth: '1000px', margin: '0 auto', padding: '80px 20px 56px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Free to Search · No Hidden Fees
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '48px' }}>
-            Your Job Search, Free
-          </h2>
+      <section className="sk-band sk-band--blush" aria-labelledby="sk-free-heading">
+        <div className="sk-col sk-col--narrow">
+          <div className="sk-head sk-head--center">
+            <p className="sk-eyebrow">Free to Search · No Hidden Fees</p>
+            <h2 id="sk-free-heading" className="sk-h2">Your Job Search, Free</h2>
+          </div>
 
-          {/* Bento Grid */}
-          <div className="seeker-bento" style={{
-            display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gridTemplateRows: 'auto', gap: '14px',
-          }}>
+          <div className="seeker-bento sk-bento">
             {/* ROW 1: Licensure Guides (8 cols) + Salary (4 cols). D25
                 (2026-10-17): the AI match scoring card that led this grid is
                 gone. No match score reaches a job seeker, and its picture
                 showed a match percentage, so neither can be reused. */}
-            <div className="seeker-bento-hero-3 emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden',
-              display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center',
-            }}>
-              <div style={{ padding: '32px 28px' }}>
-                <div style={iconBg}>
-                  <BookOpen size={24} />
+            <div className="seeker-bento-hero-3 emp-bento-card sk-card sk-card--split sk-span-8">
+              <div className="sk-card__body">
+                <div className="sk-tile">
+                  <BookOpen size={22} aria-hidden="true" />
                 </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>50-State Licensure Guides</h3>
-                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+                <h3 className="sk-h3 sk-h3--lg">50-State Licensure Guides</h3>
+                <p className="sk-card__text">
                   {/* D25 (2026-10-17): dropped "salary data" from this list. A
                       guide shows state pay only in its gated market snapshot
                       (components/blog/LicenseGuideMarketSnapshot.tsx). */}
                   Requirements, board links, practice authority, and step-by-step instructions for every state.
                 </p>
               </div>
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(145deg, #FFF7ED, #FFEDD5)', padding: '16px' }}>
-                <Image src="/images/job-seekers/bento-guides.webp" alt="50-state licensure guides" width={280} height={200} style={{ width: '100%', maxWidth: '280px', height: 'auto', borderRadius: '12px' }} quality={90} />
+              <div className="sk-mat sk-mat--guides">
+                <Image src="/images/job-seekers/bento-guides.webp" alt="50-state licensure guides" width={280} height={280} className="sk-mat__img" quality={90} />
               </div>
             </div>
 
-            <div className="seeker-bento-hero-2 emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden',
-              display: 'flex', flexDirection: 'column',
-            }}>
-              <div style={{ flex: '0 0 auto', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Image src="/images/job-seekers/bento-salary.webp" alt="Salary transparency" width={200} height={140} style={{ width: '100%', maxWidth: '200px', height: 'auto', borderRadius: '10px' }} quality={90} />
+            <div className="seeker-bento-hero-2 emp-bento-card sk-card sk-card--stack sk-span-4">
+              <div className="sk-mat sk-mat--salary sk-mat--top">
+                <Image src="/images/job-seekers/bento-salary.webp" alt="Salary transparency" width={280} height={280} className="sk-mat__img sk-mat__img--small" quality={90} />
               </div>
-              <div style={{ padding: '24px 22px', flex: 1 }}>
-                <div style={iconBg}>
-                  <DollarSign size={22} />
+              <div className="sk-card__body sk-card__body--tight">
+                <div className="sk-tile">
+                  <DollarSign size={22} aria-hidden="true" />
                 </div>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: '0 0 6px' }}>Salary Transparency</h3>
-                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: 0, lineHeight: 1.5 }}>
+                <h3 className="sk-h3">Salary Transparency</h3>
+                <p className="sk-card__text sk-card__text--small">
                   {/* Was "salary ranges on every listing": false whenever a
                       posting states no pay. Scoped to the policy llms.txt and
                       /editorial-policy state (2026-10-06). D25 (2026-10-17):
@@ -317,45 +354,45 @@ export default async function ForJobSeekersPage() {
             </div>
 
             {/* ROW 2: 4 compact cards (3 cols each) */}
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <Bell size={22} />
+            <div className="emp-bento-card sk-card sk-card--mini sk-span-3">
+              <div className="sk-tile">
+                <Bell size={22} aria-hidden="true" />
               </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Daily Job Alerts</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>New jobs matching your criteria, delivered to your inbox daily.</p>
+              <h3 className="sk-h3">Daily Job Alerts</h3>
+              <p className="sk-card__text sk-card__text--small">New jobs matching your criteria, delivered to your inbox daily.</p>
             </div>
 
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <SlidersHorizontal size={22} />
+            <div className="emp-bento-card sk-card sk-card--mini sk-span-3">
+              <div className="sk-tile">
+                <SlidersHorizontal size={22} aria-hidden="true" />
               </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Application Tracking</h3>
+              <h3 className="sk-h3">Application Tracking</h3>
               {/* D25 (2026-10-17): was "Track every application status from
                   Applied to Hired". Only an employer moves a status, and an
                   application finished on an employer's own site stays at
                   Applied (app/api/employer/applicants/route.ts). */}
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Your applications in one list, with any status updates from the employer.</p>
+              <p className="sk-card__text sk-card__text--small">Your applications in one list, with any status updates from the employer.</p>
             </div>
 
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <FileText size={22} />
+            <div className="emp-bento-card sk-card sk-card--mini sk-span-3">
+              <div className="sk-tile">
+                <FileText size={22} aria-hidden="true" />
               </div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>AI Resume Parser</h3>
+              <h3 className="sk-h3">AI Resume Parser</h3>
               {/* D25 (2026-10-17): was "AI fills in your profile instantly". A
                   parse can take minutes, and the profile changes only after
                   the seeker reviews a preview (app/api/resume/parse/route.ts). */}
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Upload your resume, check what AI reads from it, then add it to your profile.</p>
+              <p className="sk-card__text sk-card__text--small">Upload your resume, check what AI reads from it, then add it to your profile.</p>
             </div>
 
-            <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <div style={iconBgCentered}>
-                <Bookmark size={22} />
+            <div className="emp-bento-card sk-card sk-card--mini sk-span-3">
+              <div className="sk-tile">
+                <Bookmark size={22} aria-hidden="true" />
               </div>
               {/* D25 (2026-10-17): was "Save & Compare". Saved jobs have no
                   comparison feature. */}
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Saved Jobs</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Bookmark jobs and come back to them when you are ready to apply.</p>
+              <h3 className="sk-h3">Saved Jobs</h3>
+              <p className="sk-card__text sk-card__text--small">Bookmark jobs and come back to them when you are ready to apply.</p>
             </div>
 
             {/* ROW 3: the free band (12 cols), now that the Licensure card
@@ -366,63 +403,45 @@ export default async function ForJobSeekersPage() {
                 (app/api/autofill/_lib/quota.ts). 2026-11-07: "Free for Job
                 Seekers" became "Free to Search and Apply" with the table's
                 row, once the career guides at /guides went on sale from 2027. */}
-            <div className="seeker-bento-free emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 12',
-              padding: '24px 28px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px 24px',
-              background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-              border: '2px solid rgba(190,24,93,0.15)',
-            }}>
-              <div style={{ ...iconBg, background: 'rgba(190,24,93,0.1)', color: '#BE185D', marginBottom: 0, flexShrink: 0 }}>
-                <Gift size={22} />
+            <div className="seeker-bento-free emp-bento-card sk-card sk-free sk-span-12">
+              <div className="sk-tile sk-tile--paper">
+                <Gift size={22} aria-hidden="true" />
               </div>
-              <div style={{ flex: '1 1 260px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#831843', margin: '0 0 4px' }}>Free to Search and Apply</h3>
-                <p style={{ fontSize: '13px', color: '#BE185D', margin: 0, lineHeight: 1.6, fontWeight: 500 }}>
+              <div className="sk-free__words">
+                <h3 className="sk-h3 sk-h3--serif">Free to Search and Apply</h3>
+                <p className="sk-card__text">
                   No subscriptions. No premium tiers.
                 </p>
               </div>
-              <Link href="/jobs" className="seeker-cta-primary" style={{
-                padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px',
-                background: '#BE185D', color: '#fff', textDecoration: 'none',
-                display: 'inline-flex', alignItems: 'center', gap: '6px', width: 'fit-content',
-                boxShadow: '3px 3px 8px rgba(190,24,93,0.15)',
-              }}>
-                Start Searching <ArrowRight size={14} />
+              <Link href="/jobs" className="sk-btn sk-btn--berry sk-btn--small">
+                Start Searching <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 5: EXPLORE JOB TYPES (warm peach)
+          SECTION 5: EXPLORE JOB TYPES, on leaf tint: the heading on the
+          left, four paper cards with soft-framed pictures.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #FDE8D8 0%, #F5D0B5 40%, #FDE8D8 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#92400E', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Explore Opportunities
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '44px' }}>
-            Find Your Ideal Work Setting
-          </h2>
+      <section className="sk-band sk-band--leaf" aria-labelledby="sk-types-heading">
+        <div className="sk-col sk-col--narrow">
+          <div className="sk-head">
+            <p className="sk-eyebrow sk-eyebrow--leaf">Explore Opportunities</p>
+            <h2 id="sk-types-heading" className="sk-h2">Find Your Ideal Work Setting</h2>
+          </div>
 
-          <div className="seeker-types-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
-            {[
-              { title: 'Remote / Telehealth', desc: 'See patients from anywhere via telehealth', href: '/jobs?mode=Remote', img: '/images/job-seekers/remote-telehealth.webp' },
-              { title: 'In-Person Clinical', desc: 'Hospital, clinic, and outpatient roles', href: '/jobs?mode=In-Person', img: '/images/job-seekers/clinical-inperson.webp' },
-              { title: 'Private Practice', desc: 'Start or join a private practice', href: '/resources/private-practice-guide', img: '/images/job-seekers/private-practice.webp' },
-              { title: 'Part-Time / PRN', desc: 'Flexible schedules and per diem', href: '/jobs?jobType=Part-Time', img: '/images/job-seekers/parttime-prn.webp' },
-            ].map(t => (
-              <Link key={t.title} href={t.href} className="emp-bento-card" style={{
-                ...clayCard, padding: '0', overflow: 'hidden', textDecoration: 'none', display: 'block',
-              }}>
-                <div style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden' }}>
+          <div className="seeker-types-grid sk-types">
+            {WORK_SETTINGS.map(t => (
+              <Link key={t.title} href={t.href} className="emp-bento-card sk-card sk-card--link sk-type">
+                <div className="sk-type__pic">
                   <Image src={t.img} alt={t.title} fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" quality={90} />
                 </div>
-                <div style={{ padding: '20px 18px' }}>
-                  <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>{t.title}</h3>
-                  <p style={{ fontSize: '12px', color: '#7A6A62', margin: '0 0 10px', lineHeight: 1.5 }}>{t.desc}</p>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#BE185D' }}>Explore →</span>
+                <div className="sk-type__words">
+                  <h3 className="sk-h3">{t.title}</h3>
+                  <p className="sk-card__text sk-card__text--small">{t.desc}</p>
+                  <span className="sk-go">Explore →</span>
                 </div>
               </Link>
             ))}
@@ -431,52 +450,55 @@ export default async function ForJobSeekersPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 6: COMPARISON TABLE + CTA (slate)
+          SECTION 6: COMPARISON TABLE + CTA, on cream.
           D25 (2026-10-17): the rows come from lib/seeker-comparison.ts,
           which records why each cell is what it is. The markup is the
           audited /for-employers table: a caption that defines Limited,
           scoped headers, text for every icon, AA colours, and a dated
-          footnote with a correction link. The "Why Switch" eyebrow went
-          with the old rows: Indeed matches us in three of the five rows and
-          LinkedIn in one, so the table no longer argues for leaving either.
+          footnote with a correction link. The eyebrow that argued for
+          leaving the other two sites went with the old rows: Indeed matches
+          us in three of the five rows and LinkedIn in one, so the table no
+          longer argues for leaving either. The CTA card is blush; its
+          picture moved up to the hero (2026-12-07).
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '44px' }}>
-            How We Compare
-          </h2>
+      <section className="sk-band sk-band--cream" aria-labelledby="sk-compare-heading">
+        <div className="sk-col">
+          <div className="sk-head sk-head--center">
+            <p className="sk-eyebrow">For job seekers</p>
+            <h2 id="sk-compare-heading" className="sk-h2">How We Compare</h2>
+          </div>
 
-          <div className="seeker-compare-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '24px', alignItems: 'start' }}>
+          <div className="seeker-compare-grid sk-compare">
             {/* Comparison Table */}
-            <div className="seeker-compare-table" style={{ ...clayCard, padding: '0', overflow: 'hidden' }}>
+            <div className="seeker-compare-table sk-table-card">
               <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', tableLayout: 'fixed' }}>
+              <table className="sk-table">
                 <caption className="sr-only">
                   Feature comparison between {brand.name}, Indeed, and LinkedIn for {brand.niche.descriptor} job
                   seekers. &quot;Limited&quot; means the capability exists but is restricted, costs extra, or varies by plan.
                 </caption>
                 <thead>
-                  <tr style={{ background: 'linear-gradient(135deg, rgba(190,24,93,0.08), rgba(190,24,93,0.02))' }}>
-                    <th scope="col" style={{ width: '40%', padding: '16px 24px', textAlign: 'left', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Feature</th>
-                    <th scope="col" style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 800, color: '#BE185D', borderBottom: '2px solid rgba(190,24,93,0.2)', fontSize: '12px' }}>{brand.name}</th>
-                    <th scope="col" style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px' }}>Indeed</th>
-                    <th scope="col" style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px' }}>LinkedIn</th>
+                  <tr>
+                    <th scope="col" className="sk-table__feature-head">Feature</th>
+                    <th scope="col" className="sk-table__us-head">{brand.name}</th>
+                    <th scope="col" style={{ color: COMPETITOR_HEAD_COLOUR }}>Indeed</th>
+                    <th scope="col" style={{ color: COMPETITOR_HEAD_COLOUR }}>LinkedIn</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {SEEKER_COMPARISON_ROWS.map((row, i) => (
-                    <tr key={row.feature} style={{ background: i % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.015)' }}>
-                      <th scope="row" style={{ padding: '12px 24px', borderBottom: '1px solid rgba(0,0,0,0.04)', textAlign: 'left', fontWeight: 500 }}>
-                        <span style={{ color: '#1A2E35', fontWeight: 500 }}>{row.feature}</span>
-                        {row.note && <span style={{ display: 'block', fontSize: '11px', color: '#64748B', marginTop: '2px', fontWeight: 400 }}>{row.note}</span>}
+                  {SEEKER_COMPARISON_ROWS.map((row) => (
+                    <tr key={row.feature}>
+                      <th scope="row">
+                        <span className="sk-table__feature">{row.feature}</span>
+                        {row.note && <span className="sk-table__note">{row.note}</span>}
                       </th>
-                      <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)', background: 'rgba(190,24,93,0.03)' }}>
+                      <td className="sk-table__us">
                         {comparisonMark(row.us, true)}
                       </td>
-                      <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
+                      <td>
                         {comparisonMark(row.indeed, false)}
                       </td>
-                      <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
+                      <td>
                         {comparisonMark(row.linkedin, false)}
                       </td>
                     </tr>
@@ -486,12 +508,12 @@ export default async function ForJobSeekersPage() {
               </div>
               {/* Honesty footnote, as on /for-employers, plus the month the
                   competitor columns were last checked against their own pages. */}
-              <p style={{ fontSize: '11.5px', color: '#64748B', lineHeight: 1.6, margin: 0, padding: '14px 24px 18px', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-                <strong style={{ color: '#475569' }}>Limited</strong> means the capability exists but is restricted,
+              <p className="sk-table__foot">
+                <strong>Limited</strong> means the capability exists but is restricted,
                 costs extra, or varies by plan. The Indeed and LinkedIn columns describe their publicly documented
                 standard offerings as of {SEEKER_COMPARISON_CHECKED_MONTH}. These change often, so check their sites
                 before deciding. Spot something out of date?{' '}
-                <a href={`mailto:${brand.email.contact}`} style={{ color: '#BE185D', textDecoration: 'underline' }}>
+                <a href={`mailto:${brand.email.contact}`} className="sk-link">
                   Tell us
                 </a>{' '}
                 and we will correct it.
@@ -499,51 +521,25 @@ export default async function ForJobSeekersPage() {
             </div>
 
             {/* CTA Card */}
-            <div style={{
-              ...clayCard, padding: '0', overflow: 'hidden',
-              display: 'flex', flexDirection: 'column',
-            }}>
-              <div style={{
-                background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Image
-                  src="/images/job-seekers/cta-dream-role.webp"
-                  alt={`Start your ${brand.niche.short} job search`}
-                  width={280} height={220}
-                  style={{ width: '100%', maxWidth: '260px', height: 'auto', borderRadius: '14px' }}
-                quality={90} />
-              </div>
-              <div style={{ padding: '28px 24px' }}>
-                <h3 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>
-                  Ready to Find Your{' '}
-                  <span style={{ color: '#BE185D' }}>Dream Role</span>?
-                </h3>
-                <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: '0 0 20px' }}>
-                  {/* D25 (2026-10-17): "and get matched" rested on the removed
-                      match scoring row. 2026-11-07: "100% free" left with the
-                      career guides at /guides, sold from 2027; searching and
-                      applying stay free. */}
-                  Free to search and apply. No sign-up required to browse. Create a profile to apply.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <Link href="/jobs" className="seeker-cta-primary" style={{
-                    padding: '12px 24px', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
-                    background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
-                    textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    boxShadow: '4px 4px 12px rgba(190,24,93,0.2), inset 1px 1px 2px rgba(255,255,255,0.15)',
-                  }}>
-                    Browse Jobs <ArrowRight size={15} />
-                  </Link>
-                  <Link href="/salary-guide" className="seeker-cta-secondary" style={{
-                    padding: '12px 24px', borderRadius: '12px', fontWeight: 600, fontSize: '14px',
-                    background: '#fff', color: '#1A2E35', textDecoration: 'none',
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                    border: '1px solid rgba(0,0,0,0.08)', boxShadow: '2px 2px 6px rgba(0,0,0,0.04)',
-                  }}>
-                    <Star size={14} /> Salary Guide
-                  </Link>
-                </div>
+            <div className="sk-cta">
+              <h3 className="sk-cta__title">
+                Ready to Find Your{' '}
+                <span className="sk-cta__accent">Dream Role</span>?
+              </h3>
+              <p className="sk-cta__text">
+                {/* D25 (2026-10-17): "and get matched" rested on the removed
+                    match scoring row. 2026-11-07: "100% free" left with the
+                    career guides at /guides, sold from 2027; searching and
+                    applying stay free. */}
+                Free to search and apply. No sign-up required to browse. Create a profile to apply.
+              </p>
+              <div className="sk-cta__actions">
+                <Link href="/jobs" className="sk-btn sk-btn--berry">
+                  Browse Jobs <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link href="/salary-guide" className="sk-btn sk-btn--quiet">
+                  <Star size={15} aria-hidden="true" /> Salary Guide
+                </Link>
               </div>
             </div>
           </div>
@@ -551,27 +547,27 @@ export default async function ForJobSeekersPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 6b: JOB SEARCH GUIDES (cream). The application funnel in
-          order, then the two guides for new graduates.
+          SECTION 6b: JOB SEARCH GUIDES, on apricot. The application funnel
+          in order, then the two guides for new graduates.
           ═══════════════════════════════════════════════════════════════ */}
-      <section id="seeker-guides" aria-labelledby="seeker-guides-heading" style={{ background: '#FDFBF7', padding: '80px 20px', scrollMarginTop: '96px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Job Search Guides
-          </p>
-          <h2 id="seeker-guides-heading" className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>
-            From Application to First Day
-          </h2>
+      <section id="seeker-guides" aria-labelledby="seeker-guides-heading" className="sk-band sk-band--apricot sk-guides-band">
+        <div className="sk-col sk-col--narrow">
+          <div className="sk-head">
+            <p className="sk-eyebrow">Job Search Guides</p>
+            <h2 id="seeker-guides-heading" className="sk-h2">
+              From Application to First Day
+            </h2>
+          </div>
 
-          <div className="seeker-guides-grid" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '28px', alignItems: 'start' }}>
+          <div className="seeker-guides-grid sk-guides">
             <div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#7A1C2B', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}>
+              <h3 className="sk-guides__h3">
                 Apply, interview and start
               </h3>
               <GuideList guides={APPLICATION_GUIDES} numbered />
             </div>
             <div>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#7A1C2B', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}>
+              <h3 className="sk-guides__h3">
                 If you are a new graduate
               </h3>
               <GuideList guides={NEW_GRAD_GUIDES} numbered={false} />
@@ -581,87 +577,33 @@ export default async function ForJobSeekersPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 7: CAREER RESOURCES (clay cards on warm bg)
+          SECTION 7: CAREER RESOURCES, on cream: four paper cards, each
+          icon on a mat of its own ground (a phone keeps the words only).
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #FFF5EE 0%, #FDE8D8 50%, #FFF5EE 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Career Resources
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '44px' }}>
-            Tools Built for Your {brand.niche.short} Career
-          </h2>
+      <section className="sk-band sk-band--cream" aria-labelledby="sk-tools-heading">
+        <div className="sk-col sk-col--narrow">
+          <div className="sk-head sk-head--center">
+            <p className="sk-eyebrow">Career Resources</p>
+            <h2 id="sk-tools-heading" className="sk-h2">
+              Tools Built for Your {brand.niche.short} Career
+            </h2>
+          </div>
 
-          <div className="seeker-resource-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
-            {[
-              {
-                title: `2026 ${brand.niche.short} Salary Guide`,
-                // D25 (2026-10-17): was "State-by-state salary data ... See what
-                // NPs actually earn". A state shows a median only above the
-                // publishing gate (components/tools/benchmark-model.ts), and the
-                // state figures are posted pay, not earnings.
-                desc: 'National pay data, posted pay by state where enough listings show it, experience-based ranges, and negotiation strategies.',
-                href: '/salary-guide',
-                IconComponent: DollarSign,
-                iconColor: '#BE185D',
-                gradient: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                cta: 'View Salary Data',
-              },
-              {
-                title: '50-State Licensure Guides',
-                // 2026-10-06: "processing times for every state" overclaimed;
-                // the series quotes a processing time only where a dated,
-                // cited licensing fact exists (lib/blog-license-guides.ts).
-                desc: 'Practice authority, the APRN licensure path and board links for every state, with dated licensing facts where we have verified them.',
-                href: '/resources',
-                IconComponent: BookOpen,
-                iconColor: '#EA580C',
-                gradient: 'linear-gradient(145deg, #FFF7ED, #FFEDD5)',
-                cta: 'Check Your State',
-              },
-              {
-                title: `${brand.niche.short} Career Blog`,
-                // 2026-10-06: "written by NPs for NPs" named an authorship the
-                // site cannot show (brand.editorial.author is unset; see
-                // config/brand.ts). The claim now matches /editorial-policy.
-                desc: 'Interview tips, resume advice, CE requirements, and industry trends, with cited figures that carry a source and a date.',
-                href: '/blog',
-                IconComponent: FileText,
-                iconColor: '#4F46E5',
-                gradient: 'linear-gradient(145deg, #EEF2FF, #E0E7FF)',
-                cta: 'Read Articles',
-              },
-              {
-                title: 'Full Practice Authority Guide',
-                // CQ-13: the concept guide; each state's rule is on /scope-of-practice.
-                desc: 'What full practice authority means, and how full, reduced and restricted practice differ.',
-                href: '/resources/fpa-guide',
-                IconComponent: Award,
-                iconColor: '#D97706',
-                gradient: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)',
-                cta: 'Learn About FPA',
-              },
-            ].map(r => {
+          <div className="seeker-resource-grid sk-tools">
+            {CAREER_TOOLS.map(r => {
               const IconComp = r.IconComponent;
               return (
-                <Link key={r.title} href={r.href} className="emp-bento-card" style={{
-                  ...clayCard, padding: '0', overflow: 'hidden', textDecoration: 'none',
-                  display: 'grid', gridTemplateColumns: '100px 1fr', alignItems: 'center',
-                }}>
-                  <div style={{ background: r.gradient, padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                    <div style={{
-                      width: '52px', height: '52px', borderRadius: '14px', background: '#FFFFFF',
-                      color: r.iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 4px 10px rgba(0,0,0,0.06)',
-                    }}>
-                      <IconComp size={26} />
-                    </div>
+                <Link key={r.title} href={r.href} className="emp-bento-card sk-card sk-card--link sk-tool">
+                  <div className={TOOL_MAT_CLASS[r.tone]}>
+                    <span className="sk-tool__icon">
+                      <IconComp size={26} aria-hidden="true" />
+                    </span>
                   </div>
-                  <div style={{ padding: '20px 22px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>{r.title}</h3>
-                    <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: '0 0 10px', lineHeight: 1.55 }}>{r.desc}</p>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#BE185D', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      {r.cta} <ArrowRight size={12} />
+                  <div className="sk-tool__words">
+                    <h3 className="sk-h3">{r.title}</h3>
+                    <p className="sk-card__text sk-card__text--small">{r.desc}</p>
+                    <span className="sk-go">
+                      {r.cta} <ArrowRight size={13} aria-hidden="true" />
                     </span>
                   </div>
                 </Link>
@@ -670,91 +612,6 @@ export default async function ForJobSeekersPage() {
           </div>
         </div>
       </section>
-
-      {/* ═══ Responsive overrides ═══ */}
-      <style>{`
-        .seeker-cta-primary {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
-        }
-        .seeker-cta-primary:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 10px 32px rgba(190,24,93,0.35), inset 1px 1px 2px rgba(255,255,255,0.2) !important;
-          filter: brightness(1.05);
-        }
-        .seeker-cta-secondary {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-        .seeker-cta-secondary:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
-          border-color: rgba(190,24,93,0.3) !important;
-        }
-        .seeker-stat-pill {
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .seeker-stat-pill:hover {
-          transform: translateY(-2px) scale(1.02);
-          box-shadow: 6px 6px 20px rgba(0,0,0,0.1), -3px -3px 10px rgba(255,255,255,0.9) !important;
-        }
-        .seeker-hero-submit {
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .seeker-hero-submit:hover {
-          transform: translate(-2px, -2px);
-          box-shadow: 7px 7px 0 #7A1C2B !important;
-        }
-        .seeker-hero-submit:active {
-          transform: translate(3px, 3px);
-          box-shadow: 2px 2px 0 #7A1C2B !important;
-        }
-        .seeker-hero-search input:focus-visible,
-        .seeker-hero-submit:focus-visible,
-        .seeker-guide-link:focus-visible {
-          outline: 3px solid #BE185D;
-          outline-offset: 2px;
-        }
-        .seeker-guide-link {
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .seeker-guide-link:hover {
-          transform: translateX(3px);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .seeker-hero-submit, .seeker-guide-link { transition: none; }
-          .seeker-hero-submit:hover, .seeker-hero-submit:active, .seeker-guide-link:hover { transform: none; }
-        }
-        .seeker-compare-table tr {
-          transition: background 0.2s ease;
-        }
-        .seeker-compare-table tbody tr:hover {
-          background: rgba(190,24,93,0.04) !important;
-        }
-
-        @media (max-width: 768px) {
-          .seeker-compare-grid { grid-template-columns: 1fr !important; }
-          .seeker-guides-grid { grid-template-columns: 1fr !important; }
-          .seeker-hero-submit { flex: 1 1 100%; }
-          .seeker-types-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .seeker-resource-grid { grid-template-columns: 1fr !important; }
-          .seeker-bento { grid-template-columns: 1fr !important; }
-          .seeker-bento-hero-2, .seeker-bento-hero-3, .seeker-bento-free {
-            grid-column: span 1 !important;
-          }
-          .seeker-bento-hero-3 {
-            grid-template-columns: 1fr !important;
-          }
-          .seeker-bento > div { grid-column: span 1 !important; }
-        }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .seeker-bento { grid-template-columns: repeat(6, 1fr) !important; }
-          .seeker-bento-hero-3 { grid-column: span 6 !important; }
-          .seeker-bento-hero-2, .seeker-bento-free { grid-column: span 6 !important; }
-          .seeker-bento > div:not(.seeker-bento-hero-2):not(.seeker-bento-hero-3):not(.seeker-bento-free) {
-            grid-column: span 3 !important;
-          }
-          .seeker-types-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-      `}</style>
     </>
   );
 }

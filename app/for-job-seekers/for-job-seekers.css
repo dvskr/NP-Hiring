@@ -1,0 +1,583 @@
+/*
+ * /for-job-seekers in Berry Editorial (owner's pick, 2026-12-07): a cream
+ * hero split (the heading in Young Serif, the lede, the search bar with its
+ * berry pill, the jump for joy picture in a 32px frame), then sections on
+ * rotating grounds, each with its own layout: the free bento on blush, the
+ * work settings on leaf tint, then the comparison, the guides and the career
+ * tools (seeker-sections.css). Colours are the --be-* tokens in
+ * app/globals.css. Phones: app/phone-layout.css stacks the grids by their
+ * shared class names (seeker-bento, seeker-types-grid, seeker-resource-grid,
+ * seeker-compare-table), and globals.css leaves the hero picture out.
+ */
+
+/* ── Shared pieces ── */
+.sk-col {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.sk-col--narrow {
+  max-width: 1080px;
+}
+.sk-band {
+  box-sizing: border-box;
+  padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
+  color: var(--be-ink);
+}
+.sk-band--cream {
+  background: var(--be-cream);
+}
+.sk-band--blush {
+  background: var(--be-blush);
+}
+.sk-band--leaf {
+  background: var(--be-leaf-tint);
+}
+.sk-band--apricot {
+  background: var(--be-apricot);
+}
+.sk-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: clamp(28px, 2.8vw, 40px);
+}
+.sk-head--center {
+  align-items: center;
+  text-align: center;
+}
+.sk-eyebrow {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-berry);
+}
+.sk-eyebrow--leaf {
+  color: var(--be-leaf);
+}
+.sk-h2 {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.sk-link {
+  color: var(--be-berry);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.sk-link:hover {
+  color: var(--be-berry-hover);
+  text-decoration-thickness: 2px;
+}
+.sk-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--be-berry);
+}
+
+/* ── Pills: berry (main action) and quiet ── */
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.sk-btn--berry {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  box-shadow: var(--be-shadow-button);
+}
+.sk-btn--quiet {
+  background: var(--be-paper);
+  border: 1px solid #EFC3D4;
+  color: var(--be-ink);
+  box-shadow: 0 10px 22px rgba(184, 24, 95, 0.10);
+}
+.sk-btn--small {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+@media (hover: hover) {
+  .sk-btn:hover {
+    transform: translateY(-2px);
+  }
+  .sk-btn--berry:hover {
+    background: var(--be-berry-hover);
+  }
+  .sk-btn--quiet:hover {
+    background: var(--be-blush);
+  }
+}
+.sk-btn--berry:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
+}
+.sk-btn:focus-visible,
+.sk-card--link:focus-visible,
+.sk-guide:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.sk-link:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* ── Hero ── */
+.sk-hero {
+  box-sizing: border-box;
+  background: var(--be-cream);
+  color: var(--be-ink);
+  padding: clamp(20px, 2.4vw, 40px) clamp(20px, 5vw, 96px) clamp(52px, 4.6vw, 66px);
+}
+.sk-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 72px);
+}
+.sk-hero__h1 {
+  margin: 0 0 22px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.sk-hero__lede {
+  margin: 0 0 28px;
+  max-width: 34em;
+  font-size: clamp(16px, 1.15vw, 18.5px);
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.sk-hero__more {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+/* The picture is 280 pixels square: it sits at its own size, centred on a
+   frame of its own sage ground, so the frame can grow and the picture never
+   stretches. */
+.sk-hero__frame {
+  box-sizing: border-box;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--be-radius-frame);
+  overflow: hidden;
+  background: #C9D9C6;
+  box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
+}
+.sk-hero__img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+}
+
+/* ── The search bar: a white pill, two fields and the berry pill ── */
+.sk-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 660px;
+  margin: 0 0 18px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  box-shadow: 0 0 34px rgba(184, 24, 95, 0.08), 0 16px 38px rgba(58, 22, 38, 0.08);
+  transition: border-color 0.16s ease;
+}
+/* A search field draws no focus ring (owner's rule); the bar's edge turns
+   berry while a field has focus. The transparent outline is what Windows
+   high contrast mode paints. */
+.sk-search:focus-within {
+  border-color: var(--be-berry);
+}
+.sk-search__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 8px 0 16px;
+}
+.sk-search__field--place {
+  flex-grow: 0.6;
+  border-left: 1px solid var(--be-hairline);
+}
+.sk-search__icon {
+  flex-shrink: 0;
+  color: var(--be-berry);
+}
+.sk-search .sk-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 52px;
+  margin: 0;
+  padding: 0 2px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--be-ink);
+}
+.sk-search .sk-search__input:focus,
+.sk-search .sk-search__input:focus-visible {
+  outline: 3px solid transparent;
+  box-shadow: none;
+}
+.sk-search .sk-search__input::placeholder {
+  color: #7A5664;
+  opacity: 1;
+}
+.sk-search__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--be-berry);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--be-shadow-button);
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+@media (hover: hover) {
+  .sk-search__go:hover {
+    background: var(--be-berry-hover);
+    transform: translateY(-1px);
+  }
+}
+.sk-search__go:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
+}
+.sk-search__go:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+
+/* ── Paper cards ── */
+.sk-card {
+  box-sizing: border-box;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  border-radius: var(--be-radius-card);
+  box-shadow: var(--be-shadow-card);
+  color: var(--be-ink);
+}
+.sk-card--link {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+@media (hover: hover) {
+  .sk-card--link:hover {
+    transform: translateY(-4px);
+    border-color: #EFC3D4;
+    box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13);
+  }
+  .sk-card--link:hover .sk-go {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+}
+.sk-h3 {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-ink);
+}
+.sk-h3--lg,
+.sk-h3--serif {
+  margin-bottom: 8px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.sk-h3--lg {
+  font-size: 25px;
+  line-height: 1.15;
+}
+.sk-h3--serif {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.sk-card__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.sk-card__text--small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+.sk-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+.sk-tile--paper {
+  margin-bottom: 0;
+  background: var(--be-paper);
+  color: var(--be-berry);
+}
+
+/* ── The free bento ── */
+.sk-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+.sk-span-12 {
+  grid-column: span 12;
+}
+.sk-span-8 {
+  grid-column: span 8;
+}
+.sk-span-4 {
+  grid-column: span 4;
+}
+.sk-span-3 {
+  grid-column: span 3;
+}
+.sk-card--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+}
+.sk-card--stack {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sk-card--mini {
+  padding: 24px 20px;
+}
+.sk-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 30px 28px;
+}
+.sk-card__body--tight {
+  flex: 1;
+  justify-content: flex-start;
+  padding: 20px 22px 24px;
+}
+/* A mat on the picture's own sage ground, so the picture's edge disappears. */
+.sk-mat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px;
+  padding: 12px;
+  border-radius: 18px;
+}
+.sk-mat--guides {
+  background: #C2D5C1;
+}
+.sk-mat--salary {
+  background: #BBD3BC;
+}
+.sk-mat--top {
+  margin-bottom: 0;
+}
+.sk-mat__img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+}
+.sk-mat__img--small {
+  max-width: 200px;
+}
+.sk-free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 24px 28px;
+  background: var(--be-leaf-tint);
+  border-color: #C4E0CE;
+}
+.sk-free__words {
+  flex: 1 1 260px;
+}
+.sk-free .sk-h3--serif {
+  margin-bottom: 4px;
+}
+
+/* ── The work settings ── */
+.sk-types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.sk-type__pic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin: 10px 10px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #C1D5C2;
+}
+.sk-type__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
+
+/* ── Tablets ── */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .sk-bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .sk-bento > .sk-span-8,
+  .sk-bento > .sk-span-4,
+  .sk-bento > .sk-span-12 {
+    grid-column: span 6;
+  }
+  .sk-bento > .sk-span-3 {
+    grid-column: span 3;
+  }
+}
+/* Where the hero's word column is narrow, the keyword field takes a row of
+   its own, so its placeholder is read whole. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .sk-search {
+    flex-wrap: wrap;
+    border-radius: var(--be-radius-card);
+  }
+  .sk-search__field:first-child {
+    flex-basis: 100%;
+    border-bottom: 1px solid var(--be-hairline);
+  }
+  .sk-search__field--place {
+    border-left: none;
+  }
+}
+@media (max-width: 1023px) {
+  .sk-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-hero__frame {
+    justify-self: start;
+    max-width: 340px;
+  }
+  .sk-types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Phones (app/phone-layout.css adds its own rules under 761 pixels) ── */
+@media (max-width: 768px) {
+  .sk-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-bento > * {
+    grid-column: span 1;
+  }
+  .sk-card--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .sk-search {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 6px;
+    border-radius: var(--be-radius-card);
+  }
+  .sk-search__field {
+    padding: 0 12px;
+  }
+  .sk-search__field--place {
+    border-left: none;
+    border-top: 1px solid var(--be-hairline);
+  }
+  .sk-search__go {
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-btn,
+  .sk-search__go,
+  .sk-card--link {
+    transition: none;
+  }
+  .sk-btn:hover,
+  .sk-btn:active,
+  .sk-search__go:hover,
+  .sk-search__go:active,
+  .sk-card--link:hover {
+    transform: none !important;
+  }
+}

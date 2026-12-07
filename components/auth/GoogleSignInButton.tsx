@@ -42,7 +42,7 @@ export default function GoogleSignInButton({
       type="button"
       onClick={handleGoogleSignIn}
       disabled={loading}
-      className="nb-btn"
+      className="nb-btn nb-btn--quiet"
       style={{
         ...googleBtnStyle,
         opacity: loading ? 0.7 : 1,

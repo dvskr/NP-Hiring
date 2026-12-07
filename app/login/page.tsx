@@ -41,7 +41,7 @@ export default async function LoginPage({
     // the heading and the link to sign up.
     <Suspense
       fallback={
-        <AuthLayout heading={SIGN_IN_HEADING} picture="sign-in" kicker="Welcome back">
+        <AuthLayout heading={SIGN_IN_HEADING} picture="sign-in">
           <AuthFormWaiting />
         </AuthLayout>
       }

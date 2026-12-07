@@ -145,6 +145,17 @@ const decode = (html: string): string =>
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&');
 
+/** WCAG contrast ratio between two #RRGGBB colours. */
+function contrast(a: string, b: string): number {
+    const luminance = (hex: string): number => {
+        const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    };
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+}
+
 /** What a visitor reads in rendered HTML: the text, without scripts, styles or tags. */
 const textOf = (html: string): string =>
     decode(
@@ -350,7 +361,17 @@ describe('D25: /for-job-seekers renders the rows with the audited markup', () =>
             `Feature comparison between ${brand.name}, Indeed, and LinkedIn for ${brand.niche.descriptor} job seekers. "Limited" means the capability exists but is restricted, costs extra, or varies by plan.`,
         );
         expect(table.headers).toEqual(['Feature', brand.name, 'Indeed', 'LinkedIn']);
-        for (const th of table.headerHtml.slice(2)) expect(th).toContain('color:#64748B');
+        // Berry Editorial (2026-12-07): the competitor headings carry the
+        // muted plum ink, on the cream table head the page stylesheet draws.
+        // Both the colour and the ground are read, and the pair must pass AA.
+        const HEAD_INK = '#6B4655';
+        for (const th of table.headerHtml.slice(2)) expect(th).toContain(`color:${HEAD_INK}`);
+        const cream = read('app/globals.css').match(/--be-cream:\s*(#[0-9A-Fa-f]{6})/)?.[1] ?? '';
+        expect(cream).toMatch(/^#[0-9A-Fa-f]{6}$/);
+        const headRule = read('app/for-job-seekers/seeker-sections.css').match(/\.sk-table thead th \{([^}]*)\}/)?.[1] ?? '';
+        expect(headRule).toMatch(/background:\s*var\(--be-cream\);/);
+        expect(contrast(HEAD_INK, cream)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(HEAD_INK, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
         expect(table.html.match(/<th scope="row"/g) ?? []).toHaveLength(SEEKER_COMPARISON_ROWS.length);
         expect(html).toContain('<div style="overflow-x:auto"><table');
         // The old markup printed "Partial" in #F59E0B and greys in #94A3B8.

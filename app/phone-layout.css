@@ -316,8 +316,7 @@
   }
 
   /* ── The wRVU table's count column is narrower, so a code's description
-     has room. (The sign up form's highlights row wraps on its own now:
-     components/name-badge/name-badge.css.) ── */
+     has room. ── */
   .wrvu-table :is(th, td) {
     padding: 8px 6px !important;
   }

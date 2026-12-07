@@ -1,11 +1,18 @@
 /*
- * The sign in, sign up, forgot password and reset password pages in design A,
- * "Hello, my name is" (owner's choice, 2026-12-01): the frame
- * (AuthLayout.tsx) and the states of the form controls. The colours, the
- * ground, the badge and the chunky button states are in
- * components/name-badge/name-badge.css; each control's base look is inline,
- * in authTokens.ts. Below 1024 pixels the pages take their phone layout.
+ * The sign in, sign up, forgot password and reset password pages in Berry
+ * Editorial (owner's pick, 2026-12-07; of the sign in page: "Redesign it
+ * too"): the frame (AuthLayout.tsx) and the states of the form controls.
+ * Cream ground, plum ink, Young Serif headings over Onest, a picture in a
+ * 32px frame on a pale mat, the form on a white paper card, berry pills.
+ * No tilt, no stamp, no hard shadow. The colours are the --be-* tokens in
+ * app/globals.css; each control's base look is inline, in authTokens.ts.
+ * Below 1024 pixels the pages take their phone layout.
  */
+
+.nb-ground {
+  font-family: var(--font-inter), 'Onest', 'Segoe UI', system-ui, sans-serif;
+  color: var(--be-ink);
+}
 
 /* ── The frame ── */
 .nb-auth {
@@ -14,6 +21,7 @@
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+  background: var(--be-cream);
 }
 .nb-auth__top {
   display: flex;
@@ -25,6 +33,7 @@
 .nb-logo {
   display: inline-flex;
   align-items: center;
+  border-radius: 999px;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -37,62 +46,76 @@
 }
 .nb-logo__word {
   margin-left: -6px;
-  font-family: var(--nb-serif);
-  font-weight: 700;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
   font-size: 25px;
   line-height: 1;
   letter-spacing: -0.01em;
-  color: #3D2E24;
+  color: var(--be-ink);
 }
 .nb-logo__word em {
-  font-style: italic;
-  font-weight: 600;
-  color: var(--nb-berry);
+  font-style: normal;
+  color: var(--be-berry);
 }
 .nb-logo:focus-visible {
-  outline: 3px solid var(--nb-berry);
+  outline: 3px solid var(--be-berry);
   outline-offset: 3px;
   box-shadow: none;
 }
 .nb-auth__switch {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   font-size: 15px;
   font-weight: 500;
-  color: var(--nb-soft);
+  color: var(--be-muted);
 }
+/* "Create one" and "Sign in" at the top: a quiet cream pill with a hairline. */
 .nb-chip {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  height: 44px;
-  padding: 0 20px;
-  background: #FFFFFF;
-  border: 2px solid var(--nb-ox);
-  box-shadow: 4px 4px 0 var(--nb-ox);
-  color: var(--nb-ox);
-  font-weight: 800;
+  min-height: 46px;
+  padding: 0 21px;
+  border-radius: 999px;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  color: var(--be-ink);
+  font-size: 15.5px;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(58, 22, 38, 0.06);
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .nb-chip:hover {
-  color: var(--nb-ox);
+  background: var(--be-blush);
+  color: var(--be-berry);
+}
+@media (hover: hover) {
+  .nb-chip:hover {
+    transform: translateY(-2px);
+  }
+}
+.nb-chip:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+  box-shadow: none;
 }
 .nb-auth__main {
   flex: 1;
   width: 100%;
-  max-width: 1640px;
+  max-width: 1560px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 14px clamp(24px, 5vw, 96px) 34px;
+  padding: clamp(20px, 2.4vw, 40px) clamp(24px, 5vw, 96px) 48px;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
   gap: clamp(36px, 5vw, 96px);
 }
 .nb-auth--wide .nb-auth__main {
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
 }
 .nb-auth__intro {
   display: flex;
@@ -102,49 +125,50 @@
 }
 .nb-auth__h1 {
   margin: 0;
-  font-family: var(--nb-serif);
-  font-weight: 700;
-  font-size: clamp(46px, 5vw, 86px);
-  line-height: 0.98;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  color: var(--nb-ox);
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(44px, 4.8vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
 }
 .nb-auth--wide .nb-auth__h1 {
-  font-size: clamp(44px, 4.5vw, 78px);
+  font-size: clamp(42px, 4.4vw, 76px);
 }
-/* The heading's stamped words, tilted a little and stamped in, as on the
-   home page. */
-.nb-stamp {
+/* The heading's accent words: berry on a soft blush highlight, upright, as
+   the home page's role word. */
+.nb-accent {
   display: inline-block;
-  padding: 0.02em 0.16em 0.06em;
-  background: var(--nb-berry);
-  color: #FFFFFF;
-  transform: rotate(-1.2deg);
-  animation: nb-stamp 0.5s 0.15s both;
-}
-@keyframes nb-stamp {
-  0% { transform: rotate(-1.2deg) scale(1.5); opacity: 0; }
-  55% { transform: rotate(-1.2deg) scale(0.94); opacity: 1; }
-  100% { transform: rotate(-1.2deg) scale(1); opacity: 1; }
+  padding: 0 0.22em 0.06em;
+  border-radius: 0.28em;
+  background: var(--be-blush);
+  color: var(--be-berry);
 }
 .nb-auth__line {
   margin: 0;
+  max-width: 34em;
   font-size: 18px;
-  line-height: 1.5;
-  font-weight: 500;
-  color: var(--nb-soft);
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--be-muted);
   text-wrap: pretty;
+}
+/* The picture: a 32px frame on a pale mat, nothing laid over it. */
+.nb-auth__mat {
+  box-sizing: border-box;
+  padding: clamp(12px, 1.3vw, 20px);
+  border-radius: calc(var(--be-radius-frame) + clamp(12px, 1.3vw, 20px));
 }
 .nb-auth__picture {
   box-sizing: border-box;
-  height: clamp(320px, 46vh, 560px);
-  border: 3px solid var(--nb-ox);
-  box-shadow: 10px 10px 0 var(--nb-ox);
+  height: clamp(300px, 44vh, 540px);
+  border-radius: var(--be-radius-frame);
   overflow: hidden;
+  box-shadow: 0 22px 44px rgba(58, 22, 38, 0.10);
 }
 .nb-auth--wide .nb-auth__picture {
-  height: clamp(300px, 46vh, 540px);
+  height: clamp(280px, 42vh, 520px);
 }
 .nb-auth__picture img {
   display: block;
@@ -152,52 +176,100 @@
   height: 100%;
   object-fit: cover;
 }
-.nb-auth__badge {
+/* The form on a white paper card. */
+.nb-auth__card {
+  box-sizing: border-box;
   width: 100%;
-  max-width: 560px;
+  max-width: 540px;
   justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(26px, 2.4vw, 38px) clamp(24px, 2.4vw, 38px) clamp(24px, 2.2vw, 32px);
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  box-shadow: 0 26px 52px rgba(58, 22, 38, 0.08);
 }
-.nb-auth--wide .nb-auth__badge {
-  max-width: 720px;
+.nb-auth--wide .nb-auth__card {
+  max-width: 700px;
 }
 .nb-auth__switch-in {
   display: none;
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--nb-soft);
+  color: var(--be-muted);
   text-align: center;
 }
 .nb-legal {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.6;
-  color: #5A4A42;
+  color: #6B4655;
   text-align: center;
+}
+
+/* ── Buttons: the berry pill (main action) and the quiet pill (Google, go
+   to login). Lift 2px on hover, press down when clicked, a berry ring on
+   keyboard focus. The shadows live here, never inline, so the states win. ── */
+.nb-btn {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+.nb-btn--berry {
+  box-shadow: var(--be-shadow-button);
+}
+.nb-btn--quiet {
+  box-shadow: 0 8px 18px rgba(58, 22, 38, 0.06);
+}
+@media (hover: hover) {
+  .nb-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .nb-btn--berry:hover:not(:disabled) {
+    background: var(--be-berry-hover) !important;
+  }
+  .nb-btn--quiet:hover:not(:disabled) {
+    background: var(--be-blush) !important;
+    border-color: #E9B9CB !important;
+  }
+}
+.nb-btn--berry:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
+}
+.nb-btn--quiet:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(58, 22, 38, 0.06);
+}
+.nb-btn:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.nb-btn:disabled {
+  cursor: not-allowed;
 }
 
 /* ── Links and text buttons ── */
 .nb-link {
-  color: var(--nb-berry-dark);
+  color: var(--be-berry);
   font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .nb-link--strong {
-  font-weight: 800;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1.5px;
 }
 .nb-link:hover {
-  color: var(--nb-berry-dark);
-  text-decoration-thickness: 3px;
+  color: var(--be-berry-hover);
+  text-decoration-thickness: 2px;
 }
 .nb-link--quiet {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 14.5px;
   text-decoration: none;
 }
 .nb-link--quiet:hover {
@@ -212,61 +284,70 @@
   padding: 0 4px;
   border: none;
   background: none;
-  color: var(--nb-berry-dark);
-  font-size: 14px;
-  font-weight: 800;
+  color: var(--be-berry);
+  font-size: 14.5px;
+  font-weight: 700;
   cursor: pointer;
 }
 .nb-text-btn:hover:not(:disabled) {
+  color: var(--be-berry-hover);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 .nb-text-btn:disabled {
-  color: var(--nb-soft);
+  color: var(--be-muted);
   cursor: not-allowed;
 }
 .nb-link:focus-visible,
 .nb-text-btn:focus-visible {
-  outline: 3px solid var(--nb-berry);
+  outline: 3px solid var(--be-berry);
   outline-offset: 2px;
+  border-radius: 4px;
   box-shadow: none;
 }
 
-/* ── The Job Seeker / Employer switch ── */
+/* ── The Job Seeker / Employer switch: two halves of one cream pill; the
+   chosen half is a white pill with berry words. ── */
 .nb-roles {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border: 2px solid var(--nb-ox);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--be-cream);
+  border: 1px solid var(--be-hairline);
 }
 .nb-role {
-  height: 46px;
+  height: 44px;
   margin: 0;
   padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
-  background: #FFFFFF;
-  color: var(--nb-ox);
-  font-size: 14px;
-  font-weight: 800;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--be-muted);
+  font-size: 14.5px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.14s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .nb-role[aria-pressed='true'] {
-  background: var(--nb-mint);
+  background: var(--be-paper);
+  border-color: var(--be-hairline);
+  color: var(--be-berry);
+  box-shadow: 0 6px 14px rgba(58, 22, 38, 0.08);
 }
 .nb-role[aria-pressed='false']:hover {
-  background: var(--nb-blush);
-}
-.nb-role:active {
-  background: var(--nb-mint);
+  background: var(--be-blush);
+  color: var(--be-ink);
 }
 .nb-role:focus-visible {
-  outline: 3px solid var(--nb-berry);
-  outline-offset: -6px;
+  outline: 3px solid var(--be-berry);
+  outline-offset: 1px;
   box-shadow: none;
 }
 
@@ -274,61 +355,54 @@
 .nb-or {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--nb-ox);
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--be-muted);
 }
 .nb-or__line {
   flex: 1;
-  height: 2px;
-  background: var(--nb-ox);
-  opacity: 0.25;
+  height: 1px;
+  background: var(--be-hairline);
 }
 
-/* ── Fields ── */
+/* ── Fields: a berry ring while a field has focus (a visible focus ring
+   stays on every form field; the no ring rule is for search fields only). ── */
 .nb-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   margin: 0;
 }
 .nb-ground .nb-input::placeholder {
-  color: #7B686C;
+  color: #7A5664;
   opacity: 1;
 }
-/* A berry offset shadow marks the field in use; the transparent outline is
-   what Windows high contrast mode paints. */
+.nb-ground .nb-input:hover {
+  border-color: var(--be-muted) !important;
+}
 .nb-ground .nb-input:focus {
-  outline: 3px solid transparent;
-  box-shadow: 4px 4px 0 var(--nb-berry) !important;
-}
-.nb-ground .nb-name-input::placeholder {
-  color: #8C6F78;
-  opacity: 1;
-}
-.nb-ground .nb-name-input:focus {
-  outline: 3px solid transparent;
-  border-bottom-color: var(--nb-berry) !important;
-  box-shadow: 0 3px 0 var(--nb-berry) !important;
+  border-color: var(--be-berry) !important;
+  outline: 3px solid var(--be-berry);
+  outline-offset: 2px;
+  box-shadow: none !important;
 }
 .nb-eye:hover {
-  background: var(--nb-blush) !important;
+  background: var(--be-blush) !important;
+  color: var(--be-berry) !important;
 }
 .nb-eye:focus-visible {
-  outline: 3px solid var(--nb-berry);
-  outline-offset: -6px;
+  outline: 3px solid var(--be-berry);
+  outline-offset: -4px;
   box-shadow: none;
 }
 .nb-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px 20px;
+  gap: 16px 20px;
 }
 .nb-pair--tight {
-  gap: 14px 16px;
+  gap: 16px;
 }
 .nb-pair__full {
   grid-column: 1 / -1;
@@ -348,24 +422,24 @@
   gap: 0 16px;
 }
 .nb-optin__row + .nb-optin__row {
-  border-top: 2px solid rgba(122, 28, 43, 0.25);
+  border-top: 1px solid #CFE5D7;
 }
 .nb-check {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--nb-ox);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--be-ink);
   cursor: pointer;
 }
 .nb-check--note {
   align-items: flex-start;
   padding: 12px 0;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.45;
-  color: var(--nb-soft);
+  color: var(--be-ink-2);
 }
 .nb-check--note input {
   margin-top: 1px !important;
@@ -376,12 +450,12 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--nb-berry);
+  accent-color: var(--be-berry);
   cursor: pointer;
 }
 .nb-check input:focus-visible,
 .nb-radio input:focus-visible {
-  outline: 3px solid var(--nb-berry);
+  outline: 3px solid var(--be-berry);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -394,13 +468,13 @@
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: var(--nb-ox);
+  color: var(--be-ink);
   cursor: pointer;
 }
 
-/* ── Results and waiting states inside the badge ── */
+/* ── Results and waiting states inside the card ── */
 .nb-done {
   display: flex;
   flex-direction: column;
@@ -413,43 +487,46 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: var(--nb-mint);
-  border: 2px solid var(--nb-ox);
-  box-shadow: 4px 4px 0 var(--nb-ox);
-  color: var(--nb-ox);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
 }
 .nb-done__tile--alert {
-  background: var(--nb-pink);
+  background: var(--be-blush);
+  color: var(--be-berry);
 }
 .nb-done__title {
   margin: 4px 0 0;
-  font-family: var(--nb-serif);
-  font-weight: 700;
-  font-size: 26px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 28px;
   line-height: 1.15;
-  color: var(--nb-ox);
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+  text-wrap: balance;
 }
 .nb-done__text {
   margin: 0;
-  font-size: 15px;
+  font-size: 15.5px;
   line-height: 1.55;
-  color: var(--nb-soft);
+  color: var(--be-muted);
 }
 .nb-done__text strong {
-  color: var(--nb-ink);
+  color: var(--be-ink);
   overflow-wrap: anywhere;
 }
 .nb-wait {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .nb-wait__bar {
-  height: 50px;
-  background: rgba(122, 28, 43, 0.06);
-  border: 2px solid rgba(122, 28, 43, 0.12);
+  height: 52px;
+  border-radius: 14px;
+  background: var(--be-cream);
+  border: 1px solid var(--be-hairline);
 }
 .nb-spin {
   animation: nb-spin 0.9s linear infinite;
@@ -466,7 +543,7 @@
   }
 }
 
-/* ── Phones and tablets: one column, no picture, the switch inside the badge ── */
+/* ── Phones and tablets: one column, no picture, the switch inside the card ── */
 @media (max-width: 1023px) {
   .nb-auth__top {
     justify-content: center;
@@ -487,37 +564,36 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
+    gap: 18px;
     max-width: 600px;
-    padding: 16px 18px 30px;
+    padding: 14px 18px 32px;
   }
   .nb-auth--wide .nb-auth__main {
     max-width: 680px;
   }
   .nb-auth__intro {
-    gap: 12px;
+    gap: 10px;
   }
   .nb-auth__h1,
   .nb-auth--wide .nb-auth__h1 {
-    font-size: 38px;
+    font-size: 40px;
     text-align: center;
-    text-wrap: balance;
   }
   .nb-auth__line {
+    max-width: none;
     font-size: 16px;
     text-align: center;
   }
   .nb-auth__line--wide-only,
-  .nb-auth__picture {
+  .nb-auth__mat {
     display: none;
   }
-  .nb-auth__badge,
-  .nb-auth--wide .nb-auth__badge {
+  .nb-auth__card,
+  .nb-auth--wide .nb-auth__card {
     justify-self: auto;
     width: auto;
     max-width: none;
-    margin-right: 8px;
-    box-shadow: 8px 8px 0 var(--nb-ox);
+    padding: 24px 20px 22px;
   }
   .nb-auth__switch-in {
     display: block;
@@ -532,11 +608,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nb-stamp,
   .nb-spin {
     animation: none;
   }
-  .nb-role {
+  .nb-role,
+  .nb-chip,
+  .nb-btn {
     transition: none;
+  }
+  .nb-chip:hover,
+  .nb-btn:hover:not(:disabled),
+  .nb-btn:active:not(:disabled) {
+    transform: none !important;
   }
 }

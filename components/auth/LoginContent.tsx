@@ -150,7 +150,6 @@ export default function LoginContent() {
         : role === 'employer' ? EMPLOYER_LINE : SEEKER_LINE}
       lineOnPhone={applyLine}
       picture="sign-in"
-      kicker="Welcome back"
       switchTo={{
         question: "Don't have an account?",
         label: 'Create one',
@@ -227,7 +226,7 @@ export default function LoginContent() {
         </div>
 
         {/* Submit */}
-        <button type="submit" disabled={loading} className="nb-btn" style={ctaButtonStyle(loading)}>
+        <button type="submit" disabled={loading} className="nb-btn nb-btn--berry" style={ctaButtonStyle(loading)}>
           {loading ? (
             <><Loader2 size={20} className="nb-spin" aria-hidden="true" /> Signing in...</>
           ) : (

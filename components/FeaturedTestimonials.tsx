@@ -142,7 +142,7 @@ export default async function FeaturedTestimonials({ variant = 'section' }: Feat
                             <blockquote style={{ margin: 0, fontSize: '13.5px', color: '#4A3A40', lineHeight: 1.6 }}>
                                 &ldquo;{t.content}&rdquo;
                             </blockquote>
-                            <figcaption style={{ fontSize: '12px', fontWeight: 700, color: '#7A1C2B' }}>
+                            <figcaption style={{ fontSize: '12px', fontWeight: 700, color: '#3A1626' }}>
                                 {formatAttribution(t.employerName, t.displayAs)}
                             </figcaption>
                         </figure>
@@ -180,7 +180,7 @@ export default async function FeaturedTestimonials({ variant = 'section' }: Feat
                             <blockquote style={{ margin: 0, fontSize: '14.5px', color: '#4A3A40', lineHeight: 1.7 }}>
                                 &ldquo;{t.content}&rdquo;
                             </blockquote>
-                            <figcaption style={{ marginTop: 'auto', fontSize: '13px', fontWeight: 700, color: '#7A1C2B' }}>
+                            <figcaption style={{ marginTop: 'auto', fontSize: '13px', fontWeight: 700, color: '#3A1626' }}>
                                 {formatAttribution(t.employerName, t.displayAs)}
                             </figcaption>
                         </figure>

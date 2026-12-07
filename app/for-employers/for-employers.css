@@ -1,0 +1,799 @@
+/*
+ * /for-employers in Berry Editorial (owner's pick, 2026-12-07): a cream hero
+ * split with the receipt ticket under it, then sections on rotating grounds
+ * (blush bento, cream comparison, leaf-tint guides, apricot benchmark, cream
+ * questions). Colours are the --be-* tokens in app/globals.css; phones stack
+ * the grids through app/phone-layout.css by their shared class names.
+ */
+
+/* ── Shared pieces ── */
+.fe-col {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.fe-col--narrow {
+  max-width: 1080px;
+}
+.fe-col--slim {
+  max-width: 860px;
+}
+.fe-band {
+  box-sizing: border-box;
+  padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
+  color: var(--be-ink);
+}
+.fe-band--cream {
+  background: var(--be-cream);
+}
+.fe-band--blush {
+  background: var(--be-blush);
+}
+.fe-band--leaf {
+  background: var(--be-leaf-tint);
+}
+.fe-band--apricot {
+  background: var(--be-apricot);
+}
+.fe-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: clamp(28px, 2.8vw, 40px);
+}
+.fe-head--center {
+  align-items: center;
+  text-align: center;
+}
+.fe-head--split {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+.fe-head--split > div,
+.fe-faq__head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fe-eyebrow {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-berry);
+}
+.fe-eyebrow--leaf {
+  color: var(--be-leaf);
+}
+.fe-h2 {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.fe-intro {
+  margin: 0;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.fe-link {
+  color: var(--be-berry);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.fe-link:hover {
+  color: var(--be-berry-hover);
+  text-decoration-thickness: 2px;
+}
+.fe-link--more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15.5px;
+  white-space: nowrap;
+}
+.fe-center-link {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 15.5px;
+}
+
+/* ── Pills: berry (main action) and quiet ── */
+.fe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.fe-btn--berry {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  box-shadow: var(--be-shadow-button);
+}
+.fe-btn--quiet {
+  background: var(--be-paper);
+  border: 1px solid #EFC3D4;
+  color: var(--be-ink);
+  box-shadow: 0 10px 22px rgba(184, 24, 95, 0.10);
+}
+.fe-btn--small {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+@media (hover: hover) {
+  .fe-btn:hover {
+    transform: translateY(-2px);
+  }
+  .fe-btn--berry:hover {
+    background: var(--be-berry-hover);
+  }
+  .fe-btn--quiet:hover {
+    background: var(--be-blush);
+  }
+}
+.fe-btn--berry:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
+}
+.fe-btn--quiet:active {
+  transform: translateY(1px);
+}
+.fe-btn:focus-visible,
+.fe-link:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.fe-link:focus-visible {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* ── Hero ── */
+.fe-hero {
+  box-sizing: border-box;
+  background: var(--be-cream);
+  color: var(--be-ink);
+  padding: clamp(20px, 2.4vw, 40px) clamp(20px, 5vw, 96px) clamp(52px, 4.6vw, 66px);
+}
+.fe-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 72px);
+}
+.fe-hero__h1 {
+  margin: 0 0 22px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(42px, 4.9vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.fe-hero__lede {
+  margin: 0 0 30px;
+  max-width: 34em;
+  font-size: clamp(16px, 1.15vw, 18.5px);
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.fe-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.fe-hero__frame {
+  box-sizing: border-box;
+  justify-self: end;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--be-radius-frame);
+  overflow: hidden;
+  background: #C8D8C5;
+  box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
+}
+.fe-hero__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── The receipt: a white paper ticket in three parts ── */
+.fe-receipt {
+  box-sizing: border-box;
+  margin-top: clamp(36px, 3.6vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  border-radius: var(--be-radius-card);
+  box-shadow: var(--be-shadow-card);
+  overflow: hidden;
+}
+.fe-receipt__head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 28px;
+  border-right: 1px solid var(--be-hairline);
+}
+.fe-receipt__title {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--be-ink);
+}
+.fe-receipt__note {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--be-muted);
+}
+.fe-receipt__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 0 24px;
+  margin: 0;
+  padding: 18px 28px;
+  list-style: none;
+}
+.fe-receipt__items li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--be-hairline);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--be-ink-2);
+}
+.fe-receipt__tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+.fe-receipt__sum {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 28px;
+  background: var(--be-cream);
+  border-left: 1px solid var(--be-hairline);
+}
+.fe-receipt__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--be-ink);
+}
+.fe-receipt__total span:last-child {
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 22px;
+  text-align: right;
+}
+.fe-receipt__stamp {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.fe-receipt__ladder {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+
+/* ── The package bento ── */
+.fe-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+.fe-span-8 {
+  grid-column: span 8;
+}
+.fe-span-4 {
+  grid-column: span 4;
+}
+.fe-span-3 {
+  grid-column: span 3;
+}
+.fe-card {
+  box-sizing: border-box;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  border-radius: var(--be-radius-card);
+  box-shadow: var(--be-shadow-card);
+  color: var(--be-ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  .fe-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13);
+  }
+}
+.fe-card--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+}
+.fe-card--stack {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fe-card--mini {
+  padding: 24px 20px;
+}
+.fe-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 30px 28px;
+}
+.fe-card__body--tight {
+  flex: 1;
+  justify-content: flex-start;
+  padding: 20px 22px 24px;
+}
+.fe-card__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.fe-card__text--small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+.fe-mat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--be-cream);
+}
+.fe-mat--top {
+  margin-bottom: 0;
+}
+.fe-mat__img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: 14px;
+}
+.fe-mat__img--small {
+  max-width: 200px;
+}
+.fe-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+.fe-tile--berry {
+  background: var(--be-paper);
+  color: var(--be-berry);
+}
+.fe-h3 {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-ink);
+}
+.fe-h3--sm {
+  font-size: 15.5px;
+}
+.fe-h3--lg,
+.fe-h3--serif {
+  margin-bottom: 8px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.fe-h3--lg {
+  font-size: 25px;
+  line-height: 1.15;
+}
+.fe-h3--serif {
+  font-size: 21px;
+  line-height: 1.2;
+}
+/* The price card: apricot, so the price reads first on the blush band. */
+.fe-card--price {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 28px 24px;
+  background: var(--be-apricot);
+  border-color: #F5CDB5;
+}
+.fe-price__text {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  color: var(--be-ink-2);
+}
+
+/* ── The comparison ── */
+.fe-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 24px;
+}
+.fe-table-card {
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  border-radius: var(--be-radius-card);
+  box-shadow: var(--be-shadow-card);
+  overflow: hidden;
+}
+.fe-table-scroll {
+  overflow-x: auto;
+}
+.fe-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.fe-table thead th {
+  width: 20%;
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--be-hairline);
+  background: var(--be-cream);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--be-muted);
+}
+.fe-table thead .fe-table__feature-head {
+  width: 40%;
+  padding-left: 24px;
+  text-align: left;
+}
+.fe-table thead .fe-table__us-head {
+  background: var(--be-blush);
+  color: var(--be-berry);
+}
+.fe-table tbody th {
+  padding: 13px 24px;
+  border-bottom: 1px solid #F3E8E2;
+  text-align: left;
+  font-weight: 500;
+}
+.fe-table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #F3E8E2;
+  text-align: center;
+}
+.fe-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+.fe-table tbody tr:hover {
+  background: var(--be-cream);
+}
+.fe-table .fe-table__us {
+  background: rgba(251, 227, 236, 0.45);
+}
+.fe-table__feature {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--be-ink);
+}
+.fe-table__note {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--be-muted);
+}
+.fe-yes,
+.fe-no {
+  display: block;
+  margin: 0 auto;
+}
+.fe-yes {
+  color: var(--be-muted);
+}
+.fe-yes--us {
+  color: var(--be-berry);
+}
+.fe-no {
+  color: #A3818F;
+}
+.fe-limited {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #B45309;
+}
+.fe-table__foot {
+  margin: 0;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--be-hairline);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.fe-table__foot strong {
+  color: var(--be-ink);
+}
+.fe-cta {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 28px;
+  border-radius: var(--be-radius-card);
+  background: var(--be-blush);
+  border: 1px solid #EFC3D4;
+}
+.fe-cta__title {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 27px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+}
+.fe-cta__accent {
+  color: var(--be-berry);
+}
+.fe-cta__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.fe-cta__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.fe-cta__actions .fe-btn {
+  width: 100%;
+}
+
+/* ── The guides ── */
+.fe-resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.fe-resource {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 24px;
+  border-color: #CFE5D7;
+  text-decoration: none;
+}
+.fe-resource__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--be-berry);
+}
+.fe-resource:hover .fe-resource__go {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.fe-resource:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+
+/* ── The questions: the heading on the left, the answers on hairlines ── */
+.fe-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: 36px 64px;
+}
+.fe-faq__list {
+  border-bottom: 1px solid var(--be-hairline);
+}
+.fe-faq__item {
+  border-top: 1px solid var(--be-hairline);
+}
+.fe-faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  box-sizing: border-box;
+  min-height: 58px;
+  padding: 10px 2px;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--be-ink);
+  list-style: none;
+  cursor: pointer;
+}
+.fe-faq__q::-webkit-details-marker {
+  display: none;
+}
+.fe-faq__q:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.fe-faq__pm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  color: var(--be-berry);
+}
+.fe-faq__minus,
+.fe-faq__item[open] .fe-faq__plus {
+  display: none;
+}
+.fe-faq__item[open] .fe-faq__minus {
+  display: block;
+}
+.fe-faq__a {
+  padding: 0 58px 18px 2px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--be-ink-2);
+}
+
+/* ── Tablets ── */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .fe-bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .fe-bento > .fe-span-8,
+  .fe-bento > .fe-span-4 {
+    grid-column: span 6;
+  }
+  .fe-bento > .fe-span-3 {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 1023px) {
+  .fe-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fe-hero__frame {
+    justify-self: start;
+    max-width: 460px;
+  }
+  .fe-receipt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fe-receipt__head {
+    border-right: none;
+    border-bottom: 1px solid var(--be-hairline);
+  }
+  .fe-receipt__sum {
+    border-left: none;
+    border-top: 1px solid var(--be-hairline);
+  }
+  .fe-compare,
+  .fe-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .fe-resources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Phones (app/phone-layout.css adds its own rules under 761 pixels) ── */
+@media (max-width: 768px) {
+  .fe-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fe-bento > * {
+    grid-column: span 1;
+  }
+  .fe-card--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fe-hero__actions .fe-btn {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 639px) {
+  .fe-receipt__items {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 20px;
+  }
+  .fe-receipt__head,
+  .fe-receipt__sum {
+    padding: 22px 20px;
+  }
+  .fe-faq__a {
+    padding-right: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fe-btn,
+  .fe-card,
+  .fe-table tbody tr {
+    transition: none;
+  }
+  .fe-btn:hover,
+  .fe-btn:active,
+  .fe-card:hover {
+    transform: none !important;
+  }
+}

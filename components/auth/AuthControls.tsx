@@ -1,14 +1,14 @@
 import { User, Building2 } from 'lucide-react';
 
 /*
- * Controls the sign in and sign up forms share, in the name badge look
- * (components/name-badge/name-badge.css): the Job Seeker / Employer switch and
+ * Controls the sign in and sign up forms share, in Berry Editorial
+ * (components/auth/auth-pages.css): the Job Seeker / Employer switch and
  * the "or" rule between Google and the email form.
  */
 
 export type AuthRole = 'seeker' | 'employer';
 
-/** Two square halves in one oxblood frame; the chosen half is mint. */
+/** Two halves of one cream pill; the chosen half is a white pill with berry words. */
 export function RoleSwitch({ role, onChange }: { role: AuthRole; onChange: (next: AuthRole) => void }) {
     return (
         <div role="group" aria-label="I am a" className="nb-roles">

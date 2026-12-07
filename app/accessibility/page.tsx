@@ -307,7 +307,7 @@ export default function AccessibilityPage() {
                                     {g.impact}
                                 </p>
                                 <p style={{ fontSize: '13px', color: MUTED_TEXT, margin: 0, lineHeight: 1.6 }}>
-                                    <strong style={{ color: '#7A1C2B' }}>What we are doing:</strong> {g.plan}
+                                    <strong style={{ color: '#B8185F' }}>What we are doing:</strong> {g.plan}
                                 </p>
                             </div>
                         ))}
