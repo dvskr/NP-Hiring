@@ -41,6 +41,7 @@ import {
     ANSWER_SOURCES,
     NLC_JURISDICTIONS,
     RN_FACTS,
+    RN_STATE_API_CROSSCHECK,
 } from '@/app/resources/what-is-a-nurse-practitioner/answer-facts';
 
 export const NP_VS_RN_PATH = '/resources/np-vs-rn';
@@ -73,6 +74,8 @@ const NATIONAL_GAP = dollars(Number(STAT_SOURCES.npMedianWageBls.value) - (BLS_N
 
 const LAST_CHECKED = formatGuideDate(ANSWER_FACTS_READ_ON);
 const STATE_FILE_READ = formatGuideDate(BLS_OEWS_READ_ON);
+/** The day the RN state medians were re-read from the BLS API (the record is RN_STATE_API_CROSSCHECK). */
+const RN_API_READ = formatGuideDate(RN_STATE_API_CROSSCHECK.readOn);
 
 const QUICK_ANSWER =
     `A registered nurse (RN) holds a state RN license after an approved nursing program and the NCLEX exam. A ${NP_PROSE} ` +
@@ -106,6 +109,8 @@ const RN_AHEAD = COMPARED.filter((row) => (row.npMinusRn as number) < 0);
 const TIED = COMPARED.filter((row) => row.npMinusRn === 0);
 /** The states and DC, as the BLS state file reports them. */
 const STATE_COUNT = String(STATE_ROWS.length - 1);
+/** The states and DC together: every row of the state table. */
+const JURISDICTION_COUNT = String(STATE_ROWS.length);
 const WIDEST = [...NP_AHEAD].sort((a, b) => (b.npMinusRn as number) - (a.npMinusRn as number))[0];
 const NARROWEST = [...NP_AHEAD].sort((a, b) => (a.npMinusRn as number) - (b.npMinusRn as number))[0];
 
@@ -128,7 +133,7 @@ const NP_LEADS_WHERE =
 const RN_AHEAD_LIST = RN_AHEAD.map((row) => `${row.state} (${dollars(Math.abs(row.npMinusRn as number))})`).join(', ');
 
 const STATE_SUMMARY =
-    `BLS publishes both medians for the ${STATE_COUNT} states and DC. The ${NP} median is higher in ${NP_AHEAD.length} of them` +
+    `BLS publishes both medians for the ${STATE_COUNT} states and DC. The ${NP} median is higher in ${NP_AHEAD.length} of the ${JURISDICTION_COUNT}` +
     (RN_AHEAD.length > 0 ? `, and the RN median is higher in ${RN_AHEAD_LIST}` : '') +
     (TIED.length > 0 ? `; ${TIED.length} are equal` : '') +
     '. ' +
@@ -525,8 +530,10 @@ const FIGURES: readonly VerifiedFigure[] = [
     { text: 'five', claim: 'years an AANPCB certification period lasts', sourceUrl: PRIMARY_SOURCES.aanpcbFnpHandbook.url },
     { text: LAST_CHECKED, claim: 'day the facts on this page were read from their sources', sourceUrl: RN_FACTS.sourceUrl },
     { text: STATE_FILE_READ, claim: 'day the state wage figures were read from the BLS state file', sourceUrl: BLS_STATE_SOURCE_URL },
+    { text: RN_API_READ, claim: 'day every RN state median was re-read from the BLS public data API', sourceUrl: BLS_STATE_SOURCE_URL },
     // The state table and its counts, registered from the rows it prints.
     { text: STATE_COUNT, claim: 'states in the BLS state estimates, beside DC', sourceUrl: BLS_STATE_SOURCE_URL },
+    { text: JURISDICTION_COUNT, claim: 'states and DC in the BLS state estimates, together', sourceUrl: BLS_STATE_SOURCE_URL },
     { text: String(NP_AHEAD.length), claim: 'states and DC where the NP median is higher', sourceUrl: BLS_STATE_SOURCE_URL },
     ...(TIED.length > 0 ? [{ text: String(TIED.length), claim: 'states and DC where the two medians are equal', sourceUrl: BLS_STATE_SOURCE_URL }] : []),
     ...STATE_ROWS.flatMap((row): VerifiedFigure[] => [
@@ -570,7 +577,7 @@ export const NP_VS_RN: GuideContent = {
     sources: SOURCES,
     sourcesNote:
         `${brand.name} read the state wage figures from the BLS state file on ${STATE_FILE_READ}, re-read every registered ` +
-        `nurse state median from the BLS public data API on ${LAST_CHECKED}, and checked every other fact on this page ` +
+        `nurse state median from the BLS public data API on ${RN_API_READ}, and checked every other fact on this page ` +
         `against these sources on ${LAST_CHECKED}. Licensure and certification rules change, so confirm them with the state ` +
         'board of nursing and the certifying body before you act on them.',
     figures: FIGURES,

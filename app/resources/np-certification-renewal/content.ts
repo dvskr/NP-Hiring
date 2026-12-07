@@ -45,8 +45,6 @@ const A = ANCC_RENEWAL;
 const N = NPCB_RENEWAL;
 /** ANCC and NPCB both print the cycle as a numeral; the copy spells it. */
 const FIVE = 'five';
-/** NCC's processing time for a maintenance application, from its maintenance information page. */
-const NCC_PROCESSING_WEEKS = 'four';
 
 const QUICK_ANSWER =
     `ANCC and AANPCB both renew ${NP} certification every ${FIVE} years. ANCC asks for ${A.ceHours} continuing education ` +
@@ -143,7 +141,7 @@ const COMPARE: GuideSection = {
                     cells: [
                         ['Up to one year before the certification expires.'],
                         ['Up to one year before the certification expires.'],
-                        [`On the NCC website by the due date; processing can take up to ${NCC_PROCESSING_WEEKS} weeks.`],
+                        ['On the NCC website before midnight CST on the due date.'],
                     ],
                 },
             ],
@@ -173,8 +171,8 @@ const ANCC: GuideSection = {
                         `${A.ceHours} continuing education contact hours, with ${A.pharmacologyHours} hours of pharmacology for ` +
                             `${NP}s, plus one of the ${A.currentCategories} professional development categories in full: more ` +
                             'continuing education, academic credits, presentations, an evidence-based practice or quality ' +
-                            `improvement project, preceptor hours, professional service, ${A.practiceHours} practice hours, or ` +
-                            'retaking the exam.',
+                            'improvement project, a publication or research, preceptor hours, professional service, ' +
+                            `${A.practiceHours} practice hours, or retaking the exam.`,
                     ],
                 },
                 {
@@ -182,7 +180,7 @@ const ANCC: GuideSection = {
                     detail: [
                         `The same ${A.ceHours} hours with ${A.pharmacologyHours} in pharmacology, plus one activity from one of ` +
                             `${A.pathways2027} pathways: another ${A.ceHours} hours of continuing education; practice, as ` +
-                            `${A.practiceHours} practice hours, ${A.preceptorHours2027} preceptor hours or ${A.preceptorHours2027} ` +
+                            `${A.practiceHours} practice hours, ${A.preceptorHours} preceptor hours or ${A.preceptorHours} ` +
                             'volunteer service hours; or scholarship, as a project, presentation, publication or research.',
                     ],
                 },
@@ -301,8 +299,8 @@ const FAQS: readonly FaqItem[] = [
         question: `Do precepting hours count toward ${NP} recertification?`,
         answer: [
             `Yes at both. AANPCB counts up to ${N.preceptedHoursCap} precepted hours toward at most ${N.ceFromPreceptingCap} ` +
-                `non-pharmacology CE hours, and ANCC counts preceptor hours as a professional development option ` +
-                `(${A.preceptorHours2027} hours under the 2027 handbook).`,
+                `non-pharmacology CE hours, and ANCC counts at least ${A.preceptorHours} preceptor hours as one way to meet its ` +
+                'professional development requirement, under both the current and the 2027 handbook.',
         ],
     },
     {
@@ -326,7 +324,7 @@ const SOURCES: readonly SourceLink[] = [
     { ...PRIMARY_SOURCES.aanpcbFaq, note: 'CE, pharmacology and practice hours, the license, renewal by exam, precepting and timing' },
     { ...PRIMARY_SOURCES.aanpcbFnpHandbook, note: 'the certification period and use of the NP-C credential' },
     { ...ANSWER_SOURCES.nccMaintain, note: 'the length of NCC certifications and the NP credentials NCC maintains' },
-    { ...ANSWER_SOURCES.nccCoreMaintenance, note: 'the license, the continuing competency assessment and the education plan' },
+    { ...ANSWER_SOURCES.nccCoreMaintenance, note: 'the license, the continuing competency assessment, the education plan and the due date' },
     { ...PRIMARY_SOURCES.consensusModel, note: 'continued competence through recertification in the APRN definition' },
     { ...PRIMARY_SOURCES.blsOohNp, note: 'most states require national certification for APRN licensure' },
 ];
@@ -341,14 +339,14 @@ const FIGURES: readonly VerifiedFigure[] = [
     { text: A.practiceHours, claim: 'ANCC practice hours option', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook.url },
     { text: A.currentCategories, claim: 'ANCC professional development categories before the 2027 handbook', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook.url },
     { text: A.pathways2027, claim: 'ANCC professional development pathways in the 2027 handbook', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook2027.url },
-    { text: A.preceptorHours2027, claim: 'ANCC preceptor or volunteer hours option in the 2027 handbook', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook2027.url },
+    { text: A.preceptorHours, claim: 'ANCC minimum preceptor hours option in the current handbook', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook.url },
+    { text: A.preceptorHours, claim: 'ANCC preceptor or volunteer hours option in the 2027 handbook', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook2027.url },
     { text: A.handbook2027From, claim: 'date from which the 2027 ANCC handbook applies', sourceUrl: ANSWER_SOURCES.anccRenewalHandbook2027.url },
     { text: N.ceHours, claim: 'AANPCB minimum CE contact hours', sourceUrl: PRIMARY_SOURCES.aanpcbFaq.url },
     { text: N.pharmacologyHours, claim: 'AANPCB minimum pharmacology hours', sourceUrl: PRIMARY_SOURCES.aanpcbFaq.url },
     { text: N.practiceHours, claim: 'AANPCB minimum practice hours', sourceUrl: PRIMARY_SOURCES.aanpcbFaq.url },
     { text: N.preceptedHoursCap, claim: 'AANPCB maximum precepted hours counted', sourceUrl: PRIMARY_SOURCES.aanpcbFaq.url },
     { text: N.ceFromPreceptingCap, claim: 'AANPCB maximum non-pharmacology CE hours from precepting', sourceUrl: PRIMARY_SOURCES.aanpcbFaq.url },
-    { text: NCC_PROCESSING_WEEKS, claim: 'weeks an NCC maintenance application can take to process', sourceUrl: ANSWER_SOURCES.nccMaintain.url },
     { text: LAST_CHECKED, claim: 'day the rules on this page were read from their sources', sourceUrl: PRIMARY_SOURCES.anccRenewals.url },
 ];
 

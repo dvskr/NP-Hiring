@@ -179,7 +179,9 @@ const STATE_LINES: GuideSection = {
             kind: 'paragraph',
             content: [
                 `The Nurse Licensure Compact lets an RN who lives in a member state apply for one multistate RN license, and ` +
-                    `NCSBN lists ${NLC_JURISDICTIONS.count} jurisdictions in it. It covers RN and LPN/VN licenses only: an APRN ` +
+                    `NCSBN lists ${NLC_JURISDICTIONS.count} jurisdictions in it: the states the table below marks as members ` +
+                    `or as enacted with implementation pending, plus ${NLC_JURISDICTIONS.territories.join(' and ')}. ` +
+                    'It covers RN and LPN/VN licenses only: an APRN ' +
                     "must hold an individual APRN license in each state of APRN practice, and the compact's FAQ notes that " +
                     'nurses must be licensed in the state where the patient is located when care is provided.',
             ],

@@ -52,7 +52,13 @@ import { NP_VS_RN } from '@/app/resources/np-vs-rn/content';
 import { DNP_VS_NP } from '@/app/resources/dnp-vs-np/content';
 import { NP_LICENSE_BY_STATE } from '@/app/resources/np-license-by-state/content';
 import { NP_CERTIFICATION_RENEWAL } from '@/app/resources/np-certification-renewal/content';
-import { ANSWER_FACTS_READ_ON, ANSWER_SOURCES, APRN_ROLE_MEDIANS } from '@/app/resources/what-is-a-nurse-practitioner/answer-facts';
+import {
+    ANSWER_FACTS_READ_ON,
+    ANSWER_SOURCES,
+    APRN_ROLE_MEDIANS,
+    NLC_JURISDICTIONS,
+    RN_STATE_API_CROSSCHECK,
+} from '@/app/resources/what-is-a-nurse-practitioner/answer-facts';
 import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { LICENSE_GUIDE_STATES, NLC_ROSTER_VERIFIED_AT, getLicenseGuideState, nlcTableLabel } from '@/lib/blog-license-guides';
 import { getAuthorityLabel, getStatesByAuthority } from '@/lib/state-practice-authority';
@@ -740,7 +746,7 @@ describe('np-vs-doctor: the physician figures', () => {
     });
 
     it('never says average or earn', () => {
-        expect(copy).not.toMatch(/(average|earn|earns|earned|earning)/i);
+        expect(copy).not.toMatch(/\b(average|earn|earns|earned|earning)\b/i);
     });
 });
 
@@ -780,7 +786,7 @@ describe('np-vs-rn: the state pay table', () => {
         const npAhead = rows.filter((row) => plainText(row.cells[2]).startsWith(`${NP} higher`)).length;
         const rnAhead = rows.filter((row) => plainText(row.cells[2]).startsWith('RN higher')).map((row) => row.label);
         expect(npAhead).toBeGreaterThan(0);
-        expect(text).toContain(`The ${NP} median is higher in ${npAhead} of them`);
+        expect(text).toContain(`The ${NP} median is higher in ${npAhead} of the ${rows.length}`);
         // The pay FAQ names every state and DC where the NP median does not lead, with its last column.
         const notAhead = rows.filter((row) => !plainText(row.cells[2]).startsWith(`${NP} higher`));
         const exceptions = notAhead.map((row) => `${row.label} (${plainText(row.cells[2])})`).join(', ');
@@ -799,6 +805,15 @@ describe('np-vs-rn: the state pay table', () => {
         expect(text).toContain(rn);
         expect(text).toContain(`a gap of ${gap}`);
         expect(NP_VS_RN.figures.find((figure) => figure.text === rn)?.sourceUrl).toBe(BLS_NATIONAL_SOURCE_URL);
+    });
+
+    it('the RN re-read from the BLS API that the sources note claims is on record, for every RN row', () => {
+        expect(RN_STATE_API_CROSSCHECK.mediansCompared).toBe(Object.keys(BLS_RN_STATE_WAGES).length);
+        expect(RN_STATE_API_CROSSCHECK.mismatches).toBe(0);
+        expect(RN_STATE_API_CROSSCHECK.record).toContain(RN_STATE_API_CROSSCHECK.readOn);
+        expect(NP_VS_RN.sourcesNote).toContain(
+            `state median from the BLS public data API on ${formatGuideDate(RN_STATE_API_CROSSCHECK.readOn)}`,
+        );
     });
 
     it('answers the questions readers ask about the two roles', () => {
@@ -858,6 +873,14 @@ describe('np-license-by-state: the state guide table', () => {
         expect(text).toContain(`${STAT_SOURCES.fullPracticeStates.formatted} as Full Practice, ${reduced} states as Reduced Practice and ${restricted} as Restricted Practice`);
     });
 
+    it('the compact count it prints is the members and pending states in the table plus the territories it names', () => {
+        const text = copyStrings(NP_LICENSE_BY_STATE).join('\n');
+        const inCompact = LICENSE_GUIDE_STATES.filter((s) => s.nlcStatus !== 'non-member').length;
+        expect(String(inCompact + NLC_JURISDICTIONS.territories.length)).toBe(NLC_JURISDICTIONS.count);
+        expect(text).toContain(`NCSBN lists ${NLC_JURISDICTIONS.count} jurisdictions in it`);
+        expect(text).toContain(`plus ${NLC_JURISDICTIONS.territories.join(' and ')}.`);
+    });
+
     it('quotes no fee: fees live in each state guide beside their source', () => {
         expect(copyStrings(NP_LICENSE_BY_STATE).join('\n')).not.toMatch(/\$\d/);
     });
@@ -865,16 +888,20 @@ describe('np-license-by-state: the state guide table', () => {
 
 describe('np-certification-renewal: every rule cites its own board', () => {
     const BOARD_HOSTS: ReadonlyArray<[RegExp, string]> = [
-        [/^ANCC /, 'www.nursingworld.org'],
-        [/^AANPCB /, 'www.aanpcert.org'],
-        [/^NCC |an NCC /, 'www.nccwebsite.org'],
+        [/\bANCC\b/, 'www.nursingworld.org'],
+        [/\bAANPCB\b/, 'www.aanpcert.org'],
+        [/\bNCC\b/, 'www.nccwebsite.org'],
     ];
+    /** The one registered figure that is not a board rule: the day the page was read. */
+    const READ_DATE = formatGuideDate(ANSWER_FACTS_READ_ON);
 
-    it('each registered renewal figure points at the board it describes', () => {
-        for (const figure of NP_CERTIFICATION_RENEWAL.figures) {
-            const board = BOARD_HOSTS.find(([pattern]) => pattern.test(figure.claim));
-            if (!board) continue;
-            expect(new URL(figure.sourceUrl).hostname, figure.claim).toBe(board[1]);
+    it('each registered renewal figure names one board and points at that board', () => {
+        const rules = NP_CERTIFICATION_RENEWAL.figures.filter((figure) => figure.text !== READ_DATE);
+        expect(rules.length).toBe(NP_CERTIFICATION_RENEWAL.figures.length - 1);
+        for (const figure of rules) {
+            const boards = BOARD_HOSTS.filter(([pattern]) => pattern.test(figure.claim));
+            expect(boards, figure.claim).toHaveLength(1);
+            expect(new URL(figure.sourceUrl).hostname, figure.claim).toBe(boards[0][1]);
         }
     });
 

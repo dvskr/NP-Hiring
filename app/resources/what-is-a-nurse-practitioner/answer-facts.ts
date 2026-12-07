@@ -78,8 +78,31 @@ export const RN_FACTS = {
     educationPaths: 'three',
 } as const;
 
-/** Jurisdictions the NLC home page lists as part of the compact (enacted, including those still implementing). */
-export const NLC_JURISDICTIONS = { count: '43', sourceUrl: ANSWER_SOURCES.nlcHome.url } as const;
+/**
+ * Jurisdictions the NLC home page lists as part of the compact (enacted, including those still implementing).
+ * The map data that page loads (nursecompact.com/maps/NewNurseCompactData.txt), read on ANSWER_FACTS_READ_ON,
+ * marks 40 states as NLC states, Massachusetts and the U.S. Virgin Islands as enacted and awaiting
+ * implementation, and Guam as partially implemented. The two territories are outside the 50 states and DC
+ * that the license table on /resources/np-license-by-state lists, so that page names them.
+ */
+export const NLC_JURISDICTIONS = {
+    count: '43',
+    territories: ['Guam', 'the U.S. Virgin Islands'],
+    sourceUrl: ANSWER_SOURCES.nlcHome.url,
+} as const;
+
+/**
+ * The registered nurse state medians (SOC 29-1141, BLS_RN_STATE_ROWS in lib/salary-guide-bls-states.data.ts),
+ * re-read from the BLS Public Data API v1 on readOn: one OEUS state series per row (annual median, 2025), each
+ * equal to the state file. The state file's own BLS_OEWS_API_CROSSCHECK covers the NP and PA medians only, so
+ * this is the record /resources/np-vs-rn cites for its RN columns. Re-run it when the state file moves.
+ */
+export const RN_STATE_API_CROSSCHECK = {
+    readOn: '2026-12-07',
+    mediansCompared: 51,
+    mismatches: 0,
+    record: 'Re-read 2026-12-07 from the BLS Public Data API v1: all 51 registered nurse state annual medians (29-1141) match the state file.',
+} as const;
 
 /**
  * National median annual wages for the other two APRN roles a DNP can lead to,
@@ -99,7 +122,7 @@ export const ANCC_RENEWAL = {
     ceHours: '75',
     pharmacologyHours: '25',
     practiceHours: '1,000',
-    preceptorHours2027: '120',
+    preceptorHours: '120',
     handbook2027From: 'February 1, 2027',
     currentCategories: 'eight',
     pathways2027: 'three',

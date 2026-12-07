@@ -77,9 +77,10 @@ const DIFFERENCE: GuideSection = {
         {
             kind: 'paragraph',
             content: [
-                "So the degree and the role are not alternatives. An NP may hold a master's degree or a DNP, and an APRN program at either " +
-                    'level prepares its graduates for one of the four APRN roles: certified nurse practitioner, certified ' +
-                    'registered nurse anesthetist, certified nurse midwife or clinical nurse specialist.',
+                "So the degree and the role are not alternatives. An NP may hold a master's degree or a DNP, and both family NP " +
+                    'certification boards accept either one. The NP is one of the four APRN roles in the Consensus Model; the ' +
+                    'others are the certified registered nurse anesthetist, the certified nurse midwife and the clinical nurse ' +
+                    'specialist, and each role has its own education and certification requirements.',
             ],
         },
         {
