@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { FacebookLogo, YoutubeLogo } from '@phosphor-icons/react';
 import { reopenConsentBanner } from '@/lib/consent';
@@ -8,9 +9,13 @@ import { brand } from '@/config/brand';
 import { selectFooterCategoryColumns, type FooterColumn } from '@/lib/pseo/footer-category-links';
 import { sisterBoards } from '@/lib/job-board-network';
 /* ──────────────────────────────────────────────
- *  Footer — Dark, clean, professional
- *  Uses inline styles for background/color to
- *  bypass Tailwind compilation issues.
+ *  Footer: Berry Editorial (the owner's pick, 2026-12-07; the approved
+ *  artboard's last section). A plum band (#3A1626) with cream text and
+ *  rounded top corners: a giant "NP Hiring" wordmark in Young Serif, shown
+ *  whole at every width; the link columns; the legal row; the bottom bar with
+ *  the logo mark, the tagline, the clay social icons and the copyright line.
+ *  Hover and focus live in FOOTER_CSS below, never in mouse handlers, except
+ *  on the clay social icons, which keep their own markup and style.
  * ────────────────────────────────────────────── */
 
 // Footer is the single biggest internal-linking lever for SEO. Audit 11
@@ -117,32 +122,108 @@ const tailColumns: FooterColumn[] = [
 ];
 
 const columnTitleStyle: React.CSSProperties = {
-  fontSize: '13px',
-  fontWeight: 600,
+  margin: '0 0 6px',
   fontFamily: 'var(--font-lora), Georgia, serif',
-  color: '#ffffff',
-  marginBottom: '20px',
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase' as const,
+  fontSize: '15.5px',
+  fontWeight: 400,
+  lineHeight: 1.3,
+  letterSpacing: '-0.005em',
+  color: '#FFF8F2',
+  textWrap: 'balance',
 };
 
 /**
- * WCAG 1.4.3 AA: every secondary footer text colour sits on #1c1917.
- * The legal row, tagline and copyright used stone-500 (3.65:1) and
- * stone-600 (2.29:1), which axe flagged on every page. #a8a29e measures 6.93:1.
- * Pinned by tests/regressions/p10-site-chrome-a11y-contrast.test.ts.
+ * WCAG 1.4.3 AA: the footer's muted text (links, legal row, tagline and
+ * copyright) on the plum band #3A1626. #E7CFD9 (--be-on-plum-muted) measures
+ * 10.8:1. Pinned by tests/regressions/p10-site-chrome-a11y-contrast.test.ts.
  */
-export const FOOTER_LEGAL_TEXT = '#a8a29e';
+export const FOOTER_LEGAL_TEXT = '#E7CFD9';
 
-const linkStyle: React.CSSProperties = {
-  fontSize: '14px',
-  color: FOOTER_LEGAL_TEXT,
-  textDecoration: 'none',
-  display: 'block',
-  paddingTop: '4px',
-  paddingBottom: '4px',
-  transition: 'color 0.15s ease',
-};
+/**
+ * The footer's own rules: the giant wordmark, the links and the keyboard
+ * focus ring. A plain stylesheet, not the styled-jsx block in Footer, because
+ * some of these elements sit in FooterFold, which styled-jsx does not scope.
+ * Static, no interpolation.
+ *
+ * The wordmark is the artboard's size, and it shows whole at every width
+ * (owner rule: a giant footer wordmark must show whole). "NP Hiring" in Young
+ * Serif at -0.025em is 4.94em wide. Below 632 pixels it holds at 60 pixels,
+ * 297 wide (at 390 the band's sides are 20 pixels, leaving 350); up to 1432
+ * it is 9.5vw, so the word takes 47 percent of the window, well inside the
+ * 90 percent the band's 5vw sides leave; above that it holds at 136 pixels,
+ * 673 wide, inside the 1200 pixel column. Pinned for every width from 390
+ * to 1900 by tests/regressions/footer-berry-editorial.test.ts.
+ *
+ * The ring is a 3px outline in #F6C9DA (10.8:1 on plum): the site's berry
+ * ring does not show on plum. It clears box-shadow, so the global berry
+ * ring's shadow stays off the links.
+ */
+const FOOTER_CSS = `
+.footer-wordmark {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(60px, 9.5vw, 136px);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #F6C9DA;
+  white-space: nowrap;
+}
+.footer-link {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 5px 0;
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: #E7CFD9;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.footer-legal-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: inherit;
+  color: #E7CFD9;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.footer-link:hover,
+.footer-legal-link:hover,
+.footer-brand:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #FFF8F2;
+  text-decoration: none;
+}
+.site-footer a:focus-visible,
+.site-footer button:focus-visible,
+.site-footer summary:focus-visible {
+  outline: 3px solid #F6C9DA;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-link,
+  .footer-legal-link { transition: none; }
+}
+`;
 
 /**
  * The fold's rules (FooterFold below). A plain stylesheet, not the styled-jsx
@@ -150,7 +231,8 @@ const linkStyle: React.CSSProperties = {
  * renders, and these sit in FooterFold. On a wide screen a column's summary
  * looks and behaves like the plain heading it was: no marker, no pointer, and
  * a click does not fold the column. On a phone it is a tappable row with a
- * chevron, in the footer's link pink (#F9A8D4) on #1c1917.
+ * chevron, in the wordmark's pink (#F6C9DA) on the plum band, parted by the
+ * band's hairline.
  */
 const FOOTER_FOLD_CSS = `
 .footer-fold-summary {
@@ -167,7 +249,7 @@ const FOOTER_FOLD_CSS = `
 }
 @media (max-width: 760px) {
   .footer-fold {
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,248,242,0.16);
   }
   .footer-fold[open] {
     padding-bottom: 14px;
@@ -183,6 +265,7 @@ const FOOTER_FOLD_CSS = `
   }
   .footer-fold-summary h3 {
     margin: 0 !important;
+    font-size: 17px !important;
   }
   .footer-fold-summary::after {
     content: '';
@@ -190,8 +273,8 @@ const FOOTER_FOLD_CSS = `
     width: 9px;
     height: 9px;
     margin-right: 6px;
-    border-right: 2px solid #F9A8D4;
-    border-bottom: 2px solid #F9A8D4;
+    border-right: 2px solid #F6C9DA;
+    border-bottom: 2px solid #F6C9DA;
     transform: translateY(-2px) rotate(45deg);
   }
   .footer-fold[open] > .footer-fold-summary::after {
@@ -245,30 +328,48 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
   return (
     <>
 
-      {/* ── Footer ── */}
+      {/* ── Footer ──
+          The plum band with rounded top corners. Its bottom padding clears
+          the phone's fixed bottom bar (BottomNav publishes its height as
+          --bottom-nav-h, 0 where it is hidden), so the copyright line is
+          never under it. A page whose last section should run under the
+          rounded corners, as the artboard's FAQ does, may set
+          --site-footer-pull to a negative margin and pad its section by the
+          same; every other page leaves it unset. */}
       <footer
+        className="site-footer"
         style={{
-          backgroundColor: '#1c1917',
-          color: '#e7e5e4',
-          paddingBottom: '20px',
+          position: 'relative',
+          marginTop: 'var(--site-footer-pull, 0px)',
+          backgroundColor: '#3A1626',
+          color: '#FFF8F2',
+          borderRadius: 'clamp(28px, 3.4vw, 48px) clamp(28px, 3.4vw, 48px) 0 0',
+          paddingTop: 'clamp(40px, 3.35vw, 48px)',
+          paddingLeft: 'clamp(20px, 5vw, 96px)',
+          paddingRight: 'clamp(20px, 5vw, 96px)',
+          paddingBottom: 'calc(24px + var(--bottom-nav-h, 0px))',
         }}
         aria-label="Site footer"
       >
         <div
           style={{
-            maxWidth: '1440px',
+            maxWidth: '1200px',
             margin: '0 auto',
-            padding: '0 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'clamp(22px, 1.8vw, 26px)',
           }}
         >
+          {/* The giant wordmark, decorative: the bottom bar's link names
+              the board. Sized in FOOTER_CSS so it shows whole at every width. */}
+          <p aria-hidden="true" className="footer-wordmark">{brand.name}</p>
+
           {/* Main grid (Links only) */}
           <div
             className="footer-link-grid"
             style={{
               display: 'grid',
-              gap: '32px 28px',
-              paddingTop: '48px',
-              paddingBottom: '48px',
+              gap: '28px 18px',
               alignItems: 'start',
             }}
           >
@@ -281,7 +382,7 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
                 phone (FooterFold below). */}
             {linkColumns.map((col) => (
               <FooterFold key={col.title} title={col.title}>
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
                   {col.links.map((link) => {
                     const isExternal = link.href.startsWith('http');
                     if (isExternal) {
@@ -291,9 +392,7 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={linkStyle}
-                            onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = '#a8a29e'; }}
+                            className="footer-link"
                           >
                             {link.label}
                           </a>
@@ -302,12 +401,7 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
                     }
                     return (
                       <li key={link.href + link.label}>
-                        <Link
-                          href={link.href}
-                          style={linkStyle}
-                          onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.color = '#a8a29e'; }}
-                        >
+                        <Link href={link.href} className="footer-link">
                           {link.label}
                         </Link>
                       </li>
@@ -325,15 +419,13 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
                 serve readers and vouch for nothing. */}
             {moreBoards.length > 0 && (
               <FooterFold title="More Job Boards">
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
                   {moreBoards.map((board) => (
                     <li key={board.url}>
                       <a
                         href={board.url}
                         rel="nofollow"
-                        style={linkStyle}
-                        onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.color = '#a8a29e'; }}
+                        className="footer-link"
                       >
                         {board.name}
                       </a>
@@ -344,11 +436,9 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
             )}
           </div>
 
-          {/* ── Bottom area: legal sub-row + 3-cell brand row.
-              Split into two rows so 7 legal links + 5 social icons +
-              company info don't fight for one cramped flex row (which
-              was producing the wrapped "Sub-\nprocessors" / "Data\nRequest"
-              breaks). ── */}
+          {/* ── Bottom area: the legal row, then the brand row.
+              Split into two rows so the legal links, the social icons and
+              the company line don't fight for one cramped flex row. ── */}
 
           {/* Sub-row 1: Legal links centered */}
           <nav
@@ -359,55 +449,29 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '24px',
-              padding: '20px 0 16px',
-              borderTop: '1px solid rgba(255,255,255,0.08)',
+              gap: '0 22px',
+              paddingTop: '18px',
+              borderTop: '1px solid rgba(255,248,242,0.16)',
             }}
           >
-            <Link href="/privacy" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Privacy</Link>
-            <Link href="/terms" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Terms</Link>
-            <Link href="/security" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Security</Link>
+            <Link href="/privacy" className="footer-legal-link">Privacy</Link>
+            <Link href="/terms" className="footer-legal-link">Terms</Link>
+            <Link href="/security" className="footer-legal-link">Security</Link>
             {/* Content audit P2 #9: the accessibility statement belongs in the
                 legal/compliance row, and it was previously reachable from no
                 page on the site despite being `robots: index`. */}
-            <Link href="/accessibility" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Accessibility</Link>
-            <Link href="/sub-processors" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Sub-processors</Link>
-            <Link href="/data-request" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Data Request</Link>
-            <Link href="/do-not-sell" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, textDecoration: 'none', whiteSpace: 'nowrap' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
-            >Do Not Sell or Share</Link>
+            <Link href="/accessibility" className="footer-legal-link">Accessibility</Link>
+            <Link href="/sub-processors" className="footer-legal-link">Sub-processors</Link>
+            <Link href="/data-request" className="footer-legal-link">Data Request</Link>
+            <Link href="/do-not-sell" className="footer-legal-link">Do Not Sell or Share</Link>
             <button
               type="button"
               onClick={reopenConsentBanner}
-              style={{
-                fontSize: '13px', color: FOOTER_LEGAL_TEXT, background: 'none', border: 'none',
-                padding: 0, cursor: 'pointer', font: 'inherit', whiteSpace: 'nowrap',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#F9A8D4'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = FOOTER_LEGAL_TEXT; }}
+              className="footer-legal-link"
             >Cookie Settings</button>
           </nav>
 
-          {/* Sub-row 2: Logo+tagline | Socials | Copyright — 3-cell flex */}
+          {/* Sub-row 2: Logo + name and tagline | Socials, then the copyright line */}
           <div
             className="footer-bottom-bar"
             style={{
@@ -415,25 +479,47 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '12px 0 24px',
-              gap: '16px',
+              gap: '18px 28px',
             }}
           >
-            {/* Left: Logo + Name + Tagline */}
-            <div className="footer-bar-left" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-                <img src="/logo.png" alt={brand.name} width="36" height="36" loading="lazy" decoding="async" style={{ width: 36, height: 36, objectFit: 'contain' }} />
-                <span className="font-heading" style={{ fontSize: '16px', fontWeight: 700, color: '#fff', marginLeft: '-4px', whiteSpace: 'nowrap' }}>
+            {/* Left: Logo + Name + Tagline. NP's logo mark sits on a cream
+                circle, so the plum head shows on the plum band; the name
+                beside it names the link, so the picture is decorative. */}
+            <div className="footer-bar-left" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 18px' }}>
+              <Link href="/" className="footer-brand">
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flex: '0 0 auto',
+                    width: 42,
+                    height: 42,
+                    borderRadius: '50%',
+                    backgroundColor: '#FFF8F2',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Image
+                    src="/logo-mark.png"
+                    alt=""
+                    width={26}
+                    height={34}
+                    sizes="26px"
+                    loading="lazy"
+                    style={{ display: 'block', width: 26, height: 34, objectFit: 'contain' }}
+                  />
+                </span>
+                <span className="font-heading" style={{ fontSize: '20px', fontWeight: 400, lineHeight: 1, whiteSpace: 'nowrap' }}>
                   {brand.name}
                 </span>
               </Link>
-              <span className="footer-pipe" style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.15)' }} />
-              <p className="footer-tagline" style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, margin: 0, whiteSpace: 'nowrap' }}>
+              <p className="footer-tagline" style={{ fontSize: '14.5px', color: FOOTER_LEGAL_TEXT, margin: 0 }}>
                 Jobs for {brand.niche.descriptor}s, updated daily.
               </p>
             </div>
 
-            {/* Center: Social icons */}
+            {/* Right: Social icons (clay: their markup and style unchanged) */}
             <div className="footer-bar-center" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
 
               {/* Pebble Social Icons — organic shapes from hero. One per
@@ -480,12 +566,12 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
               </div>
             </div>
 
-            {/* Right: Copyright + legal address.
+            {/* Last: Copyright + legal address, on its own line.
                 SEO Fix M15: surface the legal mailing address as a trust
                 signal for E-E-A-T (a real LLC operates this site, with a
                 real registered address). */}
-            <div className="footer-bar-right" style={{ display: 'flex', alignItems: 'center' }}>
-              <p style={{ fontSize: '13px', color: FOOTER_LEGAL_TEXT, margin: 0, lineHeight: 1.6, textAlign: 'right' }}>
+            <div className="footer-bar-right" style={{ display: 'flex', alignItems: 'center', flex: '1 1 100%' }}>
+              <p style={{ fontSize: '13.5px', color: FOOTER_LEGAL_TEXT, margin: 0, lineHeight: 1.6 }}>
                 © {new Date().getFullYear()} {brand.name} · operated by {brand.legal.entityName}
                 <span className="footer-address-sep" aria-hidden="true" style={{ margin: '0 8px' }}>·</span>
                 <span style={{ whiteSpace: 'nowrap' }}>{brand.legal.addressLine}, {brand.legal.addressCity}, {brand.legal.addressRegion} {brand.legal.addressPostalCode}</span>
@@ -493,30 +579,24 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
             </div>
           </div>
 
-          {/* Footer responsive styles */}
+          {/* Footer responsive styles. Scoped rules with !important, so they
+              beat the older .footer-link-grid rules in app/globals.css. */}
           <style jsx>{`
-            @media (min-width: 769px) {
+            @media (min-width: 761px) {
               .footer-link-grid {
                 /* auto-fit lets the column count breathe with the viewport:
-                   6 columns at ~1280px+, 5 at ~1100px, 4 at ~900px, 3 at
-                   ~720px. Was hardcoded to 4 — now there are 6 link
-                   columns (For Employers and About were split out per the
-                   audience-mismatch / orphan-coverage fixes), and a fixed
-                   4-col grid would overflow or wrap awkwardly. */
-                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
-                max-width: 1280px !important;
-                margin: 0 auto !important;
-                gap: 32px 32px !important;
-                padding-top: 64px !important;
-                padding-bottom: 64px !important;
+                   all seven columns in one row from about 1150 pixels, fewer
+                   per row below that. */
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+                max-width: none !important;
+                margin: 0 !important;
+                gap: 28px 18px !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
               }
             }
             @media (max-width: 768px) {
-              .footer-link-grid {
-                grid-template-columns: repeat(2, 1fr) !important;
-              }
               .footer-bottom-bar {
-                flex-direction: column !important;
                 align-items: flex-start !important;
               }
               .footer-bar-left {
@@ -525,9 +605,6 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
               .footer-bar-right {
                 flex-wrap: wrap !important;
               }
-              .footer-pipe {
-                display: none !important;
-              }
               .footer-tagline {
                 white-space: normal !important;
               }
@@ -535,7 +612,6 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
             @media (max-width: 480px) {
               .footer-link-grid {
                 grid-template-columns: 1fr !important;
-                gap: 28px !important;
               }
             }
             /* A phone: the folded columns are one list of headings, each a
@@ -544,12 +620,14 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
               .footer-link-grid {
                 grid-template-columns: 1fr !important;
                 gap: 0 !important;
-                padding-top: 16px !important;
-                padding-bottom: 32px !important;
+                padding-top: 0 !important;
+                padding-bottom: 8px !important;
               }
             }
           `}</style>
-          {/* The column fold's rules (FOOTER_FOLD_CSS above). */}
+          {/* The footer's own rules and the column fold's rules (FOOTER_CSS
+              and FOOTER_FOLD_CSS above). */}
+          <style>{FOOTER_CSS}</style>
           <style>{FOOTER_FOLD_CSS}</style>
         </div>
       </footer>
