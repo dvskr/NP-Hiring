@@ -187,12 +187,12 @@ html.dark select:-webkit-autofill {
   --color-accent-light: #FCE4EC;
 
   /* ══════ BACKGROUNDS — Diorama Palette ══════ */
-  --bg-primary: #F5F0EB;
+  --bg-primary: #FFF8F2; /* Berry Editorial cream (12-07); was #F5F0EB */
   --bg-secondary: #F3F2EF;
   --bg-secondary-rgb: 243, 242, 239;
   --bg-tertiary: #FFFFFF;
   --bg-shell: #1c1917; /* header, footer — warm near-black */
-  --bg-panel-alt: #F5F0EB; /* unified with body — no alt panels */
+  --bg-panel-alt: #FFF8F2; /* unified with body — no alt panels */
 
   /* ══════ TEXT — Deep Charcoal ══════ */
   --text-primary: #2D3748;
