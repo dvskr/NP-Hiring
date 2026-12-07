@@ -4,7 +4,7 @@ import { BOARD_DESCRIPTION } from '@/config/niche/copy';
 // Newsreader is loaded only in app/blog/layout.tsx (scoped to /blog/*) so
 // non-blog pages don't pay the cost of a font that's only used by editorial
 // body typography.
-import { Inter, Lora } from "next/font/google";
+import { Onest, Young_Serif } from "next/font/google";
 import "./globals.css";
 // Phone-only layout for the sections many page templates share (bento
 // tiles, explore tiles, comparison tables); after globals.css so it wins a tie.
@@ -35,14 +35,19 @@ const ExitIntentPopup = dynamic(() => import('@/components/ExitIntentPopup'));
 const PushNotificationPrompt = dynamic(() => import('@/components/PushNotificationPrompt'));
 const PWAInstallBanner = dynamic(() => import('@/components/PWAInstallBanner'));
 
-const inter = Inter({
+// Berry Editorial (owner's pick, 2026-12-07): Onest for text, Young Serif
+// for display. The CSS variable names stay the site's two ROLE names,
+// --font-inter (text) and --font-lora (headings), because about 150 files
+// read them by those names; only the faces behind them changed.
+const inter = Onest({
   variable: "--font-inter",
   subsets: ["latin"],
   display: 'swap',
 });
 
-const lora = Lora({
+const lora = Young_Serif({
   variable: "--font-lora",
+  weight: "400",
   subsets: ["latin"],
   display: 'swap',
 });
@@ -189,7 +194,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // The font variables sit on <html> so :root custom properties in
+    // globals.css (--font-geist-sans, --font-heading) can read them.
+    <html lang="en" className={`${inter.variable} ${lora.variable}`} suppressHydrationWarning>
       <head>
         {/* Performance: Preconnect to external domains */}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
@@ -275,11 +282,11 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${lora.variable} font-sans antialiased`}
+        className="font-sans antialiased"
         suppressHydrationWarning
         style={{
-          backgroundColor: '#F5F0EB',
-          color: '#2D3748',
+          backgroundColor: '#FFF8F2',
+          color: '#3A1626',
         }}
       >
         {/* SEO Fix H6: skip-to-content link (WCAG 2.4.1 Bypass Blocks).

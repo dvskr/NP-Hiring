@@ -53,7 +53,10 @@ html {
   overflow-y: scroll;
   overflow-x: hidden;
   max-width: 100vw;
-  background-color: #F5F0EB !important;
+  background-color: #FFF8F2 !important;
+  /* Young Serif has one weight (400): a bold request keeps 400 instead of a
+     smeared synthetic bold. Faces with real bold weights are unaffected. */
+  font-synthesis-weight: none;
   /* Firefox — none hides the native bar without disabling scroll. */
   scrollbar-width: none;
   -ms-overflow-style: none; /* IE / legacy Edge */
@@ -143,9 +146,33 @@ html.dark select:-webkit-autofill {
 
 :root {
   /* ══════ TYPOGRAPHY ══════ */
-  --font-geist-sans: 'Inter', system-ui, sans-serif;
-  --font-heading: 'Lora', Georgia, 'Times New Roman', serif;
-  --font-geist-mono: 'Lora', serif;
+  --font-geist-sans: var(--font-inter), 'Onest', system-ui, sans-serif;
+  --font-heading: var(--font-lora), 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ══════ BERRY EDITORIAL (owner's pick, 2026-12-07) ══════
+     Every redesigned surface reads these. Clay components keep their own
+     tokens (--clay-*), untouched. */
+  --be-cream: #FFF8F2;      /* main ground */
+  --be-paper: #FFFFFF;      /* cards */
+  --be-ink: #3A1626;        /* plum ink: text, the deep band, the footer */
+  --be-ink-2: #4E3440;      /* secondary text */
+  --be-muted: #6B4655;      /* muted text */
+  --be-berry: #B8185F;      /* buttons, links, the role word */
+  --be-berry-hover: #9C134F;
+  --be-keycap: #7E0F40;     /* the 3px lower edge of a berry button */
+  --be-blush: #FBE3EC;      /* section ground */
+  --be-leaf-tint: #DCEFE3;  /* section ground */
+  --be-apricot: #FFDCC6;    /* section ground */
+  --be-leaf: #23704E;       /* small accents and icons only */
+  --be-hairline: #EADBD3;
+  --be-on-plum: #FFF8F2;    /* text on the plum band */
+  --be-on-plum-muted: #E7CFD9;
+  --be-radius-frame: 32px;  /* picture frames */
+  --be-radius-card: 24px;   /* paper cards */
+  --be-shadow-card: 0 14px 30px rgba(58, 22, 38, 0.07);
+  --be-shadow-lift: 0 18px 38px rgba(184, 24, 95, 0.10);
+  --be-shadow-button: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.16);
 
   /* ══════ COLOR SYSTEM ══════ */
   /* Primary — Deep Berry (matches all inline styles) */
