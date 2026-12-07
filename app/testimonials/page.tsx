@@ -198,7 +198,7 @@ export default async function TestimonialsPage() {
                                     flexWrap: 'wrap',
                                 }}
                             >
-                                <span style={{ fontSize: '13px', fontWeight: 700, color: '#7A1C2B' }}>
+                                <span style={{ fontSize: '13px', fontWeight: 700, color: '#3A1626' }}>
                                     {formatAttribution(t.employerName, t.displayAs)}
                                 </span>
                                 {t.featuredAt && (
