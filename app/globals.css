@@ -65,7 +65,7 @@ html {
 body {
   overflow-x: hidden;
   max-width: 100vw;
-  background-color: #F5F0EB !important;
+  background-color: #FFF8F2 !important; /* Berry Editorial cream */
 }
 
 /* Chrome / Safari / Edge — hide the native page scrollbar entirely. */

@@ -119,7 +119,7 @@ const HERO_CSS = `
     margin: -80px 0 0;
     background: var(--be-cream, #FFF8F2);
     color: var(--be-ink, #3A1626);
-    padding: clamp(112px, 9vw, 140px) 0 clamp(30px, 2.8vw, 48px);
+    padding: clamp(28px, 2.8vw, 48px) 0 clamp(30px, 2.8vw, 48px);
     overflow-x: clip;
 }
 .bh-col {
@@ -335,7 +335,7 @@ const HERO_CSS = `
     .bh-pic { aspect-ratio: 5 / 4; }
 }
 @media (max-width: 760px) {
-    .bh-hero { padding-top: 104px; }
+    .bh-hero { padding-top: 24px; }
     .bh-col { padding: 0 20px; }
     .bh-split { gap: 32px; }
     .bh-copy { flex-basis: 100%; padding-left: 0; }

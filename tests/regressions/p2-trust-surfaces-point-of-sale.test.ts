@@ -212,7 +212,10 @@ describe('P2 #16 — checkout carries the policy and real social proof', () => {
  * The trust rail this package added to checkout renders on the BARE page
  * background: the aside paints nothing, and app/post-job/checkout/page.tsx
  * renders no wrapper background, so both it and the compact testimonial panel
- * inherit body { background-color: #F5F0EB } from app/globals.css.
+ * inherit the body ground from app/globals.css. That ground was #F5F0EB when
+ * this guard was written and is the lighter Berry Editorial cream #FFF8F2
+ * since 2026-12-07. The ratios below still use #F5F0EB: it is the darker of
+ * the two, so a colour that clears AA there clears it on the body as well.
  *
  * That surface is what makes #6B7280 a failure. It clears AA on white
  * (4.833:1) and fails on #F5F0EB (4.269:1), which is exactly how it survived
@@ -224,6 +227,7 @@ describe('P2 #16 — checkout carries the policy and real social proof', () => {
 describe('P2 #16 — the point-of-sale trust copy clears AA on the surface it lands on', () => {
     const AA_NORMAL_TEXT = 4.5;
     const CHECKOUT_SURFACE = '#F5F0EB';
+    const BODY_GROUND = '#FFF8F2';
     const POS_FILES: [string, string][] = [
         ['app/post-job/checkout/layout.tsx', checkoutLayout],
         ['components/FeaturedTestimonials.tsx', featuredTestimonials],
@@ -232,7 +236,9 @@ describe('P2 #16 — the point-of-sale trust copy clears AA on the surface it la
     it('confirms the surface these two files actually paint text on', () => {
         // If any of these three premises changes, every ratio below is being
         // computed against the wrong background and must be redone.
-        expect(read('app/globals.css')).toMatch(/body\s*\{[^}]*background-color:\s*#F5F0EB/i);
+        expect(read('app/globals.css')).toMatch(/body\s*\{[^}]*background-color:\s*#FFF8F2/i);
+        // The bound stays strict only while the body is the lighter ground.
+        expect(contrast('#6B7280', BODY_GROUND)).toBeGreaterThan(contrast('#6B7280', CHECKOUT_SURFACE));
         const rail = checkoutLayout.slice(checkoutLayout.indexOf('<aside'), checkoutLayout.indexOf('</h2>'));
         expect(rail).not.toContain('background');
         expect(code(read('app/post-job/checkout/page.tsx'))).not.toContain('#F5F0EB');
