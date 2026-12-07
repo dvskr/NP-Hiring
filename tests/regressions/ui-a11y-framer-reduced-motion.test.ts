@@ -14,9 +14,9 @@
  * state, so whileInView/animate never move them. These static pins keep that
  * wiring from being silently stripped in a future redesign.
  *
- * (components/HomepageHero.tsx also uses framer variants but is owner-locked;
- * its JS role-cycler already checks matchMedia and its CSS animations have a
- * local reduced-motion block. components/Header.tsx and its phone menu use no
+ * (components/HomepageHero.tsx also uses framer variants, through
+ * getHeroVariants(reduceMotion); its role line fades in CSS, and a local
+ * reduced-motion block stops it on "NP". components/Header.tsx and its phone menu use no
  * animation library at all since the phone restructure of 2026-11-27: the
  * menu drops in with CSS that reduced motion turns off, pinned in
  * tests/regressions/p10-header-nav-a11y.test.ts.)
@@ -61,13 +61,15 @@ describe('B60 — framer-motion components honor prefers-reduced-motion', () => 
         expect(hookIdx).toBeLessThan(earlyReturnIdx);
     });
 
-    it('EmployerHowItWorks stops the infinite dot pulse under reduced motion', () => {
+    it('EmployerHowItWorks runs no endless motion, and gates its hover motion', () => {
         const src = read('components/EmployerHowItWorks.tsx');
-        // The pulse keyframes exist…
-        expect(src).toContain('@keyframes ehwPulse');
-        // …and the component-scoped stylesheet gates them.
+        // The Berry Editorial band (2026-12-07) dropped the pulsing step dot,
+        // so nothing in the band loops…
+        expect(src).not.toMatch(/infinite/);
+        expect(src).not.toContain('@keyframes');
+        // …and the component-scoped stylesheet stills the CTA's lift.
         expect(src).toMatch(
-            /@media \(prefers-reduced-motion: reduce\) \{\s*\.ehw-dot::after \{ animation: none; \}\s*\}/,
+            /@media \(prefers-reduced-motion: reduce\) \{\s*\.ehw-cta, \.ehw-arrow \{ transition: none; \}\s*\.ehw-cta:hover, \.ehw-cta:active, \.ehw-cta:hover \.ehw-arrow \{ transform: none; \}\s*\}/,
         );
     });
 });

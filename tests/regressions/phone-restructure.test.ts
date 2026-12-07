@@ -258,8 +258,11 @@ describe('long lists fold on a phone', () => {
         ]) {
             expect(readCode(file), file).toMatch(/<details [^>]*open=\{(?:index|i|idx) === 0\} data-phone-fold="">/);
         }
-        // The home page's questions are served closed already.
-        expect(readCode('components/HomepageFAQ.tsx')).not.toMatch(/<details[^>]*\bopen\b/);
+        // The home page (Berry Editorial, 2026-12-07) serves only its first
+        // question open, and marks it to fold, so on a phone all start closed.
+        const home = readCode('components/HomepageFAQ.tsx');
+        expect(home).toMatch(/<details [^>]*open=\{faq === faqs\[0\]\} data-phone-fold="">/);
+        expect(home.match(/<details\b/g)).toHaveLength(1);
     });
 
     it('a long table shows ten rows on a phone, then Show all', () => {
@@ -310,7 +313,9 @@ describe('big decorative pictures are left out on a phone', () => {
 
     it('the home page states keep their pictures only as small icons', () => {
         const code = readCode('components/TopStatesList.tsx');
-        expect(code).toContain('sizes="(max-width: 760px) 52px, (max-width: 1024px) 25vw, 20vw"');
+        // Berry Editorial (2026-12-07): on a wider screen the island sits in a
+        // 132px circle on its mat, so it asks for that, not a fifth of the screen.
+        expect(code).toContain('sizes="(max-width: 760px) 52px, 132px"');
         expect(code).toMatch(/\.tsl-pic \{[^}]*width: 52px;[^}]*height: 52px;/);
     });
 
