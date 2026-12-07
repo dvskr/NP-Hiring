@@ -239,14 +239,16 @@
   padding: 0 8px 0 16px;
 }
 .sk-search__field--place {
-  flex-grow: 0.6;
+  flex-grow: 0.45;
   border-left: 1px solid var(--be-hairline);
 }
 .sk-search__icon {
   flex-shrink: 0;
   color: var(--be-berry);
 }
-.sk-search .sk-search__input {
+/* Three classes: outranks the site-wide text input rule in globals.css, which
+   would paint its own grey-green box inside the bar. */
+.sk-search .sk-search__field .sk-search__input {
   flex: 1 1 auto;
   min-width: 0;
   height: 52px;
