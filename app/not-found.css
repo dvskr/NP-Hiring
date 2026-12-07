@@ -1,101 +1,47 @@
 /*
- * The 404 page in design A, "Hello, my name is" (owner's choice, 2026-12-01):
- * a name badge that reads HELLO, MY NAME IS 404 beside the heading, the
- * search, the two buttons and the home page's stickers; under the first
- * screen one sheet of specialty, state and popular page links, then the two
- * audiences. The colours, ground, badge and chunky button states are in
- * components/name-badge/name-badge.css. Below 1024 pixels: one column.
+ * The 404 page in Berry Editorial (owner's pick, 2026-12-07): on the cream
+ * ground the heading in Young Serif, the search, a berry pill and a quiet
+ * pill, a row of soft link pills, and the watercolour map in a 32px frame
+ * beside them, nothing laid over it. Under the first screen, on a blush band,
+ * one white paper card of specialty, state and popular page links, then the
+ * two audiences as paper cards. No graph paper, no sticker, no hard shadow.
+ * Colours are the --be-* tokens in app/globals.css. Below 1024 pixels: one
+ * column, no picture.
  */
 
 /* The page sets its own space under the header. MainContent picks its top
    padding from the address the visitor asked for (64 pixels on most, none
    under /jobs, /blog, /salary-guide and its other bare routes, 16 on the
-   account pages), so a fixed pull up put the badge under the bar on those
+   account pages), so a fixed pull up put the hero under the bar on those
    addresses. Here that padding is zeroed instead, whatever it is, and the
    hero starts right below the header's 100 pixel spacer at every address.
-   A browser without :has() keeps the padding: the badge sits lower, never
+   A browser without :has() keeps the padding: the hero sits lower, never
    under the bar. */
 #main-content:has(.nb-404) {
   padding-top: 0;
 }
 
-/* The graph paper runs from the very top of the page, behind the floating
-   header, as the artboard draws it. The body draws it, so its lines start
-   at the page's top edge, where the header's fixed strip starts too. The
-   strip takes the same paper through --site-header-strip (components/
-   Header.tsx), so at the top of the page its lines meet the page's. The
-   main, which draws the paper on the other name badge pages, lets the
-   body's show through. A browser without :has() keeps the plain strip. */
-body:has(.nb-404) {
-  --site-header-strip:
-    linear-gradient(rgba(122, 28, 43, 0.08) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgba(122, 28, 43, 0.08) 1px, transparent 1px) 0 0 / 44px 44px,
-    #F5F0EB;
-  background-image:
-    linear-gradient(rgba(122, 28, 43, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(122, 28, 43, 0.08) 1px, transparent 1px);
-  background-position: 0 0;
-  background-size: 44px 44px;
-}
-body #main-content:has(.nb-404) {
-  background: none;
-}
 .nb-404 {
   box-sizing: border-box;
   overflow-x: clip;
+  font-family: var(--font-inter), 'Onest', 'Segoe UI', system-ui, sans-serif;
+  color: var(--be-ink);
 }
+
+/* ── The first screen: words on the left, the map on the right ── */
 .nb-404__hero {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1640px;
+  max-width: 1360px;
   /* The screen below the header's 100 pixel spacer. */
   min-height: calc(100vh - 100px);
   margin: 0 auto;
-  padding: 24px clamp(24px, 5vw, 96px) 44px;
+  padding: clamp(24px, 3vw, 48px) clamp(20px, 5vw, 96px) clamp(44px, 4vw, 66px);
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
-  gap: clamp(40px, 5vw, 100px);
+  gap: clamp(40px, 5vw, 96px);
 }
-
-/* ── The badge ── */
-.nb-404__badge {
-  text-align: center;
-}
-.nb-404__badge .nb-badge__top {
-  padding: 24px 20px 20px;
-}
-.nb-404__badge .nb-badge__hello {
-  font-size: clamp(70px, 7vw, 120px);
-}
-.nb-404__badge .nb-badge__kicker {
-  margin-top: 14px;
-  font-size: 18px;
-  letter-spacing: 0.14em;
-}
-.nb-404__badge .nb-badge__foot {
-  height: 34px;
-}
-.nb-404__panel {
-  display: block;
-  padding: 10px 10px 26px;
-}
-/* The site loads Lora's upright faces only, and a browser fakes a missing
-   italic with a steep, coarse slant. The upright face leant 8 degrees reads
-   as the drawn bold italic, with no extra font to load. */
-.nb-404__number {
-  display: block;
-  font-family: var(--nb-serif);
-  font-weight: 700;
-  font-style: normal;
-  transform: skewX(-8deg);
-  font-size: clamp(170px, 18.5vw, 320px);
-  line-height: 0.96;
-  letter-spacing: -0.03em;
-  color: var(--nb-ox);
-}
-
-/* ── The words, the search and the buttons ── */
 .nb-404__copy {
   display: flex;
   flex-direction: column;
@@ -104,198 +50,254 @@ body #main-content:has(.nb-404) {
 }
 .nb-404__h1 {
   margin: 0;
-  font-family: var(--nb-serif);
-  font-weight: 700;
-  font-size: clamp(40px, 4.3vw, 72px);
-  line-height: 0.98;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  color: var(--nb-ox);
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(42px, 4.6vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
 }
 .nb-404__text {
   margin: 0;
+  max-width: 36em;
   font-size: 18px;
-  line-height: 1.5;
-  font-weight: 500;
-  color: var(--nb-soft);
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--be-muted);
   text-wrap: pretty;
 }
+
+/* ── The search: a white pill with a berry pill button ── */
 .nb-404__search {
-  margin: 0;
+  margin: 4px 0 0;
   width: 100%;
+  max-width: 640px;
 }
 .nb-404__label {
   display: block;
-  margin-bottom: 8px;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--nb-ox);
+  margin-bottom: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--be-ink);
 }
 .nb-404__bar {
+  box-sizing: border-box;
   display: flex;
-  background: #FFFFFF;
-  border: 3px solid var(--nb-ox);
-  box-shadow: 7px 7px 0 var(--nb-ox);
-  transition: box-shadow 0.14s ease;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 20px;
+  border-radius: 999px;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  box-shadow: 0 0 34px rgba(184, 24, 95, 0.08), 0 16px 38px rgba(58, 22, 38, 0.08);
+  transition: border-color 0.16s ease;
 }
-/* The field's focus shows on the bar: its shadow turns berry. The
-   transparent outline is what Windows high contrast mode paints. */
+/* A search field draws no focus ring (owner's rule); the pill's edge turns
+   berry while the field has focus. The transparent outline is what Windows
+   high contrast mode paints. */
 .nb-404__bar:focus-within {
-  box-shadow: 7px 7px 0 var(--nb-berry);
+  border-color: var(--be-berry);
 }
-.nb-ground .nb-404__input:focus {
+.nb-404 .nb-404__input:focus {
   outline: 3px solid transparent;
 }
-.nb-ground .nb-404__input::placeholder {
-  color: #7B686C;
+.nb-404 .nb-404__input::placeholder {
+  color: #7A5664;
   opacity: 1;
 }
-.nb-404__go {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
+.nb-404__glass {
   flex-shrink: 0;
-  height: 58px;
+  color: var(--be-berry);
+}
+.nb-404__go {
+  flex-shrink: 0;
+  min-height: 52px;
   margin: 0;
   padding: 0 26px;
   border: none;
-  background: var(--nb-berry);
+  border-radius: 999px;
+  background: var(--be-berry);
   color: #FFFFFF;
+  font-family: inherit;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.14s ease;
+  box-shadow: var(--be-shadow-button);
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 .nb-404__go:hover {
-  background: var(--nb-berry-dark);
+  background: var(--be-berry-hover);
 }
 .nb-404__go:active {
-  background: var(--nb-ox);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--be-keycap);
 }
 .nb-404__go:focus-visible {
-  outline: 3px solid var(--nb-berry);
+  outline: 3px solid var(--be-berry);
   outline-offset: 3px;
-  box-shadow: none;
 }
+
+/* ── The two buttons: a berry pill and a quiet pill ── */
 .nb-404__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 6px;
+  gap: 14px;
+  margin-top: 4px;
 }
-.nb-big {
+.nb-404__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 9px;
   box-sizing: border-box;
-  height: 56px;
-  padding: 0 26px;
-  border: 2px solid var(--nb-ox);
-  box-shadow: 6px 6px 0 var(--nb-ox);
-  font-size: 16px;
-  font-weight: 800;
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
-.nb-big--berry,
-.nb-big--berry:hover {
-  background: var(--nb-berry);
+.nb-404__btn--berry {
+  background: var(--be-berry);
   color: #FFFFFF;
+  box-shadow: var(--be-shadow-button);
 }
-.nb-big--white,
-.nb-big--white:hover {
-  background: #FFFFFF;
-  color: var(--nb-ox);
+.nb-404__btn--quiet {
+  background: var(--be-paper);
+  border: 1px solid #EFC3D4;
+  color: var(--be-ink);
+  box-shadow: 0 10px 22px rgba(184, 24, 95, 0.10);
+}
+@media (hover: hover) {
+  .nb-404__btn:hover {
+    transform: translateY(-2px);
+  }
+  .nb-404__btn--berry:hover {
+    background: var(--be-berry-hover);
+  }
+  .nb-404__btn--quiet:hover {
+    background: var(--be-blush);
+  }
+}
+.nb-404__btn--berry:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
+}
+.nb-404__btn--quiet:active {
+  transform: translateY(1px);
+}
+.nb-404__btn:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+  box-shadow: none;
 }
 
-/* ── The home page's stickers: each one tilts a little, straightens and
-   lifts under the pointer ── */
-.nb-stickers {
+/* ── The soft link pills: flat, on the Berry Editorial tints ── */
+.nb-404__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 16px;
-  margin: 10px 0 0;
+  gap: 10px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
-.nb-sticker {
+.nb-404__chip {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 18px;
-  border: 2px solid var(--nb-ox);
-  box-shadow: 4px 4px 0 var(--nb-ox);
-  color: var(--nb-ox);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--be-ink);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
-  transform: rotate(var(--nb-tilt, 0deg));
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+  transition: transform 0.16s ease, border-color 0.16s ease;
 }
-.nb-sticker:hover {
-  color: var(--nb-ox);
-  box-shadow: 6px 6px 0 var(--nb-ox);
+.nb-404__chip--leaf {
+  background: var(--be-leaf-tint);
+}
+.nb-404__chip--blush {
+  background: var(--be-blush);
+}
+.nb-404__chip--apricot {
+  background: var(--be-apricot);
+}
+.nb-404__chip:hover {
+  border-color: rgba(58, 22, 38, 0.22);
 }
 @media (hover: hover) {
-  .nb-sticker:hover {
-    transform: translateY(-4px);
+  .nb-404__chip:hover {
+    transform: translateY(-2px);
   }
 }
-.nb-sticker:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--nb-ox);
-}
-.nb-sticker:focus-visible {
-  outline: 3px solid var(--nb-berry);
-  outline-offset: 3px;
-  box-shadow: 4px 4px 0 var(--nb-ox);
-}
-.nb-sticker--mint { background: var(--nb-mint); }
-.nb-sticker--pink { background: var(--nb-pink); }
-.nb-sticker--peach { background: var(--nb-peach); }
-.nb-sticker--aqua { background: var(--nb-aqua); }
-.nb-sticker--berry,
-.nb-sticker--berry:hover {
-  background: var(--nb-berry);
-  color: #FFFFFF;
+.nb-404__chip:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
-/* ── More ways in, under the first screen: one sheet in three columns,
-   then the two audiences ── */
+/* ── The map: a 32px frame on its own ground ── */
+.nb-404__frame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--be-radius-frame);
+  overflow: hidden;
+  background: #FBF7EE;
+  box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
+}
+.nb-404__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Under the first screen: a blush band ── */
 .nb-404__more {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1640px;
-  margin: 0 auto;
-  padding: 8px clamp(24px, 5vw, 96px) 72px;
+  padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px) clamp(60px, 5vw, 80px);
+  background: var(--be-blush);
 }
 .nb-sheet {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: #FFFFFF;
-  border: 3px solid var(--nb-ox);
-  box-shadow: 10px 10px 0 var(--nb-ox);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.8fr);
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  border-radius: var(--be-radius-card);
+  box-shadow: var(--be-shadow-card);
 }
 .nb-sheet__col {
-  min-width: 0;
-  padding: 26px 28px 30px;
+  padding: 30px 30px 32px;
+}
+.nb-sheet__col + .nb-sheet__col {
+  border-left: 1px solid var(--be-hairline);
 }
 .nb-sheet__title {
-  margin: 0 0 16px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  color: var(--nb-ox);
+  margin: 0 0 18px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
 }
 .nb-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -305,209 +307,216 @@ body #main-content:has(.nb-404) {
   align-items: center;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 0 14px;
-  background: #FFFFFF;
-  border: 2px solid var(--nb-ox);
-  color: var(--nb-ox);
-  font-size: 14px;
-  font-weight: 700;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--be-cream);
+  border: 1px solid var(--be-hairline);
+  color: var(--be-ink);
+  font-size: 14.5px;
+  font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.14s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 .nb-pill:hover {
-  background: var(--nb-blush);
-  color: var(--nb-ox);
+  background: var(--be-blush);
+  border-color: #EFC3D4;
+  color: var(--be-berry);
 }
-.nb-pill--all,
-.nb-pill--all:hover {
-  background: var(--nb-mint);
-}
-.nb-pill:active {
-  background: var(--nb-pink);
+.nb-pill--all {
+  background: var(--be-paper);
+  border-color: #EFC3D4;
+  color: var(--be-berry);
+  font-weight: 700;
 }
 .nb-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-  gap: 0 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.nb-rows li + li {
+  border-top: 1px solid var(--be-hairline);
+}
 .nb-rowlink {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
-  color: var(--nb-ox);
+  color: var(--be-ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
+.nb-rowlink svg {
+  color: var(--be-berry);
+}
 .nb-rowlink:hover {
-  color: var(--nb-berry-dark);
+  color: var(--be-berry);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
+
+/* ── The two audiences: paper cards that lift under the pointer ── */
 .nb-404__ways {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 28px auto 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
-  margin-top: 34px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
 }
 .nb-way {
   display: flex;
   align-items: center;
-  gap: 16px;
-  box-sizing: border-box;
-  min-height: 88px;
-  padding: 18px 22px;
-  background: #FFFFFF;
-  border: 3px solid var(--nb-ox);
-  box-shadow: 8px 8px 0 var(--nb-ox);
-  color: var(--nb-ox);
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  box-shadow: var(--be-shadow-card);
+  color: var(--be-ink);
   text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.nb-way:hover {
-  color: var(--nb-ox);
+.nb-way > svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--be-berry);
+}
+@media (hover: hover) {
+  .nb-way:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13);
+  }
 }
 .nb-way__tile {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border: 2px solid var(--nb-ox);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
 }
-.nb-way__tile--mint { background: var(--nb-mint); }
-.nb-way__tile--pink { background: var(--nb-pink); }
+.nb-way__tile--leaf {
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+.nb-way__tile--blush {
+  background: var(--be-blush);
+  color: var(--be-berry);
+}
 .nb-way__words {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   min-width: 0;
 }
 .nb-way__name {
-  display: block;
-  font-size: 17px;
-  font-weight: 800;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.15;
 }
 .nb-way__sub {
-  display: block;
-  margin-top: 2px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--nb-soft);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--be-muted);
 }
+
 .nb-pill:focus-visible,
 .nb-rowlink:focus-visible,
 .nb-way:focus-visible {
-  outline: 3px solid var(--nb-berry);
+  outline: 3px solid var(--be-berry);
   outline-offset: 3px;
   box-shadow: none;
 }
 
-/* ── Phones and tablets: one column ── */
+/* ── Phones and tablets: one column, no picture ── */
 @media (max-width: 1023px) {
   .nb-404__hero {
     min-height: 0;
     max-width: 640px;
-    padding: 18px 20px 28px;
+    padding: 18px 20px 36px;
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  .nb-404__badge {
-    margin-right: 8px;
-    box-shadow: 8px 8px 0 var(--nb-ox);
-  }
-  .nb-404__badge .nb-badge__top {
-    padding: 14px 10px 12px;
-  }
-  .nb-404__badge .nb-badge__hello {
-    font-size: 52px;
-  }
-  .nb-404__badge .nb-badge__kicker {
-    margin-top: 9px;
-    font-size: 13px;
-  }
-  .nb-404__badge .nb-badge__foot {
-    height: 18px;
-  }
-  .nb-404__panel {
-    padding: 0 10px 14px;
-  }
-  .nb-404__number {
-    font-size: 146px;
-    line-height: 1;
+  .nb-404__frame {
+    display: none;
   }
   .nb-404__copy {
     gap: 16px;
   }
   .nb-404__h1 {
-    font-size: 33px;
+    font-size: 38px;
   }
   .nb-404__text {
     font-size: 16px;
   }
   .nb-404__actions {
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     margin-top: 0;
-    padding-right: 6px;
   }
-  .nb-404__actions .nb-big {
+  .nb-404__actions .nb-404__btn {
     width: 100%;
   }
-  .nb-stickers {
-    gap: 12px;
-    margin-top: 2px;
-  }
-  .nb-sticker--wide-only {
+  .nb-404__chip--wide-only {
     display: none;
   }
   .nb-404__more {
-    max-width: 640px;
-    padding: 12px 20px 40px;
+    padding: 40px 20px 48px;
   }
   .nb-sheet {
+    max-width: 640px;
     grid-template-columns: minmax(0, 1fr);
-    margin-right: 8px;
-    box-shadow: 8px 8px 0 var(--nb-ox);
   }
   .nb-sheet__col {
-    padding: 22px 20px 24px;
+    padding: 24px 20px 26px;
+  }
+  .nb-sheet__col + .nb-sheet__col {
+    border-left: none;
+    border-top: 1px solid var(--be-hairline);
   }
   .nb-404__ways {
+    max-width: 640px;
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    margin-top: 28px;
-    margin-right: 8px;
+    gap: 16px;
+    margin-top: 20px;
   }
 }
 
-/* Phones: the search bar stacks, as the home page's does, so the field
+/* Phones: the search bar wraps, the button under the field, so the field
    keeps room for its whole hint. */
 @media (max-width: 639px) {
   .nb-404__bar {
-    flex-direction: column;
+    flex-wrap: wrap;
+    padding: 6px 6px 6px 18px;
+    border-radius: 28px;
   }
-  .nb-ground .nb-404__input {
-    height: 52px !important;
+  .nb-404 .nb-404__input {
+    flex-basis: calc(100% - 40px) !important;
+    height: 50px !important;
   }
   .nb-404__go {
-    justify-content: center;
-    height: 50px;
+    flex: 1 1 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nb-sticker,
+  .nb-404__chip,
   .nb-pill,
+  .nb-way,
+  .nb-404__btn,
   .nb-404__bar,
   .nb-404__go {
     transition: none;
   }
-  .nb-sticker:hover,
-  .nb-sticker:active {
-    transform: rotate(var(--nb-tilt, 0deg));
+  .nb-404__chip:hover,
+  .nb-404__btn:hover,
+  .nb-404__btn:active,
+  .nb-404__go:active,
+  .nb-way:hover {
+    transform: none !important;
   }
 }

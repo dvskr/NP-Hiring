@@ -115,18 +115,27 @@ describe('P10 a11y-cookie: colour contrast on the axe-flagged nodes', () => {
         expect(login).not.toMatch(/#94A3B0|#6B7F8A/i);
         const layout = read('components/auth/AuthLayout.tsx');
         expect(layout).not.toMatch(/#9CA3AF/i);
-        // Design A, "Hello, my name is" (2026-12): the switch, the "or" rule and
-        // the legal line are drawn by the auth pages' stylesheet, on the name
-        // badge's white panel, in the badge layer's colours; the chosen role
-        // is mint.
-        const badge = read('components/name-badge/name-badge.css');
+        // Berry Editorial (2026-12-07): the switch, the "or" rule and the legal
+        // line are drawn by the auth pages' stylesheet, on the white form card,
+        // in the --be-* tokens of app/globals.css. The switch is a cream pill;
+        // the chosen role is a white pill with berry words; a role under the
+        // pointer is plum on blush.
+        const tokens = read('app/globals.css');
         const auth = read('components/auth/auth-pages.css');
-        const token = (name: string) => badge.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))![1];
-        expect(cssRule(auth, '.nb-role')).toMatch(/\bcolor:\s*var\(--nb-ox\)/);
-        expect(cssRule(auth, ".nb-role[aria-pressed='true']")).toMatch(/background:\s*var\(--nb-mint\)/);
-        expect(cssRule(auth, '.nb-or')).toMatch(/\bcolor:\s*var\(--nb-ox\)/);
-        expect(contrast(token('nb-ox'), '#FFFFFF')).toBeGreaterThanOrEqual(AA);
-        expect(contrast(token('nb-ox'), token('nb-mint'))).toBeGreaterThanOrEqual(AA);
+        const token = (name: string) => tokens.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))![1];
+        expect(cssRule(auth, '.nb-auth__card')).toMatch(/background:\s*var\(--be-paper\)/);
+        expect(cssRule(auth, '.nb-roles')).toMatch(/background:\s*var\(--be-cream\)/);
+        expect(cssRule(auth, '.nb-role')).toMatch(/\bcolor:\s*var\(--be-muted\)/);
+        expect(cssRule(auth, ".nb-role[aria-pressed='true']")).toMatch(/background:\s*var\(--be-paper\)/);
+        expect(cssRule(auth, ".nb-role[aria-pressed='true']")).toMatch(/\bcolor:\s*var\(--be-berry\)/);
+        expect(cssRule(auth, ".nb-role[aria-pressed='false']:hover")).toMatch(/background:\s*var\(--be-blush\)/);
+        expect(cssRule(auth, ".nb-role[aria-pressed='false']:hover")).toMatch(/\bcolor:\s*var\(--be-ink\)/);
+        expect(cssRule(auth, '.nb-or')).toMatch(/\bcolor:\s*var\(--be-muted\)/);
+        expect(contrast(token('be-paper'), '#FFFFFF')).toBe(1);
+        expect(contrast(token('be-muted'), token('be-cream'))).toBeGreaterThanOrEqual(AA);
+        expect(contrast(token('be-muted'), token('be-paper'))).toBeGreaterThanOrEqual(AA);
+        expect(contrast(token('be-berry'), token('be-paper'))).toBeGreaterThanOrEqual(AA);
+        expect(contrast(token('be-ink'), token('be-blush'))).toBeGreaterThanOrEqual(AA);
         expect(layout).toContain('className="nb-legal"');
         expect(contrast(ruleColor(auth, '.nb-legal'), '#FFFFFF')).toBeGreaterThanOrEqual(AA);
         expect(Number(cssRule(auth, '.nb-legal').match(/font-size:\s*([\d.]+)px/)![1])).toBeGreaterThanOrEqual(12);

@@ -61,9 +61,6 @@ const KEPT: readonly Kept[] = [
     { file: 'app/admin/outreach/OutreachClient.tsx', snippet: 'borderBottom: active ?', count: 1, why: 'admin tabs: underline on the active tab' },
     { file: 'app/admin/users/page.tsx', snippet: 'borderBottom: active ?', count: 1, why: 'admin tabs: underline on the active tab' },
     { file: 'app/messages/page.tsx', snippet: 'borderLeft: activeConvId === conv.id ?', count: 1, why: 'inbox: marks the open conversation' },
-    // Form controls and focus.
-    { file: 'components/auth/authTokens.ts', snippet: 'borderBottom: `3px solid ${OXBLOOD}`', count: 1, why: "sign up: the name field's writing line is the input's own border" },
-    { file: 'components/auth/auth-pages.css', selector: '.nb-ground .nb-name-input:focus', count: 1, why: 'sign up: the name field thickens its line while it has focus' },
     // Link underlines.
     { file: 'lib/design/sticker-css.ts', selector: '.stk-link', count: 1, why: 'an inline text link, underlined' },
     { file: 'app/resources/page.tsx', selector: '.stk-link', count: 1, why: 'an inline text link, underlined (the page keeps its own copy of the kit rule)' },

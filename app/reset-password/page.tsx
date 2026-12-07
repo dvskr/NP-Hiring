@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2, AlertCircle, CheckCircle, Eye, EyeOff, ArrowRight } from 'lucide-react'
-import AuthLayout, { Stamp } from '@/components/auth/AuthLayout'
+import AuthLayout, { Accent } from '@/components/auth/AuthLayout'
 import { inputWithRightIcon, labelStyle, eyeBtnStyle, errorBannerStyle, errorTextStyle, ctaButtonStyle } from '@/components/auth/authTokens'
 import { getPasswordChangeMode, type PasswordChangeMode } from './recovery-session'
 
@@ -100,22 +100,22 @@ function ResetPasswordContent() {
   // The sign in page's frame and picture (components/auth/AuthLayout.tsx).
   // No line under the heading: each state's panel carries its message
   // (owner call, 2026-10-12).
-  const heading = linkExpired ? <>Link <Stamp>Expired</Stamp></>
-    : success ? <>Password <Stamp>Updated</Stamp></>
-    : noSession ? <>Reset Link <Stamp>Required</Stamp></>
-    : <>Set a New <Stamp>Password</Stamp></>
+  const heading = linkExpired ? <>Link <Accent>Expired</Accent></>
+    : success ? <>Password <Accent>Updated</Accent></>
+    : noSession ? <>Reset Link <Accent>Required</Accent></>
+    : <>Set a New <Accent>Password</Accent></>
 
   const requestLinkStyle: React.CSSProperties = { ...ctaButtonStyle(false), width: 'auto', display: 'inline-flex', marginTop: '4px', padding: '0 26px' }
 
   return (
-    <AuthLayout heading={heading} picture="sign-in" kicker="Welcome back">
+    <AuthLayout heading={heading} picture="sign-in">
       {noSession ? (
         <div className="nb-done">
           <div className="nb-done__tile nb-done__tile--alert" aria-hidden="true">
             <AlertCircle size={28} strokeWidth={2.2} />
           </div>
           <p className="nb-done__text">This page needs a valid password reset link. Links expire after 1 hour.</p>
-          <Link href="/forgot-password" className="nb-btn" style={requestLinkStyle}>
+          <Link href="/forgot-password" className="nb-btn nb-btn--berry" style={requestLinkStyle}>
             Request Reset Link
           </Link>
           <Link href="/login" className="nb-link nb-link--quiet">Return to login</Link>
@@ -126,7 +126,7 @@ function ResetPasswordContent() {
             <AlertCircle size={28} strokeWidth={2.2} />
           </div>
           <p className="nb-done__text">For your security, reset links expire after 1 hour.</p>
-          <Link href="/forgot-password" className="nb-btn" style={requestLinkStyle}>
+          <Link href="/forgot-password" className="nb-btn nb-btn--berry" style={requestLinkStyle}>
             Request New Link
           </Link>
           <Link href="/login" className="nb-link nb-link--quiet">Return to login</Link>
@@ -184,7 +184,7 @@ function ResetPasswordContent() {
               </button>
             </div>
           </div>
-          <button type="submit" disabled={loading} className="nb-btn" style={ctaButtonStyle(loading)}>
+          <button type="submit" disabled={loading} className="nb-btn nb-btn--berry" style={ctaButtonStyle(loading)}>
             {loading
               ? <><Loader2 size={20} className="nb-spin" aria-hidden="true" /> Updating...</>
               : <>Update password <ArrowRight size={19} strokeWidth={2.6} aria-hidden="true" /></>}
@@ -198,9 +198,9 @@ function ResetPasswordContent() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <AuthLayout heading={<>Set a New <Stamp>Password</Stamp></>} picture="sign-in" kicker="Welcome back">
+      <AuthLayout heading={<>Set a New <Accent>Password</Accent></>} picture="sign-in">
         <div className="nb-done" aria-busy="true">
-          <Loader2 size={36} className="nb-spin" aria-hidden="true" style={{ color: '#BE185D' }} />
+          <Loader2 size={36} className="nb-spin" aria-hidden="true" style={{ color: '#B8185F' }} />
           <p className="nb-done__text">Loading...</p>
         </div>
       </AuthLayout>

@@ -12,7 +12,7 @@ import GoogleSignInButton from './GoogleSignInButton'
 import AuthLayout, { SIGN_UP_HEADING } from './AuthLayout'
 import { RoleSwitch, OrDivider } from './AuthControls'
 import {
-  inputStyle, inputWithRightIcon, inputWithLeftIcon, nameInputStyle, labelStyle, helperStyle,
+  inputStyle, inputWithRightIcon, inputWithLeftIcon, labelStyle, helperStyle,
   leftIconStyle, eyeBtnStyle, errorBannerStyle, errorTextStyle, optInCardStyle,
   ctaButtonStyle, secondaryButtonStyle, resentStyle,
 } from './authTokens'
@@ -242,7 +242,6 @@ export default function SignUpForm() {
         : `Save jobs, set up alerts, and apply to ${brand.niche.descriptor} roles`,
     lineOnPhone: applyLine,
     picture: 'sign-up' as const,
-    kicker: 'My name is',
     switchTo: {
       question: 'Already have an account?',
       label: 'Sign in',
@@ -282,7 +281,7 @@ export default function SignUpForm() {
                "Did not receive it? Resend"}
             </button>
           </div>
-          <Link href={authSwitchHref('login', { redirectTo, employer: role === 'employer' })} className="nb-btn" style={secondaryButtonStyle}>
+          <Link href={authSwitchHref('login', { redirectTo, employer: role === 'employer' })} className="nb-btn nb-btn--quiet" style={secondaryButtonStyle}>
             Go to login <ArrowRight size={17} strokeWidth={2.6} aria-hidden="true" />
           </Link>
         </div>
@@ -303,20 +302,20 @@ export default function SignUpForm() {
           </div>
         )}
 
-        {/* Name: written on the badge's line. Two to a row from 640 pixels;
+        {/* Name: two to a row from 640 pixels;
             stacked on a phone so each input has a usable width. */}
         <div className="nb-pair">
           <div>
             <label htmlFor="signup-firstName" style={labelStyle}>First name</label>
             <input id="signup-firstName" type="text" value={firstName}
               onChange={(e) => setFirstName(e.target.value)} required autoComplete="given-name"
-              className="nb-name-input" style={nameInputStyle} placeholder="Jane" />
+              className="nb-input" style={inputStyle} placeholder="Jane" />
           </div>
           <div>
             <label htmlFor="signup-lastName" style={labelStyle}>Last name</label>
             <input id="signup-lastName" type="text" value={lastName}
               onChange={(e) => setLastName(e.target.value)} required autoComplete="family-name"
-              className="nb-name-input" style={nameInputStyle} placeholder="Doe" />
+              className="nb-input" style={inputStyle} placeholder="Doe" />
           </div>
         </div>
 
@@ -334,7 +333,7 @@ export default function SignUpForm() {
         )}
 
         {/* Email across the row, the two passwords under it (stacked where
-            the badge is narrow, so neither cuts off its words). */}
+            the card is narrow, so neither cuts off its words). */}
         <div className="nb-pair nb-pair--tight nb-pair--stack-narrow">
           <div className="nb-pair__full">
             <label htmlFor="signup-email" style={labelStyle}>
@@ -434,7 +433,7 @@ export default function SignUpForm() {
         )}
 
         {/* Submit */}
-        <button type="submit" disabled={loading} className="nb-btn" style={ctaButtonStyle(loading)}>
+        <button type="submit" disabled={loading} className="nb-btn nb-btn--berry" style={ctaButtonStyle(loading)}>
           {loading ? (
             <><Loader2 size={20} className="nb-spin" aria-hidden="true" /> Creating account...</>
           ) : (

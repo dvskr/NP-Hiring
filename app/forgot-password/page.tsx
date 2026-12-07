@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Loader2, AlertCircle, CheckCircle, ArrowLeft, ArrowRight } from 'lucide-react'
-import AuthLayout, { Stamp } from '@/components/auth/AuthLayout'
+import AuthLayout, { Accent } from '@/components/auth/AuthLayout'
 import {
   inputStyle, labelStyle, errorBannerStyle, errorTextStyle, ctaButtonStyle, secondaryButtonStyle,
 } from '@/components/auth/authTokens'
@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
 
   // The sign in page's frame and picture (components/auth/AuthLayout.tsx).
   return (
-    <AuthLayout heading={<>Reset your <Stamp>password</Stamp></>} picture="sign-in" kicker="Welcome back">
+    <AuthLayout heading={<>Reset your <Accent>password</Accent></>} picture="sign-in">
       {success ? (
         <div className="nb-done">
           <div className="nb-done__tile" aria-hidden="true">
@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
           <p className="nb-done__text">
             We have sent a password reset link to <strong>{email}</strong>.
           </p>
-          <Link href="/login" className="nb-btn" style={{ ...secondaryButtonStyle, marginTop: '6px' }}>
+          <Link href="/login" className="nb-btn nb-btn--quiet" style={{ ...secondaryButtonStyle, marginTop: '6px' }}>
             <ArrowLeft size={17} strokeWidth={2.6} aria-hidden="true" /> Back to login
           </Link>
         </div>
@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)} required autoComplete="email"
               className="nb-input" style={inputStyle} placeholder="you@example.com" />
           </div>
-          <button type="submit" disabled={loading} className="nb-btn" style={ctaButtonStyle(loading)}>
+          <button type="submit" disabled={loading} className="nb-btn nb-btn--berry" style={ctaButtonStyle(loading)}>
             {loading
               ? <><Loader2 size={20} className="nb-spin" aria-hidden="true" /> Sending...</>
               : <>Send reset link <ArrowRight size={19} strokeWidth={2.6} aria-hidden="true" /></>}

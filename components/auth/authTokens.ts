@@ -1,36 +1,45 @@
 /**
  * Form tokens for the sign in, sign up, forgot password and reset password
- * pages: design A, "Hello, my name is" (owner's choice, 2026-12-01).
+ * pages, in Berry Editorial (owner's pick, 2026-12-07; of the sign in page:
+ * "Redesign it too").
  *
- * The home page's flat language in the board's own colours: square corners,
- * 2px oxblood (#7A1C2B) edges, hard offset shadows with no blur, berry
- * (#BE185D) for the main action. These are the base looks, inline so they beat
- * the site wide input rules in globals.css; hover, focus and pressed states
- * live in components/auth/auth-pages.css (.nb-input, .nb-name-input, .nb-eye)
- * and components/name-badge/name-badge.css (.nb-btn). No inline outline: the
- * focus rule there draws a transparent one, which Windows high contrast mode
- * paints.
+ * Calm paper controls on the white form card: Onest fields with a 1px line
+ * and soft corners, a berry pill for the main action, plum ink. These are
+ * the base looks, inline so they beat the site wide input rules in
+ * globals.css. Hover, focus and pressed states live in
+ * components/auth/auth-pages.css (.nb-input, .nb-eye, .nb-btn--berry,
+ * .nb-btn--quiet): the button shadows are there too, never inline, so the
+ * focus ring and the pressed state can change them. No inline outline: the
+ * focus rule there draws the berry ring.
  */
 import React from 'react';
 
-const OXBLOOD = '#7A1C2B';
-const BERRY = '#BE185D';
-const INK = '#2B1A1E';
+/** Plum ink (--be-ink). */
+const INK = '#3A1626';
+/** Muted plum (--be-muted): 8:1 on white. */
+const MUTED = '#6B4655';
+/** Berry (--be-berry): 6.3:1 on white, white on it 6.3:1. */
+const BERRY = '#B8185F';
+/**
+ * A field's edge: a 1px line in a deeper hairline, 3.45:1 on the white card,
+ * so a field reads as a field (WCAG 1.4.11 asks 3:1 of a control's edge).
+ */
+const FIELD_LINE = '#A3818F';
 
 /* ─── Input ───
-   50px tall, 16px text (16px also stops iOS Safari zooming in on focus). */
+   52px tall, 16px text (16px also stops iOS Safari zooming in on focus). */
 export const inputStyle: React.CSSProperties = {
   width: '100%',
-  height: '50px',
-  padding: '0 14px',
-  borderRadius: 0,
-  border: `2px solid ${OXBLOOD}`,
+  height: '52px',
+  padding: '0 16px',
+  borderRadius: '14px',
+  border: `1px solid ${FIELD_LINE}`,
   background: '#FFFFFF',
   boxShadow: 'none',
   fontSize: '16px',
   fontWeight: 500,
   color: INK,
-  transition: 'box-shadow 0.14s ease',
+  transition: 'border-color 0.14s ease',
   boxSizing: 'border-box',
 };
 
@@ -44,59 +53,39 @@ export const inputWithLeftIcon: React.CSSProperties = {
   paddingLeft: '44px',
 };
 
-/* ─── The first and last name on sign up: written on the badge's line, in
-   the display face, the way a name goes on a "Hello, my name is" sticker. ─── */
-export const nameInputStyle: React.CSSProperties = {
-  width: '100%',
-  height: '58px',
-  padding: '0 4px',
-  borderRadius: 0,
-  border: 'none',
-  borderBottom: `3px solid ${OXBLOOD}`,
-  background: 'transparent',
-  boxShadow: 'none',
-  fontFamily: "var(--font-lora), Georgia, 'Times New Roman', serif",
-  fontSize: '28px',
-  fontWeight: 600,
-  color: '#9D174D',
-  transition: 'box-shadow 0.14s ease, border-color 0.14s ease',
-  boxSizing: 'border-box',
-};
-
-/* ─── Label ─── */
+/* ─── Label: Onest, plum, sentence case ─── */
 export const labelStyle: React.CSSProperties = {
   display: 'block',
-  fontSize: '12.5px',
-  fontWeight: 800,
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
-  color: OXBLOOD,
-  marginBottom: '6px',
+  fontSize: '14.5px',
+  fontWeight: 600,
+  lineHeight: 1.35,
+  color: INK,
+  marginBottom: '7px',
 };
 
 /* ─── Helper text ─── */
 export const helperStyle: React.CSSProperties = {
   fontSize: '13px',
   lineHeight: 1.5,
-  // #5A4A42 on the white panel is about 8.4:1 (WCAG AA needs 4.5:1).
-  color: '#5A4A42',
+  // #6B4655 on the white card is about 8:1 (WCAG AA needs 4.5:1).
+  color: MUTED,
   margin: '6px 0 0',
 };
 
 /* ─── Icon inside the left of an input (employer company and email) ─── */
 export const leftIconStyle: React.CSSProperties = {
   position: 'absolute',
-  left: '15px',
+  left: '16px',
   top: '50%',
   transform: 'translateY(-50%)',
-  color: OXBLOOD,
+  color: BERRY,
   pointerEvents: 'none',
 };
 
 /* ─── Toggle eye button ───
    44x44 hit area (WCAG 2.5.5, Apple HIG) pinned to the input's right edge,
    inside the 52px that inputWithRightIcon reserves; the glyph is centred.
-   Oxblood on white is far past the 3:1 non-text contrast (WCAG 1.4.11). */
+   Muted plum on white is far past the 3:1 non-text contrast (WCAG 1.4.11). */
 export const EYE_BTN_TAP_TARGET_PX = 44;
 
 export const eyeBtnStyle: React.CSSProperties = {
@@ -108,20 +97,20 @@ export const eyeBtnStyle: React.CSSProperties = {
   height: `${EYE_BTN_TAP_TARGET_PX}px`,
   background: 'none',
   border: 'none',
-  borderRadius: 0,
+  borderRadius: '999px',
   cursor: 'pointer',
-  color: OXBLOOD,
+  color: MUTED,
   padding: 0,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
 };
 
-/* ─── Error banner ─── */
+/* ─── Error banner: a soft rose tint with a full hairline, no edge stripe ─── */
 export const errorBannerStyle: React.CSSProperties = {
   background: '#FFF1F2',
-  border: '2px solid #9F1239',
-  borderRadius: 0,
+  border: '1px solid #F5C2CF',
+  borderRadius: '14px',
   padding: '12px 14px',
   display: 'flex',
   alignItems: 'start',
@@ -148,20 +137,18 @@ export const resentStyle: React.CSSProperties = {
   margin: '0 0 2px',
 };
 
-/* ─── The main action: berry, hard shadow, capitals ─── */
+/* ─── The main action: a berry pill (className "nb-btn nb-btn--berry" gives
+   it its keycap edge, its lift and its press) ─── */
 export const ctaButtonStyle = (loading: boolean): React.CSSProperties => ({
   width: '100%',
-  height: '56px',
+  height: '54px',
   padding: '0 24px',
-  borderRadius: 0,
-  border: `2px solid ${OXBLOOD}`,
+  borderRadius: '999px',
+  border: 'none',
   background: BERRY,
-  boxShadow: `6px 6px 0 ${OXBLOOD}`,
   color: '#FFFFFF',
-  fontSize: '16px',
-  fontWeight: 800,
-  letterSpacing: '0.03em',
-  textTransform: 'uppercase',
+  fontSize: '16.5px',
+  fontWeight: 700,
   textDecoration: 'none',
   display: 'flex',
   alignItems: 'center',
@@ -172,48 +159,47 @@ export const ctaButtonStyle = (loading: boolean): React.CSSProperties => ({
   boxSizing: 'border-box',
 });
 
-/* ─── A white chunky button beside or under the main action ─── */
+/* ─── A quiet pill beside or under the main action (className
+   "nb-btn nb-btn--quiet") ─── */
 export const secondaryButtonStyle: React.CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: '8px',
   height: '48px',
-  padding: '0 20px',
-  borderRadius: 0,
-  border: `2px solid ${OXBLOOD}`,
-  background: '#FFFFFF',
-  boxShadow: `4px 4px 0 ${OXBLOOD}`,
-  color: OXBLOOD,
+  padding: '0 22px',
+  borderRadius: '999px',
+  border: '1px solid #EADBD3',
+  background: '#FFF8F2',
+  color: INK,
   fontSize: '15px',
-  fontWeight: 800,
+  fontWeight: 700,
   textDecoration: 'none',
   boxSizing: 'border-box',
 };
 
-/* ─── Job highlights and newsletter choices ─── */
+/* ─── Job highlights and newsletter choices: a pale leaf tint panel ─── */
 export const optInCardStyle: React.CSSProperties = {
-  background: '#D5F5F1',
-  border: `2px solid ${OXBLOOD}`,
-  borderRadius: 0,
-  padding: '2px 14px',
+  background: '#F1F8F3',
+  border: '1px solid #CFE5D7',
+  borderRadius: '16px',
+  padding: '2px 16px',
 };
 
-/* ─── Google button: white, hard shadow ─── */
+/* ─── Google button: a white quiet pill (className "nb-btn nb-btn--quiet") ─── */
 export const googleBtnStyle: React.CSSProperties = {
   background: '#FFFFFF',
   color: INK,
-  border: `2px solid ${OXBLOOD}`,
-  borderRadius: 0,
-  boxShadow: `4px 4px 0 ${OXBLOOD}`,
-  height: '50px',
-  padding: '0 16px',
+  border: `1px solid ${FIELD_LINE}`,
+  borderRadius: '999px',
+  height: '52px',
+  padding: '0 18px',
   width: '100%',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: '10px',
-  fontSize: '15px',
+  fontSize: '15.5px',
   fontWeight: 700,
   cursor: 'pointer',
   boxSizing: 'border-box',

@@ -2,18 +2,18 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { brand } from '@/config/brand';
 import { WORDMARK } from '@/config/niche/copy';
-import NameBadge from '@/components/name-badge/NameBadge';
 import './auth-pages.css';
 
 /**
- * The frame of the sign in, sign up, forgot password and reset password pages:
- * design A, "Hello, my name is" (owner's choice, 2026-12-01). Graph paper
- * ground; along the top the logo and the switch to the other form; below,
- * the heading over a framed picture on the left and the form on a name badge
- * sticker on the right (components/name-badge).
+ * The frame of the sign in, sign up, forgot password and reset password pages,
+ * in Berry Editorial (owner's pick, 2026-12-07; of the sign in page: "Redesign
+ * it too"). A calm split on the cream ground: along the top the logo and the
+ * switch to the other form; below, the heading in Young Serif over the page's
+ * picture in a 32px rounded frame on a pale mat on the left, and the form on a
+ * white paper card on the right.
  *
  * On a phone or tablet (below 1024 pixels) the picture and the general line
- * under the heading are left out, and the switch moves into the badge under
+ * under the heading are left out, and the switch moves into the card under
  * the form. The picture is never downloaded at full size there: its sizes hint
  * asks for a 1 pixel wide copy below 1024 pixels.
  *
@@ -22,26 +22,29 @@ import './auth-pages.css';
  * the switch follow the role a visitor picks in the form.
  */
 
-/** The heading's stamped words: berry, a little tilted, as on the home page. */
-export function Stamp({ children }: { children: React.ReactNode }) {
-    return <span className="nb-stamp">{children}</span>;
+/** The heading's accent words: berry on a soft blush highlight, as the home page's role word. */
+export function Accent({ children }: { children: React.ReactNode }) {
+    return <span className="nb-accent">{children}</span>;
 }
 
-/* The design's headings for sign in and sign up, shared by the forms and by
-   their pages' waiting states. */
-export const SIGN_IN_HEADING = <>Good to <Stamp>see you</Stamp> again.</>;
-export const SIGN_UP_HEADING = <>Nice to <Stamp>meet you</Stamp></>;
+/* The headings for sign in and sign up, shared by the forms and by their
+   pages' waiting states. */
+export const SIGN_IN_HEADING = <>Good to <Accent>see you</Accent> again.</>;
+export const SIGN_UP_HEADING = <>Nice to <Accent>meet you</Accent></>;
 
 export type AuthPicture = 'sign-in' | 'sign-up';
 
 /* The pictures fill their frame edge to edge; the frame carries each
-   picture's own ground colour for the moment before it paints. */
-const PICTURES: Record<AuthPicture, { src: string; width: number; height: number; ground: string; position: string; alt: string }> = {
+   picture's own ground colour for the moment before it paints, and sits on a
+   pale mat (leaf tint under the mint sign in picture, blush under the peach
+   sign up picture). */
+const PICTURES: Record<AuthPicture, { src: string; width: number; height: number; ground: string; mat: string; position: string; alt: string }> = {
     'sign-in': {
         src: '/auth/sign-in.webp',
         width: 1500,
         height: 889,
         ground: '#ADE8D4',
+        mat: 'var(--be-leaf-tint)',
         position: '20% 0%',
         alt: `A ${brand.niche.descriptor} in berry scrubs waving hello at a clinic front desk`,
     },
@@ -50,6 +53,7 @@ const PICTURES: Record<AuthPicture, { src: string; width: number; height: number
         width: 1400,
         height: 1045,
         ground: '#FCDEC1',
+        mat: 'var(--be-blush)',
         position: '50% 0%',
         alt: `A ${brand.niche.descriptor} and a clinic director shaking hands at the clinic door`,
     },
@@ -62,23 +66,21 @@ export interface AuthSwitch {
 }
 
 interface AuthLayoutProps {
-    /** The page's one h1. Put the stamped words in <Stamp>. */
+    /** The page's one h1. Put the accent words in <Accent>. */
     heading: React.ReactNode;
     /** The line under the heading. */
     line?: React.ReactNode;
     /** Keep the line on a phone too (the apply return: it says where the visitor goes next). */
     lineOnPhone?: boolean;
     picture: AuthPicture;
-    /** The small words under HELLO on the badge. */
-    kicker: string;
-    /** "Don't have an account? Create one": top right on a wide screen, in the badge on a phone. */
+    /** "Don't have an account? Create one": top right on a wide screen, in the card on a phone. */
     switchTo?: AuthSwitch;
-    /** Sign up: a wider badge, two fields to a row. */
+    /** Sign up: a wider card, two fields to a row. */
     wide?: boolean;
     children: React.ReactNode;
 }
 
-export default function AuthLayout({ heading, line, lineOnPhone, picture, kicker, switchTo, wide, children }: AuthLayoutProps) {
+export default function AuthLayout({ heading, line, lineOnPhone, picture, switchTo, wide, children }: AuthLayoutProps) {
     const pic = PICTURES[picture];
     return (
         <div className={wide ? 'nb-ground nb-auth nb-auth--wide' : 'nb-ground nb-auth'}>
@@ -101,7 +103,7 @@ export default function AuthLayout({ heading, line, lineOnPhone, picture, kicker
                 {switchTo && (
                     <div className="nb-auth__switch">
                         <span>{switchTo.question}</span>
-                        <Link href={switchTo.href} className="nb-chip nb-btn">
+                        <Link href={switchTo.href} className="nb-chip">
                             {switchTo.label}
                         </Link>
                     </div>
@@ -114,22 +116,24 @@ export default function AuthLayout({ heading, line, lineOnPhone, picture, kicker
                     {line && (
                         <p className={lineOnPhone ? 'nb-auth__line' : 'nb-auth__line nb-auth__line--wide-only'}>{line}</p>
                     )}
-                    <div className="nb-auth__picture" style={{ background: pic.ground }}>
-                        <Image
-                            src={pic.src}
-                            alt={pic.alt}
-                            width={pic.width}
-                            height={pic.height}
-                            sizes="(max-width: 1023px) 1px, 880px"
-                            quality={85}
-                            loading="eager"
-                            fetchPriority="high"
-                            style={{ objectPosition: pic.position }}
-                        />
+                    <div className="nb-auth__mat" style={{ background: pic.mat }}>
+                        <div className="nb-auth__picture" style={{ background: pic.ground }}>
+                            <Image
+                                src={pic.src}
+                                alt={pic.alt}
+                                width={pic.width}
+                                height={pic.height}
+                                sizes="(max-width: 1023px) 1px, 820px"
+                                quality={85}
+                                loading="eager"
+                                fetchPriority="high"
+                                style={{ objectPosition: pic.position }}
+                            />
+                        </div>
                     </div>
                 </div>
 
-                <NameBadge kicker={kicker} className="nb-auth__badge">
+                <div className="nb-auth__card">
                     {children}
                     {switchTo && (
                         <p className="nb-auth__switch-in">
@@ -145,7 +149,7 @@ export default function AuthLayout({ heading, line, lineOnPhone, picture, kicker
                         {' '}and{' '}
                         <Link href="/privacy" className="nb-link">Privacy Policy</Link>.
                     </p>
-                </NameBadge>
+                </div>
             </div>
         </div>
     );

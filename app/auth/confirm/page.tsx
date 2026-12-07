@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { Check, AlertTriangle, Clock } from 'lucide-react'
+import { inputStyle, labelStyle, errorTextStyle, ctaButtonStyle } from '@/components/auth/authTokens'
+import '@/components/auth/auth-pages.css'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { safeInternalPath } from '@/lib/auth/safe-redirect'
@@ -266,55 +269,73 @@ export default function AuthConfirmPage() {
     handleAuth()
   }, [router])
 
+  // Berry Editorial (2026-12-07): the cream ground, a white paper card, the
+  // heading in Young Serif, a round tile for the state, a berry pill. The
+  // field and button states (berry focus ring, lift, press) come from
+  // components/auth/auth-pages.css, shared with the sign in pages.
   return (
     <div
+      className="nb-ground"
       style={{
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'var(--bg-primary, #060E18)',
-        fontFamily: 'Arial, Helvetica, sans-serif',
+        padding: '32px 18px',
+        boxSizing: 'border-box',
+        background: 'var(--be-cream)',
       }}
     >
       <div
         style={{
           textAlign: 'center',
-          padding: '48px 32px',
-          background: 'var(--bg-secondary, #0F1923)',
-          borderRadius: '16px',
-          border: '1px solid var(--border-color, #1E293B)',
-          maxWidth: '420px',
+          padding: '40px 32px 34px',
+          background: 'var(--be-paper)',
+          borderRadius: 'var(--be-radius-card)',
+          border: '1px solid var(--be-hairline)',
+          boxShadow: '0 26px 52px rgba(58, 22, 38, 0.08)',
+          maxWidth: '440px',
           width: '100%',
+          boxSizing: 'border-box',
         }}
       >
         {status === 'loading' && (
           <div
+            className="nb-spin"
+            aria-hidden="true"
             style={{
               width: '40px',
               height: '40px',
-              border: '3px solid rgba(244,114,182,0.2)',
-              borderTopColor: '#F472B6',
+              border: '3px solid var(--be-blush)',
+              borderTopColor: 'var(--be-berry)',
               borderRadius: '50%',
-              animation: 'spin 0.8s linear infinite',
               margin: '0 auto 20px',
             }}
           />
         )}
         {status === 'success' && (
-          <div style={{ fontSize: '40px', marginBottom: '16px' }}>✅</div>
+          <div className="nb-done__tile" aria-hidden="true" style={{ margin: '0 auto 18px' }}>
+            <Check size={28} strokeWidth={2.4} />
+          </div>
         )}
         {status === 'error' && (
-          <div style={{ fontSize: '40px', marginBottom: '16px' }}>⚠️</div>
+          <div className="nb-done__tile nb-done__tile--alert" aria-hidden="true" style={{ margin: '0 auto 18px' }}>
+            <AlertTriangle size={28} strokeWidth={2.2} />
+          </div>
         )}
         {status === 'expired' && (
-          <div style={{ fontSize: '40px', marginBottom: '16px' }}>⏳</div>
+          <div className="nb-done__tile nb-done__tile--alert" aria-hidden="true" style={{ margin: '0 auto 18px' }}>
+            <Clock size={28} strokeWidth={2.2} />
+          </div>
         )}
         <h1
           style={{
-            color: 'var(--text-primary, #F1F5F9)',
-            fontSize: '22px',
-            fontWeight: 700,
+            fontFamily: 'var(--font-lora), Georgia, serif',
+            color: 'var(--be-ink)',
+            fontSize: '30px',
+            fontWeight: 400,
+            lineHeight: 1.15,
+            letterSpacing: '-0.01em',
             margin: '0 0 10px',
           }}
         >
@@ -323,9 +344,11 @@ export default function AuthConfirmPage() {
         <p
           role="status"
           style={{
-            color: status === 'error' ? '#EF4444' : 'var(--text-primary, #F1F5F9)',
+            // #9F1239 on white is about 8:1; the muted plum about 8:1.
+            color: status === 'error' ? '#9F1239' : 'var(--be-muted)',
             fontSize: '16px',
-            fontWeight: 600,
+            fontWeight: 500,
+            lineHeight: 1.5,
             margin: 0,
           }}
         >
@@ -335,10 +358,10 @@ export default function AuthConfirmPage() {
             keeps the user in the confirmation flow instead of bouncing
             them to password reset. */}
         {status === 'expired' && (
-          <div style={{ marginTop: '20px', textAlign: 'left' }}>
+          <div style={{ marginTop: '22px', textAlign: 'left' }}>
             <label
               htmlFor="resend-email"
-              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #94A3B8)', marginBottom: '6px' }}
+              style={labelStyle}
             >
               Enter your email address and we will send you a new confirmation link:
             </label>
@@ -349,32 +372,21 @@ export default function AuthConfirmPage() {
               onChange={(e) => setResendEmail(e.target.value)}
               placeholder="you@example.com"
               autoComplete="email"
-              style={{
-                width: '100%',
-                padding: '11px 14px',
-                fontSize: '14px',
-                borderRadius: '10px',
-                border: '1px solid var(--border-color, #1E293B)',
-                background: 'var(--bg-primary, #060E18)',
-                color: 'var(--text-primary, #F1F5F9)',
-                outline: 'none',
-                marginBottom: '10px',
-                boxSizing: 'border-box',
-              }}
+              className="nb-input"
+              style={{ ...inputStyle, marginBottom: '12px' }}
             />
             <button
               type="button"
               onClick={handleResendConfirmation}
               disabled={!resendEmail.trim() || resendStatus === 'sending' || resendStatus === 'sent'}
+              className="nb-btn nb-btn--berry"
               style={{
-                width: '100%',
-                padding: '11px 14px',
-                fontSize: '14px',
-                fontWeight: 700,
-                borderRadius: '10px',
-                border: 'none',
-                background: '#F472B6',
-                color: '#0F1923',
+                ...ctaButtonStyle(resendStatus === 'sending'),
+                height: 'auto',
+                minHeight: '52px',
+                padding: '12px 22px',
+                fontSize: '15.5px',
+                lineHeight: 1.35,
                 cursor: !resendEmail.trim() || resendStatus === 'sending' || resendStatus === 'sent' ? 'not-allowed' : 'pointer',
                 opacity: !resendEmail.trim() || resendStatus === 'sending' || resendStatus === 'sent' ? 0.6 : 1,
               }}
@@ -386,21 +398,16 @@ export default function AuthConfirmPage() {
                   : 'Resend confirmation email'}
             </button>
             {resendStatus === 'error' && (
-              <p style={{ fontSize: '12px', color: '#EF4444', margin: '8px 0 0' }}>
+              <p style={{ ...errorTextStyle, fontSize: '13px', margin: '10px 0 0' }}>
                 We could not send the email. Please wait a minute and try again, or sign in to resend it from your account.
               </p>
             )}
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary, #94A3B8)', margin: '12px 0 0', textAlign: 'center' }}>
+            <p className="nb-legal" style={{ fontSize: '14px', margin: '14px 0 0' }}>
               Already confirmed?{' '}
-              <Link href={authGateHref('login', explicitNextFromUrl())} style={{ color: '#F472B6', fontWeight: 600 }}>Sign in</Link>
+              <Link href={authGateHref('login', explicitNextFromUrl())} className="nb-link nb-link--strong">Sign in</Link>
             </p>
           </div>
         )}
-        <style>{`
-          @keyframes spin {
-            to { transform: rotate(360deg); }
-          }
-        `}</style>
       </div>
     </div>
   )
