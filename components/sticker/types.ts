@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 
 /**
- * Raster art for a sticker icon tile: a path under public/ and the picture's
- * baked ground color, which paints the tile face so the art shows no seam.
+ * Raster art for a kit icon mat: a path under public/ and the picture's
+ * baked ground color, which paints the mat so the art shows no seam.
  * Structurally the same shape as the registry's `Art`
  * (lib/pseo/category-asset-registry.ts), so registry values pass straight in.
  */

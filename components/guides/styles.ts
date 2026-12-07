@@ -1,26 +1,26 @@
 import type { CSSProperties } from 'react';
 
 /**
- * The guides store's look: the sticker card system (components/sticker,
- * lib/design/sticker-css.ts) plus the few rules the store adds for prices,
- * forms, covers and the product hero. Every store page renders
- * <StickerStyles /> and then <style>{GUIDES_CSS}</style>.
+ * The guides store's look: the card kit (components/sticker,
+ * lib/design/sticker-css.ts) in Berry Editorial, plus the few rules the store
+ * adds for prices, forms, covers and the product hero. Every store page
+ * renders <StickerStyles /> and then <style>{GUIDES_CSS}</style>.
  *
  * GUIDES_CSS is a plain string with no interpolation (the styled-jsx
  * Turbopack deadlock rule, inventory.md 6.7); per instance values go in
  * inline styles.
  *
- * The clay tokens at the bottom are for GuidePromo on the clay pages it is
- * placed on (owner rule: a block added to a clay page is clay).
+ * The constants below the comment are kept for the clay blocks that still
+ * use them (PsychGuidesCard, GuidePromo's clay variant and GuideShelf: owner
+ * rule, a block added to a clay page is clay, and clay stays as it is).
  */
 
-/** Sticker ink, border and hard shadow. */
+/** Clay block accents (PsychGuidesCard, GuidePromo clay). */
 export const OXBLOOD = '#7A1C2B';
 export const BERRY = '#BE185D';
 export const BERRY_DARK = '#9D174D';
-/** Sticker card title ink. */
+/** Older card ink, kept for callers outside the store. */
 export const TITLE_INK = '#2b1a1e';
-/** Sticker card body text. */
 export const MUTED = '#7a6d70';
 export const LEDE = '#5A4A42';
 
@@ -40,26 +40,29 @@ export const GUIDES_CSS = `
   .gd-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #7A1C2B;
+    gap: 7px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-ink);
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 2px 2px 0 #7A1C2B;
+    border: 1px solid var(--be-hairline);
+    border-radius: 999px;
   }
+  .gd-pill svg { color: var(--be-berry); flex-shrink: 0; }
 
   .gd-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
-  .gd-price-now { font-weight: 700; color: #7A1C2B; line-height: 1; }
-  .gd-price-was { font-size: 15px; font-weight: 700; color: #9b8291; text-decoration: line-through; }
+  .gd-price-now { font-weight: 400; color: var(--be-ink); line-height: 1; letter-spacing: -0.01em; }
+  .gd-price-was { font-size: 15px; font-weight: 600; color: var(--be-muted); text-decoration: line-through; }
   .gd-price-lg .gd-price-now { font-size: 52px; }
   .gd-price-md .gd-price-now { font-size: 34px; }
-  .gd-price-sm .gd-price-now { font-size: 19px; }
+  .gd-price-sm .gd-price-now { font-size: 20px; }
   .gd-price-sm .gd-price-was { font-size: 13px; }
-  .gd-price-note { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #BE185D; line-height: 1.45; }
+  .gd-price-note { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: var(--be-berry); line-height: 1.45; }
 
   .gd-action { display: grid; gap: 10px; width: 100%; }
   .gd-btn {
@@ -68,70 +71,76 @@ export const GUIDES_CSS = `
     justify-content: center;
     gap: 8px;
     width: 100%;
+    min-height: 52px;
     box-sizing: border-box;
-    padding: 14px 22px;
-    font-size: 13.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    padding: 0 24px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     color: #fff;
-    background: #BE185D;
-    border: 2px solid #7A1C2B;
-    border-radius: 0;
-    box-shadow: 4px 4px 0 #7A1C2B;
+    background: var(--be-berry);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: var(--be-shadow-button);
     cursor: pointer;
     text-decoration: none;
-    transition: transform 0.15s ease, background 0.2s ease;
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
   }
-  .gd-btn:hover:not(:disabled) { transform: translateY(-2px); background: #9D174D; }
-  .gd-btn:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
+  .gd-btn:hover:not(:disabled) { transform: translateY(-2px); background: var(--be-berry-hover); }
+  .gd-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }
+  .gd-btn:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
   .gd-btn:disabled { cursor: wait; opacity: 0.75; }
-  .gd-btn-light { color: #7A1C2B; background: #fff; }
-  .gd-btn-light:hover:not(:disabled) { background: #FBF2E6; }
+  .gd-btn-light { color: var(--be-ink); background: var(--be-cream); border: 1px solid var(--be-hairline); box-shadow: none; }
+  .gd-btn-light:hover:not(:disabled) { background: var(--be-blush); color: var(--be-berry); }
+  .gd-btn-light:active:not(:disabled) { box-shadow: none; }
   .gd-btn-auto { width: auto; }
 
   .gd-form { display: grid; gap: 10px; width: 100%; }
   .gd-input {
     width: 100%;
+    min-height: 50px;
     box-sizing: border-box;
-    padding: 13px 14px;
-    font-size: 15px;
-    color: #2b1a1e;
+    padding: 12px 16px;
+    font-size: 16px;
+    color: var(--be-ink);
     background: #fff;
-    border: 2px solid #7A1C2B;
-    border-radius: 0;
+    border: 1px solid #9A7F8A;
+    border-radius: 14px;
   }
-  .gd-input:focus-visible { outline: 3px solid #BE185D; outline-offset: 2px; }
+  .gd-input:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
   .gd-addon {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 10px 12px;
-    font-size: 13.5px;
+    padding: 12px 14px;
+    font-size: 14px;
     line-height: 1.45;
-    color: #2b1a1e;
-    background: #FBF2E6;
-    border: 2px dashed #7A1C2B;
+    color: var(--be-ink);
+    background: var(--be-blush);
+    border: 1px solid rgba(184,24,95,0.18);
+    border-radius: 14px;
     cursor: pointer;
   }
-  .gd-addon input { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; accent-color: #BE185D; }
-  .gd-error { margin: 0; font-size: 13px; font-weight: 600; color: #B91C1C; }
+  .gd-addon input { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--be-berry); }
+  .gd-error { margin: 0; font-size: 13.5px; font-weight: 600; color: #B91C1C; }
   .gd-sent {
     display: grid;
     gap: 8px;
-    padding: 14px 16px;
-    background: #E9F5EE;
-    border: 2px solid #7A1C2B;
-    box-shadow: 3px 3px 0 #7A1C2B;
+    padding: 14px 18px;
+    background: var(--be-leaf-tint);
+    border: 1px solid rgba(35,112,78,0.18);
+    border-radius: 18px;
   }
-  .gd-sent p { margin: 0; font-size: 14px; font-weight: 700; color: #2b1a1e; line-height: 1.5; overflow-wrap: anywhere; }
+  .gd-sent p { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--be-ink); line-height: 1.5; overflow-wrap: anywhere; }
 
   .gd-hero {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
     background: #fff;
-    border: 2px solid #7A1C2B;
-    box-shadow: 8px 8px 0 #7A1C2B;
+    border: 1px solid var(--be-hairline);
+    border-radius: var(--be-radius-frame);
+    box-shadow: 0 26px 52px rgba(58,22,38,0.10);
     overflow: hidden;
   }
   .gd-hero-art {
@@ -140,39 +149,37 @@ export const GUIDES_CSS = `
     justify-content: center;
     padding: 40px 24px;
     overflow: hidden;
-    background-color: #FBE7EE;
-    background-image: radial-gradient(rgba(122,28,43,0.18) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
+    background-color: var(--be-blush);
   }
-  .gd-hero-copy { padding: 36px 32px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
-  .gd-hero-title { font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.15; text-transform: uppercase; color: #7A1C2B; margin: 0; }
-  .gd-hero-copy p.gd-hero-lede { margin: 0; font-size: 15px; color: #5A4A42; line-height: 1.6; }
+  .gd-hero-copy { padding: 38px 34px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+  .gd-hero-title { font-size: clamp(28px, 3.2vw, 40px); font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; text-transform: none; color: var(--be-ink); margin: 0; text-wrap: balance; }
+  .gd-hero-copy p.gd-hero-lede { margin: 0; font-size: 16px; color: var(--be-muted); line-height: 1.6; }
 
   .gd-product-hero { display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: center; text-align: left; }
   .gd-product-art { display: flex; justify-content: center; }
   .gd-product-copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .gd-product-sub { margin: 0; font-size: 17px; color: #5A4A42; line-height: 1.55; }
+  .gd-product-sub { margin: 0; font-size: 17px; color: var(--be-muted); line-height: 1.55; }
   .gd-product-action { max-width: 440px; }
-  .gd-fine { margin: 0; font-size: 12.5px; color: #7a6d70; line-height: 1.55; }
+  .gd-fine { margin: 0; font-size: 13px; color: var(--be-muted); line-height: 1.55; }
 
   .gd-chapters { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-  .gd-chapters li { display: flex; gap: 14px; align-items: baseline; font-size: 15px; color: #2b1a1e; line-height: 1.5; }
-  .gd-chapter-no { min-width: 24px; font-size: 13px; font-weight: 800; color: #BE185D; font-variant-numeric: tabular-nums; }
+  .gd-chapters li { display: flex; gap: 14px; align-items: baseline; font-size: 15.5px; color: var(--be-ink); line-height: 1.5; }
+  .gd-chapter-no { min-width: 24px; font-size: 14px; font-weight: 700; color: var(--be-berry); font-variant-numeric: tabular-nums; }
   .gd-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .gd-checks li { display: flex; gap: 8px; font-size: 13.5px; color: #2b1a1e; line-height: 1.45; }
-  .gd-checks svg { color: #BE185D; flex-shrink: 0; margin-top: 2px; }
-  .gd-meta { margin: 0; font-size: 12.5px; font-weight: 700; color: #7a6d70; }
+  .gd-checks li { display: flex; gap: 8px; font-size: 14px; color: var(--be-ink); line-height: 1.45; }
+  .gd-checks svg { color: var(--be-leaf); flex-shrink: 0; margin-top: 2px; }
+  .gd-meta { margin: 0; font-size: 13px; font-weight: 600; color: var(--be-muted); }
 
   .gd-split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
   .gd-row-card { display: flex; flex-direction: row; gap: 16px; align-items: flex-start; }
   .gd-row-card-center { align-items: center; }
-  .gd-cover-wrap { flex-shrink: 0; padding: 0 5px 5px 0; }
-  .gd-table-mark { color: #BE185D; display: inline-block; vertical-align: middle; }
-  .gd-table-none { color: #c9b8bd; }
+  .gd-cover-wrap { flex-shrink: 0; }
+  .gd-table-mark { color: var(--be-leaf); display: inline-block; vertical-align: middle; }
+  .gd-table-none { color: #B9A3AD; }
   .stk-table td.gd-cell-center, .stk-table th.gd-cell-center { text-align: center; }
 
   /* The psych editions (components/guides/PsychEditionsShelf.tsx): the hero's
-     pointer, and the shelf on the lavender ground the sister board's blocks use. */
+     pointer, a quiet pill, and the shelf on its own blush band. */
   .gd-jump { margin: -20px 0 36px; text-align: center; }
   .gd-jump-link {
     display: inline-flex;
@@ -180,27 +187,24 @@ export const GUIDES_CSS = `
     justify-content: center;
     gap: 8px;
     max-width: 100%;
+    min-height: 44px;
     box-sizing: border-box;
-    padding: 10px 18px;
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #7A1C2B;
-    background: #EFE8F7;
-    border: 2px solid #7A1C2B;
-    box-shadow: 3px 3px 0 #7A1C2B;
+    padding: 8px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--be-ink);
+    background: #fff;
+    border: 1px solid var(--be-hairline);
+    border-radius: 999px;
     text-decoration: none;
-    transition: transform 0.15s ease, background 0.2s ease;
+    transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
   }
-  .gd-jump-link:hover { transform: translateY(-2px); background: #E4D9F2; }
-  .gd-jump-link:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
-  .stk-stage.gd-stage-psych {
-    background-color: #EFE8F7;
-    background-image: radial-gradient(rgba(122,28,43,0.12) 1.2px, transparent 1.4px);
-    background-size: 22px 22px;
-  }
-  .gd-attribution { display: block; margin-top: 10px; font-size: 13px; font-weight: 700; color: #7A1C2B; }
+  .gd-jump-link:hover { transform: translateY(-2px); background: var(--be-blush); color: var(--be-berry); }
+  .gd-jump-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
+  .stk-stage.gd-stage-psych { background-color: var(--be-blush); border-top: 0; }
+  .gd-attribution { display: block; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--be-berry); }
   .gd-psych { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; }
   .gd-psych-library { gap: 16px; }
   .gd-psych-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
@@ -226,6 +230,6 @@ export const GUIDES_CSS = `
   }
   @media (prefers-reduced-motion: reduce) {
     .gd-btn, .gd-jump-link { transition: none; }
-    .gd-btn:hover:not(:disabled), .gd-jump-link:hover { transform: none; }
+    .gd-btn:hover:not(:disabled), .gd-btn:active:not(:disabled), .gd-jump-link:hover { transform: none; }
   }
 `;

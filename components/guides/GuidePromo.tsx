@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import GuideCover, { CoverStack } from '@/components/guides/GuideCover';
-import { BERRY, CLAY_BODY, CLAY_INK, OXBLOOD, TITLE_INK, MUTED, clayCard } from '@/components/guides/styles';
+import { BERRY, CLAY_BODY, CLAY_INK, clayCard } from '@/components/guides/styles';
 import { stickerFill } from '@/lib/design/sticker-css';
 import { BUNDLES, GUIDES, isGuideSlug, totalPages, type GuideSlug, type Product, type ProductSlug } from '@/lib/guides/catalog';
 
@@ -31,17 +31,42 @@ function factsLine(product: Product): string {
         : `${product.guides.length} guides, ${totalPages(product)} pages`;
 }
 
+/*
+ * The clay rules (the CTA's lift and glow, the shelf rows) are as they were.
+ * The kit variant's button is drawn here, not inline, so its press state and
+ * focus ring can change it: the Berry Editorial berry pill with the keycap
+ * lower edge, lifted on hover and pressed down while held.
+ */
 const PROMO_CSS = `
 .guide-promo-cta { transition: transform 0.2s ease, filter 0.2s ease, background 0.2s ease; }
 .guide-promo-cta:hover { transform: translateY(-2px); filter: brightness(1.05); }
 .guide-promo-cta:focus-visible, .guide-shelf-row:focus-visible, .guide-shelf-all:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
-.guide-promo-sticker .guide-promo-cta:hover { filter: none; background: #9D174D; }
+.guide-promo-sticker .guide-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--be-berry);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--be-shadow-button);
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.guide-promo-sticker .guide-promo-cta:hover { filter: none; background: var(--be-berry-hover); }
+.guide-promo-sticker .guide-promo-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap); }
+.guide-promo-sticker .guide-promo-cta:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
 .guide-shelf-row { transition: background 0.2s ease; }
 .guide-shelf-row:hover { background: #FDF2F8; }
 .guide-shelf-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .guide-promo-cta, .guide-shelf-row { transition: none; }
-  .guide-promo-cta:hover { transform: none; }
+  .guide-promo-cta, .guide-shelf-row, .guide-promo-sticker .guide-promo-cta { transition: none; }
+  .guide-promo-cta:hover, .guide-promo-sticker .guide-promo-cta:active { transform: none; }
 }
 `;
 
@@ -65,21 +90,12 @@ const clayCta: CSSProperties = {
     boxShadow: '4px 4px 12px rgba(190,24,93,0.25), inset 1px 1px 2px rgba(255,255,255,0.15)',
 };
 
-const stickerCta: CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '11px 20px',
-    background: BERRY,
-    color: '#FFFFFF',
-    fontSize: '12.5px',
-    fontWeight: 800,
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    textDecoration: 'none',
-    whiteSpace: 'nowrap',
-    border: `2px solid ${OXBLOOD}`,
-    boxShadow: `4px 4px 0 ${OXBLOOD}`,
+/** The kit variant's paper card (Berry Editorial): white, radius 24, a hairline and the soft card shadow. */
+const paperCard: CSSProperties = {
+    background: '#FFFFFF',
+    border: '1px solid var(--be-hairline)',
+    borderRadius: '24px',
+    boxShadow: 'var(--be-shadow-card)',
 };
 
 const eyebrowStyle: CSSProperties = {
@@ -98,7 +114,10 @@ interface GuidePromoProps {
     /** What the guide gives them; defaults to the product subtitle. */
     readonly pitch?: string;
     readonly headingLevel?: 'h2' | 'h3';
-    /** Clay on the clay pages (the default), sticker on the sticker pages such as /resources. */
+    /**
+     * Clay on the clay pages (the default); "sticker" is the card kit's
+     * variant, Berry Editorial paper, for the kit pages such as /resources.
+     */
     readonly variant?: 'clay' | 'sticker';
     /** Outer spacing and width, set by the page. */
     readonly style?: CSSProperties;
@@ -111,9 +130,7 @@ export default function GuidePromo({ slug, heading, pitch, headingLevel = 'h2', 
     const label = product.kind === 'guide' ? 'Career guide' : 'Guide bundle';
     const action = product.kind === 'guide' ? 'See the guide' : 'See the bundle';
     const sticker = variant === 'sticker';
-    const frame: CSSProperties = sticker
-        ? { background: '#FFFFFF', border: `2px solid ${OXBLOOD}`, boxShadow: `5px 5px 0 ${OXBLOOD}` }
-        : clayCard;
+    const frame: CSSProperties = sticker ? paperCard : clayCard;
     return (
         <aside
             aria-label={`${label}: ${product.title}`}
@@ -130,17 +147,17 @@ export default function GuidePromo({ slug, heading, pitch, headingLevel = 'h2', 
                 {sticker
                     ? <span className="stk-chip" style={{ background: stickerFill(1), alignSelf: 'flex-start' }}>{label}</span>
                     : <p style={eyebrowStyle}>{label}</p>}
-                <Heading className="font-heading" style={{ margin: 0, fontSize: sticker ? '18px' : '19px', fontWeight: sticker ? 700 : 800, color: sticker ? TITLE_INK : CLAY_INK, lineHeight: 1.25 }}>
+                <Heading className="font-heading" style={{ margin: 0, fontSize: sticker ? '22px' : '19px', fontWeight: sticker ? 400 : 800, color: sticker ? 'var(--be-ink)' : CLAY_INK, lineHeight: sticker ? 1.2 : 1.25 }}>
                     {heading}
                 </Heading>
-                <p style={{ margin: 0, fontSize: sticker ? '13px' : '14px', color: sticker ? MUTED : CLAY_BODY, lineHeight: 1.55 }}>
-                    <strong style={{ color: sticker ? TITLE_INK : CLAY_INK }}>{product.title}</strong>
+                <p style={{ margin: 0, fontSize: sticker ? '15px' : '14px', color: sticker ? 'var(--be-muted)' : CLAY_BODY, lineHeight: 1.55 }}>
+                    <strong style={{ color: sticker ? 'var(--be-ink)' : CLAY_INK }}>{product.title}</strong>
                     {'. '}
                     {pitch ?? product.subtitle}
                 </p>
-                <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: sticker ? MUTED : CLAY_BODY }}>{factsLine(product)}</p>
+                <p style={{ margin: 0, fontSize: sticker ? '13px' : '12px', fontWeight: sticker ? 600 : 700, color: sticker ? 'var(--be-muted)' : CLAY_BODY }}>{factsLine(product)}</p>
             </div>
-            <Link href={`/guides/${product.slug}`} className="guide-promo-cta" style={sticker ? stickerCta : clayCta} aria-label={`${action}: ${product.title}`}>
+            <Link href={`/guides/${product.slug}`} className="guide-promo-cta" style={sticker ? undefined : clayCta} aria-label={`${action}: ${product.title}`}>
                 {action}
                 <ArrowRight size={16} aria-hidden="true" />
             </Link>

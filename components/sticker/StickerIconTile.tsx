@@ -12,10 +12,11 @@ const GLYPH_PX = { md: 18, lg: 26 } as const;
 const TILE_PX = { md: 36, lg: 60 } as const;
 
 /**
- * The .stk-icon tile. A lucide glyph renders at 18px (26px large) in oxblood;
- * raster art fills the tile edge to edge with object-fit cover and the tile
- * face is painted the art's own ground (A.4.4), so nothing but the 2px border
- * and hard shadow frame it. Decorative: the label beside it carries meaning.
+ * The .stk-icon mat: a round tinted mat (blush, or leaf tint when large). A
+ * lucide glyph renders at 18px (26px large) in berry or deep leaf; raster art
+ * fills the circle with object-fit cover and the mat is painted the art's
+ * own ground (A.4.4), so no seam shows. Decorative: the label beside it
+ * carries meaning.
  */
 export default function StickerIconTile({ icon, size = 'md', className }: StickerIconTileProps) {
   const classes = ['stk-icon', size === 'lg' && 'stk-icon-lg', className];

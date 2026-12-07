@@ -7,8 +7,12 @@ export interface StickerHeadAction {
 }
 
 interface StickerHeadProps {
+  /**
+   * Small Onest line above a section heading. Never drawn above the page's
+   * H1 (owner rule): with headingLevel 1 it is not rendered.
+   */
   eyebrow?: string;
-  /** Heading text. Rendered uppercase in Lora by .stk-h2. */
+  /** Heading text, in Young Serif at weight 400 (.stk-h1 or .stk-h2). */
   title: ReactNode;
   /** id for the heading, referenced by the stage's aria-labelledby. */
   id?: string;
@@ -19,7 +23,7 @@ interface StickerHeadProps {
   headingLevel?: 1 | 2 | 3;
 }
 
-/** Band heading: eyebrow, uppercase berry heading, optional lede and action. */
+/** Band heading: eyebrow, a plum Young Serif heading, optional lede and action. */
 export default function StickerHead({
   eyebrow,
   title,
@@ -39,7 +43,7 @@ export default function StickerHead({
   return (
     <div className={isLeft ? 'stk-head stk-head-left' : 'stk-head'}>
       <div className="stk-head-copy">
-        {eyebrow && <p className="stk-eyebrow">{eyebrow}</p>}
+        {eyebrow && headingLevel !== 1 && <p className="stk-eyebrow">{eyebrow}</p>}
         <Heading id={id} className={headingClass}>{title}</Heading>
         {lede && <p className="stk-lede">{lede}</p>}
         {!isLeft && actionNode && <p className="stk-head-action">{actionNode}</p>}

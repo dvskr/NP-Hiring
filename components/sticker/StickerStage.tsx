@@ -3,7 +3,11 @@ import type { CSSProperties, ReactNode } from 'react';
 export type StickerStageVariant = 'grid' | 'mint' | 'peach' | 'blush' | 'cream';
 
 interface StickerStageProps {
-  /** Band ground. Adjacent bands on a page never share a variant (inventory.md 6.4). */
+  /**
+   * Band ground. Adjacent bands on a page never share a variant (inventory.md
+   * 6.4). The names are historic: grid is cream, mint is leaf tint, peach is
+   * apricot, blush is blush and cream is white paper.
+   */
   variant: StickerStageVariant;
   as?: 'section' | 'div' | 'aside';
   /** id of the band's heading (StickerHead `id`), so the landmark is named. */

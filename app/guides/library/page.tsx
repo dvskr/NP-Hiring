@@ -59,30 +59,30 @@ export default async function GuideLibraryPage({ searchParams }: PageProps) {
             <style>{GUIDES_CSS}</style>
             <StickerStage variant="grid" aria-labelledby="library-heading" maxWidth={900}>
                 <div style={{ textAlign: 'left', minHeight: '50vh' }}>
-                    <p className="stk-eyebrow">{brand.niche.short} Career Guides</p>
-                    <h1 id="library-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(1.9rem, 4.4vw, 2.6rem)', marginBottom: '28px' }}>
+                    {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
+                    <h1 id="library-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(2.1rem, 4.6vw, 3rem)', marginBottom: '28px' }}>
                         Your guide library
                     </h1>
 
                     {errorMessage && (
                         <div role="alert" className="stk-card stk-static" style={{ height: 'auto', flexDirection: 'row', gap: '10px', alignItems: 'flex-start', marginBottom: '24px', background: '#FFFBEB' }}>
                             <AlertTriangle size={18} style={{ color: '#B45309', flexShrink: 0, marginTop: '1px' }} aria-hidden="true" />
-                            <p style={{ margin: 0, fontSize: '14px', color: '#2b1a1e', lineHeight: 1.55 }}>{errorMessage}</p>
+                            <p style={{ margin: 0, fontSize: '14px', color: 'var(--be-ink)', lineHeight: 1.55 }}>{errorMessage}</p>
                         </div>
                     )}
 
                     {library.guides.length === 0 && library.purchases.length > 0 ? (
                         <div className="stk-card stk-static" style={{ height: 'auto', textAlign: 'center' }}>
                             <h2 className="stk-title font-heading">No downloads available</h2>
-                            <p style={{ fontSize: '14.5px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+                            <p style={{ fontSize: '14.5px', color: 'var(--be-muted)', margin: 0, lineHeight: 1.6 }}>
                                 The purchases in this browser were refunded or disputed, so their guides can no longer be downloaded. Questions? Write to {supportLink}.
                             </p>
                         </div>
                     ) : library.guides.length === 0 ? (
                         <div className="stk-card stk-static" style={{ height: 'auto', textAlign: 'center', alignItems: 'center', gap: '12px', padding: '36px 28px' }}>
-                            <LibraryIcon size={34} style={{ color: '#BE185D' }} aria-hidden="true" />
+                            <LibraryIcon size={34} style={{ color: 'var(--be-berry)' }} aria-hidden="true" />
                             <h2 className="stk-title font-heading" style={{ margin: 0 }}>No guides in this browser yet</h2>
-                            <p style={{ fontSize: '14.5px', color: '#5A4A42', margin: 0, lineHeight: 1.6, maxWidth: '480px' }}>
+                            <p style={{ fontSize: '14.5px', color: 'var(--be-muted)', margin: 0, lineHeight: 1.6, maxWidth: '480px' }}>
                                 Already have a guide? Open the link in your guides email and it will appear here. Lost the email? Write to {supportLink} from the address you used.
                             </p>
                             <Link href="/guides" className="stk-link">
@@ -98,10 +98,10 @@ export default async function GuideLibraryPage({ searchParams }: PageProps) {
                                         <div className="gd-cover-wrap"><GuideCover slug={slug} width={80} /></div>
                                         <div style={{ display: 'grid', gap: '10px', minWidth: 0 }}>
                                             <div>
-                                                <h2 className="stk-title font-heading" style={{ fontSize: '16px', margin: '0 0 2px' }}>{guide.title}</h2>
+                                                <h2 className="stk-title font-heading" style={{ fontSize: '19px', margin: '0 0 2px' }}>{guide.title}</h2>
                                                 <p className="gd-meta">PDF, {guide.pages} pages</p>
                                             </div>
-                                            <a href={`/api/guides/download?guide=${slug}`} className="gd-btn gd-btn-auto" style={{ justifySelf: 'start', padding: '10px 16px' }}>
+                                            <a href={`/api/guides/download?guide=${slug}`} className="gd-btn gd-btn-auto" style={{ justifySelf: 'start', padding: '0 20px' }}>
                                                 <Download size={15} aria-hidden="true" /> Download PDF
                                             </a>
                                         </div>

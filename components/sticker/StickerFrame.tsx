@@ -7,8 +7,9 @@ interface StickerFrameProps {
 }
 
 /**
- * Large sticker frame around an embedded widget or picture. The frame squares
- * off whatever it wraps (.stk-frame > * drops radius, shadow and border).
+ * Large rounded frame (radius 32, the soft frame shadow) around an embedded
+ * widget or picture. Whatever it wraps sits flat inside it (.stk-frame > *
+ * drops its own radius, shadow and border), so only the frame shows.
  */
 export default function StickerFrame({ children, className, style }: StickerFrameProps) {
   return (

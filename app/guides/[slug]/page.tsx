@@ -150,11 +150,11 @@ function BundleContents({ bundle }: { readonly bundle: Bundle }) {
                     <div key={slug} className="stk-card stk-static gd-row-card">
                         <div className="gd-cover-wrap"><GuideCover slug={slug} width={72} /></div>
                         <div style={{ minWidth: 0 }}>
-                            <h3 className="stk-title font-heading" style={{ fontSize: '16px', margin: '0 0 4px' }}>{guide.title}</h3>
-                            <p className="stk-desc" style={{ fontSize: '13px', margin: '0 0 8px' }}>{guide.summary}</p>
+                            <h3 className="stk-title font-heading" style={{ fontSize: '19px', margin: '0 0 4px' }}>{guide.title}</h3>
+                            <p className="stk-desc" style={{ fontSize: '14.5px', margin: '0 0 8px' }}>{guide.summary}</p>
                             <p className="gd-meta" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 12px', alignItems: 'center' }}>
                                 {guide.pages} pages
-                                <Link href={`/guides/${slug}`} className="stk-link" style={{ fontSize: '11px' }}>See chapters</Link>
+                                <Link href={`/guides/${slug}`} className="stk-link" style={{ fontSize: '14px' }}>See chapters</Link>
                             </p>
                         </div>
                     </div>
@@ -168,14 +168,14 @@ function Aside({ product, copy }: { readonly product: Product; readonly copy: Gu
     return (
         <aside className="stk-card stk-static" style={{ gap: '18px' }}>
             <div>
-                <h2 className="stk-title font-heading" style={{ fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Users size={16} aria-hidden="true" style={{ color: '#BE185D' }} /> Who it is for
+                <h2 className="stk-title font-heading" style={{ fontSize: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Users size={18} aria-hidden="true" style={{ color: 'var(--be-berry)' }} /> Who it is for
                 </h2>
-                <p className="stk-desc" style={{ fontSize: '13.5px', margin: 0 }}>{product.audience}</p>
+                <p className="stk-desc" style={{ fontSize: '15px', margin: 0 }}>{product.audience}</p>
             </div>
             <div>
-                <h2 className="stk-title font-heading" style={{ fontSize: '16px' }}>In short</h2>
-                <p className="stk-desc" style={{ fontSize: '13.5px', margin: 0 }}>{product.summary}</p>
+                <h2 className="stk-title font-heading" style={{ fontSize: '20px' }}>In short</h2>
+                <p className="stk-desc" style={{ fontSize: '15px', margin: 0 }}>{product.summary}</p>
             </div>
             <ul className="gd-checks">
                 {productPromises(copy).map((line) => (
@@ -225,14 +225,15 @@ export default async function GuideProductPage({ params }: PageProps) {
                             : <CoverStack guides={product.guides} width={product.guides.length > 4 ? 96 : 110} />}
                     </div>
                     <div className="gd-product-copy">
-                        <span className="stk-chip" style={{ background: stickerFill(0) }}>{chipLabel(product)}</span>
-                        <h1 id="product-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(1.9rem, 4.2vw, 2.8rem)' }}>
+                        {/* The H1 leads: no tag above it (owner rule, Berry Editorial), so the chip sits with the facts. */}
+                        <h1 id="product-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(2.1rem, 4.4vw, 3rem)' }}>
                             {product.title}
                         </h1>
                         <p className="gd-product-sub">{product.subtitle}</p>
                         {product.edition === 'psych' && (
                             <p className="gd-attribution" data-sister-board="" style={{ margin: 0 }}>{psychEditions.attribution}</p>
                         )}
+                        <span className="stk-chip" style={{ background: stickerFill(0) }}>{chipLabel(product)}</span>
                         <Facts product={product} />
                         <GuidePrice copy={copy} size="lg" />
                         <div className="gd-product-action">
@@ -262,9 +263,9 @@ export default async function GuideProductPage({ params }: PageProps) {
             {isGuide ? <BundleUpsell guide={product} phase={phase} /> : null}
 
             <StickerStage variant="blush" maxWidth={760}>
-                <p style={{ fontSize: '15px', color: '#5A4A42', margin: '0 0 14px', textAlign: 'center' }}>
+                <p style={{ fontSize: '16px', color: 'var(--be-ink-2)', margin: '0 0 14px', textAlign: 'center' }}>
                     Questions about a guide? Email{' '}
-                    <a href={`mailto:${brand.email.support}`} className="stk-link" style={{ textTransform: 'none', letterSpacing: 0, fontSize: '15px' }}>{brand.email.support}</a>
+                    <a href={`mailto:${brand.email.support}`} className="stk-link">{brand.email.support}</a>
                 </p>
                 <p style={{ margin: 0, textAlign: 'center' }}>
                     <Link href="/guides" className="stk-link">

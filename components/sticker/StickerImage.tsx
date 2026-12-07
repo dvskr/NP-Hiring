@@ -16,9 +16,9 @@ interface StickerImageProps {
 }
 
 /**
- * Picture in a sticker frame. The picture cell runs edge to edge inside the
- * 2px border (never padded or rounded), with the art letterboxed and the
- * bands beside it painted by the art's own edge columns.
+ * Picture in a rounded frame (radius 32, the soft frame shadow). The picture
+ * cell runs edge to edge inside it (never padded), with the art letterboxed
+ * and the bands beside it painted by the art's own edge columns.
  */
 export default function StickerImage({
   src,

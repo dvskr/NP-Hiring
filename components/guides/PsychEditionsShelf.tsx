@@ -11,7 +11,7 @@ import type { GuidePriceCopy } from '@/lib/guides/phase';
 
 /**
  * The psych editions' shelf on /guides (owner decision 2026-11-26): the
- * sister board's six guides and their library, sold here, in a lavender band
+ * sister board's six guides and their library, sold here, in a blush band
  * right after the hero and before this board's own bundles, with a pointer to
  * it in the hero itself so it shows above the fold. The copy is in
  * config/psych-editions.ts; every price block and action is the page's

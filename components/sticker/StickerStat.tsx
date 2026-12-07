@@ -5,11 +5,11 @@ interface StickerStatProps {
   /** Already formatted figure ("1,204", "$118K"). Callers gate it; never "$0" or "N/A". */
   value: ReactNode;
   label: string;
-  /** Position in the row; picks the pastel fill. */
+  /** Position in the row; picks the tint fill. */
   index?: number;
 }
 
-/** Stat sticker: Lora figure and an uppercase label on a pastel face. */
+/** Stat pill: a Young Serif figure and its label on a soft tinted pill. */
 export default function StickerStat({ value, label, index = 0 }: StickerStatProps) {
   return (
     <div className="stk-stat" style={{ background: stickerFill(index) }}>

@@ -172,15 +172,15 @@ function SingleGuides({ copies }: { readonly copies: PriceCopies }) {
 
 /**
  * The screens the 600 pixel table does not fit: its 16 pixel gutters and the
- * 2 pixel border each side leave it 36 less than the screen. A plain string
- * with no interpolation, as GUIDES_CSS is.
+ * frame each side leave it 36 less than the screen. A plain string with no
+ * interpolation, as GUIDES_CSS is.
  */
 const COMPARE_CSS = `
   .gd-compare-hint { display: none; }
   @media (max-width: 635px) {
-    .gd-compare-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13.5px; font-weight: 700; color: #7A1C2B; }
-    .gd-compare .stk-table tr > th:first-child { position: sticky; left: 0; z-index: 1; width: 136px; min-width: 136px; padding-left: 14px; padding-right: 10px; background: #fff; box-shadow: inset -1px 0 0 rgba(122,28,43,0.18); }
-    .gd-compare .stk-table thead tr > th:first-child { background: #FBF2E6; }
+    .gd-compare-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--be-berry); }
+    .gd-compare .stk-table tr > th:first-child { position: sticky; left: 0; z-index: 1; width: 136px; min-width: 136px; padding-left: 14px; padding-right: 10px; background: #fff; box-shadow: inset -1px 0 0 rgba(58,22,38,0.14); }
+    .gd-compare .stk-table thead tr > th:first-child { background: var(--be-blush); }
   }
 `;
 
@@ -252,7 +252,7 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                         <th scope="row">Bundle price</th>
                         <td className="gd-cell-center" />
                         {BUNDLE_ORDER.map((slug) => (
-                            <td key={slug} className="gd-cell-center" style={{ fontWeight: 800, color: '#7A1C2B' }}>
+                            <td key={slug} className="gd-cell-center" style={{ fontWeight: 700, color: 'var(--be-berry)' }}>
                                 <PriceCell copy={copies[slug]} />
                             </td>
                         ))}
@@ -282,8 +282,8 @@ export default function GuidesStorePage() {
             </div>
 
             <StickerStage variant="grid" aria-labelledby="guides-heading">
+                {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
                 <StickerHead
-                    eyebrow={`${brand.niche.short} Career Guides`}
                     title={`Practical guides for every stage of an ${brand.niche.short} career`}
                     id="guides-heading"
                     headingLevel={1}
