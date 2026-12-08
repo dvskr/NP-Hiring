@@ -213,6 +213,20 @@ export const GUIDES_CSS = `
   .gd-psych-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .gd-psych-item-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
 
+  /* A product page's last band, the support line on blush, meets the footer:
+     the footer comes 48px up over the blush and the band grows 48px to keep
+     its words clear, so the footer's round top corners sit on blush, not on
+     a cream notch (components/Footer.tsx reads the pull). */
+  :root:has(.gd-support) { --site-footer-pull: -48px; }
+  .stk-stage.gd-support { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
+
+  /* The bundles that hold a guide: where three columns fall to two (the
+     card kit's tablet step), an odd last bundle spans its row instead of
+     standing alone at the left (owner decision: odd last card span). */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .gd-bundles > .stk-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+
   @media (max-width: 960px) {
     .gd-psych { grid-template-columns: 1fr; }
   }

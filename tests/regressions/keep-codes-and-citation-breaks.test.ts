@@ -9,7 +9,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { keepCodesWhole, keepHyphenatedWordsWhole } from '@/components/keep-codes';
 import CopyCitation from '@/components/CopyCitation';
+import SalaryProvenance, { buildProvenanceSentences } from '@/components/SalaryProvenance';
+import GuideExcerpt from '@/components/guides/GuideExcerpt';
+import { parseExcerpt } from '@/lib/guides/excerpt';
+import { GUIDE_PREVIEWS } from '@/lib/guides/previews';
 import { BLS_STATE_SOURCE_LABEL } from '@/lib/salary-guide-bls-states';
+import { STAT_SOURCES } from '@/lib/stats-sources';
 import { readCode } from '../helpers/source';
 
 const words = (markup: string): string => markup.replace(/<[^>]+>/g, '');
@@ -63,6 +68,19 @@ describe('the pages that print the BLS label print it whole', () => {
         const src = readCode('app/salary-guide/specialty/[specialty]/page.tsx');
         expect(src).toContain('{keepCodesWhole(sub)}');
         expect(src).toContain('{keepCodesWhole(cited.source)}');
+    });
+
+    it('the provenance line under the salary answers ("Sources: ...") keeps each cited code whole', () => {
+        const cited = [STAT_SOURCES.npMedianWageBls, STAT_SOURCES.salaryPercentile10];
+        const html = renderToStaticMarkup(createElement(SalaryProvenance, { cited }));
+        expect(html.match(/<span style="white-space:nowrap">\(29-1171\)<\/span>/g)).toHaveLength(2);
+        expect(words(html)).toBe(buildProvenanceSentences({ cited }).join(' '));
+    });
+
+    it('the compensation report keeps "(SOC 29-1171)" whole in its table of sources', () => {
+        const blocks = parseExcerpt(GUIDE_PREVIEWS['compensation-report'].excerpt.body);
+        const html = renderToStaticMarkup(createElement(GuideExcerpt, { blocks }));
+        expect(html).toContain('Employed NPs <span style="white-space:nowrap">(SOC 29-1171)</span>; excludes the self-employed');
     });
 });
 

@@ -1,6 +1,11 @@
 import LinkedText from '@/components/guides/LinkedText';
 import type { GuideKeyFigure } from '@/lib/guides/previews';
 
+/** A figure's last two words joined by a no-break space, so its last word never takes a line alone (an hourly rate's "an" / "hour"). */
+function withoutWidow(figure: string): string {
+    return figure.replace(/ (\S+)$/, '\xA0$1');
+}
+
 /**
  * Three to five figures from a guide, each with its source and vintage
  * printed under it, so a number never appears on the page without where it
@@ -12,7 +17,7 @@ export default function GuideKeyFigures({ figures }: { readonly figures: readonl
             {figures.map((item) => (
                 <div key={item.title} className={item.table ? 'guide-figure guide-figure-wide' : 'guide-figure'}>
                     <h3>{item.title}</h3>
-                    {item.figure ? <p className="guide-figure-number font-heading">{item.figure}</p> : null}
+                    {item.figure ? <p className="guide-figure-number font-heading">{withoutWidow(item.figure)}</p> : null}
                     <p className="guide-figure-text">
                         <LinkedText text={item.text} link={item.link} />
                     </p>

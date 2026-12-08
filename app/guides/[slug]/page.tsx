@@ -264,7 +264,8 @@ export default async function GuideProductPage({ params }: PageProps) {
 
             {isGuide ? <BundleUpsell guide={product} phase={phase} /> : null}
 
-            <StickerStage variant="blush" maxWidth={760}>
+            {/* The page's last band; gd-support lets the footer rise over its blush (GUIDES_CSS). */}
+            <StickerStage variant="blush" maxWidth={760} className="gd-support">
                 <p style={{ fontSize: '16px', color: 'var(--be-ink-2)', margin: '0 0 14px', textAlign: 'center' }}>
                     Questions about a guide? Email{' '}
                     <a href={`mailto:${brand.email.support}`} className="stk-link">{brand.email.support}</a>

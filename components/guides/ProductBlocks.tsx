@@ -21,14 +21,18 @@ export function productPromises(copy: GuidePriceCopy): readonly string[] {
     return copy.phase === 'paid' ? ['Pay once, keep it', ...WITH_EVERY_GUIDE] : WITH_EVERY_GUIDE;
 }
 
-/** The bundles that hold a guide, cheapest first, priced for the phase. */
+/**
+ * The bundles that hold a guide, cheapest first, priced for the phase. Where
+ * the three columns fall to two, an odd last bundle spans its row
+ * (gd-bundles, GUIDES_CSS).
+ */
 export function BundleUpsell({ guide, phase }: { readonly guide: Guide; readonly phase: GuidePhase }) {
     const bundles = bundlesContaining(guide.slug);
     if (!bundles.length) return null;
     return (
         <StickerStage variant="peach" aria-labelledby="bundles-heading" maxWidth={1000}>
             <StickerHead eyebrow="Bundles" title="This guide is also in" id="bundles-heading" />
-            <div className="stk-grid stk-cols-3">
+            <div className="stk-grid stk-cols-3 gd-bundles">
                 {bundles.map((bundle, index) => (
                     <Link key={bundle.slug} href={`/guides/${bundle.slug}`} className="stk-card" style={{ gap: '14px' }}>
                         <span className="stk-chip" style={{ background: stickerFill(index) }}>{bundle.guides.length} guides</span>

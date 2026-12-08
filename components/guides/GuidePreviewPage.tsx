@@ -59,8 +59,21 @@ export function editionDateLabel(iso: string): string {
     return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** A no-break space: the words on either side of it share a line. */
+const NBSP = '\xA0';
+
+/** The edition line, its date kept on one line ("December 3, 2026", never "December / 3, 2026"). */
 function editionLine(preview: GuidePreview): string {
-    return `${preview.edition.name} edition, updated ${editionDateLabel(preview.edition.updated)}`;
+    return `${preview.edition.name} edition, updated ${editionDateLabel(preview.edition.updated).replace(/ /g, NBSP)}`;
+}
+
+/**
+ * Copy with each "Chapter 1" kept on one line, so a chapter's number never
+ * starts a line alone: the intro, the excerpt (heading, note, body, bridge)
+ * and the key figures' sources.
+ */
+function keepChapterNumbers(text: string): string {
+    return text.replace(/\bChapter (\d+)/g, `Chapter${NBSP}$1`);
 }
 
 function Hero({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
@@ -75,7 +88,7 @@ function Hero({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreview
                     <h1 id="product-heading" className="stk-h1 font-heading" style={{ fontSize: 'clamp(1.9rem, 3.8vw, 2.7rem)' }}>
                         {preview.h1}
                     </h1>
-                    <p className="gd-intro">{preview.intro}</p>
+                    <p className="gd-intro">{keepChapterNumbers(preview.intro)}</p>
                     <span className="stk-chip" style={{ background: stickerFill(0) }}>{COVER_PALETTES[guide.slug].label}</span>
                     <ul className="gd-pill-row" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                         <li className="gd-pill"><FileText size={13} aria-hidden="true" /> {`PDF, ${guide.pages} pages`}</li>
@@ -100,15 +113,15 @@ function Excerpt({ preview }: { readonly preview: GuidePreview }) {
             <div className="gd-reading">
                 <div className="gd-section-head">
                     <p className="stk-eyebrow">{`From the ${preview.noun}`}</p>
-                    <h2 id="guide-excerpt-heading" className="stk-h2 font-heading">{preview.excerpt.heading}</h2>
-                    <p className="gd-section-note">{preview.excerpt.note}</p>
+                    <h2 id="guide-excerpt-heading" className="stk-h2 font-heading">{keepChapterNumbers(preview.excerpt.heading)}</h2>
+                    <p className="gd-section-note">{keepChapterNumbers(preview.excerpt.note)}</p>
                 </div>
                 <article className="gd-excerpt-card">
-                    <GuideExcerpt blocks={parseExcerpt(preview.excerpt.body)} />
+                    <GuideExcerpt blocks={parseExcerpt(keepChapterNumbers(preview.excerpt.body))} />
                     <p className="guide-excerpt-disclaimer">{preview.disclaimer}</p>
                 </article>
                 <p className="guide-bridge">
-                    {preview.excerpt.bridge}{' '}
+                    {keepChapterNumbers(preview.excerpt.bridge)}{' '}
                     <a href={`#${GUIDE_BUY_ID}`}>{`Get the full ${preview.noun}`}</a>
                 </p>
             </div>
@@ -197,7 +210,7 @@ function KeyFigures({ preview }: { readonly preview: GuidePreview }) {
                 <p className="stk-eyebrow">Key figures</p>
                 <h2 id="guide-figures-heading" className="stk-h2 font-heading">{`Key figures from the ${preview.noun}`}</h2>
             </div>
-            <GuideKeyFigures figures={preview.keyFigures} />
+            <GuideKeyFigures figures={preview.keyFigures.map((item) => ({ ...item, source: keepChapterNumbers(item.source) }))} />
         </StickerStage>
     );
 }
@@ -230,9 +243,10 @@ function Faq({ preview }: { readonly preview: GuidePreview }) {
     );
 }
 
+/** The page's last band; gd-support lets the footer rise over its blush (GUIDES_CSS). */
 function Support() {
     return (
-        <StickerStage variant="blush" maxWidth={760}>
+        <StickerStage variant="blush" maxWidth={760} className="gd-support">
             <p style={{ fontSize: '16px', color: 'var(--be-ink-2)', margin: '0 0 14px', textAlign: 'center' }}>
                 Questions about a guide? Email{' '}
                 <a href={`mailto:${brand.email.support}`} className="stk-link">{brand.email.support}</a>

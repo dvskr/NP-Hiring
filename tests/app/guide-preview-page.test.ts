@@ -40,6 +40,7 @@ import {
     previewSummary,
     type GuidePreview,
 } from '@/lib/guides/previews';
+import { editionDateLabel } from '@/components/guides/GuidePreviewPage';
 import { SERP_TITLE_MAX, DESCRIPTION_MAX } from '@/lib/pseo/category-metadata';
 import { STATE_CODES } from '@/lib/pseo/setting-state-config';
 import { getStatesByAuthority } from '@/lib/state-practice-authority';
@@ -77,8 +78,13 @@ const decode = (s: string): string =>
 
 const squash = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-/** Inline tags join the words around them; every other tag is a word break. */
-const INLINE_TAG = /<\/?(?:a|strong|em|b|i)\b[^>]*>/g;
+/**
+ * Inline tags join the words around them; every other tag is a word break.
+ * A span is inline too: the excerpt sets an occupation code in one
+ * ("<span>(SOC 29-1171)</span>;", components/keep-codes.tsx), and the
+ * semicolon after it belongs to the same words.
+ */
+const INLINE_TAG = /<\/?(?:a|strong|em|b|i|span)\b[^>]*>/g;
 
 const textOf = (fragment: string): string => squash(decode(fragment.replace(INLINE_TAG, '').replace(/<[^>]+>/g, ' ')));
 
@@ -667,6 +673,47 @@ describe('guide-specific copy', () => {
             const product = jsonLdBlocks(await render(slug)).find((block) => block['@type'] === 'Product')!;
             expect(product.description, slug).toBe(GUIDES[slug].summary);
         }
+    });
+
+    it('the compensation report keeps its pairs on one line: a chapter and its number, the edition date, a figure and its unit', async () => {
+        const html = await render('compensation-report');
+        const intro = /<p class="gd-intro">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+        expect(intro).toContain('all of Chapter\xA01 are below');
+        expect(intro).toContain('from Chapter\xA02.');
+        expect(html).toMatch(/id="guide-excerpt-heading"[^>]*>[^<]*and Chapter\xA01<\/h2>/);
+        expect(html).toContain('Chapter\xA03 lists all 50 states');
+        expect(html).toContain('That is the summary, Chapter\xA01 and the start of Chapter\xA02 of 10.');
+        expect(html).toContain('<span class="guide-toc-number">Chapter\xA01: </span>');
+        expect(html).toContain('all NPs (Chapter\xA03)</p>');
+        // No chapter the page prints is split from its number.
+        const printed = html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<style\b[\s\S]*?<\/style>/g, '');
+        expect(printed).not.toMatch(/Chapter \d/);
+        // The hero's pill and the buy card's list both print the edition line,
+        // its date on one line (read from the data, so a new edition passes).
+        const preview = GUIDE_PREVIEWS['compensation-report'];
+        const date = editionDateLabel(preview.edition.updated).replace(/ /g, '\xA0');
+        expect(html.split(`updated ${date}`)).toHaveLength(3);
+        // Each figure with words after its number keeps its last two words
+        // together, and no printed figure ends on a plain space and a word.
+        const figures = [...html.matchAll(/<p class="guide-figure-number font-heading">([^<]*)<\/p>/g)].map((m) => m[1]);
+        const worded = preview.keyFigures.filter((item) => item.figure?.includes(' '));
+        expect(figures.filter((figure) => /\xA0\S+$/.test(figure))).toHaveLength(worded.length);
+        expect(figures.filter((figure) => / \S+$/.test(figure))).toEqual([]);
+    });
+
+    it('the compensation report sets its contents, its other guides and its last band for every width', async () => {
+        const html = await render('compensation-report');
+        // A part with nothing under its title keeps its own height.
+        expect(html).toMatch(/<li class="guide-toc-entry guide-toc-entry-bare"><p class="guide-toc-title"><span>About This Report<\/span>/);
+        expect(html).toContain('<div class="stk-grid stk-cols-3 gd-bundles">');
+        expect(html).toContain('.gd-bundles > .stk-card:last-child:nth-child(odd) { grid-column: 1 / -1; }');
+        expect(html).toContain('.gd-others > .gd-other-card:last-child:nth-child(odd) { grid-column: 1 / -1; }');
+        // Only the last band opts into the footer pull, and it pads itself by the same 48px.
+        const bands = [...html.matchAll(/<section class="([^"]*)"/g)].map((m) => m[1]);
+        expect(bands.filter((names) => names.split(' ').includes('gd-support'))).toHaveLength(1);
+        expect(bands.at(-1)).toContain('gd-support');
+        expect(html).toContain(':root:has(.gd-support) { --site-footer-pull: -48px; }');
+        expect(html).toContain('.stk-stage.gd-support { padding-bottom: calc(var(--be-band-pad-y) + 48px); }');
     });
 });
 

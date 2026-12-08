@@ -178,6 +178,17 @@
     color: #6B4655;
 }
 .ssx-body { min-width: 0; }
+/* The nearby states table: its six column names may each take two lines,
+   so the table fits its card from 761px up instead of running past it
+   ("LICENSE GUID" cut at 768). The clay card and its cells are as they
+   were; only the names' one line rule (set inline) gives way, and a name on
+   one line sits on the same foot as its two line neighbours. A phone stacks
+   the rows (stackOnPhone). */
+.ssx-nearby .pseo-clay-table thead th {
+    white-space: normal !important;
+    vertical-align: bottom;
+    text-wrap: balance;
+}
 .ssx-note {
     margin: 16px 0 0;
     font-size: 13.5px;
@@ -218,6 +229,8 @@
     line-height: 1.4;
     color: #3A1626;
 }
+/* The guide card's question breaks into even lines, so no word stands alone. */
+.ssx-promo .guide-promo :is(h2, h3) { text-wrap: balance; }
 .ssx-links {
     display: grid;
     gap: clamp(16px, 1.6vw, 24px);
@@ -352,6 +365,12 @@
 }
 @media (max-width: 860px) {
     .sg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A tablet (761 to 1023px): the bell stays beside the alert words. The
+   words asked for 560px, so the bell fell under the buttons on its own; the
+   words now take what the bell leaves. */
+@media (min-width: 761px) and (max-width: 1023px) {
+    .ssx-close-words { flex-basis: 380px; }
 }
 @media (max-width: 760px) {
     .ssx-hero-words { flex-basis: 100%; }

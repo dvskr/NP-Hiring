@@ -29,6 +29,7 @@
  * label) and for tests.
  */
 import { brand } from '@/config/brand';
+import { keepCodesWhole } from '@/components/keep-codes';
 
 const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -130,7 +131,8 @@ export default function SalaryProvenance({ cited, live, reviewedOn, style }: Sal
             data-testid="salary-provenance"
             style={{ fontSize: '12px', lineHeight: 1.6, color: 'var(--text-muted)', margin: 0, ...style }}
         >
-            {sentences.join(' ')}
+            {/* A cited source's occupation code, "(29-1171)", stays on one line. */}
+            {keepCodesWhole(sentences.join(' '))}
         </p>
     );
 }

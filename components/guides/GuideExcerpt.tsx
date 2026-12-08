@@ -1,3 +1,4 @@
+import { keepCodesWhole } from '@/components/keep-codes';
 import type { ExcerptBlock, ExcerptRun } from '@/lib/guides/excerpt';
 
 /**
@@ -5,7 +6,8 @@ import type { ExcerptBlock, ExcerptRun } from '@/lib/guides/excerpt';
  * ordinary HTML: headings, paragraphs, lists, templates and tables with a
  * header row. Every word is in the page a crawler and a reader both receive;
  * nothing waits on a click or a script. Styles live in GUIDE_PREVIEW_CSS
- * (components/guides/preview-styles.ts).
+ * (components/guides/preview-styles.ts). An occupation code such as
+ * "(SOC 29-1171)" in a paragraph or a cell stays on one line.
  */
 export default function GuideExcerpt({ blocks }: { readonly blocks: readonly ExcerptBlock[] }) {
     return (
@@ -23,7 +25,7 @@ function Run({ run }: { readonly run: ExcerptRun }) {
         <>
             {run.lead ? <strong>{run.lead}</strong> : null}
             {run.lead && run.text ? ' ' : null}
-            {run.text}
+            {keepCodesWhole(run.text)}
         </>
     );
 }
@@ -76,7 +78,7 @@ function ExcerptPart({ block }: { readonly block: ExcerptBlock }) {
                             {block.rows.map((row, rowIndex) => (
                                 <tr key={rowIndex}>
                                     {row.map((cell, index) => (
-                                        <td key={index} data-label={index > 0 ? block.header[index] : undefined}>{cell}</td>
+                                        <td key={index} data-label={index > 0 ? block.header[index] : undefined}>{keepCodesWhole(cell)}</td>
                                     ))}
                                 </tr>
                             ))}

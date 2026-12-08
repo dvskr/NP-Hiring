@@ -817,6 +817,11 @@
        names each cell in plum. */
     .rpx-table.phone-stack tbody tr + tr { border-top: 1px solid #F3E8E2; }
     .rpx-table.phone-stack td[data-label]::before { color: #3A1626; }
+    /* Only a withheld figure's note takes the small muted type; the column's
+       name before it keeps the table's size, as it does beside a figure
+       ("Live advertised median:" shrank with "Fewer than 5 employers
+       disclose pay"). */
+    .rpx-table.phone-stack td.rpx-withheld[data-label]::before { font-size: 15px; }
     /* app/phone-layout.css makes a stacked table's caption a block, and a
        block stands where it is written: above the first row. As a column of
        flex items the caption goes back under the rows, where a wider screen

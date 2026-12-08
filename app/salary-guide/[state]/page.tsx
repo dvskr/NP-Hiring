@@ -1036,7 +1036,7 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 stays above */}
             {nearbyRows.length >= 2 && (
                 <Band ground={groundOf('nearby')} layout="stack" eyebrow="Nearby" title={`States near ${stateName}`}>
-                    <NearbyStatesTable rows={nearbyRows} variant="salary" />
+                    <NearbyStatesTable rows={nearbyRows} variant="salary" className="ssx-nearby" />
                 </Band>
             )}
 

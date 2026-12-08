@@ -264,6 +264,9 @@
     color: #6B4655;
 }
 .sgx-promo-row { margin-top: clamp(18px, 2vw, 30px); }
+/* The guide card's question breaks into even lines, so its last word never
+   stands alone ("...in one / report?" at 768). */
+.sgx-promo-row .guide-promo :is(h2, h3) { text-wrap: balance; }
 /* The guide promo's chip (the card kit's chip, drawn here for this page). */
 .sgx-promo-row .stk-chip {
     display: inline-block;
@@ -820,6 +823,22 @@
     .sgx-factor-cell:nth-child(2) .sgx-factor,
     .sgx-factor-cell:nth-child(3) .sgx-factor { display: flex; }
     .sgx-bubble { width: min(100%, 260px); }
+}
+/* A tablet (761 to 1023px): each picture sits beside its words, as the
+   sister board band sets its picture at this width. The words asked for
+   560px, so the map, the trend mat, the bubble and the arch each fell to a
+   line of their own at the left with the rest of the band empty. The words
+   now take what the picture leaves; the pictures keep their sizes. */
+@media (min-width: 761px) and (max-width: 1023px) {
+    .sgx-state-words,
+    .sgx-demand-words,
+    .sgx-cta-words { flex-basis: 380px; }
+    .sgx-faq-side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .sgx-bubble { flex: 0 0 auto; }
 }
 @media (max-width: 760px) {
     .sgx-hero-words { flex-basis: 100%; }

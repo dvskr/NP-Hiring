@@ -11,7 +11,7 @@
  */
 export const GUIDE_PREVIEW_CSS = `
   .gd-reading { max-width: 780px; margin: 0 auto; text-align: left; }
-  .gd-intro { margin: 0; font-size: 17px; color: var(--be-ink-2); line-height: 1.6; }
+  .gd-intro { margin: 0; font-size: 17px; color: var(--be-ink-2); line-height: 1.6; text-wrap: pretty; }
   .gd-section-head { text-align: left; margin: 0 0 24px; }
   .gd-section-head .stk-h2 { text-align: left; }
   .gd-section-note { margin: 12px 0 0; font-size: 16px; color: var(--be-muted); line-height: 1.6; }
@@ -91,6 +91,9 @@ export const GUIDE_PREVIEW_CSS = `
   .guide-toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); text-align: left; }
   .guide-toc-entry { background: #fff; border: 1px solid var(--be-hairline); border-radius: 20px; box-shadow: var(--be-shadow-card); padding: 18px 20px; }
   .guide-toc-entry-shown { background: var(--be-blush); border-color: rgba(184,24,95,0.18); }
+  /* A part with no sections under its title ("About This Report") keeps its
+     own height instead of stretching to the tall card beside it. */
+  .guide-toc-entry-bare { align-self: start; }
   .guide-toc-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font-size: 15.5px; font-weight: 700; color: var(--be-ink); line-height: 1.4; }
   .guide-toc-number { color: var(--be-berry); }
   .guide-toc-page { flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--be-muted); font-variant-numeric: tabular-nums; }
@@ -136,7 +139,7 @@ export const GUIDE_PREVIEW_CSS = `
   .guide-figure-source { margin: auto 0 0; padding-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--be-muted); border-top: 1px solid var(--be-hairline); }
 
   .gd-audience { display: grid; gap: 10px; background: #fff; border: 1px solid var(--be-hairline); border-radius: var(--be-radius-card); box-shadow: var(--be-shadow-card); padding: 28px; text-align: left; }
-  .gd-audience h2 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; color: var(--be-ink); display: flex; align-items: center; gap: 12px; }
+  .gd-audience h2 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; color: var(--be-ink); display: flex; align-items: center; gap: 12px; text-wrap: balance; }
   .gd-audience h3 { margin: 8px 0 0; font-size: 15.5px; font-weight: 700; color: var(--be-ink); }
   .gd-audience p { margin: 0; font-size: 15.5px; color: var(--be-muted); line-height: 1.65; }
 
@@ -154,6 +157,11 @@ export const GUIDE_PREVIEW_CSS = `
   @media (min-width: 760px) {
     .guide-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gd-others { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Two to a row, an odd last guide spans its row instead of standing alone
+     at the left (owner decision: odd last card span). */
+  @media (min-width: 760px) and (max-width: 999px) {
+    .gd-others > .gd-other-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
   @media (min-width: 1000px) {
     .gd-others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
