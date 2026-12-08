@@ -380,6 +380,9 @@ const LEGAL_CSS = `
    (on a phone the words below take the whole width: app/phone-layout.css),
    each section opening under a hairline like a heading of the column. */
 .lg-prose .icon-section { padding-top: 36px; border-top: 1px solid #EADBD3; scroll-margin-top: 116px; }
+/* A column that opens with a section starts level with the index (the
+   section's own top margin is inline, so only !important reaches it). */
+.lg-prose > .icon-section:first-child { margin-top: 0 !important; padding-top: 0; border-top: 0; }
 .lg-tile {
     width: 64px;
     height: 64px;
@@ -713,7 +716,7 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     .lg-facts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .lg-index-link, .lg-prose a, .lg-end-body a, .lg-pill, .lg-pill-go, .lg-row, .lg-row-go, .lg-btn, .lg-input { transition: none; }
+    .lg-index-link, .lg-summary a, .lg-prose a, .lg-end-body a, .lg-pill, .lg-pill-go, .lg-row, .lg-row-go, .lg-btn, .lg-input { transition: none; }
     .lg-pill:hover .lg-pill-go, .lg-row:hover .lg-row-go, .lg-btn:hover, .lg-btn:active { transform: none; }
 }
 @media print {
