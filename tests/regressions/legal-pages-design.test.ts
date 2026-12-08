@@ -23,6 +23,7 @@ const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8').repl
 
 const PAGES = [
     'app/privacy/page.tsx',
+    'app/terms/page.tsx',
 ] as const;
 
 const kit = read('components/legal/LegalKit.tsx');

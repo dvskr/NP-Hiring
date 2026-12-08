@@ -346,6 +346,7 @@ const LEGAL_CSS = `
 .lg-prose .lg-plain li { padding-left: 0; }
 .lg-prose strong { font-weight: 700; color: #3A1626; }
 .lg-prose .lg-lead { font-weight: 700; color: #3A1626; }
+.lg-prose .lg-lead-in { font-weight: 600; color: #3A1626; }
 /* A link in running words (a link with a class, a row, pill or button,
    styles itself). */
 .lg-summary a:not([class]), .lg-prose a:not([class]), .lg-end-body a:not([class]) {
