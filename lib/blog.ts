@@ -13,6 +13,7 @@ import {
     getLicenseGuideReviewedAt,
 } from '@/lib/blog-license-guides';
 import { getAllMdxPosts, getMdxPost } from '@/lib/blog-mdx-posts';
+import { createHeadingIdAllocator } from '@/lib/blog-heading-ids';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -663,36 +664,18 @@ export function markdownToHtml(markdown: string): string {
         return `%%INLINECODE_${inlineCode.length - 1}%%`;
     });
 
-    // Headings (h1-h6)
-    html = html.replace(/^######\s+(.+)$/gm, (_, text) => {
-        const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-        return `<h6 id="${id}">${text}</h6>`;
-    });
-    html = html.replace(/^#####\s+(.+)$/gm, (_, text) => {
-        const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-        return `<h5 id="${id}">${text}</h5>`;
-    });
-    html = html.replace(/^####\s+(.+)$/gm, (_, text) => {
-        const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-        return `<h4 id="${id}">${text}</h4>`;
-    });
-    html = html.replace(/^###\s+(.+)$/gm, (_, text) => {
-        const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-        return `<h3 id="${id}">${text}</h3>`;
-    });
-    html = html.replace(/^##\s+(.+)$/gm, (_, text) => {
-        const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-        return `<h2 id="${id}">${text}</h2>`;
-    });
+    // Headings (h1-h6), in document order, so a repeated heading takes an id
+    // of its own (lib/blog-heading-ids.ts; extractHeadings gives the same ids).
     // Single-hash markdown headings render as <h2>, not <h1>. Blog post pages
     // already render the post title as the page-level <h1>; allowing body
     // content to emit additional H1s would produce duplicate-H1 documents
     // and weaken topic signal. Authors who want the largest body heading
     // should use ## (which already renders as <h2>) — the visual size is
     // controlled by editorial.css, not the tag.
-    html = html.replace(/^#\s+(.+)$/gm, (_, text) => {
-        const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-        return `<h2 id="${id}">${text}</h2>`;
+    const headingId = createHeadingIdAllocator();
+    html = html.replace(/^(#{1,6})\s+(.+)$/gm, (_, hashes: string, text: string) => {
+        const level = Math.max(2, hashes.length);
+        return `<h${level} id="${headingId(text)}">${text}</h${level}>`;
     });
 
     // Bold and italic
@@ -904,16 +887,15 @@ export function autoLinkStates(html: string): string {
 export function extractHeadings(
     markdown: string
 ): { level: number; text: string; id: string }[] {
-    const headings = markdown.match(/^#{2,3}\s.+/gm);
-    if (!headings) return [];
-
-    return headings.map((heading) => {
-        const level = heading.startsWith('###') ? 3 : 2;
-        const text = heading.replace(/^#{2,3}\s/, '');
-        const id = text
-            .toLowerCase()
-            .replace(/[^\w\s-]/g, '')
-            .replace(/\s+/g, '-');
-        return { level, text, id };
-    });
+    // Every heading takes its id in document order, as markdownToHtml gives
+    // them (a fenced code block holds no headings there either); the contents
+    // list keeps the h2 and h3 headings.
+    const headingId = createHeadingIdAllocator();
+    const prose = markdown.replace(/```[\s\S]*?```/g, '');
+    const headings: { level: number; text: string; id: string }[] = [];
+    for (const [, hashes, text] of prose.matchAll(/^(#{1,6})\s+(.+)$/gm)) {
+        const id = headingId(text);
+        if (hashes.length === 2 || hashes.length === 3) headings.push({ level: hashes.length, text, id });
+    }
+    return headings;
 }
