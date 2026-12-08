@@ -1,0 +1,587 @@
+/*
+ * /for-programs in Berry Editorial (2026-12-08). Every band uses the one
+ * band box (--be-band-* in app/globals.css), so its words start where the
+ * hero heading starts. Grounds, top to bottom, each with its own layout:
+ *
+ *   hero          cream      words beside a shape wall (the new graduate in
+ *                            a leaf tint arch), a white figures strip
+ *   Two tools     blush      heading row, the report drawing in an apricot
+ *                            arch beside the bento
+ *   Live preview  berry      heading column beside a cream panel holding
+ *                            the embed builder (the one berry band)
+ *   Install       cream      the platform cards as a list beside a stage
+ *                            (a blush circle with the drawing)
+ *   How it works  apricot    a route: three stones in a gentle wave, joined
+ *                            by a dotted line that draws itself
+ *   Questions     leaf tint  heading and a speech bubble beside the list
+ *   Get hired     white      two circles holding a picture beside the words
+ *
+ * The clay cards and clay buttons keep their own inline styles; these rules
+ * only place them. Static CSS: no template interpolation anywhere.
+ *
+ * Contrast: ink #3A1626 and #4E3440 are above 8:1 on every ground here;
+ * #6B4655 is 6.6:1 or more on cream, white and blush; berry #B8185F is 5.2:1
+ * on blush and 4.9:1 on apricot (headings only); leaf #23704E is 5.0:1 on
+ * leaf tint and 5.7:1 on cream; on berry, cream is 6.0:1 and apricot 4.9:1
+ * (heading word, large type); cream on #9C134F is 7.6:1.
+ */
+
+/* ── The band box and grounds ── */
+.fp-band {
+  box-sizing: border-box;
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+  color: var(--be-ink);
+  scroll-margin-top: 80px;
+}
+.fp-in {
+  max-width: var(--be-band-max);
+  margin: 0 auto;
+}
+.fp-band--blush { background: var(--be-blush); }
+.fp-band--berry { background: var(--be-berry); color: var(--be-cream); }
+.fp-band--cream { background: var(--be-cream); }
+.fp-band--apricot { background: var(--be-apricot); }
+.fp-band--leaf { background: var(--be-leaf-tint); }
+.fp-band--white { background: var(--be-paper); }
+
+/* ── Section headings ── */
+.fp-h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.fp-h2 em { font-style: normal; color: var(--be-berry); }
+.fp-band--leaf .fp-h2 em { color: var(--be-leaf); }
+.fp-band--berry .fp-h2 { color: var(--be-cream); }
+.fp-band--berry .fp-h2 em { color: var(--be-apricot); }
+.fp-sub {
+  margin: 0;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+
+/* ── Chips: a short label set in a pill ── */
+.fp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 38px;
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.fp-chip svg { flex: 0 0 auto; }
+.fp-chip--leaf { background: var(--be-leaf-tint); color: var(--be-leaf); }
+.fp-chip--paper { background: var(--be-paper); color: var(--be-ink); border: 1px solid var(--be-hairline); }
+.fp-chip--on-berry { background: var(--be-berry-hover); color: var(--be-cream); }
+/* The small round mark in the Live Preview chip: still, no loop. */
+.fp-live-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--be-apricot);
+  box-shadow: 0 0 0 4px rgba(255, 220, 198, 0.28);
+}
+
+/* ═══ Hero: cream, words beside a shape wall ═══ */
+.fp-hero {
+  box-sizing: border-box;
+  background: var(--be-cream);
+  color: var(--be-ink);
+  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) clamp(44px, 4.4vw, 72px);
+  overflow-x: clip;
+}
+.fp-hero__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px clamp(36px, 4.4vw, 76px);
+}
+.fp-hero__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fp-h1 {
+  margin: 0;
+  max-width: 10.5em;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(46px, 5.4vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+/* The key words keep together, with a pen line under them. */
+.fp-h1 em {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--be-berry);
+  white-space: nowrap;
+}
+.fp-squiggle {
+  position: absolute;
+  left: -3%;
+  top: 86%;
+  width: 106%;
+  height: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+}
+.fp-squiggle path {
+  fill: none;
+  stroke: #F6C9DA;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+.fp-lede {
+  margin: clamp(20px, 1.8vw, 30px) 0 0;
+  max-width: 33em;
+  font-size: clamp(17px, 1.2vw, 19.5px);
+  line-height: 1.65;
+  color: var(--be-muted);
+}
+/* The two tools, each named in a small paper box inside the sentence. */
+.fp-boxed {
+  padding: 0.04em 0.34em 0.1em;
+  border: 1px solid #E8CBD7;
+  border-radius: 0.42em;
+  background: var(--be-paper);
+  color: var(--be-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.fp-actions {
+  margin: clamp(24px, 2.2vw, 34px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.fp-audience {
+  margin: 22px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-ink);
+}
+.fp-audience svg { flex: 0 0 auto; color: var(--be-leaf); }
+
+/* The wall: four columns by three rows. The arch takes three by three, so
+   it is square and its top is a half circle (V = 50%); the last column holds
+   a blush circle with the diploma drawing, a berry dot and an apricot petal.
+   Nothing sits over the picture and nothing tilts. */
+.fp-wall {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 16px);
+}
+.fp-wall__t { position: relative; overflow: hidden; }
+.fp-wall__arch {
+  grid-area: 1 / 1 / 4 / 4;
+  border-radius: 50% 50% 30px 30px / 50% 50% 30px 30px;
+  background: var(--be-leaf-tint);
+}
+.fp-wall__arch img { object-fit: cover; object-position: center bottom; }
+.fp-wall__round {
+  grid-area: 1 / 4 / 2 / 5;
+  border-radius: 50%;
+  background: var(--be-blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --bi-wash: #FFFFFF;
+}
+.fp-wall__round svg { width: 66%; height: 66%; }
+.fp-wall__dot {
+  grid-area: 2 / 4 / 3 / 5;
+  border-radius: 50%;
+  background: var(--be-berry);
+}
+.fp-wall__petal {
+  grid-area: 3 / 4 / 4 / 5;
+  border-radius: 30px 100% 30px 30px;
+  background: var(--be-apricot);
+}
+
+/* The figures: one white strip of up to three cells, under the split. */
+.fp-stats {
+  list-style: none;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(36px, 3.4vw, 56px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-radius: 28px;
+  background: var(--be-paper);
+  box-shadow: var(--be-shadow-card);
+}
+.fp-stat {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px clamp(22px, 2.4vw, 38px);
+}
+.fp-stat + .fp-stat { border-left: 1px solid var(--be-hairline); }
+.fp-stat__icon { flex: 0 0 auto; display: flex; }
+.fp-stat__words { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.fp-stat__value {
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 2.8vw, 44px);
+  line-height: 1;
+  color: var(--be-ink);
+}
+.fp-stat__label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--be-muted);
+}
+
+/* Load: the pen line draws, the small shapes pop in, the words under the
+   heading rise. The heading and the arch (the first paint) never wait. */
+@media (prefers-reduced-motion: no-preference) {
+  .fp-squiggle path { animation: fp-pen 0.72s ease-in-out 0.42s both; }
+  .fp-wall__round, .fp-wall__dot, .fp-wall__petal { animation: fp-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+  .fp-wall__round { animation-delay: 0.18s; }
+  .fp-wall__dot { animation-delay: 0.3s; }
+  .fp-wall__petal { animation-delay: 0.42s; }
+  .fp-lede, .fp-actions, .fp-audience { animation: fp-rise 0.5s ease-out both; }
+  .fp-lede { animation-delay: 0.08s; }
+  .fp-actions { animation-delay: 0.16s; }
+  .fp-audience { animation-delay: 0.24s; }
+}
+@keyframes fp-pen {
+  from { stroke-dashoffset: 1.04; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fp-pop {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes fp-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ═══ Two tools: blush, the report drawing beside the bento ═══ */
+.fp-offer__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 40px;
+}
+.fp-offer__titles { display: flex; flex-direction: column; gap: 14px; }
+.fp-offer__body {
+  margin-top: clamp(30px, 3.4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(18px, 2vw, 30px);
+}
+.fp-offer__pic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  /* A half circle on top: half the width is 40% of the height. */
+  border-radius: 50% 50% 28px 28px / 40% 40% 28px 28px;
+  background: var(--be-apricot);
+  overflow: hidden;
+}
+.fp-offer__pic img { object-fit: contain; object-position: center 72%; box-sizing: border-box; padding: 16% 9% 7%; }
+.fp-bento {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(12px, 1.2vw, 18px);
+}
+
+/* ═══ Live preview: the berry band, the builder on a cream panel ═══ */
+.fp-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4.2vw, 68px);
+}
+.fp-demo__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+.fp-demo__mark {
+  margin-top: clamp(8px, 2vw, 34px);
+  width: clamp(150px, 14vw, 220px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--be-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fp-demo__mark svg { width: 58%; height: 58%; }
+.fp-demo__panel {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(16px, 2.2vw, 34px);
+  border-radius: 38px;
+  background: var(--be-cream);
+  color: var(--be-ink);
+  box-shadow: 0 30px 60px rgba(58, 22, 38, 0.26);
+}
+
+/* ═══ Install: cream, the platforms as a list beside a stage ═══ */
+.fp-install__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.fp-install__body {
+  margin-top: clamp(30px, 3.4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 72px);
+}
+.fp-install__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fp-install__stage {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 540px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--be-blush);
+  overflow: hidden;
+}
+.fp-install__stage img { object-fit: contain; box-sizing: border-box; padding: 13%; }
+.fp-install__help { margin-top: clamp(20px, 2vw, 28px); }
+
+/* ═══ How it works: apricot, a route of three stones ═══
+   Every measure is a share of the row's width (the gap, the stone, the
+   wave), so the route drawn over them, an SVG in the same units (1000 by
+   180), lands on the stones at any width: a column is 31.33% of the row, a
+   stone 40% of its column (12.53%), the middle step sits 15% of its column
+   lower (4.7%). */
+.fp-how__head { display: flex; flex-direction: column; gap: 14px; }
+/* The route's box: the line is drawn in it, from stone to stone. */
+.fp-how__route {
+  position: relative;
+  margin: clamp(40px, 4.4vw, 64px) 0 0;
+}
+.fp-route {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 3%;
+  row-gap: 24px;
+}
+.fp-route__step {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+/* A percentage margin on a grid item reads its column's width. */
+.fp-route__step:nth-child(2) { margin-top: 15%; }
+.fp-route__stone {
+  width: 40%;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--be-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14px 28px rgba(122, 62, 28, 0.12);
+}
+.fp-route__stone svg { width: 62%; height: 62%; }
+.fp-route__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  aspect-ratio: 1000 / 180;
+  overflow: visible;
+  pointer-events: none;
+}
+.fp-route__line path {
+  fill: none;
+  stroke: var(--be-berry);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fp-route__line {
+      animation: fp-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+  }
+}
+@keyframes fp-draw {
+  from { clip-path: inset(-60% 100% -60% 0); }
+  to { clip-path: inset(-60% 0 -60% 0); }
+}
+
+/* ═══ Questions: leaf tint, heading and speech bubble beside the list ═══ */
+.fp-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 40px clamp(40px, 6vw, 104px);
+}
+.fp-faq__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(26px, 2.8vw, 40px);
+}
+/* A speech bubble: a circle with one corner left nearly square. */
+.fp-faq__bubble {
+  width: min(100%, 260px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50% 50% 50% 12%;
+  background: var(--be-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fp-faq__bubble svg { width: 56%; height: 56%; }
+.fp-faq__list { min-width: 0; align-self: start; }
+
+/* ═══ Get hired: white, two circles beside the words ═══ */
+.fp-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 40px clamp(36px, 5vw, 84px);
+}
+.fp-cta__pic {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 420px);
+  aspect-ratio: 1 / 1;
+}
+.fp-cta__pic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--be-apricot);
+  transform: translate(5.5%, 5.5%);
+}
+.fp-cta__pic-in {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--be-blush);
+}
+.fp-cta__pic-in img { object-fit: contain; box-sizing: border-box; padding: 12%; }
+.fp-cta__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.fp-cta__words .fp-sub { max-width: 36em; }
+.fp-cta__action { margin-top: 10px; }
+
+/* ── Narrower screens ── */
+@media (max-width: 1279px) {
+  .fp-offer__pic { display: none; }
+  .fp-offer__body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .fp-demo { grid-template-columns: minmax(0, 1fr); }
+  .fp-demo__side { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .fp-demo__mark { display: none; }
+}
+@media (max-width: 1023px) {
+  .fp-hero__split { grid-template-columns: minmax(0, 1fr); }
+  .fp-wall { max-width: 600px; }
+  .fp-install__body { grid-template-columns: minmax(0, 1fr); }
+  .fp-install__stage { display: none; }
+  .fp-faq { grid-template-columns: minmax(0, 1fr); }
+  .fp-faq__side { flex-direction: row; align-items: center; justify-content: space-between; }
+  .fp-faq__bubble { flex: 0 0 auto; width: clamp(130px, 20vw, 190px); }
+  .fp-cta { grid-template-columns: minmax(0, 1fr); }
+  .fp-cta__pic { justify-self: start; width: min(64%, 320px); }
+}
+/* One column of steps: no wave, no route, no stones. */
+@media (max-width: 900px) {
+  .fp-route { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .fp-route__step:nth-child(2) { margin-top: 0; }
+  .fp-route__stone, .fp-route__line { display: none; }
+}
+
+/* ── Phone (760px and narrower): one column, the words first ── */
+@media (max-width: 760px) {
+  .fp-hero { padding-top: 20px; }
+  .fp-hero__split { gap: 30px; }
+  .fp-stats { width: 100%; grid-auto-flow: row; }
+  .fp-stat { padding: 14px 18px; }
+  .fp-stat + .fp-stat { border-left: 0; border-top: 1px solid var(--be-hairline); }
+  .fp-offer__head { align-items: flex-start; }
+  .fp-demo__panel { padding: 12px; border-radius: 28px; }
+  .fp-faq__side { flex-direction: column; align-items: flex-start; }
+}
+
+/* ── Hover and focus in CSS only; motion off when asked ── */
+@media (prefers-reduced-motion: reduce) {
+  .fp-squiggle path, .fp-wall__round, .fp-wall__dot, .fp-wall__petal,
+  .fp-lede, .fp-actions, .fp-audience, .fp-route__line { animation: none; }
+}
+
+/* ── Print: every part as it rests ── */
+@media print {
+  .fp-reveal { opacity: 1 !important; transform: none !important; }
+  .fp-squiggle path, .fp-wall__round, .fp-wall__dot, .fp-wall__petal,
+  .fp-lede, .fp-actions, .fp-audience { animation: none !important; }
+  .fp-route__line { animation: none !important; clip-path: none !important; }
+}

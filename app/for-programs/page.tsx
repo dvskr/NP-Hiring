@@ -15,13 +15,16 @@ import {
   GraduationCap,
   Building2,
   FileBarChart2,
-  Sparkles,
   Mail,
   Check,
   Code2,
   Layout,
   Globe,
 } from 'lucide-react'
+import Image from 'next/image'
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon'
+import FpReveal from './FpReveal'
+import './for-programs.css'
 
 export const revalidate = 3600
 
@@ -141,6 +144,16 @@ async function getProgramsStats(): Promise<ProgramsStats | null> {
   }
 }
 
+/** One figure in the strip under the hero: the number, its label, its icon. */
+interface StatPill {
+  value: string
+  label: string
+  icon: BerryIconName
+}
+
+/** The drawing on each step's stone in How It Works, in step order. */
+const STEP_ICONS: BerryIconName[] = ['mail', 'send', 'briefcase']
+
 export default async function ForProgramsPage() {
   const [stats, programGuide] = await Promise.all([
     getProgramsStats(),
@@ -153,37 +166,28 @@ export default async function ForProgramsPage() {
   // when its real number clears its display floor; below the floor — or when
   // stats are unavailable — the pill is OMITTED entirely. No "+" padding, no
   // zero-fill: a literal "0+ NPs in Network" is what this replaced.
-  const statPills = stats
+  const statPills: StatPill[] = stats
     ? [
         ...(stats.totalJobs >= COUNT_DISPLAY_FLOOR
           ? [{
               value: fmt(stats.totalJobs),
               label: `Active ${brand.niche.short} Roles`,
-              icon: Building2,
-              bg: '#D4F5E9',
-              iconBg: '#34D399',
-              color: '#065F46',
-            }]
+              icon: 'briefcase',
+            } satisfies StatPill]
           : []),
         ...(stats.statesCovered !== null && stats.statesCovered > 0
           ? [{
               value: String(stats.statesCovered),
               label: 'States Covered',
-              icon: FileBarChart2,
-              bg: '#FFE0D3',
-              iconBg: '#F97316',
-              color: '#7C2D12',
-            }]
+              icon: 'map',
+            } satisfies StatPill]
           : []),
         ...(stats.subscribers >= SUBSCRIBER_DISPLAY_FLOOR
           ? [{
               value: fmt(stats.subscribers),
               label: `${brand.niche.short}s in Network`,
-              icon: GraduationCap,
-              bg: '#E8DAFE',
-              iconBg: '#A855F7',
-              color: '#4C1D95',
-            }]
+              icon: 'people',
+            } satisfies StatPill]
           : []),
       ]
     : []
@@ -216,80 +220,41 @@ export default async function ForProgramsPage() {
       />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: HERO + STATS
+          SECTION 1: HERO + FIGURES (cream). The words beside a shape wall:
+          the new graduate in a leaf tint arch, a blush circle with the
+          graduation drawing, a berry dot and an apricot petal. Nothing is
+          laid over the picture and nothing tilts. The figures strip runs
+          under the split.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: '#F0BFB5', padding: '64px 0 56px' }}>
-        <div style={{ maxWidth: '1140px', margin: '0 auto', padding: '0 24px' }}>
-          <div
-            className="emp-hero-grid"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.15fr 0.85fr',
-              gap: '40px',
-              alignItems: 'center',
-            }}
-          >
-            {/* Left — Text */}
-            <div>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: 'rgba(255,255,255,0.55)',
-                  color: '#5A4A3A',
-                  padding: '7px 14px',
-                  borderRadius: '999px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  marginBottom: '20px',
-                  border: '1px solid rgba(255,255,255,0.6)',
-                  boxShadow: 'inset 1px 1px 2px rgba(255,255,255,0.6)',
-                }}
-              >
-                <GraduationCap size={15} strokeWidth={2.25} />
-                For {brand.niche.short} Program Directors
-              </div>
-
-              <h1
-                className="font-lora"
-                style={{
-                  fontSize: 'clamp(32px, 4.2vw, 48px)',
-                  fontWeight: 800,
-                  lineHeight: 1.08,
-                  color: '#1A2E35',
-                  margin: '0 0 20px',
-                }}
-              >
-                Help Your {brand.niche.short} Students<br />
-                Land Their{' '}
-                <span style={{ color: '#BE185D' }}>First Role</span>
+      <section className="fp-hero" aria-labelledby="fp-hero-h">
+        <div className="fp-in">
+          <div className="fp-hero__split emp-hero-grid">
+            <div className="fp-hero__words">
+              <h1 id="fp-hero-h" className="fp-h1">
+                Help Your {brand.niche.short} Students Land Their{' '}
+                <em>
+                  First Role
+                  <svg
+                    className="fp-squiggle"
+                    viewBox="0 0 200 18"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M5 11 C 38 3, 66 16, 102 9 S 160 3, 195 8" pathLength={1} />
+                  </svg>
+                </em>
               </h1>
 
-              <p
-                style={{
-                  fontSize: '16.5px',
-                  color: '#3D2E26',
-                  lineHeight: 1.75,
-                  margin: '0 0 36px',
-                  maxWidth: '480px',
-                  fontWeight: 400,
-                }}
-              >
-                Two free tools for accredited {brand.niche.short} programs: an
-                embeddable jobs widget for your career services page,
-                plus quarterly placement reports for your accreditation
-                file.
+              <p className="fp-lede">
+                Two free tools for accredited {brand.niche.short} programs: an{' '}
+                <span className="fp-boxed">embeddable jobs widget</span> for your
+                career services page, plus{' '}
+                <span className="fp-boxed">quarterly placement reports</span> for
+                your accreditation file.
               </p>
 
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '14px',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                }}
-              >
+              <div className="fp-actions">
                 <a
                   href={MAILTO}
                   className="clay-btn"
@@ -328,1186 +293,906 @@ export default async function ForProgramsPage() {
                   See What You Get
                 </a>
               </div>
+
+              {/* Who the page is for: the old eyebrow, now under the buttons
+                  (no label sits above an H1). */}
+              <p className="fp-audience">
+                <GraduationCap size={15} strokeWidth={2.25} aria-hidden="true" />
+                For {brand.niche.short} Program Directors
+              </p>
             </div>
 
-            {/* Right: Pictogram (CSS-only "diploma + job board" composition).
-                Decoration: left out on a phone, where it sat squeezed beside
-                the headline (app/globals.css, data-phone-hide). */}
-            <div
-              data-phone-hide=""
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  width: '100%',
-                  maxWidth: '440px',
-                  aspectRatio: '1 / 1',
-                  position: 'relative',
-                  display: 'grid',
-                  placeItems: 'center',
-                }}
-              >
-                {/* Back layer — soft cream halo */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: '10%',
-                    background:
-                      'radial-gradient(circle at 50% 45%, #FFF8EE 0%, rgba(255,248,238,0) 70%)',
-                    borderRadius: '50%',
-                  }}
+            <div className="fp-wall">
+              <div className="fp-wall__t fp-wall__arch">
+                <Image
+                  src="/images/berry/scenes/new-grad.webp"
+                  alt="Watercolour of a new graduate nurse practitioner in a white coat holding her diploma while a senior colleague congratulates her"
+                  fill
+                  priority
+                  sizes="(max-width: 760px) 70vw, (max-width: 1023px) 450px, (max-width: 1600px) 31vw, 490px"
                 />
-                {/* Diploma card */}
-                <div
-                  style={{
-                    ...clayCard,
-                    position: 'absolute',
-                    top: '12%',
-                    left: '8%',
-                    width: '64%',
-                    padding: '22px 22px 18px',
-                    transform: 'rotate(-6deg)',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
-                      color: '#BE185D',
-                      marginBottom: '10px',
-                    }}
-                  >
-                    <GraduationCap size={14} strokeWidth={2.5} /> Diploma
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '14.5px',
-                      fontWeight: 800,
-                      color: '#1A2E35',
-                      marginBottom: '4px',
-                      fontFamily: "'Lora', serif",
-                    }}
-                  >
-                    Maya Carter, MSN
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '11.5px',
-                      color: '#7A6A62',
-                      marginBottom: '14px',
-                    }}
-                  >
-                    {brand.niche.long}
-                  </div>
-                  <div
-                    style={{
-                      height: '6px',
-                      background: 'linear-gradient(90deg, #FFE0D3, #F0BFB5)',
-                      borderRadius: '999px',
-                    }}
-                  />
-                </div>
-
-                {/* Job offer card */}
-                <div
-                  style={{
-                    ...clayCard,
-                    position: 'absolute',
-                    bottom: '12%',
-                    right: '6%',
-                    width: '66%',
-                    padding: '18px 18px 16px',
-                    transform: 'rotate(4deg)',
-                    background:
-                      'linear-gradient(145deg, #FDF2F8 0%, #FFFFFF 70%)',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase',
-                      color: '#BE185D',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    <Sparkles size={13} strokeWidth={2.5} /> Offer
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '14px',
-                      fontWeight: 800,
-                      color: '#1A2E35',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    Outpatient {brand.niche.short}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '11.5px',
-                      color: '#7A6A62',
-                      marginBottom: '10px',
-                    }}
-                  >
-                    Telehealth · Full-time · $148k to $172k
-                  </div>
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#065F46',
-                      background: '#D4F5E9',
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                    }}
-                  >
-                    <Check size={12} strokeWidth={3} /> Hired
-                  </div>
-                </div>
               </div>
+              <div className="fp-wall__t fp-wall__round">
+                <BerryIcon name="graduation" size={96} title="Graduation cap" />
+              </div>
+              <div className="fp-wall__t fp-wall__dot" />
+              <div className="fp-wall__t fp-wall__petal" />
             </div>
           </div>
 
-          {/* Stat pills — floor-gated; the whole band is omitted when no
-              pill clears its floor (omit-not-fabricate, review item #4d) */}
+          {/* Figures: floor-gated; the whole strip is omitted when no figure
+              clears its floor (omit-not-fabricate, review item #4d) */}
           {statPills.length > 0 && (
-          <div
-            className="emp-stats-grid"
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '14px',
-              flexWrap: 'wrap',
-              marginTop: '48px',
-            }}
-          >
-            {statPills.map((s) => {
-              const SIcon = s.icon
-              return (
+            <ul className="fp-stats">
+              {statPills.map((s) => (
+                <li key={s.label} className="fp-stat">
+                  <span className="fp-stat__icon">
+                    <BerryIcon name={s.icon} size={56} />
+                  </span>
+                  <span className="fp-stat__words">
+                    <span className="fp-stat__value">{s.value}</span>{' '}
+                    <span className="fp-stat__label">{s.label}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 2: TWO TOOLS (blush). A heading row, then the placement
+          report drawing in an apricot arch beside the bento of cards.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section id="offer" className="fp-band fp-band--blush" aria-labelledby="fp-offer-h">
+        <div className="fp-in">
+          <FpReveal className="fp-offer__head">
+            <div className="fp-offer__titles">
+              <h2 id="fp-offer-h" className="fp-h2">
+                Two Tools, <em>Zero</em> Cost
+              </h2>
+              <p className="fp-sub">
+                No fees, no student data shared with us, and no contract.
+              </p>
+            </div>
+            <p className="fp-chip fp-chip--leaf">
+              <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+              Free For Accredited Programs
+            </p>
+          </FpReveal>
+
+          <div className="fp-offer__body">
+            <FpReveal kind="fade" className="fp-offer__pic" phoneHide>
+              <Image
+                src="/images/berry/steps/step-employer-track.webp"
+                alt=""
+                fill
+                sizes="(max-width: 1279px) 1px, 330px"
+                loading="lazy"
+              />
+            </FpReveal>
+            <FpReveal delay={0.1}>
+              <div className="bento-grid fp-bento">
+                {/* HERO BENTO — Widget (8 cols, split) */}
                 <div
-                  key={s.label}
-                  className="emp-stat-pill"
+                  className="bento-hero-1 emp-bento-card"
                   style={{
-                    display: 'inline-flex',
+                    ...clayCard,
+                    gridColumn: 'span 8',
+                    padding: '0',
+                    overflow: 'hidden',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
                     alignItems: 'center',
-                    gap: '10px',
-                    padding: '10px 20px 10px 10px',
-                    borderRadius: '40px',
-                    background: s.bg,
-                    boxShadow:
-                      '4px 4px 12px rgba(0,0,0,0.05), -2px -2px 6px rgba(255,255,255,0.6), inset 1px 1px 2px rgba(255,255,255,0.5)',
                   }}
                 >
+                  <div style={{ padding: '32px 28px' }}>
+                    <div
+                      style={{
+                        width: '52px',
+                        height: '52px',
+                        borderRadius: '14px',
+                        background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: '16px',
+                        boxShadow:
+                          '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                      }}
+                    >
+                      <Building2 size={22} color="#BE185D" strokeWidth={2.25} />
+                    </div>
+                    <h3
+                      className="font-lora"
+                      style={{
+                        fontSize: '22px',
+                        fontWeight: 800,
+                        color: '#1A2E35',
+                        margin: '0 0 8px',
+                      }}
+                    >
+                      Embeddable Jobs Widget
+                    </h3>
+                    <p
+                      style={{
+                        fontSize: '14px',
+                        color: '#5A4A42',
+                        margin: '0 0 14px',
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      One line of HTML on your career services page. It shows
+                      the latest {brand.niche.short} roles in your state, refreshes daily,
+                      and is co-branded with your program.
+                    </p>
+                    <a
+                      href="#demo"
+                      style={{
+                        color: '#BE185D',
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      See the live demo <ArrowRight size={14} />
+                    </a>
+                  </div>
+                  {/* A drawing of the widget: decoration, left out on a phone. */}
                   <div
+                    data-phone-hide=""
                     style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '50%',
-                      background: s.iconBg,
+                      height: '100%',
+                      background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
+                      padding: '24px 20px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow:
-                        '2px 2px 6px rgba(0,0,0,0.1), inset 1px 1px 2px rgba(255,255,255,0.3)',
                     }}
                   >
-                    <SIcon size={16} color="#fff" />
-                  </div>
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '18px',
-                        fontWeight: 800,
-                        color: s.color,
-                        lineHeight: 1,
-                      }}
-                    >
-                      {s.value}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        color: s.color,
-                        opacity: 0.7,
-                        marginLeft: '6px',
-                        fontWeight: 500,
-                      }}
-                    >
-                      {s.label}
-                    </span>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-          )}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 2: BENTO — WHAT YOU GET
-          ═══════════════════════════════════════════════════════════════ */}
-      <div
-        id="offer"
-        style={{
-          background:
-            'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)',
-        }}
-      >
-        <section
-          style={{
-            maxWidth: '1000px',
-            margin: '0 auto',
-            padding: '80px 20px 56px',
-          }}
-        >
-          <p
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#E86C2C',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            Free For Accredited Programs
-          </p>
-          <h2
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 38px)',
-              fontWeight: 700,
-              color: '#1A2E35',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            Two Tools, Zero Cost
-          </h2>
-          <p
-            style={{
-              fontSize: '15px',
-              color: '#5A4A42',
-              textAlign: 'center',
-              maxWidth: '520px',
-              margin: '0 auto 48px',
-              lineHeight: 1.6,
-            }}
-          >
-            No fees, no student data shared with us, and no contract.
-          </p>
-
-          <div
-            className="bento-grid"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(12, 1fr)',
-              gap: '14px',
-            }}
-          >
-            {/* HERO BENTO — Widget (8 cols, split) */}
-            <div
-              className="bento-hero-1 emp-bento-card"
-              style={{
-                ...clayCard,
-                gridColumn: 'span 8',
-                padding: '0',
-                overflow: 'hidden',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                alignItems: 'center',
-              }}
-            >
-              <div style={{ padding: '32px 28px' }}>
-                <div
-                  style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: '14px',
-                    background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: '16px',
-                    boxShadow:
-                      '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
-                  }}
-                >
-                  <Building2 size={22} color="#BE185D" strokeWidth={2.25} />
-                </div>
-                <h3
-                  className="font-lora"
-                  style={{
-                    fontSize: '22px',
-                    fontWeight: 800,
-                    color: '#1A2E35',
-                    margin: '0 0 8px',
-                  }}
-                >
-                  Embeddable Jobs Widget
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#5A4A42',
-                    margin: '0 0 14px',
-                    lineHeight: 1.6,
-                  }}
-                >
-                  One line of HTML on your career services page. It shows
-                  the latest {brand.niche.short} roles in your state, refreshes daily,
-                  and is co-branded with your program.
-                </p>
-                <a
-                  href="#demo"
-                  style={{
-                    color: '#BE185D',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  See the live demo <ArrowRight size={14} />
-                </a>
-              </div>
-              {/* A drawing of the widget: decoration, left out on a phone. */}
-              <div
-                data-phone-hide=""
-                style={{
-                  height: '100%',
-                  background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                  padding: '24px 20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <div
-                  style={{
-                    ...clayCard,
-                    width: '100%',
-                    maxWidth: '260px',
-                    padding: '14px 14px 12px',
-                    background: '#FFFFFF',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#BE185D',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    Latest {brand.niche.short} Jobs
-                  </div>
-                  {[
-                    { t: `Outpatient ${brand.niche.short} (Telehealth)`, c: '#1A2E35' },
-                    { t: `Inpatient ${brand.niche.short} at UCSF Medical Center`, c: '#1A2E35' },
-                    { t: `Urgent Care ${brand.niche.short} at Bay Area Health`, c: '#1A2E35' },
-                  ].map((row, i) => (
                     <div
-                      key={i}
                       style={{
-                        fontSize: '12px',
-                        color: row.c,
-                        padding: '7px 0',
-                        borderBottom:
-                          i < 2 ? '1px solid rgba(0,0,0,0.05)' : 'none',
+                        ...clayCard,
+                        width: '100%',
+                        maxWidth: '260px',
+                        padding: '14px 14px 12px',
+                        background: '#FFFFFF',
                       }}
                     >
-                      {row.t}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* TALL BENTO — Placement Report (4 cols) */}
-            <div
-              className="bento-hero-2 emp-bento-card"
-              style={{
-                ...clayCard,
-                gridColumn: 'span 4',
-                padding: '0',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              {/* A drawing of the report: decoration, left out on a phone. */}
-              <div
-                data-phone-hide=""
-                style={{
-                  flex: '0 0 auto',
-                  background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)',
-                  padding: '20px 18px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <div
-                  style={{
-                    ...clayCard,
-                    width: '100%',
-                    maxWidth: '180px',
-                    padding: '14px 12px 10px',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      color: '#B45309',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.1em',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    Q2 Placement Report
-                  </div>
-                  {[
-                    { l: 'Outpatient', v: '42%', bg: '#BE185D' },
-                    { l: 'Telehealth', v: '28%', bg: '#34D399' },
-                    { l: 'Inpatient', v: '18%', bg: '#F97316' },
-                    { l: 'Other', v: '12%', bg: '#94A3B8' },
-                  ].map((row) => (
-                    <div
-                      key={row.l}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        marginBottom: '6px',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          color: '#5A4A42',
-                          width: '64px',
-                        }}
-                      >
-                        {row.l}
-                      </span>
                       <div
                         style={{
-                          flex: 1,
-                          height: '6px',
-                          background: 'rgba(0,0,0,0.05)',
-                          borderRadius: '999px',
-                          overflow: 'hidden',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: '#BE185D',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.08em',
+                          marginBottom: '8px',
                         }}
                       >
-                        <div
-                          style={{
-                            width: row.v,
-                            height: '100%',
-                            background: row.bg,
-                            borderRadius: '999px',
-                          }}
-                        />
+                        Latest {brand.niche.short} Jobs
                       </div>
-                      <span
+                      {[
+                        { t: `Outpatient ${brand.niche.short} (Telehealth)`, c: '#1A2E35' },
+                        { t: `Inpatient ${brand.niche.short} at UCSF Medical Center`, c: '#1A2E35' },
+                        { t: `Urgent Care ${brand.niche.short} at Bay Area Health`, c: '#1A2E35' },
+                      ].map((row, i) => (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: '12px',
+                            color: row.c,
+                            padding: '7px 0',
+                            borderBottom:
+                              i < 2 ? '1px solid rgba(0,0,0,0.05)' : 'none',
+                          }}
+                        >
+                          {row.t}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* TALL BENTO — Placement Report (4 cols) */}
+                <div
+                  className="bento-hero-2 emp-bento-card"
+                  style={{
+                    ...clayCard,
+                    gridColumn: 'span 4',
+                    padding: '0',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  {/* A drawing of the report: decoration, left out on a phone. */}
+                  <div
+                    data-phone-hide=""
+                    style={{
+                      flex: '0 0 auto',
+                      background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)',
+                      padding: '20px 18px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <div
+                      style={{
+                        ...clayCard,
+                        width: '100%',
+                        maxWidth: '180px',
+                        padding: '14px 12px 10px',
+                      }}
+                    >
+                      <div
                         style={{
                           fontSize: '10px',
                           fontWeight: 700,
-                          color: '#1A2E35',
-                          width: '26px',
-                          textAlign: 'right',
+                          color: '#B45309',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.1em',
+                          marginBottom: '8px',
                         }}
                       >
-                        {row.v}
-                      </span>
+                        Q2 Placement Report
+                      </div>
+                      {[
+                        { l: 'Outpatient', v: '42%', bg: '#BE185D' },
+                        { l: 'Telehealth', v: '28%', bg: '#34D399' },
+                        { l: 'Inpatient', v: '18%', bg: '#F97316' },
+                        { l: 'Other', v: '12%', bg: '#94A3B8' },
+                      ].map((row) => (
+                        <div
+                          key={row.l}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            marginBottom: '6px',
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: '11px',
+                              color: '#5A4A42',
+                              width: '64px',
+                            }}
+                          >
+                            {row.l}
+                          </span>
+                          <div
+                            style={{
+                              flex: 1,
+                              height: '6px',
+                              background: 'rgba(0,0,0,0.05)',
+                              borderRadius: '999px',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: row.v,
+                                height: '100%',
+                                background: row.bg,
+                                borderRadius: '999px',
+                              }}
+                            />
+                          </div>
+                          <span
+                            style={{
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              color: '#1A2E35',
+                              width: '26px',
+                              textAlign: 'right',
+                            }}
+                          >
+                            {row.v}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
+                  <div style={{ padding: '24px 22px', flex: 1 }}>
+                    <div
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '12px',
+                        background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: '12px',
+                        boxShadow:
+                          '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                      }}
+                    >
+                      <FileBarChart2
+                        size={20}
+                        color="#B45309"
+                        strokeWidth={2.25}
+                      />
+                    </div>
+                    <h3
+                      className="font-lora"
+                      style={{
+                        fontSize: '17px',
+                        fontWeight: 800,
+                        color: '#1A2E35',
+                        margin: '0 0 6px',
+                      }}
+                    >
+                      Quarterly Placement Report
+                    </h3>
+                    <p
+                      style={{
+                        fontSize: '12.5px',
+                        color: '#7A6A62',
+                        margin: 0,
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      A PDF for your accreditation file covering settings, salaries,
+                      and employer types in your state.
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div style={{ padding: '24px 22px', flex: 1 }}>
+
+                {/* WIDE BENTO — Co-Branding (12 cols, fills the second row
+                    after Resume Reviewer was removed). Horizontal layout
+                    with the badge/icon on the left and copy on the right. */}
                 <div
+                  className="emp-bento-card"
                   style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)',
+                    ...clayCard,
+                    gridColumn: 'span 12',
+                    padding: '28px 32px',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: '12px',
-                    boxShadow:
-                      '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                    gap: '24px',
+                    flexWrap: 'wrap',
+                    background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
+                    border: '2px solid rgba(190,24,93,0.15)',
                   }}
                 >
-                  <FileBarChart2
-                    size={20}
-                    color="#B45309"
-                    strokeWidth={2.25}
-                  />
+                  <div
+                    style={{
+                      width: '56px',
+                      height: '56px',
+                      borderRadius: '14px',
+                      background: '#FFFFFF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      boxShadow:
+                        '3px 3px 8px rgba(190,24,93,0.15), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                    }}
+                  >
+                    <GraduationCap
+                      size={26}
+                      color="#BE185D"
+                      strokeWidth={2.25}
+                    />
+                  </div>
+                  <div style={{ flex: 1, minWidth: '240px' }}>
+                    <h3
+                      className="font-lora"
+                      style={{
+                        fontSize: '20px',
+                        fontWeight: 800,
+                        color: '#831843',
+                        margin: '0 0 6px',
+                      }}
+                    >
+                      Co-Branded With Your Program
+                    </h3>
+                    <p
+                      style={{
+                        fontSize: '14px',
+                        color: '#BE185D',
+                        margin: 0,
+                        lineHeight: 1.55,
+                        fontWeight: 500,
+                      }}
+                    >
+                      Your program name appears on the widget, so students recognize
+                      it as a service from your school rather than a generic feed.
+                    </p>
+                  </div>
                 </div>
-                <h3
-                  className="font-lora"
-                  style={{
-                    fontSize: '17px',
-                    fontWeight: 800,
-                    color: '#1A2E35',
-                    margin: '0 0 6px',
-                  }}
-                >
-                  Quarterly Placement Report
-                </h3>
-                <p
-                  style={{
-                    fontSize: '12.5px',
-                    color: '#7A6A62',
-                    margin: 0,
-                    lineHeight: 1.55,
-                  }}
-                >
-                  A PDF for your accreditation file covering settings, salaries,
-                  and employer types in your state.
-                </p>
               </div>
-            </div>
+            </FpReveal>
+          </div>
+        </div>
+      </section>
 
-            {/* WIDE BENTO — Co-Branding (12 cols, fills the second row
-                after Resume Reviewer was removed). Horizontal layout
-                with the badge/icon on the left and copy on the right. */}
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 3: LIVE DEMO (the one berry band). The heading column
+          beside a cream panel holding the embed builder, whose behaviour,
+          generated code and copy button stay exactly as they were.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section id="demo" className="fp-band fp-band--berry" aria-labelledby="fp-demo-h">
+        <div className="fp-in fp-demo">
+          <FpReveal className="fp-demo__side">
+            <h2 id="fp-demo-h" className="fp-h2">
+              See The Widget On A <em>Real</em> Page
+            </h2>
+            <p className="fp-chip fp-chip--on-berry">
+              <span className="fp-live-dot" aria-hidden="true" />
+              Live Preview
+            </p>
+            <div className="fp-demo__mark" data-phone-hide="">
+              <BerryIcon name="cursor" size={120} />
+            </div>
+          </FpReveal>
+          <FpReveal className="fp-demo__panel" delay={0.1}>
+            <ProgramEmbedBuilder baseUrl={brand.baseUrl} />
+          </FpReveal>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 3.5: HOW TO INSTALL (cream). Right after the embed
+          builder, so the flow reads: copy your snippet, here is where to
+          paste it, no maintenance and no IT lift. The platform cards run
+          as a list beside a stage (a blush circle holding the drawing).
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="fp-band fp-band--cream" aria-labelledby="fp-install-h">
+        <div className="fp-in">
+          <FpReveal className="fp-install__head">
+            <h2 id="fp-install-h" className="fp-h2">
+              How To <em>Install</em> The Widget
+            </h2>
+            <p className="fp-sub">
+              One line of HTML on your career services page. No account,
+              no API key, and no maintenance. Jobs refresh automatically every
+              day from our server.
+            </p>
+            <p className="fp-chip fp-chip--paper">Paste Once, Never Touch Again</p>
+          </FpReveal>
+
+          <div className="fp-install__body">
+            <ul className="fp-install__list">
+              {[
+                {
+                  icon: Layout,
+                  accent: '#2563EB',
+                  bg: '#EFF6FF',
+                  title: 'WordPress',
+                  body: 'Edit the career services page → add a "Custom HTML" block → paste the snippet → publish.',
+                },
+                {
+                  icon: Globe,
+                  accent: '#BE185D',
+                  bg: '#FDF2F8',
+                  title: 'Drupal / Cascade CMS',
+                  body: 'Edit the page → insert an "Embed code" or HTML block → switch to source/HTML view → paste.',
+                },
+                {
+                  icon: Code2,
+                  accent: '#E86C2C',
+                  bg: '#FFF7ED',
+                  title: 'Any other site',
+                  body: 'Squarespace, Wix, Webflow, Canvas, Blackboard, and plain HTML all support an "Embed" or "Custom Code" block. Paste the snippet in.',
+                },
+              ].map(({ icon: Icon, accent, bg, title, body }, i) => (
+                <li key={title}>
+                  <FpReveal delay={i * 0.08}>
+                    <div
+                      key={title}
+                      className="emp-bento-card"
+                      style={{
+                        ...clayCard,
+                        padding: '28px 24px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '48px',
+                          height: '48px',
+                          borderRadius: '14px',
+                          background: bg,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginBottom: '16px',
+                          boxShadow:
+                            '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                        }}
+                      >
+                        <Icon size={22} color={accent} strokeWidth={2.25} />
+                      </div>
+                      <h3
+                        className="font-lora"
+                        style={{
+                          fontSize: '18px',
+                          fontWeight: 800,
+                          color: '#1A2E35',
+                          margin: '0 0 8px',
+                        }}
+                      >
+                        {title}
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: '13.5px',
+                          color: '#5A4A42',
+                          margin: 0,
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {body}
+                      </p>
+                    </div>
+                  </FpReveal>
+                </li>
+              ))}
+            </ul>
+            <FpReveal kind="fade" className="fp-install__stage" phoneHide>
+              <Image
+                src="/images/berry/steps/step-employer-browse.webp"
+                alt=""
+                fill
+                sizes="(max-width: 1023px) 1px, 540px"
+                loading="lazy"
+              />
+            </FpReveal>
+          </div>
+
+          {/* "Need help?" below the three cards. */}
+          <FpReveal className="fp-install__help">
             <div
-              className="emp-bento-card"
               style={{
                 ...clayCard,
-                gridColumn: 'span 12',
-                padding: '28px 32px',
+                marginTop: '24px',
+                padding: '20px 28px',
+                background: 'linear-gradient(135deg, #FDF2F8, #FFFFFF)',
+                border: '1px solid rgba(190,24,93,0.15)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '24px',
+                justifyContent: 'space-between',
+                gap: '16px',
                 flexWrap: 'wrap',
-                background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                border: '2px solid rgba(190,24,93,0.15)',
               }}
             >
-              <div
-                style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '14px',
-                  background: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  boxShadow:
-                    '3px 3px 8px rgba(190,24,93,0.15), inset 1px 1px 2px rgba(255,255,255,0.6)',
-                }}
-              >
-                <GraduationCap
-                  size={26}
-                  color="#BE185D"
-                  strokeWidth={2.25}
-                />
-              </div>
-              <div style={{ flex: 1, minWidth: '240px' }}>
-                <h3
-                  className="font-lora"
-                  style={{
-                    fontSize: '20px',
-                    fontWeight: 800,
-                    color: '#831843',
-                    margin: '0 0 6px',
-                  }}
-                >
-                  Co-Branded With Your Program
-                </h3>
+              <div>
                 <p
                   style={{
-                    fontSize: '14px',
-                    color: '#BE185D',
-                    margin: 0,
-                    lineHeight: 1.55,
-                    fontWeight: 500,
-                  }}
-                >
-                  Your program name appears on the widget, so students recognize
-                  it as a service from your school rather than a generic feed.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: LIVE DEMO
-          ═══════════════════════════════════════════════════════════════ */}
-      <section
-        id="demo"
-        style={{
-          background:
-            'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)',
-          padding: '80px 20px',
-        }}
-      >
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#BE185D',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            Live Preview
-          </p>
-          <h2
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 36px)',
-              fontWeight: 700,
-              color: '#1A2E35',
-              textAlign: 'center',
-              marginBottom: '36px',
-            }}
-          >
-            See The Widget On A Real Page
-          </h2>
-
-          <div style={{ maxWidth: '820px', margin: '0 auto' }}>
-            <ProgramEmbedBuilder baseUrl={brand.baseUrl} />
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3.5: HOW TO INSTALL
-          Comes right after the embed builder so the flow reads:
-          "copy your snippet" → "here's where to paste it" → "no
-          maintenance, no IT lift".
-          ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: '#FFFFFF', padding: '72px 0' }}>
-        <div style={{ maxWidth: '1080px', margin: '0 auto', padding: '0 24px' }}>
-          <p
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#BE185D',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            Paste Once, Never Touch Again
-          </p>
-          <h2
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 36px)',
-              fontWeight: 700,
-              color: '#1A2E35',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            How To Install The Widget
-          </h2>
-          <p
-            style={{
-              fontSize: '15px',
-              color: '#5A4A42',
-              textAlign: 'center',
-              maxWidth: '560px',
-              margin: '0 auto 40px',
-              lineHeight: 1.6,
-            }}
-          >
-            One line of HTML on your career services page. No account,
-            no API key, and no maintenance. Jobs refresh automatically every
-            day from our server.
-          </p>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '16px',
-            }}
-          >
-            {[
-              {
-                icon: Layout,
-                accent: '#2563EB',
-                bg: '#EFF6FF',
-                title: 'WordPress',
-                body: 'Edit the career services page → add a "Custom HTML" block → paste the snippet → publish.',
-              },
-              {
-                icon: Globe,
-                accent: '#BE185D',
-                bg: '#FDF2F8',
-                title: 'Drupal / Cascade CMS',
-                body: 'Edit the page → insert an "Embed code" or HTML block → switch to source/HTML view → paste.',
-              },
-              {
-                icon: Code2,
-                accent: '#E86C2C',
-                bg: '#FFF7ED',
-                title: 'Any other site',
-                body: 'Squarespace, Wix, Webflow, Canvas, Blackboard, and plain HTML all support an "Embed" or "Custom Code" block. Paste the snippet in.',
-              },
-            ].map(({ icon: Icon, accent, bg, title, body }) => (
-              <div
-                key={title}
-                className="emp-bento-card"
-                style={{
-                  ...clayCard,
-                  padding: '28px 24px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-              >
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '14px',
-                    background: bg,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: '16px',
-                    boxShadow:
-                      '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
-                  }}
-                >
-                  <Icon size={22} color={accent} strokeWidth={2.25} />
-                </div>
-                <h3
-                  className="font-lora"
-                  style={{
-                    fontSize: '18px',
-                    fontWeight: 800,
+                    fontSize: '15px',
+                    fontWeight: 700,
                     color: '#1A2E35',
-                    margin: '0 0 8px',
+                    margin: '0 0 2px',
+                    fontFamily: "'Lora', serif",
                   }}
                 >
-                  {title}
-                </h3>
+                  Not sure how to install it?
+                </p>
                 <p
                   style={{
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     color: '#5A4A42',
                     margin: 0,
-                    lineHeight: 1.6,
+                    lineHeight: 1.5,
                   }}
                 >
-                  {body}
+                  Forward the snippet to your web administrator, or send us your
+                  career services URL and we will install it for you.
                 </p>
               </div>
-            ))}
-          </div>
-
-          {/* "Need help?" footer below the three cards. */}
-          <div
-            style={{
-              ...clayCard,
-              marginTop: '24px',
-              padding: '20px 28px',
-              background: 'linear-gradient(135deg, #FDF2F8, #FFFFFF)',
-              border: '1px solid rgba(190,24,93,0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <p
+              <a
+                href={MAILTO}
                 style={{
-                  fontSize: '15px',
-                  fontWeight: 700,
-                  color: '#1A2E35',
-                  margin: '0 0 2px',
-                  fontFamily: "'Lora', serif",
-                }}
-              >
-                Not sure how to install it?
-              </p>
-              <p
-                style={{
-                  fontSize: '13px',
-                  color: '#5A4A42',
-                  margin: 0,
-                  lineHeight: 1.5,
-                }}
-              >
-                Forward the snippet to your web administrator, or send us your
-                career services URL and we will install it for you.
-              </p>
-            </div>
-            <a
-              href={MAILTO}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '11px 20px',
-                borderRadius: '14px',
-                background: '#FFFFFF',
-                color: '#BE185D',
-                textDecoration: 'none',
-                fontWeight: 700,
-                fontSize: '13.5px',
-                border: '1px solid rgba(190,24,93,0.25)',
-                boxShadow:
-                  '3px 3px 8px rgba(190,24,93,0.1), -2px -2px 6px rgba(255,255,255,0.7), inset 1px 1px 2px rgba(255,255,255,0.6)',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <Mail size={14} /> Email us your URL
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4: HOW IT WORKS
-          ═══════════════════════════════════════════════════════════════ */}
-      <div
-        style={{
-          background:
-            'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)',
-        }}
-      >
-        <section
-          style={{
-            maxWidth: '1000px',
-            margin: '0 auto',
-            padding: '80px 20px',
-          }}
-        >
-          <p
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#E86C2C',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            Three Steps
-          </p>
-          <h2
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 36px)',
-              fontWeight: 700,
-              color: '#1A2E35',
-              textAlign: 'center',
-              marginBottom: '48px',
-            }}
-          >
-            How It Works
-          </h2>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '16px',
-            }}
-          >
-            {[
-              {
-                step: '01',
-                title: 'Send us an email',
-                body: 'Tell us your university name and state. A two-line reply is all it takes, with no forms.',
-                accent: '#BE185D',
-                bg: '#FDF2F8',
-              },
-              {
-                step: '02',
-                title: 'We send the embed',
-                body: 'One line of HTML. Give it to your IT team or paste it yourself. Co-branded with your program.',
-                accent: '#E86C2C',
-                bg: '#FFF7ED',
-              },
-              {
-                step: '03',
-                title: 'Students see fresh roles',
-                body: `Daily-refreshed ${brand.niche.short} roles. We send you a quarterly placement report by email.`,
-                accent: '#A855F7',
-                bg: '#FAF5FF',
-              },
-            ].map(({ step, title, body, accent, bg }) => (
-              <div
-                key={step}
-                className="emp-bento-card"
-                style={{
-                  ...clayCard,
-                  padding: '28px 24px',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '12px',
-                    background: bg,
-                    color: accent,
-                    fontWeight: 800,
-                    fontSize: '14px',
-                    letterSpacing: '0.04em',
-                    marginBottom: '14px',
-                    boxShadow:
-                      '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
-                  }}
-                >
-                  {step}
-                </div>
-                <h3
-                  className="font-lora"
-                  style={{
-                    fontSize: '18px',
-                    fontWeight: 800,
-                    color: '#1A2E35',
-                    margin: '0 0 8px',
-                  }}
-                >
-                  {title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: '13.5px',
-                    color: '#5A4A42',
-                    margin: 0,
-                    lineHeight: 1.6,
-                  }}
-                >
-                  {body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 5: FAQ
-          ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: '#FFFFFF', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-          <p
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#BE185D',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              textAlign: 'center',
-              marginBottom: '8px',
-            }}
-          >
-            FAQ
-          </p>
-          <h2
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(26px, 3.5vw, 36px)',
-              fontWeight: 700,
-              color: '#1A2E35',
-              textAlign: 'center',
-              marginBottom: '36px',
-            }}
-          >
-            Frequently Asked
-          </h2>
-
-          {programFaqs.map(({ q, a }, i) => (
-            <details
-              key={i}
-              style={{
-                ...clayCard,
-                marginBottom: '12px',
-                padding: '18px 22px',
-              }}
-            >
-              <summary
-                style={{
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  color: '#1A2E35',
-                  fontSize: '15.5px',
-                  listStyle: 'none',
-                  fontFamily: "'Lora', serif",
-                }}
-              >
-                {q}
-              </summary>
-              <p
-                style={{
-                  color: '#5A4A42',
-                  fontSize: '14px',
-                  lineHeight: 1.65,
-                  margin: '12px 0 0',
-                }}
-              >
-                {a}
-              </p>
-            </details>
-          ))}
-
-          {/* P4 cross-link — see getProgramGuide() above. Rendered only when
-              /blog/<slug> renders the guide, so this can never be a live 404. */}
-          {programGuide && (
-            <Link
-              href={`/blog/${programGuide.slug}`}
-              style={{
-                ...clayCard,
-                display: 'block',
-                marginTop: '28px',
-                padding: '22px 24px',
-                textDecoration: 'none',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: '#A855F7',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.12em',
-                }}
-              >
-                Share with your students
-              </span>
-              <h3
-                style={{
-                  fontSize: '17px',
-                  fontWeight: 700,
-                  color: '#1A2E35',
-                  margin: '8px 0 6px',
-                  lineHeight: 1.35,
-                }}
-              >
-                {programGuide.title}
-              </h3>
-              <p
-                style={{
-                  color: '#5A4A42',
-                  fontSize: '13.5px',
-                  lineHeight: 1.6,
-                  margin: '0 0 10px',
-                }}
-              >
-                A vendor-neutral guide to verifying accreditation, checking
-                certification eligibility, and asking the right clinical-placement
-                questions.
-              </p>
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: '#BE185D',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '5px',
+                  gap: '8px',
+                  padding: '11px 20px',
+                  borderRadius: '14px',
+                  background: '#FFFFFF',
+                  color: '#BE185D',
+                  textDecoration: 'none',
+                  fontWeight: 700,
+                  fontSize: '13.5px',
+                  border: '1px solid rgba(190,24,93,0.25)',
+                  boxShadow:
+                    '3px 3px 8px rgba(190,24,93,0.1), -2px -2px 6px rgba(255,255,255,0.7), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                Read the guide <ArrowRight size={14} />
-              </span>
-            </Link>
-          )}
+                <Mail size={14} /> Email us your URL
+              </a>
+            </div>
+          </FpReveal>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 6: FINAL CTA
+          SECTION 4: HOW IT WORKS (apricot). A route: three stones in a
+          gentle wave, each above its step card, joined by a dotted line
+          that draws itself as the band scrolls in.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: '#F0BFB5', padding: '72px 20px' }}>
-        <div
-          style={{
-            maxWidth: '760px',
-            margin: '0 auto',
-            textAlign: 'center',
-          }}
-        >
-          <h2
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(28px, 3.5vw, 40px)',
-              fontWeight: 800,
-              color: '#1A2E35',
-              margin: '0 0 12px',
-              lineHeight: 1.1,
-            }}
-          >
-            Let&apos;s Help Your Students<br />
-            <span style={{ color: '#BE185D' }}>Get Hired</span>
-          </h2>
-          <p
-            style={{
-              fontSize: '16px',
-              color: '#3D2E26',
-              margin: '0 0 32px',
-              lineHeight: 1.65,
-            }}
-          >
-            Send us a short email with your program name and a few times
-            that work for a 15-minute introductory call. We will come prepared with
-            a sample widget for your state.
-          </p>
-          <a
-            href={MAILTO}
-            className="clay-btn"
-            style={{
-              padding: '16px 32px',
-              borderRadius: '16px',
-              fontWeight: 700,
-              fontSize: '15px',
-              background: '#BE185D',
-              color: '#fff',
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-            }}
-          >
-            <Mail size={16} /> {CONTACT_EMAIL}
-          </a>
+      <section className="fp-band fp-band--apricot" aria-labelledby="fp-how-h">
+        <div className="fp-in">
+          <FpReveal className="fp-how__head">
+            <h2 id="fp-how-h" className="fp-h2">
+              How It <em>Works</em>
+            </h2>
+          </FpReveal>
+
+          <div className="fp-how__route">
+            <svg
+              className="fp-route__line"
+              viewBox="0 0 1000 180"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M232 63C300 48 360 112 425 110M575 110C640 112 700 48 768 63"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <ol className="fp-route">
+              {[
+                {
+                  step: '01',
+                  title: 'Send us an email',
+                  body: 'Tell us your university name and state. A two-line reply is all it takes, with no forms.',
+                  accent: '#BE185D',
+                  bg: '#FDF2F8',
+                },
+                {
+                  step: '02',
+                  title: 'We send the embed',
+                  body: 'One line of HTML. Give it to your IT team or paste it yourself. Co-branded with your program.',
+                  accent: '#E86C2C',
+                  bg: '#FFF7ED',
+                },
+                {
+                  step: '03',
+                  title: 'Students see fresh roles',
+                  body: `Daily-refreshed ${brand.niche.short} roles. We send you a quarterly placement report by email.`,
+                  accent: '#A855F7',
+                  bg: '#FAF5FF',
+                },
+              ].map(({ step, title, body, accent, bg }, i) => (
+                <li key={step} className="fp-route__step">
+                  <FpReveal kind="pop" delay={i * 0.3} className="fp-route__stone" phoneHide>
+                    <BerryIcon name={STEP_ICONS[i]} size={84} />
+                  </FpReveal>
+                  <FpReveal delay={0.15 + i * 0.3}>
+                    <div
+                      key={step}
+                      className="emp-bento-card"
+                      style={{
+                        ...clayCard,
+                        padding: '28px 24px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '12px',
+                          background: bg,
+                          color: accent,
+                          fontWeight: 800,
+                          fontSize: '14px',
+                          letterSpacing: '0.04em',
+                          marginBottom: '14px',
+                          boxShadow:
+                            '3px 3px 8px rgba(0,0,0,0.05), inset 1px 1px 2px rgba(255,255,255,0.6)',
+                        }}
+                      >
+                        {step}
+                      </div>
+                      <h3
+                        className="font-lora"
+                        style={{
+                          fontSize: '18px',
+                          fontWeight: 800,
+                          color: '#1A2E35',
+                          margin: '0 0 8px',
+                        }}
+                      >
+                        {title}
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: '13.5px',
+                          color: '#5A4A42',
+                          margin: 0,
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {body}
+                      </p>
+                    </div>
+                  </FpReveal>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 5: FAQ (leaf tint). The heading and a speech bubble beside
+          the questions.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="fp-band fp-band--leaf" aria-labelledby="fp-faq-h">
+        <div className="fp-in fp-faq">
+          <FpReveal className="fp-faq__side">
+            <h2 id="fp-faq-h" className="fp-h2">
+              Frequently <em>Asked</em>
+            </h2>
+            <div className="fp-faq__bubble" data-phone-hide="">
+              <BerryIcon name="question" size={120} />
+            </div>
+          </FpReveal>
+
+          <div className="fp-faq__list">
+            {programFaqs.map(({ q, a }, i) => (
+              <FpReveal key={i} delay={i * 0.06}>
+                <details
+                  key={i}
+                  style={{
+                    ...clayCard,
+                    marginBottom: '12px',
+                    padding: '18px 22px',
+                  }}
+                >
+                  <summary
+                    style={{
+                      cursor: 'pointer',
+                      fontWeight: 700,
+                      color: '#1A2E35',
+                      fontSize: '15.5px',
+                      listStyle: 'none',
+                      fontFamily: "'Lora', serif",
+                    }}
+                  >
+                    {q}
+                  </summary>
+                  <p
+                    style={{
+                      color: '#5A4A42',
+                      fontSize: '14px',
+                      lineHeight: 1.65,
+                      margin: '12px 0 0',
+                    }}
+                  >
+                    {a}
+                  </p>
+                </details>
+              </FpReveal>
+            ))}
+
+            {/* P4 cross-link — see getProgramGuide() above. Rendered only when
+                /blog/<slug> renders the guide, so this can never be a live 404. */}
+            {programGuide && (
+              <FpReveal>
+                <Link
+                  href={`/blog/${programGuide.slug}`}
+                  style={{
+                    ...clayCard,
+                    display: 'block',
+                    marginTop: '28px',
+                    padding: '22px 24px',
+                    textDecoration: 'none',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: '#A855F7',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.12em',
+                    }}
+                  >
+                    Share with your students
+                  </span>
+                  <h3
+                    style={{
+                      fontSize: '17px',
+                      fontWeight: 700,
+                      color: '#1A2E35',
+                      margin: '8px 0 6px',
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {programGuide.title}
+                  </h3>
+                  <p
+                    style={{
+                      color: '#5A4A42',
+                      fontSize: '13.5px',
+                      lineHeight: 1.6,
+                      margin: '0 0 10px',
+                    }}
+                  >
+                    A vendor-neutral guide to verifying accreditation, checking
+                    certification eligibility, and asking the right clinical-placement
+                    questions.
+                  </p>
+                  <span
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      color: '#BE185D',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    Read the guide <ArrowRight size={14} />
+                  </span>
+                </Link>
+              </FpReveal>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          SECTION 6: FINAL CTA (white). Two circles holding the walk to a
+          first job, beside the words.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="fp-band fp-band--white" aria-labelledby="fp-cta-h">
+        <div className="fp-in fp-cta">
+          <FpReveal kind="fade" className="fp-cta__pic" phoneHide>
+            <div className="fp-cta__pic-in">
+              <Image
+                src="/images/berry/steps/seeker-step4-v2.webp"
+                alt=""
+                fill
+                sizes="(max-width: 760px) 1px, (max-width: 1023px) 320px, 420px"
+                loading="lazy"
+              />
+            </div>
+          </FpReveal>
+          <FpReveal className="fp-cta__words">
+            <h2 id="fp-cta-h" className="fp-h2">
+              Let&apos;s Help Your Students<br />
+              <em>Get Hired</em>
+            </h2>
+            <p className="fp-sub">
+              Send us a short email with your program name and a few times
+              that work for a 15-minute introductory call. We will come prepared with
+              a sample widget for your state.
+            </p>
+            <div className="fp-cta__action">
+              <a
+                href={MAILTO}
+                className="clay-btn"
+                style={{
+                  padding: '16px 32px',
+                  borderRadius: '16px',
+                  fontWeight: 700,
+                  fontSize: '15px',
+                  background: '#BE185D',
+                  color: '#fff',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <Mail size={16} /> {CONTACT_EMAIL}
+              </a>
+            </div>
+          </FpReveal>
         </div>
       </section>
     </>
