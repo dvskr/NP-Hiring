@@ -148,6 +148,10 @@
 .rpx-wall-c > .rpx-bars { grid-area: 1 / 3 / 3 / 4; }
 .rpx-wall-c > .rpx-pill { grid-area: 3 / 1 / 4 / 3; }
 .rpx-wall-c > .rpx-round { grid-area: 3 / 3 / 4 / 4; }
+/* D: the arch at the left; the bars and a round at the right. */
+.rpx-wall-d > .rpx-arch { grid-area: 1 / 1 / 4 / 3; }
+.rpx-wall-d > .rpx-bars { grid-area: 1 / 3 / 3 / 4; }
+.rpx-wall-d > .rpx-round { grid-area: 3 / 3 / 4 / 4; }
 
 @media (prefers-reduced-motion: no-preference) {
     .rpx-arch img,
@@ -377,6 +381,7 @@
 .rpx-sec-body > p { margin: 0 0 14px; }
 .rpx-sec-body > :is(ul, ol, div) + p { margin-top: 18px; }
 .rpx-sec-body > :is(.rpx-note, .rpx-aside) { margin-top: 16px; }
+.rpx-sec-body > .rpx-note:first-child { margin-top: 0; }
 .rpx-sec-body > :last-child { margin-bottom: 0; }
 .rpx-sec-body strong { color: #3A1626; }
 /* A section that leads its own band: a band-size heading and a larger mat. */
@@ -548,6 +553,9 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+/* A second list on the same page draws in leaf, so the two read apart. */
+.rpx-barlist-leaf .rpx-bar-track { background: #DCEFE3; }
+.rpx-barlist-leaf .rpx-bar-fill { background: #23704E; }
 
 /* ── One share as a ring, its figure in the middle (work mode) ── */
 .rpx-rings {
@@ -599,7 +607,7 @@
 
 /* ── A share stated in a sentence, its figure set large at the start ── */
 .rpx-dropcap { display: flow-root; }
-.rpx-dropnum {
+.rpx-dropcap .rpx-dropnum {
     float: left;
     margin: 4px 16px 0 0;
     font-family: var(--font-heading);
@@ -755,6 +763,21 @@
     .rpx-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
     .rpx-bar-track { grid-column: 1 / -1; grid-row: 2; }
     .rpx-quote:nth-child(even) { margin-top: 0; }
+    /* A ring sits at the left of its label on a phone, a size smaller. */
+    .rpx-rings { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .rpx-ring {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 2px 18px;
+        padding: 16px 18px;
+        text-align: left;
+    }
+    .rpx-ring-dial { grid-row: 1 / span 2; width: 92px; height: 92px; margin: 0; }
+    .rpx-ring-dial::before { inset: 11px; }
+    .rpx-ring-value { font-size: 25px; }
+    .rpx-ring-label { align-self: end; }
+    .rpx-ring-sub { align-self: start; }
     /* A stacked table (phone-stack) keeps its rows apart with a hairline and
        names each cell in plum. */
     .rpx-table.phone-stack tbody tr + tr { border-top: 1px solid #F3E8E2; }
