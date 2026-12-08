@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
-import EmployerHowItWorks from '@/components/EmployerHowItWorks';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import FeaturedTestimonials from '@/components/FeaturedTestimonials';
 // P2 #17 — public, aggregate-only salary benchmark. The widget owns its own
 // query and its public-safety thresholds (components/tools/benchmark-model.ts);
@@ -13,22 +14,19 @@ import EmployerBenchmarkWidget from '@/components/tools/EmployerBenchmarkWidget'
 // module — /pricing renders the SAME rows, so the honesty audit can no
 // longer be forked away on one page and survive on the other. The
 // cell-honesty rules live with the data in lib/employer-comparison.ts.
-import { employerComparisonRows } from '@/lib/employer-comparison';
+import { employerComparisonRows, type ComparisonRow } from '@/lib/employer-comparison';
 import { config } from '@/lib/config';
 import { REFUND_ANSWER, RENEWAL_LINE } from '@/lib/pricing-copy';
 // Backlog 2.1: every string that depends on the launch-promo clock (the
 // receipt hero, the pricing card, the CTAs, the pricing FAQ entries and the
 // metadata) comes from this builder, read per render, so the page stops
 // offering free posts on config.promoEndsAt without a deploy.
-import { forEmployersCopy, RECRUITERS_FAQ } from './for-employers-copy';
-import {
-  Check, ArrowRight, X, Calendar, Star, TrendingUp, Mail, Users, Briefcase, BarChart3, DollarSign, Plus, Minus,
-  BookOpen, PenLine, ClipboardList,
-} from 'lucide-react';
-// Berry Editorial (owner's pick, 2026-12-07): the page's look, by class.
+import { forEmployersCopy, RECRUITERS_FAQ, type EmployerFaq, type ForEmployersCopy } from './for-employers-copy';
+import WaveGrid, { type WaveTile } from './fe-motion';
+import { ArrowUpRight, Check, X } from 'lucide-react';
+// Berry Editorial (owner's pick, 2026-12-07; raised to the home page's
+// standard 2026-12-08): the page's look, by class.
 import './for-employers.css';
-
-const STORAGE_BASE = brand.assets.storageBase;
 
 // Hourly, so the promo-clock copy above switches without a redeploy.
 export const revalidate = 3600;
@@ -143,13 +141,49 @@ function receiptItems(): string[] {
   ];
 }
 
-/* Exact-DPR ladder (scripts/regen-image-ladders.mjs) plus the 1024 pixel
-   master, so the browser paints the hero picture 1:1 at every display
-   scaling. */
-const HERO_PICTURE_SRCSET = [
-  ...[260, 325, 390, 455, 520, 585, 650, 780].map((w) => `/images/employers/cta-illustration-v2-${w}.webp ${w}w`),
-  '/images/employers/cta-illustration-v2.webp 1024w',
-].join(', ');
+/* The four steps from a posted role to a hire, on this page's own numbered
+   route (the home page tells the same four steps in its own band). The
+   drawings are the employer step drawings, lifted off their painted ground.
+   No "live in 5 minutes": nothing measures posting time. Going live on
+   publish is what the post-job and /success flows actually do. */
+const ROUTE_STEPS = [
+  { picture: '/images/berry/steps/step-employer-post.webp', title: 'Post Your Listing', desc: `Start from an ${brand.niche.short} template or generate the full description with AI. Set required experience, and your post goes live as soon as you publish it.` },
+  { picture: '/images/berry/steps/step-employer-reach.webp', title: `Reach Every ${brand.niche.short}`, desc: 'Your listing surfaces in semantic search, the weekly digest, and new-grad-friendly filters, plus its own indexed SEO page on Google.' },
+  { picture: '/images/berry/steps/step-employer-browse.webp', title: 'Browse & Unlock in Bulk', desc: 'Search the talent pool with experience filters, then unlock multiple profiles in one click using your remaining credits.' },
+  { picture: '/images/berry/steps/step-employer-track.webp', title: 'Track & Hire', desc: 'See per-job views, apply clicks, and CTR in the analytics dashboard. Export CSV to your ATS or hiring spreadsheet anytime.' },
+] as const;
+
+interface HiringGuide {
+  readonly href: string;
+  readonly icon: BerryIconName;
+  readonly title: string;
+  readonly blurb: string;
+}
+
+/* The employer content hub's three guides (P1 #18: links only; the hub and
+   the guides live at /for-employers/resources). The first leads the band. */
+const HIRING_GUIDES: readonly HiringGuide[] = [
+  {
+    href: '/for-employers/resources/how-to-hire',
+    icon: 'book',
+    title: `How to Hire a ${brand.niche.long}`,
+    blurb: 'Process, credentialing checklist, salary benchmarking, and timeline expectations.',
+  },
+  {
+    href: '/for-employers/resources/job-description-guide',
+    icon: 'job-description',
+    // Pre-existing article bug: brand.niche.short is 'NP', so
+    // `a ${...}` rendered "Writing a NP Job Description".
+    title: `Writing ${brand.niche.short} Job Descriptions`,
+    blurb: 'The section-by-section structure qualified clinicians respond to.',
+  },
+  {
+    href: '/for-employers/resources/job-description-templates',
+    icon: 'checklist',
+    title: 'Job Description Templates',
+    blurb: `Setting-specific skeletons for outpatient, inpatient, telehealth, and specialty roles.`,
+  },
+];
 
 export default async function ForEmployersPage() {
   // One clock read per render: the copy, the FAQ, the comparison table and
@@ -180,242 +214,301 @@ export default async function ForEmployersPage() {
         }}
       />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: HERO — "free through <promoEndsLabel>" while the promo
-          runs, the ladder once it has ended (backlog 2.1). Berry Editorial
-          (2026-12-07): on the cream ground the heading in Young Serif, the
-          lede and two pills beside the handshake picture in a 32px frame;
-          under them the receipt, a white paper ticket that lists what every
-          post includes. The stat pills (which rendered a literal "0+ Job
-          Seekers" on this young board) stay gone.
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="fe-hero" aria-labelledby="fe-hero-heading">
-        <div className="fe-col">
-          <div className="emp-hero-grid fe-hero__grid">
-            {/* Left — statement */}
-            <div className="fe-hero__words">
-              <h1 id="fe-hero-heading" className="fe-hero__h1">
-                {copy.headline}.<br />
-                The whole {brand.niche.short} market.
-              </h1>
+      <HeroSection copy={copy} />
+      <RouteSection copy={copy} />
+      <PackageSection copy={copy} />
 
-              <p className="fe-hero__lede">
-                {/* P2 #16: the hero used to assert "Every candidate here is a
-                    nurse practitioner", the same unverifiable audience claim the
-                    comparison table below deleted — we can verify what we list,
-                    not who reads it. Restated as an inventory claim.
-                    The scope must match the comparison-row note above and
-                    config/brand.ts: the board covers every NP specialty PLUS
-                    two APRN roles (CNM, CNS), which config/niche/relevance.ts
-                    matches and config/niche/credentials.ts offers as categories.
-                    A CNM is an APRN, not a nurse practitioner, so
-                    "every job is an NP role" would be false for part of the
-                    inventory. Both halves of the scope are named.
-                    Live review item 8a (WP-5, 2026-08-21): even the two-cohort
-                    absolute ("Every job on this board is…") was falsified at
-                    the DB level by out-of-scope listings (review items 1a–1d).
-                    Softened to the screening commitment; the absolute may
-                    return ONLY when the WP-1 inventory-invariant test is
-                    green over the live inventory. */}
-                No bidding wars, no per-click billing, and no surprise invoices. This board is built exclusively for{' '}
-                {brand.niche.long} and {brand.niche.adjective} nursing roles. Listings are screened and removed when
-                flagged out of scope, so your posting is not buried under unrelated listings.
-              </p>
-
-              <div className="fe-hero__actions">
-                <Link href="/post-job" className="fe-btn fe-btn--berry">
-                  {copy.postCta} <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-                <Link href="/pricing" className="fe-btn fe-btn--quiet">
-                  View Pricing
-                </Link>
-              </div>
-            </div>
-
-            {/* Right — the picture, nothing laid over it. A phone leaves it
-                out (globals.css: a frame holding only a call-to-action
-                picture). */}
-            <div className="fe-hero__frame">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/employers/cta-illustration-v2-520.webp"
-                srcSet={HERO_PICTURE_SRCSET}
-                sizes="(max-width: 760px) 1px, (max-width: 1023px) 70vw, 520px"
-                alt={`Successful ${brand.niche.short} hiring celebration`}
-                width={520} height={520}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
-            </div>
-          </div>
-
-          {/* The receipt: a white paper ticket. Line items mirror the Full
-              Package bento below; numbers come from lib/config. */}
-          <div className="emp-receipt fe-receipt">
-            <div className="fe-receipt__head">
-              <p className="fe-eyebrow">For hiring teams</p>
-              <p className="fe-receipt__title">{brand.name} · Job Post</p>
-              <p className="fe-receipt__note">Everything included</p>
-            </div>
-            <ul className="fe-receipt__items">
-              {receiptItems().map((item) => (
-                <li key={item}>
-                  <span className="fe-receipt__tick" aria-hidden="true"><Check size={14} strokeWidth={2.6} /></span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <div className="fe-receipt__sum">
-              <div className="fe-receipt__total">
-                <span>Total / post</span>
-                <span>{copy.receiptTotal}</span>
-              </div>
-              <div className="fe-receipt__stamp">
-                {copy.receiptStamp}
-              </div>
-              {/* Ladder disclosure (P2 #16 posture, re-pointed 2026-09-12):
-                  while the receipt sells the promo price, a buyer should
-                  learn what happens after it ends here, not after posting;
-                  once it has ended, this is the price list itself. */}
-              <p className="fe-receipt__ladder">
-                {copy.ladder} Every post runs {config.durationDays} days.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 2: HOW EMPLOYERS HIRE (shared component from homepage).
-          The promo flag is decided here, on the server, so the client
-          component's CTA hydrates with the same label the HTML carries.
-          ═══════════════════════════════════════════════════════════════ */}
-      <EmployerHowItWorks promoActive={copy.promoActive} />
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: BENTO GRID FEATURES, on blush: white paper cards, the
-          pictures on soft cream mats, round icon tiles.
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="fe-band fe-band--blush" aria-labelledby="fe-package-heading">
-        <div className="fe-col fe-col--narrow">
-          <div className="fe-head fe-head--center">
-            <p className="fe-eyebrow">{copy.bentoEyebrow}</p>
-            <h2 id="fe-package-heading" className="fe-h2">Every Post Gets the Full Package</h2>
-            <p className="fe-intro">{copy.bentoIntro}</p>
-          </div>
-
-          {/* ─── Bento Grid ─── */}
-          <div className="bento-grid fe-bento">
-
-            {/* ROW 1: 60-Day Listing (8 cols) + Featured Badge (4 cols) */}
-            <div className="bento-hero-1 emp-bento-card fe-card fe-card--split fe-span-8">
-              <div className="fe-card__body">
-                <div className="fe-tile"><Calendar size={22} /></div>
-                <h3 className="fe-h3 fe-h3--lg">{config.durationDays}-Day Listing</h3>
-                <p className="fe-card__text">
-                  {copy.listingRun}
-                </p>
-              </div>
-              <div className="fe-mat">
-                <Image src="/images/employers/bento-60day.webp" alt="60-day job listing calendar" width={280} height={200} className="fe-mat__img" quality={90} />
-              </div>
-            </div>
-
-            <div className="bento-hero-2 emp-bento-card fe-card fe-card--stack fe-span-4">
-              <div className="fe-mat fe-mat--top">
-                <Image src="/images/employers/bento-featured.webp" alt="Featured badge on job listing" width={200} height={140} className="fe-mat__img fe-mat__img--small" quality={90} />
-              </div>
-              <div className="fe-card__body fe-card__body--tight">
-                <div className="fe-tile"><Star size={20} /></div>
-                <h3 className="fe-h3">Featured Badge</h3>
-                <p className="fe-card__text fe-card__text--small">
-                  Stand out with a prominent Featured tag on your listing and in search results.
-                </p>
-              </div>
-            </div>
-
-            {/* ROW 2: 4 compact cards (3 cols each) */}
-            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
-              <div className="fe-tile"><TrendingUp size={20} /></div>
-              <h3 className="fe-h3 fe-h3--sm">Top Search Placement</h3>
-              <p className="fe-card__text fe-card__text--small">Featured listings rank higher, which means more visibility and more clicks.</p>
-            </div>
-
-            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
-              <div className="fe-tile"><Mail size={20} /></div>
-              <h3 className="fe-h3 fe-h3--sm">Daily Job Alerts</h3>
-              <p className="fe-card__text fe-card__text--small">Highlighted in daily email digests to opted-in {brand.niche.short}s.</p>
-            </div>
-
-            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
-              <div className="fe-tile"><Users size={20} /></div>
-              <h3 className="fe-h3 fe-h3--sm">{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</h3>
-              <p className="fe-card__text fe-card__text--small">View full profiles: contact info, resume, and LinkedIn.</p>
-            </div>
-
-            <div className="emp-bento-card fe-card fe-card--mini fe-span-3">
-              <div className="fe-tile"><Briefcase size={20} /></div>
-              <h3 className="fe-h3 fe-h3--sm">{config.limits.inmailsPerPosting} InMails</h3>
-              <p className="fe-card__text fe-card__text--small">Message candidates directly, with no guessing at email addresses.</p>
-            </div>
-
-            {/* ROW 3: Analytics (8 cols) + Pricing (4 cols) */}
-            <div className="bento-hero-3 emp-bento-card fe-card fe-card--split fe-span-8">
-              <div className="fe-card__body">
-                <div className="fe-tile"><BarChart3 size={22} /></div>
-                <h3 className="fe-h3 fe-h3--lg">Live Analytics</h3>
-                <p className="fe-card__text">
-                  Track views, clicks, and applications in real time. See exactly where your candidates come from.
-                </p>
-              </div>
-              <div className="fe-mat">
-                <Image src="/images/employers/bento-analytics.webp" alt="Analytics dashboard with charts" width={280} height={200} className="fe-mat__img" quality={90} />
-              </div>
-            </div>
-
-            <div className="bento-pricing emp-bento-card fe-card fe-card--price fe-span-4">
-              <div className="fe-tile fe-tile--berry"><DollarSign size={20} /></div>
-              <h3 className="fe-h3 fe-h3--serif">{copy.headline}</h3>
-              <p className="fe-card__text fe-price__text">
-                {copy.ladder}<br />
-                {RENEWAL_LINE} No hidden fees.
-              </p>
-              <Link href="/post-job" className="fe-btn fe-btn--berry fe-btn--small">
-                Post a Job <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3.5: EMPLOYER TESTIMONIALS (admin-approved only — the
-          server component renders nothing until at least one consented
-          submission has been featured via /admin/testimonials)
-          ═══════════════════════════════════════════════════════════════ */}
+      {/* EMPLOYER TESTIMONIALS (admin-approved only — the server component
+          renders nothing until at least one consented submission has been
+          featured via /admin/testimonials) */}
       <FeaturedTestimonials />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4: COMPARISON + CTA (split screen, same section), on cream:
-          the table on a white paper card, the call to action on blush.
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="fe-band fe-band--cream" aria-labelledby="fe-compare-heading">
-        <div className="fe-col">
-          <div className="fe-head fe-head--center">
-            <p className="fe-eyebrow">Why Switch</p>
-            <h2 id="fe-compare-heading" className="fe-h2">How We Compare</h2>
+      <CompareSection copy={copy} comparisonRows={comparisonRows} />
+      <GuidesSection />
+      <BenchmarkSection />
+      <FaqSection employerFaqs={employerFaqs} />
+    </>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   1. HERO, on cream: "free through <promoEndsLabel>" while the promo runs,
+   the ladder once it has ended (backlog 2.1). The heading in Young Serif
+   with one berry word, the lede and two pills, beside a shape wall: the
+   community health scene in an arch (nothing laid over it), a blush circle
+   with the handshake drawing and a berry petal. A phone leaves the wall out.
+   Under them the receipt, a white paper ticket that lists what every post
+   includes. The stat pills (which rendered a literal "0+ Job Seekers" on
+   this young board) stay gone.
+   ═══════════════════════════════════════════════════════════════════════ */
+function HeroSection({ copy }: { copy: ForEmployersCopy }) {
+  return (
+    <section className="fe-hero" aria-labelledby="fe-hero-heading">
+      <div className="fe-col">
+        <div className="emp-hero-grid fe-hero__grid">
+          <div className="fe-hero__words">
+            <h1 id="fe-hero-heading" className="fe-hero__h1">
+              {copy.headline}.<br />
+              The whole {brand.niche.short}{' '}
+              <em className="fe-hero__em">
+                market
+                <svg className="fe-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
+                  <path pathLength={1} d="M3 12 C 30 4, 52 16, 80 9 S 130 4, 156 11 S 186 13, 197 6" />
+                </svg>
+              </em>.
+            </h1>
+
+            <p className="fe-hero__lede">
+              {/* P2 #16: the hero used to assert "Every candidate here is a
+                  nurse practitioner", the same unverifiable audience claim the
+                  comparison table below deleted — we can verify what we list,
+                  not who reads it. Restated as an inventory claim.
+                  The scope must match the comparison-row note above and
+                  config/brand.ts: the board covers every NP specialty PLUS
+                  two APRN roles (CNM, CNS), which config/niche/relevance.ts
+                  matches and config/niche/credentials.ts offers as categories.
+                  A CNM is an APRN, not a nurse practitioner, so
+                  "every job is an NP role" would be false for part of the
+                  inventory. Both halves of the scope are named.
+                  Live review item 8a (WP-5, 2026-08-21): even the two-cohort
+                  absolute ("Every job on this board is…") was falsified at
+                  the DB level by out-of-scope listings (review items 1a–1d).
+                  Softened to the screening commitment; the absolute may
+                  return ONLY when the WP-1 inventory-invariant test is
+                  green over the live inventory. */}
+              No bidding wars, no per-click billing, and no surprise invoices. This board is built exclusively for{' '}
+              {brand.niche.long} and {brand.niche.adjective} nursing roles. Listings are screened and removed when
+              flagged out of scope, so your posting is not buried under unrelated listings.
+            </p>
+
+            <div className="fe-hero__actions">
+              <Link href="/post-job" className="fe-btn fe-btn--berry">
+                {copy.postCta} <ArrowUpRight size={18} className="fe-btn__arrow" aria-hidden="true" />
+              </Link>
+              <Link href="/pricing" className="fe-btn fe-btn--quiet">
+                View Pricing
+              </Link>
+            </div>
           </div>
 
-          {/* Split: Table (left) + CTA Card (right) */}
-          <div className="emp-compare-grid fe-compare">
+          {/* The shape wall: the scene in its arch, the drawing in its
+              circle, the petal. Left out on a phone. */}
+          <div className="fe-wall" data-phone-hide="">
+            <div className="fe-hero__frame">
+              <Image
+                src="/images/berry/scenes/community-health.webp"
+                alt="Watercolour of a clinician in scrubs talking with three patients in a community clinic waiting room"
+                fill
+                priority
+                sizes="(max-width: 760px) 1px, (max-width: 1023px) 340px, (max-width: 1560px) 26vw, 400px"
+                className="fe-hero__scene"
+              />
+            </div>
+            <div className="fe-wall__round" aria-hidden="true">
+              <BerryIcon name="handshake" size={120} />
+            </div>
+            <div className="fe-wall__petal" aria-hidden="true" />
+          </div>
+        </div>
 
-            {/* LEFT — Comparison Table. Header cells carry scope so screen
-                readers can tie a ✓/✗ back to its column (the icons alone are
-                decorative, so each cell also renders sr-only text). */}
-            <div className="emp-compare-table fe-table-card">
-              <div className="fe-table-scroll">
+        {/* The receipt: a white paper ticket. Line items mirror the Full
+            Package bento below; numbers come from lib/config. */}
+        <div className="emp-receipt fe-receipt">
+          <div className="fe-receipt__head">
+            <p className="fe-receipt__title">{brand.name} · Job Post</p>
+            <p className="fe-receipt__note">Everything included</p>
+          </div>
+          <ul className="fe-receipt__items">
+            {receiptItems().map((item) => (
+              <li key={item}>
+                <span className="fe-receipt__tick" aria-hidden="true"><Check size={16} strokeWidth={2.6} /></span>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div className="fe-receipt__sum">
+            <div className="fe-receipt__total">
+              <span>Total / post</span>
+              <span>{copy.receiptTotal}</span>
+            </div>
+            <div className="fe-receipt__stamp">
+              {copy.receiptStamp}
+            </div>
+            {/* Ladder disclosure (P2 #16 posture, re-pointed 2026-09-12):
+                while the receipt sells the promo price, a buyer should
+                learn what happens after it ends here, not after posting;
+                once it has ended, this is the price list itself. */}
+            <p className="fe-receipt__ladder">
+              {copy.ladder} Every post runs {config.durationDays} days.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   2. HOW EMPLOYERS HIRE, on white: a numbered route. The four step
+   drawings sit in round windows on alternate sides of a dotted line that
+   fills as the reader scrolls. The CTA's promo label is decided here, on
+   the server, from the same clock read as the rest of the page.
+   ═══════════════════════════════════════════════════════════════════════ */
+function RouteSection({ copy }: { copy: ForEmployersCopy }) {
+  return (
+    <section className="fe-route-wrap" aria-labelledby="fe-steps-heading">
+      <div className="fe-col">
+        <div className="fe-head">
+          <h2 id="fe-steps-heading" className="fe-h2">How employers <em>hire</em></h2>
+          <div className="fe-head__aside">
+            <p className="fe-lede">Built for hiring managers: four steps from a posted role to a hire.</p>
+            <Link href="/post-job" className="fe-btn fe-btn--berry">
+              {copy.promoActive ? `Post a Job (Free Through ${config.promoEndsLabel})` : 'Post a Job'}{' '}
+              <ArrowUpRight size={18} className="fe-btn__arrow" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="fe-route-box">
+          <svg className="fe-track" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M6 0V100" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <svg className="fe-track fe-track--fill" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M6 0V100" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <ol className="fe-route">
+            {ROUTE_STEPS.map((step, index) => (
+              <li key={step.title} className="fe-stop">
+                <div className="fe-stop__pic" data-phone-hide="" aria-hidden="true">
+                  <Image
+                    src={step.picture}
+                    alt=""
+                    fill
+                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 148px, 232px"
+                    loading="lazy"
+                  />
+                </div>
+                <span className="fe-stop__num" aria-hidden="true">{index + 1}</span>
+                <div className="fe-stop__words">
+                  <h3 className="fe-stop__title">{step.title}</h3>
+                  <p className="fe-stop__text">{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** One tile of the full package: its drawing, then its title and words. */
+function packageTile(id: string, wave: number, icon: BerryIconName, title: ReactNode, text: ReactNode): WaveTile {
+  return {
+    id,
+    className: `fe-tile fe-tile--${id}`,
+    wave,
+    content: (
+      <>
+        <span className="fe-tile__icon" aria-hidden="true"><BerryIcon name={icon} size={84} /></span>
+        <div className="fe-tile__words">
+          <h3 className="fe-tile__title">{title}</h3>
+          <p className="fe-tile__text">{text}</p>
+        </div>
+      </>
+    ),
+  };
+}
+
+/** The full package, in reading order; `wave` is each tile's step from the top left. */
+function packageTiles(copy: ForEmployersCopy): WaveTile[] {
+  return [
+    packageTile('listing', 0, 'calendar', <>{config.durationDays}-Day Listing</>, <>{copy.listingRun}</>),
+    packageTile('badge', 1, 'star', 'Featured Badge', 'Stand out with a prominent Featured tag on your listing and in search results.'),
+    packageTile('search', 2, 'trend-up', 'Top Search Placement', 'Featured listings rank higher, which means more visibility and more clicks.'),
+    packageTile('alerts', 2, 'mail', 'Daily Job Alerts', <>Highlighted in daily email digests to opted-in {brand.niche.short}s.</>),
+    packageTile('unlocks', 3, 'resume', <>{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</>, 'View full profiles: contact info, resume, and LinkedIn.'),
+    packageTile('inmails', 2, 'message', <>{config.limits.inmailsPerPosting} InMails</>, 'Message candidates directly, with no guessing at email addresses.'),
+    packageTile('analytics', 3, 'chart', 'Live Analytics', 'Track views, clicks, and applications in real time. See exactly where your candidates come from.'),
+    {
+      id: 'price',
+      className: 'fe-tile fe-tile--price',
+      wave: 4,
+      content: (
+        <>
+          <span className="fe-tile__icon" aria-hidden="true"><BerryIcon name="wallet" size={72} /></span>
+          <div className="fe-tile__words">
+            <h3 className="fe-tile__title">{copy.headline}</h3>
+            <p className="fe-tile__text">
+              {copy.ladder}<br />
+              {RENEWAL_LINE} No hidden fees.
+            </p>
+          </div>
+          <Link href="/post-job" className="fe-btn fe-btn--berry fe-btn--small">
+            Post a Job <ArrowUpRight size={16} className="fe-btn__arrow" aria-hidden="true" />
+          </Link>
+        </>
+      ),
+    },
+  ];
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   3. THE FULL PACKAGE, on blush: a bento of tiles on white, apricot, leaf
+   tint, cream and leaf green, each with a drawing from the site's family.
+   The tiles land as a wave (fe-motion.tsx).
+   ═══════════════════════════════════════════════════════════════════════ */
+function PackageSection({ copy }: { copy: ForEmployersCopy }) {
+  return (
+    <section className="fe-pack-wrap" aria-labelledby="fe-package-heading">
+      <div className="fe-col">
+        <div className="fe-head">
+          <div className="fe-pack-titles">
+            <p className="fe-chip">{copy.bentoEyebrow}</p>
+            <h2 id="fe-package-heading" className="fe-h2">Every Post Gets the <em>Full</em> Package</h2>
+          </div>
+          <p className="fe-lede">{copy.bentoIntro}</p>
+        </div>
+
+        <WaveGrid className="bento-grid fe-bento" tiles={packageTiles(copy)} />
+      </div>
+    </section>
+  );
+}
+
+/** A comparison cell: a tick, "Limited", or a cross, each with its words for a screen reader. */
+function ComparisonCell({ value, isUs }: { value: ComparisonRow['us']; isUs: boolean }) {
+  if (value === true) return (
+    <>
+      <Check size={17} strokeWidth={2.6} aria-hidden="true" className={isUs ? 'fe-yes fe-yes--us' : 'fe-yes'} />
+      <span className="sr-only">Included</span>
+    </>
+  );
+  if (value === 'partial') return <span className="fe-limited">Limited</span>;
+  return (
+    <>
+      <X size={16} aria-hidden="true" className="fe-no" />
+      <span className="sr-only">Not offered</span>
+    </>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   4. HOW WE COMPARE, on leaf tint: the ruled table on a white paper card
+   beside the call to action, the page's one berry surface.
+   ═══════════════════════════════════════════════════════════════════════ */
+function CompareSection({ copy, comparisonRows }: { copy: ForEmployersCopy; comparisonRows: ComparisonRow[] }) {
+  return (
+    <section className="fe-compare-wrap" aria-labelledby="fe-compare-heading">
+      <div className="fe-col">
+        <h2 id="fe-compare-heading" className="fe-h2">How We <em>Compare</em></h2>
+
+        <div className="emp-compare-grid fe-compare">
+          {/* The table. Header cells carry scope so screen readers can tie a
+              tick or a cross back to its column (the icons alone are
+              decorative, so each cell also renders sr-only text). */}
+          <div className="emp-compare-table fe-card fe-table-card">
+            <div className="fe-table-scroll">
               <table className="fe-table">
                 <caption className="sr-only">
                   Feature comparison between {brand.name}, Indeed, and LinkedIn for employers posting{' '}
@@ -431,193 +524,185 @@ export default async function ForEmployersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {comparisonRows.map((row) => {
-                    const renderCell = (val: true | false | 'partial', isUs: boolean) => {
-                      if (val === true) return (
-                        <>
-                          <Check size={17} strokeWidth={2.6} aria-hidden="true" className={isUs ? 'fe-yes fe-yes--us' : 'fe-yes'} />
-                          <span className="sr-only">Included</span>
-                        </>
-                      );
-                      if (val === 'partial') return <span className="fe-limited">Limited</span>;
-                      return (
-                        <>
-                          <X size={16} aria-hidden="true" className="fe-no" />
-                          <span className="sr-only">Not offered</span>
-                        </>
-                      );
-                    };
-                    return (
-                      <tr key={row.feature}>
-                        <th scope="row">
-                          <span className="fe-table__feature">{row.feature}</span>
-                          {row.note && <span className="fe-table__note">{row.note}</span>}
-                        </th>
-                        <td className="fe-table__us">
-                          {renderCell(row.us, true)}
-                        </td>
-                        <td>
-                          {renderCell(row.indeed, false)}
-                        </td>
-                        <td>
-                          {renderCell(row.linkedin, false)}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {comparisonRows.map((row) => (
+                    <tr key={row.feature}>
+                      <th scope="row">
+                        <span className="fe-table__feature">{row.feature}</span>
+                        {row.note && <span className="fe-table__note">{row.note}</span>}
+                      </th>
+                      <td className="fe-table__us">
+                        <ComparisonCell value={row.us} isUs />
+                      </td>
+                      <td>
+                        <ComparisonCell value={row.indeed} isUs={false} />
+                      </td>
+                      <td>
+                        <ComparisonCell value={row.linkedin} isUs={false} />
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-              </div>
-              {/* Honesty footnote — competitor packaging changes constantly and
-                  we do not want a stale cell here read as a factual claim. */}
-              <p className="fe-table__foot">
-                <strong>Limited</strong> means the capability exists but is restricted,
-                costs extra, or varies by plan. The Indeed and LinkedIn columns describe their
-                publicly documented standard offerings, which change often, so check their sites before deciding.
-                Spot something out of date?{' '}
-                <a href={`mailto:${brand.email.contact}`} className="fe-link">
-                  Tell us
-                </a>{' '}
-                and we will correct it.
-              </p>
             </div>
-
-            {/* RIGHT — the call to action on a blush card */}
-            <div className="fe-cta">
-              <h3 className="fe-cta__title">
-                Ready to Hire Your{' '}
-                <span className="fe-cta__accent">Next {brand.niche.short}</span>?
-              </h3>
-              <p className="fe-cta__text">
-                {copy.ctaBlurb}
-              </p>
-              <div className="fe-cta__actions">
-                <Link href="/post-job" className="fe-btn fe-btn--berry">
-                  {copy.postCta} <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link href="/contact" className="fe-btn fe-btn--quiet">
-                  Contact Us
-                </Link>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4.5: HIRING RESOURCES (P1 #18 employer content hub —
-          links only; the hub + guides live at /for-employers/resources),
-          on leaf tint: three paper cards in a row.
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="fe-band fe-band--leaf" aria-labelledby="fe-resources-heading">
-        <div className="fe-col fe-col--narrow">
-          <div className="fe-head fe-head--split">
-            <div>
-              <p className="fe-eyebrow fe-eyebrow--leaf">Free Hiring Resources</p>
-              <h2 id="fe-resources-heading" className="fe-h2">Guides for Hiring Teams</h2>
-            </div>
-            <Link href="/for-employers/resources" className="fe-link fe-link--more">
-              Browse all employer resources
-            </Link>
-          </div>
-
-          <div className="emp-resources-grid fe-resources">
-            {[
-              {
-                href: '/for-employers/resources/how-to-hire',
-                icon: <BookOpen size={22} />,
-                title: `How to Hire a ${brand.niche.long}`,
-                blurb: 'Process, credentialing checklist, salary benchmarking, and timeline expectations.',
-              },
-              {
-                href: '/for-employers/resources/job-description-guide',
-                icon: <PenLine size={22} />,
-                // Pre-existing article bug: brand.niche.short is 'NP', so
-                // `a ${...}` rendered "Writing a NP Job Description".
-                title: `Writing ${brand.niche.short} Job Descriptions`,
-                blurb: 'The section-by-section structure qualified clinicians respond to.',
-              },
-              {
-                href: '/for-employers/resources/job-description-templates',
-                icon: <ClipboardList size={22} />,
-                title: 'Job Description Templates',
-                blurb: `Setting-specific skeletons for outpatient, inpatient, telehealth, and specialty roles.`,
-              },
-            ].map((r) => (
-              <Link key={r.href} href={r.href} className="emp-bento-card fe-card fe-resource">
-                <div className="fe-tile">{r.icon}</div>
-                <h3 className="fe-h3 fe-h3--serif">{r.title}</h3>
-                <p className="fe-card__text fe-card__text--small">{r.blurb}</p>
-                <span className="fe-resource__go">
-                  Read the guide <ArrowRight size={14} aria-hidden="true" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4.6: SALARY BENCHMARK (P2 #17 — "what should I pay?"
-          answered from live postings. Aggregates only: a state publishes
-          only above the postings AND distinct-employer thresholds in
-          components/tools/benchmark-model.ts, and inferred-pay rows are
-          excluded. The standalone route is /tools/salary-benchmark.)
-          On apricot; the widget keeps its own look.
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="fe-band fe-band--apricot" aria-labelledby="fe-benchmark-heading">
-        <div className="fe-col fe-col--slim">
-          <div className="fe-head fe-head--center">
-            <p className="fe-eyebrow">Free Benchmark</p>
-            <h2 id="fe-benchmark-heading" className="fe-h2">
-              What should you pay a {brand.niche.long}?
-            </h2>
-            <p className="fe-intro">
-              Median and 25th to 75th percentile posted pay by state, from live listings.
+            {/* Honesty footnote — competitor packaging changes constantly and
+                we do not want a stale cell here read as a factual claim. */}
+            <p className="fe-table__foot">
+              <strong>Limited</strong> means the capability exists but is restricted,
+              costs extra, or varies by plan. The Indeed and LinkedIn columns describe their
+              publicly documented standard offerings, which change often, so check their sites before deciding.
+              Spot something out of date?{' '}
+              <a href={`mailto:${brand.email.contact}`} className="fe-link">
+                Tell us
+              </a>{' '}
+              and we will correct it.
             </p>
           </div>
 
-          <EmployerBenchmarkWidget compact />
-
-          <p className="fe-center-link">
-            <Link href="/tools/salary-benchmark" className="fe-link">
-              Open the full benchmark tool
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 5: FAQ (renders from employerFaqs — the same array that
-          feeds the FAQPage JSON-LD above), on cream: the heading on the
-          left, the questions on hairlines on the right.
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="fe-band fe-band--cream" aria-labelledby="fe-faq-heading">
-        <div className="fe-col fe-faq">
-          <div className="fe-faq__head">
-            <p className="fe-eyebrow fe-eyebrow--leaf">Common Questions</p>
-            <h2 id="fe-faq-heading" className="fe-h2">Frequently Asked Questions</h2>
+          {/* The call to action on the berry card */}
+          <div className="fe-cta">
+            <span className="fe-cta__mark" aria-hidden="true"><BerryIcon name="practitioner" size={76} /></span>
+            <h3 className="fe-cta__title">
+              Ready to Hire Your{' '}
+              <span className="fe-cta__accent">Next {brand.niche.short}</span>?
+            </h3>
+            <p className="fe-cta__text">
+              {copy.ctaBlurb}
+            </p>
+            <div className="fe-cta__actions">
+              <Link href="/post-job" className="fe-btn fe-btn--light">
+                {copy.postCta} <ArrowUpRight size={18} className="fe-btn__arrow" aria-hidden="true" />
+              </Link>
+              <Link href="/contact" className="fe-btn fe-btn--ghost">
+                Contact Us
+              </Link>
+            </div>
           </div>
-          <div className="fe-faq__list">
-            {employerFaqs.map(({ q, a }) => (
-              <details key={q} className="fe-faq__item">
-                <summary className="fe-faq__q">
-                  {q}
-                  <span className="fe-faq__pm" aria-hidden="true">
-                    <Plus size={15} strokeWidth={2.8} className="fe-faq__plus" />
-                    <Minus size={15} strokeWidth={2.8} className="fe-faq__minus" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   5. GUIDES FOR HIRING TEAMS, on apricot (P1 #18 employer content hub,
+   links only): the first guide as a lead card whose drawing peeks in from
+   its corner, the other two on a ruled list with arrow circles.
+   ═══════════════════════════════════════════════════════════════════════ */
+function GuidesSection() {
+  const [lead, ...others] = HIRING_GUIDES;
+  return (
+    <section className="fe-guides-wrap" aria-labelledby="fe-resources-heading">
+      <div className="fe-col">
+        <div className="fe-head">
+          <h2 id="fe-resources-heading" className="fe-h2">Guides for <em>Hiring</em> Teams</h2>
+          <Link href="/for-employers/resources" className="fe-link">
+            Browse all employer resources
+          </Link>
+        </div>
+
+        <div className="emp-resources-grid fe-guides">
+          <Link href={lead.href} className="fe-card fe-guide-lead">
+            <span className="fe-guide-lead__peek" aria-hidden="true"><BerryIcon name={lead.icon} size={108} /></span>
+            <h3 className="fe-guide__title">{lead.title}</h3>
+            <p className="fe-guide__blurb">{lead.blurb}</p>
+            <span className="fe-guide__more">
+              Read the guide
+              <span className="fe-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
+            </span>
+          </Link>
+
+          <ul className="fe-guide-list">
+            {others.map((guide) => (
+              <li key={guide.href}>
+                <Link href={guide.href} className="fe-guide-row">
+                  <span className="fe-guide-row__icon" aria-hidden="true"><BerryIcon name={guide.icon} size={56} /></span>
+                  <div className="fe-guide-row__words">
+                    <h3 className="fe-guide__title">{guide.title}</h3>
+                    <p className="fe-guide__blurb">{guide.blurb}</p>
+                  </div>
+                  <span className="fe-guide__more">
+                    Read the guide
+                    <span className="fe-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
                   </span>
-                </summary>
-                <div className="fe-faq__a">
-                  {a}
-                  <FaqAnswerLink question={q} />
-                </div>
-              </details>
+                </Link>
+              </li>
             ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   6. SALARY BENCHMARK, on white (P2 #17 — "what should I pay?" answered
+   from live postings. Aggregates only: a state publishes only above the
+   postings AND distinct-employer thresholds in
+   components/tools/benchmark-model.ts, and inferred-pay rows are excluded.
+   The standalone route is /tools/salary-benchmark.) The words and the
+   benchmark drawing beside the widget, which keeps its own look.
+   ═══════════════════════════════════════════════════════════════════════ */
+function BenchmarkSection() {
+  return (
+    <section className="fe-bench-wrap" aria-labelledby="fe-benchmark-heading">
+      <div className="fe-col fe-bench">
+        <div className="fe-bench__side">
+          <span className="fe-bench__mark" aria-hidden="true"><BerryIcon name="salary-benchmark" size={92} /></span>
+          <h2 id="fe-benchmark-heading" className="fe-h2">
+            What should you <em>pay</em> a {brand.niche.long}?
+          </h2>
+          <p className="fe-lede">
+            Median and 25th to 75th percentile posted pay by state, from live listings.
+          </p>
+          <Link href="/tools/salary-benchmark" className="fe-link">
+            Open the full benchmark tool
+          </Link>
+        </div>
+
+        <div className="fe-bench__tool">
+          <EmployerBenchmarkWidget compact />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   7. FAQ, on blush (renders from employerFaqs — the same array that feeds
+   the FAQPage JSON-LD above): the heading and a speech bubble on the left,
+   the questions on ruled lines on the right; the open question lifts onto
+   a white card, and the first one starts open.
+   ═══════════════════════════════════════════════════════════════════════ */
+function FaqSection({ employerFaqs }: { employerFaqs: readonly EmployerFaq[] }) {
+  return (
+    <section className="fe-faq-wrap" aria-labelledby="fe-faq-heading">
+      <div className="fe-col fe-faq">
+        <div className="fe-faq__side">
+          <h2 id="fe-faq-heading" className="fe-h2">Frequently Asked Questions</h2>
+          <div className="fe-faq__bubble" aria-hidden="true">
+            <BerryIcon name="question" size={120} />
           </div>
         </div>
-      </section>
-    </>
+        <div className="fe-faq__list">
+          {employerFaqs.map(({ q, a }) => (
+            <details key={q} className="fe-faq__item" open={q === employerFaqs[0].q}>
+              <summary className="fe-faq__q">
+                {q}
+                <span className="fe-faq__mark" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" focusable="false">
+                    <path d="M5 12h14" />
+                    <path className="fe-faq__mark-v" d="M12 5v14" />
+                  </svg>
+                </span>
+              </summary>
+              <div className="fe-faq__a">
+                {a}
+                <FaqAnswerLink question={q} />
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

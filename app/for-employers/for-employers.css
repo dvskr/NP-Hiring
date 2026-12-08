@@ -1,116 +1,108 @@
 /*
- * /for-employers in Berry Editorial (owner's pick, 2026-12-07): a cream hero
- * split with the receipt ticket under it, then sections on rotating grounds
- * (blush bento, cream comparison, leaf-tint guides, apricot benchmark, cream
- * questions). Colours are the --be-* tokens in app/globals.css; phones stack
- * the grids through app/phone-layout.css by their shared class names.
+ * /for-employers in Berry Editorial, raised to the home page's standard
+ * (2026-12-08). Every band uses the one band box (--be-band-pad-y,
+ * --be-band-gutter, --be-band-max), so its words start at the hero's left
+ * edge; every section has its own ground and its own layout; pictures stand
+ * in shapes; the feature drawings come from the site's ink and wash family.
+ *
+ *   1. Hero, cream: the words beside a shape wall (an arch holding the
+ *      community health scene, a blush circle with the handshake drawing, a
+ *      berry petal), the receipt ticket under both.
+ *   2. How employers hire, white: a numbered route, the four employer step
+ *      drawings in round windows either side of a dotted line.
+ *   3. The full package, blush: a bento of tiles on five grounds.
+ *   4. How we compare, leaf tint: the ruled table beside a berry card.
+ *   5. Guides for hiring teams, apricot: a lead guide beside a ruled list.
+ *   6. The pay benchmark, white: the words and a drawing beside the tool.
+ *   7. Questions, blush: the heading and a speech bubble beside the list.
+ *
+ * Contrast (measured): on white #4E3440 11.1:1, #6B4655 8.0:1, berry 6.3:1,
+ * leaf 6.0:1, the cross mark #6B4655 8.0:1; on blush #4E3440 9.2:1, #6B4655
+ * 6.6:1, berry 5.2:1; on cream #6B4655 7.9:1; on leaf tint ink 13.2:1,
+ * #6B4655 6.6:1, berry 5.25:1, leaf 5.0:1; on apricot #6B4655 6.2:1, berry
+ * 4.9:1; on the leaf tile cream 5.7:1 and leaf tint 5.0:1; on the berry card
+ * white 6.3:1, cream 6.0:1, apricot 4.9:1. Phones stack the grids through
+ * app/phone-layout.css by their shared class names (emp-hero-grid,
+ * bento-grid, emp-compare-grid).
  */
 
 /* ── Shared pieces ── */
 .fe-col {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--be-band-max);
   margin: 0 auto;
-}
-.fe-col--narrow {
-  max-width: 1080px;
-}
-.fe-col--slim {
-  max-width: 860px;
-}
-.fe-band {
-  box-sizing: border-box;
-  padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
-  color: var(--be-ink);
-}
-.fe-band--cream {
-  background: var(--be-cream);
-}
-.fe-band--blush {
-  background: var(--be-blush);
-}
-.fe-band--leaf {
-  background: var(--be-leaf-tint);
-}
-.fe-band--apricot {
-  background: var(--be-apricot);
-}
-.fe-head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: clamp(28px, 2.8vw, 40px);
-}
-.fe-head--center {
-  align-items: center;
-  text-align: center;
-}
-.fe-head--split {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 32px;
-}
-.fe-head--split > div,
-.fe-faq__head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.fe-eyebrow {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--be-berry);
-}
-.fe-eyebrow--leaf {
-  color: var(--be-leaf);
 }
 .fe-h2 {
   margin: 0;
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(34px, 3.4vw, 48px);
-  line-height: 1.06;
-  letter-spacing: -0.015em;
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: var(--be-ink);
   text-wrap: balance;
 }
-.fe-intro {
+.fe-h2 em {
+  font-style: normal;
+  color: var(--be-berry);
+}
+/* A section's heading on the left, its words or link on the right. */
+.fe-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 56px;
+}
+.fe-head__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.fe-lede {
   margin: 0;
-  max-width: 34em;
+  max-width: 44ch;
   font-size: 17px;
   line-height: 1.6;
-  color: var(--be-muted);
+  color: var(--be-ink-2);
+}
+.fe-chip {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--be-paper);
+  color: var(--be-berry-hover);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 .fe-link {
   color: var(--be-berry);
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease;
 }
 .fe-link:hover {
   color: var(--be-berry-hover);
-  text-decoration-thickness: 2px;
 }
-.fe-link--more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 15.5px;
-  white-space: nowrap;
-}
-.fe-center-link {
-  margin: 22px 0 0;
-  text-align: center;
-  font-size: 15.5px;
+.fe-card {
+  box-sizing: border-box;
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  color: var(--be-ink);
+  box-shadow: var(--be-shadow-card);
 }
 
-/* ── Pills: berry (main action) and quiet ── */
+/* ── Pills: berry (the main action), quiet, and the two on the berry card.
+   buttons-arrow-nudge (Motion Library): only the arrow moves, a few pixels
+   toward where the button goes. ── */
 .fe-btn {
   display: inline-flex;
   align-items: center;
@@ -119,13 +111,14 @@
   box-sizing: border-box;
   min-height: 54px;
   padding: 0 28px;
+  border: 0;
   border-radius: 999px;
   font-size: 16.5px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
-  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .fe-btn--berry {
   background: var(--be-berry);
@@ -134,193 +127,291 @@
 }
 .fe-btn--quiet {
   background: var(--be-paper);
-  border: 1px solid #EFC3D4;
   color: var(--be-ink);
-  box-shadow: 0 10px 22px rgba(184, 24, 95, 0.10);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+}
+.fe-btn--light {
+  background: #FFFFFF;
+  color: var(--be-berry);
+  box-shadow: 0 12px 26px rgba(58, 22, 38, 0.22);
+}
+.fe-btn--ghost {
+  background: transparent;
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 242, 0.62);
 }
 .fe-btn--small {
-  min-height: 46px;
+  min-height: 48px;
   padding: 0 22px;
-  font-size: 15px;
+  font-size: 15.5px;
 }
-@media (hover: hover) {
-  .fe-btn:hover {
-    transform: translateY(-2px);
-  }
-  .fe-btn--berry:hover {
-    background: var(--be-berry-hover);
-  }
-  .fe-btn--quiet:hover {
-    background: var(--be-blush);
-  }
+.fe-btn__arrow {
+  flex: 0 0 auto;
+  transition: transform 0.18s ease;
+}
+.fe-btn:hover {
+  transform: translateY(-2px);
+}
+.fe-btn:hover .fe-btn__arrow {
+  transform: translate(2px, -2px);
+}
+.fe-btn--berry:hover {
+  background: var(--be-berry-hover);
+}
+.fe-btn--quiet:hover {
+  background: var(--be-blush);
+}
+.fe-btn--light:hover {
+  background: var(--be-cream);
+}
+.fe-btn--ghost:hover {
+  background: rgba(255, 248, 242, 0.12);
+}
+.fe-btn:active {
+  transform: translateY(2px);
 }
 .fe-btn--berry:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
-}
-.fe-btn--quiet:active {
-  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--be-keycap), 0 5px 12px rgba(184, 24, 95, 0.14);
 }
 .fe-btn:focus-visible,
-.fe-link:focus-visible {
+.fe-link:focus-visible,
+.fe-guide-lead:focus-visible,
+.fe-guide-row:focus-visible {
   outline: 3px solid var(--be-berry);
   outline-offset: 3px;
 }
 .fe-link:focus-visible {
   border-radius: 4px;
-  box-shadow: none;
+}
+.fe-cta .fe-btn:focus-visible {
+  outline-color: #FFFFFF;
 }
 
-/* ── Hero ── */
+/* ═══ 1. Hero: cream ═══ */
 .fe-hero {
   box-sizing: border-box;
   background: var(--be-cream);
   color: var(--be-ink);
-  padding: clamp(20px, 2.4vw, 40px) clamp(20px, 5vw, 96px) clamp(52px, 4.6vw, 66px);
+  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) var(--be-band-pad-y);
+  overflow-x: clip;
 }
 .fe-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(32px, 4vw, 72px);
+  gap: 40px clamp(36px, 4.6vw, 84px);
+}
+.fe-hero__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .fe-hero__h1 {
-  margin: 0 0 22px;
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  margin: 0;
+  max-width: 12em;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(42px, 4.9vw, 80px);
-  line-height: 1.02;
+  font-size: clamp(44px, 5.2vw, 86px);
+  line-height: 1;
   letter-spacing: -0.02em;
   color: var(--be-ink);
   text-wrap: balance;
 }
+/* The one coloured word, with hero-squiggle-draw (Motion Library): a loose
+   pen line draws itself under it once, after the page paints. */
+.fe-hero__em {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--be-berry);
+}
+.fe-squiggle {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.2em;
+  width: calc(100% + 0.08em);
+  height: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+}
+.fe-squiggle path {
+  fill: none;
+  stroke: var(--be-leaf);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .fe-squiggle path {
+    animation: fe-squiggle-draw 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.5s both;
+  }
+}
+@keyframes fe-squiggle-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
 .fe-hero__lede {
-  margin: 0 0 30px;
-  max-width: 34em;
-  font-size: clamp(16px, 1.15vw, 18.5px);
+  margin: clamp(22px, 2.2vw, 30px) 0 0;
+  max-width: 36em;
+  font-size: clamp(16.5px, 1.2vw, 19px);
   line-height: 1.6;
   color: var(--be-muted);
 }
 .fe-hero__actions {
+  margin-top: clamp(24px, 2.4vw, 34px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-}
-.fe-hero__frame {
-  box-sizing: border-box;
-  justify-self: end;
-  width: 100%;
-  max-width: 520px;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--be-radius-frame);
-  overflow: hidden;
-  background: #C8D8C5;
-  box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
-}
-.fe-hero__frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  gap: 12px 14px;
 }
 
-/* ── The receipt: a white paper ticket in three parts ── */
+/* The shape wall: the arch beside a column of two small shapes. Nothing
+   floats or tilts, and nothing is laid over the picture. */
+.fe-wall {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, auto);
+  align-items: center;
+  gap: clamp(10px, 1vw, 16px);
+}
+/* A true arch: 5 wide by 6 tall, so the top corners' vertical radius is
+   half the width as a share of the height (50 x 5 / 6 = 41.6667%). */
+.fe-hero__frame {
+  position: relative;
+  grid-row: 1 / 3;
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  border-radius: 50% 50% 30px 30px / 41.6667% 41.6667% 30px 30px;
+  overflow: hidden;
+  background: var(--be-leaf-tint);
+}
+/* The square scene fills the arch's height and loses a sliver of each side
+   (the chair at the left, the last patient's back at the right): all four
+   people stay whole. */
+.fe-hero__scene {
+  object-fit: cover;
+  object-position: 56% bottom;
+}
+.fe-wall__round,
+.fe-wall__petal {
+  justify-self: center;
+  width: 90%;
+  aspect-ratio: 1 / 1;
+}
+.fe-wall__round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--be-blush);
+  --bi-wash: #FFFFFF;
+}
+.fe-wall__round svg {
+  width: min(64%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.fe-wall__petal {
+  border-radius: 30px 100% 30px 30px;
+  background: var(--be-berry);
+}
+
+/* The receipt: a white paper ticket in three parts, joined by dashed
+   perforations. It holds still: the hero's one motion is the squiggle. */
 .fe-receipt {
   box-sizing: border-box;
-  margin-top: clamp(36px, 3.6vw, 56px);
+  margin-top: clamp(40px, 4vw, 64px);
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(0, 1fr);
-  background: var(--be-paper);
-  border: 1px solid var(--be-hairline);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 22px 0;
+  padding: clamp(24px, 2.4vw, 36px) clamp(24px, 3vw, 44px);
   border-radius: var(--be-radius-card);
+  background: var(--be-paper);
   box-shadow: var(--be-shadow-card);
-  overflow: hidden;
 }
 .fe-receipt__head {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 6px;
-  padding: 26px 28px;
-  border-right: 1px solid var(--be-hairline);
+  padding-right: clamp(20px, 2.6vw, 40px);
 }
 .fe-receipt__title {
   margin: 0;
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
-  font-weight: 400;
-  font-size: 26px;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 1.9vw, 28px);
   line-height: 1.15;
   color: var(--be-ink);
 }
 .fe-receipt__note {
   margin: 0;
   font-size: 14.5px;
-  color: var(--be-muted);
+  font-weight: 700;
+  color: var(--be-leaf);
 }
 .fe-receipt__items {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  gap: 0 24px;
-  margin: 0;
-  padding: 18px 28px;
   list-style: none;
+  margin: 0;
+  padding: 0 clamp(20px, 2.6vw, 40px);
+  border-left: 1px dashed #E3CFC6;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 20px;
 }
 .fe-receipt__items li {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px dashed var(--be-hairline);
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--be-ink-2);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--be-ink);
 }
 .fe-receipt__tick {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
   background: var(--be-leaf-tint);
   color: var(--be-leaf);
 }
 .fe-receipt__sum {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  padding: 24px 28px;
-  background: var(--be-cream);
-  border-left: 1px solid var(--be-hairline);
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: clamp(20px, 2.6vw, 40px);
+  border-left: 1px dashed #E3CFC6;
 }
 .fe-receipt__total {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--be-ink);
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--be-muted);
 }
 .fe-receipt__total span:last-child {
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-size: clamp(24px, 2.1vw, 32px);
   font-weight: 400;
-  font-size: 22px;
-  text-align: right;
+  line-height: 1.1;
+  color: var(--be-berry);
 }
 .fe-receipt__stamp {
-  align-self: flex-start;
-  padding: 8px 16px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: var(--be-leaf-tint);
-  color: var(--be-leaf);
-  font-size: 14px;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+  font-size: 13.5px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 .fe-receipt__ladder {
   margin: 0;
@@ -329,471 +420,1083 @@
   color: var(--be-muted);
 }
 
-/* ── The package bento ── */
-.fe-bento {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 18px;
-}
-.fe-span-8 {
-  grid-column: span 8;
-}
-.fe-span-4 {
-  grid-column: span 4;
-}
-.fe-span-3 {
-  grid-column: span 3;
-}
-.fe-card {
-  box-sizing: border-box;
+/* ═══ 2. How employers hire: white, a numbered route ═══
+   steps-scroll-fill (Motion Library): the dotted line beside the steps turns
+   berry only as far as the reader has scrolled, and each number lights as
+   the line reaches it (both follow the middle of the screen). */
+.fe-route-wrap {
   background: var(--be-paper);
-  border: 1px solid var(--be-hairline);
-  border-radius: var(--be-radius-card);
-  box-shadow: var(--be-shadow-card);
-  color: var(--be-ink);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
 }
-@media (hover: hover) {
-  .fe-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13);
-  }
+.fe-route-box {
+  --fe-pic: clamp(180px, 15vw, 232px);
+  position: relative;
+  margin-top: clamp(40px, 4.4vw, 70px);
 }
-.fe-card--split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
-  overflow: hidden;
+.fe-track {
+  position: absolute;
+  top: calc(var(--fe-pic) / 2);
+  left: calc(50% - 6px);
+  width: 12px;
+  height: calc(100% - var(--fe-pic));
+  overflow: visible;
+  pointer-events: none;
 }
-.fe-card--stack {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+.fe-track path {
+  fill: none;
+  stroke: #EBC7D6;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 10;
 }
-.fe-card--mini {
-  padding: 24px 20px;
+.fe-track--fill {
+  display: none;
 }
-.fe-card__body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 30px 28px;
+.fe-track--fill path {
+  stroke: var(--be-berry);
 }
-.fe-card__body--tight {
-  flex: 1;
-  justify-content: flex-start;
-  padding: 20px 22px 24px;
-}
-.fe-card__text {
+.fe-route {
+  position: relative;
+  list-style: none;
   margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--be-ink-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.6vw, 24px);
 }
-.fe-card__text--small {
-  font-size: 14px;
-  line-height: 1.55;
+.fe-stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(22px, 3vw, 54px);
+}
+.fe-stop__pic {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  width: var(--fe-pic);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--be-blush);
+}
+.fe-stop__pic img {
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: 12%;
+}
+.fe-stop:nth-child(2) .fe-stop__pic { background: var(--be-apricot); }
+.fe-stop:nth-child(3) .fe-stop__pic { background: var(--be-leaf-tint); }
+.fe-stop__num {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-size: 27px;
+  line-height: 1;
+  box-shadow: 0 0 0 8px var(--be-paper);
+}
+.fe-stop__words {
+  grid-column: 3;
+  grid-row: 1;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fe-stop:nth-child(even) .fe-stop__pic {
+  grid-column: 3;
+  justify-self: start;
+}
+.fe-stop:nth-child(even) .fe-stop__words {
+  grid-column: 1;
+  justify-self: end;
+  text-align: right;
+}
+.fe-stop__title {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.15;
+  color: var(--be-ink);
+}
+.fe-stop__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.62;
   color: var(--be-muted);
 }
-.fe-mat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 12px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--be-cream);
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fe-track--fill {
+      display: block;
+      animation: fe-track-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 25% cover 75%;
+    }
+    .fe-stop__num {
+      animation: fe-num-light steps(1, end) both;
+      animation-timeline: view();
+      animation-range: cover 40% cover 50%;
+    }
+  }
 }
-.fe-mat--top {
-  margin-bottom: 0;
+@keyframes fe-track-fill {
+  from { clip-path: inset(0 -50% 100% -50%); }
+  to { clip-path: inset(0 -50% 0 -50%); }
 }
-.fe-mat__img {
-  display: block;
-  width: 100%;
-  max-width: 280px;
-  height: auto;
-  border-radius: 14px;
-}
-.fe-mat__img--small {
-  max-width: 200px;
-}
-.fe-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--be-leaf-tint);
-  color: var(--be-leaf);
-}
-.fe-tile--berry {
-  background: var(--be-paper);
-  color: var(--be-berry);
-}
-.fe-h3 {
-  margin: 0 0 6px;
-  font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--be-ink);
-}
-.fe-h3--sm {
-  font-size: 15.5px;
-}
-.fe-h3--lg,
-.fe-h3--serif {
-  margin-bottom: 8px;
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-}
-.fe-h3--lg {
-  font-size: 25px;
-  line-height: 1.15;
-}
-.fe-h3--serif {
-  font-size: 21px;
-  line-height: 1.2;
-}
-/* The price card: apricot, so the price reads first on the blush band. */
-.fe-card--price {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 28px 24px;
-  background: var(--be-apricot);
-  border-color: #F5CDB5;
-}
-.fe-price__text {
-  margin: 0 0 18px;
-  font-size: 14.5px;
-  color: var(--be-ink-2);
+@keyframes fe-num-light {
+  from { background-color: #FBE3EC; color: #9C134F; }
+  to { background-color: #B8185F; color: #FFFFFF; }
 }
 
-/* ── The comparison ── */
-.fe-compare {
+/* ═══ 3. The full package: blush, a bento on five grounds ═══
+   tiles-diagonal-wave (Motion Library, in fe-motion.tsx): the tiles land as
+   a wave from the top left one to the bottom right one. */
+.fe-pack-wrap {
+  background: var(--be-blush);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.fe-pack-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.fe-bento {
+  list-style: none;
+  margin: clamp(30px, 3.4vw, 48px) 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  align-items: start;
-  gap: 24px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(206px, auto);
+  gap: clamp(12px, 1.25vw, 18px);
+}
+.fe-tile {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(20px, 1.9vw, 28px);
+  border-radius: 28px;
+  background: var(--be-paper);
+  color: var(--be-ink);
+  overflow: hidden;
+  box-shadow: 0 16px 34px rgba(122, 22, 66, 0.08);
+}
+.fe-tile__icon {
+  display: flex;
+}
+.fe-tile__icon svg {
+  width: 84px;
+  height: 84px;
+}
+.fe-tile__words {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fe-tile__title {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(21px, 1.75vw, 25px);
+  line-height: 1.18;
+  color: var(--be-ink);
+}
+.fe-tile__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.52;
+  color: var(--be-muted);
+}
+.fe-tile--listing { grid-column: 1 / 6; grid-row: 1 / 3; }
+.fe-tile--badge { grid-column: 6 / 9; grid-row: 1; background: var(--be-apricot); --bi-wash: #FFFFFF; }
+.fe-tile--search { grid-column: 9 / 13; grid-row: 1; }
+.fe-tile--alerts { grid-column: 6 / 10; grid-row: 2; background: var(--be-leaf-tint); --bi-wash: #FFFFFF; }
+.fe-tile--unlocks { grid-column: 10 / 13; grid-row: 2; background: var(--be-cream); }
+.fe-tile--inmails { grid-column: 1 / 4; grid-row: 3; background: var(--be-apricot); --bi-wash: #FFFFFF; }
+.fe-tile--analytics { grid-column: 4 / 9; grid-row: 3; }
+.fe-tile--price { grid-column: 9 / 13; grid-row: 3; }
+
+/* The listing tile: the drawing in a blush circle that runs off the top
+   right corner, the title in display size at the foot. */
+.fe-tile--listing {
+  padding: clamp(26px, 2.6vw, 40px);
+}
+.fe-tile--listing .fe-tile__icon {
+  position: absolute;
+  top: -38px;
+  right: -30px;
+  width: min(60%, 290px);
+  aspect-ratio: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--be-blush);
+  --bi-wash: #FFDCC6;
+}
+.fe-tile--listing .fe-tile__icon svg {
+  width: min(48%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.fe-tile--listing .fe-tile__words {
+  gap: 12px;
+}
+.fe-tile--listing .fe-tile__title {
+  font-size: clamp(34px, 3.4vw, 50px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.fe-tile--listing .fe-tile__text {
+  max-width: 32ch;
+  font-size: 17px;
+}
+
+/* The analytics tile: leaf green, the drawing on a round cream mat beside
+   the words. */
+.fe-tile--analytics {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+  background: var(--be-leaf);
+  color: #FFF8F2;
+  box-shadow: 0 16px 34px rgba(9, 38, 25, 0.18);
+}
+.fe-tile--analytics .fe-tile__icon {
+  flex: 0 0 auto;
+  width: 112px;
+  height: 112px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--be-cream);
+}
+.fe-tile--analytics .fe-tile__icon svg {
+  width: 76px;
+  height: 76px;
+}
+.fe-tile--analytics .fe-tile__words {
+  margin-top: 0;
+}
+.fe-tile--analytics .fe-tile__title {
+  font-size: clamp(24px, 2.2vw, 32px);
+  color: #FFF8F2;
+}
+.fe-tile--analytics .fe-tile__text {
+  font-size: 16px;
+  color: #DCEFE3;
+}
+
+/* The price tile: the words, then the berry button. */
+.fe-tile--price .fe-tile__icon svg {
+  width: 72px;
+  height: 72px;
+}
+.fe-tile--price .fe-tile__words {
+  margin-top: 0;
+}
+.fe-tile--price .fe-btn {
+  margin-top: auto;
+}
+
+/* ═══ 4. How we compare: leaf tint, the ruled table beside a berry card ═══ */
+.fe-compare-wrap {
+  background: var(--be-leaf-tint);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.fe-compare-wrap .fe-h2 em {
+  color: var(--be-leaf);
+}
+.fe-compare {
+  margin-top: clamp(30px, 3.4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 28px);
 }
 .fe-table-card {
-  background: var(--be-paper);
-  border: 1px solid var(--be-hairline);
-  border-radius: var(--be-radius-card);
-  box-shadow: var(--be-shadow-card);
-  overflow: hidden;
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px) clamp(14px, 2vw, 28px) clamp(18px, 2vw, 26px);
+  box-shadow: 0 18px 40px rgba(35, 112, 78, 0.12);
 }
 .fe-table-scroll {
   overflow-x: auto;
 }
 .fe-table {
   width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font-size: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
 }
 .fe-table thead th {
-  width: 20%;
-  padding: 16px 14px;
-  border-bottom: 1px solid var(--be-hairline);
-  background: var(--be-cream);
-  font-size: 13px;
+  padding: 16px 12px;
+  font-size: 13.5px;
   font-weight: 700;
-  text-align: center;
+  line-height: 1.3;
   color: var(--be-muted);
+  text-align: center;
+  border-bottom: 1px solid var(--be-hairline);
 }
 .fe-table thead .fe-table__feature-head {
-  width: 40%;
-  padding-left: 24px;
   text-align: left;
 }
 .fe-table thead .fe-table__us-head {
+  border-radius: 16px 16px 0 0;
   background: var(--be-blush);
-  color: var(--be-berry);
+  color: var(--be-berry-hover);
+}
+.fe-table tbody th,
+.fe-table tbody td {
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--be-hairline);
 }
 .fe-table tbody th {
-  padding: 13px 24px;
-  border-bottom: 1px solid #F3E8E2;
   text-align: left;
-  font-weight: 500;
+  font-weight: 600;
 }
 .fe-table tbody td {
-  padding: 13px 14px;
-  border-bottom: 1px solid #F3E8E2;
   text-align: center;
 }
-.fe-table tbody tr {
-  transition: background-color 0.2s ease;
-}
-.fe-table tbody tr:hover {
-  background: var(--be-cream);
+.fe-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
 }
 .fe-table .fe-table__us {
-  background: rgba(251, 227, 236, 0.45);
+  background: #FDF0F5;
+}
+.fe-table tbody tr:last-child .fe-table__us {
+  border-radius: 0 0 16px 16px;
 }
 .fe-table__feature {
-  font-size: 14.5px;
-  font-weight: 600;
+  display: block;
+  font-size: 15.5px;
   color: var(--be-ink);
 }
 .fe-table__note {
   display: block;
   margin-top: 3px;
-  font-size: 12.5px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.45;
   color: var(--be-muted);
 }
-.fe-yes,
-.fe-no {
-  display: block;
-  margin: 0 auto;
-}
 .fe-yes {
-  color: var(--be-muted);
+  vertical-align: middle;
+  color: var(--be-leaf);
 }
 .fe-yes--us {
   color: var(--be-berry);
 }
 .fe-no {
-  color: #A3818F;
+  vertical-align: middle;
+  color: var(--be-muted);
 }
 .fe-limited {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--be-apricot);
+  color: var(--be-muted);
   font-size: 12.5px;
   font-weight: 700;
-  color: #B45309;
 }
 .fe-table__foot {
-  margin: 0;
-  padding: 16px 24px 20px;
-  border-top: 1px solid var(--be-hairline);
-  font-size: 13px;
+  margin: 16px 12px 0;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--be-muted);
 }
 .fe-table__foot strong {
   color: var(--be-ink);
 }
+
+/* The call to action: the page's one berry surface, the practitioner
+   drawing on a round cream mat. */
 .fe-cta {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 30px 28px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(28px, 3vw, 44px);
   border-radius: var(--be-radius-card);
-  background: var(--be-blush);
-  border: 1px solid #EFC3D4;
+  background: var(--be-berry);
+  color: #FFF8F2;
+  box-shadow: 0 22px 44px rgba(126, 15, 64, 0.22);
+}
+.fe-cta__mark {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-cream);
+}
+.fe-cta__mark svg {
+  width: 76px;
+  height: 76px;
 }
 .fe-cta__title {
-  margin: 0;
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  margin: 8px 0 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: 27px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--be-ink);
+  font-size: clamp(30px, 2.8vw, 42px);
+  line-height: 1.06;
+  color: #FFFFFF;
+  text-wrap: balance;
 }
 .fe-cta__accent {
-  color: var(--be-berry);
+  color: var(--be-apricot);
 }
 .fe-cta__text {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
-  color: var(--be-ink-2);
+  color: #FFF8F2;
 }
 .fe-cta__actions {
+  margin-top: auto;
+  padding-top: 8px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 6px;
-}
-.fe-cta__actions .fe-btn {
-  width: 100%;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-/* ── The guides ── */
-.fe-resources {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+/* ═══ 5. Guides for hiring teams: apricot, a lead guide beside a ruled list ═══
+   cards-peek (Motion Library): the lead guide's round drawing sits half off
+   its corner and comes further in under the pointer. */
+.fe-guides-wrap {
+  background: var(--be-apricot);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
 }
-.fe-resource {
+.fe-guides {
+  margin-top: clamp(30px, 3.4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  gap: clamp(18px, 2.6vw, 40px);
+}
+.fe-guide-lead {
+  position: relative;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
-  padding: 26px 24px 24px;
-  border-color: #CFE5D7;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(26px, 2.6vw, 40px);
+  overflow: hidden;
   text-decoration: none;
+  box-shadow: 0 16px 34px rgba(122, 62, 28, 0.10);
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
 }
-.fe-resource__go {
+.fe-guide-lead:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 48px rgba(122, 62, 28, 0.16);
+}
+.fe-guide-lead__peek {
+  position: absolute;
+  top: -44px;
+  right: -44px;
+  width: min(54%, 250px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  --bi-wash: #FFDCC6;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fe-guide-lead__peek svg {
+  width: min(46%, 108px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.fe-guide-lead:hover .fe-guide-lead__peek {
+  transform: translate(-14px, 14px) scale(1.06);
+}
+.fe-guide-lead .fe-guide__title {
+  margin-top: auto;
+  font-size: clamp(30px, 2.8vw, 42px);
+  line-height: 1.04;
+}
+.fe-guide-lead .fe-guide__blurb {
+  max-width: 34ch;
+  font-size: 16.5px;
+}
+.fe-guide__title {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(21px, 1.8vw, 26px);
+  line-height: 1.18;
+  color: var(--be-ink);
+}
+.fe-guide__blurb {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+.fe-guide__more {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 14px;
-  font-size: 14.5px;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--be-berry);
 }
-.fe-resource:hover .fe-resource__go {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+.fe-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(58, 22, 38, 0.16);
 }
-.fe-resource:focus-visible {
-  outline: 3px solid var(--be-berry);
-  outline-offset: 3px;
+.fe-guide-list li {
+  border-bottom: 1px solid rgba(58, 22, 38, 0.16);
+}
+.fe-guide-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(18px, 1.8vw, 26px) 12px;
+  border-radius: 22px;
+  color: var(--be-ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+.fe-guide-row:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+.fe-guide-row__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--be-paper);
+}
+.fe-guide-row__icon svg {
+  width: 56px;
+  height: 56px;
+}
+.fe-guide-row__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fe-guide-row .fe-guide__more {
+  margin-top: 0;
+}
+/* The arrow in a circle: it turns berry and turns an eighth of the way
+   round under the pointer (the CSS rotate property, so the page carries no
+   tilted transform at rest). */
+.fe-go {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  color: var(--be-berry);
+  transition: background-color 0.18s ease, color 0.18s ease, rotate 0.18s ease;
+}
+.fe-guide-row .fe-go {
+  background: var(--be-paper);
+}
+.fe-guide-lead:hover .fe-go,
+.fe-guide-row:hover .fe-go {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  rotate: 45deg;
 }
 
-/* ── The questions: the heading on the left, the answers on hairlines ── */
+/* ═══ 6. The pay benchmark: white, the words beside the tool ═══
+   The tool keeps its own look (components/tools). */
+.fe-bench-wrap {
+  background: var(--be-paper);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.fe-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 40px clamp(36px, 5vw, 88px);
+}
+.fe-bench__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.fe-bench__mark {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-apricot);
+  --bi-wash: #FFFFFF;
+}
+.fe-bench__mark svg {
+  width: 92px;
+  height: 92px;
+}
+.fe-bench__tool {
+  min-width: 0;
+}
+
+/* ═══ 7. Questions: blush, the heading and a speech bubble beside the list ═══
+   faq-drawer (Motion Library): an answer slides open, meets its stop, gives
+   back a few pixels and settles. */
+.fe-faq-wrap {
+  background: var(--be-blush);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
 .fe-faq {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr);
-  align-items: start;
-  gap: 36px 64px;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 40px clamp(40px, 6vw, 104px);
+}
+.fe-faq__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(26px, 2.8vw, 40px);
+}
+/* A speech bubble: a circle with one corner left nearly square. */
+.fe-faq__bubble {
+  width: min(100%, 300px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50% 50% 50% 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-apricot);
+  --bi-wash: #FFFFFF;
+}
+.fe-faq__bubble svg {
+  width: min(44%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
 }
 .fe-faq__list {
-  border-bottom: 1px solid var(--be-hairline);
+  min-width: 0;
+  align-self: start;
+  border-bottom: 1px solid #EFC3D4;
+}
+.fe-faq__list:has(.fe-faq__item:last-child[open]) {
+  border-bottom-color: transparent;
 }
 .fe-faq__item {
-  border-top: 1px solid var(--be-hairline);
+  border-top: 1px solid #EFC3D4;
+}
+/* An open question lifts onto a white card that reaches past the rules on
+   both sides, so its words stay in line with the closed questions. */
+.fe-faq__item[open] {
+  margin: 10px -26px;
+  padding: 4px 26px 0;
+  border-top-color: transparent;
+  border-radius: 30px;
+  background: var(--be-paper);
+  box-shadow: 0 18px 40px rgba(184, 24, 95, 0.10);
+}
+.fe-faq__item:first-child[open] {
+  margin-top: 0;
+}
+.fe-faq__item[open] + .fe-faq__item {
+  border-top-color: transparent;
 }
 .fe-faq__q {
+  cursor: pointer;
+  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 24px;
   box-sizing: border-box;
-  min-height: 58px;
-  padding: 10px 2px;
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.35;
+  min-height: 74px;
+  padding: 14px 0;
+  border-radius: 18px;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.24;
   color: var(--be-ink);
-  list-style: none;
-  cursor: pointer;
+  transition: color 0.18s ease;
 }
 .fe-faq__q::-webkit-details-marker {
   display: none;
 }
+.fe-faq__q::marker {
+  content: '';
+}
+.fe-faq__q:hover {
+  color: var(--be-berry-hover);
+}
 .fe-faq__q:focus-visible {
   outline: 3px solid var(--be-berry);
   outline-offset: 2px;
-  border-radius: 8px;
 }
-.fe-faq__pm {
+.fe-faq__mark {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
-  box-sizing: border-box;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
   background: var(--be-paper);
-  border: 1px solid var(--be-hairline);
   color: var(--be-berry);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
-.fe-faq__minus,
-.fe-faq__item[open] .fe-faq__plus {
-  display: none;
+/* Open, the upright stroke of the plus folds flat and leaves a minus. */
+.fe-faq__mark-v {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease;
 }
-.fe-faq__item[open] .fe-faq__minus {
-  display: block;
+.fe-faq__q:hover .fe-faq__mark,
+.fe-faq__item[open] .fe-faq__mark {
+  background: var(--be-berry);
+  color: #FFFFFF;
+}
+.fe-faq__item[open] .fe-faq__mark-v {
+  transform: scaleY(0);
 }
 .fe-faq__a {
-  padding: 0 58px 18px 2px;
-  font-size: 15px;
-  line-height: 1.65;
+  margin: 0;
+  padding: 0 68px 28px 0;
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.68;
   color: var(--be-ink-2);
 }
-
-/* ── Tablets ── */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .fe-bento {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .fe-bento > .fe-span-8,
-  .fe-bento > .fe-span-4 {
-    grid-column: span 6;
-  }
-  .fe-bento > .fe-span-3 {
-    grid-column: span 3;
-  }
+.fe-faq__item[open] .fe-faq__a {
+  animation: fe-faq-drawer 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+@keyframes fe-faq-drawer {
+  0% { opacity: 0; transform: translateY(-12px); }
+  70% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Two columns and below ── */
 @media (max-width: 1023px) {
   .fe-hero__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fe-hero__frame {
-    justify-self: start;
-    max-width: 460px;
+  .fe-wall {
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
   }
   .fe-receipt {
     grid-template-columns: minmax(0, 1fr);
   }
   .fe-receipt__head {
-    border-right: none;
-    border-bottom: 1px solid var(--be-hairline);
+    padding-right: 0;
   }
+  .fe-receipt__items,
   .fe-receipt__sum {
-    border-left: none;
-    border-top: 1px solid var(--be-hairline);
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px dashed #E3CFC6;
   }
+  .fe-receipt__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fe-route-box {
+    --fe-pic: 148px;
+  }
+  .fe-track {
+    left: 26px;
+  }
+  .fe-stop,
+  .fe-stop:nth-child(even) {
+    grid-template-columns: 64px minmax(0, 1fr) var(--fe-pic);
+    column-gap: 22px;
+  }
+  .fe-stop__num,
+  .fe-stop:nth-child(even) .fe-stop__num {
+    grid-column: 1;
+    width: 60px;
+    height: 60px;
+    font-size: 23px;
+  }
+  .fe-stop__words,
+  .fe-stop:nth-child(even) .fe-stop__words {
+    grid-column: 2;
+    justify-self: start;
+    text-align: left;
+  }
+  .fe-stop__pic,
+  .fe-stop:nth-child(even) .fe-stop__pic {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .fe-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+  .fe-bento > .fe-tile {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 200px;
+  }
+  .fe-bento > .fe-tile--listing,
+  .fe-bento > .fe-tile--price {
+    grid-column: 1 / -1;
+  }
+  .fe-bento > .fe-tile--listing {
+    min-height: 300px;
+  }
+
   .fe-compare,
+  .fe-guides,
+  .fe-bench,
   .fe-faq {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-@media (max-width: 900px) {
-  .fe-resources {
-    grid-template-columns: minmax(0, 1fr);
+  .fe-guide-lead {
+    min-height: 300px;
+  }
+  .fe-faq__side {
+    flex-direction: row;
+    align-items: center;
+  }
+  .fe-faq__bubble {
+    flex: 0 0 auto;
+    width: clamp(140px, 22vw, 200px);
   }
 }
 
-/* ── Phones (app/phone-layout.css adds its own rules under 761 pixels) ── */
-@media (max-width: 768px) {
-  .fe-bento {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .fe-bento > * {
-    grid-column: span 1;
-  }
-  .fe-card--split {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* ── Phone (760px and narrower): one column, compact rows. The hero wall
+   and the step drawings are left out (data-phone-hide, app/globals.css). ── */
+@media (max-width: 760px) {
   .fe-hero__actions .fe-btn {
     flex: 1 1 100%;
   }
-}
-@media (max-width: 639px) {
   .fe-receipt__items {
     grid-template-columns: minmax(0, 1fr);
-    padding: 12px 20px;
   }
-  .fe-receipt__head,
-  .fe-receipt__sum {
-    padding: 22px 20px;
+
+  .fe-route-box .fe-track {
+    display: none;
+  }
+  .fe-stop,
+  .fe-stop:nth-child(even) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 14px;
+  }
+  .fe-stop__num,
+  .fe-stop:nth-child(even) .fe-stop__num {
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+    box-shadow: none;
+  }
+  .fe-stop__title {
+    padding-top: 7px;
+    font-size: 21px;
+  }
+
+  .fe-bento > .fe-tile,
+  .fe-bento > .fe-tile--analytics {
+    min-height: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 22px;
+  }
+  .fe-bento > .fe-tile--price {
+    flex-direction: column;
+  }
+  .fe-tile .fe-tile__icon,
+  .fe-tile--listing .fe-tile__icon,
+  .fe-tile--analytics .fe-tile__icon {
+    position: static;
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    border-radius: 0;
+    background: none;
+  }
+  .fe-tile .fe-tile__icon svg,
+  .fe-tile--listing .fe-tile__icon svg,
+  .fe-tile--analytics .fe-tile__icon svg,
+  .fe-tile--price .fe-tile__icon svg {
+    width: 52px;
+    height: 52px;
+  }
+  .fe-tile .fe-tile__words {
+    margin-top: 0;
+    gap: 4px;
+  }
+  .fe-tile .fe-tile__title,
+  .fe-tile--listing .fe-tile__title,
+  .fe-tile--analytics .fe-tile__title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .fe-tile .fe-tile__text,
+  .fe-tile--listing .fe-tile__text,
+  .fe-tile--analytics .fe-tile__text {
+    font-size: 14.5px;
+    max-width: none;
+  }
+
+  .fe-guide-lead {
+    min-height: 0;
+  }
+  .fe-guide-lead__peek {
+    position: static;
+    width: 92px;
+    height: 92px;
+  }
+  .fe-guide-lead__peek svg {
+    width: 60px;
+    height: 60px;
+  }
+  .fe-guide-lead .fe-guide__title {
+    margin-top: 6px;
+    font-size: 26px;
+  }
+  .fe-guide-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 16px 4px;
+  }
+  .fe-guide-row__icon {
+    width: 52px;
+    height: 52px;
+  }
+  .fe-guide-row__icon svg {
+    width: 40px;
+    height: 40px;
+  }
+  .fe-guide-row .fe-guide__more {
+    grid-column: 2;
+  }
+  .fe-go {
+    width: 34px;
+    height: 34px;
+  }
+
+  .fe-bench__mark {
+    width: 96px;
+    height: 96px;
+  }
+  .fe-bench__mark svg {
+    width: 68px;
+    height: 68px;
+  }
+
+  .fe-faq__bubble {
+    display: none;
+  }
+  .fe-faq__q {
+    min-height: 62px;
+    gap: 14px;
+    padding: 12px 0;
+    font-size: 18px;
+  }
+  .fe-faq__mark {
+    width: 38px;
+    height: 38px;
+  }
+  .fe-faq__item[open] {
+    margin: 8px -12px;
+    padding: 2px 12px 0;
+    border-radius: 24px;
   }
   .fe-faq__a {
-    padding-right: 2px;
+    padding: 0 0 22px;
+    font-size: 15.5px;
+  }
+}
+
+/* In print every part takes its rest look: a tile still waiting for its
+   entrance (framer writes its start in the tile's style) prints whole. */
+@media print {
+  .fe-squiggle path,
+  .fe-stop__num,
+  .fe-faq__item[open] .fe-faq__a {
+    animation: none;
+  }
+  .fe-track--fill {
+    display: none;
+  }
+  .fe-bento > .fe-tile {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fe-btn,
-  .fe-card,
-  .fe-table tbody tr {
+  .fe-btn__arrow,
+  .fe-link,
+  .fe-guide-lead,
+  .fe-guide-lead__peek,
+  .fe-guide-row,
+  .fe-go,
+  .fe-faq__q,
+  .fe-faq__mark,
+  .fe-faq__mark-v {
     transition: none;
   }
   .fe-btn:hover,
   .fe-btn:active,
-  .fe-card:hover {
+  .fe-btn:hover .fe-btn__arrow,
+  .fe-guide-lead:hover,
+  .fe-guide-lead:hover .fe-guide-lead__peek {
+    transform: none;
+  }
+  .fe-guide-lead:hover .fe-go,
+  .fe-guide-row:hover .fe-go {
+    rotate: none;
+  }
+  .fe-squiggle path,
+  .fe-faq__item[open] .fe-faq__a {
+    animation: none;
+  }
+  /* The tiles rest from the first paint, before the script that would hold
+     them still has loaded. */
+  .fe-bento > .fe-tile {
+    opacity: 1 !important;
     transform: none !important;
   }
 }

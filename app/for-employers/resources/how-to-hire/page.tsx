@@ -17,12 +17,21 @@
  *    new Date() (fabricated-freshness rule, audit P0 #23). The only clock
  *    read is the launch-promo check for the post-your-role card, which
  *    picks a price line and dates nothing.
+ *
+ * Berry Editorial (2026-12-08): a cream hero beside drawings on palette
+ * mats, then one ground and one layout a section: the market as a lead
+ * figure beside ruled rows (white), the process as a numbered route
+ * (blush), salary beside its drawing (apricot), the credential checklist
+ * (leaf tint), the timeline on one line (cream), the questions (white) and
+ * related reading as row links (blush). Styles: ../resources.css and
+ * ./how-to-hire.css.
  */
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { salaryConfig } from '@/config/niche/salary';
 // The post-your-role card follows the launch-promo clock: the promo end date
@@ -30,9 +39,10 @@ import { salaryConfig } from '@/config/niche/salary';
 // lib/pricing-copy.ts once it has ended.
 import { config } from '@/lib/config';
 import { LADDER_PRICES } from '@/lib/pricing-copy';
-import {
-  BookOpen, CheckCircle, ClipboardCheck, Clock, DollarSign, ExternalLink, ArrowRight,
-} from 'lucide-react';
+import { ArrowUpRight, Check, ExternalLink } from 'lucide-react';
+import RelatedRow from '../related-row';
+import '../resources.css';
+import './how-to-hire.css';
 
 // Re-render hourly so the post-your-role card switches to the paid ladder
 // without a deploy when the promo ends.
@@ -170,6 +180,9 @@ const TIMELINE_POINTS = [
   },
 ] as const;
 
+/** The drawing over each timeline point, in TIMELINE_POINTS order. */
+const TIMELINE_ICONS: readonly BerryIconName[] = ['license', 'clock', 'calendar'];
+
 // FAQPage JSON-LD derives from this SAME array the visible FAQ renders —
 // they cannot diverge (repo pattern: app/for-employers/page.tsx).
 const FAQS = [
@@ -208,7 +221,7 @@ export default function HowToHireGuidePage() {
   // Decided per render, never at module load (lib/pricing-copy.ts).
   const promoActive = config.isPromoActive(new Date());
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
       {/* Article schema — derives from the same constants as the visible
           header; author stays Organization until a real credentialed
           reviewer is configured (config/brand.ts editorial.reviewer). */}
@@ -244,193 +257,212 @@ export default function HowToHireGuidePage() {
         }}
       />
 
-      {/* Hero */}
-      <section className="py-12 md:py-16 text-white" style={{ background: 'linear-gradient(135deg, #831843, #BE185D)' }}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <BookOpen className="w-8 h-8" aria-hidden="true" />
+      {/* 1. Hero, cream: the words beside a wall of drawings on mats. */}
+      <section className="rs-hero" aria-labelledby="hh-heading">
+        <div className="rs-col">
+          <div className="rs-crumbs">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'For Employers', href: '/for-employers' },
+                { label: 'Resources', href: '/for-employers/resources' },
+                { label: 'How to Hire' },
+              ]}
+            />
+          </div>
+          <div className="rs-hero__grid">
+            <div className="rs-hero__words">
+              <h1 id="hh-heading" className="rs-h1">
+                How to <em>Hire</em> a {brand.niche.long}
+              </h1>
+              <p className="rs-tag">
+                {/* Real review date — the same constant the Article schema
+                    emits (fabricated-freshness rule, audit P0 #23). */}
+                Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+              </p>
+              <p className="rs-hero__lede">
+                Process, credentialing, salary benchmarking, and timeline expectations, from role definition to a fully credentialed start.
+              </p>
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              How to Hire a {brand.niche.long}
-            </h1>
-            <p className="text-sm text-pink-200 mb-4">
-              {/* Real review date — the same constant the Article schema
-                  emits (fabricated-freshness rule, audit P0 #23). */}
-              Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
-            </p>
-            <p className="text-lg md:text-xl text-pink-100">
-              Process, credentialing, salary benchmarking, and timeline expectations, from role definition to a fully credentialed start.
-            </p>
+            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
+              <div className="rs-wall__round rs-mat--blush">
+                <BerryIcon name="briefcase" size={96} />
+              </div>
+              <div className="rs-wall__half rs-mat--apricot" />
+              <div className="rs-wall__arch rs-wall__arch--reveal rs-mat--leaf">
+                <BerryIcon name="people" size={120} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-4xl mx-auto">
-          <Breadcrumbs
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'For Employers', href: '/for-employers' },
-              { label: 'Resources', href: '/for-employers/resources' },
-              { label: 'How to Hire' },
-            ]}
-          />
-
-          {/* Market context — every figure cited to its source. */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              The Market You Are Hiring Into
+      {/* 2. Market context, white: every figure cited to its source. */}
+      <section className="rs-band rs-band--white" aria-labelledby="hh-market-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="hh-market-heading" className="rs-h2">
+              The <em>Market</em> You Are Hiring Into
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {MARKET_STATS.map(({ label, stat }) => (
-                <div key={label} className="p-4 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                  <p className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>{stat.formatted}</p>
-                  <p className="text-sm font-medium mt-1" style={{ color: 'var(--text-primary)' }}>{label}</p>
-                  <a
-                    href={stat.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs mt-2 hover:underline"
-                    style={{ color: 'var(--text-tertiary)' }}
-                  >
-                    {stat.source} <ExternalLink className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-              ))}
-            </div>
           </div>
-
-          {/* The process */}
-          <div className="mb-10">
-            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-              The Hiring Process, Step by Step
-            </h2>
-            <ol className="space-y-4">
-              {HIRING_STEPS.map((step, i) => (
-                <li
-                  key={step.title}
-                  className="rounded-xl p-5 md:p-6 flex gap-4"
-                  style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
+          <div className="hh-stats">
+            {MARKET_STATS.map(({ label, stat }, i) => (
+              <div key={label} className={i === 0 ? 'hh-stat hh-stat--lead' : 'hh-stat'}>
+                <p className="hh-stat__figure">{stat.formatted}</p>
+                <p className="hh-stat__label">{label}</p>
+                <a
+                  href={stat.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hh-stat__source"
                 >
-                  <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm text-white"
-                    style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>{step.title}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{step.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                  {stat.source} <ExternalLink size={13} className="hh-stat__out" aria-hidden="true" />
+                </a>
+              </div>
+            ))}
           </div>
+        </div>
+      </section>
 
-          {/* Salary benchmarking */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <div className="flex items-center gap-3 mb-4">
-              <DollarSign className="h-6 w-6" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-              <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Benchmarking the Salary</h2>
-            </div>
-            <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
+      {/* 3. The process, blush: a numbered route. */}
+      <section className="rs-band rs-band--blush" aria-labelledby="hh-process-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="hh-process-heading" className="rs-h2">
+              The Hiring Process, Step by <em>Step</em>
+            </h2>
+          </div>
+          <ol className="hh-route">
+            {HIRING_STEPS.map((step, i) => (
+              <li key={step.title} className="hh-step">
+                <span className="hh-step__stone" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 className="hh-step__title">{step.title}</h3>
+                <p className="hh-step__body">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 4. Salary benchmarking, apricot: the words beside the drawing. */}
+      <section className="rs-band rs-band--apricot" aria-labelledby="hh-salary-heading">
+        <div className="rs-col hh-salary">
+          <div className="hh-salary__words">
+            <h2 id="hh-salary-heading" className="rs-h2">
+              Benchmarking the <em>Salary</em>
+            </h2>
+            <p className="hh-salary__text">
               The national median annual wage for {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}). {TYPICAL_BAND} is a typical W-2 comparison band, but pay varies meaningfully by state, setting, and specialty. Anchoring to a national number alone will leave your range uncompetitive in some markets and overpriced in others.
             </p>
-            <p className="text-sm leading-relaxed mb-5" style={{ color: 'var(--text-secondary)' }}>
+            <p className="hh-salary__text">
               Use the live salary guide to see disclosed-pay data for your state before setting the range, and post the range in the job description. A transparent range settles pay expectations before either side invests in interviews.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/salary-guide"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white"
-                style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-              >
-                Open the {brand.niche.short} Salary Guide <ArrowRight size={14} aria-hidden="true" />
+            <div className="hh-salary__actions">
+              <Link href="/salary-guide" className="rs-btn rs-btn--berry">
+                Open the {brand.niche.short} Salary Guide <ArrowUpRight size={18} className="rs-btn__arrow" aria-hidden="true" />
               </Link>
-              <Link
-                href="/for-employers/resources/job-description-guide"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm"
-                style={{ color: 'var(--color-primary)', border: '1px solid var(--border-color)' }}
-              >
+              <Link href="/for-employers/resources/job-description-guide" className="rs-btn rs-btn--quiet">
                 Job Description Guide
               </Link>
             </div>
           </div>
-
-          {/* Credentialing overview */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <div className="flex items-center gap-3 mb-4">
-              <ClipboardCheck className="h-6 w-6" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-              <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Credentialing Overview: What to Verify</h2>
-            </div>
-            <ul className="space-y-4">
-              {CREDENTIAL_CHECKLIST.map((item) => (
-                <li key={item.title} className="flex gap-3">
-                  <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <h3 className="font-semibold text-sm mb-0.5" style={{ color: 'var(--text-primary)' }}>{item.title}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="text-xs mt-5 leading-relaxed" style={{ color: 'var(--text-tertiary)' }}>
-              State licensure specifics (fees, continuing-education requirements, and processing times) vary by jurisdiction and change over time. Your state board of nursing is the authoritative source; the{' '}
-              <a href={STAT_SOURCES.fullPracticeStates.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                AANP State Practice Environment
-              </a>{' '}
-              tracks practice-authority rules by state.
-            </p>
+          <div className="hh-salary__mat" data-phone-hide="" aria-hidden="true">
+            <BerryIcon name="salary-benchmark" size={120} />
           </div>
+        </div>
+      </section>
 
-          {/* Timeline expectations */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <div className="flex items-center gap-3 mb-4">
-              <Clock className="h-6 w-6" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-              <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Timeline Expectations</h2>
-            </div>
-            <div className="space-y-4">
-              {TIMELINE_POINTS.map((point) => (
-                <div key={point.title}>
-                  <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>{point.title}</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{point.body}</p>
+      {/* 5. Credentialing overview, leaf tint: a ruled checklist. */}
+      <section className="rs-band rs-band--leaf" aria-labelledby="hh-cred-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="hh-cred-heading" className="rs-h2">
+              Credentialing Overview: What to <em>Verify</em>
+            </h2>
+          </div>
+          <ul className="hh-checks">
+            {CREDENTIAL_CHECKLIST.map((item) => (
+              <li key={item.title} className="hh-check">
+                <span className="hh-check__tick" aria-hidden="true">
+                  <Check size={20} strokeWidth={2.6} />
+                </span>
+                <div className="hh-check__words">
+                  <h3 className="hh-check__title">{item.title}</h3>
+                  <p className="hh-check__text">{item.body}</p>
                 </div>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
+          <p className="hh-note">
+            State licensure specifics (fees, continuing-education requirements, and processing times) vary by jurisdiction and change over time. Your state board of nursing is the authoritative source; the{' '}
+            <a href={STAT_SOURCES.fullPracticeStates.sourceUrl} target="_blank" rel="noopener noreferrer" className="hh-note__link">
+              AANP State Practice Environment
+            </a>{' '}
+            tracks practice-authority rules by state.
+          </p>
+        </div>
+      </section>
 
-          {/* FAQ — visible list renders the same FAQS array the JSON-LD uses. */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Hiring FAQs</h2>
-            {FAQS.map(({ q, a }) => (
-              <div key={q} className="mb-6 last:mb-0">
-                <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{q}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{a}</p>
+      {/* 6. Timeline expectations, cream: three points on one line. */}
+      <section className="rs-band rs-band--cream" aria-labelledby="hh-timeline-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="hh-timeline-heading" className="rs-h2">
+              Timeline <em>Expectations</em>
+            </h2>
+          </div>
+          <div className="hh-line">
+            {TIMELINE_POINTS.map((point, i) => (
+              <div key={point.title} className="hh-line__point">
+                <span className="hh-line__mark" aria-hidden="true">
+                  <BerryIcon name={TIMELINE_ICONS[i]} size={56} />
+                </span>
+                <h3 className="hh-line__title">{point.title}</h3>
+                <p className="hh-line__text">{point.body}</p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* Related resources */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link href="/for-employers/resources/job-description-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold text-sm" style={{ color: 'var(--color-primary)' }}>Writing {indefiniteArticle(brand.niche.short)} {brand.niche.short} Job Description</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Section-by-section guide to a posting that converts.</p>
-            </Link>
-            <Link href="/for-employers/resources/job-description-templates" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold text-sm" style={{ color: 'var(--color-primary)' }}>Job Description Templates</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Setting-specific skeletons ready to customize.</p>
-            </Link>
-            <Link href="/post-job" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold text-sm" style={{ color: 'var(--color-primary)' }}>Post Your Role</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                {promoActive ? `Free through ${config.promoEndsLabel}, with every feature included.` : LADDER_PRICES}
-              </p>
-            </Link>
+      {/* 7. FAQ, white: the visible list renders the same FAQS array the JSON-LD uses. */}
+      <section className="rs-band rs-band--white" aria-labelledby="hh-faq-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="hh-faq-heading" className="rs-h2">
+              Hiring <em>FAQs</em>
+            </h2>
+          </div>
+          <div className="rs-qa">
+            {FAQS.map(({ q, a }) => (
+              <div key={q} className="rs-qa__item">
+                <h3 className="rs-qa__q">{q}</h3>
+                <p className="rs-qa__a">{a}</p>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* 8. Related resources, blush: row links. */}
+      <section className="rs-band rs-band--blush">
+        <div className="rs-col rs-rows">
+          <RelatedRow
+            href="/for-employers/resources/job-description-guide"
+            title={<>Writing {indefiniteArticle(brand.niche.short)} {brand.niche.short} Job Description</>}
+          >
+            Section-by-section guide to a posting that converts.
+          </RelatedRow>
+          <RelatedRow href="/for-employers/resources/job-description-templates" title="Job Description Templates">
+            Setting-specific skeletons ready to customize.
+          </RelatedRow>
+          <RelatedRow href="/post-job" title="Post Your Role">
+            {promoActive ? `Free through ${config.promoEndsLabel}, with every feature included.` : LADDER_PRICES}
+          </RelatedRow>
+        </div>
+      </section>
     </div>
   );
 }

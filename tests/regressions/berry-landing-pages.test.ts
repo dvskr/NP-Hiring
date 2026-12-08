@@ -5,7 +5,9 @@
  * These pins hold the new look:
  *   1. the hero opens with the page's own H1 in Young Serif 400, and no
  *      eyebrow sits above it (owner's rule);
- *   2. the hero picture sits in the 32px frame with nothing laid over it;
+ *   2. the hero picture sits in its frame with nothing laid over it: the
+ *      32px frame, or (the employer page, 2026-12-08) a true arch, whose
+ *      top corners are half the width tall for the frame's own proportions;
  *   3. every section heading is Young Serif 400, cards and pills are round,
  *      and every link and button the page draws keeps a berry focus ring;
  *   4. none of the sticker look survives: no oxblood, no hard offset shadow,
@@ -21,10 +23,12 @@ interface LandingPage {
     readonly sheets: readonly string[];
     /** The class prefix the page's stylesheets use. */
     readonly p: string;
+    /** The hero frame's shape: the 32px frame, or a true arch. */
+    readonly frame: 'radius' | 'arch';
 }
 
 const PAGES: readonly LandingPage[] = [
-    { page: 'app/for-employers/page.tsx', sheets: ['app/for-employers/for-employers.css'], p: 'fe' },
+    { page: 'app/for-employers/page.tsx', sheets: ['app/for-employers/for-employers.css'], p: 'fe', frame: 'arch' },
     // /for-job-seekers moved to the true arch hero (2026-12-08): the same pins, with the arch, in berry-seeker-page.test.ts.
 ];
 
@@ -46,7 +50,7 @@ function rule(sheet: string, selector: string): Map<string, string> {
     return found[0][1];
 }
 
-describe.each(PAGES)('$page in Berry Editorial', ({ page, sheets, p }) => {
+describe.each(PAGES)('$page in Berry Editorial', ({ page, sheets, p, frame: shape }) => {
     const tsx = readCode(page);
     const css = sheets.map((sheet) => readCode(sheet)).join('\n');
     const main = readCode(sheets[0]);
@@ -63,9 +67,20 @@ describe.each(PAGES)('$page in Berry Editorial', ({ page, sheets, p }) => {
         expect(decls.get('font-weight')).toBe('400');
     });
 
-    it('frames its hero picture at the 32px frame radius, with nothing laid over it', () => {
+    it('frames its hero picture in its shape, with nothing laid over it', () => {
         const frame = rule(main, `.${p}-hero__frame`);
-        expect(frame.get('border-radius')).toBe('var(--be-radius-frame)');
+        const radius = frame.get('border-radius') ?? '';
+        if (shape === 'arch') {
+            // 50% 50% Rpx Rpx / V% V% Rpx Rpx, where V = 50 x width / height,
+            // so the top is a half circle and not a squashed one.
+            const arch = /^50% 50% (\d+)px \1px \/ ([\d.]+)% \2% \1px \1px$/.exec(radius);
+            expect(arch, radius).not.toBeNull();
+            const [w, h] = (frame.get('aspect-ratio') ?? '').split('/').map((n) => Number(n.trim()));
+            expect(w > 0 && h > 0, 'the arch states its proportions').toBe(true);
+            expect(Number(arch?.[2])).toBeCloseTo((50 * w) / h, 1);
+        } else {
+            expect(radius).toBe('var(--be-radius-frame)');
+        }
         expect(frame.get('overflow')).toBe('hidden');
         const open = `<div className="${p}-hero__frame">`;
         expect(tsx.split(open)).toHaveLength(2);

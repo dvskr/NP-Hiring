@@ -1,0 +1,617 @@
+/*
+ * The employer resources pages in Berry Editorial (2026-12-08): the hub,
+ * the two hiring guides, the template library and each template page.
+ * This file holds what the five share: the one band box, the section
+ * heading, the hero with its shape wall, the pills, the berry call to
+ * action, the question list and the row links. Each page's own sections
+ * live in its own stylesheet beside it.
+ *
+ * The heroes lead with a large drawing on palette mats (an arch, a round
+ * and a half round), the way the trust and legal pages do: the group's
+ * scenes lead /for-employers and /pricing. Nothing floats, tilts or sits
+ * over anything.
+ *
+ * Contrast (measured): on cream #6B4655 7.6:1, berry 6.0:1; on white
+ * #4E3440 11.1:1, #6B4655 8.0:1, berry 6.3:1, leaf 6.0:1; on blush
+ * #4E3440 9.2:1, #6B4655 6.6:1, berry 5.2:1, #9C134F 6.6:1; on leaf tint
+ * #4E3440 9.3:1, #6B4655 6.7:1, leaf 5.0:1, #9C134F 6.7:1; on apricot ink
+ * 12.3:1, #4E3440 8.6:1, #6B4655 6.2:1, #9C134F 6.2:1, berry 4.9:1; on
+ * berry white 6.3:1, apricot 4.9:1 (heading words only).
+ */
+
+/* ── The one band box ── */
+.rs-band {
+  box-sizing: border-box;
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+  color: var(--be-ink);
+}
+.rs-band--cream {
+  background: var(--be-cream);
+}
+.rs-band--white {
+  background: var(--be-paper);
+}
+.rs-band--blush {
+  background: var(--be-blush);
+}
+.rs-band--leaf {
+  background: var(--be-leaf-tint);
+}
+.rs-band--apricot {
+  background: var(--be-apricot);
+}
+.rs-band--berry {
+  background: var(--be-berry);
+  color: #FFFFFF;
+}
+.rs-col {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--be-band-max);
+  margin: 0 auto;
+}
+
+/* ── Section headings: one word in em, berry on light grounds, leaf on
+   leaf tint, apricot on berry (as on /pricing's berry card). ── */
+.rs-h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.rs-h2 em {
+  font-style: normal;
+  color: var(--be-berry);
+}
+.rs-band--leaf .rs-h2 em {
+  color: var(--be-leaf);
+}
+.rs-band--berry .rs-h2 {
+  color: #FFFFFF;
+}
+.rs-band--berry .rs-h2 em {
+  color: var(--be-apricot);
+}
+/* A section's heading on the left, its words on the right. */
+.rs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 56px;
+  margin-bottom: clamp(30px, 3.4vw, 52px);
+}
+.rs-head > .rs-h2 {
+  flex: 1 1 440px;
+  max-width: 14em;
+}
+.rs-lede {
+  margin: 0;
+  max-width: 50ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.rs-head > .rs-lede {
+  flex: 0 1 50ch;
+}
+
+/* ── Pills: berry (the main action), quiet, and the two on a berry band.
+   buttons-arrow-nudge (Motion Library): only the arrow moves, a few pixels
+   toward where the button goes. ── */
+.rs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rs-btn--berry {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  box-shadow: var(--be-shadow-button);
+}
+.rs-btn--quiet {
+  background: var(--be-paper);
+  color: var(--be-ink);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+}
+.rs-btn--light {
+  background: #FFFFFF;
+  color: var(--be-berry);
+  box-shadow: 0 12px 26px rgba(58, 22, 38, 0.22);
+}
+.rs-btn--ghost {
+  background: transparent;
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 242, 0.62);
+}
+.rs-btn__arrow {
+  flex: 0 0 auto;
+  transition: transform 0.18s ease;
+}
+.rs-btn:hover {
+  transform: translateY(-2px);
+}
+.rs-btn:hover .rs-btn__arrow {
+  transform: translate(2px, -2px);
+}
+.rs-btn--berry:hover {
+  background: var(--be-berry-hover);
+}
+.rs-btn--quiet:hover {
+  background: var(--be-blush);
+}
+.rs-btn--light:hover {
+  background: var(--be-cream);
+}
+.rs-btn--ghost:hover {
+  background: rgba(255, 248, 242, 0.12);
+}
+.rs-btn:active {
+  transform: translateY(2px);
+}
+.rs-btn--berry:active {
+  box-shadow: 0 1px 0 var(--be-keycap), 0 5px 12px rgba(184, 24, 95, 0.14);
+}
+.rs-btn:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.rs-band--berry .rs-btn:focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* ═══ The hero: cream ═══ */
+.rs-hero {
+  box-sizing: border-box;
+  background: var(--be-cream);
+  color: var(--be-ink);
+  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) var(--be-band-pad-y);
+  overflow-x: clip;
+}
+/* The shared trail, in the page's own inks (it colours itself from these
+   two variables). */
+.rs-crumbs {
+  margin-bottom: clamp(18px, 2.4vw, 40px);
+  --text-tertiary: var(--be-muted);
+  --text-primary: var(--be-ink);
+}
+.rs-crumbs nav {
+  margin-bottom: 0;
+}
+.rs-crumbs a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rs-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 40px clamp(36px, 4.6vw, 84px);
+}
+.rs-hero__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.rs-h1 {
+  margin: 0;
+  max-width: 11em;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(46px, 5.4vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.rs-h1 em {
+  font-style: normal;
+  color: var(--be-berry);
+}
+/* The page's own line under the headline (never above it). */
+.rs-tag {
+  margin: clamp(20px, 2vw, 28px) 0 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rs-hero__lede {
+  margin: clamp(16px, 1.6vw, 22px) 0 0;
+  max-width: 36em;
+  font-size: clamp(16.5px, 1.2vw, 19px);
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.rs-h1 + .rs-hero__lede {
+  margin-top: clamp(20px, 2vw, 28px);
+}
+
+/* The shape wall: a column of two small shapes beside an arch, each a mat
+   of one palette colour holding one drawing. */
+.rs-wall {
+  justify-self: end;
+  width: 100%;
+  max-width: 540px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+  grid-template-rows: repeat(2, auto);
+  align-items: center;
+  gap: clamp(10px, 1vw, 16px);
+}
+/* A true arch: 4 wide by 5 tall, so the top corners' vertical radius is
+   half the width as a share of the height (50 x 4 / 5 = 40%). The drawing
+   stands low in it, like a figure in a doorway. */
+.rs-wall__arch {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 20%;
+  --bi-wash: #FFFFFF;
+}
+.rs-wall__arch svg {
+  width: min(48%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.rs-wall__round {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  width: 92%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --bi-wash: #FFFFFF;
+}
+.rs-wall__round svg {
+  width: min(58%, 96px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+/* A half circle standing on its flat side: 2 wide by 1 tall. */
+.rs-wall__half {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  width: 92%;
+  aspect-ratio: 2 / 1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.rs-mat--blush {
+  background: var(--be-blush);
+}
+.rs-mat--leaf {
+  background: var(--be-leaf-tint);
+}
+.rs-mat--apricot {
+  background: var(--be-apricot);
+}
+.rs-mat--green {
+  background: var(--be-leaf);
+}
+
+/* hero-bar-wipe (Motion Library), the hub: a block of apricot sweeps in
+   from the left behind the one coloured word, the way a marker is drawn
+   across a line. */
+.rs-mark {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 0 0.12em;
+  font-style: normal;
+  color: var(--be-berry);
+}
+.rs-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.42em 0 0.02em;
+  border-radius: 0.2em;
+  background: var(--be-apricot);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rs-mark::before {
+    animation: rs-bar-wipe 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.38s both;
+  }
+}
+@keyframes rs-bar-wipe {
+  from { clip-path: inset(0 100% 0 0 round 0.2em); }
+  to { clip-path: inset(0 0 0 0 round 0.2em); }
+}
+
+/* hero-arch-reveal (Motion Library), the hiring guide: the arch is
+   uncovered from the bottom up, like a blind going up, while its drawing
+   eases back to size. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rs-wall__arch--reveal {
+    animation: rs-arch-up 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+  }
+  .rs-wall__arch--reveal svg {
+    animation: rs-arch-settle 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  }
+}
+@keyframes rs-arch-up {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes rs-arch-settle {
+  from { transform: translateY(16%) scale(1.22); }
+  to { transform: none; }
+}
+
+/* hero-squiggle-draw (Motion Library), the job description guide: a loose
+   pen line draws itself under the coloured word once, after the page
+   paints. */
+.rs-squiggle-word {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--be-berry);
+}
+.rs-squiggle {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.2em;
+  width: calc(100% + 0.08em);
+  height: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+}
+.rs-squiggle path {
+  fill: none;
+  stroke: var(--be-leaf);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rs-squiggle path {
+    animation: rs-squiggle-draw 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.5s both;
+  }
+}
+@keyframes rs-squiggle-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ═══ The berry call to action: the page's one berry band ═══ */
+.rs-cta__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px clamp(36px, 5vw, 96px);
+}
+.rs-cta__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(16px, 1.6vw, 22px);
+}
+.rs-cta__text {
+  margin: 0;
+  max-width: 56ch;
+  font-size: clamp(16.5px, 1.2vw, 18.5px);
+  line-height: 1.6;
+  color: #FFFFFF;
+}
+.rs-cta__actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+.rs-cta__mark {
+  width: clamp(160px, 17vw, 240px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--be-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --bi-wash: #FBE3EC;
+}
+.rs-cta__mark svg {
+  width: min(54%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+/* ═══ Questions: each question beside its answer, under hairline rules ═══ */
+.rs-qa {
+  border-top: 1px solid var(--be-hairline);
+}
+.rs-qa__item {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+  gap: 12px clamp(28px, 4vw, 72px);
+  padding: clamp(24px, 2.4vw, 34px) 0;
+  border-bottom: 1px solid var(--be-hairline);
+}
+.rs-qa__q {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(21px, 1.8vw, 27px);
+  line-height: 1.22;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.rs-qa__a {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--be-ink-2);
+}
+
+/* ═══ Row links: a ruled list, each row ending in an arrow in a circle
+   that turns berry and turns 45 degrees under the pointer ═══ */
+.rs-rows {
+  border-top: 1px solid rgba(58, 22, 38, 0.14);
+}
+.rs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  align-items: center;
+  gap: 8px clamp(20px, 3vw, 48px);
+  padding: clamp(20px, 2vw, 28px) 4px;
+  border-bottom: 1px solid rgba(58, 22, 38, 0.14);
+  color: var(--be-ink);
+  text-decoration: none;
+}
+.rs-row__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.15;
+  color: var(--be-ink);
+  transition: color 0.18s ease;
+}
+.rs-row__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--be-ink-2);
+}
+.rs-row__arrow {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-paper);
+  color: var(--be-berry);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.rs-row:hover .rs-row__title {
+  color: var(--be-berry-hover);
+}
+.rs-row:hover .rs-row__arrow {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  transform: rotate(45deg);
+}
+.rs-row:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* ═══ Tablets ═══ */
+@media (max-width: 1023px) {
+  .rs-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-wall {
+    justify-self: start;
+    max-width: 460px;
+  }
+  .rs-qa__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ═══ Phones: one column; the walls and marks hide through
+   data-phone-hide ═══ */
+@media (max-width: 760px) {
+  .rs-h1 {
+    font-size: clamp(40px, 11vw, 52px);
+  }
+  .rs-cta__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-cta__actions,
+  .rs-cta__actions .rs-btn {
+    width: 100%;
+  }
+  .rs-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title arrow"
+      "text arrow";
+  }
+  .rs-row__title {
+    grid-area: title;
+  }
+  .rs-row__text {
+    grid-area: text;
+  }
+  .rs-row__arrow {
+    grid-area: arrow;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* ═══ Print: every part at rest ═══ */
+@media print {
+  .rs-mark::before,
+  .rs-wall__arch--reveal,
+  .rs-wall__arch--reveal svg,
+  .rs-squiggle path {
+    animation: none;
+  }
+}
+
+/* ═══ Reduced motion: nothing moves ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .rs-btn,
+  .rs-btn__arrow,
+  .rs-row__title,
+  .rs-row__arrow {
+    transition: none;
+  }
+  .rs-btn:hover,
+  .rs-btn:active,
+  .rs-btn:hover .rs-btn__arrow,
+  .rs-row:hover .rs-row__arrow {
+    transform: none;
+  }
+  .rs-mark::before,
+  .rs-wall__arch--reveal,
+  .rs-wall__arch--reveal svg,
+  .rs-squiggle path {
+    animation: none;
+  }
+}

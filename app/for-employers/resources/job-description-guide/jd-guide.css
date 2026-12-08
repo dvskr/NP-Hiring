@@ -1,0 +1,443 @@
+/*
+ * /for-employers/resources/job-description-guide, beside ../resources.css
+ * (the hero and its pen line, the call to action, the questions and the
+ * row links live there).
+ *
+ *   2. The duties, white: the heading and BLS's lead-in beside the twelve
+ *      duties in a ruled list of two columns; the scope note and the
+ *      source stand under the heading, after the list in reading order.
+ *   3. The anatomy, blush: the nine sections as one numbered sheet of
+ *      paper, each section's name beside its advice.
+ *   4. The title formula, white: the formula's parts on apricot chips,
+ *      then what goes in the title on leaf tint beside what stays out of
+ *      it on blush, as one split panel.
+ *   5. The mistakes, cream: the first as the lead card, its drawing on a
+ *      blush round, beside the other four on ruled rows.
+ *
+ * Contrast: berry numerals and links on white 6.3:1 and on cream 6.0:1;
+ * #9C134F on blush 6.6:1; leaf on leaf tint 5.0:1; ink on apricot 12.3:1;
+ * the source line #6B4655 on white 8.0:1.
+ */
+
+/* ═══ 2. The duties ═══ */
+.jg-duties {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.4fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "head list"
+    "foot list";
+  gap: 28px clamp(36px, 5vw, 96px);
+}
+.jg-duties__head {
+  grid-area: head;
+  min-width: 0;
+}
+.jg-duties__lead {
+  margin: clamp(18px, 1.8vw, 26px) 0 0;
+  max-width: 46ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--be-ink-2);
+}
+.jg-duties__list {
+  grid-area: list;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 3vw, 48px);
+  border-top: 1px solid var(--be-hairline);
+}
+.jg-duty {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--be-hairline);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--be-ink);
+}
+.jg-duty__tick {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  color: var(--be-berry);
+}
+.jg-duties__foot {
+  grid-area: foot;
+  align-self: end;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jg-duties__scope {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--be-ink-2);
+}
+.jg-duties__source {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.jg-link {
+  font-weight: 700;
+  color: var(--be-berry);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 24, 95, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.jg-link:hover {
+  color: var(--be-berry-hover);
+  text-decoration-color: currentColor;
+}
+.jg-link:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.jg-link--quiet {
+  font-weight: 600;
+  color: var(--be-muted);
+  text-decoration-color: rgba(107, 70, 85, 0.4);
+}
+
+/* ═══ 3. The anatomy: one numbered sheet ═══ */
+.jg-sheet {
+  margin: 0;
+  padding: clamp(8px, 1vw, 16px) clamp(22px, 3.4vw, 60px);
+  list-style: none;
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  box-shadow: var(--be-shadow-card);
+}
+.jg-sheet__row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 0.7fr) minmax(0, 1.6fr);
+  align-items: baseline;
+  gap: 6px clamp(20px, 2.6vw, 44px);
+  padding: clamp(20px, 2vw, 28px) 0;
+  border-bottom: 1px solid var(--be-hairline);
+}
+.jg-sheet__row:last-child {
+  border-bottom: 0;
+}
+.jg-sheet__num {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--be-berry);
+}
+.jg-sheet__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(21px, 1.8vw, 26px);
+  line-height: 1.2;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.jg-sheet__advice {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--be-ink-2);
+}
+
+/* ═══ 4. The title formula ═══ */
+.jg-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px clamp(28px, 4vw, 72px);
+  margin-bottom: clamp(30px, 3.4vw, 52px);
+}
+.jg-formula__line {
+  margin: 0;
+  flex: 1 1 560px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 700;
+  line-height: 2.4;
+  color: var(--be-muted);
+}
+.jg-formula__part {
+  display: inline-block;
+  padding: 0 0.8em;
+  border-radius: 999px;
+  background: var(--be-apricot);
+  color: var(--be-ink);
+  line-height: 2;
+  white-space: nowrap;
+}
+.jg-formula__note {
+  margin: 0;
+  flex: 0 1 36ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.jg-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 28px;
+  overflow: hidden;
+}
+.jg-split__side {
+  min-width: 0;
+  padding: clamp(28px, 3.2vw, 52px);
+}
+.jg-split__side--in {
+  background: var(--be-leaf-tint);
+}
+.jg-split__side--out {
+  background: var(--be-blush);
+}
+.jg-split__title {
+  margin: 0 0 clamp(18px, 2vw, 26px);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(26px, 2.3vw, 34px);
+  line-height: 1.1;
+}
+.jg-split__side--in .jg-split__title {
+  color: var(--be-leaf);
+}
+.jg-split__side--out .jg-split__title {
+  color: var(--be-berry-hover);
+}
+.jg-split__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.jg-split__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--be-ink);
+}
+.jg-split__mark {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-top: -3px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-paper);
+}
+.jg-split__side--in .jg-split__mark {
+  color: var(--be-leaf);
+}
+.jg-split__side--out .jg-split__mark {
+  color: var(--be-berry);
+}
+
+/* ═══ 5. The mistakes: the lead card beside four ruled rows ═══ */
+.jg-mistakes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-rows: repeat(4, auto);
+  column-gap: clamp(28px, 4vw, 72px);
+}
+.jg-mistake {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 18px;
+  padding: clamp(18px, 1.8vw, 24px) 0;
+  border-bottom: 1px solid var(--be-hairline);
+}
+.jg-mistake:nth-child(2) {
+  border-top: 1px solid var(--be-hairline);
+}
+.jg-mistake--lead {
+  grid-column: 1;
+  grid-row: 1 / 5;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "num mat"
+    "words words";
+  align-items: start;
+  gap: clamp(18px, 2vw, 28px) 18px;
+  padding: clamp(28px, 3.2vw, 52px);
+  border: 0;
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  box-shadow: var(--be-shadow-card);
+}
+.jg-mistake__num {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--be-berry);
+}
+.jg-mistake--lead .jg-mistake__num {
+  grid-area: num;
+  font-size: clamp(64px, 6vw, 96px);
+}
+.jg-mistake__mat {
+  grid-area: mat;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  --bi-wash: #FFFFFF;
+}
+.jg-mistake__mat svg {
+  width: 80px;
+  height: 80px;
+}
+.jg-mistake__words {
+  min-width: 0;
+}
+.jg-mistake--lead .jg-mistake__words {
+  grid-area: words;
+  align-self: end;
+}
+.jg-mistake__title {
+  margin: 0 0 6px;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--be-ink);
+}
+.jg-mistake--lead .jg-mistake__title {
+  margin-bottom: 14px;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.jg-mistake__body {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--be-ink-2);
+}
+.jg-mistake--lead .jg-mistake__body {
+  font-size: 17px;
+}
+
+/* ═══ Tablets ═══ */
+@media (max-width: 1023px) {
+  .jg-duties {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "head"
+      "list"
+      "foot";
+  }
+  .jg-sheet__row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas:
+      "num name"
+      "num advice";
+  }
+  .jg-sheet__num {
+    grid-area: num;
+  }
+  .jg-sheet__name {
+    grid-area: name;
+  }
+  .jg-sheet__advice {
+    grid-area: advice;
+    padding-top: 4px;
+  }
+  .jg-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jg-mistakes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .jg-mistake--lead {
+    grid-column: auto;
+    grid-row: auto;
+    margin-bottom: 16px;
+  }
+}
+
+/* ═══ Phones ═══ */
+@media (max-width: 760px) {
+  .jg-duties__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jg-sheet {
+    padding: 4px 20px;
+  }
+  .jg-sheet__row {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .jg-sheet__num {
+    font-size: 26px;
+  }
+  .jg-formula__line {
+    font-size: 17px;
+  }
+  .jg-mistake {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .jg-mistake__num {
+    font-size: 26px;
+  }
+  .jg-mistake--lead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 26px 22px;
+  }
+  .jg-mistake--lead .jg-mistake__num {
+    font-size: 64px;
+  }
+  .jg-mistake__mat {
+    width: 88px;
+    height: 88px;
+  }
+  .jg-mistake__mat svg {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* ═══ Reduced motion: the links change colour without easing ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .jg-link {
+    transition: none;
+  }
+}

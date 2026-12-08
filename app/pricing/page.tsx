@@ -1,14 +1,16 @@
+import type { ReactNode } from 'react';
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 // Live review item 8c (WP-5): this page carried a stale pre-audit FORK of
 // the /for-employers comparison table ("100% NP Audience", "No Unqualified
 // Applicants", "Others: 30 days") labeled "same as employer page" — the P2
 // #16 honesty audit had only reached /for-employers. Both pages now render
 // the ONE audited module, so the audit cannot be forked away again.
-import { employerComparisonRows } from '@/lib/employer-comparison';
+import { employerComparisonRows, type ComparisonRow } from '@/lib/employer-comparison';
 import { config } from '@/lib/config';
 import { isPackSaleOpen } from '@/lib/post-pack-sale';
 import { REFUND_ANSWER, RENEWAL_LINE } from '@/lib/pricing-copy';
@@ -16,8 +18,11 @@ import {
     pricingPageCopy,
     RENEWAL_CAP_LINE,
     RENEWAL_EFFECT_LINE,
+    type PricingFaq,
+    type PricingPageCopy,
 } from './pricing-page-copy';
-import { Check, ArrowRight, X, HelpCircle, RefreshCw, Calendar, Star, TrendingUp, Mail, Users, Briefcase, BarChart3, DollarSign, Package } from 'lucide-react';
+import { ArrowUpRight, Check, X } from 'lucide-react';
+import './pricing.css';
 
 /**
  * Pricing page — launch promo + 2027 ladder (2026-09-12; re-priced
@@ -41,6 +46,11 @@ import { Check, ArrowRight, X, HelpCircle, RefreshCw, Calendar, Star, TrendingUp
  * The page and generateMetadata read it per render, never at module load,
  * so on config.promoEndsAt this page stops offering free posts and states
  * the ladder as the current price without a deploy (backlog 2.1).
+ *
+ * The look is Berry Editorial (2026-12-08), in ./pricing.css: a cream hero
+ * whose urgent care scene stands in an arch, the full package on blush, the
+ * price ladder as a ruled rate card on white with the pack as its lead row,
+ * the comparison on leaf tint and the questions on cream.
  */
 
 // The hero, the promo card, the FAQ (and its JSON-LD) and the metadata all
@@ -67,54 +77,6 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-/* ═══ Clay Tokens — matched to employer page ═══ */
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF', borderRadius: '20px',
-    border: '1px solid rgba(255,255,255,0.5)',
-    boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
-
-const iconBg: React.CSSProperties = {
-    width: '48px',
-    height: '48px',
-    borderRadius: '12px',
-    background: '#D4E2D4',
-    color: '#1E3A5F',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: '16px',
-};
-
-const iconBgCentered: React.CSSProperties = {
-    ...iconBg,
-    margin: '0 auto 14px',
-};
-
-const clayIconWrap = (gradient: string): React.CSSProperties => ({
-    width: '28px', height: '28px', borderRadius: '8px',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: gradient,
-    boxShadow: '2px 2px 5px rgba(190,24,93,0.12)',
-    flexShrink: 0,
-});
-
-const ctaPrimary: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-    padding: '13px 24px', borderRadius: '14px', fontWeight: 700, fontSize: '14px',
-    background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
-    textDecoration: 'none',
-    boxShadow: '4px 4px 12px rgba(190,24,93,0.25), inset 1px 1px 2px rgba(255,255,255,0.15)',
-};
-
-const ctaSecondary: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-    padding: '13px 24px', borderRadius: '14px', fontWeight: 600, fontSize: '14px',
-    background: '#fff', color: '#1A2E35', textDecoration: 'none',
-    border: '1px solid rgba(0,0,0,0.08)',
-    boxShadow: '2px 2px 6px rgba(0,0,0,0.04)',
-};
-
 // The FAQ entries that read the same in both phases. The page puts the
 // promo-clock entries from pricingPageCopy(now).pricingFaqs in front of
 // these at render time; one list feeds the accordion and the JSON-LD.
@@ -129,77 +91,18 @@ const EVERGREEN_FAQS = [
     { q: 'Hiring for several roles at once?', a: `Contact us at ${brand.email.support} and tell us how many roles you're hiring for. We'll work out the right arrangement for larger organizations.` },
 ];
 
-/**
- * The launch-promo card: $0 a post through config.promoEndsLabel and the
- * free CTA. The page renders it only while copy.promoActive, so nothing on
- * /pricing offers a free post once the promo has ended.
- */
-function LaunchPromoCard() {
-    return (
-        <div className="bento-pricing-hero emp-bento-card" style={{
-            ...clayCard, gridColumn: 'span 12', padding: '0', overflow: 'hidden',
-            border: '2px solid rgba(190,24,93,0.15)',
-            position: 'relative',
-        }}>
-            <div style={{
-                position: 'absolute', top: '-1px', left: '50%', transform: 'translateX(-50%)',
-                background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
-                fontSize: '11px', fontWeight: 700, padding: '6px 24px', borderRadius: '0 0 12px 12px',
-                textTransform: 'uppercase', letterSpacing: '0.06em',
-                boxShadow: '0 4px 12px rgba(190,24,93,0.2)',
-            }}>Launch Promo</div>
-
-            <div className="pricing-hero-inner" style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '0' }}>
-                {/* Left — Price block */}
-                <div style={{
-                    background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                    padding: '44px 36px 36px', display: 'flex', flexDirection: 'column', justifyContent: 'center',
-                    borderRight: '1px solid rgba(190,24,93,0.1)',
-                }}>
-                    <div style={{ marginBottom: '16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                            <span style={{ fontSize: '56px', fontWeight: 800, color: '#831843', lineHeight: 1 }}>$0</span>
-                            <span style={{ fontSize: '16px', color: '#BE185D', fontWeight: 500 }}>/post</span>
-                        </div>
-                        <p style={{ fontSize: '14px', color: '#BE185D', fontWeight: 700, marginTop: '6px' }}>Every post, through {config.promoEndsLabel}. No card required.</p>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', background: 'rgba(255,255,255,0.7)', borderRadius: '10px', border: '1px solid rgba(190,24,93,0.1)', marginBottom: '20px' }}>
-                        <RefreshCw size={14} style={{ color: '#BE185D', flexShrink: 0 }} />
-                        <p style={{ fontSize: '12px', color: '#831843', margin: 0, lineHeight: 1.4 }}>
-                            <strong>{RENEWAL_LINE}</strong>
-                        </p>
-                    </div>
-
-                    <Link href="/post-job" className="emp-cta-primary" style={{ ...ctaPrimary, padding: '14px 28px', fontSize: '15px' }}>
-                        Post a Job: Free <ArrowRight size={16} />
-                    </Link>
-                </div>
-
-                {/* Right — Feature checklist */}
-                <div style={{ padding: '44px 36px 36px' }}>
-                    <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Full Package on Every Post</h2>
-                    <p style={{ fontSize: '13px', color: '#5A4A42', margin: '0 0 20px', lineHeight: 1.5 }}>No tiers. No downgrades. Whether promo, intro, or featured, you get everything.</p>
-                    <ul className="pricing-hero-list" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 24px' }}>
-                        {[
-                            `${config.durationDays}-day listing`,
-                            '★ Featured badge',
-                            'Top search placement',
-                            'Highlighted in job alerts',
-                            `${config.limits.candidateUnlocksPerPosting} candidate unlocks`,
-                            `${config.limits.inmailsPerPosting} InMails`,
-                            'Full analytics dashboard',
-                            'Up to 5 screening questions',
-                        ].map(feat => (
-                            <li key={feat} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#1A2E35' }}>
-                                <Check size={15} style={{ color: '#BE185D', flexShrink: 0 }} /> {feat}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </div>
-        </div>
-    );
+/** One rung of the price ladder: a row of the rate card. */
+interface Rung {
+    readonly key: string;
+    readonly icon: BerryIconName;
+    readonly name: string;
+    readonly price: string;
+    readonly unit: string;
+    readonly blurb: string;
+    readonly note: string;
+    readonly cta: ReactNode;
+    /** The lead rung: its own blush row, the largest price. */
+    readonly featured: boolean;
 }
 
 export default function PricingPage() {
@@ -218,37 +121,37 @@ export default function PricingPage() {
     const packCta = copy.promoActive
         ? null
         : isPackSaleOpen(now)
-            ? <Link href="/employer/post-pack" className="emp-cta-primary" style={ctaPrimary}>Buy {config.packPosts} posts <ArrowRight size={15} /></Link>
-            : <a href={`mailto:${brand.email.support}`} className="emp-cta-primary" style={ctaPrimary}>Ask about the pack <ArrowRight size={15} /></a>;
+            ? <Link href="/employer/post-pack" className="pr-btn pr-btn--berry">Buy {config.packPosts} posts <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" /></Link>
+            : <a href={`mailto:${brand.email.support}`} className="pr-btn pr-btn--berry">Ask about the pack <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" /></a>;
 
     // The two rungs of the ladder, then the 5-post pack where the retired
     // Employer plan card stood (owner decisions, 2026-10-24 and 2026-10-25).
-    const ladder = [
+    const ladder: readonly Rung[] = [
         {
             key: 'intro',
-            icon: <Star size={22} />,
+            icon: 'sparkle',
             name: `${config.getTierLabel('intro')} post`,
             price: `$${config.introPrice}`,
             unit: '/post',
             blurb: 'Your first paid post',
             note: `First paid post per company email domain. ${config.durationDays} days. Promo posts don't use it up.`,
-            cta: <Link href="/post-job" className="emp-cta-secondary" style={ctaSecondary}>Post a Job <ArrowRight size={15} /></Link>,
+            cta: <Link href="/post-job" className="pr-btn pr-btn--quiet">Post a Job <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" /></Link>,
             featured: false,
         },
         {
             key: 'pro',
-            icon: <DollarSign size={22} />,
+            icon: 'star',
             name: 'Featured post',
             price: `$${config.postingPrice}`,
             unit: '/post',
             blurb: 'Every post after that',
             note: `${config.durationDays} days, exactly the same features. ${RENEWAL_LINE}`,
-            cta: <Link href="/post-job" className="emp-cta-secondary" style={ctaSecondary}>Post a Job <ArrowRight size={15} /></Link>,
+            cta: <Link href="/post-job" className="pr-btn pr-btn--quiet">Post a Job <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" /></Link>,
             featured: false,
         },
         {
             key: 'pack',
-            icon: <Package size={22} />,
+            icon: 'briefcase',
             name: `${config.packPosts}-post pack`,
             price: config.formatDollars(config.packPrice),
             unit: `for ${config.packPosts} posts`,
@@ -285,413 +188,336 @@ export default function PricingPage() {
                 }}
             />
 
-            {/* ═══════════════════════════════════════════════════════════════
-                SECTION 1: HERO + BENTO GRID (while the promo runs, the promo
-                card is the first bento card and carries the grid's heading
-                and the first button; afterwards the hero states the ladder
-                and carries the button, and the grid opens on the listing
-                card under a heading of its own)
-                ═══════════════════════════════════════════════════════════════ */}
-            <div style={{
-                background: 'linear-gradient(180deg, #FFF5EE 0%, #FDE8D8 40%, #FFF5EE 100%)',
-                paddingBottom: '64px',
-            }}>
-                <section style={{ padding: '80px 16px 48px', textAlign: 'center' }}>
-                    <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                        <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
-                            {copy.eyebrow}
-                        </p>
-                        <h1 className="font-lora" style={{
-                            fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 800, lineHeight: 1.15,
-                            color: '#1A2E35', marginBottom: '16px',
-                        }}>
-                            {copy.headline}
-                        </h1>
-                        <p style={{ fontSize: '17px', color: '#5A4A42', maxWidth: '640px', margin: '0 auto', lineHeight: 1.6 }}>
-                            {copy.sub}
-                        </p>
-                        {/* The promo card holds the page's first button. Once it
-                            is gone the hero carries one, or the first button
-                            would sit below the whole feature grid. */}
-                        {!copy.promoActive && (
-                            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '28px' }}>
-                                <Link href="/post-job" className="emp-cta-primary" style={{ ...ctaPrimary, padding: '14px 28px', fontSize: '15px' }}>
-                                    {copy.postCta} <ArrowRight size={16} />
-                                </Link>
-                            </div>
-                        )}
-                    </div>
-                </section>
+            <HeroSection copy={copy} />
+            <PackageSection copy={copy} />
+            <LadderSection copy={copy} ladder={ladder} />
+            <CompareSection copy={copy} comparisonRows={comparisonRows} />
+            <FaqSection faqs={faqs} />
+        </>
+    );
+}
 
-                {/* ─── Bento Grid (the promo card leads it while the promo runs) ─── */}
-                <section style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 20px' }}>
-                    {/* The promo card also holds the only H2 above the feature
-                        cards. Without it the grid gets its own heading, so the
-                        page never runs from its H1 straight into H3s. */}
-                    {copy.packageSection && (
-                        <>
-                            <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-                                {copy.packageSection.eyebrow}
-                            </p>
-                            <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '8px' }}>
-                                {copy.packageSection.heading}
-                            </h2>
-                            <p style={{ fontSize: '15px', color: '#5A4A42', textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px', lineHeight: 1.6 }}>
-                                {copy.packageSection.intro}
-                            </p>
-                        </>
+/* ═══════════════════════════════════════════════════════════════════════
+   1. HERO, on cream: the words beside a shape wall (a leaf tint circle with
+   the wallet drawing and a leaf green half circle, then the urgent care
+   scene in a true arch). While the promo runs the promo card below holds
+   the page's first button; once it is gone the hero carries one, or the
+   first button would sit below the whole feature grid.
+   ═══════════════════════════════════════════════════════════════════════ */
+function HeroSection({ copy }: { copy: PricingPageCopy }) {
+    return (
+        <section className="pr-hero" aria-labelledby="pr-hero-heading">
+            <div className="pr-col pr-hero__grid">
+                <div className="pr-hero__words">
+                    <h1 id="pr-hero-heading" className="pr-hero__h1">{copy.headline}</h1>
+                    <p className="pr-tag">{copy.eyebrow}</p>
+                    <p className="pr-hero__lede">{copy.sub}</p>
+                    {!copy.promoActive && (
+                        <div className="pr-hero__actions">
+                            <Link href="/post-job" className="pr-btn pr-btn--berry">
+                                {copy.postCta} <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" />
+                            </Link>
+                        </div>
                     )}
-                    <div className="bento-grid" style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(12, 1fr)',
-                        gridTemplateRows: 'auto',
-                        gap: '14px',
-                    }}>
+                </div>
 
-                        {/* ═══ ROW 0: PROMO HERO (full-width 12 cols), promo only ═══ */}
-                        {copy.promoActive && <LaunchPromoCard />}
-
-                        {/* ═══ ROW 1: 60-Day Listing (8 cols) + Featured Badge (4 cols) ═══ */}
-                        <div className="bento-hero-1 emp-bento-card" style={{
-                            ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden',
-                            display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center',
-                        }}>
-                            <div style={{ padding: '32px 28px' }}>
-                                <div style={iconBg}>
-                                    <Calendar size={24} />
-                                </div>
-                                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>{config.durationDays}-Day Listing</h3>
-                                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
-                                    {copy.listingRun}
-                                </p>
-                            </div>
-                            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)', padding: '16px' }}>
-                                <Image src="/images/employers/bento-60day.webp" alt="60-day job listing calendar" width={280} height={200} style={{ width: '100%', maxWidth: '280px', height: 'auto', borderRadius: '12px' }} quality={90} />
-                            </div>
-                        </div>
-
-                        <div className="bento-hero-2 emp-bento-card" style={{
-                            ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden',
-                            display: 'flex', flexDirection: 'column',
-                        }}>
-                            <div style={{ flex: '0 0 auto', background: 'linear-gradient(145deg, #FFFBEB, #FEF3C7)', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <Image src="/images/employers/bento-featured.webp" alt="Featured badge on job listing" width={200} height={140} style={{ width: '100%', maxWidth: '200px', height: 'auto', borderRadius: '10px' }} quality={90} />
-                            </div>
-                            <div style={{ padding: '24px 22px', flex: 1 }}>
-                                <div style={iconBg}>
-                                    <Star size={22} />
-                                </div>
-                                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: '0 0 6px' }}>Featured Badge</h3>
-                                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: 0, lineHeight: 1.5 }}>
-                                    Stand out with a prominent Featured tag on your listing and in search results.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* ═══ ROW 2: 4 compact cards ═══ */}
-                        <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-                            <div style={iconBgCentered}>
-                                <TrendingUp size={22} />
-                            </div>
-                            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Top Search Placement</h3>
-                            <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Featured listings rank higher, which means more visibility and more clicks.</p>
-                        </div>
-
-                        <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-                            <div style={iconBgCentered}>
-                                <Mail size={22} />
-                            </div>
-                            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Daily Job Alerts</h3>
-                            <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Highlighted in daily email digests to opted-in {brand.niche.short}s.</p>
-                        </div>
-
-                        <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-                            <div style={iconBgCentered}>
-                                <Users size={22} />
-                            </div>
-                            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</h3>
-                            <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>View full profiles: contact info, resume, and LinkedIn.</p>
-                        </div>
-
-                        <div className="emp-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-                            <div style={iconBgCentered}>
-                                <Briefcase size={22} />
-                            </div>
-                            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>{config.limits.inmailsPerPosting} InMails</h3>
-                            <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Message candidates directly, with no guessing at email addresses.</p>
-                        </div>
-
-                        {/* ═══ ROW 3: Analytics (12 cols full-width) ═══ */}
-                        <div className="bento-hero-3 emp-bento-card" style={{
-                            ...clayCard, gridColumn: 'span 12', padding: '0', overflow: 'hidden',
-                            display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center',
-                        }}>
-                            <div style={{ padding: '32px 28px' }}>
-                                <div style={iconBg}>
-                                    <BarChart3 size={24} />
-                                </div>
-                                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>Live Analytics</h3>
-                                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
-                                    Track views, clicks, and applications in real time. See exactly where your candidates come from.
-                                </p>
-                            </div>
-                            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(145deg, #FFF7ED, #FFEDD5)', padding: '16px' }}>
-                                <Image src="/images/employers/bento-analytics.webp" alt="Analytics dashboard with charts" width={280} height={200} style={{ width: '100%', maxWidth: '280px', height: 'auto', borderRadius: '12px' }} quality={90} />
-                            </div>
-                        </div>
-
+                {/* The shape wall, left out on a phone. Nothing is laid over
+                    the picture. */}
+                <div className="pr-wall" data-phone-hide="">
+                    <div className="pr-hero__frame">
+                        <Image
+                            src="/images/berry/scenes/urgent-care.webp"
+                            alt="Watercolour of a clinician in teal scrubs, clipboard in hand, talking with a patient seated on an exam table"
+                            fill
+                            priority
+                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 400px, (max-width: 1560px) 30vw, 460px"
+                            className="pr-hero__scene"
+                        />
                     </div>
-                </section>
+                    <div className="pr-wall__round" aria-hidden="true">
+                        <BerryIcon name="wallet" size={120} />
+                    </div>
+                    <div className="pr-wall__half" aria-hidden="true" />
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/**
+ * The launch-promo card: $0 a post through config.promoEndsLabel and the
+ * free CTA. The page renders it only while copy.promoActive, so nothing on
+ * /pricing offers a free post once the promo has ended. A white ticket: the
+ * price stub, a perforation, then what every post gets on ruled lines.
+ */
+function LaunchPromoCard() {
+    return (
+        <div className="bento-pricing-hero pr-promo">
+            <div className="pr-promo__stub">
+                <p className="pr-promo__tag">Launch Promo</p>
+                <p className="pr-promo__price">
+                    <span className="pr-promo__amount">$0</span>
+                    <span className="pr-promo__unit">/post</span>
+                </p>
+                <p className="pr-promo__terms">Every post, through {config.promoEndsLabel}. No card required.</p>
+                <p className="pr-promo__renewal">
+                    <strong>{RENEWAL_LINE}</strong>
+                </p>
+                <Link href="/post-job" className="pr-btn pr-btn--berry">
+                    Post a Job: Free <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" />
+                </Link>
             </div>
 
-            {/* ═══════════════════════════════════════════════════════════════
-                SECTION 2: THE LADDER — the two post cards and the 5-post pack,
-                same features on every rung (announced for
-                config.ladderStartsLabel while the promo runs, the current
-                price afterwards)
-                ═══════════════════════════════════════════════════════════════ */}
-            <section style={{ background: '#FFF', padding: '80px 20px' }}>
-                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-                        {copy.ladderEyebrow}
-                    </p>
-                    <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '8px' }}>
-                        {copy.ladderHeading}
-                    </h2>
-                    <p style={{ fontSize: '15px', color: '#5A4A42', textAlign: 'center', maxWidth: '640px', margin: '0 auto 12px', lineHeight: 1.6 }}>
-                        {copy.ladderIntro}
-                    </p>
-                    <p style={{ fontSize: '13px', color: '#7A6A62', textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px', lineHeight: 1.6 }}>
-                        {copy.ladderNote}
-                    </p>
+            <div className="pr-promo__body">
+                <h2 id="pr-promo-heading" className="pr-promo__title">Full Package on Every Post</h2>
+                <p className="pr-promo__intro">No tiers. No downgrades. Whether promo, intro, or featured, you get everything.</p>
+                <ul className="pricing-hero-list pr-checks">
+                    {[
+                        `${config.durationDays}-day listing`,
+                        '★ Featured badge',
+                        'Top search placement',
+                        'Highlighted in job alerts',
+                        `${config.limits.candidateUnlocksPerPosting} candidate unlocks`,
+                        `${config.limits.inmailsPerPosting} InMails`,
+                        'Full analytics dashboard',
+                        'Up to 5 screening questions',
+                    ].map((feat) => (
+                        <li key={feat}>
+                            <span className="pr-checks__tick" aria-hidden="true"><Check size={15} strokeWidth={2.6} /></span>
+                            {feat}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+}
 
-                    <div className="pricing-ladder-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px', alignItems: 'stretch' }}>
-                        {ladder.map((rung) => (
-                            <div
-                                key={rung.key}
-                                className="emp-bento-card"
-                                style={{
-                                    ...clayCard,
-                                    padding: '30px 26px 26px',
-                                    display: 'flex', flexDirection: 'column',
-                                    ...(rung.featured
-                                        ? { background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)', border: '2px solid rgba(190,24,93,0.2)' }
-                                        : {}),
-                                }}
-                            >
-                                <div style={{ ...iconBg, ...(rung.featured ? { background: 'rgba(190,24,93,0.1)', color: '#BE185D' } : {}) }}>
-                                    {rung.icon}
-                                </div>
-                                <h3 style={{ fontSize: '16px', fontWeight: 800, color: rung.featured ? '#831843' : '#1A2E35', margin: '0 0 8px' }}>{rung.name}</h3>
-                                <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '8px' }}>
-                                    <span style={{ fontSize: '40px', fontWeight: 800, color: '#831843', lineHeight: 1 }}>{rung.price}</span>
-                                    <span style={{ fontSize: '14px', color: '#BE185D', fontWeight: 500 }}>{rung.unit}</span>
-                                </div>
-                                <p style={{ fontSize: '13.5px', color: '#1A2E35', fontWeight: 600, margin: '0 0 8px', lineHeight: 1.5 }}>{rung.blurb}</p>
-                                <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: '0 0 20px', lineHeight: 1.55, flex: 1 }}>{rung.note}</p>
-                                {rung.cta}
-                            </div>
-                        ))}
+/** A feature of the package: its drawing, its name and what it does. */
+function Feature({ className, icon, title, children }: { className: string; icon: BerryIconName; title: ReactNode; children: ReactNode }) {
+    return (
+        <div className={className}>
+            <span className="pr-tile__icon" aria-hidden="true">
+                <BerryIcon name={icon} size={64} />
+            </span>
+            <div className="pr-tile__words">
+                <h3 className="pr-tile__title">{title}</h3>
+                <p className="pr-tile__text">{children}</p>
+            </div>
+        </div>
+    );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   2. THE FULL PACKAGE, on blush. While the promo runs the promo card leads
+   the grid and holds its heading and the page's first button; afterwards
+   the grid gets a heading of its own, so the page never runs from its H1
+   straight into H3s. The listing card stands beside a ruled sheet of the
+   other six features.
+   ═══════════════════════════════════════════════════════════════════════ */
+function PackageSection({ copy }: { copy: PricingPageCopy }) {
+    return (
+        <section className="pr-package" aria-labelledby={copy.packageSection ? 'pr-package-heading' : 'pr-promo-heading'}>
+            <div className="pr-col">
+                {copy.packageSection && (
+                    <div className="pr-head pr-package__head">
+                        <h2 id="pr-package-heading" className="pr-h2">{copy.packageSection.heading}</h2>
+                        <p className="pr-lede">{copy.packageSection.intro}</p>
+                    </div>
+                )}
+                <div className="bento-grid">
+                    {copy.promoActive && <LaunchPromoCard />}
+
+                    <Feature className="pr-tile pr-tile--listing" icon="calendar" title={<>{config.durationDays}-Day Listing</>}>
+                        {copy.listingRun}
+                    </Feature>
+                    <Feature className="pr-tile pr-tile--badge" icon="star" title="Featured Badge">
+                        Stand out with a prominent Featured tag on your listing and in search results.
+                    </Feature>
+                    <Feature className="pr-tile pr-tile--search" icon="trend-up" title="Top Search Placement">
+                        Featured listings rank higher, which means more visibility and more clicks.
+                    </Feature>
+                    <Feature className="pr-tile pr-tile--alerts" icon="mail" title="Daily Job Alerts">
+                        Highlighted in daily email digests to opted-in {brand.niche.short}s.
+                    </Feature>
+                    <Feature className="pr-tile pr-tile--unlocks" icon="resume" title={<>{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</>}>
+                        View full profiles: contact info, resume, and LinkedIn.
+                    </Feature>
+                    <Feature className="pr-tile pr-tile--inmails" icon="message" title={<>{config.limits.inmailsPerPosting} InMails</>}>
+                        Message candidates directly, with no guessing at email addresses.
+                    </Feature>
+                    <Feature className="pr-tile pr-tile--analytics" icon="chart" title="Live Analytics">
+                        Track views, clicks, and applications in real time. See exactly where your candidates come from.
+                    </Feature>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   3. THE LADDER, on white: the two post rungs and the 5-post pack as a
+   ruled rate card, the same features on every rung (announced for
+   config.ladderStartsLabel while the promo runs, the current price
+   afterwards). The pack is the lead rung: its own blush row, the largest
+   price and the berry button.
+   ═══════════════════════════════════════════════════════════════════════ */
+function LadderSection({ copy, ladder }: { copy: PricingPageCopy; ladder: readonly Rung[] }) {
+    return (
+        <section className="pr-ladder" aria-labelledby="pr-ladder-heading">
+            <div className="pr-col">
+                <div className="pr-head">
+                    <div className="pr-head__titles">
+                        <p className="pr-chip">{copy.ladderEyebrow}</p>
+                        <h2 id="pr-ladder-heading" className="pr-h2">{copy.ladderHeading}</h2>
+                    </div>
+                    <div className="pr-head__aside">
+                        <p className="pr-lede">{copy.ladderIntro}</p>
+                        <p className="pr-ladder__note">{copy.ladderNote}</p>
                     </div>
                 </div>
-            </section>
 
-            {/* ═══════════════════════════════════════════════════════════════
-                SECTION 3: COMPARISON + CTA (split screen, same as employer)
-                ═══════════════════════════════════════════════════════════════ */}
-            <section style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)', padding: '80px 20px' }}>
-                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-                        Why Switch
-                    </p>
-                    <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 36px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '44px' }}>
-                        How We Compare
-                    </h2>
+                <div className="pricing-ladder-grid">
+                    {ladder.map((rung) => (
+                        <div key={rung.key} className={rung.featured ? 'pr-rung pr-rung--lead' : 'pr-rung'}>
+                            <span className="pr-rung__icon" aria-hidden="true">
+                                <BerryIcon name={rung.icon} size={64} />
+                            </span>
+                            <h3 className="pr-rung__name">{rung.name}</h3>
+                            <p className="pr-rung__price">
+                                <span className="pr-rung__amount">{rung.price}</span>
+                                <span className="pr-rung__unit">{rung.unit}</span>
+                            </p>
+                            <p className="pr-rung__blurb">{rung.blurb}</p>
+                            <p className="pr-rung__note">{rung.note}</p>
+                            {rung.cta && <div className="pr-rung__cta">{rung.cta}</div>}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
 
-                    {/* Split: Table (left) + CTA Card (right) */}
-                    <div className="emp-compare-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '24px', alignItems: 'start' }}>
+/** A comparison cell: a tick, "Partial", or a cross, each with its words for a screen reader. */
+function ComparisonCell({ value, isUs }: { value: ComparisonRow['us']; isUs: boolean }) {
+    if (value === true) return (
+        <>
+            <Check size={17} strokeWidth={2.6} aria-hidden="true" className={isUs ? 'pr-yes pr-yes--us' : 'pr-yes'} />
+            <span className="sr-only">Included</span>
+        </>
+    );
+    if (value === 'partial') return <span className="pr-partial">Partial</span>;
+    return (
+        <>
+            <X size={16} aria-hidden="true" className="pr-no" />
+            <span className="sr-only">Not offered</span>
+        </>
+    );
+}
 
-                        {/* LEFT — Comparison Table */}
-                        <div className="emp-compare-table" style={{ ...clayCard, padding: '0', overflow: 'hidden' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', tableLayout: 'fixed' }}>
+/* ═══════════════════════════════════════════════════════════════════════
+   4. HOW WE COMPARE, on leaf tint: the ruled table on a white paper card
+   beside the call to action, the page's one berry surface.
+   ═══════════════════════════════════════════════════════════════════════ */
+function CompareSection({ copy, comparisonRows }: { copy: PricingPageCopy; comparisonRows: ComparisonRow[] }) {
+    return (
+        <section className="pr-compare-wrap" aria-labelledby="pr-compare-heading">
+            <div className="pr-col">
+                <h2 id="pr-compare-heading" className="pr-h2">How We Compare</h2>
+
+                <div className="emp-compare-grid pr-compare">
+                    <div className="emp-compare-table pr-table-card">
+                        <div className="pr-table-scroll">
+                            <table className="pr-table" aria-labelledby="pr-compare-heading">
                                 <thead>
-                                    <tr style={{ background: 'linear-gradient(135deg, rgba(190,24,93,0.08), rgba(190,24,93,0.02))' }}>
-                                        <th style={{ width: '40%', padding: '16px 24px', textAlign: 'left', fontWeight: 600, color: '#64748B', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Feature</th>
-                                        <th style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 800, color: '#BE185D', borderBottom: '2px solid rgba(190,24,93,0.2)', fontSize: '12px' }}>{brand.name}</th>
-                                        <th style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 600, color: '#94A3B8', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px' }}>Indeed</th>
-                                        <th style={{ width: '20%', padding: '16px 16px', textAlign: 'center', fontWeight: 600, color: '#94A3B8', borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '12px' }}>LinkedIn</th>
+                                    <tr>
+                                        <th scope="col" className="pr-table__feature-head">Feature</th>
+                                        <th scope="col" className="pr-table__us-head">{brand.name}</th>
+                                        <th scope="col">Indeed</th>
+                                        <th scope="col">LinkedIn</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {comparisonRows.map((row, i) => {
-                                        const renderCell = (val: true | false | 'partial', isUs: boolean) => {
-                                            if (val === true) return <Check size={16} style={{ color: isUs ? '#BE185D' : '#94A3B8', display: 'block', margin: '0 auto' }} />;
-                                            if (val === 'partial') return <span style={{ fontSize: '11px', color: '#F59E0B', fontWeight: 600 }}>Partial</span>;
-                                            return <X size={16} style={{ color: '#D1D5DB', display: 'block', margin: '0 auto' }} />;
-                                        };
-                                        return (
-                                            <tr key={row.feature} style={{ background: i % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.015)' }}>
-                                                <td style={{ padding: '12px 24px', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
-                                                    <span style={{ color: '#1A2E35', fontWeight: 500 }}>{row.feature}</span>
-                                                    {row.note && <span style={{ display: 'block', fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>{row.note}</span>}
-                                                </td>
-                                                <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)', background: 'rgba(190,24,93,0.03)' }}>
-                                                    {renderCell(row.us, true)}
-                                                </td>
-                                                <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
-                                                    {renderCell(row.indeed, false)}
-                                                </td>
-                                                <td style={{ padding: '12px 16px', textAlign: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
-                                                    {renderCell(row.linkedin, false)}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
+                                    {comparisonRows.map((row) => (
+                                        <tr key={row.feature}>
+                                            <th scope="row">
+                                                <span className="pr-table__feature">{row.feature}</span>
+                                                {row.note && <span className="pr-table__note">{row.note}</span>}
+                                            </th>
+                                            <td className="pr-table__us">
+                                                <ComparisonCell value={row.us} isUs />
+                                            </td>
+                                            <td>
+                                                <ComparisonCell value={row.indeed} isUs={false} />
+                                            </td>
+                                            <td>
+                                                <ComparisonCell value={row.linkedin} isUs={false} />
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        {/* RIGHT — Vertical CTA Card (image top, content bottom) */}
-                        <div style={{
-                            ...clayCard, padding: '0', overflow: 'hidden',
-                            display: 'flex', flexDirection: 'column',
-                        }}>
-                            <div style={{
-                                background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                                padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
-                                {/* Exact-DPR ladder (scripts/regen-image-ladders.mjs) so the
-                                    browser paints 1:1 physical pixels at every display
-                                    scaling — same asset + pattern as the /for-employers CTA
-                                    card (the old Supabase cta-illustration.webp 400s). */}
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    src="/images/employers/cta-illustration-v2-520.webp"
-                                    srcSet={[260, 325, 390, 455, 520, 585, 650, 780]
-                                        .map((w) => `/images/employers/cta-illustration-v2-${w}.webp ${w}w`)
-                                        .join(', ')}
-                                    sizes="260px"
-                                    alt={`Successful ${brand.niche.short} hiring celebration`}
-                                    width={260} height={260}
-                                    style={{ width: '100%', maxWidth: '260px', height: 'auto', borderRadius: '14px', display: 'block' }}
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                            </div>
-                            <div style={{ padding: '28px 24px' }}>
-                                <h3 className="font-lora" style={{
-                                    fontSize: '20px', fontWeight: 700,
-                                    color: '#1A2E35', margin: '0 0 10px',
-                                }}>
-                                    Ready to Hire Your{' '}
-                                    <span style={{ color: '#BE185D' }}>Next {brand.niche.short}</span>?
-                                </h3>
-                                <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: '0 0 20px' }}>
-                                    {copy.ctaBlurb}
-                                </p>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                    <Link href="/post-job" className="emp-cta-primary" style={{ ...ctaPrimary, borderRadius: '12px', padding: '12px 24px' }}>
-                                        {copy.postCta} <ArrowRight size={15} />
-                                    </Link>
-                                    <Link href="/contact" className="emp-cta-secondary" style={{ ...ctaSecondary, borderRadius: '12px', padding: '12px 24px' }}>
-                                        Contact Sales
-                                    </Link>
-                                </div>
-                            </div>
+                    <div className="pr-cta">
+                        <span className="pr-cta__mark" aria-hidden="true"><BerryIcon name="practitioner" size={76} /></span>
+                        <h3 className="pr-cta__title">
+                            Ready to Hire Your{' '}
+                            <span className="pr-cta__accent">Next {brand.niche.short}</span>?
+                        </h3>
+                        <p className="pr-cta__text">
+                            {copy.ctaBlurb}
+                        </p>
+                        <div className="pr-cta__actions">
+                            <Link href="/post-job" className="pr-btn pr-btn--light">
+                                {copy.postCta} <ArrowUpRight size={18} className="pr-btn__arrow" aria-hidden="true" />
+                            </Link>
+                            <Link href="/contact" className="pr-btn pr-btn--ghost">
+                                Contact Sales
+                            </Link>
                         </div>
-
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
+    );
+}
 
-            {/* ═══════════════════════════════════════════════════════════════
-                SECTION 4: FAQ
-                ═══════════════════════════════════════════════════════════════ */}
-            <section style={{ padding: '80px 16px', background: '#FFF' }}>
-                <div style={{ maxWidth: '700px', margin: '0 auto' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-                        Common Questions
-                    </p>
-                    <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '32px' }}>Frequently Asked Questions</h2>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {faqs.map(({ q, a }) => (
-                            <details key={q} style={{ ...clayCard, padding: 0, overflow: 'hidden' }}>
-                                <summary style={{
-                                    padding: '18px 24px', cursor: 'pointer',
-                                    display: 'flex', alignItems: 'center', gap: '12px',
-                                    fontSize: '15px', fontWeight: 600, color: '#1A2E35', listStyle: 'none',
-                                }}>
-                                    <div style={{ ...clayIconWrap('linear-gradient(145deg, #BE185D, #9D174D)') }}>
-                                        <HelpCircle size={14} color="#fff" />
-                                    </div>
-                                    {q}
-                                </summary>
-                                <div style={{ padding: '0 24px 18px 64px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>{a}</div>
-                            </details>
-                        ))}
+/* ═══════════════════════════════════════════════════════════════════════
+   5. FAQ, on cream (renders from `faqs`, the same array that feeds the
+   FAQPage JSON-LD above): the heading and a speech bubble on the left, the
+   questions on ruled lines on the right; the open question lifts onto a
+   white card, and the first one starts open.
+   ═══════════════════════════════════════════════════════════════════════ */
+function FaqSection({ faqs }: { faqs: readonly PricingFaq[] }) {
+    return (
+        <section className="pr-faq-wrap" aria-labelledby="pr-faq-heading">
+            <div className="pr-col pr-faq">
+                <div className="pr-faq__side">
+                    <h2 id="pr-faq-heading" className="pr-h2">Frequently Asked Questions</h2>
+                    <div className="pr-faq__bubble" aria-hidden="true">
+                        <BerryIcon name="question" size={120} />
                     </div>
                 </div>
-            </section>
-
-            {/* ═══ Responsive + Hover ═══ */}
-            <style>{`
-                .emp-cta-primary {
-                    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
-                }
-                .emp-cta-primary:hover {
-                    transform: translateY(-3px);
-                    box-shadow: 0 10px 32px rgba(190,24,93,0.35), inset 1px 1px 2px rgba(255,255,255,0.2) !important;
-                    filter: brightness(1.05);
-                }
-                .emp-cta-secondary {
-                    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-                }
-                .emp-cta-secondary:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
-                    border-color: rgba(190,24,93,0.3) !important;
-                }
-                .emp-bento-card {
-                    transition: transform 0.3s ease, box-shadow 0.3s ease;
-                }
-                .emp-bento-card:hover {
-                    transform: translateY(-4px);
-                    box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important;
-                }
-                .emp-compare-table tr {
-                    transition: background 0.2s ease;
-                }
-                .emp-compare-table tbody tr:hover {
-                    background: rgba(190,24,93,0.04) !important;
-                }
-
-                @media (max-width: 768px) {
-                    .emp-compare-grid { grid-template-columns: 1fr !important; }
-                    .pricing-ladder-grid { grid-template-columns: 1fr !important; }
-                    .bento-grid { grid-template-columns: 1fr !important; }
-                    .bento-hero-1, .bento-hero-2, .bento-hero-3, .bento-pricing-hero {
-                        grid-column: span 1 !important;
-                    }
-                    .bento-hero-1, .bento-hero-3 {
-                        grid-template-columns: 1fr !important;
-                    }
-                    .pricing-hero-inner {
-                        grid-template-columns: 1fr !important;
-                    }
-                    .bento-grid > div { grid-column: span 1 !important; }
-                }
-                @media (min-width: 769px) and (max-width: 1024px) {
-                    .bento-grid { grid-template-columns: repeat(6, 1fr) !important; }
-                    .bento-hero-1, .bento-hero-3, .bento-pricing-hero { grid-column: span 6 !important; }
-                    .bento-hero-2 { grid-column: span 6 !important; }
-                    .pricing-hero-inner {
-                        grid-template-columns: 1fr !important;
-                    }
-                    .bento-grid > div:not(.bento-hero-1):not(.bento-hero-2):not(.bento-hero-3):not(.bento-pricing-hero) {
-                        grid-column: span 3 !important;
-                    }
-                }
-            `}</style>
-        </>
+                <div className="pr-faq__list">
+                    {faqs.map(({ q, a }) => (
+                        <details key={q} className="pr-faq__item" open={q === faqs[0].q}>
+                            <summary className="pr-faq__q">
+                                {q}
+                                <span className="pr-faq__mark" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" focusable="false">
+                                        <path d="M5 12h14" />
+                                        <path className="pr-faq__mark-v" d="M12 5v14" />
+                                    </svg>
+                                </span>
+                            </summary>
+                            <div className="pr-faq__a">{a}</div>
+                        </details>
+                    ))}
+                </div>
+            </div>
+        </section>
     );
 }

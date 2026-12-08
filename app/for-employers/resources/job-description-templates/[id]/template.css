@@ -1,0 +1,206 @@
+/*
+ * /for-employers/resources/job-description-templates/[id], beside
+ * ../../resources.css (the hero and its arch reveal, the call to action,
+ * the pills and the row links live there).
+ *
+ *   1. The hero's headline, a size down from the shared one: template names
+ *      run long.
+ *   2. The template, blush: how to use it beside the light bulb drawing,
+ *      then the skeleton on one sheet of white paper laid on the blush
+ *      band. Every [bracketed] prompt is marked on apricot, the way the
+ *      note marks its own "[square brackets]", so the parts to replace
+ *      stand out. The skeleton's typography moved here from the page's
+ *      inline style block.
+ *   4. Back to the library: a text link after the related rows, its arrow
+ *      on a blush round.
+ *
+ * Contrast: ink on apricot 12.3:1; #4E3440 on white 11.1:1 and on blush
+ * 9.2:1; berry on blush 5.2:1 and on white 6.3:1 (#9C134F on hover).
+ */
+
+/* ═══ 1. The hero's headline ═══ */
+.rs-h1.td-h1 {
+  max-width: 13em;
+  font-size: clamp(42px, 4.6vw, 76px);
+}
+
+/* ═══ 2. The template ═══ */
+.rs-col.td-desk {
+  max-width: 940px;
+}
+.td-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: clamp(22px, 2.4vw, 32px);
+}
+.td-note__mat {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-paper);
+}
+.td-note__mat svg {
+  width: 48px;
+  height: 48px;
+}
+.td-note__text {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--be-ink-2);
+}
+.td-link {
+  font-weight: 700;
+  color: var(--be-berry);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 24, 95, 0.4);
+  text-underline-offset: 3px;
+}
+.td-link:hover {
+  color: var(--be-berry-hover);
+  text-decoration-color: currentColor;
+}
+.td-link:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* A prompt to replace, in the note and on the sheet. */
+.jd-prompt {
+  padding: 0 0.2em;
+  border-radius: 5px;
+  background: var(--be-apricot);
+  color: var(--be-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The skeleton: registry HTML (h2, h3, p, ul) on a sheet of paper. */
+.jd-template-body {
+  padding: clamp(28px, 5vw, 72px);
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  box-shadow: var(--be-shadow-card);
+}
+.jd-template-body h2 {
+  margin: 2.2rem 0 0.7rem;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(24px, 2vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+}
+.jd-template-body h2:first-child {
+  margin-top: 0;
+}
+.jd-template-body h3 {
+  margin: 1.8rem 0 0.6rem;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--be-ink);
+}
+.jd-template-body p {
+  margin: 0 0 0.9rem;
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: var(--be-ink-2);
+}
+.jd-template-body ul {
+  margin: 0 0 1.1rem;
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+.jd-template-body li {
+  margin-bottom: 0.45rem;
+  padding-left: 0.2rem;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--be-ink-2);
+}
+.jd-template-body li::marker {
+  color: var(--be-berry);
+}
+
+/* ═══ 4. Back to the library ═══ */
+.td-back {
+  margin-top: clamp(28px, 3vw, 44px);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-berry);
+  text-decoration: none;
+}
+.td-back__arrow {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  color: var(--be-berry);
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.td-back:hover {
+  color: var(--be-berry-hover);
+}
+.td-back:hover .td-back__arrow {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  transform: translateX(-3px);
+}
+.td-back:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 4px;
+}
+
+/* ═══ Phones ═══ */
+@media (max-width: 760px) {
+  .rs-h1.td-h1 {
+    font-size: clamp(36px, 9.6vw, 46px);
+  }
+  .td-note__mat {
+    width: 56px;
+    height: 56px;
+  }
+  .td-note__mat svg {
+    width: 38px;
+    height: 38px;
+  }
+  .jd-template-body {
+    padding: 26px 20px;
+  }
+  .jd-template-body h2 {
+    font-size: 23px;
+  }
+}
+
+/* ═══ Print: the sheet without its shadow ═══ */
+@media print {
+  .jd-template-body {
+    box-shadow: none;
+  }
+}
+
+/* ═══ Reduced motion: the back arrow rests ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .td-back__arrow {
+    transition: none;
+  }
+  .td-back:hover .td-back__arrow {
+    transform: none;
+  }
+}

@@ -10,18 +10,29 @@
  * The post-a-job CTA follows the launch-promo clock (../post-job-cta.ts),
  * read per render; the page re-renders hourly so it switches to the paid
  * ladder without a deploy when the promo ends.
+ *
+ * Berry Editorial (2026-12-08): the hero on cream, its row of setting
+ * chips popping in one after another (hero-chips-row) and each jumping to
+ * its shelf; the library on white, how the templates work above the four
+ * settings as a bento of shelves on blush, leaf tint, apricot and cream,
+ * each under its drawing; the call to action as the page's one berry band.
+ * Shared parts in ../resources.css, the page's own in ./templates.css.
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon from '@/components/berry/BerryIcon';
 import {
   JD_TEMPLATES,
   TEMPLATE_CATEGORY_LABELS,
   type JdTemplateCategory,
 } from '@/lib/jd-templates';
-import { ClipboardList, ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CATEGORY_ICONS } from '../category-icons';
 import { postJobCta } from '../post-job-cta';
+import '../resources.css';
+import './templates.css';
 
 export const revalidate = 3600;
 
@@ -65,7 +76,7 @@ export default function JdTemplateLibraryPage() {
   }));
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
       {/* ItemList derives from the SAME JD_TEMPLATES registry the cards render. */}
       <script
         type="application/ld+json"
@@ -85,91 +96,129 @@ export default function JdTemplateLibraryPage() {
         }}
       />
 
-      {/* Hero */}
-      <section className="py-12 md:py-16 text-white" style={{ background: 'linear-gradient(135deg, #831843, #BE185D)' }}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <ClipboardList className="w-8 h-8" aria-hidden="true" />
+      {/* 1. Hero, cream: the words and a row of setting chips beside a wall
+          of drawings on mats. */}
+      <section className="rs-hero" aria-labelledby="tl-heading">
+        <div className="rs-col">
+          <div className="rs-crumbs">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'For Employers', href: '/for-employers' },
+                { label: 'Resources', href: '/for-employers/resources' },
+                { label: 'Job Description Templates' },
+              ]}
+            />
+          </div>
+          <div className="rs-hero__grid">
+            <div className="rs-hero__words">
+              <h1 id="tl-heading" className="rs-h1">
+                {brand.niche.short} Job Description <em>Templates</em>
+              </h1>
+              <p className="rs-hero__lede">
+                {JD_TEMPLATES.length} setting-specific, bullet-structured skeletons with bracketed prompts marking every detail to customize.
+              </p>
+              {/* hero-chips-row: each setting's chip jumps to its shelf. */}
+              <nav className="tl-chips" aria-label="Template settings">
+                <ul className="tl-chips__list">
+                  {categories.map(({ cat, label, templates }) => (
+                    <li key={cat}>
+                      <a href={`#${cat}`} className="tl-chip">
+                        {label}
+                        <span className="tl-chip__count">
+                          {templates.length}
+                          <span className="sr-only"> templates</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              {brand.niche.short} Job Description Templates
-            </h1>
-            <p className="text-lg md:text-xl text-pink-100">
-              {JD_TEMPLATES.length} setting-specific, bullet-structured skeletons with bracketed prompts marking every detail to customize.
-            </p>
+            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
+              <div className="rs-wall__round rs-mat--blush">
+                <BerryIcon name="document" size={96} />
+              </div>
+              <div className="rs-wall__half rs-mat--green" />
+              <div className="rs-wall__arch rs-mat--apricot">
+                <BerryIcon name="checklist" size={120} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-5xl mx-auto">
-          <Breadcrumbs
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'For Employers', href: '/for-employers' },
-              { label: 'Resources', href: '/for-employers/resources' },
-              { label: 'Job Description Templates' },
-            ]}
-          />
-
-          {/* How the templates work */}
-          <div className="mb-10 rounded-xl p-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <h2 className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>How these templates work</h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+      {/* 2. The library, white: how the templates work, then one shelf per
+          setting, laid out as a bento. */}
+      <section className="rs-band rs-band--white" aria-labelledby="tl-how-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="tl-how-heading" className="rs-h2">
+              How these templates <em>work</em>
+            </h2>
+            <p className="rs-lede">
               Each skeleton follows the same nine-section structure our{' '}
-              <Link href="/for-employers/resources/job-description-guide" className="underline font-medium" style={{ color: 'var(--color-primary)' }}>
+              <Link href="/for-employers/resources/job-description-guide" className="tl-link">
                 job-description guide
               </Link>{' '}
               recommends. Text in [square brackets] is a prompt for you to replace with your actual specifics, such as visit lengths, EHR, schedule, and salary range.
             </p>
           </div>
-
-          {/* Grouped template cards */}
-          {categories.map(({ cat, label, templates }) => (
-            <div key={cat} className="mb-10">
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>{label}</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {templates.map((t) => (
-                  <Link
-                    key={t.id}
-                    href={`/for-employers/resources/job-description-templates/${t.id}`}
-                    className="block rounded-xl p-5 transition-all hover:shadow-md hover:-translate-y-0.5"
-                    style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                  >
-                    <h3 className="font-bold mb-1" style={{ color: 'var(--text-primary)' }}>{t.label}</h3>
-                    <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>{t.summary}</p>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="px-2 py-0.5 rounded-full bg-pink-100 text-pink-800 font-medium">{t.setting}</span>
-                      <span className="px-2 py-0.5 rounded-full font-medium" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>{t.population}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          {/* CTA */}
-          <div
-            className="rounded-xl p-6 md:p-8 text-center"
-            style={{ background: 'linear-gradient(135deg, #FDF2F8, #FCE7F3)', border: '1px solid rgba(190,24,93,0.2)' }}
-          >
-            <h2 className="text-xl md:text-2xl font-bold mb-2" style={{ color: '#831843' }}>
-              Use a template in your posting
-            </h2>
-            <p className="text-sm mb-5 max-w-lg mx-auto" style={{ color: '#9D174D' }}>
-              Open the post-job form and pick any of these {JD_TEMPLATES.length} starters from the description editor, and your practice name and location fill in automatically. {cta.price}
-            </p>
-            <Link
-              href="/post-job"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-white"
-              style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-            >
-              {cta.button} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+          <div className="tl-bento">
+            {categories.map(({ cat, label, templates }) => (
+              <section key={cat} id={cat} className={`tl-shelf tl-shelf--${cat}`} aria-labelledby={`tl-${cat}-heading`}>
+                <div className="tl-shelf__head">
+                  <span className="tl-shelf__mat" aria-hidden="true">
+                    <BerryIcon name={CATEGORY_ICONS[cat]} size={56} />
+                  </span>
+                  <h2 id={`tl-${cat}-heading`} className="tl-shelf__name">{label}</h2>
+                </div>
+                <ul className="tl-shelf__list">
+                  {templates.map((t) => (
+                    <li key={t.id} className="tl-shelf__item">
+                      <Link href={`/for-employers/resources/job-description-templates/${t.id}`} className="tl-item">
+                        <div className="tl-item__words">
+                          <h3 className="tl-item__title">{t.label}</h3>
+                          <p className="tl-item__summary">{t.summary}</p>
+                          <div className="tl-item__chips">
+                            <span className="tl-item__chip">{t.setting}</span>
+                            <span className="tl-item__chip">{t.population}</span>
+                          </div>
+                        </div>
+                        <span className="tl-item__arrow" aria-hidden="true">
+                          <ArrowUpRight size={20} strokeWidth={2.4} />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* 3. CTA, the page's one berry band. */}
+      <section className="rs-band rs-band--berry" aria-labelledby="tl-cta-heading">
+        <div className="rs-col rs-cta__grid">
+          <div className="rs-cta__words">
+            <h2 id="tl-cta-heading" className="rs-h2">
+              Use a template in your <em>posting</em>
+            </h2>
+            <p className="rs-cta__text">
+              Open the post-job form and pick any of these {JD_TEMPLATES.length} starters from the description editor, and your practice name and location fill in automatically. {cta.price}
+            </p>
+            <div className="rs-cta__actions">
+              <Link href="/post-job" className="rs-btn rs-btn--light">
+                {cta.button} <ArrowUpRight size={18} className="rs-btn__arrow" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
+            <BerryIcon name="send" size={120} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -25,12 +25,22 @@
  * label of the other resources pages (../post-job-cta.ts), read per render:
  * "Post a Job: Free" while the launch promo runs, "Post a Job" once it has
  * ended. The page re-renders hourly so the label switches without a deploy.
+ *
+ * Berry Editorial (2026-12-08): the hero on cream with the job description
+ * drawing in an arch and a pen line drawn under "Description"; the duties
+ * on white; the nine sections as one numbered sheet on blush; the title
+ * formula on white; the five mistakes on cream; the template call to
+ * action as the page's one berry band; the questions on white; related
+ * reading as arrow rows on blush. Shared parts in ../resources.css, the
+ * page's own in ./jd-guide.css. The duties heading carries no coloured
+ * word: tests/seo/jd-trio-recruiters-faq-2026-12.test.ts pins its text.
  */
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { JD_TEMPLATES } from '@/lib/jd-templates';
 import {
   BLS_APRN_DUTIES,
@@ -40,10 +50,11 @@ import {
   DUTIES_PAGE_MODIFIED,
   DUTIES_READ_ON,
 } from '@/lib/bls-aprn-duties';
-import {
-  PenLine, CheckCircle, XCircle, ArrowRight, ClipboardList,
-} from 'lucide-react';
+import { ArrowUpRight, Check, X } from 'lucide-react';
 import { postJobCta } from '../post-job-cta';
+import RelatedRow from '../related-row';
+import '../resources.css';
+import './jd-guide.css';
 
 // Without this the page is fully static: built once, it would keep the
 // button's promo label until the next deploy. The metadata names no price,
@@ -178,6 +189,9 @@ const COMMON_MISTAKES = [
   },
 ] as const;
 
+/** The drawing on the lead mistake's card: the first mistake is hiding the salary. */
+const LEAD_MISTAKE_ICON: BerryIconName = 'pay-transparency';
+
 // FAQPage JSON-LD derives from this SAME array the visible FAQ renders.
 const FAQS = [
   {
@@ -207,7 +221,7 @@ export default function JobDescriptionGuidePage() {
   // Decided per render, never at module load (lib/pricing-copy.ts).
   const cta = postJobCta(new Date());
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -240,209 +254,257 @@ export default function JobDescriptionGuidePage() {
         }}
       />
 
-      {/* Hero */}
-      <section className="py-12 md:py-16 text-white" style={{ background: 'linear-gradient(135deg, #831843, #BE185D)' }}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <PenLine className="w-8 h-8" aria-hidden="true" />
+      {/* 1. Hero, cream: the words beside a wall of drawings on mats; a pen
+          line draws itself under "Description" (hero-squiggle-draw). */}
+      <section className="rs-hero" aria-labelledby="jg-heading">
+        <div className="rs-col">
+          <div className="rs-crumbs">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'For Employers', href: '/for-employers' },
+                { label: 'Resources', href: '/for-employers/resources' },
+                { label: 'Job Description Guide' },
+              ]}
+            />
+          </div>
+          <div className="rs-hero__grid">
+            <div className="rs-hero__words">
+              <h1 id="jg-heading" className="rs-h1">
+                Writing {NICHE_ARTICLE} {brand.niche.short} Job{' '}
+                <em className="rs-squiggle-word">
+                  Description
+                  <svg className="rs-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
+                    <path pathLength={1} d="M3 12 C 30 4, 52 16, 80 9 S 130 4, 156 11 S 186 13, 197 6" />
+                  </svg>
+                </em>
+              </h1>
+              <p className="rs-tag">
+                Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+              </p>
+              <p className="rs-hero__lede">
+                The section-by-section structure that qualified {brand.niche.descriptor}s actually respond to, and the mistakes that make them skip your posting.
+              </p>
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              Writing {NICHE_ARTICLE} {brand.niche.short} Job Description
-            </h1>
-            <p className="text-sm text-pink-200 mb-4">
-              Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
-            </p>
-            <p className="text-lg md:text-xl text-pink-100">
-              The section-by-section structure that qualified {brand.niche.descriptor}s actually respond to, and the mistakes that make them skip your posting.
-            </p>
+            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
+              <div className="rs-wall__round rs-mat--leaf">
+                <BerryIcon name="lightbulb" size={96} />
+              </div>
+              <div className="rs-wall__half rs-mat--apricot" />
+              <div className="rs-wall__arch rs-mat--blush">
+                <BerryIcon name="job-description" size={120} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-4xl mx-auto">
-          <Breadcrumbs
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'For Employers', href: '/for-employers' },
-              { label: 'Resources', href: '/for-employers/resources' },
-              { label: 'Job Description Guide' },
-            ]}
-          />
-
-          {/* Duties (rank #1 build, 2026-12-04): what the role involves, in the
-              Bureau of Labor Statistics' own words, dated and linked. */}
-          <div className="mb-10" id="duties">
-            <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+      {/* 2. Duties, white (rank #1 build, 2026-12-04): what the role involves,
+          in the Bureau of Labor Statistics' own words, dated and linked. The
+          heading and BLS's lead-in sit beside the list; the scope note and
+          the source sit under them, after the list in reading order. */}
+      <section className="rs-band rs-band--white" aria-labelledby="jg-duties-heading">
+        <div className="rs-col jg-duties" id="duties">
+          <div className="jg-duties__head">
+            <h2 id="jg-duties-heading" className="rs-h2">
               {brand.niche.long} Duties
             </h2>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+            <p className="jg-duties__lead">
               Build the responsibilities section from what the role actually involves. The Bureau of Labor Statistics
               groups {brand.niche.descriptor}s with the other advanced practice registered nurses and lists their duties
               this way: &ldquo;{BLS_APRN_DUTIES_LEAD}&rdquo;
             </p>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
-              {BLS_APRN_DUTIES.map((duty) => (
-                <li key={duty} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                  <CheckCircle className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: '#BE185D' }} aria-hidden="true" />
-                  <span>{duty}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
+          </div>
+          <ul className="jg-duties__list">
+            {BLS_APRN_DUTIES.map((duty) => (
+              <li key={duty} className="jg-duty">
+                <span className="jg-duty__tick" aria-hidden="true">
+                  <Check size={15} strokeWidth={2.8} />
+                </span>
+                <span>{duty}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="jg-duties__foot">
+            <p className="jg-duties__scope">
               Which of these {NICHE_ARTICLE} {brand.niche.short} may do alone, and under what agreement, is set by each state, so name
               the practice model in the posting and check the{' '}
-              <Link href="/scope-of-practice" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+              <Link href="/scope-of-practice" className="jg-link">
                 scope of practice rules by state
               </Link>
               .
             </p>
-            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <p className="jg-duties__source">
               Source:{' '}
-              <a href={BLS_APRN_DUTIES_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>
+              <a href={BLS_APRN_DUTIES_URL} target="_blank" rel="noopener noreferrer" className="jg-link jg-link--quiet">
                 {BLS_APRN_DUTIES_SOURCE}
               </a>
               , What They Do, last modified {longDate(DUTIES_PAGE_MODIFIED)}, read {longDate(DUTIES_READ_ON)}.
             </p>
           </div>
+        </div>
+      </section>
 
-          {/* Anatomy */}
-          <div className="mb-10">
-            <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-              The Anatomy of a Strong {brand.niche.short} Job Description
+      {/* 3. Anatomy, blush: the nine sections as one numbered sheet. */}
+      <section className="rs-band rs-band--blush" aria-labelledby="jg-anatomy-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="jg-anatomy-heading" className="rs-h2">
+              The Anatomy of a Strong {brand.niche.short} Job <em>Description</em>
             </h2>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
+            <p className="rs-lede">
               Nine sections, in this order: the same structure every skeleton in our template library uses.
             </p>
-            <ol className="space-y-4">
-              {JD_ANATOMY.map((item, i) => (
-                <li
-                  key={item.section}
-                  className="rounded-xl p-5 md:p-6 flex gap-4"
-                  style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                >
-                  <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm text-white"
-                    style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>{item.section}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{item.advice}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
+          <ol className="jg-sheet">
+            {JD_ANATOMY.map((item, i) => (
+              <li key={item.section} className="jg-sheet__row">
+                <span className="jg-sheet__num" aria-hidden="true">{i + 1}</span>
+                <h3 className="jg-sheet__name">{item.section}</h3>
+                <p className="jg-sheet__advice">{item.advice}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-          {/* Title formula */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>The Job Title Formula</h2>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-              Credential + population focus or specialty + setting + location. The title is a search query target first and a headline second.
+      {/* 4. Title formula, white: the formula's parts, then what goes in the
+          title beside what stays out of it. */}
+      <section className="rs-band rs-band--white" aria-labelledby="jg-title-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="jg-title-heading" className="rs-h2">
+              The Job Title <em>Formula</em>
+            </h2>
+          </div>
+          <div className="jg-formula">
+            <p className="jg-formula__line">
+              <span className="jg-formula__part">Credential</span> +{' '}
+              <span className="jg-formula__part">population focus or specialty</span> +{' '}
+              <span className="jg-formula__part">setting</span> +{' '}
+              <span className="jg-formula__part">location</span>.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <h3 className="font-semibold mb-3 text-green-600">Put in the title</h3>
-                <ul className="space-y-2">
-                  {TITLE_DOS.map((item) => (
-                    <li key={item} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                      <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-semibold mb-3 text-red-500">Keep out of the title</h3>
-                <ul className="space-y-2">
-                  {TITLE_DONTS.map((item) => (
-                    <li key={item} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                      <XCircle className="h-4 w-4 text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <p className="jg-formula__note">
+              The title is a search query target first and a headline second.
+            </p>
+          </div>
+          <div className="jg-split">
+            <div className="jg-split__side jg-split__side--in">
+              <h3 className="jg-split__title">Put in the title</h3>
+              <ul className="jg-split__list">
+                {TITLE_DOS.map((item) => (
+                  <li key={item} className="jg-split__item">
+                    <span className="jg-split__mark" aria-hidden="true">
+                      <Check size={16} strokeWidth={2.8} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="jg-split__side jg-split__side--out">
+              <h3 className="jg-split__title">Keep out of the title</h3>
+              <ul className="jg-split__list">
+                {TITLE_DONTS.map((item) => (
+                  <li key={item} className="jg-split__item">
+                    <span className="jg-split__mark" aria-hidden="true">
+                      <X size={16} strokeWidth={2.8} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Common mistakes */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Five Mistakes That Lose Qualified Candidates</h2>
-            <div className="space-y-5">
-              {COMMON_MISTAKES.map((m) => (
-                <div key={m.title}>
-                  <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>{m.title}</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{m.body}</p>
+      {/* 5. Common mistakes, cream: the first as the lead card, the other
+          four as ruled rows. */}
+      <section className="rs-band rs-band--cream" aria-labelledby="jg-mistakes-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="jg-mistakes-heading" className="rs-h2">
+              Five Mistakes That Lose Qualified <em>Candidates</em>
+            </h2>
+          </div>
+          <ol className="jg-mistakes">
+            {COMMON_MISTAKES.map((m, i) => (
+              <li key={m.title} className={i === 0 ? 'jg-mistake jg-mistake--lead' : 'jg-mistake'}>
+                <span className="jg-mistake__num" aria-hidden="true">{i + 1}</span>
+                {i === 0 ? (
+                  <span className="jg-mistake__mat" aria-hidden="true">
+                    <BerryIcon name={LEAD_MISTAKE_ICON} size={80} />
+                  </span>
+                ) : null}
+                <div className="jg-mistake__words">
+                  <h3 className="jg-mistake__title">{m.title}</h3>
+                  <p className="jg-mistake__body">{m.body}</p>
                 </div>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-          {/* Template library CTA */}
-          <div
-            className="mb-10 rounded-xl p-6 md:p-8"
-            style={{ background: 'linear-gradient(135deg, #FDF2F8, #FCE7F3)', border: '1px solid rgba(190,24,93,0.2)' }}
-          >
-            <div className="flex items-center gap-3 mb-3">
-              <ClipboardList className="h-6 w-6" style={{ color: '#BE185D' }} aria-hidden="true" />
-              <h2 className="text-xl md:text-2xl font-bold" style={{ color: '#831843' }}>
-                Start From a Template
-              </h2>
-            </div>
-            <p className="text-sm mb-5" style={{ color: '#9D174D' }}>
+      {/* 6. Template library CTA, the page's one berry band. */}
+      <section className="rs-band rs-band--berry" aria-labelledby="jg-cta-heading">
+        <div className="rs-col rs-cta__grid">
+          <div className="rs-cta__words">
+            <h2 id="jg-cta-heading" className="rs-h2">
+              Start From a <em>Template</em>
+            </h2>
+            <p className="rs-cta__text">
               {JD_TEMPLATES.length} setting-specific skeletons built on this exact structure (outpatient, inpatient, telehealth, and specialty settings), with bracketed prompts marking everything you should customize.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/for-employers/resources/job-description-templates"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white"
-                style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-              >
-                Browse the Template Library <ArrowRight size={14} aria-hidden="true" />
+            <div className="rs-cta__actions">
+              <Link href="/for-employers/resources/job-description-templates" className="rs-btn rs-btn--light">
+                Browse the Template Library <ArrowUpRight size={18} className="rs-btn__arrow" aria-hidden="true" />
               </Link>
-              <Link
-                href="/post-job"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm bg-white"
-                style={{ color: '#831843', border: '1px solid rgba(190,24,93,0.3)' }}
-              >
+              <Link href="/post-job" className="rs-btn rs-btn--ghost">
                 {cta.button}
               </Link>
             </div>
           </div>
+          <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
+            <BerryIcon name="checklist" size={120} />
+          </div>
+        </div>
+      </section>
 
-          {/* FAQ */}
-          <div className="mb-10 rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Job Description FAQs</h2>
+      {/* 7. FAQ, white: the visible list renders the same FAQS array the JSON-LD uses. */}
+      <section className="rs-band rs-band--white" aria-labelledby="jg-faq-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="jg-faq-heading" className="rs-h2">
+              Job Description <em>FAQs</em>
+            </h2>
+          </div>
+          <div className="rs-qa">
             {FAQS.map(({ q, a }) => (
-              <div key={q} className="mb-6 last:mb-0">
-                <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{q}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{a}</p>
+              <div key={q} className="rs-qa__item">
+                <h3 className="rs-qa__q">{q}</h3>
+                <p className="rs-qa__a">{a}</p>
               </div>
             ))}
           </div>
-
-          {/* Related resources */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link href="/for-employers/resources/how-to-hire" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold text-sm" style={{ color: 'var(--color-primary)' }}>How to Hire a {brand.niche.long}</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Process, credentialing, and timeline expectations.</p>
-            </Link>
-            <Link href="/salary-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold text-sm" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} Salary Guide</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Live state-level pay data for setting your range.</p>
-            </Link>
-            <Link href="/for-employers" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold text-sm" style={{ color: 'var(--color-primary)' }}>For Employers</h3>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Pricing, features, and how the board works.</p>
-            </Link>
-          </div>
         </div>
-      </div>
+      </section>
+
+      {/* 8. Related resources, blush: row links. */}
+      <section className="rs-band rs-band--blush">
+        <div className="rs-col rs-rows">
+          <RelatedRow href="/for-employers/resources/how-to-hire" title={<>How to Hire a {brand.niche.long}</>}>
+            Process, credentialing, and timeline expectations.
+          </RelatedRow>
+          <RelatedRow href="/salary-guide" title={<>{brand.niche.short} Salary Guide</>}>
+            Live state-level pay data for setting your range.
+          </RelatedRow>
+          <RelatedRow href="/for-employers" title="For Employers">
+            Pricing, features, and how the board works.
+          </RelatedRow>
+        </div>
+      </section>
     </div>
   );
 }
