@@ -40,6 +40,7 @@ const LETTER_SHEET = 'app/job-alerts/letter.css';
 const ALERT_UNSUB = 'app/job-alerts/unsubscribe/page.tsx';
 const ALERT_CONFIRMED = 'app/job-alerts/confirmed/page.tsx';
 const EMAIL_PREFS = 'app/email-preferences/page.tsx';
+const UNSUB = 'app/unsubscribe/page.tsx';
 
 /** The palette's hex values, read from the tokens in app/globals.css. */
 const TOKENS = new Map(
@@ -527,5 +528,47 @@ describe('/email-preferences in Berry Editorial (enhancement pass)', () => {
     it('drops the old grey card', () => {
         expectOldCardGone(tsx);
         expect(tsx).not.toMatch(/AlertTriangle|text-yellow-500|→/);
+    });
+});
+
+describe('/unsubscribe in Berry Editorial (enhancement pass)', () => {
+    const tsx = readCode(UNSUB);
+
+    it('keeps the brand as its H1, the letterhead beside the arch, and each state as an H2', () => {
+        expect(tsx).toMatch(/^'use client'/);
+        expect(tsx).toContain("import Letter from '../job-alerts/Letter';");
+        expect(tsx).not.toMatch(/from '@\/components\/berry\/BerryIcon'/);
+        expect(tsx.match(/<h1 /g)).toHaveLength(2);
+        expect(tsx.match(/heading=\{<h1 className="jl-letterhead">\{brand\.name\}<\/h1>\}/g)).toHaveLength(2);
+        for (const state of ['Processing your request...', 'Welcome back!', 'You&apos;ve been unsubscribed', 'Something went wrong']) {
+            const at = tsx.indexOf(state);
+            expect(at, state).toBeGreaterThan(-1);
+            expect(tsx.slice(tsx.lastIndexOf('<h2', at), at), state).toMatch(/^<h2 className="jl-h2(?: jl-h2--wait)?">/);
+        }
+        expect(tsx).toContain("const tone = loading ? 'blush' : resubscribed || success ? 'leaf' : 'apricot';");
+        expect(tsx).toContain('const drawing = loading || resubscribed ? mail : success ? inbox : question;');
+    });
+
+    it('keeps its controls: a link home in each state, the resubscribe button and the support address', () => {
+        // A link holding a button was two controls in one; each is now one link.
+        expect(tsx).not.toMatch(/<Link[^>]*>\s*<button/);
+        expect(tsx.match(/<Link href="\/" className="ja-btn ja-btn--berry">\s*Return to Homepage\s*<\/Link>/g)).toHaveLength(3);
+        expect(tsx).toMatch(/<button\s+type="button"\s+onClick=\{handleResubscribe\}\s+disabled=\{resubscribing\}\s+className="jl-text-link jl-text-link--berry"\s*>/);
+        expect(tsx).toContain("'Changed your mind? Resubscribe'");
+        expect(tsx).toMatch(/<a\s+href=\{`mailto:\$\{brand\.email\.support\}`\}\s+className="jl-text-link jl-text-link--berry"\s*>\s*Contact support/);
+        expect(tsx).toContain('<p role="alert" className="jl-error">{resubscribeError}</p>');
+        // p10-alerts-unsubscribe-suppression reads the resubscribe handler up
+        // to the first return, so nothing that returns may come before it.
+        expect(tsx.indexOf('return (')).toBeGreaterThan(tsx.indexOf('const handleResubscribe'));
+    });
+
+    it('waits in the same letter before its search parameters arrive', () => {
+        expect(tsx).toContain('<Suspense fallback={<WaitLetter />}>');
+        expect(tsx).toMatch(/<p className="jl-wait" role="status">[\s\S]*?Loading\.\.\./);
+    });
+
+    it('drops the old grey card', () => {
+        expectOldCardGone(tsx);
+        expect(tsx).not.toMatch(/CheckCircle|XCircle|bg-white|w-16 h-16/);
     });
 });
