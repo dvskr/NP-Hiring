@@ -97,8 +97,10 @@ export const PROFILE_CSS = `
 .cpf-badge--seal { background: #FBE3EC; color: #9C134F; }
 .cpf-badge--type { background: #FFDCC6; color: #3A1626; }
 .cpf-badge--claimed { background: #DCEFE3; color: #23704E; }
-.cpf-trust { margin-top: 16px; }
-.cpf-trust p { margin: 10px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; color: #4E3440; }
+/* The trust marks in one wrapping row, beside a short name or under a long
+   one, then the claim's sentence under the row. */
+.cpf-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cpf-trust__note { margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; color: #4E3440; }
 .cpf-meta { list-style: none; margin: clamp(22px, 2.4vw, 34px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .cpf-meta__pill {
     display: inline-flex;
@@ -167,7 +169,9 @@ a.cpf-meta__pill:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px
 .cpf-fact--how { background: #FFDCC6; }
 .cpf-facts--0 .cpf-fact--pay { grid-column: 1 / -1; }
 .cpf-facts--1 .cpf-fact--pay { grid-column: 1 / span 7; grid-row: 1; }
-.cpf-facts--2 .cpf-fact--pay { grid-column: 1 / span 7; grid-row: 1 / span 2; }
+/* align-self: start, so the pay tile ends under its bars instead of
+   stretching down beside both side tiles as an empty blush field. */
+.cpf-facts--2 .cpf-fact--pay { grid-column: 1 / span 7; grid-row: 1 / span 2; align-self: start; }
 .cpf-facts--1 .cpf-fact--side, .cpf-facts--2 .cpf-fact--side { grid-column: 8 / span 5; }
 .cpf-stat { padding: 18px 16px 16px; border-radius: 22px; background: #FFFFFF; text-align: center; }
 .cpf-stat__bar { display: flex; align-items: flex-end; justify-content: center; height: 64px; margin-bottom: 12px; border-bottom: 1px solid #EADBD3; }
@@ -358,13 +362,20 @@ a.cpf-meta__pill:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px
     gap: clamp(28px, 4vw, 72px);
     align-items: center;
 }
+/* Six employers at most (MAX_SIMILAR_EMPLOYERS): three across, six once
+   the band is at its full width (1600 px, where a column still holds a
+   long name in two lines), two on a phone, so a full strip never leaves
+   one alone on a second row (auto-fill made five and one at 1440). */
 .cpf-strip {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px 14px;
+}
+@media (min-width: 1600px) {
+    .cpf-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .cpf-strip > li { min-width: 0; }
 .cpf-strip__link {
@@ -572,15 +583,20 @@ a.cpf-meta__pill:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px
     .cpf-claim .animate-spin { animation: none; }
 }
 
+/* Below 1280 px the positions band stacks: beside the heading column the
+   clay job cards cut their titles, employers and towns short (1024). */
+@media (max-width: 1279px) {
+    .cpf-pos__in { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .cpf-pos__list, .cpf-pos__more { grid-column: auto; grid-row: auto; }
+    .cpf-pos__stage { display: none; }
+}
 @media (max-width: 1023px) {
     .cpf-hero__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
     .cpf-facts { grid-template-columns: minmax(0, 1fr); }
     .cpf-facts--0 .cpf-fact--pay, .cpf-facts--1 .cpf-fact--pay, .cpf-facts--2 .cpf-fact--pay,
     .cpf-facts--1 .cpf-fact--side, .cpf-facts--2 .cpf-fact--side { grid-column: auto; grid-row: auto; }
     .cpf-where__in, .cpf-rules__in, .cpf-sim__in, .cpf-faq__in { grid-template-columns: minmax(0, 1fr); }
-    .cpf-pos__in { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-    .cpf-pos__list, .cpf-pos__more { grid-column: auto; grid-row: auto; }
-    .cpf-rules__stage, .cpf-pos__stage, .cpf-faq__bubble { display: none; }
+    .cpf-rules__stage, .cpf-faq__bubble { display: none; }
 }
 @media (max-width: 760px) {
     .cpf-hero__in, .cpf-claim__card { grid-template-columns: minmax(0, 1fr); }

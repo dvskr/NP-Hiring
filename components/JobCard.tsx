@@ -358,8 +358,12 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
             )}
           </div>
 
-          {/* Middle: Title + Company + Badges */}
-          <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Middle: Title + Company + Badges. maxWidth: on a phone the
+              card stacks (jc-list-card in globals.css) with items at the
+              start, so this column took the width of its one-line title and
+              ran past the card, cut mid-letter; capped, the title ends in an
+              ellipsis inside the card. */}
+          <div style={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
             {/* Title */}
             <h3 style={{
               fontSize: '18px', fontWeight: 700,

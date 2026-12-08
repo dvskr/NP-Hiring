@@ -37,7 +37,9 @@ import { hasLikelyAuthCookie } from '@/lib/auth-cookie';
  * ITS LOOK. The step renders only on the profile, so its classes (cpf-claim__*)
  * are styled by the profile's own sheet, ./profile-styles.ts: a building in a
  * white arch beside the prompt, the berry button and a white form panel, on
- * the page's apricot band.
+ * the page's apricot band. The two fields also carry be-input, so the
+ * site-wide INPUT STANDARDIZATION and INPUT COLORS in globals.css leave them
+ * to that sheet (cream ground, ink text) instead of overriding it.
  */
 
 interface ClaimProfileCtaProps {
@@ -195,7 +197,7 @@ export default function ClaimProfileCta({ companyId, companyName, intro, profile
                                 onChange={(e) => setRole(e.target.value)}
                                 placeholder="Talent Acquisition Manager"
                                 disabled={phase === 'submitting'}
-                                className="cpf-claim__field"
+                                className="cpf-claim__field be-input"
                             />
                         </div>
                         <div>
@@ -210,7 +212,7 @@ export default function ClaimProfileCta({ companyId, companyName, intro, profile
                                 onChange={(e) => setNote(e.target.value)}
                                 placeholder="A careers page, your team page, or the address we should email."
                                 disabled={phase === 'submitting'}
-                                className="cpf-claim__field cpf-claim__field--note"
+                                className="cpf-claim__field cpf-claim__field--note be-input"
                             />
                         </div>
 

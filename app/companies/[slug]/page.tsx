@@ -682,66 +682,63 @@ export default async function CompanyPage({ params }: Props) {
                                 {!company.logoUrl && company.name.charAt(0).toUpperCase()}
                             </div>
 
+                            {/* The name, then its trust marks in one wrapping row
+                                (beside a short name, under a long one). One per
+                                line, they read as a stack of headings (review
+                                G1e). Three signals from three writers, so each
+                                keeps its own word, colour and icon and never
+                                shares a pill: `isVerified` is the ingest
+                                pipeline matching the scraped name to the
+                                known-employer map at row creation
+                                (lib/company-normalizer.ts); the employer type
+                                (teardown A6), the THIRD member of the
+                                Company-trust family, is our team classifying
+                                what kind of hiring organization this is, renders
+                                nothing for the unclassified majority (null) and
+                                stands alone with no sentence (owner call,
+                                2026-10-12); `claimVerifiedAt` is an admin
+                                approving this employer's request to own the
+                                profile (brief #7), and its sentence follows the
+                                row. The job page's About card already sets the
+                                claim badge beside the pipeline pill this way
+                                (components/AboutEmployer.tsx). */}
                             <div className="cpf-name">
                                 <h1 className="cpf-h1">
                                     {companyName}
                                 </h1>
-                                {company.isVerified && (
-                                    <span
-                                        className="cpf-badge cpf-badge--seal"
-                                        title="This name matches a known employer. Profiles the employer has claimed also show a Claimed badge."
-                                    >
-                                        <BerryIcon name="shield" size={40} />
-                                        Verified
-                                    </span>
+                                {(company.isVerified || company.recruitmentType || company.claimVerifiedAt) && (
+                                    <div className="cpf-trust">
+                                        {company.isVerified && (
+                                            <span
+                                                className="cpf-badge cpf-badge--seal"
+                                                title="This name matches a known employer. Profiles the employer has claimed also show a Claimed badge."
+                                            >
+                                                <BerryIcon name="shield" size={40} />
+                                                Verified
+                                            </span>
+                                        )}
+                                        {company.recruitmentType && (
+                                            <span className="cpf-badge cpf-badge--type">
+                                                <BerryIcon name="people" size={40} />
+                                                {RECRUITMENT_TYPE_LABELS[company.recruitmentType]}
+                                            </span>
+                                        )}
+                                        {company.claimVerifiedAt && (
+                                            <span className="cpf-badge cpf-badge--claimed">
+                                                <BerryIcon name="key" size={40} />
+                                                Claimed by employer
+                                            </span>
+                                        )}
+                                    </div>
                                 )}
                             </div>
 
-                            {/* Employer claim (brief #7). DELIBERATELY NOT the
-                                `isVerified` badge above and deliberately not
-                                adjacent to it: `isVerified` is an ingest-pipeline
-                                signal written at row creation by
-                                lib/company-normalizer.ts ("the scraped name matched
-                                the known-employer map"), while `claimVerifiedAt` is
-                                an admin approving a specific employer's request to
-                                own this profile. Two claims, two columns, two
-                                labels, two colours, and its own row with its own
-                                sentence — if they sat side by side as matching
-                                pills the schema-level separation would just be
-                                re-conflated in the UI. */}
-                            {/* Employer type (teardown A6) — the THIRD member
-                                of the Company-trust family, and like its two
-                                siblings it gets its own row, own label, and
-                                own sentence rather than a matching pill next
-                                to them: `isVerified` = the scraper recognised
-                                the name, `claimVerifiedAt` = an employer
-                                claimed the profile, `recruitmentType` = a
-                                human on our team classified WHAT KIND of
-                                hiring organization this is. Renders nothing
-                                for the unclassified majority (null). The label
-                                stands alone, with no explanatory sentence
-                                (owner call, 2026-10-12). */}
-                            {company.recruitmentType && (
-                                <div className="cpf-trust">
-                                    <span className="cpf-badge cpf-badge--type">
-                                        <BerryIcon name="people" size={40} />
-                                        {RECRUITMENT_TYPE_LABELS[company.recruitmentType]}
-                                    </span>
-                                </div>
-                            )}
-
                             {company.claimVerifiedAt && (
-                                <div className="cpf-trust">
-                                    <span className="cpf-badge cpf-badge--claimed">
-                                        <BerryIcon name="key" size={40} />
-                                        Claimed by employer
-                                    </span>
-                                    <p>
-                                        {companyName}&apos;s claim to this profile was approved on{' '}
-                                        {formatApprovalDate(company.claimVerifiedAt)}. Listings and pay figures
-                                        below still come from its live job postings.
-                                    </p>
-                                </div>
+                                <p className="cpf-trust__note">
+                                    {companyName}&apos;s claim to this profile was approved on{' '}
+                                    {formatApprovalDate(company.claimVerifiedAt)}. Listings and pay figures
+                                    below still come from its live job postings.
+                                </p>
                             )}
 
                             {/* Meta row */}
@@ -1135,8 +1132,9 @@ export default async function CompanyPage({ params }: Props) {
                             </PhoneRowLimit>
                         </div>
 
-                        {/* Back Link: a berry button under the heading on a wide
-                            screen, after the list on a phone. */}
+                        {/* Back Link: a berry button under the heading from
+                            1280 px, after the list below that, where the band
+                            stacks so the clay cards get the full width. */}
                         <div className="cpf-pos__more">
                             <Link href="/jobs" className="cpf-go">
                                 Browse all {brand.niche.short} jobs

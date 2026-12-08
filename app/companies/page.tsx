@@ -488,7 +488,7 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
               ))}
             </div>
 
-            <div className="cdx-close">
+            <div className={totalPages > 1 ? 'cdx-close' : 'cdx-close cdx-close--solo'}>
               {/* Pagination: only rendered once inventory outgrows one page. */}
               {totalPages > 1 && (
                 <nav aria-label="Employer directory pagination" className="cdx-pager">

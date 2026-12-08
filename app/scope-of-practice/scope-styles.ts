@@ -209,7 +209,10 @@ export const SOP_CSS = `
 .sop-tier:nth-child(2) { grid-column: 6 / 13; grid-row: 1; }
 .sop-tier:nth-child(3) { grid-column: 6 / 13; grid-row: 2; }
 .sop-tier:nth-child(n + 2) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 22px; align-items: start; }
+/* flex: none, so the lead tile's row layout (below 1024 px) never squeezes
+   the round mat into a sliver beside its paragraph. */
 .sop-tier__mat {
+    flex: none;
     display: grid;
     place-items: center;
     width: 84px;

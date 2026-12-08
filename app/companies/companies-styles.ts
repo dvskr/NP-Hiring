@@ -180,16 +180,21 @@ export const COMPANIES_CSS = `
 }
 .cdx-spot__apricot .bi { width: 66%; height: auto; }
 .cdx-spot__dot { width: 52%; aspect-ratio: 1; justify-self: center; border-radius: 50%; background: #B8185F; }
+/* Columns at least 340 px wide (never wider than the list), so a clay card
+   has room for its name: at 280 px the names ended in an ellipsis after a
+   word or two (1024, 768). Each card fills its list item, so the cards of a
+   row share one height whether or not one carries the Claimed chip. */
 .cdx-cards {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     gap: 16px;
 }
 .cdx-cards > li { min-width: 0; }
-.cdx-cards > li > a { display: block; }
+.cdx-cards > li > a { display: block; height: 100%; }
+.cdx-cards > li > a > .company-card { height: 100%; }
 .cdx-cards--spot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* A to Z: blush, the letter stones, then each letter large beside its cards. */
@@ -252,7 +257,9 @@ export const COMPANIES_CSS = `
     color: #6B4655;
 }
 
-/* The close of the index: a white panel with the pager and the button. */
+/* The close of the index: a white panel with the pager and the button. With
+   one page there is no pager, and the button stands on the blush alone
+   rather than in a wide empty panel. */
 .cdx-close {
     margin-top: clamp(36px, 4vw, 60px);
     display: flex;
@@ -264,6 +271,7 @@ export const COMPANIES_CSS = `
     border-radius: 34px;
     background: #FFFFFF;
 }
+.cdx-close--solo { padding: 0; background: none; }
 .cdx-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .cdx-pager .pager-link, .cdx-pager__off {
     display: inline-flex;
@@ -362,20 +370,32 @@ export const COMPANIES_CSS = `
     .cdx-chip, .cdx-letters .letter-jump, .cdx-pager .pager-link, .cdx-go, .cdx-go__arrow { transition: none; }
 }
 
+/* Below 1280 px the spotlight stacks, its cards under the heading across
+   the full width: two columns beside the heading cut every name (1024). */
+@media (max-width: 1279px) {
+    .cdx-spot__in { grid-template-columns: minmax(0, 1fr); }
+    .cdx-spot__stage { display: none; }
+    .cdx-cards--spot { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+}
+/* Below 1024 px each big letter sits over its cards, its count beside it,
+   so the cards take the full width (768 cut their names beside it). */
 @media (max-width: 1023px) {
     .cdx-hero__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
     .cdx-intro__in { grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr); }
-    .cdx-spot__in, .cdx-az__head { grid-template-columns: minmax(0, 1fr); }
-    .cdx-spot__stage { display: none; }
-    .cdx-cards--spot { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-}
-@media (max-width: 760px) {
-    .cdx-hero__in, .cdx-intro__in { grid-template-columns: minmax(0, 1fr); }
-    .cdx-chips li, .cdx-chip { width: 100%; }
+    .cdx-az__head { grid-template-columns: minmax(0, 1fr); }
     .cdx-group { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .cdx-letter { display: flex; align-items: baseline; gap: 14px; font-size: 56px; }
     .cdx-letter--word { font-size: 34px; }
     .cdx-letter span { margin-top: 0; }
+}
+/* From 761 to 1023 px the 27 stones fit two rows with a 6 px gap; at 8 px,
+   768 sent Z alone to a third row. */
+@media (min-width: 761px) and (max-width: 1023px) {
+    .cdx-letters { gap: 6px; }
+}
+@media (max-width: 760px) {
+    .cdx-hero__in, .cdx-intro__in { grid-template-columns: minmax(0, 1fr); }
+    .cdx-chips li, .cdx-chip { width: 100%; }
     .cdx-close { flex-direction: column; align-items: stretch; border-radius: 26px; }
     .cdx-pager { justify-content: space-between; }
     .cdx-go { width: 100%; }

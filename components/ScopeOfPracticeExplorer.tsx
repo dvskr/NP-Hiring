@@ -124,7 +124,8 @@ const EXPLORER_CSS = `
 .sopx-filter[aria-pressed="true"]:hover { background: #9C134F; border-color: #9C134F; }
 .sopx-filter:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
 .sopx-count { margin: 0 0 10px; font-size: 15px; color: #4E3440; }
-.sopx-scroll { overflow-x: auto; }
+.sopx-scroll { overflow-x: auto; border-radius: 8px; }
+.sopx-scroll:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
 .sopx-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
 .sopx-table thead th {
     padding: 14px 16px;
@@ -189,9 +190,23 @@ const EXPLORER_CSS = `
 @media (prefers-reduced-motion: reduce) {
     .sopx-field input, .sopx-filter, .sopx-sort { transition: none; }
 }
+/* From 761 to 1279 px the columns ran wider than the sheet and cut the
+   Go to links at its edge (1024 and 768). The heads may wrap, the cells
+   close up, and the links wrap in their cell, so the table fits. */
+@media (min-width: 761px) and (max-width: 1279px) {
+    .sopx-table thead th { white-space: normal; }
+    .sopx-table thead th, .sopx-table tbody td { padding-left: 10px; padding-right: 10px; }
+    .sopx-go { flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
+}
+/* Below 1024 px the long compact status ("Enacted, implementation
+   pending") may take two lines, as a rounded card, not a cut pill. */
+@media (min-width: 761px) and (max-width: 1023px) {
+    .sopx-nlc { white-space: normal; border-radius: 14px; }
+}
 @media (max-width: 760px) {
-    .sopx-filters { width: 100%; }
-    .sopx-filter { flex: 1 1 auto; padding: 0 14px; }
+    /* Two by two, so Restricted never sits alone, stretched, on a second line. */
+    .sopx-filters { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sopx-filter { padding: 0 14px; }
     .sopx-table tbody td { border-bottom: 0; }
     .sopx-table tbody tr { border-bottom: 1px solid #EADBD3; }
     .sopx-table tbody tr:hover td { background: none; }
@@ -267,8 +282,12 @@ export default function ScopeOfPracticeExplorer({ rows }: ScopeOfPracticeExplore
                     </label>
                     <div className="sopx-field">
                         <Search className="h-5 w-5" aria-hidden="true" />
+                        {/* be-input: this field styles itself (.sopx-field input:
+                            white ground, ink text), so the site-wide INPUT
+                            STANDARDIZATION and INPUT COLORS leave it alone. */}
                         <input
                             id="sop-state-search"
+                            className="be-input"
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
@@ -301,8 +320,10 @@ export default function ScopeOfPracticeExplorer({ rows }: ScopeOfPracticeExplore
                 Showing {visibleRows.length} of {rows.length} jurisdictions
             </p>
 
-            {/* Table */}
-            <div className="sopx-scroll">
+            {/* Table: it fits at every width (stacked on a phone); the box
+                still scrolls if a large text size makes it wider, so it is
+                named and focusable for a keyboard. */}
+            <div className="sopx-scroll" role="region" aria-label="Scope of practice by state" tabIndex={0}>
                 <table className="scope-table sopx-table">
                     <thead>
                         <tr>
