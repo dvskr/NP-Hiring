@@ -10,7 +10,12 @@ import { renewalCategoryTags } from '@/lib/ingestion-service';
 
 export const maxDuration = 300; // 5 minutes
 
-const BATCH_SIZE = 5;        // 5 concurrent LLM calls
+// Concurrent model calls per batch. A batch lasts as long as its slowest call,
+// measured at 5 to 10 seconds at 'low' effort (lib/llm-enrichment.ts), so 200
+// jobs in batches of 8 is about 25 batches and fits the time budget below. At 5
+// it took 40 batches: on 2026-12-04 the 06:00 and 18:00 UTC runs stopped at
+// 150 and 190 of 200. Same change as the sister board's enrich-jobs.
+const BATCH_SIZE = 8;
 const MAX_JOBS_PER_RUN = 200; // Process up to 200 jobs per run
 const TIME_BUDGET_MS = 250_000; // 250s (Vercel 300s max)
 const BATCH_DELAY_MS = 200;
