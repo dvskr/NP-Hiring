@@ -147,7 +147,7 @@ const SHIPPED_CONTROLS: { claim: string; criterion: string }[] = [
         criterion: 'WCAG 4.1.2 Name, Role, Value',
     },
     {
-        claim: 'Motion honors prefers-reduced-motion in CSS: smooth scrolling becomes instant jumps, and CSS entrance animations, scroll reveals, the phone menu opening, and the skeleton shimmer are switched off. All four of the JavaScript-animated sections (the employer how-it-works steps, the featured-jobs grid, the top-states list, and the homepage hero entrance) check the preference themselves and render straight to their resting state.',
+        claim: 'Motion honors prefers-reduced-motion in CSS: smooth scrolling becomes instant jumps, and CSS entrance animations, scroll reveals, the phone menu opening, and the skeleton shimmer are switched off. All eight of the JavaScript-animated sections check the preference themselves and render straight to their resting state: on the home page the hero entrance, the featured-jobs grid, the top-states list and the employer how-it-works steps; the feature tiles on the employer page; the section entrances and the work-settings pictures on the job seeker page, which also stop changing on their own; and the section reveals on the programs page.',
         criterion: 'WCAG 2.3.3 Animation from Interactions',
     },
     {

@@ -216,9 +216,14 @@ describe('P2 #9 — /accessibility exists and is honest about conformance', () =
         // Four since 2026-11-27: the header's animated phone menu was
         // replaced by one that animates in CSS (components/phone-menu.ts),
         // which the page now lists among the CSS animations switched off.
-        expect(gated.length, `gated: ${gated.join(', ')}`).toBe(4);
+        // Eight since 2026-12-08: the Berry Editorial pages added the
+        // employer page tiles (app/for-employers/fe-motion.tsx), the job
+        // seeker page's entrances and stage (app/for-job-seekers/seeker-motion.tsx,
+        // WorkSettingsStage.tsx) and the programs page reveals
+        // (app/for-programs/FpReveal.tsx).
+        expect(gated.length, `gated: ${gated.join(', ')}`).toBe(8);
         expect(ungated.length, `ungated: ${ungated.join(', ')}`).toBe(0);
-        expect(a11yPage).toContain('All four of the JavaScript-animated sections');
+        expect(a11yPage).toContain('All eight of the JavaScript-animated sections');
         expect(a11yPage).toContain('the phone menu opening');
         expect(read('components/phone-menu.ts')).toMatch(
             /@media \(prefers-reduced-motion: reduce\) \{\s*\.phone-menu-card,\s*\.phone-menu-backdrop \{ animation: none; \}/,
