@@ -117,7 +117,7 @@ export default async function SalarySpecialtyIndexPage() {
                 cardiology scene in an apricot circle, a blush round with
                 the stethoscope icon, a berry dot and two leaf shapes. No
                 eyebrow above the H1. */}
-            <section className="spx-hero">
+            <section className="spx-hero spx-hero-index">
                 <div className="slr-inner spx-hero-grid">
                     <div className="spx-hero-words">
                         <h1 className="slr-h1">
@@ -142,7 +142,7 @@ export default async function SalarySpecialtyIndexPage() {
                                 alt="Watercolour of a nurse practitioner talking with an older patient beside a heart monitor and a model heart"
                                 fill
                                 priority
-                                sizes="(max-width: 760px) 62vw, (max-width: 1023px) 320px, 380px"
+                                sizes="(max-width: 760px) 62vw, (max-width: 1023px) 320px, 270px"
                             />
                         </div>
                         <span className="spx-round"><BerryIcon name="stethoscope" size={96} /></span>

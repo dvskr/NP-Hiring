@@ -48,6 +48,7 @@ import {
     BLS_STATE_SOURCE_URL,
     formatBlsDollars,
 } from '@/lib/salary-guide-bls-states';
+import { keepCodesWhole } from '../keep-codes';
 import '../../salary-guide/salary-berry.css';
 import '../reports-berry.css';
 
@@ -103,10 +104,20 @@ function KeyFigure({ label, value, sub }: { label: string; value: string; sub: s
         <li className="slr-fig">
             <span className="slr-fig-value">{value}</span>
             <span className="slr-fig-label">{label}</span>
-            <span className="rpx-fig-sub">{sub}</span>
+            <span className="rpx-fig-sub">{keepCodesWhole(sub)}</span>
         </li>
     );
 }
+
+/**
+ * The class of a live cell. A withheld figure prints the rule that unlocks
+ * it ("Fewer than 5 employers disclose pay", "At 10 or more employers"), set
+ * in the caption's small muted type so it reads as a note, not as a value.
+ */
+const liveMedianClass = (row: NpPayScopeRow): string | undefined =>
+    row.median === null || row.employers === null ? 'rpx-withheld' : undefined;
+const liveMiddleHalfClass = (row: NpPayScopeRow): string =>
+    row.p25 !== null && row.p75 !== null ? 'rpx-soft' : 'rpx-withheld';
 
 /** A breakdown table: scope, median advertised pay with its n, and the middle half. */
 function BreakdownTable({ caption, scopeLabel, rows }: { caption: string; scopeLabel: string; rows: NpPayScopeRow[] }) {
@@ -125,8 +136,8 @@ function BreakdownTable({ caption, scopeLabel, rows }: { caption: string; scopeL
                     {rows.map((row) => (
                         <tr key={`${row.scopeType}-${row.scope}`}>
                             <th scope="row">{row.href ? <Link href={row.href}>{row.scope}</Link> : row.scope}</th>
-                            <td>{liveMedianCell(row)}</td>
-                            <td className="rpx-soft">{liveMiddleHalfCell(row)}</td>
+                            <td className={liveMedianClass(row)}>{liveMedianCell(row)}</td>
+                            <td className={liveMiddleHalfClass(row)}>{liveMiddleHalfCell(row)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -251,11 +262,14 @@ export default async function NpPayReportPage() {
                             <p>
                                 Every state and DC, with the BLS median annual wage and its 10th to 90th percentile range beside the median pay employers advertise on live postings here. A live median appears once at least {BENCHMARK_MIN_EMPLOYERS} employers in the state disclose pay.
                             </p>
+                            {/* Four columns of figures and notes do not fit a
+                                phone's width, so on a phone each state stacks
+                                into rows, each figure after its column name. */}
                             <PhoneRowLimit total={snapshot?.states.length ?? 0} noun="rows">
                                 <div className="rpx-table-box">
-                                    <table className="phone-fit rpx-table">
+                                    <table className="phone-stack rpx-table">
                                         <caption>
-                                            BLS columns: {BLS_STATE_SOURCE_LABEL}, state estimates. Live columns: {brand.name} postings{asOfLabel ? ` as of ${asOfLabel}` : ''}, each employer counted once.
+                                            BLS columns: {keepCodesWhole(BLS_STATE_SOURCE_LABEL)}, state estimates. Live columns: {brand.name} postings{asOfLabel ? ` as of ${asOfLabel}` : ''}, each employer counted once.
                                         </caption>
                                         <thead>
                                             <tr>
@@ -269,11 +283,11 @@ export default async function NpPayReportPage() {
                                             {(snapshot?.states ?? []).map((row) => (
                                                 <tr key={row.scope}>
                                                     <th scope="row">{row.href ? <Link href={row.href}>{row.scope}</Link> : row.scope}</th>
-                                                    <td className="rpx-num">{row.bls ? formatBlsDollars(row.bls.median) : ''}</td>
-                                                    <td className="rpx-soft">
+                                                    <td data-label="BLS median annual wage" className="rpx-num">{row.bls ? formatBlsDollars(row.bls.median) : ''}</td>
+                                                    <td data-label="BLS 10th to 90th percentile" className="rpx-soft">
                                                         {row.bls ? `${formatBlsDollars(row.bls.p10)} to ${formatBlsDollars(row.bls.p90)}` : ''}
                                                     </td>
-                                                    <td>{liveMedianCell(row)}</td>
+                                                    <td data-label="Live advertised median" className={liveMedianClass(row)}>{liveMedianCell(row)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -322,7 +336,7 @@ export default async function NpPayReportPage() {
                                 <li><strong>Rounding.</strong> Advertised figures round to the nearest $500.</li>
                                 <li><strong>Refresh.</strong> The figures are recomputed once a day from the postings live that day.</li>
                                 <li>
-                                    <strong>BLS figures.</strong> {BLS_STATE_SOURCE_LABEL}, national and state estimates (
+                                    <strong>BLS figures.</strong> {keepCodesWhole(BLS_STATE_SOURCE_LABEL)}, national and state estimates (
                                     <a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" className="slr-link">BLS state file</a>
                                     ). These are survey estimates of wages paid in jobs people hold, published once a year.
                                 </li>

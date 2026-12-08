@@ -305,6 +305,15 @@
     font-weight: 700;
     color: #B8185F;
 }
+/* From 1024 to 1279px the column beside the lead story is narrow (about
+   375px at 1024), and an icon and an arrow beside the words left them about
+   210px. There a report's icon sits above its words, as the lead story's
+   does, and the arrow steps out as it does on a phone: the "Read the report"
+   line still says where the row leads. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .rpx-row { grid-template-columns: minmax(0, 1fr); }
+    .rpx-row > .slr-go { display: none; }
+}
 
 /* ── A split band: its heading and icon at the left, its words at the
    right (the hub's small-sample method). ── */
@@ -418,6 +427,14 @@
     flex-direction: column;
     gap: clamp(48px, 5vw, 72px);
 }
+/* From 1024 to 1279px the side column is narrow too: an icon beside each
+   heading left the citation's copy box about 150px, and the page's address
+   broke inside a word. There each icon sits above its heading, so the words
+   and the copy box take the column's whole width. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .rpx-close-side .icon-section { flex-direction: column; }
+    .rpx-close-side .rpx-sec-mat { margin-right: 0; }
+}
 
 /* ── Notes: the sample-too-small and unavailable states, and the small
    lines under a table or a chart. ── */
@@ -466,6 +483,9 @@
     line-height: 1.55;
     color: #6B4655;
 }
+/* A column's name may take two lines: on a narrow screen a long name (BLS
+   10th to 90th percentile) wraps instead of pushing the last column out of
+   the box. */
 .rpx-table thead th {
     padding: 14px 14px 10px;
     text-align: left;
@@ -475,7 +495,7 @@
     letter-spacing: 0.02em;
     color: #6B4655;
     border-bottom: 1px solid #E2CFC6;
-    white-space: nowrap;
+    text-wrap: balance;
 }
 .rpx-table tbody :is(th, td) {
     padding: 12px 14px;
@@ -496,6 +516,14 @@
 .rpx-table tbody tr:hover { background: #FFF8F2; }
 .rpx-table .rpx-num { white-space: nowrap; }
 .rpx-table .rpx-soft { color: #6B4655; }
+/* A figure the sample does not support yet: the cell names the rule in the
+   caption's small muted type, so it reads as a note, not as a value beside
+   the figures. */
+.rpx-table .rpx-withheld {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+}
 .rpx-table .rpx-row-lead th { color: #B8185F; }
 .rpx-table a {
     color: inherit;
@@ -563,7 +591,9 @@
     margin: 22px 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    /* 156px is the dial and the ring's own sides, so three rings share a
+       row from a tablet up instead of two and one. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
     gap: 16px;
 }
 .rpx-ring {
@@ -733,6 +763,7 @@
     font-size: 25px;
     line-height: 1.15;
     color: #3A1626;
+    text-wrap: balance;
 }
 .rpx-cite .rpx-aside { overflow-wrap: anywhere; }
 
@@ -746,6 +777,10 @@
     .rpx-pair,
     .rpx-close { grid-template-columns: minmax(0, 1fr); }
     .rpx-wide .rpx-sec-main { display: block; }
+    /* Tighter cell sides on a tablet, so a five column table fits its sheet
+       (a phone fits or stacks its tables in app/phone-layout.css). */
+    .rpx-table thead th,
+    .rpx-table tbody :is(th, td) { padding-left: 10px; padding-right: 10px; }
 }
 @media (max-width: 760px) {
     .rpx-hero-words { flex-basis: 100%; }
@@ -782,6 +817,15 @@
        names each cell in plum. */
     .rpx-table.phone-stack tbody tr + tr { border-top: 1px solid #F3E8E2; }
     .rpx-table.phone-stack td[data-label]::before { color: #3A1626; }
+    /* app/phone-layout.css makes a stacked table's caption a block, and a
+       block stands where it is written: above the first row. As a column of
+       flex items the caption goes back under the rows, where a wider screen
+       sets it (as on /press). */
+    .rpx-table.phone-stack { display: flex; flex-direction: column; }
+    .rpx-table.phone-stack caption { order: 1; }
+    /* A fitted table sets every cell at 12.5px on a phone; a withheld
+       figure's note stays a step smaller than the figures. */
+    .rpx-table.phone-fit td.rpx-withheld { font-size: 11.5px !important; }
 }
 
 /* ── Quiet motion: off for those who ask ── */

@@ -591,9 +591,9 @@ export default async function SalaryGuidePage() {
                 <tr>
                   <th scope="col">State</th>
                   <th scope="col">Median annual wage</th>
-                  <th scope="col" className="sal-bls-optional">Median hourly wage</th>
+                  <th scope="col" className="sal-bls-optional sal-bls-wide">Median hourly wage</th>
                   <th scope="col" className="sal-bls-optional">10th to 90th percentile</th>
-                  <th scope="col" className="sal-bls-optional">{brand.niche.short} employment</th>
+                  <th scope="col" className="sal-bls-optional sal-bls-wide">{brand.niche.short} employment</th>
                   {snapshot && <th scope="col">Live advertised median</th>}
                   <th scope="col">Open jobs</th>
                 </tr>
@@ -612,15 +612,15 @@ export default async function SalaryGuidePage() {
                         ) : row.state}
                       </th>
                       <td className="slr-strong">{formatBlsDollars(row.annualMedian)}</td>
-                      <td className="sal-bls-optional slr-soft">{formatBlsHourly(row.hourlyMedian)}</td>
+                      <td className="sal-bls-optional sal-bls-wide slr-soft">{formatBlsHourly(row.hourlyMedian)}</td>
                       <td className="sal-bls-optional slr-soft">
                         {row.annualP10.value !== null && row.annualP90.value !== null
                           ? `${formatBlsDollars(row.annualP10)} to ${formatBlsDollars(row.annualP90)}`
                           : `${formatBlsDollars(row.annualP10)}; ${formatBlsDollars(row.annualP90)}`}
                       </td>
-                      <td className="sal-bls-optional slr-soft">{formatBlsCount(row.employment)}</td>
+                      <td className="sal-bls-optional sal-bls-wide slr-soft">{formatBlsCount(row.employment)}</td>
                       {snapshot && (
-                        <td className="slr-soft">
+                        <td className="slr-soft sgx-state-wrap">
                           {live && live.median !== null && live.employers !== null ? (
                             <>
                               <span className="slr-strong">{usd(live.median)}</span>
@@ -629,7 +629,7 @@ export default async function SalaryGuidePage() {
                           ) : `Fewer than ${BENCHMARK_MIN_EMPLOYERS} employers`}
                         </td>
                       )}
-                      <td>
+                      <td className="sgx-state-wrap">
                         {jobs > 0 ? (
                           <Link href={`/jobs/state/${row.slug}`} className="slr-jobs">
                             {jobs.toLocaleString('en-US')} <ArrowUpRight size={13} aria-hidden="true" />

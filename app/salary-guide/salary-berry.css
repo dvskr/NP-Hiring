@@ -321,9 +321,13 @@ a:focus-visible > .slr-go { background: #B8185F; color: #FFFFFF; transform: rota
 }
 .slr-faq:has(.slr-faq-item:last-child[open]) { border-bottom-color: transparent; }
 .slr-faq-item { border-top: 1px solid #B7D6C2; }
+/* The open card reaches past the rules on each side, but never into the
+   last 24px of the band's gutter: a fixed 26px reach ran the card to the
+   screen's edge at 768, where the gutter is 27px (as on /contact). */
 .slr-faq-item[open] {
-    margin: 10px -26px;
-    padding: 4px 26px 0;
+    --slr-faq-reach: clamp(12px, calc(var(--be-band-gutter) - 24px), 26px);
+    margin: 10px calc(-1 * var(--slr-faq-reach));
+    padding: 4px var(--slr-faq-reach) 0;
     border-top-color: transparent;
     border-radius: 30px;
     background: #FFFFFF;
@@ -346,6 +350,7 @@ a:focus-visible > .slr-go { background: #B8185F; color: #FFFFFF; transform: rota
     font-size: clamp(19px, 1.6vw, 24px);
     line-height: 1.24;
     color: #3A1626;
+    text-wrap: balance;
     border-radius: 18px;
     transition: color 0.18s ease;
 }
@@ -403,6 +408,7 @@ a:focus-visible > .slr-go { background: #B8185F; color: #FFFFFF; transform: rota
     font-size: clamp(21px, 1.7vw, 25px);
     line-height: 1.2;
     color: #B8185F;
+    text-wrap: balance;
 }
 
 /* ── An icon on a round palette mat ── */
@@ -455,7 +461,11 @@ a:focus-visible > .slr-go { background: #B8185F; color: #FFFFFF; transform: rota
 @media (max-width: 760px) {
     .slr-faq-item summary { min-height: 62px; gap: 14px; padding: 12px 0; font-size: 18px; }
     .slr-faq-mark { width: 38px; height: 38px; }
-    .slr-faq-item[open] { margin: 8px -12px; padding: 2px 12px 0; border-radius: 24px; }
+    .slr-faq-item[open] {
+        margin: 8px calc(-1 * var(--slr-faq-reach));
+        padding: 2px var(--slr-faq-reach) 0;
+        border-radius: 24px;
+    }
     .slr-faq-answer { padding: 0 0 22px; font-size: 15.5px; }
     .slr-fig { padding-left: 14px; padding-right: 10px; }
     .slr-table-box { border-radius: 22px; }

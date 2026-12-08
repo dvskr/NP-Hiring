@@ -57,6 +57,7 @@ import {
     type BenchmarkRow,
 } from '@/components/tools/benchmark-model';
 import { GrowBar, RevealGroup, Rise } from '../../salary-guide/berry-reveal';
+import { keepCodesWhole } from '../keep-codes';
 import '../../salary-guide/salary-berry.css';
 import '../reports-berry.css';
 
@@ -374,13 +375,22 @@ export default async function StateOfHiring2026Page() {
                                                     />
                                                 ))}
                                             </RevealGroup>
-                                            {specialty.otherGroups > 0 && (
+                                            {/* One grouped specialty reads in the singular all
+                                                the way through: no "each", no "combined". */}
+                                            {specialty.otherGroups === 1 && (
                                                 <p className="rpx-aside">
-                                                    {specialty.otherGroups} further{' '}
-                                                    {specialty.otherGroups === 1 ? 'specialty has' : 'specialties have'} fewer
-                                                    than {REPORT_MIN_GROUP_COUNT} matching postings each (
-                                                    {specialty.otherCount.toLocaleString('en-US')} combined) and are grouped
-                                                    here.
+                                                    {specialty.otherGroups} further specialty has fewer than{' '}
+                                                    {REPORT_MIN_GROUP_COUNT} matching postings (
+                                                    {specialty.otherCount.toLocaleString('en-US')} in total) and is
+                                                    grouped here.
+                                                </p>
+                                            )}
+                                            {specialty.otherGroups > 1 && (
+                                                <p className="rpx-aside">
+                                                    {specialty.otherGroups} further specialties have fewer than{' '}
+                                                    {REPORT_MIN_GROUP_COUNT} matching postings each (
+                                                    {specialty.otherCount.toLocaleString('en-US')} combined) and are
+                                                    grouped here.
                                                 </p>
                                             )}
                                         </>
@@ -407,9 +417,12 @@ export default async function StateOfHiring2026Page() {
                                             </RevealGroup>
                                             {remainingStateCount > 0 && (
                                                 <p className="rpx-aside">
-                                                    The remaining {remainingStateCount.toLocaleString('en-US')} active
-                                                    postings are spread across {remainingStateGroups} further states.
-                                                    Per-state detail is on the{' '}
+                                                    The remaining {remainingStateCount.toLocaleString('en-US')} active{' '}
+                                                    {remainingStateCount === 1 ? 'posting is' : 'postings are'}{' '}
+                                                    {remainingStateGroups === 1
+                                                        ? 'in 1 further state'
+                                                        : `spread across ${remainingStateGroups} further states`}
+                                                    . Per-state detail is on the{' '}
                                                     <Link href="/salary-guide" className="slr-link">
                                                         salary guide
                                                     </Link>{' '}
@@ -512,7 +525,15 @@ export default async function StateOfHiring2026Page() {
                                                     <tr key={row.scope} className={row.scope === 'National' ? 'rpx-row-lead' : undefined}>
                                                         <th scope="row">{row.scope}</th>
                                                         <td data-label="Median" className="rpx-num">{money(row.median)}</td>
-                                                        <td data-label="25th to 75th percentile" className="rpx-num">{quartileRangeCell(row)}</td>
+                                                        {/* The range may break at "to" on a tablet, so five
+                                                            columns fit the sheet; a range the sample does not
+                                                            support names its rule in the caption's muted type. */}
+                                                        <td
+                                                            data-label="25th to 75th percentile"
+                                                            className={row.p25 === null || row.p75 === null ? 'rpx-withheld' : undefined}
+                                                        >
+                                                            {quartileRangeCell(row)}
+                                                        </td>
                                                         <td data-label="Employers">{row.employers.toLocaleString('en-US')}</td>
                                                         <td data-label="Postings">{row.postings.toLocaleString('en-US')}</td>
                                                     </tr>
@@ -559,7 +580,7 @@ export default async function StateOfHiring2026Page() {
                                             <td data-label="Value" className="rpx-num">{row.stat.formatted}</td>
                                             <td data-label="Primary source">
                                                 <a href={row.stat.sourceUrl} target="_blank" rel="noopener noreferrer">
-                                                    {row.stat.source}
+                                                    {keepCodesWhole(row.stat.source)}
                                                 </a>
                                             </td>
                                             <td data-label="As of" className="rpx-num">{row.stat.asOf}</td>

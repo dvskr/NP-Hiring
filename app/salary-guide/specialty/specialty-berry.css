@@ -11,9 +11,14 @@
 .spx-hero {
     box-sizing: border-box;
     background: #FFF8F2;
-    padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    padding: clamp(20px, 2.4vw, 40px) 16px clamp(52px, 5vw, 84px);
     overflow-x: clip;
 }
+/* The hero stands in the same column as the clay bands under it (980px
+   with 16px sides on a guide, 1040px on the index), so the H1 and the first
+   card start at one left edge instead of about 200px apart. */
+.spx-hero > .spx-hero-grid { max-width: 948px; }
+.spx-hero-index > .spx-hero-grid { max-width: 1008px; }
 .spx-hero-grid {
     display: flex;
     flex-wrap: wrap;
@@ -25,12 +30,14 @@
     min-width: 0;
 }
 /* A specialty's H1 is its full role and credential, so it runs a size
-   below the guide's own H1. */
+   below the guide's own H1, and at most 50px in the clay column. */
 .spx-h1-role {
     max-width: 13em;
-    font-size: clamp(40px, 4.4vw, 74px);
+    font-size: clamp(40px, 4.4vw, 50px);
     line-height: 1.02;
 }
+/* The index's short H1 keeps two lines in its column on a wide screen. */
+.spx-hero-index .slr-h1 { font-size: clamp(46px, 5.6vw, 80px); }
 .spx-lead {
     margin: 26px 0 0;
     max-width: 38em;
@@ -43,7 +50,7 @@
 .spx-wall {
     flex: 1 1 360px;
     min-width: 0;
-    max-width: 580px;
+    max-width: 400px;
     aspect-ratio: 1 / 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

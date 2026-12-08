@@ -96,6 +96,7 @@ const CALC_CSS = `
   line-height: 1.08;
   letter-spacing: -0.015em;
   color: #3A1626;
+  text-wrap: balance;
 }
 .sgx-calc-body {
   display: grid;
@@ -219,6 +220,16 @@ const CALC_CSS = `
  */
 function formatSalary(n: number): string {
   return '$' + roundSalaryToNearestThousand(n).toLocaleString('en-US');
+}
+
+/**
+ * A factor's effect on the estimate, its sign before the dollar sign:
+ * "+$7,000" and "-$7,000", never "$-7,000". The size rounds as a positive
+ * figure, so a cut and a raise of the same size print the same number.
+ */
+function formatImpact(n: number): string {
+  const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+  return sign + formatSalary(Math.abs(n));
 }
 
 export default function SalaryCalculator({ stateSalaries, national }: Props) {
@@ -366,7 +377,7 @@ export default function SalaryCalculator({ stateSalaries, national }: Props) {
               <div className="sgx-calc-row">
                 <span>Experience</span>
                 <strong className={result.expImpact > 0 ? 'sgx-calc-up' : 'sgx-calc-down'}>
-                  {result.expImpact > 0 ? '+' : ''}{formatSalary(result.expImpact)}
+                  {formatImpact(result.expImpact)}
                 </strong>
               </div>
             )}
@@ -374,7 +385,7 @@ export default function SalaryCalculator({ stateSalaries, national }: Props) {
               <div className="sgx-calc-row">
                 <span>Setting</span>
                 <strong className={result.setImpact > 0 ? 'sgx-calc-up' : 'sgx-calc-down'}>
-                  {result.setImpact > 0 ? '+' : ''}{formatSalary(result.setImpact)}
+                  {formatImpact(result.setImpact)}
                 </strong>
               </div>
             )}
@@ -382,7 +393,7 @@ export default function SalaryCalculator({ stateSalaries, national }: Props) {
               <div className="sgx-calc-row">
                 <span>Specialty</span>
                 <strong className={result.specImpact > 0 ? 'sgx-calc-up' : 'sgx-calc-down'}>
-                  {result.specImpact > 0 ? '+' : ''}{formatSalary(result.specImpact)}
+                  {formatImpact(result.specImpact)}
                 </strong>
               </div>
             )}

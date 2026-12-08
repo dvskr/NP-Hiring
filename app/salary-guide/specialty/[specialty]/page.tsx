@@ -476,13 +476,23 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
             <style>{`
                 .sp-band { max-width: 980px; margin: 0 auto; padding: 0 16px 56px; }
                 .sp-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
-                .sp-stats { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                /* One to four cards fill their row (a fixed four left two
+                   or three cards beside empty columns); a lone card keeps a
+                   card's width. Four sit two by two below 861px, and a phone
+                   keeps two columns (app/phone-layout.css widens an odd last
+                   card there). */
+                .sp-stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+                .sp-stats > :only-child { max-width: 300px; }
                 .sp-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
                 @media (min-width: 720px) {
                     .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
                 }
                 @media (max-width: 860px) {
+                    .sp-stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                }
+                @media (max-width: 760px) {
                     .sp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    .sp-stats > :only-child { max-width: none; }
                 }
             `}</style>
             <ClayStyles />
@@ -582,7 +592,7 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                                     alt={heroScene.alt}
                                     fill
                                     priority
-                                    sizes="(max-width: 440px) calc(100vw - 40px), (max-width: 760px) 400px, (max-width: 1023px) 480px, 580px"
+                                    sizes="(max-width: 440px) calc(100vw - 32px), (max-width: 760px) 400px, (max-width: 1023px) 480px, 400px"
                                 />
                             ) : (
                                 <BerryIcon name={heroIcon} size={120} />
