@@ -175,7 +175,8 @@ describe('A4 — every salary surface renders the shared provenance line', () =>
         const start = code.indexOf('<section id="salary-by-state"');
         expect(start).toBeGreaterThan(-1);
         const table = code.slice(start, code.indexOf('</section>', start));
-        expect(table).toContain('Source: {BLS_STATE_SOURCE_LABEL}');
+        // The label prints with its occupation code kept on one line.
+        expect(table).toContain('Source: {keepCodesWhole(BLS_STATE_SOURCE_LABEL)}');
         expect(table).toContain('href={BLS_STATE_SOURCE_URL}');
         expect(table).toContain('{live.employers} employers');
         expect(table).toContain('`Fewer than ${BENCHMARK_MIN_EMPLOYERS} employers`');

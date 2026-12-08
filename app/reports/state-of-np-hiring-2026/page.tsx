@@ -57,7 +57,7 @@ import {
     type BenchmarkRow,
 } from '@/components/tools/benchmark-model';
 import { GrowBar, RevealGroup, Rise } from '../../salary-guide/berry-reveal';
-import { keepCodesWhole } from '../keep-codes';
+import { keepCodesWhole } from '@/components/keep-codes';
 import '../../salary-guide/salary-berry.css';
 import '../reports-berry.css';
 

@@ -12,6 +12,7 @@ import EditorialByline, { editorialSchemaFields } from '@/components/EditorialBy
 import SalaryCalculator from '@/components/SalaryCalculator';
 import SalaryProvenance from '@/components/SalaryProvenance';
 import PhoneRowLimit from '@/components/PhoneRowLimit';
+import { keepCodesWhole } from '@/components/keep-codes';
 import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 // Report links derive from the edition config, so next year's edition and
@@ -492,7 +493,7 @@ export default async function SalaryGuidePage() {
                 <a href="#salary-by-state" className="slr-link">The table by state</a> gives every state&apos;s median wage.
               </p>
               <p className="sgx-hour-source">
-                Source: {BLS_STATE_SOURCE_LABEL}, national and state estimates.
+                Source: {keepCodesWhole(BLS_STATE_SOURCE_LABEL)}, national and state estimates.
               </p>
             </div>
           </div>
@@ -583,7 +584,7 @@ export default async function SalaryGuidePage() {
           <div className="slr-table-box">
             <table className="phone-fit phone-fit-flush slr-table">
               <caption>
-                Source: {BLS_STATE_SOURCE_LABEL}, state estimates (
+                Source: {keepCodesWhole(BLS_STATE_SOURCE_LABEL)}, state estimates (
                 <a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" className="slr-link">BLS state file</a>
                 ). The national median in the same survey is {NATIONAL_SALARY.formatted}.
               </caption>
@@ -673,7 +674,7 @@ export default async function SalaryGuidePage() {
                   </Rise>
                 ))}
               </RevealGroup>
-              <p className="sgx-rank-src">{BLS_STATE_SOURCE_LABEL}, median annual wage.</p>
+              <p className="sgx-rank-src">{keepCodesWhole(BLS_STATE_SOURCE_LABEL)}, median annual wage.</p>
             </div>
           ))}
         </div>
@@ -864,7 +865,7 @@ export default async function SalaryGuidePage() {
           </div>
           <div className="sgx-method-body">
             <ul className="slr-method">
-              <li><strong>BLS figures.</strong> {BLS_STATE_SOURCE_LABEL}: the national median and percentiles and the state estimates (<a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" className="slr-link">BLS state file</a>, <a href={NATIONAL_SALARY.sourceUrl} target="_blank" rel="noopener noreferrer" className="slr-link">national data</a>). They are survey estimates of wages paid in jobs people hold, published once a year.</li>
+              <li><strong>BLS figures.</strong> {keepCodesWhole(BLS_STATE_SOURCE_LABEL)}: the national median and percentiles and the state estimates (<a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" className="slr-link">BLS state file</a>, <a href={NATIONAL_SALARY.sourceUrl} target="_blank" rel="noopener noreferrer" className="slr-link">national data</a>). They are survey estimates of wages paid in jobs people hold, published once a year.</li>
               <li><strong>Advertised pay.</strong> Live {brand.niche.short} postings on {brand.name} that state an annual pay range: published, not expired and passing the dead-link check. Left out: pay the employer did not state, hourly, daily or weekly rates, parsing confidence below 0.8, a single figure with no range, a midpoint outside {usd(SALARY_SANITY_MIN)} to {usd(SALARY_SANITY_MAX)}, a range wider than {MAX_RANGE_RATIO} to 1, and roles that are not {brand.niche.short} roles, including CRNA, CNM and CNS postings.</li>
               <li><strong>Counting.</strong> {ONE_EMPLOYER_NOTE} {TIER_RULE_NOTE}</li>
               <li><strong>Rounding.</strong> Advertised figures round to the nearest $500 and are recomputed daily{asOfLabel ? `, last on ${asOfLabel}` : ''}.</li>

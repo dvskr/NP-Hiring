@@ -54,6 +54,7 @@ import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { prisma } from '@/lib/prisma';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import SalaryProvenance from '@/components/SalaryProvenance';
+import { keepCodesWhole } from '@/components/keep-codes';
 import CategoryFAQAccordion from '@/components/CategoryFAQAccordion';
 import { type CategoryTag } from '@/lib/pseo/category-tagger';
 import { STATE_ELIGIBLE_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
@@ -617,7 +618,7 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                             <p style={{ fontSize: '20px', fontWeight: 800, color: CLAY_INK, margin: '0 0 4px', lineHeight: 1.15 }}>
                                 {value}
                             </p>
-                            <p style={{ fontSize: '12px', color: CLAY_MUTED, margin: 0, lineHeight: 1.45 }}>{sub}</p>
+                            <p style={{ fontSize: '12px', color: CLAY_MUTED, margin: 0, lineHeight: 1.45 }}>{keepCodesWhole(sub)}</p>
                         </div>
                     ))}
                 </div>
@@ -859,7 +860,7 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
             <section className="sp-band">
                 <div style={{ ...clayCard, padding: '20px 24px' }}>
                     <p style={{ fontSize: '12px', color: CLAY_MUTED, margin: 0, lineHeight: 1.7 }}>
-                        <strong>Data sources:</strong> {cited.source}
+                        <strong>Data sources:</strong> {keepCodesWhole(cited.source)}
                         {hasLive && (
                             <>, plus the advertised pay of {formatCount(live.employers, 'employer')} in active {page.label.toLowerCase()} postings on {brand.name}</>
                         )}

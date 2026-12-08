@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { Copy, Check } from 'lucide-react';
 import './copy-citation.css';
 
@@ -18,6 +18,21 @@ const NOTES: Record<CopyState, string> = {
 
 /** How long the tick stays on the button after a copy. */
 const COPIED_MS = 2000;
+
+/**
+ * The citation as printed, a line allowed to break after "//" and before
+ * each single "/", as a style guide breaks a web address: between its parts
+ * rather than inside a word (the sheet's overflow-wrap stays for a part too
+ * long for a line). A <wbr> holds no text, so the words copied or selected
+ * are the citation itself.
+ */
+function breakableCitation(citation: string): ReactNode[] {
+    return citation.split(/(\/\/|\/)/).map((part, i) => {
+        if (part === '//') return <Fragment key={i}>{'//'}<wbr /></Fragment>;
+        if (part === '/') return <Fragment key={i}><wbr />{'/'}</Fragment>;
+        return part;
+    });
+}
 
 /**
  * A citation to copy (Berry Editorial, 2026-12-08): the text on a white sheet
@@ -55,7 +70,7 @@ export default function CopyCitation({ citation }: CopyCitationProps) {
     return (
         <div className="cc" data-state={state}>
             <p ref={textRef} className="cc__text">
-                {citation}
+                {breakableCitation(citation)}
             </p>
             <p className="cc__note" role="status">
                 {NOTES[state]}

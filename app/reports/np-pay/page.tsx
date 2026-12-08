@@ -48,7 +48,7 @@ import {
     BLS_STATE_SOURCE_URL,
     formatBlsDollars,
 } from '@/lib/salary-guide-bls-states';
-import { keepCodesWhole } from '../keep-codes';
+import { keepCodesWhole } from '@/components/keep-codes';
 import '../../salary-guide/salary-berry.css';
 import '../reports-berry.css';
 

@@ -92,8 +92,12 @@ export default function SalaryGuideForm() {
       }}>
         <FileText style={{ height: '18px', width: '18px', color: '#059669' }} />
       </div>
+      {/* be-input: a Berry field draws itself (the form is its box and
+          rings on focus, salary-guide.css), so the global field rules leave
+          it alone, and it types in plum ink. */}
       <input
         type="email"
+        className="be-input"
         value={email}
         onChange={(e) => {
           setEmail(e.target.value);
@@ -106,7 +110,7 @@ export default function SalaryGuideForm() {
           border: 'none',
           outline: 'none',
           fontSize: '0.875rem',
-          color: '#111',
+          color: '#3A1626',
           minWidth: '140px',
           background: 'transparent',
         }}
