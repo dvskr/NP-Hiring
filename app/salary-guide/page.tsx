@@ -1,8 +1,9 @@
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
+import Image from 'next/image';
 import VideoJsonLd from '@/components/VideoJsonLd';
 import Link from 'next/link';
-import { ArrowUpRight, ArrowRight, DollarSign, TrendingUp, HelpCircle, Ruler, Star } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Plus } from 'lucide-react';
 import SalaryGuideForm from '@/components/SalaryGuideForm';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import CopyCitation from '@/components/CopyCitation';
@@ -11,13 +12,14 @@ import EditorialByline, { editorialSchemaFields } from '@/components/EditorialBy
 import SalaryCalculator from '@/components/SalaryCalculator';
 import SalaryProvenance from '@/components/SalaryProvenance';
 import PhoneRowLimit from '@/components/PhoneRowLimit';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 // Report links derive from the edition config, so next year's edition and
 // any retitle reach this page without a hand-typed path or title.
 import { PAY_TRANSPARENCY_REPORT } from '@/lib/reports/editions';
 import { SALARY_GUIDE_PDF_AVAILABLE } from '@/app/api/salary-guide/pdf-availability';
 // P1 #7: by-specialty salary pages, linked from the measured specialty
-// table and the chips under it (config-driven: one array feeds the chips,
+// table and the list under it (config-driven: one array feeds the list,
 // the index hub and the sitemap).
 import { SALARY_SPECIALTY_PAGES } from '@/app/salary-guide/specialty/specialty-config';
 // Review P9 #2c/#2d, salary build 2026-11: every posted-pay figure on this
@@ -31,6 +33,7 @@ import { NP_PAY_REPORT_PATH, usd, type NpPaySnapshot } from '@/lib/reports/np-pa
 import { MAX_RANGE_RATIO, ONE_EMPLOYER_NOTE, salaryAsOfLabel, SALARY_SANITY_MAX, SALARY_SANITY_MIN, TIER_RULE_NOTE } from '@/lib/salary-report/stats';
 import { buildHubFaqs, hourlyLeadAnswer, salaryLeadAnswer } from '@/lib/salary-guide-hub-faq';
 import AdvertisedPaySection from './advertised-pay-section';
+import { RevealGroup, Rise, GrowBar } from './berry-reveal';
 import { formatStatVintage } from '@/components/SalaryProvenance';
 // The BLS OEWS May 2025 state wages: the all-state table, the highest and
 // lowest paying states and the state FAQ answer all read this one module.
@@ -47,7 +50,12 @@ import {
   formatBlsDollars,
   formatBlsHourly,
   topStatesByMedian,
+  type BlsStateWage,
 } from '@/lib/salary-guide-bls-states';
+// Berry Editorial (2026-12-08): the shared salary and report parts, then
+// this page's bands.
+import './salary-berry.css';
+import './salary-guide.css';
 
 // ── Editorial review date (audit P0 #23, B54 principle) ─────────────────
 // The Article schema's dateModified must reflect a REAL content review,
@@ -81,7 +89,7 @@ const NATIONAL_SALARY_K = Math.round(Number(NATIONAL_SALARY.value) / 1000); // 1
 // "May 2025" from the entry's own asOf, so the inline cite follows a
 // vintage refresh of lib/stats-sources.ts instead of going stale.
 const NATIONAL_SALARY_VINTAGE = formatStatVintage(NATIONAL_SALARY.asOf);
-// The percentile pills cite the same OEWS release (HANDOFFS 181): nothing
+// The percentile figures cite the same OEWS release (HANDOFFS 181): nothing
 // here is typed by hand. The labels name the percentile itself ("10th
 // percentile wage"), so the compact $K figure rounds to the nearest $1,000.
 const NATIONAL_P10 = STAT_SOURCES.salaryPercentile10; // '$101,340' (BLS OEWS May 2025)
@@ -101,6 +109,7 @@ const REVIEWED_LABEL = formatStatVintage(LAST_REVIEWED_DATE);
 // One name for the guide: the H1, the Article headline, the WebPage name
 // and the copy-citation title. No year in it: the figures carry their own
 // vintage (NATIONAL_SALARY_VINTAGE), and a year in the name went stale.
+// The H1 prints the same words with "Salary" set in berry.
 const GUIDE_NAME = `${brand.niche.long} Salary Guide`;
 
 // ── BLS state wages (May 2025 OEWS) ─────────────────────────────────────
@@ -110,6 +119,18 @@ const GUIDE_NAME = `${brand.niche.long} Salary Guide`;
 const BLS_STATES_BY_MEDIAN = blsStatesByMedianDesc();
 const TOP_PAYING_STATES = topStatesByMedian(5);
 const LOWEST_PAYING_STATES = bottomStatesByMedian(5);
+
+/**
+ * A ranked state's bar: its BLS median as a share of the highest state
+ * median, in whole percent. Drawn beside the sentence that states the
+ * figure, so the bar adds a picture of the gap and no number of its own.
+ */
+const TOP_STATE_MEDIAN = TOP_PAYING_STATES[0]?.annualMedian.value ?? null;
+function rankBarShare(row: BlsStateWage): number {
+  const median = row.annualMedian.value;
+  if (median === null || !TOP_STATE_MEDIAN) return 0;
+  return Math.round((median / TOP_STATE_MEDIAN) * 100);
+}
 
 
 // Enable ISR with daily revalidation
@@ -172,15 +193,6 @@ const BLS_TABLE_ROWS = [
   ...Object.values(BLS_STATE_WAGES).filter((row) => row.annualMedian.value === null),
 ];
 
-const blsHeadCell: React.CSSProperties = {
-  padding: '12px 14px', textAlign: 'right', fontWeight: 600, color: '#64748B',
-  borderBottom: '2px solid rgba(0,0,0,0.06)', fontSize: '11px', textTransform: 'uppercase',
-  letterSpacing: '0.04em', whiteSpace: 'nowrap',
-};
-const blsCell: React.CSSProperties = {
-  padding: '10px 14px', textAlign: 'right', borderBottom: '1px solid rgba(0,0,0,0.04)', whiteSpace: 'nowrap',
-};
-
 export const metadata: Metadata = {
   // `absolute` opts out of the layout title template so the brand suffix
   // doesn't get appended a second time (was rendering "... | PMHNP Hiring
@@ -208,13 +220,6 @@ export const metadata: Metadata = {
   alternates: { canonical: `${brand.baseUrl}/salary-guide` },
 };
 
-/* ═══ Clay Design Tokens ═══ */
-const clayCard: React.CSSProperties = {
-  background: '#FFFFFF', borderRadius: '20px',
-  border: '1px solid rgba(255,255,255,0.5)',
-  boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
-
 /* ═══════════════════════════════════════════════════════════════════════
  * EVERY FIGURE ON THIS PAGE IS MEASURED (salary build 2026-11)
  * ═══════════════════════════════════════════════════════════════════════
@@ -234,26 +239,22 @@ const clayCard: React.CSSProperties = {
 const HUB_FIGURES_NOTE = `Every figure on this page is either a BLS survey estimate, shown with its source and vintage, or a median of the pay employers advertise in live postings on ${brand.name}, shown with the number of employers behind it.`;
 
 /**
- * Exact-DPR srcSet over the ladder files generated by
- * scripts/regen-image-ladders.mjs — served as a plain <img> because the
- * next/image resample blurs this flat line art (same pattern as the
- * /for-employers CTA). Factor sources are 96px, so their ladder caps at 2x.
+ * The six things that move pay. Each tile carries one of the site's own
+ * icons (Berry Editorial, 2026-12-08: they replace the painted factor
+ * pictures). The descriptions are mirrored, byte for byte, by
+ * scripts/generate-salary-pdf.ts.
  */
-function ladderSrcSet(img: string, widths: number[]): string {
-  const base = img.replace(/\.webp$/, '');
-  return widths.map(w => `${base}-${w}.webp ${w}w`).join(', ');
-}
-
-const FACTOR_LADDER = [48, 60, 72, 84, 96];
-
-const factorCards = [
-  { img: '/images/salary-guide/factor-location.webp', title: 'Geographic Location', desc: 'Pay differs widely by state. The BLS table on the salary guide lists the median annual wage for every state and DC, from the highest paying to the lowest.' },
-  { img: '/images/salary-guide/factor-experience.webp', title: 'Experience Level', desc: 'The salary guide compares advertised pay for new-grad friendly roles with roles asking for several years of experience, from live postings, each employer counted once.' },
-  { img: '/images/salary-guide/factor-setting.webp', title: 'Practice Setting', desc: 'Hospitals, clinics, telehealth companies and private practices pay differently. Compare advertised pay by specialty and work mode on the salary guide before weighing an offer.' },
-  { img: '/images/salary-guide/factor-employment.webp', title: 'Employment Type', desc: `Contract and travel ${brand.niche.short} work is quoted as an hourly or weekly rate without benefits, so it does not compare with a salary as quoted. The 1099 vs W-2 comparison works out the rate that matches a salaried package.` },
-  { img: '/images/salary-guide/factor-specialty.webp', title: 'Specialization', desc: 'Advertised pay differs by specialty. The salary guide lists the median for each specialty where enough employers disclose pay, with each specialty guide linked.' },
-  { img: '/images/salary-guide/factor-negotiate.webp', title: 'Negotiation', desc: `Ask for the employer’s range first, anchor on your state’s BLS median and the advertised median for comparable roles, then negotiate the whole package: CME, PTO, malpractice tail and productivity terms.` },
+const factorCards: ReadonlyArray<{ icon: BerryIconName; title: string; desc: string }> = [
+  { icon: 'pin', title: 'Geographic Location', desc: 'Pay differs widely by state. The BLS table on the salary guide lists the median annual wage for every state and DC, from the highest paying to the lowest.' },
+  { icon: 'graduation', title: 'Experience Level', desc: 'The salary guide compares advertised pay for new-grad friendly roles with roles asking for several years of experience, from live postings, each employer counted once.' },
+  { icon: 'clinic', title: 'Practice Setting', desc: 'Hospitals, clinics, telehealth companies and private practices pay differently. Compare advertised pay by specialty and work mode on the salary guide before weighing an offer.' },
+  { icon: 'tax-forms', title: 'Employment Type', desc: `Contract and travel ${brand.niche.short} work is quoted as an hourly or weekly rate without benefits, so it does not compare with a salary as quoted. The 1099 vs W-2 comparison works out the rate that matches a salaried package.` },
+  { icon: 'stethoscope', title: 'Specialization', desc: 'Advertised pay differs by specialty. The salary guide lists the median for each specialty where enough employers disclose pay, with each specialty guide linked.' },
+  { icon: 'handshake', title: 'Negotiation', desc: `Ask for the employer’s range first, anchor on your state’s BLS median and the advertised median for comparable roles, then negotiate the whole package: CME, PTO, malpractice tail and productivity terms.` },
 ];
+
+/** The arch picture's width at each layout: the wall's width, since a square painting covers a tall arch by its height. */
+const HERO_SCENE_SIZES = '(max-width: 760px) 92vw, (max-width: 1023px) 520px, 620px';
 
 export default async function SalaryGuidePage() {
   const [snapshot, activeJobsByState] = await Promise.all([loadNpPaySnapshot(), getActiveJobsByState()]);
@@ -326,196 +327,156 @@ export default async function SalaryGuidePage() {
       }) }} />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: HERO BENTO (warm cream bg)
+          1. HERO (cream): the H1, the answer first, the review line and
+          the byline at the left; a wall of palette shapes at the right,
+          the arch holding the page's own scene. Under them, the headline
+          figures on hairline columns.
           ═══════════════════════════════════════════════════════════════ */}
-      <div style={{ background: 'linear-gradient(180deg, #FFF5EE 0%, #FDE8D8 40%, #FFF5EE 100%)', paddingBottom: '64px' }}>
-        <section style={{ maxWidth: '1100px', margin: '0 auto', padding: '80px 20px 0' }}>
-          {/* Title */}
-          <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-            <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
-              {/* The eyebrow names the data's own vintage, never the
-                  render-time year (it printed new Date().getFullYear()). */}
-              BLS {NATIONAL_SALARY_VINTAGE} Wage Data
-            </p>
-            <h1 className="font-lora" style={{
-              fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 800, lineHeight: 1.15,
-              color: '#1A2E35', marginBottom: '16px',
-            }}>
-              {GUIDE_NAME}
-            </h1>
-            {/* Answer first (SEO/AEO pass 2026-12): the first paragraph under
-                the H1 answers "nurse practitioner salary" on its own, in 40
-                to 60 words, every figure read from the BLS module
-                (lib/salary-guide-hub-faq.ts#salaryLeadAnswer). */}
-            <p className="salary-lead-answer" style={{ fontSize: '17px', color: '#5A4A42', maxWidth: '720px', margin: '0 auto', lineHeight: 1.6 }}>
-              {salaryLeadAnswer()}
-            </p>
-            {/* The trust line: the real review date (a literal, never render
-                time) and the day the live figures describe. */}
-            <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: '10px auto 0' }}>
-              Reviewed {REVIEWED_LABEL}.{asOfLabel ? ` Live advertised pay recomputed daily, as of ${asOfLabel}.` : ''}
-            </p>
-            {/* CQ-12: the visible authorship line, matching the Article
-                JSON-LD below (the editorial team until a named author or
-                reviewer is configured in brand.editorial). */}
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <EditorialByline variant="hero" />
+      <section className="sgx-hero">
+        <div className="slr-inner">
+          <div className="sgx-hero-grid">
+            <div className="sgx-hero-words">
+              <h1 className="slr-h1">
+                {brand.niche.long} <em>Salary</em> Guide
+              </h1>
+              {/* Answer first (SEO/AEO pass 2026-12): the first paragraph under
+                  the H1 answers "nurse practitioner salary" on its own, in 40
+                  to 60 words, every figure read from the BLS module
+                  (lib/salary-guide-hub-faq.ts#salaryLeadAnswer). */}
+              <p className="salary-lead-answer sgx-lead">
+                {salaryLeadAnswer()}
+              </p>
+              {/* The trust line: the real review date (a literal, never render
+                  time) and the day the live figures describe. */}
+              <p className="sgx-reviewed">
+                Reviewed {REVIEWED_LABEL}.{asOfLabel ? ` Live advertised pay recomputed daily, as of ${asOfLabel}.` : ''}
+              </p>
+              {/* CQ-12: the visible authorship line, matching the Article
+                  JSON-LD below (the editorial team until a named author or
+                  reviewer is configured in brand.editorial). */}
+              <div className="sgx-byline">
+                <EditorialByline variant="hero" />
+              </div>
+            </div>
+
+            {/* The arch holds the LCP picture: no entrance hides it. */}
+            <div className="sgx-wall">
+              <div className="sgx-arch">
+                <Image
+                  src="/images/berry/scenes/orthopedic.webp"
+                  alt="Watercolour of a nurse practitioner in a white coat examining a patient's knee in a bright clinic room"
+                  fill
+                  priority
+                  sizes={HERO_SCENE_SIZES}
+                />
+              </div>
+              <div className="sgx-round" aria-hidden="true">
+                <BerryIcon name="salary-benchmark" size={120} />
+              </div>
+              <div className="sgx-dot" aria-hidden="true" />
+              <div className="sgx-leaf" aria-hidden="true" />
             </div>
           </div>
 
-          {/* ─── Bento Grid ───
-              Grid template columns + child spans live in the stylesheet below
-              so the @media (max-width: 768px) rules can collapse to a single
-              column without fighting !important against inline styles.
-              `minWidth: 0` on children prevents intrinsic min-content from
-              blowing the row past the viewport on narrow screens. */}
-          <div className="sal-hero-bento" style={{ display: 'grid', gap: '14px' }}>
+          {/* The headline figures, from the same cited entries and snapshot
+              as the answer below. The posted-pay sample is counted in
+              employers, each once; without live data the last figure is the
+              BLS employment count. */}
+          <div className="sgx-figs">
+            <ul className="slr-figs">
+              {[
+                { value: NATIONAL_SALARY.formatted, label: 'National Median (BLS)' },
+                { value: NATIONAL_P90.formatted, label: '90th Percentile Wage (BLS)' },
+                { value: NP_GROWTH.formatted, label: 'Job Growth by 2035' },
+                nationalPublished
+                  ? { value: (nationalPublished.employers as number).toLocaleString('en-US'), label: 'Employers Disclosing Pay' }
+                  : { value: formatBlsCount(BLS_NATIONAL.np.employment), label: 'NPs Employed (BLS)' },
+              ].map(s => (
+                <li key={s.label} className="slr-fig">
+                  <span className="slr-fig-value">{s.value}</span>
+                  <span className="slr-fig-label">{s.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
 
-            {/* Calculator (8 cols on desktop, full row on mobile) */}
-            <div className="sal-hero-calc" style={{ minWidth: 0 }}>
-              <SalaryCalculator
-                stateSalaries={calculatorStates(snapshot)}
-                national={calculatorNational}
-              />
-            </div>
+      {/* ═══════════════════════════════════════════════════════════════
+          2. THE ANSWER (white): the yearly question at the left; the key
+          numbers and the hourly question at the right.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="slr-band slr-on-white">
+        <div className="slr-inner sgx-answer-grid">
+          <div className="quick-answer-box">
+            <h2 className="slr-h2"><em>How Much</em> Do {brand.niche.long}s Make a Year?</h2>
+            {/* SEO/AEO release 2026-10: the block answer engines lift
+                now carries ONLY cited figures: the OEWS median and the
+                10th and 90th percentiles, all read from STAT_SOURCES,
+                named as a median and percentiles (never an average),
+                and linked to the BLS source. The editorial ranges it
+                used to print are gone from the page (salary build
+                2026-11), replaced by the BLS state table and the
+                advertised pay sections below. The PDF's Quick Answer card
+                (scripts/generate-salary-pdf.ts) prints the same three
+                figures since the 2026-10-13 regeneration, and
+                tests/regressions/p1-salary-pdf-deliverable.test.ts
+                pins the two together. */}
+            <p className="sgx-answer-copy">
+              The median {brand.niche.descriptor} salary is <strong>{NATIONAL_SALARY.formatted} per year</strong>, according to
+              the{' '}
+              <a href={NATIONAL_SALARY.sourceUrl} target="_blank" rel="noopener noreferrer" className="slr-link">
+                Bureau of Labor Statistics wage survey for {NATIONAL_SALARY_VINTAGE}
+              </a>
+              . Half of {brand.niche.short} wages sit above the median and half below. The 10th percentile
+              wage is <strong>{NATIONAL_P10.formatted}</strong>, and the 90th percentile wage
+              is <strong>{NATIONAL_P90.formatted}</strong>.
+            </p>
+            <p className="sgx-answer-copy">
+              State medians run from {formatBlsDollars(LOWEST_PAYING_STATES[0].annualMedian)} in {LOWEST_PAYING_STATES[0].state} to{' '}
+              {formatBlsDollars(TOP_PAYING_STATES[0].annualMedian)} in {TOP_PAYING_STATES[0].state} in the same survey: see{' '}
+              <a href="#salary-by-state" className="slr-link">the table for every state</a>.
+              For the pay employers advertise now, the same table carries the live median for each state, and the{' '}
+              <Link href={NP_PAY_REPORT_PATH} className="slr-link">
+                NP Pay Report
+              </Link>
+              {' '}covers advertised pay on {brand.name} in full. Our{' '}
+              <Link href={PAY_TRANSPARENCY_REPORT.path} className="slr-link">
+                pay transparency report
+              </Link>
+              {' '}shows how many postings disclose a pay range.
+            </p>
+            <p className="sgx-answer-note">
+              {HUB_FIGURES_NOTE}
+            </p>
+            {/* A4 (teardown parity): the date-stamp, assembled honestly:
+                cited vintage from STAT_SOURCES, the live basis in
+                employers from the snapshot that already ran, the
+                review date a literal (never render time; P0 #23). */}
+            <SalaryProvenance
+              cited={[NATIONAL_SALARY, NATIONAL_P10, NATIONAL_P90]}
+              live={nationalPublished ? { count: nationalPublished.employers as number, minimum: BENCHMARK_MIN_EMPLOYERS, noun: 'employers that disclose pay in live postings' } : undefined}
+              reviewedOn={LAST_REVIEWED_DATE}
+              style={{ fontSize: '13px', color: '#6B4655', marginTop: '10px' }}
+            />
+          </div>
 
-            {/* Right sidebar (4 cols on desktop, full row on mobile): Stats + PDF */}
-            <div className="sal-hero-sidebar" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
-
-              {/* Stat pills — vertical stack */}
-              <div className="emp-bento-card" style={{
-                ...clayCard, padding: '24px 22px', flex: 1,
-                display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '14px',
-              }}>
-                <h3 style={{ fontSize: '13px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>Key Numbers</h3>
+          <div className="sgx-aside">
+            <div>
+              <h3 className="sgx-keys-title">Key Numbers</h3>
+              <ul className="sgx-keys-list">
                 {[
-                  { value: `$${NATIONAL_SALARY_K}K`, label: 'National Median', bg: '#D4F5E9', color: '#065F46' },
-                  { value: `$${P10_K}K`, label: '10th percentile wage', bg: '#E0E7FF', color: '#3730A3' },
-                  { value: `$${P90_K}K`, label: '90th percentile wage', bg: '#FEF3C7', color: '#92400E' },
-                  { value: NP_GROWTH.formatted, label: 'Job Growth', bg: '#FFE0D3', color: '#7C2D12' },
+                  { value: `$${NATIONAL_SALARY_K}K`, label: 'National Median' },
+                  { value: `$${P10_K}K`, label: '10th percentile wage' },
+                  { value: `$${P90_K}K`, label: '90th percentile wage' },
+                  { value: NP_GROWTH.formatted, label: 'Job Growth' },
                 ].map(s => (
-                  <div key={s.label} className="sal-stat-pill" style={{
-                    display: 'flex', alignItems: 'center', gap: '10px',
-                    padding: '10px 16px', borderRadius: '14px',
-                    background: s.bg,
-                    boxShadow: '3px 3px 8px rgba(0,0,0,0.04), inset 1px 1px 2px rgba(255,255,255,0.5)',
-                  }}>
-                    <span style={{ fontSize: '20px', fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</span>
-                    <span style={{ fontSize: '12px', color: s.color, fontWeight: 500 }}>{s.label}</span>
-                  </div>
+                  <li key={s.label}>
+                    <span className="sgx-key-value">{s.value}</span>
+                    <span className="sgx-key-label">{s.label}</span>
+                  </li>
                 ))}
-              </div>
-
-              {/* PDF download card — gated until the PDF deliverable is
-                  real (audit P0 #6): the email funnel previously promised
-                  a PDF whose storage object 404s. Flip the flag in
-                  app/api/salary-guide/pdf-availability.ts once uploaded. */}
-              {SALARY_GUIDE_PDF_AVAILABLE && (
-                <div className="emp-bento-card" style={{
-                  ...clayCard, padding: '20px', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-                  border: '1.5px solid rgba(190,24,93,0.12)',
-                }}>
-                  <h3 style={{ fontSize: '13px', fontWeight: 700, color: '#831843', margin: '0 0 10px' }}>Download the Free PDF Guide</h3>
-                  <SalaryGuideForm />
-                  {/* Must list only what the delivered PDF's Methodology
-                      section actually cites (scripts/generate-salary-pdf.ts →
-                      methodologySources = the four STAT_SOURCES entries, plus
-                      this board's own live postings). Commercial aggregators
-                      were named here but appear nowhere in the artifact —
-                      unsourced attribution on a YMYL page. Guarded by
-                      tests/regressions/p1-salary-pdf-copy-truth.test.ts. */}
-                  <p style={{ fontSize: '10px', color: '#64748B', marginTop: '8px', marginBottom: 0 }}>
-                    Sources: BLS OEWS, BLS Employment Projections, AANP, HRSA, and live {brand.name} postings
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Quick Answer (full-width 12 cols) */}
-            <div className="quick-answer-box emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 12', padding: '28px 32px',
-              border: '2px solid rgba(190,24,93,0.10)',
-            }}>
-              <div className="icon-section" style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '20px' }}>
-                <div style={{
-                  width: '44px', height: '44px', borderRadius: '14px', background: '#D4E2D4',
-                  color: '#1E3A5F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                }}>
-                  <DollarSign size={24} />
-                </div>
-                <div>
-                  <h2 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>How Much Do {brand.niche.long}s Make a Year?</h2>
-                  {/* SEO/AEO release 2026-10: the block answer engines lift
-                      now carries ONLY cited figures: the OEWS median and the
-                      10th and 90th percentiles, all read from STAT_SOURCES,
-                      named as a median and percentiles (never an average),
-                      and linked to the BLS source. The editorial ranges it
-                      used to print are gone from the page (salary build
-                      2026-11), replaced by the BLS state table and the
-                      advertised pay sections below. The PDF's Quick Answer card
-                      (scripts/generate-salary-pdf.ts) prints the same three
-                      figures since the 2026-10-13 regeneration, and
-                      tests/regressions/p1-salary-pdf-deliverable.test.ts
-                      pins the two together. */}
-                  <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>
-                    The median {brand.niche.descriptor} salary is <strong>{NATIONAL_SALARY.formatted} per year</strong>, according to
-                    the{' '}
-                    <a href={NATIONAL_SALARY.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D', fontWeight: 600 }}>
-                      Bureau of Labor Statistics wage survey for {NATIONAL_SALARY_VINTAGE}
-                    </a>
-                    . Half of {brand.niche.short} wages sit above the median and half below. The 10th percentile
-                    wage is <strong>{NATIONAL_P10.formatted}</strong>, and the 90th percentile wage
-                    is <strong>{NATIONAL_P90.formatted}</strong>.
-                  </p>
-                  <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: '10px 0 0' }}>
-                    State medians run from {formatBlsDollars(LOWEST_PAYING_STATES[0].annualMedian)} in {LOWEST_PAYING_STATES[0].state} to{' '}
-                    {formatBlsDollars(TOP_PAYING_STATES[0].annualMedian)} in {TOP_PAYING_STATES[0].state} in the same survey: see{' '}
-                    <a href="#salary-by-state" style={{ color: '#BE185D', fontWeight: 600 }}>the table for every state</a>.
-                    For the pay employers advertise now, the same table carries the live median for each state, and the{' '}
-                    <Link href={NP_PAY_REPORT_PATH} style={{ color: '#BE185D', fontWeight: 600 }}>
-                      NP Pay Report
-                    </Link>
-                    {' '}covers advertised pay on {brand.name} in full. Our{' '}
-                    <Link href={PAY_TRANSPARENCY_REPORT.path} style={{ color: '#BE185D', fontWeight: 600 }}>
-                      pay transparency report
-                    </Link>
-                    {' '}shows how many postings disclose a pay range.
-                  </p>
-                  <p style={{ fontSize: '12px', color: '#6B5B53', lineHeight: 1.6, margin: '10px 0 0' }}>
-                    {HUB_FIGURES_NOTE}
-                  </p>
-                  {/* A4 (teardown parity): the date-stamp, assembled honestly:
-                      cited vintage from STAT_SOURCES, the live basis in
-                      employers from the snapshot that already ran, the
-                      review date a literal (never render time; P0 #23). */}
-                  <SalaryProvenance
-                    cited={[NATIONAL_SALARY, NATIONAL_P10, NATIONAL_P90]}
-                    live={nationalPublished ? { count: nationalPublished.employers as number, minimum: BENCHMARK_MIN_EMPLOYERS, noun: 'employers that disclose pay in live postings' } : undefined}
-                    reviewedOn={LAST_REVIEWED_DATE}
-                    style={{ fontSize: '11px', color: '#64748B', marginTop: '6px' }}
-                  />
-                </div>
-              </div>
-              <div style={{
-                display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px',
-                paddingTop: '18px', borderTop: '1px solid rgba(0,0,0,0.06)',
-              }} className="sal-quick-stats">
-                {[
-                  { value: NATIONAL_SALARY.formatted, label: 'National Median (BLS)', color: '#BE185D' },
-                  { value: NATIONAL_P90.formatted, label: '90th Percentile Wage (BLS)', color: '#BE185D' },
-                  { value: NP_GROWTH.formatted, label: 'Job Growth by 2035', color: '#B45309' },
-                  // The posted-pay sample is counted in employers, each once;
-                  // without live data the tile shows the BLS employment count.
-                  nationalPublished
-                    ? { value: (nationalPublished.employers as number).toLocaleString('en-US'), label: 'Employers Disclosing Pay', color: '#B45309' }
-                    : { value: formatBlsCount(BLS_NATIONAL.np.employment), label: 'NPs Employed (BLS)', color: '#B45309' },
-                ].map(s => (
-                  <div key={s.label} style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '20px', fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</div>
-                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>{s.label}</div>
-                  </div>
-                ))}
-              </div>
+              </ul>
             </div>
 
             {/* Rank audit 2026-12-04 B6: the hourly question answered under
@@ -523,33 +484,71 @@ export default async function SalaryGuidePage() {
                 the BLS OEWS module (lib/salary-guide-hub-faq.ts
                 #hourlyLeadAnswer): the national hourly median and the lowest
                 and highest state hourly medians, never typed. */}
-            <div id="salary-per-hour" className="quick-answer-box emp-bento-card" style={{
-              ...clayCard, gridColumn: 'span 12', padding: '24px 32px',
-              border: '2px solid rgba(190,24,93,0.10)',
-            }}>
-              <h2 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>{brand.niche.long} Salary per Hour</h2>
-              <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>
+            <div id="salary-per-hour" className="quick-answer-box sgx-hour">
+              <span className="slr-mat sgx-hour-mat"><BerryIcon name="clock" size={50} /></span>
+              <h2 className="sgx-card-h2">{brand.niche.long} Salary per Hour</h2>
+              <p className="sgx-hour-answer">
                 {hourlyLeadAnswer()}{' '}
-                <a href="#salary-by-state" style={{ color: '#BE185D', fontWeight: 600 }}>The table by state</a> gives every state&apos;s median wage.
+                <a href="#salary-by-state" className="slr-link">The table by state</a> gives every state&apos;s median wage.
               </p>
-              <p style={{ fontSize: '11px', color: '#64748B', margin: '8px 0 0' }}>
+              <p className="sgx-hour-source">
                 Source: {BLS_STATE_SOURCE_LABEL}, national and state estimates.
               </p>
             </div>
-
           </div>
-
-          <GuidePromo
-            slug="compensation-report"
-            heading="Want every state and setting in one report?"
-            pitch="A state by state pay table for all 50 states and DC, pay by specialty and setting, W-2 vs. 1099 math and a negotiation method built on the data."
-            style={{ maxWidth: '900px', margin: '40px auto 0' }}
-          />
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 2: BLS WAGES BY STATE (white bg)
+          3. THE CALCULATOR (leaf tint), with the free PDF beside it and
+          the compensation report under them.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="slr-band slr-on-leaf">
+        <div className="slr-inner">
+          <div className="sgx-calc-grid">
+            <div style={{ minWidth: 0 }}>
+              <SalaryCalculator
+                stateSalaries={calculatorStates(snapshot)}
+                national={calculatorNational}
+              />
+            </div>
+
+            {/* PDF download card — gated until the PDF deliverable is
+                real (audit P0 #6): the email funnel previously promised
+                a PDF whose storage object 404s. Flip the flag in
+                app/api/salary-guide/pdf-availability.ts once uploaded. */}
+            {SALARY_GUIDE_PDF_AVAILABLE && (
+              <div className="sgx-pdf">
+                <span className="slr-mat sgx-pdf-mat"><BerryIcon name="document" size={44} /></span>
+                <h3 className="sgx-pdf-title">Download the Free PDF Guide</h3>
+                <SalaryGuideForm />
+                {/* Must list only what the delivered PDF's Methodology
+                    section actually cites (scripts/generate-salary-pdf.ts →
+                    methodologySources = the four STAT_SOURCES entries, plus
+                    this board's own live postings). Commercial aggregators
+                    were named here but appear nowhere in the artifact —
+                    unsourced attribution on a YMYL page. Guarded by
+                    tests/regressions/p1-salary-pdf-copy-truth.test.ts. */}
+                <p className="sgx-pdf-sources">
+                  Sources: BLS OEWS, BLS Employment Projections, AANP, HRSA, and live {brand.name} postings
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="sgx-promo-row">
+            <GuidePromo
+              slug="compensation-report"
+              heading="Want every state and setting in one report?"
+              pitch="A state by state pay table for all 50 states and DC, pay by specialty and setting, W-2 vs. 1099 math and a negotiation method built on the data."
+              variant="sticker"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          4. BLS WAGES BY STATE (white): a ruled table on white paper.
           All 50 states and DC from the BLS OEWS May 2025 state file
           (lib/salary-guide-bls-states.ts). Every cell is a BLS figure or
           the BLS footnote label, never a number BLS did not publish, and
@@ -557,80 +556,86 @@ export default async function SalaryGuidePage() {
           salary page and its jobs only where it has active jobs, because
           /salary-guide/[state] 404s at zero.
           ═══════════════════════════════════════════════════════════════ */}
-      <section id="salary-by-state" style={{ background: '#FFFFFF', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            BLS Wage Data by State
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '12px' }}>
-            {brand.niche.long} Salary by State (BLS, {BLS_OEWS_REFERENCE_PERIOD})
-          </h2>
-          <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, textAlign: 'center', maxWidth: '720px', margin: '0 auto 28px' }}>
-            {/* Answer first: the range, then what the table holds. */}
-            {brand.niche.long} salaries by state run from a median of {formatBlsDollars(LOWEST_PAYING_STATES[0].annualMedian)} in {LOWEST_PAYING_STATES[0].state} to {formatBlsDollars(TOP_PAYING_STATES[0].annualMedian)} in {TOP_PAYING_STATES[0].state}. The table gives the median annual wage for {brand.niche.descriptor}s in each state and DC, from the BLS Occupational Employment and Wage Statistics survey ({BLS_OEWS_REFERENCE_PERIOD}), sorted from the highest state median to the lowest.
-            {snapshot ? ` Where at least ${BENCHMARK_MIN_EMPLOYERS} employers disclose pay in live postings, the live column shows the median advertised pay, each employer counted once.` : ''}
-          </p>
+      <section id="salary-by-state" className="slr-band slr-on-white">
+        <div className="slr-inner">
+          <div className="sgx-state-head">
+            <div className="sgx-state-words">
+              <h2 className="slr-h2">
+                {brand.niche.long} Salary by <em>State</em> (BLS, {BLS_OEWS_REFERENCE_PERIOD})
+              </h2>
+              <p className="slr-sub">
+                {/* Answer first: the range, then what the table holds. */}
+                {brand.niche.long} salaries by state run from a median of {formatBlsDollars(LOWEST_PAYING_STATES[0].annualMedian)} in {LOWEST_PAYING_STATES[0].state} to {formatBlsDollars(TOP_PAYING_STATES[0].annualMedian)} in {TOP_PAYING_STATES[0].state}. The table gives the median annual wage for {brand.niche.descriptor}s in each state and DC, from the BLS Occupational Employment and Wage Statistics survey ({BLS_OEWS_REFERENCE_PERIOD}), sorted from the highest state median to the lowest.
+                {snapshot ? ` Where at least ${BENCHMARK_MIN_EMPLOYERS} employers disclose pay in live postings, the live column shows the median advertised pay, each employer counted once.` : ''}
+              </p>
+            </div>
+            <div className="sgx-stage" data-phone-hide="">
+              <div className="sgx-stage-in">
+                <Image src="/images/berry/scenes/us-map.webp" alt="" fill loading="lazy" sizes="(max-width: 760px) 1px, 320px" />
+              </div>
+            </div>
+          </div>
 
           {/* On a phone, the first ten rows and a Show all button; every row
               stays in the page (components/PhoneRowLimit.tsx). 50 states and
               DC, so the button counts rows rather than states. */}
           <PhoneRowLimit total={BLS_TABLE_ROWS.length} noun="rows">
-          <div className="emp-compare-table" style={{ ...clayCard, padding: 0, overflowX: 'auto' }}>
-            <table className="phone-fit phone-fit-flush" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <caption style={{ captionSide: 'bottom', textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', color: '#64748B', lineHeight: 1.5 }}>
+          <div className="slr-table-box">
+            <table className="phone-fit phone-fit-flush slr-table">
+              <caption>
                 Source: {BLS_STATE_SOURCE_LABEL}, state estimates (
-                <a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" style={{ color: '#BE185D', fontWeight: 600 }}>BLS state file</a>
+                <a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" className="slr-link">BLS state file</a>
                 ). The national median in the same survey is {NATIONAL_SALARY.formatted}.
               </caption>
               <thead>
-                <tr style={{ background: 'linear-gradient(135deg, rgba(190,24,93,0.08), rgba(190,24,93,0.02))' }}>
-                  <th scope="col" style={{ ...blsHeadCell, textAlign: 'left', paddingLeft: '20px' }}>State</th>
-                  <th scope="col" style={blsHeadCell}>Median annual wage</th>
-                  <th scope="col" className="sal-bls-optional" style={blsHeadCell}>Median hourly wage</th>
-                  <th scope="col" className="sal-bls-optional" style={blsHeadCell}>10th to 90th percentile</th>
-                  <th scope="col" className="sal-bls-optional" style={blsHeadCell}>{brand.niche.short} employment</th>
-                  {snapshot && <th scope="col" style={blsHeadCell}>Live advertised median</th>}
-                  <th scope="col" style={blsHeadCell}>Open jobs</th>
+                <tr>
+                  <th scope="col">State</th>
+                  <th scope="col">Median annual wage</th>
+                  <th scope="col" className="sal-bls-optional">Median hourly wage</th>
+                  <th scope="col" className="sal-bls-optional">10th to 90th percentile</th>
+                  <th scope="col" className="sal-bls-optional">{brand.niche.short} employment</th>
+                  {snapshot && <th scope="col">Live advertised median</th>}
+                  <th scope="col">Open jobs</th>
                 </tr>
               </thead>
               <tbody>
-                {BLS_TABLE_ROWS.map((row, i) => {
+                {BLS_TABLE_ROWS.map((row) => {
                   const jobs = activeJobsByState.get(row.state) ?? 0;
                   const live = liveByState.get(row.state);
                   return (
-                    <tr key={row.state} style={{ background: i % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.015)' }}>
-                      <th scope="row" style={{ ...blsCell, textAlign: 'left', paddingLeft: '20px', fontWeight: 600, color: '#1A2E35' }}>
+                    <tr key={row.state}>
+                      <th scope="row">
                         {jobs > 0 ? (
-                          <Link href={`/salary-guide/${row.slug}`} className="sal-state-link" style={{ color: '#1A2E35', textDecoration: 'none' }}>
+                          <Link href={`/salary-guide/${row.slug}`}>
                             {row.state}
                           </Link>
                         ) : row.state}
                       </th>
-                      <td style={{ ...blsCell, fontWeight: 700, color: '#1A2E35' }}>{formatBlsDollars(row.annualMedian)}</td>
-                      <td className="sal-bls-optional" style={{ ...blsCell, color: '#5A4A42' }}>{formatBlsHourly(row.hourlyMedian)}</td>
-                      <td className="sal-bls-optional" style={{ ...blsCell, color: '#5A4A42', fontSize: '12px' }}>
+                      <td className="slr-strong">{formatBlsDollars(row.annualMedian)}</td>
+                      <td className="sal-bls-optional slr-soft">{formatBlsHourly(row.hourlyMedian)}</td>
+                      <td className="sal-bls-optional slr-soft">
                         {row.annualP10.value !== null && row.annualP90.value !== null
                           ? `${formatBlsDollars(row.annualP10)} to ${formatBlsDollars(row.annualP90)}`
                           : `${formatBlsDollars(row.annualP10)}; ${formatBlsDollars(row.annualP90)}`}
                       </td>
-                      <td className="sal-bls-optional" style={{ ...blsCell, color: '#5A4A42' }}>{formatBlsCount(row.employment)}</td>
+                      <td className="sal-bls-optional slr-soft">{formatBlsCount(row.employment)}</td>
                       {snapshot && (
-                        <td style={{ ...blsCell, color: '#5A4A42', fontSize: '12px' }}>
+                        <td className="slr-soft">
                           {live && live.median !== null && live.employers !== null ? (
                             <>
-                              <span style={{ fontWeight: 700, color: '#1A2E35', fontSize: '13px' }}>{usd(live.median)}</span>
-                              <span style={{ display: 'block', fontSize: '11px', color: '#64748B' }}>{live.employers} employers</span>
+                              <span className="slr-strong">{usd(live.median)}</span>
+                              <span className="slr-small">{live.employers} employers</span>
                             </>
                           ) : `Fewer than ${BENCHMARK_MIN_EMPLOYERS} employers`}
                         </td>
                       )}
-                      <td style={blsCell}>
+                      <td>
                         {jobs > 0 ? (
-                          <Link href={`/jobs/state/${row.slug}`} style={{ fontSize: '12px', color: '#BE185D', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                            {jobs.toLocaleString('en-US')} <ArrowUpRight size={12} />
+                          <Link href={`/jobs/state/${row.slug}`} className="slr-jobs">
+                            {jobs.toLocaleString('en-US')} <ArrowUpRight size={13} aria-hidden="true" />
                           </Link>
                         ) : (
-                          <span style={{ fontSize: '12px', color: '#64748B' }}>None open</span>
+                          <span className="slr-soft">None open</span>
                         )}
                       </td>
                     </tr>
@@ -640,31 +645,42 @@ export default async function SalaryGuidePage() {
             </table>
           </div>
           </PhoneRowLimit>
-
-          {/* The highest and lowest paying states, five each, from the same
-              rows: one generated sentence per state, figures and comparison
-              read from the module. */}
-          <div className="sal-rank-grid" style={{ display: 'grid', gap: '16px', marginTop: '28px' }}>
-            {[
-              { id: 'highest-paying-states', title: `Which States Pay ${brand.niche.long}s the Most?`, rows: TOP_PAYING_STATES },
-              { id: 'lowest-paying-states', title: `Which States Pay ${brand.niche.long}s the Least?`, rows: LOWEST_PAYING_STATES },
-            ].map((group) => (
-              <div key={group.id} id={group.id} style={{ ...clayCard, padding: '22px 24px' }}>
-                <h2 className="font-lora" style={{ fontSize: '19px', fontWeight: 700, color: '#1A2E35', margin: '0 0 12px' }}>{group.title}</h2>
-                <ol style={{ margin: 0, paddingLeft: '20px', fontSize: '13.5px', color: '#5A4A42', lineHeight: 1.65 }}>
-                  {group.rows.map((row) => (
-                    <li key={row.state} style={{ marginBottom: '6px' }}>{blsRankSentence(row)}</li>
-                  ))}
-                </ol>
-                <p style={{ fontSize: '11.5px', color: '#64748B', margin: '10px 0 0' }}>{BLS_STATE_SOURCE_LABEL}, median annual wage.</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: ADVERTISED PAY ON LIVE POSTINGS (cream bg)
+          5. THE HIGHEST AND LOWEST PAYING STATES (blush): five each, from
+          the same rows, one generated sentence per state (figures and
+          comparison read from the module), each with a bar that grows to
+          the state median's share of the highest state median.
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="slr-band slr-on-blush">
+        <div className="slr-inner sgx-rank-grid">
+          {[
+            { id: 'highest-paying-states', title: `Which States Pay ${brand.niche.long}s the Most?`, rows: TOP_PAYING_STATES, tone: 'sgx-rank-high' },
+            { id: 'lowest-paying-states', title: `Which States Pay ${brand.niche.long}s the Least?`, rows: LOWEST_PAYING_STATES, tone: 'sgx-rank-low' },
+          ].map((group) => (
+            <div key={group.id} id={group.id} className={group.tone}>
+              <h2 className="sgx-rank-h2">{group.title}</h2>
+              <RevealGroup as="ol" className="sgx-rank-list">
+                {group.rows.map((row, index) => (
+                  <Rise as="li" key={row.state}>
+                    <span className="sgx-rank-num" aria-hidden="true">{index + 1}</span>
+                    <span className="sgx-rank-text">{blsRankSentence(row)}</span>
+                    <span className="sgx-rank-track">
+                      <GrowBar className="sgx-rank-fill" style={{ width: `${rankBarShare(row)}%` }} />
+                    </span>
+                  </Rise>
+                ))}
+              </RevealGroup>
+              <p className="sgx-rank-src">{BLS_STATE_SOURCE_LABEL}, median annual wage.</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          6. ADVERTISED PAY ON LIVE POSTINGS (cream)
           The measured breakdowns that replaced the editorial estimate
           tables (experience, setting, specialty premiums): the NP Pay
           Report snapshot, rows at the engine's median tier only.
@@ -672,46 +688,40 @@ export default async function SalaryGuidePage() {
       {snapshot && asOfLabel && <AdvertisedPaySection snapshot={snapshot} asOfLabel={asOfLabel} />}
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4: SPECIALTY GUIDES AND PRACTICE AUTHORITY (white bg)
+          7. SPECIALTY GUIDES AND PRACTICE AUTHORITY (white)
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: '#FFFFFF', padding: '64px 20px' }}>
-        <div className="sal-bento" style={{ maxWidth: '1100px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
+      <section className="slr-band slr-on-white">
+        <div className="slr-inner sgx-spec-grid">
 
-          {/* Specialty guides (6 cols): config-driven, one array feeds these
-              chips, the specialty index hub and the sitemap (P1 #7). */}
-          <div className="sal-bento-spec emp-bento-card" style={{ ...clayCard, gridColumn: 'span 6', padding: '24px 22px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '14px', background: '#D4E2D4', color: '#1E3A5F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Star size={22} />
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>Salary Guides by Specialty</h3>
-            </div>
-            <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: '0 0 14px' }}>
+          {/* Specialty guides: config-driven, one array feeds this list,
+              the specialty index hub and the sitemap (P1 #7). */}
+          <div>
+            <h3 className="sgx-spec-h3">Salary Guides by <em>Specialty</em></h3>
+            <p className="sgx-spec-intro">
               Each specialty guide carries the BLS context for the role, the open roles and, where at least {BENCHMARK_MIN_EMPLOYERS} employers disclose pay, the median advertised pay for that specialty.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px' }}>
+            <ul className="sgx-spec-list">
               {SALARY_SPECIALTY_PAGES.map(p => (
-                <Link key={p.slug} href={`/salary-guide/specialty/${p.slug}`} className="sal-state-link" style={{ fontSize: '12px', fontWeight: 600, color: '#BE185D', textDecoration: 'none' }}>
-                  {p.credential ?? p.label}
-                </Link>
+                <li key={p.slug}>
+                  <Link href={`/salary-guide/specialty/${p.slug}`} className="sgx-spec-link">
+                    {p.credential ?? p.label}
+                    <span className="slr-go" aria-hidden="true"><ArrowUpRight size={16} /></span>
+                  </Link>
+                </li>
               ))}
-              <Link href="/salary-guide/specialty" className="sal-state-link" style={{ fontSize: '12px', fontWeight: 700, color: '#1E3A5F', textDecoration: 'none' }}>
-                Compare all specialties
-              </Link>
-            </div>
+            </ul>
+            <Link href="/salary-guide/specialty" className="slr-quiet sgx-spec-all">
+              Compare all specialties <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* FPA Impact (6 cols) */}
-          <div className="sal-bento-fpa emp-bento-card" style={{
-            ...clayCard, gridColumn: 'span 6', padding: '24px 22px',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '14px', background: '#D4E2D4', color: '#1E3A5F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <TrendingUp size={22} />
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>Full Practice Authority</h3>
+          {/* Practice authority, on leaf tint */}
+          <div className="sgx-fpa">
+            <div className="sgx-fpa-top">
+              <span className="slr-mat sgx-fpa-mat"><BerryIcon name="practice-authority" size={46} /></span>
+              <h3 className="sgx-spec-h3">Full Practice <em>Authority</em></h3>
             </div>
-            <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: '0 0 16px' }}>
+            <p className="sgx-fpa-copy">
               {/* P2 #22 follow-up: no FPA pay premium is claimed here; none is
                   cited anywhere. What practice authority controls is
                   readable off lib/state-practice-authority.ts.
@@ -719,24 +729,26 @@ export default async function SalaryGuidePage() {
                   be edited with it. */}
               <strong>{FPA_STATES.formatted}</strong> grant FPA ({FPA_STATES.source}). Practice authority is a legal classification, not a pay scale. It decides which kinds of practice and contract work are open to you in that state.
             </p>
-            <div className="sal-tier-panels" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <div style={{ padding: '14px 16px', borderRadius: '14px', background: '#FDF2F8', border: '1px solid #FBCFE8' }}>
-                <h4 style={{ fontSize: '13px', fontWeight: 700, color: '#BE185D', margin: '0 0 8px' }}>✓ Full Practice Authority</h4>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '11.5px', color: '#5A4A42' }}>
+            {/* sal-tier-panels: app/phone-layout.css stands the two tiers one
+                to a row on a phone through it. */}
+            <div className="sgx-tiers sal-tier-panels">
+              <div className="sgx-tier">
+                <h4>✓ Full Practice Authority</h4>
+                <ul>
                   {/* The panels describe the TIERS, so each carries the
                       within-tier caveat the verified per-state details
                       demand. The PDF mirrors these lines. */}
-                  <li style={{ marginBottom: '3px' }}>• Own and bill under your own practice</li>
-                  <li style={{ marginBottom: '3px' }}>• Independent 1099 and telehealth work</li>
-                  <li>• Several states first require a transition period</li>
+                  <li>Own and bill under your own practice</li>
+                  <li>Independent 1099 and telehealth work</li>
+                  <li>Several states first require a transition period</li>
                 </ul>
               </div>
-              <div style={{ padding: '14px 16px', borderRadius: '14px', background: 'rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.06)' }}>
-                <h4 style={{ fontSize: '13px', fontWeight: 700, color: '#64748B', margin: '0 0 8px' }}>Restricted / Reduced</h4>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '11.5px', color: '#5A4A42' }}>
-                  <li style={{ marginBottom: '3px' }}>• Most require an agreement, supervision or delegation first</li>
-                  <li style={{ marginBottom: '3px' }}>• That agreement is usually a paid one</li>
-                  <li>• Several offer a route out after a set amount of experience</li>
+              <div className="sgx-tier sgx-tier-soft">
+                <h4>Restricted / Reduced</h4>
+                <ul>
+                  <li>Most require an agreement, supervision or delegation first</li>
+                  <li>That agreement is usually a paid one</li>
+                  <li>Several offer a route out after a set amount of experience</li>
                 </ul>
               </div>
             </div>
@@ -746,7 +758,7 @@ export default async function SalaryGuidePage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 5: MARKET DEMAND (slate bg)
+          8. MARKET DEMAND (berry, the page's one berry band)
           Audit P0 #22: the former "Market Trends" table (invented monthly
           posting counts, telehealth share, and time-to-fill trend rows)
           was fabricated — those figures appear nowhere in
@@ -754,93 +766,84 @@ export default async function SalaryGuidePage() {
           deleted. Only sourced claims remain. Do not re-add trend rows
           without a citable source.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Market Intelligence
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '36px' }}>
-            Is Demand for {brand.niche.long}s Growing?
-          </h2>
-
-          {/* The question heading's answer, in one sentence, from the two
-              cited STAT_SOURCES entries the bullets here used to print. */}
-          <div style={{ ...clayCard, padding: '22px 28px', background: '#FDF2F8', border: '1px solid #FBCFE8' }}>
-            <p style={{ margin: 0, fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>
+      <section className="slr-band slr-on-berry">
+        <div className="slr-inner sgx-demand-grid">
+          <RevealGroup className="sgx-demand-words">
+            <Rise>
+              <h2 className="slr-h2">Is Demand for {brand.niche.long}s <em>Growing?</em></h2>
+            </Rise>
+            {/* The question heading's answer, in one sentence, from the two
+                cited STAT_SOURCES entries the bullets here used to print. */}
+            <Rise as="p" className="sgx-demand-answer">
               Yes. BLS projects <strong>{NP_GROWTH.formatted}</strong> growth in {brand.niche.descriptor} employment through 2035, and <strong>{SHORTAGE_POP.formatted}</strong> Americans live in primary care shortage areas (HRSA).
-            </p>
-          </div>
+            </Rise>
+          </RevealGroup>
+          <span className="slr-mat sgx-demand-mat"><BerryIcon name="trend-up" size={120} /></span>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 6: FACTORS (cream bg)
+          9. WHAT MOVES PAY (apricot): a bento of six tiles
           ═══════════════════════════════════════════════════════════════ */}
-      <div style={{ background: 'linear-gradient(180deg, #FFF5EE 0%, #FDE8D8 50%, #FFF5EE 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Maximize Your Pay
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '12px' }}>
-            What Affects a {brand.niche.long}&apos;s Salary?
-          </h2>
-          <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, textAlign: 'center', maxWidth: '720px', margin: '0 auto 28px' }}>
-            {brand.niche.short} pay moves with six things: the state, the experience a role asks for, the practice setting, the employment type, the specialty and how you negotiate. Each card below explains one.
-          </p>
-
-          <div className="sal-factor-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-            {factorCards.map(card => (
-                <div key={card.title} className="emp-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- exact-DPR ladder; next/image resample blurs this art */}
-                  <img
-                    src={card.img.replace(/\.webp$/, '-96.webp')}
-                    srcSet={ladderSrcSet(card.img, FACTOR_LADDER)}
-                    sizes="48px"
-                    alt={card.title}
-                    width={48} height={48}
-                    loading="lazy" decoding="async"
-                    style={{ width: '48px', height: '48px', borderRadius: '14px', marginBottom: '16px' }}
-                  />
-                  <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>{card.title}</h3>
-                  <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
-                </div>
-            ))}
+      <section className="slr-band slr-on-apricot">
+        <div className="slr-inner">
+          <div className="slr-head">
+            <h2 className="slr-h2">
+              What Affects a {brand.niche.long}&apos;s <em>Salary?</em>
+            </h2>
+            <p className="slr-sub">
+              {brand.niche.short} pay moves with six things: the state, the experience a role asks for, the practice setting, the employment type, the specialty and how you negotiate. Each card below explains one.
+            </p>
           </div>
+
+          {/* The page's bento. sal-bento and sal-factor-grid are the phone
+              stylesheet's hooks (app/phone-layout.css): one column on a
+              phone, and each tile compact. */}
+          <RevealGroup className="sgx-factors sal-bento">
+            {factorCards.map((card, index) => (
+              <Rise key={card.title} className="sgx-factor-cell sal-factor-grid">
+                <div className="sgx-factor">
+                  <BerryIcon name={card.icon} size={index === 0 ? 112 : 72} />
+                  <h3 className="sgx-factor-title">{card.title}</h3>
+                  <p className="sgx-factor-desc">{card.desc}</p>
+                </div>
+              </Rise>
+            ))}
+          </RevealGroup>
           {/* CQ-13: the long-form companion to these cards. */}
-          <p style={{ fontSize: '14px', color: '#5A4A42', textAlign: 'center', margin: '24px 0 0' }}>
+          <p className="sgx-factor-foot">
             How each factor shows up in a real offer:{' '}
-            <Link href="/blog/np-salary-guide" style={{ color: '#BE185D', fontWeight: 600 }}>
+            <Link href="/blog/np-salary-guide" className="slr-link">
               What moves NP pay
             </Link>
           </p>
         </div>
-      </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 7: FAQ (white bg)
+          10. QUESTIONS (leaf tint): the heading and a speech bubble
+          picture at the left; an open question lifts onto a white card.
           ═══════════════════════════════════════════════════════════════ */}
-      <section style={{ padding: '80px 20px', background: '#fff' }}>
-        <div style={{ maxWidth: '700px', margin: '0 auto' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-            Common Questions
-          </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '32px' }}>
-            Frequently Asked Questions
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <section className="slr-band slr-on-leaf">
+        <div className="slr-inner sgx-faq-grid">
+          <div className="sgx-faq-side">
+            <h2 className="slr-h2">
+              Frequently Asked <em>Questions</em>
+            </h2>
+            <div className="sgx-bubble" data-phone-hide="">
+              <div className="sgx-bubble-in">
+                <Image src="/images/berry/scenes/telehealth.webp" alt="" fill loading="lazy" sizes="(max-width: 760px) 1px, (max-width: 1023px) 240px, 320px" />
+              </div>
+            </div>
+          </div>
+          <div className="slr-faq">
             {faqs.map(({ q, a }) => (
-              <details key={q} style={{ ...clayCard, padding: 0, overflow: 'hidden' }}>
-                <summary style={{
-                  padding: '18px 24px', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', gap: '12px',
-                  fontSize: '15px', fontWeight: 600, color: '#1A2E35', listStyle: 'none',
-                }}>
-                  <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: '#D4E2D4', color: '#1E3A5F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <HelpCircle size={16} />
-                  </div>
+              <details key={q} className="slr-faq-item">
+                <summary>
                   {q}
+                  <span className="slr-faq-mark" aria-hidden="true"><Plus size={20} /></span>
                 </summary>
-                <div style={{ padding: '0 24px 18px 64px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65 }}>{a}</div>
+                <div className="slr-faq-answer">{a}</div>
               </details>
             ))}
           </div>
@@ -848,179 +851,81 @@ export default async function SalaryGuidePage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 8: METHODOLOGY, CITATION + CTA (slate bg)
+          11. METHODOLOGY AND CITATION (white)
           The methodology states the pool, the exclusions, the counting
           rule, the tiers, the rounding, the BLS series and what the figures
-          are not; the citation block sits under it.
+          are not; the citation block sits beside it.
           ═══════════════════════════════════════════════════════════════ */}
-      <section id="methodology" style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E8EDF2 50%, #F1F5F9 100%)', padding: '80px 20px' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <div style={{ ...clayCard, padding: '28px 32px', marginBottom: '24px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#D4E2D4', color: '#1E3A5F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Ruler size={20} />
-              </div>
-              <h2 className="font-lora" style={{ fontSize: '22px', fontWeight: 700, color: '#1A2E35', margin: 0 }}>Methodology</h2>
-            </div>
-            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13.5px', color: '#5A4A42', lineHeight: 1.7 }}>
-              <li><strong>BLS figures.</strong> {BLS_STATE_SOURCE_LABEL}: the national median and percentiles and the state estimates (<a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" style={{ color: '#BE185D' }}>BLS state file</a>, <a href={NATIONAL_SALARY.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D' }}>national data</a>). They are survey estimates of wages paid in jobs people hold, published once a year.</li>
+      <section id="methodology" className="slr-band slr-on-white">
+        <div className="slr-inner sgx-method-grid">
+          <div className="sgx-method-head">
+            <span className="slr-mat sgx-method-mat"><BerryIcon name="checklist" size={48} /></span>
+            <h2 className="slr-h2">Methodology</h2>
+          </div>
+          <div className="sgx-method-body">
+            <ul className="slr-method">
+              <li><strong>BLS figures.</strong> {BLS_STATE_SOURCE_LABEL}: the national median and percentiles and the state estimates (<a href={BLS_STATE_SOURCE_URL} rel="noopener noreferrer" className="slr-link">BLS state file</a>, <a href={NATIONAL_SALARY.sourceUrl} target="_blank" rel="noopener noreferrer" className="slr-link">national data</a>). They are survey estimates of wages paid in jobs people hold, published once a year.</li>
               <li><strong>Advertised pay.</strong> Live {brand.niche.short} postings on {brand.name} that state an annual pay range: published, not expired and passing the dead-link check. Left out: pay the employer did not state, hourly, daily or weekly rates, parsing confidence below 0.8, a single figure with no range, a midpoint outside {usd(SALARY_SANITY_MIN)} to {usd(SALARY_SANITY_MAX)}, a range wider than {MAX_RANGE_RATIO} to 1, and roles that are not {brand.niche.short} roles, including CRNA, CNM and CNS postings.</li>
               <li><strong>Counting.</strong> {ONE_EMPLOYER_NOTE} {TIER_RULE_NOTE}</li>
               <li><strong>Rounding.</strong> Advertised figures round to the nearest $500 and are recomputed daily{asOfLabel ? `, last on ${asOfLabel}` : ''}.</li>
-              <li><strong>What the figures are not.</strong> Advertised pay is what employers post, not what anyone is paid, and this board&apos;s postings are not a census or a survey. The full breakdown, with a CSV, is in the <Link href={NP_PAY_REPORT_PATH} style={{ color: '#BE185D', fontWeight: 600 }}>NP Pay Report</Link>.</li>
+              <li><strong>What the figures are not.</strong> Advertised pay is what employers post, not what anyone is paid, and this board&apos;s postings are not a census or a survey. The full breakdown, with a CSV, is in the <Link href={NP_PAY_REPORT_PATH} className="slr-link">NP Pay Report</Link>.</li>
             </ul>
-            <p style={{ fontSize: '12px', color: '#64748B', margin: '14px 0 0', lineHeight: 1.6 }}>
+            <p className="sgx-sources">
               {/* Each source links its STAT_SOURCES sourceUrl, so the main
                   content cites the primary source behind every figure. */}
               <strong>Other sources:</strong>{' '}
-              <a href={NP_GROWTH.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#475569' }}>BLS Employment Projections</a>,{' '}
-              <a href={SHORTAGE_POP.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#475569' }}>HRSA</a> and{' '}
-              <a href={FPA_STATES.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#475569' }}>AANP</a>. Page last reviewed {REVIEWED_LABEL}.
+              <a href={NP_GROWTH.sourceUrl} target="_blank" rel="noopener noreferrer">BLS Employment Projections</a>,{' '}
+              <a href={SHORTAGE_POP.sourceUrl} target="_blank" rel="noopener noreferrer">HRSA</a> and{' '}
+              <a href={FPA_STATES.sourceUrl} target="_blank" rel="noopener noreferrer">AANP</a>. Page last reviewed {REVIEWED_LABEL}.
             </p>
-            <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: '12px 0 0', lineHeight: 1.6 }}>
+            <p className="sgx-related">
               Related guides:{' '}
-              <Link href="/resources/what-is-a-nurse-practitioner" style={{ color: '#BE185D', fontWeight: 600 }}>What is a nurse practitioner</Link>,{' '}
-              <Link href="/resources/np-vs-pa" style={{ color: '#BE185D', fontWeight: 600 }}>NP vs PA</Link> and{' '}
-              <Link href="/resources/1099-vs-w2" style={{ color: '#BE185D', fontWeight: 600 }}>1099 vs W-2</Link>. New to the field? Read{' '}
-              <Link href="/blog/how-to-become-a-nurse-practitioner" style={{ color: '#BE185D', fontWeight: 600 }}>how to become a nurse practitioner</Link>.
+              <Link href="/resources/what-is-a-nurse-practitioner" className="slr-link">What is a nurse practitioner</Link>,{' '}
+              <Link href="/resources/np-vs-pa" className="slr-link">NP vs PA</Link> and{' '}
+              <Link href="/resources/1099-vs-w2" className="slr-link">1099 vs W-2</Link>. New to the field? Read{' '}
+              <Link href="/blog/how-to-become-a-nurse-practitioner" className="slr-link">how to become a nurse practitioner</Link>.
             </p>
           </div>
 
-          {/* Citation, under the methodology it rests on */}
-          <div style={{ ...clayCard, padding: '24px 28px', marginBottom: '24px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 14px' }}>Cite This Page</h3>
+          {/* Citation, beside the methodology it rests on */}
+          <div className="sgx-cite">
+            <h3 className="sgx-cite-title">Cite This Page</h3>
             <CopyCitation citation={`${brand.name}. "${GUIDE_NAME}." ${brand.name}, last reviewed ${REVIEWED_LABEL}, ${brand.domain}/salary-guide.`} />
-            <p style={{ fontSize: '11px', color: '#64748B', marginTop: '10px' }}>For media inquiries or custom data requests, contact {brand.email.press}</p>
-          </div>
-
-          {/* CTA */}
-          <div className="sal-cta-grid emp-bento-card" style={{
-            ...clayCard, padding: '0', overflow: 'hidden',
-            display: 'grid', gridTemplateColumns: '1fr 320px', alignItems: 'center',
-          }}>
-            <div style={{ padding: '36px 32px' }}>
-              <h2 className="font-lora" style={{ fontSize: '22px', fontWeight: 700, color: '#1A2E35', margin: '0 0 20px' }}>
-                Find Your Next High-Paying{' '}
-                <span style={{ color: '#BE185D' }}>{brand.niche.short} Job</span>
-              </h2>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                <Link href="/jobs" className="emp-cta-primary" style={{
-                  padding: '12px 24px', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
-                  background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
-                  textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  boxShadow: '4px 4px 12px rgba(190,24,93,0.2), inset 1px 1px 2px rgba(255,255,255,0.15)',
-                }}>
-                  Browse All Jobs <ArrowRight size={15} />
-                </Link>
-                {[
-                  { label: 'Remote', href: '/jobs/remote' },
-                  { label: 'Telehealth', href: '/jobs/telehealth' },
-                  { label: 'Travel', href: '/jobs/travel' },
-                ].map(l => (
-                  <Link key={l.label} href={l.href} className="emp-cta-secondary" style={{
-                    padding: '12px 18px', borderRadius: '12px', fontWeight: 600, fontSize: '13px',
-                    background: '#fff', color: '#1A2E35', textDecoration: 'none',
-                    display: 'inline-flex', alignItems: 'center',
-                    border: '1px solid rgba(0,0,0,0.08)',
-                    boxShadow: '2px 2px 6px rgba(0,0,0,0.04)',
-                  }}>
-                    {l.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'center', padding: '24px', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- exact-DPR ladder; next/image resample blurs this art */}
-              <img
-                src="/images/employers/cta-illustration-v2-520.webp"
-                srcSet={ladderSrcSet('/images/employers/cta-illustration-v2.webp', [260, 325, 390, 455, 520, 585, 650, 780])}
-                sizes="260px"
-                alt={`Find high-paying ${brand.niche.short} jobs`}
-                width={260} height={260}
-                loading="lazy" decoding="async"
-                style={{ width: '100%', maxWidth: '260px', height: 'auto', borderRadius: '14px', display: 'block' }}
-              />
-            </div>
+            <p className="sgx-cite-press">For media inquiries or custom data requests, contact {brand.email.press}</p>
           </div>
         </div>
       </section>
 
-      {/* ═══ Responsive + Hover ═══ */}
-      <style>{`
-        /* Mobile-first: single column. Desktop bumps to 12-track bento via media query below. */
-        .sal-hero-bento { grid-template-columns: 1fr; }
-        .sal-hero-calc { grid-column: span 1; }
-        .sal-hero-sidebar { grid-column: span 1; }
-        @media (min-width: 769px) {
-          .sal-hero-bento { grid-template-columns: repeat(12, 1fr); }
-          .sal-hero-calc { grid-column: span 8; }
-          .sal-hero-sidebar { grid-column: span 4; }
-          .sal-rank-grid { grid-template-columns: 1fr 1fr; }
-          .sal-pay-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 768px) {
-          .sal-bls-optional { display: none; }
-        }
-        .emp-cta-primary {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
-        }
-        .emp-cta-primary:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 10px 32px rgba(190,24,93,0.35), inset 1px 1px 2px rgba(255,255,255,0.2) !important;
-          filter: brightness(1.05);
-        }
-        .emp-cta-secondary {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-        .emp-cta-secondary:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
-          border-color: rgba(190,24,93,0.3) !important;
-        }
-        .emp-bento-card {
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .emp-bento-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important;
-        }
-        .emp-compare-table tr {
-          transition: background 0.2s ease;
-        }
-        .emp-compare-table tbody tr:hover {
-          background: rgba(190,24,93,0.04) !important;
-        }
-        .sal-state-link:hover {
-          color: #BE185D !important;
-          text-decoration: underline !important;
-        }
-        .sal-stat-pill {
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .sal-stat-pill:hover {
-          transform: translateY(-2px) scale(1.02);
-          box-shadow: 6px 6px 20px rgba(0,0,0,0.1), -3px -3px 10px rgba(255,255,255,0.9) !important;
-        }
-
-        @media (max-width: 768px) {
-          .sal-hero-bento .quick-answer-box { grid-column: span 1 !important; }
-          .sal-bento { grid-template-columns: 1fr !important; }
-          .sal-bento > div { grid-column: span 1 !important; }
-          .sal-cta-grid { grid-template-columns: 1fr !important; }
-          .sal-quick-stats { grid-template-columns: repeat(2, 1fr) !important; }
-          .sal-range-col { display: none; }
-          .sal-roles-col { display: none; }
-        }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .sal-hero-calc { grid-column: span 7 !important; }
-          .sal-hero-sidebar { grid-column: span 5 !important; }
-          .sal-bento { grid-template-columns: repeat(6, 1fr) !important; }
-          .sal-bento-exp { grid-column: span 6 !important; }
-          .sal-bento-setting { grid-column: span 6 !important; }
-          .sal-bento-spec { grid-column: span 6 !important; }
-          .sal-bento-fpa { grid-column: span 6 !important; }
-        }
-      `}</style>
+      {/* ═══════════════════════════════════════════════════════════════
+          12. THE CLOSE (apricot): the jobs, and a picture in a cream arch
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="slr-band slr-on-apricot">
+        <div className="slr-inner sgx-cta-grid">
+          <div className="sgx-cta-words">
+            <h2 className="slr-h2">
+              Find Your Next High-Paying{' '}
+              <em>{brand.niche.short} Job</em>
+            </h2>
+            <div className="sgx-cta-actions">
+              <Link href="/jobs" className="slr-btn">
+                Browse All Jobs <span className="slr-btn-arrow"><ArrowRight size={17} aria-hidden="true" /></span>
+              </Link>
+              {[
+                { label: 'Remote', href: '/jobs/remote' },
+                { label: 'Telehealth', href: '/jobs/telehealth' },
+                { label: 'Travel', href: '/jobs/travel' },
+              ].map(l => (
+                <Link key={l.label} href={l.href} className="slr-quiet">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="sgx-cta-arch" data-phone-hide="">
+            <Image src="/images/berry/scenes/1099.webp" alt="" fill loading="lazy" sizes="(max-width: 760px) 1px, 340px" />
+          </div>
+        </div>
+      </section>
     </>
   );
 }

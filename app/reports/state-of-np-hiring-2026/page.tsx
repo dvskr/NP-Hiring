@@ -23,21 +23,20 @@
  *   - Designed for annual re-issue: this page is the 2026 edition object in
  *     lib/reports/editions.ts. Next year is a NEW edition entry + folder,
  *     never a rewrite of this page (published editions get cited).
+ *
+ * STYLE: Berry Editorial (2026-12-08; ../reports-berry.css). A cream hero,
+ * the H1 with its year in berry beside a wall of palette shapes (the
+ * newspaper icon in a blush arch, the reports' bar mark, the map icon in a
+ * leaf round); the board at a glance as a hairline row of figures on
+ * white; the live breakdowns on one white sheet on blush (specialties in
+ * berry bars, states in leaf bars, the work modes as rings, the new-grad
+ * share set large, the pay table ruled); the cited national context in a
+ * white box on leaf tint; the method on white.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-    BarChart3,
-    Building2,
-    FlaskConical,
-    GraduationCap,
-    Landmark,
-    MapPin,
-    Stethoscope,
-    Wallet,
-    Wifi,
-} from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { brand } from '@/config/brand';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import {
@@ -57,6 +56,9 @@ import {
     BENCHMARK_MIN_EMPLOYERS,
     type BenchmarkRow,
 } from '@/components/tools/benchmark-model';
+import { GrowBar, RevealGroup, Rise } from '../../salary-guide/berry-reveal';
+import '../../salary-guide/salary-berry.css';
+import '../reports-berry.css';
 
 /** Live aggregates refresh hourly — same cadence as /press. */
 export const revalidate = 3600;
@@ -102,16 +104,17 @@ const LIVE_SECTION_TITLES = {
     pay: 'Advertised pay',
 } as const;
 
+/**
+ * The report sheet: white, a hairline edge and a soft plum shadow on its
+ * blush band. The name is what the phone layout finds a policy or report
+ * page's card by (tests/regressions/phone-layout.test.ts).
+ */
 const clayCard: React.CSSProperties = {
     background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
+    borderRadius: '40px',
+    border: '1px solid #EADBD3',
+    boxShadow: '0 30px 60px rgba(58, 22, 38, 0.07)',
 };
-const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'underline' };
-/** AA-clearing muted slate — same token and rationale as app/press/page.tsx. */
-const MUTED_TEXT = '#5A6E7A';
 
 const formatDay = (iso: string): string =>
     new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -128,35 +131,22 @@ function quartileRangeCell(row: BenchmarkRow): string {
 }
 
 interface SectionProps {
-    icon: React.ReactNode;
+    icon: BerryIconName;
     title: string;
     id?: string;
     children: React.ReactNode;
 }
 
+/** A report section: its icon on a round mat beside its heading and words. */
 function Section({ icon, title, id, children }: SectionProps) {
     return (
-        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
-            <div
-                style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: '#FDF2F8',
-                    color: '#BE185D',
-                }}
-            >
-                {icon}
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: 0 }}>
+            <div className="rpx-sec-mat">
+                <BerryIcon name={icon} size={48} />
             </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '4px 0 8px 0' }}>
-                    {title}
-                </h2>
-                <div style={{ fontSize: '14px', color: '#4A5568', lineHeight: 1.7 }}>{children}</div>
+            <div className="rpx-sec-main">
+                <h2 className="rpx-sec-h2">{title}</h2>
+                <div className="rpx-sec-body">{children}</div>
             </div>
         </section>
     );
@@ -165,43 +155,26 @@ function Section({ icon, title, id, children }: SectionProps) {
 /** The honest below-threshold state: a note, never a padded number. */
 function SampleTooSmallNote({ what }: { what: string }) {
     return (
-        <p
-            style={{
-                ...clayCard,
-                padding: '14px 18px',
-                marginTop: '10px',
-                fontSize: '13.5px',
-                color: MUTED_TEXT,
-            }}
-        >
+        <p className="rpx-note">
             Sample too small to publish {what}. The minimums are listed in the methodology below.
         </p>
     );
 }
 
-/** One labelled count with a proportional bar. Value is text; bar is decor. */
+/**
+ * One labelled count with a proportional bar. Value is text; bar is decor,
+ * and grows from its start as the list arrives.
+ */
 function BarRow({ label, count, max }: { label: string; count: number; max: number }) {
     const widthPct = max > 0 ? Math.max(2, Math.round((count / max) * 100)) : 0;
     return (
-        <li style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '5px 0' }}>
-            <span style={{ flex: '0 0 42%', minWidth: 0, fontSize: '13.5px', color: '#1A2E35', fontWeight: 500 }}>
-                {label}
+        <Rise as="li" className="rpx-bar-row">
+            <span className="rpx-bar-label">{label}</span>
+            <span className="rpx-bar-track" aria-hidden="true">
+                <GrowBar className="rpx-bar-fill" style={{ width: `${widthPct}%` }} />
             </span>
-            <span aria-hidden="true" style={{ flex: 1, height: 10, borderRadius: 6, background: '#FDF2F8' }}>
-                <span
-                    style={{
-                        display: 'block',
-                        width: `${widthPct}%`,
-                        height: '100%',
-                        borderRadius: 6,
-                        background: '#BE185D',
-                    }}
-                />
-            </span>
-            <span style={{ flex: '0 0 64px', textAlign: 'right', fontSize: '13.5px', color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
-                {count.toLocaleString('en-US')}
-            </span>
-        </li>
+            <span className="rpx-bar-value">{count.toLocaleString('en-US')}</span>
+        </Rise>
     );
 }
 
@@ -270,7 +243,7 @@ export default async function StateOfHiring2026Page() {
     ];
 
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div className="rpx-page">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -290,396 +263,376 @@ export default async function StateOfHiring2026Page() {
                 />
             )}
 
-            <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
-                <Breadcrumbs
-                    items={[
-                        { label: 'Home', href: '/' },
-                        { label: 'Data Reports', href: REPORTS_HUB_PATH },
-                        { label: EDITION.title },
-                    ]}
-                />
-
-                <header>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '6px 14px',
-                            background: '#FDF2F8',
-                            color: '#BE185D',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            margin: '8px 0 16px',
-                        }}
-                    >
-                        <BarChart3 size={14} /> {EDITION.year} Edition
+            {/* 1. HERO (cream): the crumbs, the H1 with its year in berry,
+                the dateline and the lead at the left; at the right the
+                newspaper icon in a blush arch, the reports' bar mark and the
+                map icon in a leaf round. No eyebrow above the H1. */}
+            <section className="rpx-hero">
+                <div className="slr-inner">
+                    <div className="rpx-crumbs">
+                        <Breadcrumbs
+                            items={[
+                                { label: 'Home', href: '/' },
+                                { label: 'Data Reports', href: REPORTS_HUB_PATH },
+                                { label: EDITION.title },
+                            ]}
+                        />
                     </div>
-                    <h1
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-                            fontWeight: 800,
-                            fontFamily: 'var(--font-lora), Georgia, serif',
-                            color: '#1A2E35',
-                            margin: '0 0 12px 0',
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        The State of {brand.niche.short} Hiring{' '}
-                        <span style={{ color: '#BE185D' }}>{EDITION.year}</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: MUTED_TEXT, margin: 0, lineHeight: 1.6 }}>
-                        First published {formatDay(EDITION.datePublished)}
-                        {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Free to
-                        quote with attribution:{' '}
-                        <Link href="/press" style={linkStyle}>
-                            how to cite us
-                        </Link>
-                    </p>
-                </header>
+                    <div className="rpx-hero-grid">
+                        <header className="rpx-hero-words">
+                            <h1 className="slr-h1">
+                                The State of {brand.niche.short} Hiring{' '}
+                                <em>{EDITION.year}</em>
+                            </h1>
+                            <p className="rpx-dateline">
+                                First published {formatDay(EDITION.datePublished)}
+                                {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Free to
+                                quote with attribution:{' '}
+                                <Link href="/press" className="slr-link">
+                                    how to cite us
+                                </Link>
+                            </p>
+                            <p className="rpx-lead">
+                                This report is built from the active {brand.niche.descriptor} postings on{' '}
+                                {brand.name}. It describes this board&apos;s listings, not the national{' '}
+                                {brand.niche.short} labor market. Where a sample is too small, the report says so
+                                instead of showing a figure. National context is cited to the federal and
+                                professional sources that publish it.
+                            </p>
+                            {!snapshot && (
+                                <p className="rpx-note">
+                                    The live aggregates are unavailable right now, so the sections built from our
+                                    listings are hidden. The national context and methodology below still apply.
+                                    Reload later for the live figures.
+                                </p>
+                            )}
+                        </header>
+                        <div className="rpx-wall rpx-wall-d">
+                            <span className="rpx-arch rpx-mat-blush">
+                                <BerryIcon name="newspaper" size={240} />
+                            </span>
+                            <span className="rpx-bars" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </span>
+                            <span className="rpx-round rpx-mat-leaf">
+                                <BerryIcon name="map" size={96} />
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                <p style={{ fontSize: '15px', color: '#4A5568', lineHeight: 1.75, marginTop: '28px' }}>
-                    This report is built from the active {brand.niche.descriptor} postings on{' '}
-                    {brand.name}. It describes this board&apos;s listings, not the national{' '}
-                    {brand.niche.short} labor market. Where a sample is too small, the report says so
-                    instead of showing a figure. National context is cited to the federal and
-                    professional sources that publish it.
-                </p>
+            {/* 2. THE BOARD AT A GLANCE (white): the three counts as a hairline
+                row in the serif, rising in turn. */}
+            {snapshot && (
+                <div className="slr-band slr-on-white">
+                    <div className="slr-inner rpx-loose">
+                        <Section icon="building" title="The board at a glance" id="inventory">
+                            <RevealGroup as="ul" className="slr-figs">
+                                {[
+                                    { n: snapshot.inventory.totalActive.toLocaleString('en-US'), label: 'Active postings' },
+                                    { n: snapshot.inventory.totalEmployers.toLocaleString('en-US'), label: 'Hiring organizations' },
+                                    { n: snapshot.inventory.totalStates.toLocaleString('en-US'), label: 'States represented' },
+                                ].map((s) => (
+                                    <Rise as="li" key={s.label} className="slr-fig">
+                                        <span className="slr-fig-value">{s.n}</span>
+                                        <span className="slr-fig-label">{s.label}</span>
+                                    </Rise>
+                                ))}
+                            </RevealGroup>
+                        </Section>
+                    </div>
+                </div>
+            )}
 
-                {!snapshot && (
-                    <p style={{ ...clayCard, padding: '16px 20px', marginTop: '24px', fontSize: '14px', color: MUTED_TEXT }}>
-                        The live aggregates are unavailable right now, so the sections built from our
-                        listings are hidden. The national context and methodology below still apply.
-                        Reload later for the live figures.
-                    </p>
-                )}
+            {/* 3. THE LIVE BREAKDOWNS (blush), on one white sheet: the
+                specialties in berry bars, the states in leaf bars, the work
+                modes as rings, the new-grad share set large, the pay table
+                ruled. */}
+            {snapshot && (
+                <div className="slr-band slr-on-blush">
+                    <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
+                        <div className="rpx-sheet">
+                            {specialty && (
+                                <Section icon="stethoscope" title={LIVE_SECTION_TITLES.specialty} id="specialty">
+                                    {specialty.total >= REPORT_MIN_SHARE_SAMPLE ? (
+                                        <>
+                                            <p>
+                                                Active postings in each clinical specialty. A posting can match more
+                                                than one specialty (and some match none), so the rows overlap and do
+                                                not add up to the total:
+                                            </p>
+                                            <RevealGroup as="ul" className="rpx-barlist">
+                                                {specialty.shown.map((row) => (
+                                                    <BarRow
+                                                        key={row.key}
+                                                        label={row.label}
+                                                        count={row.count}
+                                                        max={specialty.shown[0]?.count ?? 0}
+                                                    />
+                                                ))}
+                                            </RevealGroup>
+                                            {specialty.otherGroups > 0 && (
+                                                <p className="rpx-aside">
+                                                    {specialty.otherGroups} further{' '}
+                                                    {specialty.otherGroups === 1 ? 'specialty has' : 'specialties have'} fewer
+                                                    than {REPORT_MIN_GROUP_COUNT} matching postings each (
+                                                    {specialty.otherCount.toLocaleString('en-US')} combined) and are grouped
+                                                    here.
+                                                </p>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <SampleTooSmallNote what="a specialty breakdown" />
+                                    )}
+                                </Section>
+                            )}
 
-                {snapshot && (
-                    <Section icon={<Building2 size={20} />} title="The board at a glance" id="inventory">
-                        <div
-                            className="phone-tiles"
-                            style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                                gap: '12px',
-                                marginTop: '14px',
-                            }}
-                        >
-                            {[
-                                { n: snapshot.inventory.totalActive.toLocaleString('en-US'), label: 'Active postings' },
-                                { n: snapshot.inventory.totalEmployers.toLocaleString('en-US'), label: 'Hiring organizations' },
-                                { n: snapshot.inventory.totalStates.toLocaleString('en-US'), label: 'States represented' },
-                            ].map((s) => (
-                                <div key={s.label} style={{ ...clayCard, padding: '16px 18px' }}>
-                                    <p style={{ fontSize: '26px', fontWeight: 800, color: '#1A2E35', margin: 0, lineHeight: 1.1 }}>
-                                        {s.n}
+                            {states && (
+                                <Section icon="pin" title={LIVE_SECTION_TITLES.state} id="states">
+                                    {states.total >= REPORT_MIN_SHARE_SAMPLE ? (
+                                        <>
+                                            <p>The {Math.min(STATE_ROWS_SHOWN, states.shown.length)} states with the most active postings:</p>
+                                            <RevealGroup as="ul" className="rpx-barlist rpx-barlist-leaf">
+                                                {topStates.map((row) => (
+                                                    <BarRow
+                                                        key={row.key}
+                                                        label={row.label}
+                                                        count={row.count}
+                                                        max={topStates[0]?.count ?? 0}
+                                                    />
+                                                ))}
+                                            </RevealGroup>
+                                            {remainingStateCount > 0 && (
+                                                <p className="rpx-aside">
+                                                    The remaining {remainingStateCount.toLocaleString('en-US')} active
+                                                    postings are spread across {remainingStateGroups} further states.
+                                                    Per-state detail is on the{' '}
+                                                    <Link href="/salary-guide" className="slr-link">
+                                                        salary guide
+                                                    </Link>{' '}
+                                                    and the state job pages.
+                                                </p>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <SampleTooSmallNote what="a state breakdown" />
+                                    )}
+                                </Section>
+                            )}
+
+                            <Section icon="telehealth" title={LIVE_SECTION_TITLES.mode} id="mode">
+                                {remoteShare && hybridShare && onSiteShare ? (
+                                    <>
+                                        <p>
+                                            Of {snapshot.modes.total.toLocaleString('en-US')} active postings, the
+                                            share flagged for each work mode (hybrid counts exclude postings
+                                            already flagged remote):
+                                        </p>
+                                        <ul className="rpx-rings">
+                                            {[
+                                                { share: remoteShare, label: 'Remote' },
+                                                { share: hybridShare, label: 'Hybrid' },
+                                                { share: onSiteShare, label: 'On-site' },
+                                            ].map((s) => (
+                                                <li key={s.label} className="rpx-ring">
+                                                    <span
+                                                        className="rpx-ring-dial"
+                                                        style={{ '--share': s.share.pct } as React.CSSProperties}
+                                                    >
+                                                        <span className="rpx-ring-value">{s.share.pct}%</span>
+                                                    </span>
+                                                    <span className="rpx-ring-label">{s.label}</span>
+                                                    <span className="rpx-ring-sub">
+                                                        {s.share.numerator.toLocaleString('en-US')} postings
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </>
+                                ) : (
+                                    <SampleTooSmallNote what="work-mode shares" />
+                                )}
+                            </Section>
+
+                            <Section icon="graduation" title={LIVE_SECTION_TITLES.newGrad} id="new-grad">
+                                {newGradShare ? (
+                                    <p className="rpx-dropcap">
+                                        <strong className="rpx-dropnum">{newGradShare.pct}%</strong>{' '}
+                                        of active postings ({newGradShare.numerator.toLocaleString('en-US')} of{' '}
+                                        {newGradShare.denominator.toLocaleString('en-US')}) are flagged open to new
+                                        graduates, meaning either an explicit zero-experience requirement or an
+                                        employer&apos;s &quot;new grads welcome&quot; flag. Browse them under{' '}
+                                        <Link href="/jobs/new-grad" className="slr-link">
+                                            new-grad roles
+                                        </Link>
+                                        .
                                     </p>
-                                    <p style={{ fontSize: '13px', color: MUTED_TEXT, margin: '4px 0 0' }}>{s.label}</p>
-                                </div>
-                            ))}
+                                ) : (
+                                    <SampleTooSmallNote what="a new-grad share" />
+                                )}
+                            </Section>
+
+                            <Section icon="wallet" title={LIVE_SECTION_TITLES.pay} id="pay">
+                                <p>
+                                    What employers advertise, from postings that state a pay range. Estimated
+                                    pay is excluded, and each employer counts once, at the middle of the ranges
+                                    it advertises, however many postings it has. A state appears with its median
+                                    once at least {BENCHMARK_MIN_EMPLOYERS} employers disclose pay there, and
+                                    with its 25th to 75th percentile range once at least{' '}
+                                    {BENCHMARK_FULL_MIN_EMPLOYERS} do (the same rules as our{' '}
+                                    <Link href="/tools/salary-benchmark" className="slr-link">
+                                        salary benchmark tool
+                                    </Link>
+                                    ). These are advertised ranges on this board, not a wage survey.
+                                </p>
+                                {snapshot.salary.national ? (
+                                    <div className="rpx-table-box">
+                                        <table className="phone-stack rpx-table">
+                                            <caption>
+                                                Median posted pay: the middle of employer-advertised annual ranges on{' '}
+                                                {brand.name}, each employer counted once. Employers is the sample size;
+                                                postings are shown for context. The 25th to 75th percentile range
+                                                appears once at least {BENCHMARK_FULL_MIN_EMPLOYERS} employers in a
+                                                scope disclose pay.
+                                            </caption>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Scope</th>
+                                                    <th scope="col">Median</th>
+                                                    <th scope="col">25th to 75th percentile</th>
+                                                    <th scope="col">Employers</th>
+                                                    <th scope="col">Postings</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {[snapshot.salary.national, ...snapshot.salary.states].map((row) => (
+                                                    <tr key={row.scope} className={row.scope === 'National' ? 'rpx-row-lead' : undefined}>
+                                                        <th scope="row">{row.scope}</th>
+                                                        <td data-label="Median" className="rpx-num">{money(row.median)}</td>
+                                                        <td data-label="25th to 75th percentile" className="rpx-num">{quartileRangeCell(row)}</td>
+                                                        <td data-label="Employers">{row.employers.toLocaleString('en-US')}</td>
+                                                        <td data-label="Postings">{row.postings.toLocaleString('en-US')}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <SampleTooSmallNote what="an advertised-pay distribution" />
+                                )}
+                                <p className="rpx-aside">
+                                    How many postings disclose pay at all is covered in its own report:{' '}
+                                    <Link href="/reports/pay-transparency" className="slr-link">
+                                        pay transparency on {brand.name}
+                                    </Link>
+                                    .
+                                </p>
+                            </Section>
+                        </div>
+                    </article>
+                </div>
+            )}
+
+            {/* 4. NATIONAL CONTEXT (leaf tint): the cited figures as a ruled
+                table in a white box. */}
+            <div className="slr-band slr-on-leaf">
+                <div className="slr-inner rpx-loose">
+                    <Section icon="globe" title="National context, cited" id="context">
+                        <div className="rpx-table-box rpx-boxed">
+                            <table className="phone-stack rpx-table">
+                                <caption>National {brand.niche.long} statistics with primary sources.</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Figure</th>
+                                        <th scope="col">Value</th>
+                                        <th scope="col">Primary source</th>
+                                        <th scope="col">As of</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {nationalContextRows.map((row) => (
+                                        <tr key={row.label}>
+                                            <th scope="row">{row.label}</th>
+                                            <td data-label="Value" className="rpx-num">{row.stat.formatted}</td>
+                                            <td data-label="Primary source">
+                                                <a href={row.stat.sourceUrl} target="_blank" rel="noopener noreferrer">
+                                                    {row.stat.source}
+                                                </a>
+                                            </td>
+                                            <td data-label="As of" className="rpx-num">{row.stat.asOf}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </Section>
-                )}
+                </div>
+            </div>
 
-                {snapshot && specialty && (
-                    <Section icon={<Stethoscope size={20} />} title={LIVE_SECTION_TITLES.specialty} id="specialty">
-                        {specialty.total >= REPORT_MIN_SHARE_SAMPLE ? (
-                            <>
-                                <p>
-                                    Active postings in each clinical specialty. A posting can match more
-                                    than one specialty (and some match none), so the rows overlap and do
-                                    not add up to the total:
-                                </p>
-                                <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
-                                    {specialty.shown.map((row) => (
-                                        <BarRow
-                                            key={row.key}
-                                            label={row.label}
-                                            count={row.count}
-                                            max={specialty.shown[0]?.count ?? 0}
-                                        />
-                                    ))}
-                                </ul>
-                                {specialty.otherGroups > 0 && (
-                                    <p style={{ fontSize: '13px', color: MUTED_TEXT, marginTop: '10px' }}>
-                                        {specialty.otherGroups} further{' '}
-                                        {specialty.otherGroups === 1 ? 'specialty has' : 'specialties have'} fewer
-                                        than {REPORT_MIN_GROUP_COUNT} matching postings each (
-                                        {specialty.otherCount.toLocaleString('en-US')} combined) and are grouped
-                                        here.
-                                    </p>
-                                )}
-                            </>
-                        ) : (
-                            <SampleTooSmallNote what="a specialty breakdown" />
-                        )}
-                    </Section>
-                )}
-
-                {snapshot && states && (
-                    <Section icon={<MapPin size={20} />} title={LIVE_SECTION_TITLES.state} id="states">
-                        {states.total >= REPORT_MIN_SHARE_SAMPLE ? (
-                            <>
-                                <p>The {Math.min(STATE_ROWS_SHOWN, states.shown.length)} states with the most active postings:</p>
-                                <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
-                                    {topStates.map((row) => (
-                                        <BarRow
-                                            key={row.key}
-                                            label={row.label}
-                                            count={row.count}
-                                            max={topStates[0]?.count ?? 0}
-                                        />
-                                    ))}
-                                </ul>
-                                {remainingStateCount > 0 && (
-                                    <p style={{ fontSize: '13px', color: MUTED_TEXT, marginTop: '10px' }}>
-                                        The remaining {remainingStateCount.toLocaleString('en-US')} active
-                                        postings are spread across {remainingStateGroups} further states.
-                                        Per-state detail is on the{' '}
-                                        <Link href="/salary-guide" style={linkStyle}>
-                                            salary guide
-                                        </Link>{' '}
-                                        and the state job pages.
-                                    </p>
-                                )}
-                            </>
-                        ) : (
-                            <SampleTooSmallNote what="a state breakdown" />
-                        )}
-                    </Section>
-                )}
-
-                {snapshot && (
-                    <Section icon={<Wifi size={20} />} title={LIVE_SECTION_TITLES.mode} id="mode">
-                        {remoteShare && hybridShare && onSiteShare ? (
-                            <>
-                                <p>
-                                    Of {snapshot.modes.total.toLocaleString('en-US')} active postings, the
-                                    share flagged for each work mode (hybrid counts exclude postings
-                                    already flagged remote):
-                                </p>
-                                <div
-                                    className="phone-tiles"
-                                    style={{
-                                        display: 'grid',
-                                        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                                        gap: '12px',
-                                        marginTop: '14px',
-                                    }}
-                                >
-                                    {[
-                                        { share: remoteShare, label: 'Remote' },
-                                        { share: hybridShare, label: 'Hybrid' },
-                                        { share: onSiteShare, label: 'On-site' },
-                                    ].map((s) => (
-                                        <div key={s.label} style={{ ...clayCard, padding: '16px 18px' }}>
-                                            <p style={{ fontSize: '26px', fontWeight: 800, color: '#BE185D', margin: 0, lineHeight: 1.1 }}>
-                                                {s.share.pct}%
-                                            </p>
-                                            <p style={{ fontSize: '13.5px', fontWeight: 700, color: '#1A2E35', margin: '4px 0 2px' }}>
-                                                {s.label}
-                                            </p>
-                                            <p style={{ fontSize: '12px', color: MUTED_TEXT, margin: 0 }}>
-                                                {s.share.numerator.toLocaleString('en-US')} postings
-                                            </p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </>
-                        ) : (
-                            <SampleTooSmallNote what="work-mode shares" />
-                        )}
-                    </Section>
-                )}
-
-                {snapshot && (
-                    <Section icon={<GraduationCap size={20} />} title={LIVE_SECTION_TITLES.newGrad} id="new-grad">
-                        {newGradShare ? (
-                            <p>
-                                <strong style={{ color: '#BE185D', fontSize: '17px' }}>{newGradShare.pct}%</strong>{' '}
-                                of active postings ({newGradShare.numerator.toLocaleString('en-US')} of{' '}
-                                {newGradShare.denominator.toLocaleString('en-US')}) are flagged open to new
-                                graduates, meaning either an explicit zero-experience requirement or an
-                                employer&apos;s &quot;new grads welcome&quot; flag. Browse them under{' '}
-                                <Link href="/jobs/new-grad" style={linkStyle}>
-                                    new-grad roles
-                                </Link>
-                                .
-                            </p>
-                        ) : (
-                            <SampleTooSmallNote what="a new-grad share" />
-                        )}
-                    </Section>
-                )}
-
-                {snapshot && (
-                    <Section icon={<Wallet size={20} />} title={LIVE_SECTION_TITLES.pay} id="pay">
+            {/* 5. METHODOLOGY (white): the heading at the left, the ruled list
+                with its serif leads and the footer line at the right. */}
+            <div className="slr-band slr-on-white">
+                <div className="slr-inner rpx-loose rpx-wide">
+                    <Section icon="checklist" title="Methodology, and what this report is not" id="methodology">
+                        <ul className="slr-method">
+                            <li>
+                                <strong>Basis.</strong> Every live figure is computed from {brand.name}&apos;s
+                                own active postings (published, unexpired, and not flagged for a repeatedly
+                                broken link) at the &quot;as of&quot; time shown in the header. Nothing is
+                                sampled, imputed, or carried over from a previous run.
+                            </li>
+                            <li>
+                                <strong>This is not a national census.</strong> It describes one job
+                                board&apos;s inventory. Postings that were never listed here are invisible
+                                to it, and in the posting counts, employers who list many roles here weigh
+                                more than those who do not. Pay figures count each employer once.
+                            </li>
+                            <li>
+                                <strong>Not a wage survey.</strong> Pay figures are medians of
+                                employer-advertised ranges, which skew toward employers willing to
+                                advertise pay at all. Estimated pay is excluded.
+                            </li>
+                            <li>
+                                <strong>Minimum samples.</strong> Percentages appear only over at least{' '}
+                                {REPORT_MIN_SHARE_SAMPLE} postings. A distribution row shows on its own only
+                                with at least {REPORT_MIN_GROUP_COUNT} postings. A pay row needs at least{' '}
+                                {BENCHMARK_MIN_EMPLOYERS} employers that disclose pay for a median, each
+                                employer counted once, and at least {BENCHMARK_FULL_MIN_EMPLOYERS} for the
+                                25th to 75th percentile range. Below a minimum the section says &quot;sample
+                                too small&quot;, and a state below it is left out of the pay table.
+                            </li>
+                            <li>
+                                <strong>National context is republished, not produced.</strong> Those
+                                figures come from the cited federal and professional sources, with their
+                                dates shown, and every page of this site quotes the same figures.
+                            </li>
+                            <li>
+                                <strong>Editions.</strong> This is the {EDITION.year} edition. Future
+                                editions will be published as new pages so that citations of this one keep
+                                meaning what they meant.
+                            </li>
+                        </ul>
                         <p>
-                            What employers advertise, from postings that state a pay range. Estimated
-                            pay is excluded, and each employer counts once, at the middle of the ranges
-                            it advertises, however many postings it has. A state appears with its median
-                            once at least {BENCHMARK_MIN_EMPLOYERS} employers disclose pay there, and
-                            with its 25th to 75th percentile range once at least{' '}
-                            {BENCHMARK_FULL_MIN_EMPLOYERS} do (the same rules as our{' '}
-                            <Link href="/tools/salary-benchmark" style={linkStyle}>
-                                salary benchmark tool
+                            How our pages are produced and corrected is on the{' '}
+                            <Link href="/editorial-policy" className="slr-link">
+                                editorial policy
                             </Link>
-                            ). These are advertised ranges on this board, not a wage survey.
-                        </p>
-                        {snapshot.salary.national ? (
-                            <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                                <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                                    <caption
-                                        style={{
-                                            captionSide: 'bottom',
-                                            textAlign: 'left',
-                                            fontSize: '12px',
-                                            color: MUTED_TEXT,
-                                            paddingTop: '10px',
-                                        }}
-                                    >
-                                        Median posted pay: the middle of employer-advertised annual ranges on{' '}
-                                        {brand.name}, each employer counted once. Employers is the sample size;
-                                        postings are shown for context. The 25th to 75th percentile range
-                                        appears once at least {BENCHMARK_FULL_MIN_EMPLOYERS} employers in a
-                                        scope disclose pay.
-                                    </caption>
-                                    <thead>
-                                        <tr style={{ textAlign: 'left', color: MUTED_TEXT, borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                                            <th scope="col" style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>Scope</th>
-                                            <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>Median</th>
-                                            <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>25th to 75th percentile</th>
-                                            <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>Employers</th>
-                                            <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>Postings</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody style={{ color: '#1A2E35' }}>
-                                        {[snapshot.salary.national, ...snapshot.salary.states].map((row) => (
-                                            <tr key={row.scope} style={{ borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
-                                                <th scope="row" style={{ padding: '10px 8px 10px 0', textAlign: 'left', fontWeight: row.scope === 'National' ? 700 : 500 }}>
-                                                    {row.scope}
-                                                </th>
-                                                <td data-label="Median" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{money(row.median)}</td>
-                                                <td data-label="25th to 75th percentile" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{quartileRangeCell(row)}</td>
-                                                <td data-label="Employers" style={{ padding: '10px 8px' }}>{row.employers.toLocaleString('en-US')}</td>
-                                                <td data-label="Postings" style={{ padding: '10px 8px' }}>{row.postings.toLocaleString('en-US')}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <SampleTooSmallNote what="an advertised-pay distribution" />
-                        )}
-                        <p style={{ fontSize: '13px', color: MUTED_TEXT, marginTop: '10px' }}>
-                            How many postings disclose pay at all is covered in its own report:{' '}
-                            <Link href="/reports/pay-transparency" style={linkStyle}>
-                                pay transparency on {brand.name}
+                            . Citation format and custom cuts are on the{' '}
+                            <Link href="/press" className="slr-link">
+                                press &amp; data room
                             </Link>
+                            . Questions about a figure:{' '}
+                            <a href={`mailto:${brand.email.press}`} className="slr-link">
+                                {brand.email.press}
+                            </a>
                             .
                         </p>
                     </Section>
-                )}
-
-                <Section icon={<Landmark size={20} />} title="National context, cited" id="context">
-                    <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                            <caption
-                                style={{
-                                    captionSide: 'bottom',
-                                    textAlign: 'left',
-                                    fontSize: '12px',
-                                    color: MUTED_TEXT,
-                                    paddingTop: '10px',
-                                }}
-                            >
-                                National {brand.niche.long} statistics with primary sources.
-                            </caption>
-                            <thead>
-                                <tr style={{ textAlign: 'left', color: MUTED_TEXT, borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                                    <th scope="col" style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>Figure</th>
-                                    <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>Value</th>
-                                    <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>Primary source</th>
-                                    <th scope="col" style={{ padding: '8px', fontWeight: 600 }}>As of</th>
-                                </tr>
-                            </thead>
-                            <tbody style={{ color: '#1A2E35' }}>
-                                {nationalContextRows.map((row) => (
-                                    <tr key={row.label} style={{ borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
-                                        <th scope="row" style={{ padding: '10px 8px 10px 0', textAlign: 'left', fontWeight: 500 }}>
-                                            {row.label}
-                                        </th>
-                                        <td data-label="Value" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
-                                        <td data-label="Primary source" style={{ padding: '10px 8px' }}>
-                                            <a href={row.stat.sourceUrl} target="_blank" rel="noopener noreferrer" style={linkStyle}>
-                                                {row.stat.source}
-                                            </a>
-                                        </td>
-                                        <td data-label="As of" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </Section>
-
-                <Section icon={<FlaskConical size={20} />} title="Methodology, and what this report is not" id="methodology">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
-                            <strong>Basis.</strong> Every live figure is computed from {brand.name}&apos;s
-                            own active postings (published, unexpired, and not flagged for a repeatedly
-                            broken link) at the &quot;as of&quot; time shown in the header. Nothing is
-                            sampled, imputed, or carried over from a previous run.
-                        </li>
-                        <li>
-                            <strong>This is not a national census.</strong> It describes one job
-                            board&apos;s inventory. Postings that were never listed here are invisible
-                            to it, and in the posting counts, employers who list many roles here weigh
-                            more than those who do not. Pay figures count each employer once.
-                        </li>
-                        <li>
-                            <strong>Not a wage survey.</strong> Pay figures are medians of
-                            employer-advertised ranges, which skew toward employers willing to
-                            advertise pay at all. Estimated pay is excluded.
-                        </li>
-                        <li>
-                            <strong>Minimum samples.</strong> Percentages appear only over at least{' '}
-                            {REPORT_MIN_SHARE_SAMPLE} postings. A distribution row shows on its own only
-                            with at least {REPORT_MIN_GROUP_COUNT} postings. A pay row needs at least{' '}
-                            {BENCHMARK_MIN_EMPLOYERS} employers that disclose pay for a median, each
-                            employer counted once, and at least {BENCHMARK_FULL_MIN_EMPLOYERS} for the
-                            25th to 75th percentile range. Below a minimum the section says &quot;sample
-                            too small&quot;, and a state below it is left out of the pay table.
-                        </li>
-                        <li>
-                            <strong>National context is republished, not produced.</strong> Those
-                            figures come from the cited federal and professional sources, with their
-                            dates shown, and every page of this site quotes the same figures.
-                        </li>
-                        <li>
-                            <strong>Editions.</strong> This is the {EDITION.year} edition. Future
-                            editions will be published as new pages so that citations of this one keep
-                            meaning what they meant.
-                        </li>
-                    </ul>
-                    <p style={{ marginTop: '12px' }}>
-                        How our pages are produced and corrected is on the{' '}
-                        <Link href="/editorial-policy" style={linkStyle}>
-                            editorial policy
-                        </Link>
-                        . Citation format and custom cuts are on the{' '}
-                        <Link href="/press" style={linkStyle}>
-                            press &amp; data room
-                        </Link>
-                        . Questions about a figure:{' '}
-                        <a href={`mailto:${brand.email.press}`} style={linkStyle}>
-                            {brand.email.press}
-                        </a>
-                        .
-                    </p>
-                </Section>
-            </article>
+                </div>
+            </div>
         </div>
     );
 }

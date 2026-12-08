@@ -15,13 +15,27 @@
  * annual report renders from, so the hub and the report can never print
  * different totals. A hub that RETYPED "N postings" would go stale the hour
  * after it deployed, which is why nothing here is a literal.
+ *
+ * STYLE: Berry Editorial (2026-12-08; reports-berry.css). A cream hero,
+ * the H1 beside the lifted clinic scene in an arch, a round with the chart
+ * icon and the reports' bar mark; the reports on white, the current State
+ * of Hiring edition as the lead story beside a ruled column of the others;
+ * the small-sample method on leaf tint.
  */
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import { BarChart3, FileText, ArrowRight, Scale } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { brand } from '@/config/brand';
-import { ALL_REPORTS, REPORTS_HUB_PATH } from '@/lib/reports/editions';
+import {
+    ALL_REPORTS,
+    CURRENT_STATE_OF_HIRING_EDITION,
+    NP_PAY_REPORT,
+    PAY_TRANSPARENCY_REPORT,
+    REPORTS_HUB_PATH,
+} from '@/lib/reports/editions';
 import {
     REPORT_MIN_GROUP_COUNT,
     REPORT_MIN_SHARE_SAMPLE,
@@ -31,6 +45,9 @@ import {
 import { BENCHMARK_FULL_MIN_EMPLOYERS, BENCHMARK_MIN_EMPLOYERS } from '@/components/tools/benchmark-model';
 import { loadHiringReportSnapshot } from '@/lib/reports/queries';
 import { formatCount } from '@/lib/display-text';
+import { RevealGroup, Rise } from '../salary-guide/berry-reveal';
+import '../salary-guide/salary-berry.css';
+import './reports-berry.css';
 
 /**
  * Live aggregates refresh hourly, the same cadence as /press and both
@@ -68,18 +85,17 @@ export const metadata: Metadata = {
     },
 };
 
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
+/** Each report's icon from the site's own family, keyed by the report it is. */
+const REPORT_ICONS: Readonly<Record<string, BerryIconName>> = {
+    [CURRENT_STATE_OF_HIRING_EDITION.slug]: 'newspaper',
+    [PAY_TRANSPARENCY_REPORT.slug]: 'pay-transparency',
+    [NP_PAY_REPORT.slug]: 'money',
 };
+/** A report added to the array before it has an icon of its own. */
+const DEFAULT_REPORT_ICON: BerryIconName = 'chart';
 
-/** AA-clearing muted slate — same token and rationale as app/press/page.tsx. */
-const MUTED_TEXT = '#5A6E7A';
-
-const REPORT_ICONS = [BarChart3, Scale, FileText] as const;
+/** The hero picture's box: the arch is as tall as the wall is wide. */
+const HERO_SCENE_SIZES = '(max-width: 760px) 340px, (max-width: 1023px) 460px, 540px';
 
 export default async function ReportsHubPage() {
     // The one live line on the hub. `loadHiringReportSnapshot` is the same
@@ -107,7 +123,7 @@ export default async function ReportsHubPage() {
     };
 
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div className="rpx-page">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -116,167 +132,162 @@ export default async function ReportsHubPage() {
                         .replace(/>/g, '\\u003e'),
                 }}
             />
-            <div style={{ maxWidth: '860px', margin: '0 auto' }}>
-                <Breadcrumbs
-                    items={[
-                        { label: 'Home', href: '/' },
-                        { label: 'Data Reports' },
-                    ]}
-                />
 
-                <header style={{ marginBottom: '28px' }}>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '6px 14px',
-                            background: '#FDF2F8',
-                            color: '#BE185D',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        <BarChart3 size={14} /> Data Reports
+            {/* 1. HERO (cream): the crumbs, the H1 and its lead at the left;
+                at the right the lifted clinic scene in an apricot arch, a
+                blush round with the chart icon and the reports' bar mark.
+                No eyebrow above the H1. */}
+            <section className="rpx-hero">
+                <div className="slr-inner">
+                    <div className="rpx-crumbs">
+                        <Breadcrumbs
+                            items={[
+                                { label: 'Home', href: '/' },
+                                { label: 'Data Reports' },
+                            ]}
+                        />
                     </div>
-                    <h1
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-                            fontWeight: 800,
-                            fontFamily: 'var(--font-lora), Georgia, serif',
-                            color: '#1A2E35',
-                            margin: '0 0 12px 0',
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        What our own listings <span style={{ color: '#BE185D' }}>show</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: '#4A5568', lineHeight: 1.7, margin: 0, maxWidth: '640px' }}>
-                        Reports built from {brand.name}&apos;s own {brand.niche.descriptor} postings, with live
-                        figures, sample limits stated, and national context cited to primary sources. Free to
-                        quote with attribution via our{' '}
-                        <Link href="/press" style={{ color: '#BE185D', textDecoration: 'underline' }}>
-                            press &amp; data room
-                        </Link>
-                        .
-                    </p>
-                </header>
-
-                <div style={{ display: 'grid', gap: '16px' }}>
-                    {ALL_REPORTS.map((report, i) => {
-                        const Icon = REPORT_ICONS[i % REPORT_ICONS.length];
-                        return (
-                            <Link
-                                key={report.slug}
-                                href={report.path}
-                                style={{ ...clayCard, padding: '24px 28px', textDecoration: 'none', display: 'block' }}
-                            >
-                                <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-                                    <div
-                                        style={{
-                                            width: 44,
-                                            height: 44,
-                                            borderRadius: 12,
-                                            flexShrink: 0,
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            background: '#FDF2F8',
-                                            color: '#BE185D',
-                                        }}
-                                    >
-                                        <Icon size={22} />
-                                    </div>
-                                    <div style={{ minWidth: 0, flex: 1 }}>
-                                        <h2
-                                            style={{
-                                                fontSize: '18px',
-                                                fontWeight: 700,
-                                                color: '#1A2E35',
-                                                margin: '2px 0 6px 0',
-                                                lineHeight: 1.3,
-                                            }}
-                                        >
-                                            {report.title}
-                                        </h2>
-                                        <p style={{ fontSize: '14px', color: '#4A5568', lineHeight: 1.65, margin: '0 0 10px 0' }}>
-                                            {report.description}
-                                        </p>
-                                        <span
-                                            style={{
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: '6px',
-                                                fontSize: '13.5px',
-                                                fontWeight: 700,
-                                                color: '#BE185D',
-                                            }}
-                                        >
-                                            Read the report <ArrowRight size={15} />
-                                        </span>
-                                    </div>
-                                </div>
-                            </Link>
-                        );
-                    })}
+                    <div className="rpx-hero-grid">
+                        <div className="rpx-hero-words">
+                            <h1 className="slr-h1">
+                                What our own listings <em>show</em>
+                            </h1>
+                            <p className="rpx-lead">
+                                Reports built from {brand.name}&apos;s own {brand.niche.descriptor} postings, with live
+                                figures, sample limits stated, and national context cited to primary sources. Free to
+                                quote with attribution via our{' '}
+                                <Link href="/press" className="slr-link">
+                                    press &amp; data room
+                                </Link>
+                                .
+                            </p>
+                        </div>
+                        <div className="rpx-wall rpx-wall-a">
+                            <div className="rpx-arch rpx-mat-apricot">
+                                <Image
+                                    src="/images/berry/scenes/va.webp"
+                                    alt="Watercolour of a nurse practitioner in navy scrubs talking with an older man in a plaid shirt, an American flag standing between their chairs"
+                                    fill
+                                    priority
+                                    sizes={HERO_SCENE_SIZES}
+                                />
+                            </div>
+                            <span className="rpx-round rpx-mat-blush">
+                                <BerryIcon name="chart" size={96} />
+                            </span>
+                            <span className="rpx-bars" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </span>
+                        </div>
+                    </div>
                 </div>
+            </section>
 
-                {/* Methods. Every threshold below is interpolated from the
-                    constant the queries actually gate on, so the paragraph
-                    cannot describe a floor the code stopped using. */}
-                <section
-                    aria-labelledby="reports-methods-heading"
-                    style={{ ...clayCard, padding: '24px 28px', marginTop: '24px' }}
-                >
-                    <h2
-                        id="reports-methods-heading"
-                        style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px 0' }}
-                    >
-                        How these reports handle small samples
-                    </h2>
-                    <p style={{ fontSize: '13.5px', color: MUTED_TEXT, lineHeight: 1.75, margin: '0 0 10px 0' }}>
-                        Every figure is computed from {brand.name}&apos;s own active postings, and each kind
-                        of figure needs a minimum sample before it is published. A rate is published as a
-                        percentage only when its denominator reaches {REPORT_MIN_SHARE_SAMPLE} postings.
-                        Below that the report shows the counts themselves. A row in a breakdown is named
-                        only at {REPORT_MIN_GROUP_COUNT} or more postings, and the smaller rows fold into a
-                        single remainder line. A month joins the
-                        pay disclosure trend only at {TREND_MIN_MONTH_SAMPLE} or more postings added that
-                        month, and a trend is drawn only once{' '}
-                        {formatCount(TREND_MIN_MONTHS, 'such month')} exist. A pay figure is a median of
-                        advertised pay, published once at least {BENCHMARK_MIN_EMPLOYERS} employers disclose
-                        pay, each employer counted once at the middle of the ranges it advertises, and the
-                        25th to 75th percentile range appears once at least {BENCHMARK_FULL_MIN_EMPLOYERS}{' '}
-                        do. Pay we estimated rather than the employer stated is excluded from that sample.
-                    </p>
-                    <p style={{ fontSize: '13.5px', color: MUTED_TEXT, lineHeight: 1.75, margin: '0 0 10px 0' }}>
-                        Where a sample is below its floor, the report says so in place of the number. The
-                        current partial month is excluded from every trend, because a half month of
-                        postings reads as a decline that has not happened. These are counts of what
-                        employers posted here, not a census of the profession.
-                    </p>
-                    {snapshot && (
-                        <p style={{ fontSize: '13.5px', color: MUTED_TEXT, lineHeight: 1.75, margin: '0 0 10px 0' }}>
-                            Current snapshot: {formatCount(snapshot.inventory.totalActive, 'active posting')}{' '}
-                            from {formatCount(snapshot.inventory.totalEmployers, 'employer')} across{' '}
-                            {formatCount(snapshot.inventory.totalStates, 'state')}.
+            {/* 2. THE REPORTS (white): the current edition as the lead story
+                beside a ruled column of the others, all from ALL_REPORTS.
+                They rise in turn as the band arrives. */}
+            <section className="slr-band slr-on-white">
+                <div className="slr-inner">
+                    <RevealGroup as="ul" className="rpx-shelf">
+                        {ALL_REPORTS.map((report, i) => {
+                            const icon = REPORT_ICONS[report.slug] ?? DEFAULT_REPORT_ICON;
+                            return i === 0 ? (
+                                <Rise as="li" key={report.slug}>
+                                    <Link href={report.path} className="rpx-story">
+                                        <span className="rpx-story-mat">
+                                            <BerryIcon name={icon} size={96} />
+                                        </span>
+                                        <h2 className="rpx-story-title">{report.title}</h2>
+                                        <p className="rpx-story-desc">{report.description}</p>
+                                        <span className="slr-btn rpx-story-go">
+                                            Read the report
+                                            <span className="slr-btn-arrow" aria-hidden="true">
+                                                <ArrowUpRight size={18} />
+                                            </span>
+                                        </span>
+                                    </Link>
+                                </Rise>
+                            ) : (
+                                <Rise as="li" key={report.slug}>
+                                    <Link href={report.path} className="rpx-row">
+                                        <span className="rpx-row-mat">
+                                            <BerryIcon name={icon} size={56} />
+                                        </span>
+                                        <div>
+                                            <h2 className="rpx-row-title">{report.title}</h2>
+                                            <p className="rpx-row-desc">{report.description}</p>
+                                            <span className="rpx-row-read">Read the report</span>
+                                        </div>
+                                        <span className="slr-go" aria-hidden="true">
+                                            <ArrowUpRight size={18} />
+                                        </span>
+                                    </Link>
+                                </Rise>
+                            );
+                        })}
+                    </RevealGroup>
+                </div>
+            </section>
+
+            {/* 3. METHODS (leaf tint): the heading with its icon at the left,
+                the words at the right. Every threshold below is interpolated
+                from the constant the queries actually gate on, so the
+                paragraph cannot describe a floor the code stopped using. */}
+            <section aria-labelledby="reports-methods-heading" className="slr-band slr-on-leaf">
+                <div className="slr-inner rpx-split">
+                    <div>
+                        <span className="slr-mat rpx-split-mat">
+                            <BerryIcon name="checklist" size={64} />
+                        </span>
+                        <h2 id="reports-methods-heading" className="slr-h2">
+                            How these reports handle <em>small samples</em>
+                        </h2>
+                    </div>
+                    <div className="rpx-prose">
+                        <p>
+                            Every figure is computed from {brand.name}&apos;s own active postings, and each kind
+                            of figure needs a minimum sample before it is published. A rate is published as a
+                            percentage only when its denominator reaches {REPORT_MIN_SHARE_SAMPLE} postings.
+                            Below that the report shows the counts themselves. A row in a breakdown is named
+                            only at {REPORT_MIN_GROUP_COUNT} or more postings, and the smaller rows fold into a
+                            single remainder line. A month joins the
+                            pay disclosure trend only at {TREND_MIN_MONTH_SAMPLE} or more postings added that
+                            month, and a trend is drawn only once{' '}
+                            {formatCount(TREND_MIN_MONTHS, 'such month')} exist. A pay figure is a median of
+                            advertised pay, published once at least {BENCHMARK_MIN_EMPLOYERS} employers disclose
+                            pay, each employer counted once at the middle of the ranges it advertises, and the
+                            25th to 75th percentile range appears once at least {BENCHMARK_FULL_MIN_EMPLOYERS}{' '}
+                            do. Pay we estimated rather than the employer stated is excluded from that sample.
                         </p>
-                    )}
-                    <p style={{ fontSize: '13px', color: MUTED_TEXT, lineHeight: 1.7, margin: 0 }}>
-                        Full methodology lives on each report and on the{' '}
-                        <Link href="/press" style={{ color: '#BE185D', textDecoration: 'underline' }}>
-                            press &amp; data room
-                        </Link>
-                        . Custom cuts:{' '}
-                        <a href={`mailto:${brand.email.press}`} style={{ color: '#BE185D', textDecoration: 'underline' }}>
-                            {brand.email.press}
-                        </a>
-                        .
-                    </p>
-                </section>
-            </div>
+                        <p>
+                            Where a sample is below its floor, the report says so in place of the number. The
+                            current partial month is excluded from every trend, because a half month of
+                            postings reads as a decline that has not happened. These are counts of what
+                            employers posted here, not a census of the profession.
+                        </p>
+                        {snapshot && (
+                            <p className="rpx-snapshot">
+                                Current snapshot: {formatCount(snapshot.inventory.totalActive, 'active posting')}{' '}
+                                from {formatCount(snapshot.inventory.totalEmployers, 'employer')} across{' '}
+                                {formatCount(snapshot.inventory.totalStates, 'state')}.
+                            </p>
+                        )}
+                        <p className="rpx-small">
+                            Full methodology lives on each report and on the{' '}
+                            <Link href="/press" className="slr-link">
+                                press &amp; data room
+                            </Link>
+                            . Custom cuts:{' '}
+                            <a href={`mailto:${brand.email.press}`} className="slr-link">
+                                {brand.email.press}
+                            </a>
+                            .
+                        </p>
+                    </div>
+                </div>
+            </section>
         </div>
     );
 }

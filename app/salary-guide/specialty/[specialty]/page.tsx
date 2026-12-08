@@ -39,13 +39,18 @@
  *
  * STYLE: clay (owner decision 2026-09-20), matching the rest of the pSEO
  * family: the CLAY_GROUND page, clay cards, pink eyebrows and Lora band
- * headings.
+ * headings. Berry Editorial (2026-12-08) gives the page its hero only: the
+ * H1 and the summary sentence beside an arch that holds the specialty's
+ * own lifted scene, or its icon where it has none (specialty-berry.css).
+ * Every clay part below it is kept as it is.
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { prisma } from '@/lib/prisma';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import SalaryProvenance from '@/components/SalaryProvenance';
@@ -144,12 +149,53 @@ import {
     Stethoscope,
     TrendingUp,
 } from 'lucide-react';
+import '../../salary-berry.css';
+import '../specialty-berry.css';
 
 export const revalidate = 86400; // ISR daily, mirrors /salary-guide/[state]
 
 // OG card via the board's own /api/og edge route (P0 OG-sweep pattern).
 const specialtyOgImage = (page: SpecialtySalaryPage): string =>
     `${brand.baseUrl}/api/og?title=${encodeURIComponent(`${page.shortTitle} Salary Guide`)}&type=page`;
+
+// ─── Hero picture ───────────────────────────────────────────────────────────
+// The arch holds the specialty's own lifted scene where the site has one,
+// and otherwise a large icon of the site's family on the arch's mat. Each
+// path is written out whole: tests/regressions/berry-pictures.test.ts reads
+// the pictures a page can ask for from its source.
+const SPECIALTY_SCENES: Partial<Record<string, { src: string; alt: string }>> = {
+    emergency: {
+        src: '/images/berry/scenes/emergency.webp',
+        alt: 'Watercolour of a nurse practitioner in navy scrubs holding a clipboard beside a curtained bay and a heart monitor',
+    },
+    dermatology: {
+        src: '/images/berry/scenes/dermatology.webp',
+        alt: "Watercolour of a nurse practitioner looking at a patient's forearm through a handheld lens under a bright lamp",
+    },
+    anesthesia: {
+        src: '/images/berry/scenes/anesthesia.webp',
+        alt: 'Watercolour of a clinician in a surgical cap and scrubs smiling beside a monitor cart in an operating room',
+    },
+    midwifery: {
+        src: '/images/berry/scenes/midwifery.webp',
+        alt: 'Watercolour of a clinician in rose scrubs talking with a pregnant patient beside a rocking chair and ferns',
+    },
+    'women-health': {
+        src: '/images/berry/scenes/women-health.webp',
+        alt: 'Watercolour of a nurse practitioner in a white coat talking with a patient across a small table among plants',
+    },
+    'adult-gerontology': {
+        src: '/images/berry/scenes/geriatric.webp',
+        alt: 'Watercolour of a nurse practitioner holding the hand of an older woman in an armchair in a homely sitting room',
+    },
+};
+const SPECIALTY_ICONS: Partial<Record<string, BerryIconName>> = {
+    'family-practice': 'people',
+    pediatric: 'stethoscope',
+    'acute-care': 'heart-pulse',
+    hospitalist: 'hospital',
+};
+const DEFAULT_SPECIALTY_ICON: BerryIconName = 'practitioner';
 
 // ─── Data fetching (live DB aggregation over Job.categoryTags) ──────────────
 // The gated loaders (posted median, top-paying states, experience bands)
@@ -330,6 +376,8 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
     const { lead: medianLead, tail: medianTail } = medianSentenceParts(page);
     const nounPlural = specialtyNounPlural(page);
     const noun = specialtyNoun(page);
+    const heroScene = SPECIALTY_SCENES[page.slug];
+    const heroIcon = SPECIALTY_ICONS[page.slug] ?? DEFAULT_SPECIALTY_ICON;
 
     // ── SPEC-P1: where roles are open ───────────────────────────────────
     // A state links its category spoke only when that page indexes, and
@@ -498,54 +546,54 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                 }) }}
             />
 
-            {/* Hero */}
-            <section style={{ padding: '72px 16px 40px', textAlign: 'center' }}>
-                <div style={{ maxWidth: '820px', margin: '0 auto' }}>
-                    <span style={{ ...clayChip, background: clayFill(0), gap: '6px' }}>
-                        <Stethoscope size={13} /> {page.credential ?? page.label} pay data
-                    </span>
+            {/* Hero (Berry Editorial): words left; at the right an arch on a
+                leaf tint mat with the specialty's own scene (or its icon),
+                a blush round with the salary icon, a berry dot and a leaf.
+                No eyebrow above the H1. */}
+            <section className="spx-hero">
+                <div className="slr-inner spx-hero-grid">
+                    <div className="spx-hero-words">
+                        <h1 className="slr-h1 spx-h1-role">
+                            {specialtyHeadingRole(page)} Salary
+                        </h1>
 
-                    <h1
-                        className="font-lora"
-                        style={{
-                            fontSize: 'clamp(1.9rem, 4.5vw, 2.9rem)',
-                            fontWeight: 700,
-                            color: CLAY_INK,
-                            lineHeight: 1.15,
-                            margin: '16px 0 14px',
-                        }}
-                    >
-                        {specialtyHeadingRole(page)} Salary
-                    </h1>
-
-                    <p
-                        id="specialty-salary-summary"
-                        data-speakable="true"
-                        style={{
-                            fontSize: '16px',
-                            color: CLAY_BODY,
-                            maxWidth: '660px',
-                            margin: '0 auto',
-                            lineHeight: 1.65,
-                        }}
-                    >
-                        {page.blurb} {medianLead}
-                        <strong>{cited.formatted}</strong>
-                        {medianTail}
-                        {range && page.premium && (
-                            <>
-                                {' '}
-                                This guide estimates {page.label.toLowerCase()} pay at{' '}
-                                <strong>{formatSalary(range.min)} to {formatSalary(range.max)}</strong>
-                                {`, an editorial premium of ${page.premium.minPct} to ${page.premium.maxPct}% over that median rather than survey data`}.
-                            </>
-                        )}
-                    </p>
+                        <p id="specialty-salary-summary" data-speakable="true" className="spx-lead">
+                            {page.blurb} {medianLead}
+                            <strong>{cited.formatted}</strong>
+                            {medianTail}
+                            {range && page.premium && (
+                                <>
+                                    {' '}
+                                    This guide estimates {page.label.toLowerCase()} pay at{' '}
+                                    <strong>{formatSalary(range.min)} to {formatSalary(range.max)}</strong>
+                                    {`, an editorial premium of ${page.premium.minPct} to ${page.premium.maxPct}% over that median rather than survey data`}.
+                                </>
+                            )}
+                        </p>
+                    </div>
+                    <div className="spx-wall">
+                        <div className="spx-arch">
+                            {heroScene ? (
+                                <Image
+                                    src={heroScene.src}
+                                    alt={heroScene.alt}
+                                    fill
+                                    priority
+                                    sizes="(max-width: 760px) 62vw, (max-width: 1023px) 320px, 380px"
+                                />
+                            ) : (
+                                <BerryIcon name={heroIcon} size={120} />
+                            )}
+                        </div>
+                        <span className="spx-round"><BerryIcon name="salary-benchmark" size={96} /></span>
+                        <span className="spx-dot" />
+                        <span className="spx-leaf" />
+                    </div>
                 </div>
             </section>
 
-            {/* Headline figures */}
-            <section className="sp-band">
+            {/* Headline figures (clay, as they are) */}
+            <section className="sp-band spx-after-hero">
                 <div className="sp-stats">
                     {statCards.map(({ icon: Ic, label, value, sub }) => (
                         <div key={label} style={{ ...clayStat, padding: '18px 16px', textAlign: 'left' }}>

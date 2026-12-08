@@ -1,0 +1,140 @@
+/* The specialty salary pages in Berry Editorial (2026-12-08): the hero of
+   the index and of every specialty guide. Below the hero both pages keep
+   the pSEO clay family exactly as it was (ClayCard, ClayHead, ClayTable,
+   the clay sections and their ground): clay stays as it is. The shared
+   heading, band and link rules are in ../salary-berry.css. Static CSS
+   only. */
+
+/* ── The hero: words left, a wall of palette shapes right. The page's
+   picture settles from a slight zoom while its frame holds still (Motion
+   Library page-image-settle); the small shapes pop in after it. ── */
+.spx-hero {
+    box-sizing: border-box;
+    background: #FFF8F2;
+    padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    overflow-x: clip;
+}
+.spx-hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px clamp(32px, 4.4vw, 80px);
+}
+.spx-hero-words {
+    flex: 1.3 1 520px;
+    min-width: 0;
+}
+/* A specialty's H1 is its full role and credential, so it runs a size
+   below the guide's own H1. */
+.spx-h1-role {
+    max-width: 13em;
+    font-size: clamp(40px, 4.4vw, 74px);
+    line-height: 1.02;
+}
+.spx-lead {
+    margin: 26px 0 0;
+    max-width: 38em;
+    font-size: clamp(16.5px, 1.2vw, 19px);
+    line-height: 1.62;
+    color: #4E3440;
+}
+.spx-lead strong { color: #3A1626; font-weight: 700; }
+
+.spx-wall {
+    flex: 1 1 360px;
+    min-width: 0;
+    max-width: 580px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 16px);
+}
+.spx-wall > * { position: relative; overflow: hidden; }
+
+/* The index: the picture in an apricot circle two cells wide. */
+.spx-disc {
+    grid-area: 1 / 1 / 3 / 3;
+    border-radius: 50%;
+    background: #FFDCC6;
+}
+.spx-disc img { object-fit: contain; object-position: center; }
+
+/* A specialty guide: an arch two cells wide and the whole wall tall (half
+   its width is a third of its height, so the vertical radius is 32.9%,
+   the gaps included), on a leaf tint mat. It holds the specialty's own
+   scene, or, for a specialty without one, its icon. */
+.spx-arch {
+    grid-area: 1 / 1 / 4 / 3;
+    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    background: #DCEFE3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FFFFFF;
+}
+.spx-arch img { object-fit: cover; object-position: center bottom; }
+.spx-arch .bi { width: 62%; height: auto; }
+
+.spx-round {
+    grid-area: 1 / 3 / 2 / 4;
+    border-radius: 50%;
+    background: #FBE3EC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FFFFFF;
+}
+.spx-round .bi { width: 64%; height: 64%; }
+.spx-dot {
+    grid-area: 2 / 3 / 3 / 4;
+    margin: 18%;
+    border-radius: 50%;
+    background: #B8185F;
+}
+/* The big corner and its neighbours add up to the side exactly, so the
+   browser never shrinks the corners. */
+.spx-leaf {
+    grid-area: 3 / 3 / 4 / 4;
+    border-radius: calc(100% - 30px) 30px 30px 30px;
+    background: #23704E;
+}
+/* The index's bottom row: a leaf tint pill under the circle. */
+.spx-pill {
+    grid-area: 3 / 1 / 4 / 3;
+    margin: 14% 0;
+    border-radius: 9999px;
+    background: #DCEFE3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .spx-disc img, .spx-arch img { animation: spx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .spx-round, .spx-dot, .spx-leaf, .spx-pill { animation: spx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .spx-round { animation-delay: 0.18s; }
+    .spx-dot { animation-delay: 0.3s; }
+    .spx-leaf, .spx-pill { animation-delay: 0.42s; }
+}
+@keyframes spx-settle {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
+}
+@keyframes spx-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* The first clay band after the hero keeps a breath of its own ground (two
+   classes, so it outranks the page's one-class band rule). */
+.sp-band.spx-after-hero,
+.sp-index-band.spx-after-hero { padding-top: clamp(36px, 4vw, 56px); }
+
+@media (max-width: 1023px) {
+    .spx-wall { max-width: 480px; margin: 0 auto; }
+}
+@media (max-width: 760px) {
+    .spx-hero-words { flex-basis: 100%; }
+    .spx-wall { flex-basis: 100%; max-width: 400px; }
+}
+@media print {
+    .spx-disc img, .spx-arch img, .spx-round, .spx-dot, .spx-leaf, .spx-pill { animation: none; }
+}

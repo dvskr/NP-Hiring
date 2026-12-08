@@ -1,0 +1,802 @@
+/* /salary-guide in Berry Editorial (2026-12-08). The bands, top to bottom:
+   the hero (cream), the answer (white), the calculator (leaf tint), the
+   state table (white), the highest and lowest paying states (blush),
+   advertised pay (cream, advertised-pay-section.tsx), specialty guides and
+   practice authority (white), demand (berry, the page's one berry band),
+   what moves pay (apricot), questions (leaf tint), method and citation
+   (white) and the close (apricot). No two neighbours share a ground. The
+   parts every salary and report page shares are in salary-berry.css.
+   Static CSS only. */
+
+/* ── 1. Hero: words left, a wall of palette shapes right (the home wall,
+   mirrored: the arch holds the picture, the small shapes stand before it).
+   The arch picture settles from a slight zoom while its frame holds still
+   (Motion Library page-image-settle); it is the LCP picture, so it is never
+   hidden. ── */
+.sgx-hero {
+    box-sizing: border-box;
+    background: #FFF8F2;
+    padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    overflow-x: clip;
+}
+.sgx-hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px clamp(32px, 4.4vw, 80px);
+}
+.sgx-hero-words {
+    flex: 1.25 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.sgx-lead {
+    margin: 26px 0 0;
+    max-width: 37em;
+    font-size: clamp(16.5px, 1.2vw, 19px);
+    line-height: 1.62;
+    color: #4E3440;
+}
+.sgx-reviewed {
+    margin: 18px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+/* The shared byline sets a grey that reads 3.97 to 1 on cream; on this
+   page it takes the muted plum (7.6 to 1). */
+.sgx-byline > p { color: #6B4655 !important; }
+.sgx-wall {
+    flex: 1 1 380px;
+    min-width: 0;
+    max-width: 620px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 16px);
+}
+.sgx-wall > * { position: relative; overflow: hidden; }
+/* Two columns wide and the whole wall tall: half its width is a third of
+   its height, so the vertical radius is 32.9% (the gaps included). */
+.sgx-arch {
+    grid-area: 1 / 2 / 4 / 4;
+    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    background: #FFDCC6;
+}
+.sgx-arch img { object-fit: cover; object-position: center bottom; }
+.sgx-round {
+    grid-area: 1 / 1 / 2 / 2;
+    border-radius: 50%;
+    background: #FBE3EC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FFFFFF;
+}
+.sgx-round .bi { width: 64%; height: 64%; }
+.sgx-dot {
+    grid-area: 2 / 1 / 3 / 2;
+    border-radius: 50%;
+    background: #B8185F;
+}
+.sgx-leaf {
+    grid-area: 3 / 1 / 4 / 2;
+    border-radius: 30px 100% 30px 30px;
+    background: #23704E;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sgx-arch img { animation: sgx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .sgx-round, .sgx-dot, .sgx-leaf { animation: sgx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .sgx-round { animation-delay: 0.18s; }
+    .sgx-dot { animation-delay: 0.3s; }
+    .sgx-leaf { animation-delay: 0.42s; }
+}
+@keyframes sgx-settle {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
+}
+@keyframes sgx-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
+}
+/* The headline figures: big numerals on hairline columns under the hero
+   (the stats row of the hexa reference). */
+.sgx-figs {
+    margin-top: clamp(40px, 4.4vw, 68px);
+    padding-top: clamp(24px, 2.4vw, 36px);
+    border-top: 1px solid #EADBD3;
+}
+
+/* ── 2. The answer: the yearly question at the left, the hourly one on a
+   blush card at the right. ── */
+.sgx-answer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(32px, 4vw, 72px);
+    align-items: start;
+}
+.sgx-answer-copy {
+    margin: 22px 0 0;
+    max-width: 62ch;
+    font-size: 17px;
+    line-height: 1.72;
+    color: #4E3440;
+}
+.sgx-answer-copy strong { color: #3A1626; }
+.sgx-answer-note {
+    margin: 18px 0 0;
+    max-width: 66ch;
+    font-size: 14px;
+    line-height: 1.62;
+    color: #6B4655;
+}
+.sgx-aside {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(22px, 2.2vw, 32px);
+    min-width: 0;
+}
+/* Key numbers at a glance: a two by two ruled list. */
+.sgx-keys-title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #6B4655;
+}
+.sgx-keys-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+}
+.sgx-keys-list > li {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 0 15px;
+    border-bottom: 1px solid #EADBD3;
+}
+.sgx-key-value {
+    font-family: var(--font-heading);
+    font-size: clamp(30px, 2.6vw, 40px);
+    line-height: 1.04;
+    color: #3A1626;
+}
+.sgx-keys-list > li:first-child .sgx-key-value { color: #B8185F; }
+.sgx-keys-list > li:last-child .sgx-key-value { color: #23704E; }
+.sgx-key-label {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: #6B4655;
+}
+.sgx-hour {
+    box-sizing: border-box;
+    border-radius: 32px;
+    background: #FBE3EC;
+    padding: clamp(26px, 2.6vw, 40px);
+    --bi-wash: #FFFFFF;
+}
+.sgx-hour-mat {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+    background: #FFFFFF;
+    --bi-wash: #FBE3EC;
+}
+.sgx-card-h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(28px, 2.6vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.sgx-hour-answer {
+    margin: 16px 0 0;
+    font-size: 16.5px;
+    line-height: 1.68;
+    color: #4E3440;
+}
+.sgx-hour-source {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+
+/* ── 3. The calculator, on its own leaf ground ── */
+.sgx-calc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: clamp(18px, 2vw, 30px);
+    align-items: start;
+}
+.sgx-pdf {
+    box-sizing: border-box;
+    border-radius: 30px;
+    background: #FFFFFF;
+    padding: 28px 26px 24px;
+    box-shadow: 0 18px 40px rgba(35, 112, 78, 0.12);
+}
+.sgx-pdf-mat {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+}
+.sgx-pdf-title {
+    margin: 0 0 14px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 25px;
+    line-height: 1.15;
+    color: #3A1626;
+}
+.sgx-pdf-sources {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #6B4655;
+}
+.sgx-promo-row { margin-top: clamp(18px, 2vw, 30px); }
+/* The guide promo's chip (the card kit's chip, drawn here for this page). */
+.sgx-promo-row .stk-chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(58, 22, 38, 0.06);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3A1626;
+}
+
+/* ── 4. The state table, with a map on a blush stage beside its heading ── */
+.sgx-state-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px clamp(32px, 5vw, 96px);
+    margin-bottom: clamp(30px, 3.2vw, 48px);
+}
+.sgx-state-words {
+    flex: 1 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+.sgx-stage {
+    flex: 0 0 auto;
+    position: relative;
+    width: clamp(220px, 21vw, 330px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #FBE3EC;
+    overflow: hidden;
+}
+.sgx-stage-in { position: absolute; inset: 6%; }
+.sgx-stage-in img { object-fit: contain; }
+@media (max-width: 768px) {
+    .sal-bls-optional { display: none; }
+}
+
+/* ── 5. Highest and lowest paying states: two ranked lists whose bars grow
+   from their start as they arrive (Motion Library cards-bars). Each bar is
+   the state median as a share of the highest state median. ── */
+.sgx-rank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px clamp(36px, 5vw, 96px);
+    align-items: start;
+}
+.sgx-rank-h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(30px, 3vw, 46px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.sgx-rank-list {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    border-bottom: 1px solid #EFC6D6;
+}
+.sgx-rank-list > li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 10px;
+    padding: 16px 0 18px;
+    border-top: 1px solid #EFC6D6;
+}
+.sgx-rank-num {
+    grid-row: 1 / 3;
+    font-family: var(--font-heading);
+    font-size: 32px;
+    line-height: 1;
+    color: #9C134F;
+}
+.sgx-rank-text {
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: #4E3440;
+}
+.sgx-rank-track {
+    display: block;
+    height: 12px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    overflow: hidden;
+}
+.sgx-rank-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: #B8185F;
+    transform-origin: left center;
+}
+.sgx-rank-low .sgx-rank-fill { background: #6B4655; }
+.sgx-rank-src {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+
+/* ── 6. Advertised pay: a lead table, two side tables and a leaf strip ── */
+.sgx-pay-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(16px, 1.8vw, 26px);
+    align-items: start;
+}
+.sgx-pay-side {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 1.8vw, 26px);
+    min-width: 0;
+}
+.sgx-pay-card {
+    box-sizing: border-box;
+    min-width: 0;
+    border-radius: 28px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+    padding: 24px 0 4px;
+}
+.sgx-pay-wide {
+    margin-top: clamp(16px, 1.8vw, 26px);
+    background: #DCEFE3;
+    border-color: #C3E0CD;
+}
+.sgx-pay-title {
+    margin: 0;
+    padding: 0 24px 10px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(22px, 1.9vw, 28px);
+    line-height: 1.15;
+    color: #3A1626;
+}
+.sgx-pay-card .slr-table thead th { border-bottom-color: #EADBD3; }
+.sgx-pay-wide .slr-table tbody tr:hover { background: rgba(255, 255, 255, 0.55); }
+.sgx-pay-wide .slr-table tbody :is(th, td) { border-bottom-color: #C3E0CD; }
+.sgx-pay-name { display: block; }
+/* A row's median as a share of the highest median in its table. */
+.sgx-pay-bar {
+    display: block;
+    height: 8px;
+    margin-top: 8px;
+    max-width: 220px;
+    border-radius: 999px;
+    background: #FBE3EC;
+    overflow: hidden;
+}
+.sgx-pay-wide .sgx-pay-bar { background: #FFFFFF; }
+.sgx-pay-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: #B8185F;
+}
+.sgx-pay-wide .sgx-pay-bar > span { background: #23704E; }
+.sgx-pay-empty,
+.sgx-pay-note {
+    margin: 0;
+    padding: 12px 24px 20px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+.sgx-pay-empty { padding-bottom: 4px; }
+.sgx-pay-foot {
+    margin: clamp(22px, 2.4vw, 34px) 0 0;
+    font-size: 15.5px;
+    color: #4E3440;
+}
+
+/* ── 7. Specialty guides beside practice authority ── */
+.sgx-spec-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 40px clamp(36px, 5vw, 96px);
+    align-items: start;
+}
+.sgx-spec-h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(30px, 3vw, 46px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.sgx-spec-h3 em { font-style: normal; color: #B8185F; }
+.sgx-fpa .sgx-spec-h3 em { color: #23704E; }
+.sgx-spec-intro {
+    margin: 16px 0 0;
+    max-width: 58ch;
+    font-size: 16px;
+    line-height: 1.66;
+    color: #4E3440;
+}
+.sgx-spec-list {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    columns: 2;
+    column-gap: 28px;
+}
+.sgx-spec-list > li {
+    break-inside: avoid;
+    border-top: 1px solid #EADBD3;
+}
+.sgx-spec-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    padding: 6px 2px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #3A1626;
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+.sgx-spec-link:hover { color: #9C134F; }
+.sgx-spec-link:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
+.sgx-spec-link .slr-go { width: 32px; height: 32px; }
+.sgx-spec-all { margin-top: 22px; }
+.sgx-fpa {
+    box-sizing: border-box;
+    border-radius: 32px;
+    background: #DCEFE3;
+    padding: clamp(26px, 2.8vw, 42px);
+    --bi-wash: #FFFFFF;
+}
+.sgx-fpa-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.sgx-fpa-mat {
+    width: 68px;
+    height: 68px;
+    background: #FFFFFF;
+    --bi-wash: #DCEFE3;
+}
+.sgx-fpa-copy {
+    margin: 18px 0 0;
+    font-size: 16px;
+    line-height: 1.66;
+    color: #4E3440;
+}
+.sgx-fpa-copy strong { color: #23704E; }
+.sgx-tiers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+.sgx-tier {
+    border-radius: 22px;
+    background: #FFFFFF;
+    padding: 18px 18px 16px;
+}
+.sgx-tier-soft { background: #FFF8F2; }
+.sgx-tier h4 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #23704E;
+}
+.sgx-tier-soft h4 { color: #4E3440; }
+.sgx-tier ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.sgx-tier li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4E3440;
+}
+.sgx-tier li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #23704E;
+}
+.sgx-tier-soft li::before { background: #6B4655; }
+
+/* ── 8. Demand: the one berry band ── */
+.sgx-demand-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 6vw, 120px);
+}
+.sgx-demand-words { flex: 1 1 560px; min-width: 0; }
+.sgx-demand-answer {
+    margin: 26px 0 0;
+    max-width: 30em;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(22px, 2.1vw, 32px);
+    line-height: 1.36;
+    color: #FFF8F2;
+}
+.sgx-demand-answer strong { font-weight: 400; color: #FFDCC6; }
+.sgx-demand-mat {
+    width: clamp(180px, 17vw, 260px);
+    height: clamp(180px, 17vw, 260px);
+    background: #FFF8F2;
+    --bi-wash: #FFDCC6;
+}
+
+/* ── 9. What moves pay: a bento of six on apricot. A tile lifts and its
+   icon grows a little under the pointer (Motion Library tiles-lift-zoom);
+   the tiles arrive one after another (page-stagger). ── */
+.sgx-factors {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(14px, 1.4vw, 22px);
+}
+.sgx-factor-cell { min-width: 0; display: flex; }
+.sgx-factor-cell:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
+.sgx-factor-cell:nth-child(2),
+.sgx-factor-cell:nth-child(3) { grid-column: 6 / 13; }
+.sgx-factor-cell:nth-child(n+4) { grid-column: span 4; }
+.sgx-factor {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 28px;
+    background: #FFFFFF;
+    padding: 26px 26px 28px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.sgx-factor-cell:nth-child(1) .sgx-factor {
+    justify-content: flex-end;
+    border-radius: 36px;
+    background: #FBE3EC;
+    padding: clamp(28px, 3vw, 44px);
+    --bi-wash: #FFFFFF;
+}
+.sgx-factor-cell:nth-child(2) .sgx-factor,
+.sgx-factor-cell:nth-child(3) .sgx-factor {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 22px;
+    row-gap: 8px;
+}
+.sgx-factor-cell:nth-child(2) .sgx-factor .bi,
+.sgx-factor-cell:nth-child(3) .sgx-factor .bi { grid-row: 1 / 3; }
+.sgx-factor-cell:nth-child(6) .sgx-factor { background: #FFF8F2; }
+.sgx-factor .bi { transition: transform 0.25s ease; }
+.sgx-factor:hover { transform: translateY(-6px); box-shadow: 0 18px 38px rgba(184, 24, 95, 0.12); }
+.sgx-factor:hover .bi { transform: scale(1.1); }
+.sgx-factor-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(21px, 1.7vw, 26px);
+    line-height: 1.15;
+    color: #3A1626;
+}
+.sgx-factor-cell:nth-child(1) .sgx-factor-title { font-size: clamp(28px, 2.6vw, 40px); }
+.sgx-factor-desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.62;
+    color: #4E3440;
+}
+.sgx-factor-foot {
+    margin: clamp(24px, 2.6vw, 38px) 0 0;
+    font-size: 15.5px;
+    color: #4E3440;
+}
+
+/* ── 10. Questions on leaf tint, a speech bubble picture under the heading ── */
+.sgx-faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(36px, 6vw, 120px);
+    align-items: start;
+}
+.sgx-faq-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(28px, 3vw, 44px);
+}
+.sgx-bubble {
+    position: relative;
+    width: min(100%, 340px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50% 50% 50% 12%;
+    background: #FFFFFF;
+    overflow: hidden;
+}
+.sgx-bubble-in { position: absolute; inset: 7%; }
+.sgx-bubble-in img { object-fit: contain; }
+
+/* ── 11. Method and citation ── */
+.sgx-method-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+        "head list"
+        "cite list";
+    grid-template-rows: auto 1fr;
+    gap: 28px clamp(36px, 6vw, 120px);
+    align-items: start;
+}
+.sgx-method-head { grid-area: head; }
+.sgx-method-mat {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 20px;
+}
+.sgx-method-body { grid-area: list; min-width: 0; }
+.sgx-method-body .slr-link { font-weight: 600; }
+.sgx-sources {
+    margin: 22px 0 0;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: #6B4655;
+}
+.sgx-sources a { color: #4E3440; text-underline-offset: 3px; }
+.sgx-sources a:hover { color: #B8185F; }
+.sgx-related {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.62;
+    color: #4E3440;
+}
+.sgx-cite {
+    grid-area: cite;
+    box-sizing: border-box;
+    border-radius: 30px;
+    background: #FFF8F2;
+    padding: 26px 26px 22px;
+}
+.sgx-cite-title {
+    margin: 0 0 14px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 25px;
+    line-height: 1.15;
+    color: #3A1626;
+}
+.sgx-cite-press {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+    overflow-wrap: anywhere;
+}
+
+/* ── 12. The close on apricot, a picture standing in a cream arch ── */
+.sgx-cta-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px clamp(40px, 6vw, 120px);
+}
+.sgx-cta-words { flex: 1 1 560px; min-width: 0; }
+.sgx-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: clamp(26px, 2.6vw, 38px);
+}
+.sgx-cta-arch {
+    flex: 0 0 auto;
+    position: relative;
+    width: clamp(220px, 23vw, 340px);
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
+    background: #FFF8F2;
+    overflow: hidden;
+}
+.sgx-cta-arch img { object-fit: cover; object-position: center bottom; }
+
+/* ── Tablet and phone ── */
+@media (max-width: 1023px) {
+    .sgx-wall { max-width: 520px; margin: 0 auto; }
+    .sgx-answer-grid,
+    .sgx-calc-grid,
+    .sgx-pay-cols,
+    .sgx-spec-grid,
+    .sgx-faq-grid { grid-template-columns: minmax(0, 1fr); }
+    .sgx-method-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "head" "list" "cite";
+        grid-template-rows: auto;
+    }
+    .sgx-factor-cell:nth-child(1) { grid-column: 1 / 13; grid-row: auto; }
+    .sgx-factor-cell:nth-child(2),
+    .sgx-factor-cell:nth-child(3) { grid-column: span 6; }
+    .sgx-factor-cell:nth-child(n+4) { grid-column: span 4; }
+    .sgx-factor-cell:nth-child(2) .sgx-factor,
+    .sgx-factor-cell:nth-child(3) .sgx-factor { display: flex; }
+    .sgx-bubble { width: min(100%, 260px); }
+}
+@media (max-width: 760px) {
+    .sgx-hero-words { flex-basis: 100%; }
+    .sgx-wall { flex-basis: 100%; max-width: 420px; }
+    .sgx-rank-grid { grid-template-columns: minmax(0, 1fr); }
+    .sgx-rank-list > li { grid-template-columns: 34px minmax(0, 1fr); }
+    .sgx-rank-num { font-size: 26px; }
+    .sgx-spec-list { columns: 1; }
+    .sgx-tiers { grid-template-columns: minmax(0, 1fr); }
+    .sgx-factor-cell:nth-child(n) { grid-column: 1 / 13; }
+    .sgx-pay-title { padding: 0 16px 8px; }
+    .sgx-pay-empty, .sgx-pay-note { padding-left: 16px; padding-right: 16px; }
+    .sgx-hour, .sgx-fpa { border-radius: 26px; }
+}
+
+/* ── Quiet motion: off for those who ask ── */
+@media (prefers-reduced-motion: reduce) {
+    .sgx-spec-link, .sgx-factor, .sgx-factor .bi { transition: none; }
+    .sgx-factor:hover, .sgx-factor:hover .bi { transform: none; }
+}
+
+/* ── Print: pictures and shapes at rest ── */
+@media print {
+    .sgx-arch img, .sgx-round, .sgx-dot, .sgx-leaf { animation: none; }
+}

@@ -68,6 +68,7 @@ const KEPT: readonly Kept[] = [
     { file: 'app/companies/companies-styles.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'app/companies/[slug]/profile-styles.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill buttons on the company profile and its claim step: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'app/page.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'app/salary-guide/salary-berry.css', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button on the salary guide and report pages: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'components/auth/HeaderAuth.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'components/EmployerHowItWorks.tsx', snippet: '0 3px 0 #7E0F40', count: 1, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'components/FeaturedJobs.tsx', snippet: '0 3px 0 #7E0F40', count: 1, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },

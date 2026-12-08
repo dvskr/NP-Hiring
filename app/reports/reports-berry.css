@@ -1,0 +1,799 @@
+/* The data reports in Berry Editorial (2026-12-08): the reports hub, the NP
+   Pay Report, the pay transparency report and the State of Hiring report.
+   The parts they share with the salary pages (the band box, the grounds,
+   the headings, the figure row, the method list, the links and buttons)
+   are in ../salary-guide/salary-berry.css. This file holds what the reports
+   add: the hero and its wall of palette shapes (a lifted picture or the
+   page's own icon, beside a bar chart drawn in shapes, the reports' mark),
+   the lead story beside a ruled column, the report sheet and its sections,
+   the ruled tables, the bar lists, the rings and the quotes. Static CSS
+   only.
+
+   Contrast (measured): #4E3440 on white 11.1, on blush 9.2, on leaf tint
+   9.3, on apricot 8.6; #6B4655 on white 8.0, on cream 7.6, on blush 6.6, on
+   leaf tint 6.7, on apricot 6.2; berry on white 6.3, on cream 6.0, on blush
+   5.2, on apricot 4.9; #9C134F on blush 6.6; leaf on leaf tint 5.0. */
+
+.rpx-page { background: #FFF8F2; }
+
+/* ── The hero: the crumbs, the words at the left, a wall of palette shapes
+   at the right. A picture settles from a slight zoom while its frame holds
+   still (Motion Library page-image-settle); the shapes pop in after it and
+   the wall's bars grow from their foot (cards-bars). The main column
+   already clears the fixed header, so the hero starts close under it. ── */
+.rpx-hero {
+    box-sizing: border-box;
+    background: #FFF8F2;
+    padding: clamp(4px, 0.8vw, 14px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    overflow-x: clip;
+}
+/* The shared crumbs read their colours from two theme variables. */
+.rpx-crumbs {
+    --text-tertiary: #6B4655;
+    --text-primary: #3A1626;
+    margin-bottom: clamp(18px, 2.6vw, 38px);
+}
+.rpx-hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px clamp(32px, 4.4vw, 80px);
+}
+.rpx-hero-words {
+    flex: 1.3 1 520px;
+    min-width: 0;
+}
+/* A report whose H1 is its full title runs a size below the hub's. */
+.rpx-h1-long {
+    max-width: 15em;
+    font-size: clamp(38px, 4.1vw, 68px);
+    line-height: 1.04;
+}
+.rpx-lead {
+    margin: 26px 0 0;
+    max-width: 40em;
+    font-size: clamp(16.5px, 1.2vw, 19px);
+    line-height: 1.62;
+    color: #4E3440;
+}
+.rpx-dateline {
+    margin: 22px 0 0;
+    max-width: 46em;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #6B4655;
+}
+/* The key figures under the hero's words: hairline columns that rise in
+   turn as the page opens (page-stagger). */
+.rpx-hero .rpx-figs { margin-top: clamp(44px, 4.6vw, 72px); }
+.rpx-fig-sub {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #6B4655;
+}
+/* A report's figures run a size below the salary guide's, each named in plum. */
+.rpx-figs .slr-fig-value { font-size: clamp(36px, 3.6vw, 60px); }
+.rpx-figs .slr-fig-label { font-weight: 600; color: #3A1626; }
+
+.rpx-wall {
+    flex: 1 1 360px;
+    min-width: 0;
+    max-width: 540px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 16px);
+}
+.rpx-wall > * { position: relative; overflow: hidden; }
+/* Two columns wide and the whole wall tall: half its width is a third of
+   its height, so the vertical radius is 32.9% (the gaps included). */
+.rpx-arch {
+    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rpx-arch img { object-fit: cover; object-position: center bottom; }
+.rpx-arch > .bi { width: 60%; height: auto; }
+.rpx-disc {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rpx-disc > .bi { width: 58%; height: 58%; }
+.rpx-round {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rpx-round > .bi { width: 62%; height: 62%; }
+.rpx-pill { margin: 15% 0; border-radius: 9999px; }
+/* The reports' mark: a bar chart of three palette bars on a white tile. */
+.rpx-bars {
+    box-sizing: border-box;
+    border-radius: 30px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10%;
+    padding: 26% 16% 16%;
+}
+.rpx-bars > span {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 9999px;
+    transform-origin: 50% 100%;
+}
+.rpx-bars > span:nth-child(1) { height: 46%; background: #FFDCC6; }
+.rpx-bars > span:nth-child(2) { height: 100%; background: #B8185F; }
+.rpx-bars > span:nth-child(3) { height: 70%; background: #23704E; }
+.rpx-mat-apricot { background: #FFDCC6; --bi-wash: #FFFFFF; }
+.rpx-mat-blush { background: #FBE3EC; --bi-wash: #FFFFFF; }
+.rpx-mat-leaf { background: #DCEFE3; --bi-wash: #FFFFFF; }
+
+/* A: the picture's arch at the left; a round and the bars at the right. */
+.rpx-wall-a > .rpx-arch { grid-area: 1 / 1 / 4 / 3; }
+.rpx-wall-a > .rpx-round { grid-area: 1 / 3 / 2 / 4; }
+.rpx-wall-a > .rpx-bars { grid-area: 2 / 3 / 4 / 4; }
+/* B: the bars and a round at the left; the arch at the right. */
+.rpx-wall-b > .rpx-bars { grid-area: 1 / 1 / 3 / 2; }
+.rpx-wall-b > .rpx-round { grid-area: 3 / 1 / 4 / 2; }
+.rpx-wall-b > .rpx-arch { grid-area: 1 / 2 / 4 / 4; }
+/* C: the page's icon in a disc, the bars, a pill and a round. */
+.rpx-wall-c > .rpx-disc { grid-area: 1 / 1 / 3 / 3; }
+.rpx-wall-c > .rpx-bars { grid-area: 1 / 3 / 3 / 4; }
+.rpx-wall-c > .rpx-pill { grid-area: 3 / 1 / 4 / 3; }
+.rpx-wall-c > .rpx-round { grid-area: 3 / 3 / 4 / 4; }
+/* D: the arch at the left; the bars and a round at the right. */
+.rpx-wall-d > .rpx-arch { grid-area: 1 / 1 / 4 / 3; }
+.rpx-wall-d > .rpx-bars { grid-area: 1 / 3 / 3 / 4; }
+.rpx-wall-d > .rpx-round { grid-area: 3 / 3 / 4 / 4; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .rpx-arch img,
+    .rpx-arch > .bi,
+    .rpx-disc > .bi { animation: rpx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .rpx-round, .rpx-pill { animation: rpx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .rpx-round { animation-delay: 0.18s; }
+    .rpx-pill { animation-delay: 0.3s; }
+    .rpx-bars > span { animation: rpx-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .rpx-bars > span:nth-child(1) { animation-delay: 0.3s; }
+    .rpx-bars > span:nth-child(2) { animation-delay: 0.42s; }
+    .rpx-bars > span:nth-child(3) { animation-delay: 0.54s; }
+    .rpx-figs > .slr-fig { animation: rpx-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .rpx-figs > .slr-fig:nth-child(2) { animation-delay: 0.08s; }
+    .rpx-figs > .slr-fig:nth-child(3) { animation-delay: 0.16s; }
+    .rpx-figs > .slr-fig:nth-child(4) { animation-delay: 0.24s; }
+}
+@keyframes rpx-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes rpx-settle {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
+}
+@keyframes rpx-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes rpx-grow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+/* ── The reports (hub), after a magazine front page: the current edition as
+   the lead story at the left, the other reports in a ruled column at the
+   right. They rise in turn as the band arrives (page-stagger); the lead
+   story lifts and its icon grows a little under the pointer
+   (tiles-lift-zoom). ── */
+.rpx-shelf {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 5vw, 96px);
+}
+.rpx-shelf > li { min-width: 0; }
+/* The lead story stands beside the two reports of the column. */
+.rpx-shelf > li:first-child { grid-column: 1; grid-row: 1 / span 2; }
+.rpx-shelf > li:not(:first-child) { grid-column: 2; border-top: 1px solid #EADBD3; }
+.rpx-shelf > li:last-child:not(:first-child) { border-bottom: 1px solid #EADBD3; }
+
+.rpx-story {
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: clamp(28px, 3.4vw, 54px);
+    border-radius: 40px;
+    background: #FBE3EC;
+    color: #3A1626;
+    text-decoration: none;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.rpx-story:hover { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(184, 24, 95, 0.14); }
+.rpx-story:focus-visible { outline: 3px solid #B8185F; outline-offset: 4px; }
+.rpx-story-mat {
+    flex: 0 0 auto;
+    width: clamp(96px, 9vw, 132px);
+    height: clamp(96px, 9vw, 132px);
+    margin-bottom: clamp(18px, 3vw, 56px);
+    border-radius: 50%;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rpx-story-mat > .bi { width: 66%; height: 66%; }
+.rpx-story:hover .rpx-story-mat { transform: scale(1.06) rotate(-3deg); }
+.rpx-story-title {
+    margin: auto 0 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(34px, 3.4vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.rpx-story-desc {
+    margin: 0;
+    max-width: 34em;
+    font-size: 17.5px;
+    line-height: 1.6;
+    color: #4E3440;
+}
+.rpx-story-go { margin-top: 8px; }
+.rpx-story:hover .rpx-story-go { background: #9C134F; }
+.rpx-story:hover .slr-btn-arrow { transform: translate(2px, -2px); }
+
+.rpx-row {
+    box-sizing: border-box;
+    height: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px 22px;
+    padding: clamp(22px, 2.4vw, 34px) 4px;
+    color: #3A1626;
+    text-decoration: none;
+}
+.rpx-row:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 18px; }
+.rpx-row-mat {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #FBE3EC;
+    --bi-wash: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rpx-row-mat > .bi { width: 68%; height: 68%; }
+.rpx-row:hover .rpx-row-mat { transform: scale(1.06); }
+.rpx-row-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(23px, 2vw, 30px);
+    line-height: 1.12;
+    color: inherit;
+    text-wrap: balance;
+    transition: color 0.18s ease;
+}
+.rpx-row:hover .rpx-row-title { color: #9C134F; }
+.rpx-row-desc {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+.rpx-row-read {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #B8185F;
+}
+
+/* ── A split band: its heading and icon at the left, its words at the
+   right (the hub's small-sample method). ── */
+.rpx-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px clamp(36px, 6vw, 120px);
+    align-items: start;
+}
+.rpx-split-mat { width: 80px; height: 80px; margin-bottom: 22px; background: #FFFFFF; }
+.rpx-prose { min-width: 0; }
+.rpx-prose > p {
+    margin: 0 0 16px;
+    max-width: 66ch;
+    font-size: 17px;
+    line-height: 1.68;
+    color: #4E3440;
+}
+.rpx-prose > p:last-child { margin-bottom: 0; }
+.rpx-prose > .rpx-snapshot {
+    margin: 26px 0;
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 1.9vw, 28px);
+    line-height: 1.3;
+    color: #3A1626;
+}
+.rpx-prose > .rpx-small { font-size: 14.5px; color: #6B4655; }
+
+/* ── The report sheet: the report's live sections on one white sheet, on
+   its band's ground. The sheet's own look is the page's clayCard style (the
+   name the phone layout's page-card rule finds a report sheet by); this
+   spaces what it holds, a little wider apart on a wide screen. ── */
+.rpx-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 5vw, 72px);
+    padding: clamp(0px, 1.6vw, 22px) clamp(0px, 2.2vw, 30px);
+}
+
+/* ── A report section (the phone layout's icon-section): the section's
+   icon on a round mat beside its Young Serif heading and its words. On a
+   phone app/phone-layout.css sets the icon beside the heading and the words
+   under both. ── */
+.rpx-sec-mat {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: #FBE3EC;
+    --bi-wash: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rpx-sec-mat > .bi { width: 70%; height: 70%; }
+:is(.slr-on-blush, .slr-on-leaf, .slr-on-apricot) .rpx-loose .rpx-sec-mat { background: #FFFFFF; --bi-wash: #FBE3EC; }
+.rpx-sec-main { flex: 1 1 auto; min-width: 0; }
+.rpx-sec-h2 {
+    margin: 8px 0 18px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(28px, 2.6vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.rpx-sec-body {
+    font-size: 16px;
+    line-height: 1.68;
+    color: #4E3440;
+}
+.rpx-sec-body > p { margin: 0 0 14px; }
+.rpx-sec-body > :is(ul, ol, div) + p { margin-top: 18px; }
+.rpx-sec-body > :is(.rpx-note, .rpx-aside) { margin-top: 16px; }
+.rpx-sec-body > .rpx-note:first-child { margin-top: 0; }
+.rpx-sec-body > :last-child { margin-bottom: 0; }
+.rpx-sec-body strong { color: #3A1626; }
+/* A section that leads its own band: a band-size heading and a larger mat. */
+.rpx-loose .rpx-sec-mat { width: 80px; height: 80px; margin-right: 14px; }
+.rpx-loose .rpx-sec-h2 {
+    margin: 6px 0 22px;
+    font-size: clamp(34px, 3.8vw, 58px);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+}
+.rpx-loose .rpx-sec-body { font-size: 17px; }
+.rpx-loose .rpx-sec-body > p { max-width: 68ch; }
+/* A band-wide section: its heading in a left column, its words at the right
+   (a method list). On a phone the icon-section layout takes over. */
+.rpx-wide .rpx-sec-main {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-items: start;
+}
+
+/* Two sections side by side, or a wide one beside a column of two. */
+.rpx-pair,
+.rpx-close {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(48px, 5vw, 80px) clamp(36px, 5vw, 96px);
+    align-items: start;
+}
+.rpx-close { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.rpx-close-side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 5vw, 72px);
+}
+
+/* ── Notes: the sample-too-small and unavailable states, and the small
+   lines under a table or a chart. ── */
+.rpx-note {
+    margin: 14px 0 0;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: #FFF8F2;
+    border: 1px solid #EADBD3;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #6B4655;
+}
+.rpx-hero .rpx-note { max-width: 40em; margin-top: 22px; background: #FFFFFF; }
+.rpx-aside {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #6B4655;
+}
+
+/* ── Ruled tables: hairline rules, the scope in the serif, the figures in
+   tabular numerals. In the sheet they run flush; on a tinted ground they
+   stand in a white box. ── */
+.rpx-table-box { overflow-x: auto; margin-top: 16px; }
+.rpx-table-box + .rpx-table-box { margin-top: 34px; }
+.rpx-boxed {
+    box-sizing: border-box;
+    border-radius: 28px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+    padding: 6px 24px 4px;
+}
+.rpx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    color: #3A1626;
+    font-variant-numeric: tabular-nums;
+}
+.rpx-table caption {
+    caption-side: bottom;
+    padding: 14px 0 6px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+.rpx-table thead th {
+    padding: 14px 14px 10px;
+    text-align: left;
+    vertical-align: bottom;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #6B4655;
+    border-bottom: 1px solid #E2CFC6;
+    white-space: nowrap;
+}
+.rpx-table tbody :is(th, td) {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #F3E8E2;
+}
+.rpx-table :is(th, td):first-child { padding-left: 0; }
+.rpx-table :is(th, td):last-child { padding-right: 0; }
+.rpx-table tbody th {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 17.5px;
+    line-height: 1.3;
+}
+.rpx-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.rpx-table tbody tr { transition: background-color 0.15s ease; }
+.rpx-table tbody tr:hover { background: #FFF8F2; }
+.rpx-table .rpx-num { white-space: nowrap; }
+.rpx-table .rpx-soft { color: #6B4655; }
+.rpx-table .rpx-row-lead th { color: #B8185F; }
+.rpx-table a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: #E2A9C1;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.rpx-table a:hover { color: #B8185F; text-decoration-color: currentColor; }
+.rpx-table a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
+
+/* ── Bar lists: a count per row and its bar, which grows from its start as
+   the list arrives (cards-bars). The count is the text; the bar is decor. ── */
+.rpx-barlist {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+}
+.rpx-bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 14em) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 10px 0;
+    border-top: 1px solid #F3E8E2;
+}
+.rpx-bar-row:first-child { border-top: 0; }
+.rpx-bar-label {
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: #3A1626;
+}
+.rpx-bar-track {
+    display: block;
+    height: 14px;
+    border-radius: 999px;
+    background: #FBE3EC;
+    overflow: hidden;
+}
+.rpx-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: #B8185F;
+    transform-origin: left center;
+}
+.rpx-bar-value {
+    min-width: 4.5em;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 700;
+    color: #3A1626;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+/* A second list on the same page draws in leaf, so the two read apart. */
+.rpx-barlist-leaf .rpx-bar-track { background: #DCEFE3; }
+.rpx-barlist-leaf .rpx-bar-fill { background: #23704E; }
+
+/* ── One share as a ring, its figure in the middle (work mode) ── */
+.rpx-rings {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 16px;
+}
+.rpx-ring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 24px 14px 20px;
+    border-radius: 30px;
+    background: #FFF8F2;
+    text-align: center;
+}
+.rpx-ring-dial {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: conic-gradient(#B8185F calc(var(--share, 0) * 1%), #FBE3EC 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rpx-ring-dial::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: #FFF8F2;
+}
+.rpx-ring-value {
+    position: relative;
+    font-family: var(--font-heading);
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+}
+.rpx-ring-label { font-size: 15.5px; font-weight: 700; color: #3A1626; }
+.rpx-ring-sub { font-size: 13.5px; color: #6B4655; }
+
+/* ── A share stated in a sentence, its figure set large at the start ── */
+.rpx-dropcap { display: flow-root; }
+.rpx-dropcap .rpx-dropnum {
+    float: left;
+    margin: 4px 16px 0 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(54px, 6vw, 84px);
+    line-height: 0.84;
+    letter-spacing: -0.03em;
+    color: #B8185F;
+}
+
+/* ── The live rate: its figure in berry, its sentence beside it ── */
+.rpx-rate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 30px;
+    padding: clamp(22px, 2.6vw, 36px) clamp(22px, 3vw, 42px);
+    border-radius: 30px;
+    background: #FBE3EC;
+}
+.rpx-rate-value {
+    font-family: var(--font-heading);
+    font-size: clamp(64px, 8vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: #B8185F;
+}
+.rpx-rate-words {
+    flex: 1 1 260px;
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #4E3440;
+}
+
+/* ── Dated quotes: two white cards, the second set a step lower ── */
+.rpx-quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(16px, 2vw, 28px);
+    margin-top: 26px;
+    align-items: start;
+}
+.rpx-quote {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: clamp(24px, 2.8vw, 40px);
+    border-radius: 32px;
+    background: #FFFFFF;
+}
+.rpx-quote:nth-child(even) { margin-top: clamp(0px, 3vw, 48px); }
+.rpx-quote blockquote {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(21px, 1.8vw, 27px);
+    line-height: 1.32;
+    color: #3A1626;
+}
+.rpx-quote figcaption {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+
+/* ── A list whose points open with bold words in their sentence ── */
+.rpx-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #C3E0CD;
+}
+.rpx-list > li {
+    padding: 16px 0 18px;
+    border-top: 1px solid #C3E0CD;
+    font-size: 16px;
+    line-height: 1.66;
+    color: #4E3440;
+}
+.rpx-list strong { color: #3A1626; }
+
+/* ── Related pages: ruled rows, each page's name in the serif ── */
+.rpx-related {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #EADBD3;
+}
+.rpx-related > li {
+    padding: 14px 0;
+    border-top: 1px solid #EADBD3;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #6B4655;
+}
+.rpx-related a {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    line-height: 1.3;
+    color: #3A1626;
+    text-decoration: underline;
+    text-decoration-color: #E2A9C1;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.rpx-related a:hover { color: #B8185F; text-decoration-color: currentColor; }
+.rpx-related a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
+
+/* ── The citation card: the copy box on leaf tint ── */
+.rpx-cite {
+    margin-top: 20px;
+    padding: 24px 24px 20px;
+    border-radius: 28px;
+    background: #DCEFE3;
+}
+.rpx-cite-title {
+    margin: 0 0 14px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 25px;
+    line-height: 1.15;
+    color: #3A1626;
+}
+.rpx-cite .rpx-aside { overflow-wrap: anywhere; }
+
+/* ── Narrower screens ── */
+@media (max-width: 1023px) {
+    .rpx-wall { max-width: 460px; margin: 0 auto; }
+    .rpx-shelf { grid-template-columns: minmax(0, 1fr); }
+    .rpx-shelf > li:first-child { grid-row: auto; margin-bottom: 28px; }
+    .rpx-shelf > li:not(:first-child) { grid-column: 1; }
+    .rpx-split,
+    .rpx-pair,
+    .rpx-close { grid-template-columns: minmax(0, 1fr); }
+    .rpx-wide .rpx-sec-main { display: block; }
+}
+@media (max-width: 760px) {
+    .rpx-hero-words { flex-basis: 100%; }
+    .rpx-wall { flex-basis: 100%; max-width: 340px; }
+    .rpx-story { border-radius: 30px; }
+    .rpx-row { grid-template-columns: auto minmax(0, 1fr); }
+    .rpx-row > .slr-go { display: none; }
+    .rpx-row-mat { width: 56px; height: 56px; }
+    .rpx-sheet { gap: 44px; }
+    .rpx-sec-mat,
+    .rpx-loose .rpx-sec-mat { width: 52px; height: 52px; margin-right: 0; }
+    .rpx-sec-h2 { font-size: 26px; }
+    .rpx-loose .rpx-sec-h2 { font-size: 30px; }
+    .rpx-boxed { padding: 4px 16px 2px; border-radius: 22px; }
+    .rpx-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .rpx-bar-track { grid-column: 1 / -1; grid-row: 2; }
+    .rpx-quote:nth-child(even) { margin-top: 0; }
+    /* A ring sits at the left of its label on a phone, a size smaller. */
+    .rpx-rings { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .rpx-ring {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 2px 18px;
+        padding: 16px 18px;
+        text-align: left;
+    }
+    .rpx-ring-dial { grid-row: 1 / span 2; width: 92px; height: 92px; margin: 0; }
+    .rpx-ring-dial::before { inset: 11px; }
+    .rpx-ring-value { font-size: 25px; }
+    .rpx-ring-label { align-self: end; }
+    .rpx-ring-sub { align-self: start; }
+    /* A stacked table (phone-stack) keeps its rows apart with a hairline and
+       names each cell in plum. */
+    .rpx-table.phone-stack tbody tr + tr { border-top: 1px solid #F3E8E2; }
+    .rpx-table.phone-stack td[data-label]::before { color: #3A1626; }
+}
+
+/* ── Quiet motion: off for those who ask ── */
+@media (prefers-reduced-motion: reduce) {
+    .rpx-story, .rpx-story-mat, .rpx-row-mat, .rpx-row-title,
+    .rpx-table tbody tr, .rpx-table a, .rpx-related a { transition: none; }
+    .rpx-story:hover, .rpx-story:hover .rpx-story-mat, .rpx-story:hover .slr-btn-arrow,
+    .rpx-row:hover .rpx-row-mat { transform: none; }
+}
+
+/* ── Print: every part at rest ── */
+@media print {
+    .rpx-arch img, .rpx-arch > .bi, .rpx-disc > .bi,
+    .rpx-round, .rpx-pill, .rpx-bars > span, .rpx-figs > .slr-fig { animation: none; }
+}
