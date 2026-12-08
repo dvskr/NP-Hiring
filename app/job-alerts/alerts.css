@@ -118,7 +118,7 @@
     background: var(--be-berry-hover);
     transform: translateY(-2px);
   }
-  .ja-btn--quiet:hover {
+  .ja-btn--quiet:hover:not(:disabled) {
     border-color: var(--be-berry);
     color: var(--be-berry);
     transform: translateY(-2px);
@@ -879,7 +879,7 @@
   }
   .ja-btn--berry:hover:not(:disabled),
   .ja-btn--berry:active:not(:disabled),
-  .ja-btn--quiet:hover,
+  .ja-btn--quiet:hover:not(:disabled),
   .ja-pill:hover {
     transform: none;
   }

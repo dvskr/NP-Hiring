@@ -1,0 +1,298 @@
+/* The letter the alert and email pages answer with (2026-12-08): the alert
+   unsubscribe and confirmed pages, /email-preferences and /unsubscribe. One
+   white card on a blush band; at its head a small true arch holding the
+   state's drawing beside the heading; then the words, the actions as full
+   width pills, and a footnote under a neutral rule. The pills, notices,
+   links and focus rings come from ./alerts.css. Text pairs keep 4.5:1:
+   ink on white 15.9, the body plum #4E3440 on white 11.6, muted plum on
+   white 8.0 and on cream 7.6, berry on white 6.3, berry hover on white 8.0,
+   leaf on cream 5.7. */
+
+.jl-band {
+  display: grid;
+  align-content: center;
+  min-height: min(78vh, 900px);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+  background: var(--be-blush);
+}
+.jl-letter {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(26px, 3.6vw, 52px);
+}
+
+/* ── The head: the arch and the heading side by side ── */
+.jl-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 28px);
+  margin-bottom: clamp(22px, 2.6vw, 32px);
+}
+.jl-head > :last-child {
+  min-width: 0;
+}
+/* A true arch, 4:5: 50 x width / height = 40% (SHARED rule 4). */
+.jl-arch {
+  --bi-wash: #FFFFFF;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 8vw, 104px);
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 22px 22px / 40% 40% 22px 22px;
+}
+.jl-arch .bi {
+  width: 66%;
+  height: auto;
+}
+.jl-arch--blush {
+  background: var(--be-blush);
+}
+.jl-arch--leaf {
+  background: var(--be-leaf-tint);
+}
+.jl-arch--apricot {
+  background: var(--be-apricot);
+}
+
+/* ── Words ── */
+.jl-h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--be-ink);
+  overflow-wrap: anywhere;
+}
+.jl-h1 em {
+  font-style: normal;
+  color: var(--be-berry);
+}
+/* /unsubscribe keeps the brand as its H1, so the H1 is the letterhead and
+   the state is the H2 under it. */
+.jl-letterhead {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+}
+.jl-h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--be-ink);
+}
+.jl-h2--wait {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+.jl-h2 + .jl-body {
+  margin-top: 12px;
+}
+.jl-sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--be-muted);
+  overflow-wrap: anywhere;
+}
+.jl-body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #4E3440;
+}
+.jl-body + .jl-body,
+.jl-h1 + .jl-body {
+  margin-top: 12px;
+}
+.jl-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--be-muted);
+}
+.jl-spin {
+  flex: 0 0 auto;
+}
+.jl-wait .jl-spin,
+.jl-h2--wait .jl-spin {
+  color: var(--be-berry);
+}
+.jl-error {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--be-berry-hover);
+}
+
+/* ── Actions: full width pills, one to a row ── */
+.jl-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(24px, 2.8vw, 32px);
+}
+.jl-actions > .ja-btn {
+  width: 100%;
+}
+.ja-btn.jl-btn--danger {
+  color: var(--be-berry-hover);
+}
+/* A quiet way out: muted words that underline and turn berry. */
+.jl-text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  justify-self: center;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--be-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+.jl-text-link--berry {
+  color: var(--be-berry);
+  text-decoration-color: currentColor;
+}
+.jl-text-link[aria-disabled="true"],
+.jl-text-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.jl-text-link[aria-disabled="true"] {
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .jl-text-link:hover:not(:disabled) {
+    color: var(--be-berry-hover);
+    text-decoration-color: currentColor;
+  }
+}
+.jl-text-link:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.jl-foot {
+  margin: clamp(24px, 2.8vw, 32px) 0 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(58, 22, 38, 0.12);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.jl-foot a {
+  color: var(--be-berry);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jl-foot a:focus-visible {
+  border-radius: 3px;
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.jl-close {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(22px, 2.6vw, 30px);
+}
+
+/* ── The preference rows of /email-preferences: cream rows, each with its
+   name, a small state mark and one pill. bg-gray-50 stays on each row as
+   the journeys' hook (tests/e2e/journeys/messaging-alerts.spec.ts); the
+   two class rule paints it cream. ── */
+.jl-prefs {
+  display: grid;
+  gap: 10px;
+}
+.jl-pref.bg-gray-50 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 14px 14px 20px;
+  border-radius: 18px;
+  background: var(--be-cream);
+}
+.jl-pref__name {
+  flex: 1 1 160px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--be-ink);
+}
+.jl-pref__end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jl-pref__mark {
+  flex: 0 0 auto;
+  color: var(--be-muted);
+}
+.jl-pref__mark--on {
+  color: var(--be-leaf);
+}
+.jl-pref .ja-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+/* ── Phone: the arch a little smaller beside the heading ── */
+@media (max-width: 760px) {
+  .jl-head {
+    align-items: flex-start;
+  }
+  .jl-arch {
+    width: 64px;
+  }
+}
+
+/* ── Reduced motion: nothing moves, the spinner rests ── */
+@media (prefers-reduced-motion: reduce) {
+  .jl-text-link {
+    transition: none;
+  }
+  .jl-spin {
+    animation: none;
+  }
+}
+
+/* ── Print: the spinner rests ── */
+@media print {
+  .jl-spin {
+    animation: none;
+  }
+}

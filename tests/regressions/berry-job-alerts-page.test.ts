@@ -20,6 +20,13 @@
  * shadows, a shimmer, red and amber pills, a paused card faded to 60%). It
  * now has a title band and a blush list band, styled from alerts.css and its
  * own manage.css; the second describe block pins it the same way.
+ *
+ * The alert unsubscribe and confirmed pages, /email-preferences and
+ * /unsubscribe were grey cards with tailwind greys, pinks and reds. Each now
+ * answers with one letter (app/job-alerts/Letter.tsx and letter.css): a white
+ * card on a blush band, a small true arch with the state's drawing beside the
+ * heading, full width pills. The third describe block pins the letter, and
+ * the blocks after it pin each page that draws it.
  */
 import { describe, expect, it } from 'vitest';
 import { readCode } from '../helpers/source';
@@ -28,6 +35,9 @@ const PAGE = 'app/job-alerts/page.tsx';
 const SHEET = 'app/job-alerts/alerts.css';
 const MANAGE = 'app/job-alerts/manage/page.tsx';
 const MANAGE_SHEET = 'app/job-alerts/manage/manage.css';
+const LETTER = 'app/job-alerts/Letter.tsx';
+const LETTER_SHEET = 'app/job-alerts/letter.css';
+const ALERT_UNSUB = 'app/job-alerts/unsubscribe/page.tsx';
 
 /** The palette's hex values, read from the tokens in app/globals.css. */
 const TOKENS = new Map(
@@ -301,5 +311,145 @@ describe('/job-alerts/manage in Berry Editorial (enhancement pass)', () => {
         expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.jm-head__bell \{\s*animation: ja-bell-ring/);
         expect(base).toContain('@keyframes ja-bell-ring');
         expect(css.slice(css.indexOf('@media print'))).toMatch(/\.jm-head__bell \{\s*animation: none;/);
+    });
+});
+
+/** A literal string as a pattern. */
+const escapeRe = (s: string): string => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+
+/** The old grey card's look: tailwind greys, pinks, reds, greens and ambers, inline styles. */
+function expectOldCardGone(tsx: string): void {
+    expect(tsx).not.toMatch(/style=\{\{/);
+    expect(tsx).not.toMatch(/\b(?:bg|text|border|from|to)-(?:gray|pink|red|green|amber|blue|teal)-\d{2,3}\b/);
+    expect(tsx).not.toMatch(/\b(?:min-h-screen|rounded-(?:lg|xl|full)|shadow-(?:sm|md|lg))\b/);
+    // Every spinner rests when motion is unwelcome (letter.css .jl-spin).
+    expect((tsx.match(/animate-spin/g) ?? []).length).toBe((tsx.match(/animate-spin jl-spin/g) ?? []).length);
+}
+
+describe('the alert and email pages\' letter in Berry Editorial (enhancement pass)', () => {
+    const tsx = readCode(LETTER);
+    const css = readCode(LETTER_SHEET);
+    const base = readCode(SHEET);
+
+    it('draws one white card on a blush band, with no state, so server and client pages share it', () => {
+        expect(tsx).toContain("import './alerts.css';");
+        expect(tsx).toContain("import './letter.css';");
+        expect(tsx).not.toMatch(/'use client'|use(?:State|Effect|SearchParams|Router)\b/);
+        expect(tsx).toContain('<div className="ja-page jl-band">');
+        expect(tsx).toMatch(/`ja-card jl-letter \$\{className\}` : 'ja-card jl-letter'/);
+        const band = rule(css, '.jl-band');
+        expect(band.get('background')).toBe('var(--be-blush)');
+        expect(band.get('padding')).toBe('var(--be-band-pad-y) var(--be-band-gutter)');
+        expect(rule(base, '.ja-card').get('background')).toBe('var(--be-paper)');
+    });
+
+    it('stands the state\'s drawing in a true arch beside the heading, as decoration', () => {
+        expect(tsx).toMatch(/<span className=\{`jl-arch jl-arch--\$\{tone\}`\} aria-hidden="true">\s*\{art\}\s*<\/span>\s*\{heading\}/);
+        const arch = rule(css, '.jl-arch');
+        const [w, h] = (arch.get('aspect-ratio') ?? '').split('/').map((n) => Number(n.trim()));
+        const v = Math.round((50 * w / h) * 10) / 10;
+        expect(arch.get('border-radius')).toBe(`50% 50% 22px 22px / ${v}% ${v}% 22px 22px`);
+        expect(arch.get('--bi-wash')).toBe('#FFFFFF');
+        const grounds: Record<string, string> = { blush: 'var(--be-blush)', leaf: 'var(--be-leaf-tint)', apricot: 'var(--be-apricot)' };
+        expect(tsx).toContain("export type LetterTone = 'blush' | 'leaf' | 'apricot';");
+        for (const [tone, ground] of Object.entries(grounds)) expect(rule(css, `.jl-arch--${tone}`).get('background')).toBe(ground);
+    });
+
+    it('sets its headings in Young Serif 400 and its actions as full width pills with focus rings', () => {
+        for (const selector of ['.jl-h1', '.jl-letterhead', '.jl-h2']) {
+            expect(rule(css, selector).get('font-family'), selector).toBe('var(--font-heading)');
+            expect(rule(css, selector).get('font-weight'), selector).toBe('400');
+        }
+        expect(rule(css, '.jl-actions > .ja-btn').get('width')).toBe('100%');
+        expect(rule(base, '.ja-btn').get('border-radius')).toBe('999px');
+        expect(rule(base, '.ja-btn').get('min-height')).toBe('52px');
+        for (const selector of ['.jl-text-link:focus-visible', '.jl-foot a:focus-visible']) {
+            expect(rule(css, selector).get('outline'), selector).toBe('3px solid var(--be-berry)');
+            expect(rule(css, selector).get('outline-offset'), selector).toBe('3px');
+        }
+        // A quiet pill that is waiting neither lifts nor turns berry.
+        expect(base).toMatch(/\.ja-btn--quiet:hover:not\(:disabled\) \{/);
+        expect(base).not.toMatch(/\.ja-btn--quiet:hover \{/);
+        // While an action runs, the quiet way out cannot be followed either.
+        expect(rule(css, '.jl-text-link[aria-disabled="true"]').get('pointer-events')).toBe('none');
+    });
+
+    it('keeps every word on its ground readable', () => {
+        const pairs: Array<[string, string]> = [
+            ['.jl-h1', 'var(--be-paper)'],
+            ['.jl-h1 em', 'var(--be-paper)'],
+            ['.jl-letterhead', 'var(--be-paper)'],
+            ['.jl-h2', 'var(--be-paper)'],
+            ['.jl-sub', 'var(--be-paper)'],
+            ['.jl-body', 'var(--be-paper)'],
+            ['.jl-wait', 'var(--be-paper)'],
+            ['.jl-error', 'var(--be-paper)'],
+            ['.jl-text-link', 'var(--be-paper)'],
+            ['.jl-text-link--berry', 'var(--be-paper)'],
+            ['.ja-btn.jl-btn--danger', 'var(--be-paper)'],
+            ['.jl-foot', 'var(--be-paper)'],
+            ['.jl-foot a', 'var(--be-paper)'],
+            ['.jl-pref__name', 'var(--be-cream)'],
+            ['.jl-pref__mark', 'var(--be-cream)'],
+            ['.jl-pref__mark--on', 'var(--be-cream)'],
+        ];
+        for (const [selector, ground] of pairs) {
+            const ratio = contrast(hex(rule(css, selector).get('color')), hex(ground));
+            expect(ratio, `${selector} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(rule(css, '.jl-pref.bg-gray-50').get('background')).toBe('var(--be-cream)');
+    });
+
+    it('rests its spinner and its link\'s fade when reduced motion is asked for, and in print', () => {
+        const at = css.indexOf('@media (prefers-reduced-motion: reduce)');
+        expect(at).toBeGreaterThan(-1);
+        const reduced = css.slice(at, css.indexOf('@media print'));
+        for (const [selector, decls] of rules(css.slice(0, at))) {
+            if (decls.get('transition')) expect(reduced, selector).toMatch(new RegExp(escapeRe(selector) + String.raw` \{\s*transition: none;`));
+        }
+        expect(reduced).toMatch(/\.jl-spin \{\s*animation: none;/);
+        expect(css.slice(css.indexOf('@media print'))).toMatch(/\.jl-spin \{\s*animation: none;/);
+    });
+});
+
+describe('/job-alerts/unsubscribe in Berry Editorial (enhancement pass)', () => {
+    const tsx = readCode(ALERT_UNSUB);
+
+    it('answers every state with the letter: blush to ask, leaf when done, apricot when the link fails', () => {
+        expect(tsx).toMatch(/^'use client'/);
+        expect(tsx).toContain("import Letter from '../Letter';");
+        expect(tsx).not.toMatch(/from '@\/components\/berry\/BerryIcon'/);
+        expect(tsx.match(/<h1 /g)).toHaveLength(3);
+        expect(tsx.match(/<h1 className="jl-h1">/g)).toHaveLength(3);
+        expect(tsx).toMatch(/tone="apricot"\s+art=\{<BerryIconSvg size=\{72\}>\{question\}<\/BerryIconSvg>\}\s+heading=\{<h1 className="jl-h1">Something Went Wrong<\/h1>\}/);
+        expect(tsx).toContain('const drawing = { paused: clockHalf, weekly: calendar, deleted: inbox }[outcome];');
+        expect(tsx).toMatch(/tone="leaf"\s+art=\{<BerryIconSvg size=\{72\}>\{drawing\}<\/BerryIconSvg>\}\s+heading=\{<h1 className="jl-h1">\{copy\.title\}<\/h1>\}/);
+        expect(tsx).toMatch(/tone="blush"\s+art=\{<BerryIconSvg size=\{72\}>\{mail\}<\/BerryIconSvg>\}/);
+        // The heading keeps its words; one of them is berry.
+        expect(tsx).toContain('{isRunning ? <>Too many <em>emails</em>?</> : <>This alert is already <em>paused</em></>}');
+        // Loading and the Suspense fallback wait in the same letter, announced.
+        expect(tsx).toMatch(/<p className="jl-wait" role="status">/);
+        expect(tsx).toContain('return <WaitLetter label="Loading your alert…" />;');
+        expect(tsx).toContain('return <WaitLetter label="Loading..." />;');
+    });
+
+    it('keeps each choice a full width pill, the way out a real link, and the footnote\'s token link', () => {
+        for (const label of ['Pause this alert', 'Send it weekly instead', 'Delete this alert permanently']) {
+            const at = tsx.indexOf(label);
+            expect(at, label).toBeGreaterThan(-1);
+            const control = tsx.slice(tsx.lastIndexOf('<button', at), at);
+            expect(control, label).toMatch(/type="button"/);
+            expect(control, label).toMatch(/className="ja-btn ja-btn--(?:berry|quiet)/);
+        }
+        expect(tsx).toMatch(/className="ja-btn ja-btn--quiet jl-btn--danger"/);
+        expect(tsx).toMatch(/<Link\s+href=\{`\/job-alerts\/manage\?token=\$\{encodeURIComponent\(token \?\? ''\)\}`\}\s+className="ja-btn ja-btn--quiet"\s*>\s*Change what it sends me/);
+        expect(tsx).toMatch(/<Link\s+href="\/jobs"\s+aria-disabled=\{busy \|\| undefined\}\s+className="jl-text-link"\s*>\s*Never mind, keep everything as-is/);
+        expect(tsx).toMatch(/<p className="jl-foot">\s*Pausing and cadence changes only affect this one alert\./);
+        expect(tsx).toMatch(/<div role="alert" className="ja-notice ja-notice--error">/);
+    });
+
+    it('drops the old grey card', () => {
+        expectOldCardGone(tsx);
+        expect(tsx).not.toMatch(/AlertTriangle|CheckCircle/);
     });
 });

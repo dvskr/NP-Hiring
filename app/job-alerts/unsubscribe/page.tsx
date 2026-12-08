@@ -3,7 +3,10 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle, Loader2, Pause, CalendarDays, Trash2 } from 'lucide-react';
+import { AlertCircle, Loader2, Pause, CalendarDays, Trash2 } from 'lucide-react';
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { calendar, clockHalf, inbox, mail, question } from '@/components/berry/icons/general';
+import Letter from '../Letter';
 
 /**
  * P2 #23 — retention step-down instead of all-or-nothing opt-out.
@@ -153,23 +156,18 @@ function UnsubscribeContent() {
   // ── Fatal (bad/expired token) ─────────────────────────────────────────────
   if (fatalError) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <div className="flex items-center justify-center mb-6">
-            <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
-              <AlertTriangle className="h-8 w-8 text-red-600" />
-            </div>
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 text-center mb-3">Something Went Wrong</h1>
-          <p className="text-gray-600 text-center mb-6">{fatalError}</p>
-          <Link
-            href="/jobs"
-            className="block w-full px-4 py-3 bg-pink-700 text-white rounded-lg font-medium text-center hover:bg-pink-800 transition-colors"
-          >
+      <Letter
+        tone="apricot"
+        art={<BerryIconSvg size={72}>{question}</BerryIconSvg>}
+        heading={<h1 className="jl-h1">Something Went Wrong</h1>}
+      >
+        <p className="jl-body">{fatalError}</p>
+        <div className="jl-actions">
+          <Link href="/jobs" className="ja-btn ja-btn--berry">
             Browse Jobs
           </Link>
         </div>
-      </div>
+      </Letter>
     );
   }
 
@@ -189,6 +187,8 @@ function UnsubscribeContent() {
         body: 'This job alert has been deleted. You won’t receive it again.',
       },
     }[outcome];
+    // The arch's drawing for each outcome, on the leaf tint of a thing done.
+    const drawing = { paused: clockHalf, weekly: calendar, deleted: inbox }[outcome];
 
     /**
      * After a delete this token is gone: /job-alerts/manage?token=<deleted>
@@ -212,44 +212,27 @@ function UnsubscribeContent() {
         : 'Create a New Alert';
 
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <div className="flex items-center justify-center mb-6">
-            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
-              <CheckCircle className="h-8 w-8 text-green-600" />
-            </div>
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 text-center mb-3">{copy.title}</h1>
-          <p className="text-gray-600 text-center mb-6">{copy.body}</p>
-          <div className="space-y-3">
-            <Link
-              href={manageHref}
-              className="block w-full px-4 py-3 bg-pink-700 text-white rounded-lg font-medium text-center hover:bg-pink-800 transition-colors"
-            >
-              {manageLabel}
-            </Link>
-            <Link
-              href="/jobs"
-              className="block w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg font-medium text-center hover:bg-gray-200 transition-colors"
-            >
-              Browse Jobs
-            </Link>
-          </div>
+      <Letter
+        tone="leaf"
+        art={<BerryIconSvg size={72}>{drawing}</BerryIconSvg>}
+        heading={<h1 className="jl-h1">{copy.title}</h1>}
+      >
+        <p className="jl-body">{copy.body}</p>
+        <div className="jl-actions">
+          <Link href={manageHref} className="ja-btn ja-btn--berry">
+            {manageLabel}
+          </Link>
+          <Link href="/jobs" className="ja-btn ja-btn--quiet">
+            Browse Jobs
+          </Link>
         </div>
-      </div>
+      </Letter>
     );
   }
 
   // ── Loading the alert's current settings ──────────────────────────────────
   if (loadingAlert) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex items-center gap-3">
-          <Loader2 className="h-6 w-6 animate-spin text-pink-700" />
-          <span className="text-gray-600">Loading your alert…</span>
-        </div>
-      </div>
-    );
+    return <WaitLetter label="Loading your alert…" />;
   }
 
   // Show "switch to weekly" only when it is a real step down: the alert has to
@@ -260,119 +243,124 @@ function UnsubscribeContent() {
   const canPause = isRunning;
   const busy = pending !== null;
 
+  // No narration under the heading: the option labels say what each does
+  // (owner call, 2026-10-12).
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <div className="flex items-center justify-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center">
-            <AlertTriangle className="h-8 w-8 text-amber-600" />
-          </div>
-        </div>
-        {/* No narration under the heading: the option labels say what each
-            does (owner call, 2026-10-12). */}
-        <h1 className="text-2xl font-bold text-gray-900 text-center mb-6">
-          {isRunning ? 'Too many emails?' : 'This alert is already paused'}
+    <Letter
+      tone="blush"
+      art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
+      heading={
+        <h1 className="jl-h1">
+          {isRunning ? <>Too many <em>emails</em>?</> : <>This alert is already <em>paused</em></>}
         </h1>
+      }
+    >
+      {actionError && (
+        <div role="alert" className="ja-notice ja-notice--error">
+          <AlertCircle size={20} className="ja-notice__icon" aria-hidden="true" />
+          <p className="ja-notice__title">{actionError}</p>
+        </div>
+      )}
 
-        {actionError && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+      <div className="jl-actions">
+        {canPause && (
+          <button
+            type="button"
+            onClick={handlePause}
+            disabled={busy}
+            className="ja-btn ja-btn--berry"
           >
-            {actionError}
-          </div>
+            {pending === 'pause' ? <Loader2 size={18} className="animate-spin jl-spin" aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+            Pause this alert
+          </button>
         )}
 
-        <div className="space-y-3">
-          {canPause && (
-            <button
-              onClick={handlePause}
-              disabled={busy}
-              className="w-full px-4 py-3 bg-pink-700 text-white rounded-lg font-medium hover:bg-pink-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {pending === 'pause' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pause className="h-4 w-4" />}
-              Pause this alert
-            </button>
-          )}
-
-          {canDownsellToWeekly && (
-            <button
-              onClick={handleWeekly}
-              disabled={busy}
-              className="w-full px-4 py-3 bg-white text-pink-700 border border-pink-200 rounded-lg font-medium hover:bg-pink-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {pending === 'weekly' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarDays className="h-4 w-4" />}
-              Send it weekly instead
-            </button>
-          )}
-
-          <Link
-            href={`/job-alerts/manage?token=${encodeURIComponent(token ?? '')}`}
-            className="block w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg font-medium text-center hover:bg-gray-200 transition-colors"
-          >
-            Change what it sends me
-          </Link>
-
+        {canDownsellToWeekly && (
           <button
-            onClick={handleDelete}
+            type="button"
+            onClick={handleWeekly}
             disabled={busy}
-            className="w-full px-4 py-3 bg-white text-red-600 border border-red-200 rounded-lg font-medium hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="ja-btn ja-btn--quiet"
           >
-            {pending === 'delete' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-            Delete this alert permanently
+            {pending === 'weekly' ? <Loader2 size={18} className="animate-spin jl-spin" aria-hidden="true" /> : <CalendarDays size={18} aria-hidden="true" />}
+            Send it weekly instead
           </button>
+        )}
 
-          {/* Must be a real navigation, not history.back(). This page is
-              reached from a digest footer link, which mail clients open in a
-              fresh tab with history.length === 1 — router.back() is exactly
-              the dead control the header comment above cites as the OLD
-              page's defect. Leaving for /jobs changes nothing about the
-              alert, which is what "keep everything as-is" promises. */}
-          <Link
-            href="/jobs"
-            aria-disabled={busy || undefined}
-            className={`block w-full px-4 py-2 text-gray-500 rounded-lg text-sm font-medium text-center hover:text-gray-700 transition-colors ${busy ? 'pointer-events-none opacity-50' : ''}`}
-          >
-            Never mind, keep everything as-is
-          </Link>
-        </div>
+        <Link
+          href={`/job-alerts/manage?token=${encodeURIComponent(token ?? '')}`}
+          className="ja-btn ja-btn--quiet"
+        >
+          Change what it sends me
+        </Link>
 
-        {/* The token MUST be carried here. This page's audience is
-            email-only subscribers by design, and /job-alerts/manage without a
-            token falls back to /api/auth/me and renders "Please sign in to
-            manage your alerts" — a dead end for exactly the people reading
-            this. It is load-bearing, not cosmetic: the digest merges a user's
-            multiple alerts into ONE email under the first alert's token
-            (job-alerts-service.ts), so pausing "this one alert" may not stop
-            the mail, and this footnote is the only pointer to the rest.
-            GET /api/job-alerts?token= resolves the email and returns EVERY
-            alert on it, so the token genuinely delivers "manage them all".
-            Token is guaranteed non-empty here — a missing one short-circuits
-            to the fatal-error branch above. */}
-        <p className="mt-6 text-xs text-gray-400 text-center">
-          Pausing and cadence changes only affect this one alert. Any other
-          alerts on your address keep running. You can manage them all from{' '}
-          <Link
-            href={`/job-alerts/manage?token=${encodeURIComponent(token ?? '')}`}
-            className="underline"
-          >
-            your alerts page
-          </Link>.
-        </p>
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={busy}
+          className="ja-btn ja-btn--quiet jl-btn--danger"
+        >
+          {pending === 'delete' ? <Loader2 size={18} className="animate-spin jl-spin" aria-hidden="true" /> : <Trash2 size={18} aria-hidden="true" />}
+          Delete this alert permanently
+        </button>
+
+        {/* Must be a real navigation, not history.back(). This page is
+            reached from a digest footer link, which mail clients open in a
+            fresh tab with history.length === 1 — router.back() is exactly
+            the dead control the header comment above cites as the OLD
+            page's defect. Leaving for /jobs changes nothing about the
+            alert, which is what "keep everything as-is" promises. While an
+            action runs, aria-disabled also stops the pointer (letter.css). */}
+        <Link
+          href="/jobs"
+          aria-disabled={busy || undefined}
+          className="jl-text-link"
+        >
+          Never mind, keep everything as-is
+        </Link>
       </div>
-    </div>
+
+      {/* The token MUST be carried here. This page's audience is
+          email-only subscribers by design, and /job-alerts/manage without a
+          token falls back to /api/auth/me and renders "Please sign in to
+          manage your alerts" — a dead end for exactly the people reading
+          this. It is load-bearing, not cosmetic: the digest merges a user's
+          multiple alerts into ONE email under the first alert's token
+          (job-alerts-service.ts), so pausing "this one alert" may not stop
+          the mail, and this footnote is the only pointer to the rest.
+          GET /api/job-alerts?token= resolves the email and returns EVERY
+          alert on it, so the token genuinely delivers "manage them all".
+          Token is guaranteed non-empty here — a missing one short-circuits
+          to the fatal-error branch above. */}
+      <p className="jl-foot">
+        Pausing and cadence changes only affect this one alert. Any other
+        alerts on your address keep running. You can manage them all from{' '}
+        <Link href={`/job-alerts/manage?token=${encodeURIComponent(token ?? '')}`}>
+          your alerts page
+        </Link>.
+      </p>
+    </Letter>
+  );
+}
+
+/** The letter while the page reads its link or the alert: the mail in its arch and one waiting line. */
+function WaitLetter({ label }: { label: string }) {
+  return (
+    <Letter
+      tone="blush"
+      art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
+      heading={
+        <p className="jl-wait" role="status">
+          <Loader2 size={22} className="animate-spin jl-spin" aria-hidden="true" />
+          {label}
+        </p>
+      }
+    />
   );
 }
 
 function LoadingFallback() {
-  return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="flex items-center gap-3">
-        <Loader2 className="h-6 w-6 animate-spin text-pink-700" />
-        <span className="text-gray-600">Loading...</span>
-      </div>
-    </div>
-  );
+  return <WaitLetter label="Loading..." />;
 }
 
 export default function UnsubscribePage() {
