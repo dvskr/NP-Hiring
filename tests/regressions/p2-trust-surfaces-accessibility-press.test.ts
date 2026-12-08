@@ -24,6 +24,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import sharp from 'sharp';
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -344,6 +345,38 @@ describe('P2 #9 — /press derives its numbers instead of stating them', () => {
             checked++;
         }
         expect(checked).toBeGreaterThan(0);
+    });
+
+    it('shows the primary logo mark as tall in its tile as the app icon mark', async () => {
+        // public/logo.png keeps a transparent margin round its mark, so in the
+        // 72px tile its mark stood about half as tall as the app icon's. The
+        // press CSS scales that file's picture: the scaled mark reaches the
+        // icon's height and stays inside the 72px box.
+        const markHeight = async (href: string): Promise<number> => {
+            const { data, info } = await sharp(path.join(ROOT, 'public', href))
+                .ensureAlpha()
+                .raw()
+                .toBuffer({ resolveWithObject: true });
+            const rows: number[] = [];
+            for (let y = 0; y < info.height; y++) {
+                for (let x = 0; x < info.width; x++) {
+                    if (data[(y * info.width + x) * info.channels + 3] > 16) {
+                        rows.push(y);
+                        break;
+                    }
+                }
+            }
+            return (rows[rows.length - 1] - rows[0] + 1) / info.height;
+        };
+        const hrefs = brandAssets.map((a) => a.href);
+        expect(hrefs).toEqual(expect.arrayContaining(['/logo.png', '/android-chrome-512x512.png']));
+        const scale = Number(
+            /\.pr-asset\[href="\/logo\.png"\] \.pr-asset-pic img \{ transform: scale\(([\d.]+)\); \}/.exec(pressPage)?.[1] ?? 1,
+        );
+        const logo = (await markHeight('/logo.png')) * scale;
+        const icon = await markHeight('/android-chrome-512x512.png');
+        expect(logo).toBeGreaterThanOrEqual(icon * 0.9);
+        expect(logo).toBeLessThanOrEqual(1);
     });
 
     it('routes media to the press inbox and links the editorial policy', () => {

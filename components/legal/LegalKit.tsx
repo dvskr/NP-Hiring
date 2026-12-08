@@ -171,17 +171,22 @@ const LEGAL_CSS = `
     font-size: clamp(38px, 4.3vw, 66px);
     line-height: 1.04;
 }
+/* The date chip. Its radius is half its one-line height (36px), so a date on
+   one line is a pill; a chip that wraps (the accessibility date on a phone)
+   grows by its padding into a block with soft corners, where a 999px radius
+   drew a stretched pill as wide as the column. */
 .lg-date {
     margin: clamp(18px, 1.8vw, 28px) 0 0;
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding: 0 16px;
+    padding: 6px 16px;
     border: 1px solid #EADBD3;
-    border-radius: 999px;
+    border-radius: 18px;
     background: #FFFFFF;
     font-size: 14.5px;
     font-weight: 600;
+    line-height: 1.45;
     color: #4E3440;
 }
 /* Words that read as one (a date, a hyphenated word) never break inside: a
@@ -282,6 +287,11 @@ const LEGAL_CSS = `
     font-size: 17px;
 }
 .lg-read-inner--single { grid-template-columns: minmax(0, 37em); }
+/* A reading band that ends its page (/data-request has no end band) runs
+   under the footer's rounded corners like the end band below: the footer
+   rises 48px and the band carries the same 48px as extra bottom padding. */
+:root:has(.lg-read--end) { --site-footer-pull: -48px; }
+.lg-read--end { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
 .lg-index { grid-column: 2; grid-row: 1; }
 .lg-prose { grid-column: 1; grid-row: 1; }
 
@@ -622,7 +632,16 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
 
 /* ── Band 3: the end band. The heading on the left with its icon, the
    contact, request or related pages on the right. ── */
-.lg-end { padding: var(--be-band-pad-y) var(--be-band-gutter); }
+/* The end band is the last band of every page that has one, so it runs
+   under the footer's rounded top corners at every width, as the trust
+   pages' last band does (--site-footer-pull, components/Footer.tsx): the
+   footer rises 48px and the band carries the same 48px as extra bottom
+   padding, so nothing of the band is covered. On a phone the main column
+   drops its bottom padding when the footer follows it (app/globals.css), so
+   the band meets the footer there too. /data-request has no end band and
+   leaves the pull unset. */
+:root:has(.lg-end) { --site-footer-pull: -48px; }
+.lg-end { padding: var(--be-band-pad-y) var(--be-band-gutter) calc(var(--be-band-pad-y) + 48px); }
 .lg-end--leaf-tint { background: #DCEFE3; }
 .lg-end--blush { background: #FBE3EC; }
 .lg-end--apricot { background: #FFDCC6; }
@@ -719,17 +738,6 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .lg-row:hover .lg-row-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
-.lg-end-body .lg-contacts { list-style: none; margin: 1.4em 0 0; padding: 0; border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
-.lg-end-body .lg-contacts li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-    margin: 0;
-    padding: 14px 0;
-    border-top: 1px solid rgba(58, 22, 38, 0.14);
-}
-.lg-contacts-label { font-weight: 700; color: #3A1626; }
 
 /* ── Narrower screens ── */
 @media (max-width: 1100px) {
@@ -760,6 +768,9 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
 @media print {
     .lg-wall, .lg-index { display: none; }
     .lg-hero, .lg-read, .lg-end { padding: 12px 0; background: none; }
+    /* The end band prints with 12px under it, so the footer stays below it. */
+    :root:has(.lg-end) { --site-footer-pull: 0px; }
+    :root:has(.lg-read--end) { --site-footer-pull: 0px; }
     .lg-read-inner, .lg-end-inner { display: block; }
     .lg-end-mat { display: none; }
     .lg-mat, .lg-mat .bi, .lg-round, .lg-dot, .lg-leaf { animation: none; }

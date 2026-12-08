@@ -336,6 +336,12 @@ const PRESS_CSS = `
     background: #FFFFFF;
 }
 .pr-asset-pic img { width: 72px; height: 72px; object-fit: contain; }
+/* public/logo.png keeps a transparent margin round its mark (the mark is 510
+   by 678 of its 1024 by 1024), so at 72px the primary mark stood about half
+   the size of the app icon's, which fills its file. The picture scales
+   inside its tile until the mark is as tall as the icon's; only transparent
+   margin passes the 72px box. */
+.pr-asset[href="/logo.png"] .pr-asset-pic img { transform: scale(1.5); }
 .pr-asset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pr-asset-label { display: block; font-size: 15px; font-weight: 700; color: #B8185F; }
 .pr-asset-detail { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.45; }

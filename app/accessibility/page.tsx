@@ -333,13 +333,18 @@ export default function AccessibilityPage() {
                     the information or complete the task with you another way, by email or phone, at no
                     disadvantage to you.
                 </p>
-                <p>
-                    If our response does not resolve things, you can escalate to{' '}
-                    <a href={`mailto:${brand.email.support}`}>
-                        {brand.email.support}
-                    </a>
-                    .
-                </p>
+                {/* An escalation address only when it is another inbox: every public
+                    address is support@ today (config/brand.ts), and the band named it
+                    twice, once to report and once to escalate to the same inbox. */}
+                {brand.email.support !== brand.email.contact && (
+                    <p>
+                        If our response does not resolve things, you can escalate to{' '}
+                        <a href={`mailto:${brand.email.support}`}>
+                            {brand.email.support}
+                        </a>
+                        .
+                    </p>
+                )}
 
                 <h2 id="standards-and-related-policies" className="lg-end-sub">Standards and related policies</h2>
                 <p>

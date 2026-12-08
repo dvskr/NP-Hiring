@@ -125,8 +125,9 @@ export default function DataRequestPage() {
                 </p>
             </LegalHero>
 
-            {/* The request itself, on its own white ground: the sign-in step, the form, or its receipt */}
-            <div className="lg-read">
+            {/* The request itself, on its own white ground: the sign-in step, the form, or its receipt.
+                The page's last band, so it runs under the footer's rounded corners (lg-read--end). */}
+            <div className="lg-read lg-read--end">
                 <div className="lg-read-inner lg-read-inner--single">
                     <article className="lg-prose">
                         {authChecked && !authEmail ? (

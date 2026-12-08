@@ -14,9 +14,22 @@
  *     where its picture is left out (the wall is left out at the same width,
  *     and the words grow into the whole row).
  */
-import { describe, it, expect } from 'vitest';
+import { createElement, type ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { brand } from '@/config/brand';
+
+vi.mock('next/link', () => ({
+    default: ({ href, children, prefetch, ...rest }: { href: string; children?: unknown; prefetch?: boolean }) => {
+        // A real <a> takes no prefetch attribute.
+        void prefetch;
+        return createElement('a', { href, ...rest }, children as never);
+    },
+}));
+
+import AccessibilityPage from '@/app/accessibility/page';
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -168,5 +181,105 @@ describe('legal pages: one reading style', () => {
     it('stays safe for the client form pages: it never imports the whole icon family', () => {
         expect(kit).not.toMatch(/^\s*['"]use client['"]/m);
         expect(kit).not.toMatch(/from '@\/components\/berry\/BerryIcon'/);
+    });
+});
+
+/**
+ * Fix round 2 (2026-12-08 night): where the pages meet the header and the
+ * footer, the date chip that wraps on a phone, and the security end band.
+ */
+describe('legal pages: under the header, over the footer', () => {
+    it('starts every legal hero right under the header, as /privacy does', () => {
+        // components/MainContent.tsx pads every route but its BARE_ROUTES by
+        // 64px, so /security, /accessibility, /sub-processors, /do-not-sell and
+        // /data-request started 64px lower than /privacy and /terms.
+        const main = read('components/MainContent.tsx');
+        const bare = [...(/const BARE_ROUTES = \[([^\]]*)\]/.exec(main)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+        const reading = PAGES.filter((rel) => read(rel).includes('<LegalHero '));
+        expect(reading.length).toBe(PAGES.length);
+        for (const rel of reading) {
+            const route = rel.replace(/^app/, '').replace(/\/page\.tsx$/, '');
+            expect(bare.some((r) => route.startsWith(r)), route).toBe(true);
+        }
+    });
+
+    it("runs the end band under the footer's rounded corners, and ends every page that draws it", () => {
+        // The footer rises by the pull (components/Footer.tsx) and the band pads
+        // its foot by the same, so the corners sit on the band's tint and the
+        // footer covers only padding.
+        const pull = /--site-footer-pull:\s*-(\d+)px;/.exec(rule(':root:has(.lg-end)'))?.[1];
+        expect(pull).toMatch(/^\d+$/);
+        expect(rule('.lg-end')).toContain(`padding: var(--be-band-pad-y) var(--be-band-gutter) calc(var(--be-band-pad-y) + ${pull}px);`);
+        // Print sets the band's padding to 12px, so the footer goes back below it.
+        expect(css).toMatch(/@media print \{[^@]*:root:has\(\.lg-end\) \{ --site-footer-pull: 0px; \}/);
+        // The pull is safe only while nothing follows the band.
+        const ending = PAGES.filter((rel) => read(rel).includes('<LegalEnd '));
+        expect(ending.length).toBeGreaterThanOrEqual(6);
+        for (const rel of ending) expect(read(rel), rel).toMatch(/<\/LegalEnd>\s*<\/>\s*\);\s*\}\s*$/);
+    });
+
+    it('draws the date as a pill on one line and as a block with soft corners once it wraps', () => {
+        const date = rule('.lg-date');
+        const px = (prop: string) => Number(new RegExp(`\\n\\s*${prop}:\\s*([\\d.]+)px;`).exec(date)?.[1]);
+        const radius = px('border-radius');
+        const minHeight = px('min-height');
+        const padY = Number(/\n\s*padding:\s*([\d.]+)px [\d.]+px;/.exec(date)?.[1]);
+        const border = Number(/\n\s*border:\s*([\d.]+)px solid/.exec(date)?.[1]);
+        const line = Number(/\n\s*line-height:\s*([\d.]+);/.exec(date)?.[1]) * px('font-size');
+        for (const value of [radius, minHeight, padY, border, line]) expect(value).toBeGreaterThan(0);
+        // One line (border box: border, padding, one line) fits the minimum
+        // height, and the radius is half of it: a pill.
+        expect(2 * border + 2 * padY + line).toBeLessThanOrEqual(minHeight);
+        expect(2 * radius).toBe(minHeight);
+        // Two lines (the accessibility date at 390px) leave straight sides at
+        // least as long as a corner: a block, not a stretched pill.
+        expect(2 * border + 2 * padY + 2 * line - 2 * radius).toBeGreaterThanOrEqual(radius);
+    });
+
+    it('runs a reading band that ends its page under the footer too, where nothing follows it', () => {
+        // /data-request has no end band: its white reading band is the last one,
+        // and the footer's corners showed the cream page ground beside it.
+        const pull = /--site-footer-pull:\s*-(\d+)px;/.exec(rule(':root:has(.lg-read--end)'))?.[1];
+        expect(pull).toMatch(/^\d+$/);
+        expect(rule('.lg-read--end')).toContain(`padding-bottom: calc(var(--be-band-pad-y) + ${pull}px);`);
+        expect(css).toMatch(/@media print \{[^@]*:root:has\(\.lg-read--end\) \{ --site-footer-pull: 0px; \}/);
+        const ending = PAGES.filter((rel) => read(rel).includes('lg-read--end'));
+        expect(ending).toEqual(['app/data-request/page.tsx']);
+        for (const rel of ending) {
+            const src = read(rel);
+            const open = 'className="lg-read lg-read--end"';
+            const at = src.indexOf(open);
+            expect(at, rel).toBeGreaterThan(-1);
+            // Read from the end of the band's own opening tag: no band opens after it.
+            const after = src.slice(at + open.length);
+            expect(src, rel).not.toContain('<LegalEnd ');
+            expect(after, rel).not.toMatch(/className="lg-(?:read|end)[ "]/);
+        }
+    });
+
+    it('names each address once in the accessibility end band', () => {
+        // Every public address is support@ (config/brand.ts): the band asked for
+        // reports at it and then offered it again as the place to escalate to.
+        const html = renderToStaticMarkup(createElement(AccessibilityPage) as ReactElement);
+        const start = html.indexOf('id="report-a-barrier"');
+        const end = html.indexOf('id="standards-and-related-policies"');
+        expect(start).toBeGreaterThan(-1);
+        expect(end).toBeGreaterThan(start);
+        const shown = [...html.slice(start, end).matchAll(/href="mailto:([^"]+)"/g)].map((m) => m[1]);
+        expect(shown.length).toBeGreaterThan(0);
+        expect(new Set(shown).size).toBe(shown.length);
+    });
+
+    it('names each address once in the security end band', () => {
+        // Every public address is support@ (config/brand.ts). The band gave it in
+        // its first sentence, then again for privacy questions and for security
+        // reports: one address three times.
+        const src = read('app/security/page.tsx');
+        const band = src.slice(src.indexOf('<LegalEnd '), src.indexOf('</LegalEnd>'));
+        const shown = [...band.matchAll(/(?<!\$)\{brand\.email\.(\w+)\}/g)].map(
+            (m) => brand.email[m[1] as keyof typeof brand.email],
+        );
+        expect(shown.length).toBeGreaterThan(0);
+        expect(new Set(shown).size).toBe(shown.length);
     });
 });

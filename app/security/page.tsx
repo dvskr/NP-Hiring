@@ -234,7 +234,10 @@ export default function SecurityPage() {
                 </div>
             </div>
 
-            {/* How to report a vulnerability, and the two addresses, on their own ground */}
+            {/* How to report a vulnerability, on its own ground. Every public
+                address is support@ (config/brand.ts), so the band names it once,
+                in its first sentence; a list that gave it again for privacy
+                questions and for security reports printed one address three times. */}
             <LegalEnd ground="leaf-tint" icon={<BerryIcon name="bug" size={80} />} titleId="reporting-a-vulnerability" title={<>Reporting a <em>vulnerability</em></>}>
                 <p>
                     If you believe you have found a security vulnerability, please email{' '}
@@ -254,20 +257,6 @@ export default function SecurityPage() {
                     accounts that are not yours. We do not currently run a paid bug bounty program.
                     We acknowledge contributions in writing.
                 </p>
-                <ul className="lg-contacts">
-                    <li>
-                        <span className="lg-contacts-label">Privacy questions:</span>
-                        <a href={`mailto:${brand.email.privacy}`}>
-                            {brand.email.privacy}
-                        </a>
-                    </li>
-                    <li>
-                        <span className="lg-contacts-label">Security reports:</span>
-                        <a href={`mailto:${brand.email.security}`}>
-                            {brand.email.security}
-                        </a>
-                    </li>
-                </ul>
             </LegalEnd>
         </>
     );
