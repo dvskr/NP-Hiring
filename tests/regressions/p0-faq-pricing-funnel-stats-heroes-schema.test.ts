@@ -87,20 +87,20 @@ describe('P0 #8 — /faq hero and /pricing CTA serve local ladder assets', () =>
         expect(pricingSrc).not.toContain('storageBase');
     });
 
-    it('/faq hero uses the exact-DPR ladder with LCP priority', () => {
-        expect(faqSrc).toContain('/images/how-it-works/step-employer-browse-');
-        // 280 CSS pixels on a wide screen; a phone shows no hero (the phone
+    // Berry Editorial (2026-12-08): the /faq hero left the painted ladder for
+    // a lifted, transparent picture that next/image sizes from its single
+    // source, so the pin is now that picture, its size hint and its priority.
+    it('/faq hero is the lifted speech bubble picture with LCP priority', () => {
+        expect(faqSrc).toContain("const HERO_PICTURE_SRC = '/images/berry/scenes/women-health.webp';");
+        // 460 CSS pixels on a wide screen; a phone shows no hero (the phone
         // restructure, tests/regressions/phone-restructure.test.ts), so the 1
-        // pixel hint sends it the smallest rung.
-        expect(faqSrc).toContain('sizes="(max-width: 760px) 1px, 280px"');
-        expect(faqSrc).toContain('fetchPriority="high"');
+        // pixel hint sends it the smallest copy.
+        expect(faqSrc).toContain('<Image src={HERO_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, 460px" />');
     });
 
-    it('every /faq hero ladder rung exists on disk', () => {
-        for (const w of [280, 350, 420, 490, 560, 630, 700, 840]) {
-            const rel = `public/images/how-it-works/step-employer-browse-${w}.webp`;
-            expect(fs.existsSync(path.join(ROOT, rel)), `missing ladder file: ${rel}`).toBe(true);
-        }
+    it('the /faq hero picture exists on disk', () => {
+        const rel = 'public/images/berry/scenes/women-health.webp';
+        expect(fs.existsSync(path.join(ROOT, rel)), `missing hero picture: ${rel}`).toBe(true);
     });
 
     it('/pricing CTA uses the cta-illustration-v2 ladder', () => {

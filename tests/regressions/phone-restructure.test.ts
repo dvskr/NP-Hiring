@@ -338,7 +338,7 @@ describe('big decorative pictures are left out on a phone', () => {
     // size the picture is drawn at.
     it.each([
         ['app/contact/page.tsx', '280px'],
-        ['app/faq/page.tsx', '280px'],
+        ['app/faq/page.tsx', '460px'],
         ['app/privacy/page.tsx', '140px'],
         ['app/terms/page.tsx', '140px'],
     ])('%s: the hero picture is left out on a phone and sends it the smallest copy', (rel, wide) => {

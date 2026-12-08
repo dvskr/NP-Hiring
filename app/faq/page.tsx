@@ -1,17 +1,18 @@
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import Card from '@/components/ui/Card';
-import Button from '@/components/ui/Button';
 import FAQAccordion from '@/components/FAQAccordion';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import VideoJsonLd from '@/components/VideoJsonLd';
-import { Mail, HelpCircle } from 'lucide-react';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
+import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react';
 import { config } from '@/lib/config';
 import { REFUND_ANSWER, RENEWAL_LINE } from '@/lib/pricing-copy';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { CEU_GUIDE_SLUG, CEU_GUIDE_TITLE } from '@/lib/blog-ceu-guide';
 import { employerPricingFaqs } from './faq-employer-copy';
+import './faq.css';
 
 // The employer pricing answers (and the FAQPage JSON-LD they feed) follow the
 // launch-promo clock (backlog 2.1). This page was fully static, so it would
@@ -34,6 +35,26 @@ const SEEKER_GUIDE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
   { href: '/for-job-seekers', label: `How ${brand.name} works for job seekers` },
   { href: `/blog/${CEU_GUIDE_SLUG}`, label: CEU_GUIDE_TITLE },
 ];
+
+/* The hero picture: a watercolour of a nurse practitioner and a woman
+   talking across a small table, lifted off its painted ground so it can
+   stand in a speech bubble. It is decorative (empty alt): the heading says
+   what the page is. */
+const HERO_PICTURE_SRC = '/images/berry/scenes/women-health.webp';
+
+/* Beside the employer answers: the lifted step drawing of an employer
+   reading through candidates. Decorative as well. */
+const EMPLOYER_PICTURE_SRC = '/images/berry/steps/step-employer-browse.webp';
+
+/** One group of questions in the hero index: where it is and what it holds. */
+interface FaqGroupLink {
+  id: string;
+  label: string;
+  icon: BerryIconName;
+  /** The round mat behind the icon, one of the palette tints. */
+  mat: 'blush' | 'leaf' | 'apricot' | 'white';
+  count: number;
+}
 
 export const metadata: Metadata = {
   // `absolute` opts out of the layout title template so we don't end up
@@ -258,8 +279,18 @@ export default function FAQPage() {
     },
   ];
 
+  // The hero index: every group by the heading it carries below.
+  const groups: ReadonlyArray<FaqGroupLink> = [
+    { id: 'job-seekers', label: 'For Job Seekers', icon: 'resume', mat: 'blush', count: jobSeekerFaqs.length },
+    { id: 'employers', label: 'For Employers', icon: 'building', mat: 'leaf', count: employerFaqs.length },
+    { id: 'career', label: `${brand.niche.short} Career & Education`, icon: 'graduation', mat: 'white', count: careerFaqs.length },
+    { id: 'salary', label: 'Salary & Compensation', icon: 'salary-benchmark', mat: 'apricot', count: salaryFaqs.length },
+    { id: 'scope', label: 'Scope of Practice & Credentials', icon: 'license', mat: 'blush', count: scopeFaqs.length },
+    { id: 'general', label: 'General Questions', icon: 'question', mat: 'leaf', count: generalFaqs.length },
+  ];
+
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
+    <div className="fq-page">
       <VideoJsonLd pathname="/faq" />
       <BreadcrumbSchema items={[
         { name: 'Home', url: brand.baseUrl },
@@ -283,151 +314,206 @@ export default function FAQPage() {
           }),
         }}
       />
-      {/* Hero Section */}
-      <section style={{ padding: '80px 16px 64px', maxWidth: '1000px', margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: '32px', alignItems: 'center' }} className="faq-hero-grid">
-              <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', background: '#FFF1F2', color: '#E11D48', borderRadius: '20px', fontSize: '13px', fontWeight: 700, marginBottom: '24px' }}>
-                      <HelpCircle size={14} /> Knowledge Base
-                  </div>
-                  <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 3.5rem)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: 0, lineHeight: 1.1, letterSpacing: '-0.02em' }}>
-                      Frequently Asked <span style={{ color: '#E11D48' }}>Questions</span>
-                  </h1>
+      {/* Hero (cream): the heading over an index of the six groups, beside
+          the speech bubble. Berry Editorial, styles in ./faq.css. */}
+      <section className="fq-hero" aria-labelledby="fq-title">
+        <div className="fq-hero-inner">
+          <h1 id="fq-title" className="fq-h1">
+            Frequently Asked <em>Questions</em>
+          </h1>
+          {/* Decorative on a phone (760 pixels and narrower): not shown there,
+              and the 1 pixel size hint sends a phone the smallest copy. */}
+          <div data-phone-hide="" style={{ display: 'flex', justifyContent: 'center' }}>
+            <div className="fq-wall">
+              <div className="fq-bubble">
+                <Image src={HERO_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, 460px" />
               </div>
-              {/* Decorative on a phone (760 pixels and narrower): not shown there,
-                  and the 1 pixel size hint sends a phone the smallest copy. */}
-              <div data-phone-hide="" style={{ display: 'flex', justifyContent: 'center' }}>
-                  {/* Exact-DPR ladder (scripts/regen-image-ladders.mjs) — reuses the
-                      already-laddered how-it-works illustration so the priority LCP
-                      image paints 1:1 physical pixels at every display scale (the
-                      old Supabase clay_hero_faq.webp 400s — dead bucket). */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                      src="/images/how-it-works/step-employer-browse-560.webp"
-                      srcSet={[280, 350, 420, 490, 560, 630, 700, 840]
-                          .map((w) => `/images/how-it-works/step-employer-browse-${w}.webp ${w}w`)
-                          .join(', ')}
-                      sizes="(max-width: 760px) 1px, 280px"
-                      alt={`Illustration: browsing ${brand.niche.short} jobs and answers on ${brand.name}`}
-                      width={280} height={280}
-                      style={{ width: '100%', maxWidth: '280px', height: 'auto', borderRadius: '20px', boxShadow: '0 20px 30px rgba(0,0,0,0.15)', display: 'block' }}
-                      fetchPriority="high"
-                      decoding="async"
-                  />
+              <div className="fq-wall-side" aria-hidden="true">
+                <span className="fq-round">
+                  <BerryIcon name="message" size={72} />
+                </span>
+                <span className="fq-dot" />
+                <span className="fq-leaf" />
               </div>
+            </div>
           </div>
+          <nav className="fq-index" aria-label="Question groups">
+            <ul>
+              {groups.map((group) => (
+                <li key={group.id}>
+                  <a href={`#${group.id}`} className="fq-index-link">
+                    <span className={`fq-index-mat fq-mat--${group.mat}`} aria-hidden="true">
+                      <BerryIcon name={group.icon} size={40} />
+                    </span>
+                    <span className="fq-index-text">
+                      <span className="fq-index-name">{group.label}</span>
+                      <span className="fq-index-count">{group.count} questions</span>
+                    </span>
+                    <span className="fq-index-go" aria-hidden="true">
+                      <ArrowDown size={18} />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </section>
 
-      {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* For Job Seekers FAQ */}
-        <section className="mb-12">
-          <Card padding="lg" variant="elevated">
-            <h2 className="text-2xl font-bold mb-6 pb-4 border-b" style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}>
-              For Job Seekers
+      {/* For job seekers (white): the heading and the guides beside the answers. */}
+      <section id="job-seekers" className="fq-band fq-seekers" aria-labelledby="fq-seekers-title">
+        <div className="fq-band-inner fq-split">
+          <div className="fq-side">
+            <span className="fq-side-mat" aria-hidden="true">
+              <BerryIcon name="resume" size={84} />
+            </span>
+            <h2 id="fq-seekers-title" className="fq-h2">
+              For Job <em>Seekers</em>
             </h2>
-            <FAQAccordion items={jobSeekerFaqs} />
+            <p className="fq-count">{jobSeekerFaqs.length} questions</p>
             {/* Indexing audit M-07: both guides are in the sitemap, and until
                 now neither had a crawlable link from an indexable page. */}
-            <nav aria-label="Guides for job seekers" className="mt-6 pt-4 border-t" style={{ borderColor: 'var(--border-color)' }}>
-              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                Guides for job seekers
-              </p>
-              <ul className="space-y-1 text-sm">
+            <nav aria-label="Guides for job seekers" className="fq-guides">
+              <p className="fq-guides-label">Guides for job seekers</p>
+              <ul>
                 {SEEKER_GUIDE_LINKS.map((guide) => (
                   <li key={guide.href}>
-                    <Link href={guide.href} className="underline underline-offset-2 text-pink-700 hover:text-pink-800">
-                      {guide.label}
+                    <Link href={guide.href} className="fq-guide">
+                      <span>{guide.label}</span>
+                      <span className="fq-guide-go" aria-hidden="true">
+                        <ArrowUpRight size={18} />
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
-          </Card>
-        </section>
+          </div>
+          <div className="fq-qa">
+            <FAQAccordion items={jobSeekerFaqs} />
+          </div>
+        </div>
+      </section>
 
-        {/* For Employers FAQ */}
-        <section className="mb-12">
-          <Card padding="lg" variant="elevated">
-            <h2 className="text-2xl font-bold mb-6 pb-4 border-b" style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}>
-              For Employers
+      {/* For employers (leaf tint): the answers beside the heading and the
+          drawing in an arch. */}
+      <section id="employers" className="fq-band fq-employers" aria-labelledby="fq-employers-title">
+        <div className="fq-band-inner fq-split fq-split--flip">
+          <div className="fq-side">
+            <h2 id="fq-employers-title" className="fq-h2">
+              For <em>Employers</em>
             </h2>
+            <p className="fq-count">{employerFaqs.length} questions</p>
+            <div className="fq-arch" data-phone-hide="">
+              <Image src={EMPLOYER_PICTURE_SRC} alt="" fill loading="lazy" sizes="(max-width: 760px) 1px, (max-width: 1023px) 200px, 300px" />
+            </div>
+          </div>
+          <div className="fq-qa">
             <FAQAccordion items={employerFaqs} />
-          </Card>
-        </section>
+          </div>
+        </div>
+      </section>
 
-        {/* PMHNP Career & Education FAQ */}
-        <section className="mb-12">
-          <Card padding="lg" variant="elevated">
-            <h2 className="text-2xl font-bold mb-6 pb-4 border-b" style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}>
-              {brand.niche.short} Career &amp; Education
-            </h2>
-            <FAQAccordion items={careerFaqs} />
-          </Card>
-        </section>
+      {/* Four more groups as one bento on cream, each panel on its own ground.
+          Each group is a section of its own, so a group's answers open one
+          at a time within it. */}
+      <div className="fq-band fq-topics">
+        <div className="fq-band-inner fq-bento">
+          <section id="career" className="fq-panel fq-panel--career" aria-labelledby="fq-career-title">
+            <div className="fq-panel-head">
+              <span className="fq-panel-mat" aria-hidden="true">
+                <BerryIcon name="graduation" size={60} />
+              </span>
+              <div className="fq-panel-titles">
+                <h2 id="fq-career-title" className="fq-h2 fq-h2--panel">
+                  {brand.niche.short} Career &amp; <em>Education</em>
+                </h2>
+                <p className="fq-count">{careerFaqs.length} questions</p>
+              </div>
+            </div>
+            <div className="fq-qa">
+              <FAQAccordion items={careerFaqs} />
+            </div>
+          </section>
 
-        {/* Salary & Compensation FAQ */}
-        <section className="mb-12">
-          <Card padding="lg" variant="elevated">
-            <h2 className="text-2xl font-bold mb-6 pb-4 border-b" style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}>
-              Salary &amp; Compensation
-            </h2>
-            <FAQAccordion items={salaryFaqs} />
-          </Card>
-        </section>
+          <section id="salary" className="fq-panel fq-panel--salary" aria-labelledby="fq-salary-title">
+            <div className="fq-panel-head">
+              <span className="fq-panel-mat" aria-hidden="true">
+                <BerryIcon name="salary-benchmark" size={60} />
+              </span>
+              <div className="fq-panel-titles">
+                <h2 id="fq-salary-title" className="fq-h2 fq-h2--panel">
+                  Salary &amp; <em>Compensation</em>
+                </h2>
+                <p className="fq-count">{salaryFaqs.length} questions</p>
+              </div>
+            </div>
+            <div className="fq-qa">
+              <FAQAccordion items={salaryFaqs} />
+            </div>
+          </section>
 
-        {/* Scope of Practice & Credentials FAQ */}
-        <section className="mb-12">
-          <Card padding="lg" variant="elevated">
-            <h2 className="text-2xl font-bold mb-6 pb-4 border-b" style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}>
-              Scope of Practice &amp; Credentials
-            </h2>
-            <FAQAccordion items={scopeFaqs} />
-          </Card>
-        </section>
+          <section id="scope" className="fq-panel fq-panel--scope" aria-labelledby="fq-scope-title">
+            <div className="fq-panel-head">
+              <span className="fq-panel-mat" aria-hidden="true">
+                <BerryIcon name="license" size={60} />
+              </span>
+              <div className="fq-panel-titles">
+                <h2 id="fq-scope-title" className="fq-h2 fq-h2--panel">
+                  Scope of Practice &amp; <em>Credentials</em>
+                </h2>
+                <p className="fq-count">{scopeFaqs.length} questions</p>
+              </div>
+            </div>
+            <div className="fq-qa">
+              <FAQAccordion items={scopeFaqs} />
+            </div>
+          </section>
 
-        {/* General FAQ */}
-        <section className="mb-12">
-          <Card padding="lg" variant="elevated">
-            <h2 className="text-2xl font-bold mb-6 pb-4 border-b" style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}>
-              General Questions
-            </h2>
-            <FAQAccordion items={generalFaqs} />
-          </Card>
-        </section>
+          <section id="general" className="fq-panel fq-panel--general" aria-labelledby="fq-general-title">
+            <div className="fq-panel-head">
+              <span className="fq-panel-mat" aria-hidden="true">
+                <BerryIcon name="question" size={60} />
+              </span>
+              <div className="fq-panel-titles">
+                <h2 id="fq-general-title" className="fq-h2 fq-h2--panel">
+                  <em>General</em> Questions
+                </h2>
+                <p className="fq-count">{generalFaqs.length} questions</p>
+              </div>
+            </div>
+            <div className="fq-qa">
+              <FAQAccordion items={generalFaqs} />
+            </div>
+          </section>
+        </div>
+      </div>
 
-        {/* Still Have Questions Section */}
-        <section>
-          <Card padding="lg" variant="bordered" className="text-center">
-            <Mail className="w-12 h-12 text-pink-700 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-              Still Have Questions?
+      {/* Still have questions (the page's one berry band). */}
+      <section className="fq-band fq-ask" aria-labelledby="fq-ask-title">
+        <div className="fq-band-inner fq-ask-inner">
+          <span className="fq-ask-mat" aria-hidden="true">
+            <BerryIcon name="mail" size={96} />
+          </span>
+          <div className="fq-ask-words">
+            <h2 id="fq-ask-title" className="fq-h2">
+              Still Have <em>Questions</em>?
             </h2>
-            <p className="mb-6 max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            <p className="fq-ask-lede">
               Reach out and we will get back to you within 24 to 48 hours.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-lg mx-auto">
-              <a href={`mailto:${brand.email.support}`} className="w-full sm:w-auto">
-                <Button variant="primary" size="lg" className="w-full">
-                  <Mail size={20} />
-                  Email Us
-                </Button>
+            <div className="fq-ask-actions">
+              <a href={`mailto:${brand.email.support}`} className="fq-ask-email">
+                <Mail size={18} aria-hidden="true" />
+                Email Us
               </a>
-              <Link href="/contact" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="w-full">
-                  Contact Us
-                </Button>
+              <Link href="/contact" className="fq-ask-contact">
+                Contact Us
               </Link>
             </div>
-          </Card>
-        </section>
-      </div>
-      <style dangerouslySetInnerHTML={{ __html: `
-          @media (max-width: 768px) {
-              .faq-hero-grid { grid-template-columns: 1fr !important; text-align: center; }
-              .faq-hero-grid > div:last-child { order: -1; }
-          }
-      ` }} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

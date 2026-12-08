@@ -1,0 +1,476 @@
+/* /faq, Berry Editorial (2026-12-08).
+ *
+ * A cream hero with the heading over an index of the six groups, beside a
+ * speech bubble. Then each group on its own ground: job seekers on white,
+ * employers on leaf tint, four more groups as one bento of tinted panels on
+ * cream, and the page's one berry band to close.
+ *
+ * The questions are the shared FAQAccordion; this file restyles it inside
+ * .fq-qa only, by its attributes (aria-controls, aria-expanded), so the
+ * accordion and its single-open behaviour stay as they are. Tailwind's
+ * utilities sit in a cascade layer, so these unlayered rules win.
+ *
+ * Contrast: ink #3A1626 is 12.4:1 or more on every ground here; #4E3440 is
+ * 8.7:1 on apricot and 11.1:1 on white; #6B4655 is 6.1:1 on apricot and
+ * 6.6:1 on blush and leaf tint; berry #B8185F is 4.9:1 on apricot and 5.2:1
+ * on blush (used there only at heading size); leaf #23704E is 5.0:1 on leaf
+ * tint; cream on berry is 6.0:1.
+ *
+ * Motion (Motion Library, ported to static CSS): hero-bar-wipe on the
+ * heading's last word, faq-rise on an answer as it opens, page-rise-in on the
+ * bento panels where the browser has scroll-driven animations. Each has a
+ * reduced-motion off switch and a print rule.
+ */
+
+.fq-page { background: #FFF8F2; color: #3A1626; }
+
+/* ── One band box ─────────────────────────────────────────────────────── */
+.fq-band { padding: var(--be-band-pad-y) var(--be-band-gutter); }
+.fq-band-inner { max-width: var(--be-band-max); margin: 0 auto; }
+.fq-band[id], .fq-panel { scroll-margin-top: 104px; }
+
+/* ── Headings ─────────────────────────────────────────────────────────── */
+.fq-h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(38px, 4.3vw, 66px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.fq-h2 em { font-style: normal; color: #B8185F; }
+.fq-count { margin: 0; font-size: 15px; font-weight: 600; color: #6B4655; }
+
+/* ── Hero (cream) ─────────────────────────────────────────────────────── */
+.fq-hero {
+    background: #FFF8F2;
+    padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) var(--be-band-pad-y);
+}
+.fq-hero-inner {
+    max-width: var(--be-band-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-areas: "title wall" "index wall";
+    grid-template-rows: auto 1fr;
+    gap: clamp(26px, 3vw, 44px) clamp(32px, 5vw, 80px);
+}
+.fq-h1 {
+    grid-area: title;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(46px, 5.4vw, 88px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+/* hero-bar-wipe: a blush block wipes in behind the last word. */
+.fq-h1 em {
+    position: relative;
+    z-index: 0;
+    display: inline-block;
+    padding: 0 0.12em;
+    font-style: normal;
+    color: #B8185F;
+}
+.fq-h1 em::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.14em 0 0.02em;
+    border-radius: 0.22em;
+    background: #FBE3EC;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .fq-h1 em::before { animation: fq-bar-wipe 600ms cubic-bezier(0.65, 0, 0.35, 1) 380ms both; }
+}
+@keyframes fq-bar-wipe {
+    from { clip-path: inset(0 100% 0 0 round 0.22em); }
+    to { clip-path: inset(0 0 0 0 round 0.22em); }
+}
+
+/* The picture wall: the speech bubble, and a column of small shapes beside it. */
+.fq-hero-inner > div[data-phone-hide] { grid-area: wall; align-self: center; }
+.fq-wall {
+    flex: 0 1 auto;
+    width: min(100%, 580px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(76px, 7.6vw, 116px);
+    gap: clamp(12px, 1.2vw, 18px);
+}
+.fq-bubble {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 50% 50% 50% 12%;
+    overflow: hidden;
+    background: #FFDCC6;
+    box-shadow: 0 26px 52px rgba(184, 24, 95, 0.12);
+}
+.fq-bubble img { object-fit: contain; transform: scale(1.14); }
+.fq-wall-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4% 0 10%;
+}
+.fq-round {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FBE3EC;
+    --bi-wash: #FFFFFF;
+}
+.fq-round .bi { width: 60%; height: 60%; }
+.fq-dot { width: 30%; aspect-ratio: 1 / 1; border-radius: 50%; background: #B8185F; }
+.fq-leaf { width: 100%; aspect-ratio: 1 / 1; border-radius: 100% 24px 24px 24px; background: #23704E; }
+
+/* The index: the six groups in two ruled columns. */
+.fq-index { grid-area: index; align-self: start; }
+.fq-index ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(18px, 2.2vw, 34px);
+    border-bottom: 1px solid #EADBD3;
+}
+.fq-index li { border-top: 1px solid #EADBD3; }
+.fq-index-link {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 14px;
+    min-height: 80px;
+    padding: 12px 10px;
+    border-radius: 20px;
+    color: #3A1626;
+    text-decoration: none;
+    transition: background-color 0.18s ease;
+}
+.fq-index-link:hover { background-color: #FFFFFF; }
+.fq-index-link:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
+.fq-index-mat {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FFFFFF;
+}
+.fq-mat--blush { background: #FBE3EC; }
+.fq-mat--leaf { background: #DCEFE3; }
+.fq-mat--apricot { background: #FFDCC6; }
+.fq-mat--white { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EADBD3; --bi-wash: #FBE3EC; }
+.fq-index-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fq-index-name { font-family: var(--font-heading); font-size: 19px; line-height: 1.2; }
+.fq-index-count { font-size: 13.5px; font-weight: 600; color: #6B4655; }
+.fq-index-go {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    color: #B8185F;
+    box-shadow: inset 0 0 0 1px #EADBD3;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.fq-index-link:hover .fq-index-go { background: #B8185F; color: #FFFFFF; transform: translateY(2px); }
+
+/* ── Two groups as a split: words on one side, answers on the other ───── */
+.fq-seekers { background: #FFFFFF; }
+.fq-employers { background: #DCEFE3; }
+.fq-employers .fq-h2 em { color: #23704E; }
+.fq-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas: "side qa";
+    gap: clamp(30px, 5vw, 88px);
+    align-items: start;
+}
+.fq-split--flip { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); grid-template-areas: "qa side"; }
+.fq-split > .fq-side { grid-area: side; }
+.fq-split > .fq-qa { grid-area: qa; }
+.fq-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.fq-side-mat {
+    width: clamp(100px, 9vw, 128px);
+    aspect-ratio: 1 / 1;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FBE3EC;
+    --bi-wash: #FFFFFF;
+}
+.fq-side-mat .bi { width: 64%; height: 64%; }
+
+/* The guides for job seekers: ruled links, each with a round arrow. */
+.fq-guides { width: 100%; max-width: 480px; margin-top: 12px; }
+.fq-guides-label { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #6B4655; }
+.fq-guides ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid #EADBD3; }
+.fq-guides li { border-top: 1px solid #EADBD3; }
+.fq-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 6px;
+    color: #3A1626;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+.fq-guide:hover { color: #9C134F; }
+.fq-guide:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 12px; }
+.fq-guide-go {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FBE3EC;
+    color: #B8185F;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.fq-guide:hover .fq-guide-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
+
+/* The employer drawing in an arch on a cream mat (4:5, so 40%). */
+.fq-arch {
+    position: relative;
+    width: clamp(220px, 20vw, 300px);
+    aspect-ratio: 4 / 5;
+    margin-top: 12px;
+    border-radius: 50% 50% 28px 28px / 40% 40% 28px 28px;
+    overflow: hidden;
+    background: #FFF8F2;
+    box-shadow: 0 22px 44px rgba(35, 112, 78, 0.14);
+}
+.fq-arch img { box-sizing: border-box; padding: 20% 6% 6%; object-fit: contain; object-position: center bottom; }
+
+/* ── Four more groups: one bento of tinted panels on cream ────────────── */
+.fq-topics { background: #FFF8F2; }
+.fq-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(16px, 1.8vw, 26px);
+}
+.fq-panel {
+    min-width: 0;
+    padding: clamp(24px, 3vw, 46px);
+    border-radius: var(--be-radius-frame);
+}
+.fq-panel--career { grid-column: span 7; background: #FFFFFF; box-shadow: var(--be-shadow-card); }
+.fq-panel--salary { grid-column: span 5; background: #FFDCC6; }
+.fq-panel--scope { grid-column: span 5; background: #FBE3EC; }
+.fq-panel--general { grid-column: span 7; background: #DCEFE3; }
+.fq-panel--general .fq-h2 em { color: #23704E; }
+.fq-panel-head { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.fq-panel-mat {
+    flex: 0 0 auto;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+}
+.fq-panel--career .fq-panel-mat { background: #FBE3EC; --bi-wash: #FFFFFF; }
+.fq-panel-titles { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fq-h2--panel { font-size: clamp(30px, 2.6vw, 42px); line-height: 1.05; }
+
+/* page-rise-in: a panel comes up a short way as it enters the screen. */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .fq-panel {
+            animation: fq-rise-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 80%;
+        }
+    }
+}
+@keyframes fq-rise-in {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ── The questions (FAQAccordion, restyled in place) ──────────────────── */
+.fq-qa { --fq-rule: #EADBD3; --fq-open: #FFF8F2; --fq-mark: #FBE3EC; --fq-lift: 22px; min-width: 0; }
+.fq-employers .fq-qa, .fq-panel--general .fq-qa { --fq-rule: #BCD9C7; --fq-open: #FFFFFF; --fq-mark: #FFFFFF; }
+.fq-panel--salary .fq-qa { --fq-rule: #EFC0A3; --fq-open: #FFFFFF; --fq-mark: #FFFFFF; }
+.fq-panel--scope .fq-qa { --fq-rule: #EDBFD0; --fq-open: #FFFFFF; --fq-mark: #FFFFFF; }
+.fq-qa > div > div { border-color: var(--fq-rule); transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.fq-qa > div > div:first-child { border-top: 1px solid var(--fq-rule); }
+.fq-qa > div > div:last-child { border-bottom: 1px solid var(--fq-rule); }
+/* The open question lifts onto a card of its own. */
+.fq-qa > div > div:has(> button[aria-expanded="true"]) {
+    margin: 10px calc(-1 * var(--fq-lift));
+    padding: 0 var(--fq-lift) 4px;
+    border-color: transparent;
+    border-radius: 26px;
+    background: var(--fq-open);
+    box-shadow: 0 18px 40px rgba(58, 22, 38, 0.10);
+}
+.fq-qa button[aria-controls^="faq-answer-"] {
+    min-height: 74px;
+    padding: 14px 0;
+    gap: 18px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(18px, 1.4vw, 21px);
+    line-height: 1.3;
+    color: #3A1626;
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+.fq-qa button[aria-controls^="faq-answer-"]:hover,
+.fq-qa button[aria-controls^="faq-answer-"]:focus { color: #9C134F; }
+.fq-qa button[aria-controls^="faq-answer-"]:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; border-radius: 14px; }
+.fq-qa button[aria-controls^="faq-answer-"] > svg {
+    width: 42px;
+    height: 42px;
+    padding: 11px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--fq-mark);
+    color: #B8185F;
+    transition: rotate 0.3s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.fq-qa button[aria-expanded="true"] > svg { background: #B8185F; color: #FFFFFF; }
+.fq-qa [id^="faq-answer-"] { max-height: none; overflow: visible; }
+.fq-qa [id^="faq-answer-"] > div {
+    max-width: 68ch;
+    padding: 0 60px 22px 0;
+    font-size: 16px;
+    line-height: 1.68;
+    color: #4E3440;
+}
+/* faq-rise: the answer floats up into place as its question opens. */
+@media (prefers-reduced-motion: no-preference) {
+    .fq-qa [id^="faq-answer-"] > div { animation: fq-answer-rise 480ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes fq-answer-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ── Still have questions: the one berry band ─────────────────────────── */
+.fq-ask { background: #B8185F; color: #FFF8F2; }
+.fq-ask-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(28px, 4.4vw, 72px);
+}
+.fq-ask-mat {
+    width: clamp(150px, 14vw, 210px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50% 50% 50% 12%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFF8F2;
+}
+.fq-ask-mat .bi { width: 54%; height: 54%; }
+.fq-ask .fq-h2 { color: #FFF8F2; }
+.fq-ask .fq-h2 em { color: #FFDCC6; }
+.fq-ask-lede { margin: 16px 0 0; max-width: 40em; font-size: 17.5px; line-height: 1.6; color: #FBE3EC; }
+.fq-ask-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.fq-ask-email,
+.fq-ask-contact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 10px 28px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* The primary key on berry: a cream pill with its keycap edge. */
+.fq-ask-email {
+    background: #FFF8F2;
+    color: #3A1626;
+    box-shadow: 0 3px 0 #7E0F40, 0 16px 30px rgba(58, 22, 38, 0.26);
+}
+.fq-ask-email:hover { background: #FFFFFF; transform: translateY(-2px); }
+.fq-ask-email:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 8px 16px rgba(58, 22, 38, 0.22); }
+.fq-ask-contact { border: 1px solid rgba(255, 248, 242, 0.72); color: #FFF8F2; }
+.fq-ask-contact:hover { background: rgba(255, 248, 242, 0.12); transform: translateY(-2px); }
+.fq-ask-email:focus-visible,
+.fq-ask-contact:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
+
+/* ── Narrower screens ─────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+    .fq-hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "title" "wall" "index";
+        grid-template-rows: auto;
+    }
+    .fq-wall { width: min(100%, 500px); }
+    .fq-split, .fq-split--flip { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "qa"; }
+    .fq-employers .fq-side {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "title arch" "count arch";
+        align-items: end;
+        column-gap: 24px;
+        width: 100%;
+    }
+    .fq-employers .fq-side > h2 { grid-area: title; }
+    .fq-employers .fq-side > .fq-count { grid-area: count; align-self: start; }
+    .fq-employers .fq-arch { grid-area: arch; width: 200px; margin-top: 0; }
+    .fq-panel--career, .fq-panel--salary, .fq-panel--scope, .fq-panel--general { grid-column: 1 / -1; }
+}
+/* Phone: one column, the pictures left out (data-phone-hide). */
+@media (max-width: 760px) {
+    .fq-index ul { grid-template-columns: minmax(0, 1fr); }
+    .fq-index-link { min-height: 72px; padding: 10px 6px; }
+    .fq-employers .fq-side { display: flex; }
+    .fq-side-mat { width: 88px; }
+    .fq-qa { --fq-lift: 14px; }
+    .fq-qa [id^="faq-answer-"] > div { padding-right: 0; }
+    .fq-panel { padding: 22px 18px; border-radius: 26px; }
+    .fq-panel-head { gap: 14px; }
+    .fq-panel-mat { width: 64px; height: 64px; }
+    .fq-panel-mat .bi { width: 44px; height: 44px; }
+    .fq-ask-inner { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+    .fq-ask-mat { width: 112px; }
+    .fq-ask-actions { width: 100%; }
+    .fq-ask-email, .fq-ask-contact { flex: 1 1 100%; }
+}
+
+/* ── Off switches ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .fq-index-link, .fq-index-go, .fq-guide, .fq-guide-go, .fq-qa > div > div,
+    .fq-qa button[aria-controls^="faq-answer-"], .fq-qa button[aria-controls^="faq-answer-"] > svg,
+    .fq-ask-email, .fq-ask-contact { transition: none; }
+    .fq-index-link:hover .fq-index-go, .fq-guide:hover .fq-guide-go,
+    .fq-ask-email:hover, .fq-ask-email:active, .fq-ask-contact:hover { transform: none; }
+}
+@media print {
+    .fq-h1 em::before, .fq-qa [id^="faq-answer-"] > div { animation: none; }
+    .fq-panel { animation: none; opacity: 1; transform: none; box-shadow: none; }
+    .fq-hero-inner > div[data-phone-hide], .fq-arch, .fq-ask-mat { display: none; }
+    .fq-ask { background: #FFFFFF; color: #3A1626; }
+    .fq-ask .fq-h2, .fq-ask .fq-h2 em, .fq-ask-lede { color: #3A1626; }
+}
