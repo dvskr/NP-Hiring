@@ -154,6 +154,10 @@
 .jl-actions > .ja-btn {
   width: 100%;
 }
+/* A notice above the actions already keeps its own space below it. */
+.ja-notice + .jl-actions {
+  margin-top: 0;
+}
 .ja-btn.jl-btn--danger {
   color: var(--be-berry-hover);
 }
@@ -252,10 +256,13 @@
   line-height: 1.35;
   color: var(--be-ink);
 }
+/* The mark and the pill keep to the right, on the name's line or, on a
+   narrow phone, on the line under it. */
 .jl-pref__end {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
 }
 .jl-pref__mark {
   flex: 0 0 auto;

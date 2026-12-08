@@ -39,6 +39,7 @@ const LETTER = 'app/job-alerts/Letter.tsx';
 const LETTER_SHEET = 'app/job-alerts/letter.css';
 const ALERT_UNSUB = 'app/job-alerts/unsubscribe/page.tsx';
 const ALERT_CONFIRMED = 'app/job-alerts/confirmed/page.tsx';
+const EMAIL_PREFS = 'app/email-preferences/page.tsx';
 
 /** The palette's hex values, read from the tokens in app/globals.css. */
 const TOKENS = new Map(
@@ -319,9 +320,12 @@ describe('/job-alerts/manage in Berry Editorial (enhancement pass)', () => {
 const escapeRe = (s: string): string => s.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
 
 /** The old grey card's look: tailwind greys, pinks, reds, greens and ambers, inline styles. */
-function expectOldCardGone(tsx: string): void {
+function expectOldCardGone(source: string): void {
+    // bg-gray-50 stays only as the preference rows' journey hook, which
+    // letter.css paints cream (.jl-pref.bg-gray-50).
+    const tsx = source.replaceAll('className="bg-gray-50 jl-pref"', '');
     expect(tsx).not.toMatch(/style=\{\{/);
-    expect(tsx).not.toMatch(/\b(?:bg|text|border|from|to)-(?:gray|pink|red|green|amber|blue|teal)-\d{2,3}\b/);
+    expect(tsx).not.toMatch(/\b(?:bg|text|border|from|to)-(?:gray|pink|red|green|amber|yellow|blue|teal)-\d{2,3}\b/);
     expect(tsx).not.toMatch(/\b(?:min-h-screen|rounded-(?:lg|xl|full)|shadow-(?:sm|md|lg))\b/);
     // Every spinner rests when motion is unwelcome (letter.css .jl-spin).
     expect((tsx.match(/animate-spin/g) ?? []).length).toBe((tsx.match(/animate-spin jl-spin/g) ?? []).length);
@@ -475,5 +479,53 @@ describe('/job-alerts/confirmed in Berry Editorial (enhancement pass)', () => {
     it('drops the clay card', () => {
         expectOldCardGone(tsx);
         expect(tsx).not.toMatch(/clayCard|linear-gradient|#1A2E35|#4A5568|font-lora|CheckCircle2|AlertCircle/);
+    });
+});
+
+describe('/email-preferences in Berry Editorial (enhancement pass)', () => {
+    const tsx = readCode(EMAIL_PREFS);
+
+    it('answers with the letter: the mail on blush for the settings, the question on apricot for a bad link', () => {
+        expect(tsx).toMatch(/^'use client'/);
+        expect(tsx).toContain("import Letter from '../job-alerts/Letter';");
+        expect(tsx).not.toMatch(/from '@\/components\/berry\/BerryIcon'/);
+        expect(tsx.match(/<h1 /g)).toHaveLength(2);
+        expect(tsx).toMatch(/tone="apricot"\s+art=\{<BerryIconSvg size=\{72\}>\{question\}<\/BerryIconSvg>\}\s+heading=\{<h1 className="jl-h1">Invalid Link<\/h1>\}/);
+        expect(tsx).toMatch(/tone="blush"\s+art=\{<BerryIconSvg size=\{72\}>\{mail\}<\/BerryIconSvg>\}\s+heading=\{\s*<div>\s*<h1 className="jl-h1">Email Preferences<\/h1>\s*<p className="jl-sub">\{preferences\?\.email\}<\/p>/);
+        expect(tsx).toMatch(/<p className="jl-wait" role="status">[\s\S]*?Loading your preferences\.\.\./);
+        expect(tsx).toMatch(/<Link href="\/#subscribe" className="ja-btn ja-btn--berry">\s*Sign Up for Alerts/);
+        expect(tsx).toMatch(/<Link href="\/" className="jl-text-link">\s*Go to Homepage/);
+    });
+
+    it('keeps each preference a bg-gray-50 row with exactly one pill, berry to subscribe and quiet to unsubscribe', () => {
+        // tests/e2e/journeys/messaging-alerts.spec.ts finds each row by
+        // div.bg-gray-50 and its name, then reads its one button.
+        const row = tsx.slice(tsx.indexOf('function PrefRow'), tsx.indexOf('function WaitLetter'));
+        expect(row).toContain('<div className="bg-gray-50 jl-pref">');
+        expect(row.match(/<button/g)).toHaveLength(1);
+        expect(row).toContain('type="button"');
+        expect(row).toContain("className={on ? 'ja-btn ja-btn--quiet' : 'ja-btn ja-btn--berry'}");
+        expect(row).toContain("{on ? 'Unsubscribe' : 'Subscribe'}");
+        expect(row).toContain('aria-describedby={id}');
+        const rows: Array<[string, string, string]> = [
+            ['Weekly Job Alerts', '!!preferences?.isSubscribed', 'handleToggleSubscription'],
+            ['Monthly Newsletter', '!!preferences?.newsletterOptIn', 'handleToggleNewsletter'],
+            ['Profile Completion Nudges', 'preferences?.preferences?.profileNudge ?? true', "() => handleTogglePreference('profileNudge')"],
+            ['Saved Job Reminders', 'preferences?.preferences?.savedJobReminder ?? true', "() => handleTogglePreference('savedJobReminder')"],
+        ];
+        for (const [name, on, toggle] of rows) {
+            const wired = new RegExp(String.raw`name="${escapeRe(name)}"\s+on=\{${escapeRe(on)}\}\s+disabled=\{updating\}\s+onToggle=\{${escapeRe(toggle)}\}`);
+            expect(tsx, name).toMatch(wired);
+        }
+        expect(tsx.match(/<PrefRow\b/g)).toHaveLength(4);
+        expect(tsx).toMatch(/\{\(preferences\?\.isSubscribed \|\| preferences\?\.newsletterOptIn\) && \(\s*<div className="jl-actions">\s*<button\s+type="button"\s+onClick=\{handleToggleSubscription\}\s+disabled=\{updating\}\s+className="ja-btn ja-btn--quiet jl-btn--danger"\s*>\s*Unsubscribe from All Emails/);
+        expect(tsx).toContain('<div role="status" className="ja-notice ja-notice--ok">');
+        expect(tsx).toContain('<div role="alert" className="ja-notice ja-notice--error">');
+        expect(tsx).toMatch(/<Link href="\/jobs" className="ja-row-link">\s*Browse Jobs\s*<span className="ja-arrow" aria-hidden="true">/);
+    });
+
+    it('drops the old grey card', () => {
+        expectOldCardGone(tsx);
+        expect(tsx).not.toMatch(/AlertTriangle|text-yellow-500|→/);
     });
 });
