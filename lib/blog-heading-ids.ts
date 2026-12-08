@@ -16,7 +16,7 @@ export function headingSlug(text: string): string {
 /**
  * Returns a function that gives each heading of one document an id no other
  * heading in it has. A heading with no letters or digits is "section", as on
- * PMHNP Hiring.
+ * the sister board this allocator was ported from.
  */
 export function createHeadingIdAllocator(): (text: string) => string {
     const used = new Set<string>();
