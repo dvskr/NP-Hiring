@@ -396,6 +396,13 @@
 .sgx-pay-wide .slr-table tbody tr:hover { background: rgba(255, 255, 255, 0.55); }
 .sgx-pay-wide .slr-table tbody :is(th, td) { border-bottom-color: #C3E0CD; }
 .sgx-pay-name { display: block; }
+/* Two cards share a row from 1024px, so inside a card the names, the column
+   heads and the "middle half" line wrap: the table fits its card instead of
+   scrolling sideways. The figures themselves stay on one line. */
+.sgx-pay-card .slr-table thead th,
+.sgx-pay-card .slr-table tbody th,
+.sgx-pay-card .slr-table .slr-small { white-space: normal; }
+.sgx-pay-scroll { overflow-x: auto; }
 /* A row's median as a share of the highest median in its table. */
 .sgx-pay-bar {
     display: block;
@@ -697,7 +704,8 @@
     line-height: 1.62;
     color: #6B4655;
 }
-.sgx-sources a { color: #4E3440; text-underline-offset: 3px; }
+/* Underlined, so the links do not rely on colour alone inside the sentence. */
+.sgx-sources a { color: #4E3440; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .sgx-sources a:hover { color: #B8185F; }
 .sgx-related {
     margin: 12px 0 0;

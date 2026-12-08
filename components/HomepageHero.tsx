@@ -415,7 +415,10 @@ const HERO_CSS = `
     .bh-field, .bh-field + .bh-sep + .bh-field { flex: 1 1 100%; padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .bh-role-word, .hw-arch.is-cycling .hw-scene { animation: none; }
+    /* The :first-child rules name their own animation, so they are listed too:
+       without them the first word keeps a zero-length animation. */
+    .bh-role-word, .bh-role-word:first-child,
+    .hw-arch.is-cycling .hw-scene, .hw-arch.is-cycling .hw-scene:first-child { animation: none; }
     .bh-go, .bh-arrow, .bh-search, .bh-spec a { transition: none; }
     .bh-go:hover, .bh-go:active, .bh-go:hover .bh-arrow { transform: none; }
 }

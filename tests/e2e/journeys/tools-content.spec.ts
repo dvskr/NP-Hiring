@@ -1350,7 +1350,9 @@ test.describe('/salary-guide', () => {
         await gotoOk(page, '/salary-guide');
         await expect(page.locator('h1')).toContainText(/Salary/);
         await expect(page.getByText(/BLS OEWS/).first()).toBeVisible();
-        await expect(page.getByText(/Sources: BLS OEWS/)).toBeVisible();
+        // A print-only line (.sgx-pdf-sources) repeats the sources, so the on-screen line is found by its test id.
+        await expect(page.getByTestId('salary-provenance')).toBeVisible();
+        await expect(page.getByTestId('salary-provenance')).toContainText('Sources: BLS OEWS');
         await expect(page.getByText(/own editorial estimate/).first()).toBeVisible();
         await expect(page.getByText(/Fewer than 5 qualifying postings \(or fewer than 3 employers\), so the sample is too small/)).toBeVisible();
         // The sub-gate list names states with a raw count only — no dollar figure next to them.
@@ -1563,7 +1565,8 @@ test.describe('/compare', () => {
             await expect(page.getByRole('heading', { name: 'How we verified this page' })).toBeVisible();
             // Every "pages reviewed" citation is an external, absolute URL, and the competitor
             // gets its own "does better" section (the honesty contract of the page).
-            const reviewed = page.locator('h2:has-text("How we verified this page")').locator('xpath=following-sibling::ul[1]//a');
+            // The list sits in the section the heading names (Berry layout: heading and list in separate columns).
+            const reviewed = page.getByRole('region', { name: 'How we verified this page' }).locator('ul a');
             expect(await reviewed.count()).toBeGreaterThan(0);
             for (const href of await reviewed.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href') ?? ''))) {
                 expect(href, 'reviewed page citation').toMatch(/^https?:\/\//);

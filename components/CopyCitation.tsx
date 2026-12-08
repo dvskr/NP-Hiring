@@ -12,7 +12,7 @@ type CopyState = 'idle' | 'copied' | 'manual';
 
 const NOTES: Record<CopyState, string> = {
     idle: '',
-    copied: 'Citation copied.',
+    copied: 'Copied!',
     manual: 'Your browser blocked copying, so the citation is selected: copy it with your keyboard.',
 };
 

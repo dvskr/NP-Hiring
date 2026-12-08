@@ -38,9 +38,11 @@ function GroupTable({ group, wide = false }: { group: Group; wide?: boolean }) {
     const top = rows.reduce((max, row) => Math.max(max, row.median ?? 0), 0);
     return (
         <div id={group.id} className={wide ? 'sgx-pay-card sgx-pay-wide' : 'sgx-pay-card'}>
-            <h3 className="sgx-pay-title">{group.title}</h3>
+            <h3 id={`${group.id}-title`} className="sgx-pay-title">{group.title}</h3>
             {rows.length > 0 ? (
-                <div style={{ overflowX: 'auto' }}>
+                // Named and focusable, so a keyboard can scroll the table if a
+                // large text size makes it wider than its card.
+                <div className="sgx-pay-scroll" role="region" aria-labelledby={`${group.id}-title`} tabIndex={0}>
                     <table className="phone-fit phone-fit-flush slr-table">
                         <thead>
                             <tr>

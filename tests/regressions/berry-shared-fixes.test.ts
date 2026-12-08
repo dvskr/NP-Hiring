@@ -16,6 +16,15 @@
  *      wide and the whole wall tall, so it is drawn as wide as the wall. Its
  *      sizes asked for the arch's width (380px on a 580px wall), so the
  *      browser fetched a picture about a third too small and it read soft.
+ *   5. Under reduced motion the home hero's first rotating word still ran a
+ *      zero-length animation: its :first-child rule names its own animation
+ *      and outranks the plain selector the reduced-motion block listed.
+ *   6. On /salary-guide the side pay tables were wider than their cards from
+ *      1024px to 1280px and scrolled sideways in a region a keyboard could
+ *      not reach. Inside a card the names and heads now wrap, and the scroll
+ *      region is named and focusable for large text sizes.
+ *   7. The "Other sources" links on /salary-guide differed from the sentence
+ *      around them by colour alone; they are underlined.
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -90,5 +99,76 @@ describe("the specialty guide's hero scene", () => {
         expect(sizes).toContain(`(max-width: 760px) ${phone}px`);
         expect(sizes).toContain(`(max-width: 1023px) ${tablet}px`);
         expect(sizes.endsWith(`, ${base}px`)).toBe(true);
+    });
+});
+
+interface CssRule {
+    selectors: string[];
+    body: string;
+    /** The at-rule preludes around the rule, outermost first. */
+    within: string[];
+}
+
+/** The innermost rules of a style sheet, with the at-rules that hold them. */
+function cssRules(css: string): CssRule[] {
+    const rules: CssRule[] = [];
+    const stack: string[] = [];
+    let start = 0;
+    for (let i = 0; i < css.length; i += 1) {
+        if (css[i] === '}') {
+            stack.pop();
+            start = i + 1;
+            continue;
+        }
+        if (css[i] !== '{') continue;
+        const prelude = css.slice(start, i).trim();
+        const close = css.indexOf('}', i);
+        const nextOpen = css.indexOf('{', i + 1);
+        if (nextOpen !== -1 && nextOpen < close) {
+            stack.push(prelude);
+            start = i + 1;
+            continue;
+        }
+        rules.push({ selectors: prelude.split(',').map((s) => s.trim()), body: css.slice(i + 1, close), within: [...stack] });
+        i = close;
+        start = close + 1;
+    }
+    return rules;
+}
+
+describe('the home hero under reduced motion', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'components/HomepageHero.tsx'), 'utf8');
+    const css = (/const HERO_CSS = `([\s\S]*?)\r?\n`;/.exec(src)?.[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = cssRules(css);
+    const REDUCE = '@media (prefers-reduced-motion: reduce)';
+    const NO_PREFERENCE = '@media (prefers-reduced-motion: no-preference)';
+
+    it('stops every animation the hero names, including rules that name their own', () => {
+        const stopped = rules.filter((r) => r.within.includes(REDUCE) && /animation:\s*none/.test(r.body)).flatMap((r) => r.selectors);
+        const named = rules.filter(
+            (r) =>
+                !r.within.some((w) => w.startsWith('@keyframes') || w === REDUCE || w === NO_PREFERENCE) &&
+                /animation(-name)?:\s*(?!none)/.test(r.body),
+        );
+        expect(named.map((r) => r.selectors.join(', '))).toContain('.bh-role-word:first-child');
+        expect(named.flatMap((r) => r.selectors).filter((s) => !stopped.includes(s))).toEqual([]);
+    });
+});
+
+describe('the advertised pay tables on /salary-guide', () => {
+    it('fit their cards, and a keyboard can reach one that a large text size widens', () => {
+        const tsx = readCode('app/salary-guide/advertised-pay-section.tsx');
+        expect(tsx).toContain('<h3 id={`${group.id}-title`} className="sgx-pay-title">');
+        expect(tsx).toContain('<div className="sgx-pay-scroll" role="region" aria-labelledby={`${group.id}-title`} tabIndex={0}>');
+        expect(tsx).not.toContain("overflowX: 'auto'");
+        const css = readCode('app/salary-guide/salary-guide.css');
+        expect(css).toMatch(
+            /\.sgx-pay-card \.slr-table thead th,\s*\.sgx-pay-card \.slr-table tbody th,\s*\.sgx-pay-card \.slr-table \.slr-small \{ white-space: normal; \}/,
+        );
+        expect(css).toContain('.sgx-pay-scroll { overflow-x: auto; }');
+    });
+
+    it('underline the source links, so they do not rely on colour alone', () => {
+        expect(readCode('app/salary-guide/salary-guide.css')).toMatch(/\.sgx-sources a \{[^}]*text-decoration: underline;/);
     });
 });
