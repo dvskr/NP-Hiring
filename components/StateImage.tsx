@@ -86,7 +86,7 @@ const STATE_DIORAMA_BG: Readonly<Record<string, string>> = {
     'alaska': '#DD9F9B',
     'arizona': '#D39189',
     'arkansas': '#E4A29A',
-    'california': '#E0A4A1',
+    'california': '#E8AFAB',
     'colorado': '#E0A19A',
     'connecticut': '#E39D96',
     'delaware': '#E1A69E',
