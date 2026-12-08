@@ -91,6 +91,10 @@ const AI_APPS_CSS = `
     gap: clamp(16px, 2vw, 28px);
     align-items: start;
 }
+/* Both cards are white, as every card on a tinted band of the trust pages
+   is (the form on /contact, the quotes on /testimonials, the citation on
+   /press, the table on /editorial-policy); a cream second card beside the
+   white one looked like a mistake. */
 .ai-card {
     min-width: 0;
     padding: clamp(24px, 2.6vw, 40px);
@@ -101,7 +105,6 @@ const AI_APPS_CSS = `
     line-height: 1.7;
     color: #4E3440;
 }
-.ai-card + .ai-card { background: #FFF8F2; }
 .ai-card > p { margin: 14px 0 0; }
 .ai-card > h2 + p { margin-top: 20px; }
 .ai-url {
@@ -152,12 +155,16 @@ const AI_APPS_CSS = `
 }
 
 /* ── Example prompts: speech bubbles that wrap ── */
+/* Each bubble keeps its own height: a row of flex items stretches to its
+   tallest, which drew a one-line prompt beside a two-line one as a tall
+   bubble with an empty foot. */
 .ai-prompts {
     list-style: none;
     margin: clamp(24px, 2.6vw, 40px) 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
     gap: 14px 16px;
 }
 .ai-prompts > li {
@@ -212,14 +219,18 @@ const AI_APPS_CSS = `
 .ai-close section { min-width: 0; }
 .ai-close .tr-prose { margin-top: 18px; font-size: 16.5px; }
 
+/* Below 1024 the band ends as /press and /editorial-policy do: the mat on
+   the left, the two notes one under the other beside it. A phone leaves the
+   mat out (data-phone-hide) and sets the notes full width. */
 @media (max-width: 1023px) {
-    .ai-close { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ai-close-mat { display: none; }
+    .ai-close { grid-template-columns: auto minmax(0, 1fr); }
+    .ai-close-mat { grid-row: span 2; }
 }
 @media (max-width: 900px) {
-    .ai-does, .ai-connect, .ai-split, .ai-close { grid-template-columns: minmax(0, 1fr); }
+    .ai-does, .ai-connect, .ai-split { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
+    .ai-close { grid-template-columns: minmax(0, 1fr); }
     .ai-statement { text-align: left; align-items: flex-start; }
     .ai-prompts > li { font-size: 16px; }
 }
@@ -440,8 +451,8 @@ export default function AiAppsPage() {
 
             <div className="tr-band tr-g-berry tr-last">
                 <div className="tr-in ai-close">
-                    {/* Decorative: left out below 1024 pixels. */}
-                    <div className="tr-mat ai-close-mat" aria-hidden="true">
+                    {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                    <div className="tr-mat ai-close-mat" aria-hidden="true" data-phone-hide="">
                         <BerryIcon name="shield" size={120} />
                     </div>
                     <section id="privacy" className="ai-anchor" aria-labelledby="privacy-heading">

@@ -136,14 +136,17 @@ const PRESS_CSS = `
     font-size: 13.5px;
     color: #74505F;
 }
+/* A column's head starts where its cells' words start: 12px in, as the
+   cells are, and the first column flush. */
 .pr-table thead th {
-    padding: 0 12px 12px 0;
+    padding: 0 12px 12px;
     border-bottom: 1px solid #EADBD3;
     text-align: left;
     font-size: 13.5px;
     font-weight: 700;
     color: #74505F;
 }
+.pr-table thead th:first-child { padding-left: 0; }
 .pr-table tbody tr { border-bottom: 1px solid #EADBD3; }
 .pr-table tbody th {
     padding: 16px 16px 16px 0;
@@ -360,8 +363,15 @@ const PRESS_CSS = `
 .pr-contact-mat { width: clamp(110px, 11vw, 168px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
 .pr-contact .tr-prose { margin-top: 20px; font-size: 16.5px; }
 
+/* Three brand files need 598px to stand in a row (three of 190px and two
+   gaps), and beside the company facts their column only reaches that at
+   about 1180px. Below 1200px the two stack, as they do below 1024, so the
+   files never fall two and one. */
+@media (max-width: 1199px) {
+    .pr-pair { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 1023px) {
-    .pr-figures, .pr-pair { grid-template-columns: minmax(0, 1fr); }
+    .pr-figures { grid-template-columns: minmax(0, 1fr); }
     .pr-side { padding-left: 0; padding-top: 32px; border-left: 0; border-top: 1px solid #EADBD3; }
 }
 @media (max-width: 900px) {
@@ -369,7 +379,14 @@ const PRESS_CSS = `
     .pr-rules > li { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-    .pr-tiles { grid-template-columns: minmax(0, 1fr); }
+    .pr-tiles, .pr-assets { grid-template-columns: minmax(0, 1fr); }
+    /* A phone stacks the table (phone-stack, app/phone-layout.css) into
+       blocks, and a caption that is a block stands where it is written:
+       above the first row, which left the last row's hairline against the
+       side column's rule. As a column of flex items the caption goes back
+       under the rows, where a wider screen sets it. */
+    .phone-stack.pr-table { display: flex; flex-direction: column; }
+    .pr-table caption { order: 1; }
     .pr-rules > li { padding-left: 38px; }
     .pr-rules > li::before { width: 18px; height: 18px; top: 32px; }
     .pr-contact { grid-template-columns: minmax(0, 1fr); }

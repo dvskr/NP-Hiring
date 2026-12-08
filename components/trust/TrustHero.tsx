@@ -29,7 +29,7 @@ export type TrustGround = 'cream' | 'white' | 'blush' | 'leaftint' | 'apricot' |
 export type TrustHeroArt =
     /** A lifted scene (public/images/berry/scenes) that fills the arch and loses its sides. */
     | { kind: 'scene'; src: string; alt: string; focus?: 'left' | 'center' | 'right' }
-    /** A step drawing (public/images/berry/steps), shown whole at the foot of the arch. */
+    /** A step drawing (public/images/berry/steps), shown whole, a little below the middle of the arch. */
     | { kind: 'drawing'; src: string; alt: string }
     /** A large drawing of the icon family, on the arch's own mat. */
     | { kind: 'icon'; icon: ReactNode };
@@ -134,9 +134,13 @@ const HERO_CSS = `
 .trh-scene { object-fit: cover; object-position: center bottom; }
 .trh-scene--left { object-position: 30% bottom; }
 .trh-scene--right { object-position: 62% bottom; }
+/* A square drawing in an arch half again as tall as it is wide. Set at the
+   foot it left the dome empty, two fifths of the arch; at 70% it sits a
+   little below the middle, where the large icon sits on /editorial-policy
+   and the step drawings sit in the home page's arches. */
 .trh-drawing {
     object-fit: contain;
-    object-position: center bottom;
+    object-position: center 70%;
     box-sizing: border-box;
     padding: 0 7% 9%;
 }

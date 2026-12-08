@@ -26,6 +26,12 @@ interface ContactFormData {
    on leaf tint (5.0:1) with #4E3440 words (9.3:1); the error note is #9C134F
    on blush (6.6:1).
 
+   Every field carries be-input beside ct-input: the site's INPUT
+   STANDARDIZATION and INPUT COLORS rules (app/globals.css) skip it. Those
+   rules outweigh one class, so they painted the name and email fields grey,
+   gave every field its shadow and typed the inputs in slate; .ct-input alone
+   now draws them, flat on cream, typed in ink.
+
    Motion (library feedback-tick-draw): the sent note's tick draws itself
    once. Nothing moves under prefers-reduced-motion or in print. */
 const FORM_CSS = `
@@ -200,17 +206,17 @@ export default function ContactForm() {
                 <form onSubmit={handleSubmit(onSubmit)} className="ct-fields">
                     <div>
                         <FieldLabel htmlFor="name">Name</FieldLabel>
-                        <input id="name" type="text" placeholder="Your full name" {...register('name', { required: 'Name is required', minLength: { value: 2, message: 'Name must be at least 2 characters' } })} className="ct-input" aria-invalid={errors.name ? true : undefined} />
+                        <input id="name" type="text" placeholder="Your full name" {...register('name', { required: 'Name is required', minLength: { value: 2, message: 'Name must be at least 2 characters' } })} className="ct-input be-input" aria-invalid={errors.name ? true : undefined} />
                         {errors.name && <p className="ct-field-error">{errors.name.message}</p>}
                     </div>
                     <div>
                         <FieldLabel htmlFor="email">Email</FieldLabel>
-                        <input id="email" type="email" placeholder="your.email@example.com" {...register('email', { required: 'Email is required', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Please enter a valid email' } })} className="ct-input" aria-invalid={errors.email ? true : undefined} />
+                        <input id="email" type="email" placeholder="your.email@example.com" {...register('email', { required: 'Email is required', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Please enter a valid email' } })} className="ct-input be-input" aria-invalid={errors.email ? true : undefined} />
                         {errors.email && <p className="ct-field-error">{errors.email.message}</p>}
                     </div>
                     <div>
                         <FieldLabel htmlFor="subject">Subject</FieldLabel>
-                        <select id="subject" {...register('subject', { required: 'Please select a subject' })} className="ct-input" aria-invalid={errors.subject ? true : undefined}>
+                        <select id="subject" {...register('subject', { required: 'Please select a subject' })} className="ct-input be-input" aria-invalid={errors.subject ? true : undefined}>
                             <option value="">Select a subject...</option>
                             <option value="General Inquiry">General Inquiry</option>
                             <option value="Job Seeker Support">Job Seeker Support</option>
@@ -225,7 +231,7 @@ export default function ContactForm() {
                     </div>
                     <div>
                         <FieldLabel htmlFor="message">Message</FieldLabel>
-                        <textarea id="message" rows={5} placeholder="Tell us how we can help..." {...register('message', { required: 'Message is required', minLength: { value: 10, message: 'Message must be at least 10 characters' } })} className="ct-input" aria-invalid={errors.message ? true : undefined} />
+                        <textarea id="message" rows={5} placeholder="Tell us how we can help..." {...register('message', { required: 'Message is required', minLength: { value: 10, message: 'Message must be at least 10 characters' } })} className="ct-input be-input" aria-invalid={errors.message ? true : undefined} />
                         {errors.message && <p className="ct-field-error">{errors.message.message}</p>}
                     </div>
                     <button type="submit" disabled={isSubmitting} className="tr-btn ct-submit">
