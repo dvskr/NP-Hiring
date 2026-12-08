@@ -12,10 +12,15 @@
  *
  * STYLE: clay (owner decision 2026-09-20), matching the rest of the pSEO
  * family: the CLAY_GROUND page, clay cards, pink eyebrows and Lora
- * headings.
+ * headings. Berry Editorial (2026-12-08) gives the page its hero only: the
+ * H1 and the median sentence beside the lifted cardiology scene in a wall
+ * of palette shapes (specialty-berry.css). Every clay part below it is
+ * kept as it is.
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
+import Image from 'next/image';
+import BerryIcon from '@/components/berry/BerryIcon';
 import { prisma } from '@/lib/prisma';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import SalaryProvenance, { formatStatVintage } from '@/components/SalaryProvenance';
@@ -31,13 +36,13 @@ import {
     CLAY_GROUND,
     CLAY_INK,
     CLAY_MUTED,
-    clayChip,
-    clayFill,
     clayMeta,
 } from '@/components/seo/pseo';
 import { SALARY_SPECIALTY_PAGES } from './specialty-config';
 import { configRange, formatSalary, MIN_LIVE_JOBS } from './specialty-content';
 import { BarChart3, Stethoscope } from 'lucide-react';
+import '../salary-berry.css';
+import './specialty-berry.css';
 
 export const revalidate = 86400; // ISR daily
 
@@ -108,40 +113,48 @@ export default async function SalarySpecialtyIndexPage() {
                 ]}
             />
 
-            {/* Hero */}
-            <section style={{ padding: '72px 16px 40px', textAlign: 'center' }}>
-                <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-                    <span style={{ ...clayChip, background: clayFill(0), gap: '6px' }}>
-                        <Stethoscope size={13} /> Salary by specialty
-                    </span>
-                    <h1
-                        className="font-lora"
-                        style={{
-                            fontSize: 'clamp(1.9rem, 4.5vw, 2.9rem)',
-                            fontWeight: 700,
-                            color: CLAY_INK,
-                            lineHeight: 1.15,
-                            margin: '16px 0 14px',
-                        }}
-                    >
-                        {brand.niche.short} Salary by Specialty
-                    </h1>
-                    <p style={{ fontSize: '16px', color: CLAY_BODY, maxWidth: '620px', margin: '0 auto', lineHeight: 1.65 }}>
-                        The national median across all {brand.niche.short}s is{' '}
-                        <strong>{median.formatted}</strong> per year ({median.source}). The nurse anesthetist and nurse midwife
-                        guides cover neighboring APRN roles, which that median does not include, so
-                        each cites the BLS median for its own occupation instead.
-                    </p>
-                    {/* A4: cited-stat provenance for the median every card
-                        benchmarks against, source and vintage straight from
-                        STAT_SOURCES metadata. Per-card posting counts carry
-                        their own basis inline. */}
-                    <SalaryProvenance cited={[median]} style={{ textAlign: 'center', marginTop: '14px' }} />
+            {/* Hero (Berry Editorial): words left; at the right the lifted
+                cardiology scene in an apricot circle, a blush round with
+                the stethoscope icon, a berry dot and two leaf shapes. No
+                eyebrow above the H1. */}
+            <section className="spx-hero">
+                <div className="slr-inner spx-hero-grid">
+                    <div className="spx-hero-words">
+                        <h1 className="slr-h1">
+                            {brand.niche.short} Salary by <em>Specialty</em>
+                        </h1>
+                        <p className="spx-lead">
+                            The national median across all {brand.niche.short}s is{' '}
+                            <strong>{median.formatted}</strong> per year ({median.source}). The nurse anesthetist and nurse midwife
+                            guides cover neighboring APRN roles, which that median does not include, so
+                            each cites the BLS median for its own occupation instead.
+                        </p>
+                        {/* A4: cited-stat provenance for the median every card
+                            benchmarks against, source and vintage straight from
+                            STAT_SOURCES metadata. Per-card posting counts carry
+                            their own basis inline. */}
+                        <SalaryProvenance cited={[median]} style={{ marginTop: '18px', fontSize: '13px', color: '#6B4655' }} />
+                    </div>
+                    <div className="spx-wall">
+                        <div className="spx-disc">
+                            <Image
+                                src="/images/berry/scenes/cardiology.webp"
+                                alt="Watercolour of a nurse practitioner talking with an older patient beside a heart monitor and a model heart"
+                                fill
+                                priority
+                                sizes="(max-width: 760px) 62vw, (max-width: 1023px) 320px, 380px"
+                            />
+                        </div>
+                        <span className="spx-round"><BerryIcon name="stethoscope" size={96} /></span>
+                        <span className="spx-dot" />
+                        <span className="spx-pill" />
+                        <span className="spx-leaf" />
+                    </div>
                 </div>
             </section>
 
-            {/* Specialty cards */}
-            <section className="sp-index-band">
+            {/* Specialty cards (clay, as they are) */}
+            <section className="sp-index-band spx-after-hero">
                 <div className="sp-index-grid">
                     {SALARY_SPECIALTY_PAGES.map((page, i) => {
                         const range = configRange(page);
