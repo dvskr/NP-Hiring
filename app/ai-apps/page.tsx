@@ -1,7 +1,10 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
-import { Bot, Link2, KeyRound, Send, MessageSquareText, ShieldCheck, LifeBuoy, ListChecks } from 'lucide-react';
+import { ArrowDown, Check } from 'lucide-react';
+import BerryIcon from '@/components/berry/BerryIcon';
+import TrustHero from '@/components/trust/TrustHero';
+import { TRUST_BASE_CSS } from '@/components/trust/trust-styles';
 import { brand } from '@/config/brand';
 import { aiAppListings } from '@/config/ai-apps';
 import { SCOPE_PERMISSIONS, resourceUrl } from '@/lib/mcp/oauth/config';
@@ -20,61 +23,207 @@ export const metadata: Metadata = {
     robots: { index: true, follow: true },
 };
 
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
-};
-const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'underline' };
-const pStyle: React.CSSProperties = { margin: '0 0 10px 0' };
-const ulStyle: React.CSSProperties = { margin: '0 0 10px 0', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '6px' };
-const codeStyle: React.CSSProperties = {
-    display: 'inline-block',
-    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-    fontSize: '13.5px',
-    background: '#F8FAFC',
-    border: '1px solid rgba(0,0,0,0.08)',
-    borderRadius: '8px',
-    padding: '4px 10px',
-    color: '#1A2E35',
-    wordBreak: 'break-all',
-};
+/* Berry Editorial (2026-12-08). Each band its own ground and layout:
+     hero               cream      words and two jumps left, the shape wall
+                                   right, the apply drawing in a leaf arch
+     what it does       white      the first line large across, the other
+                                   four on hairlines two to a row
+     connect            leaf tint  the two connect steps as a pair of cards,
+                                   the connector URL on an ink line in each
+     signing in         apricot    the heading and a key arch on the left,
+                                   the permissions as a ticked list on the right
+     applying           cream      one centred statement under a round mat
+     example prompts    blush      the prompts as speech bubbles that wrap
+     tools              white      the heading, then the table on one card
+     privacy, support   berry      a mat and the two notes side by side, cream
+                                   words, the last band, under the footer
+   Every section keeps its id, so links into the page still land.
+   Static CSS only: no template interpolation in style blocks.
 
-interface SectionProps {
-    id: string;
-    icon: React.ReactNode;
-    title: string;
-    children: React.ReactNode;
+   Contrast: the connector URL is cream on ink (15.1:1); the ticks are leaf on
+   white (5.6:1); a berry prompt bubble's words are white (6.3:1); a "Yes" in
+   the tools table is #9C134F on blush (6.6:1); on the berry band the words
+   are cream (6.0:1). */
+const AI_APPS_CSS = `
+.ai-anchor { scroll-margin-top: 112px; }
+.ai-mat { width: clamp(96px, 9vw, 132px); aspect-ratio: 1 / 1; }
+.ai-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    margin-bottom: clamp(24px, 2.6vw, 40px);
 }
 
-function Section({ id, icon, title, children }: SectionProps) {
-    return (
-        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px', scrollMarginTop: '96px' }}>
-            <div
-                aria-hidden="true"
-                style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: '#FCE7F3',
-                    color: '#BE185D',
-                }}
-            >
-                {icon}
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '4px 0 8px 0' }}>{title}</h2>
-                <div style={{ fontSize: '14px', color: '#4A5568', lineHeight: 1.7 }}>{children}</div>
-            </div>
-        </section>
-    );
+/* ── What it does: a lead line, then four on hairlines ── */
+.ai-does {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(32px, 4vw, 72px);
 }
+.ai-does > li {
+    padding: 20px 0;
+    border-top: 1px solid #EADBD3;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #4E3440;
+}
+.ai-does > li:first-child {
+    grid-column: 1 / -1;
+    padding: 0 0 26px;
+    border-top: 0;
+    max-width: 30em;
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 2.1vw, 32px);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+}
+
+/* ── Connect: a pair of cards ── */
+.ai-connect {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 28px);
+    align-items: start;
+}
+.ai-card {
+    min-width: 0;
+    padding: clamp(24px, 2.6vw, 40px);
+    border-radius: 32px;
+    background: #FFFFFF;
+    box-shadow: 0 24px 60px rgba(35, 112, 78, 0.12);
+    font-size: 16px;
+    line-height: 1.7;
+    color: #4E3440;
+}
+.ai-card + .ai-card { background: #FFF8F2; }
+.ai-card > p { margin: 14px 0 0; }
+.ai-card > h2 + p { margin-top: 20px; }
+.ai-url {
+    display: block;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: #3A1626;
+    color: #FFF8F2;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-all;
+}
+
+/* ── Signing in ── */
+.ai-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(40px, 6vw, 112px);
+}
+.ai-split-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.ai-arch { width: clamp(150px, 15vw, 220px); }
+.ai-split .tr-prose { font-size: 16.5px; }
+.ai-ticks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ai-ticks > li { display: flex; align-items: flex-start; gap: 12px; color: #3A1626; }
+.ai-tick {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #23704E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ── Applying: one centred statement ── */
+.ai-statement { max-width: 860px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.ai-statement > p {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+}
+
+/* ── Example prompts: speech bubbles that wrap ── */
+.ai-prompts {
+    list-style: none;
+    margin: clamp(24px, 2.6vw, 40px) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 16px;
+}
+.ai-prompts > li {
+    max-width: 34em;
+    padding: 16px 22px;
+    border-radius: 26px 26px 26px 8px;
+    background: #FFFFFF;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #3A1626;
+    box-shadow: 0 12px 30px rgba(126, 15, 64, 0.08);
+}
+.ai-prompts > li:nth-child(even) { border-radius: 26px 26px 8px 26px; background: #B8185F; color: #FFFFFF; }
+
+/* ── Tools ── */
+.ai-table-card {
+    margin-top: clamp(24px, 2.6vw, 40px);
+    padding: clamp(18px, 2.2vw, 30px);
+    border: 1px solid #EADBD3;
+    border-radius: 32px;
+    background: #FFF8F2;
+    overflow-x: auto;
+}
+.ai-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.ai-table thead tr { text-align: left; color: #74505F; }
+.ai-table th { padding: 0 12px 12px 0; font-size: 13.5px; font-weight: 700; }
+.ai-table tbody tr { border-top: 1px solid #EADBD3; }
+.ai-table td { padding: 12px 12px 12px 0; vertical-align: top; color: #4E3440; }
+.ai-table td.ai-tool { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; color: #3A1626; white-space: nowrap; }
+.ai-pill {
+    display: inline-block;
+    min-width: 44px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    color: #4E3440;
+}
+.ai-pill--yes { background: #FBE3EC; border-color: #FBE3EC; color: #9C134F; }
+
+/* ── Privacy and support ── */
+.ai-close {
+    display: grid;
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(32px, 4vw, 72px);
+    align-items: start;
+}
+.ai-close-mat { width: clamp(110px, 10vw, 156px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
+.ai-close section { min-width: 0; }
+.ai-close .tr-prose { margin-top: 18px; font-size: 16.5px; }
+
+@media (max-width: 1023px) {
+    .ai-close { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ai-close-mat { display: none; }
+}
+@media (max-width: 900px) {
+    .ai-does, .ai-connect, .ai-split, .ai-close { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+    .ai-statement { text-align: left; align-items: flex-start; }
+    .ai-prompts > li { font-size: 16px; }
+}
+`;
 
 /** The connector's own tools, as it lists them to Claude and ChatGPT. */
 const TOOLS = CANDIDATE_ENDPOINT.tools.map((tool) => ({ name: tool.name, does: tool.title, signIn: tool.auth === 'required' }));
@@ -90,169 +239,239 @@ const EXAMPLE_PROMPTS: readonly string[] = [
 export default function AiAppsPage() {
     const endpoint = resourceUrl('candidate');
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div className="tr-page">
+            <style>{TRUST_BASE_CSS}</style>
+            <style>{AI_APPS_CSS}</style>
             <BreadcrumbSchema
                 items={[
                     { name: 'Home', url: brand.baseUrl },
                     { name: 'AI apps', url: `${brand.baseUrl}/ai-apps` },
                 ]}
             />
-            <article style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: 'clamp(28px, 5vw, 48px) clamp(20px, 5vw, 40px)' }}>
-                <header style={{ marginBottom: '8px' }}>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '6px 14px',
-                            background: '#FCE7F3',
-                            color: '#BE185D',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        <Bot size={14} aria-hidden="true" /> AI apps
+
+            <TrustHero
+                id="ai-apps-heading"
+                pulled
+                heading={<>{brand.name} in <em>Claude and ChatGPT</em></>}
+                art={{
+                    kind: 'drawing',
+                    src: '/images/berry/steps/seeker-step3-v2.webp',
+                    alt: 'Drawing of a woman tapping Apply on a large phone screen as a paper plane flies to an office building',
+                }}
+                arch="leaftint"
+                round={{ ground: 'apricot', icon: <BerryIcon name="sparkle" size={120} /> }}
+                dot="blush"
+                petal="berry"
+            >
+                <p className="trh-lede">
+                    Search {brand.niche.short} and APRN jobs, apply with Easy Apply and follow your applications without
+                    leaving the conversation.
+                </p>
+                <div className="trh-actions">
+                    <a href="#connect-claude" className="tr-btn">
+                        Connect in Claude
+                        <span className="tr-btn__arrow tr-btn__arrow--down" aria-hidden="true"><ArrowDown size={18} strokeWidth={2.4} /></span>
+                    </a>
+                    <a href="#connect-chatgpt" className="tr-btn-quiet">
+                        Connect in ChatGPT
+                    </a>
+                </div>
+            </TrustHero>
+
+            <section id="what-it-does" className="tr-band tr-g-white ai-anchor" aria-labelledby="what-it-does-heading">
+                <div className="tr-in">
+                    <div className="ai-head">
+                        <h2 id="what-it-does-heading" className="tr-h2 tr-rise">
+                            What it <em>does</em>
+                        </h2>
+                        {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                        <div className="tr-mat tr-mat--bubble tr-g-blush ai-mat tr-fade" data-phone-hide="">
+                            <BerryIcon name="checklist" size={96} />
+                        </div>
                     </div>
-                    <h1
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-                            fontWeight: 800,
-                            fontFamily: 'var(--font-lora), Georgia, serif',
-                            color: '#1A2E35',
-                            margin: '0 0 12px 0',
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        {brand.name} in <span style={{ color: '#BE185D' }}>Claude and ChatGPT</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: '#4A5568', margin: 0, lineHeight: 1.7 }}>
-                        Search {brand.niche.short} and APRN jobs, apply with Easy Apply and follow your applications without
-                        leaving the conversation.
-                    </p>
-                </header>
-
-                <Section id="what-it-does" icon={<ListChecks size={20} />} title="What it does">
-                    <ul style={ulStyle}>
-                        <li>Searches every job listed on {brand.name} by specialty, APRN role, place, work mode, schedule and pay.</li>
-                        <li>Shows a job in full, compares two or three side by side, and gives advertised pay and practice authority by state.</li>
-                        <li>Sends Easy Apply applications with the resume on your profile, after you review and agree.</li>
-                        <li>Lists your applications and saved jobs, withdraws an application when you ask, and sets up job alerts.</li>
-                        <li>Finds {brand.name} articles and runs the pay calculators, including W-2 against 1099.</li>
+                    <ul className="ai-does">
+                        <li className="tr-rise">Searches every job listed on {brand.name} by specialty, APRN role, place, work mode, schedule and pay.</li>
+                        <li className="tr-rise">Shows a job in full, compares two or three side by side, and gives advertised pay and practice authority by state.</li>
+                        <li className="tr-rise">Sends Easy Apply applications with the resume on your profile, after you review and agree.</li>
+                        <li className="tr-rise">Lists your applications and saved jobs, withdraws an application when you ask, and sets up job alerts.</li>
+                        <li className="tr-rise">Finds {brand.name} articles and runs the pay calculators, including W-2 against 1099.</li>
                     </ul>
-                </Section>
+                </div>
+            </section>
 
-                <Section id="connect-claude" icon={<Link2 size={20} />} title="Connect in Claude">
-                    {aiAppListings.claude ? (
-                        <p style={pStyle}>
-                            Open the{' '}
-                            <a href={aiAppListings.claude} style={linkStyle} target="_blank" rel="noopener noreferrer">
-                                {brand.name} listing in Claude&apos;s connectors directory
-                            </a>{' '}
-                            and choose Connect.
+            <div className="tr-band tr-g-leaftint">
+                <div className="tr-in ai-connect">
+                    <section id="connect-claude" className="ai-card ai-anchor tr-rise" aria-labelledby="connect-claude-heading">
+                        <h2 id="connect-claude-heading" className="tr-h2 tr-h2--pair">
+                            Connect in <em>Claude</em>
+                        </h2>
+                        {aiAppListings.claude ? (
+                            <p>
+                                Open the{' '}
+                                <a href={aiAppListings.claude} className="tr-link" target="_blank" rel="noopener noreferrer">
+                                    {brand.name} listing in Claude&apos;s connectors directory
+                                </a>{' '}
+                                and choose Connect.
+                            </p>
+                        ) : null}
+                        <p>{aiAppListings.claude ? 'Or add' : 'Add'} a custom connector in Claude with this URL:</p>
+                        <p>
+                            <code className="ai-url">{endpoint}</code>
                         </p>
-                    ) : null}
-                    <p style={pStyle}>{aiAppListings.claude ? 'Or add' : 'Add'} a custom connector in Claude with this URL:</p>
-                    <p style={pStyle}>
-                        <code style={codeStyle}>{endpoint}</code>
-                    </p>
-                </Section>
+                    </section>
 
-                <Section id="connect-chatgpt" icon={<Link2 size={20} />} title="Connect in ChatGPT">
-                    {aiAppListings.chatgpt ? (
-                        <p style={pStyle}>
-                            Open the{' '}
-                            <a href={aiAppListings.chatgpt} style={linkStyle} target="_blank" rel="noopener noreferrer">
-                                {brand.name} listing in ChatGPT
-                            </a>{' '}
-                            and add it.
+                    <section id="connect-chatgpt" className="ai-card ai-anchor tr-rise" aria-labelledby="connect-chatgpt-heading">
+                        <h2 id="connect-chatgpt-heading" className="tr-h2 tr-h2--pair">
+                            Connect in <em>ChatGPT</em>
+                        </h2>
+                        {aiAppListings.chatgpt ? (
+                            <p>
+                                Open the{' '}
+                                <a href={aiAppListings.chatgpt} className="tr-link" target="_blank" rel="noopener noreferrer">
+                                    {brand.name} listing in ChatGPT
+                                </a>{' '}
+                                and add it.
+                            </p>
+                        ) : null}
+                        <p>
+                            {aiAppListings.chatgpt ? 'ChatGPT plans that allow custom MCP servers can also add' : 'ChatGPT plans that allow custom MCP servers can add'}{' '}
+                            the same URL:
                         </p>
-                    ) : null}
-                    <p style={pStyle}>
-                        {aiAppListings.chatgpt ? 'ChatGPT plans that allow custom MCP servers can also add' : 'ChatGPT plans that allow custom MCP servers can add'}{' '}
-                        the same URL:
-                    </p>
-                    <p style={pStyle}>
-                        <code style={codeStyle}>{endpoint}</code>
-                    </p>
-                </Section>
+                        <p>
+                            <code className="ai-url">{endpoint}</code>
+                        </p>
+                    </section>
+                </div>
+            </div>
 
-                <Section id="sign-in" icon={<KeyRound size={20} />} title="Signing in">
-                    <p style={pStyle}>
-                        Searching jobs works without an account. To apply or see your applications, the app asks you to
-                        sign in on a {brand.name} page and approve what it may do:
-                    </p>
-                    <ul style={ulStyle}>
-                        {SCOPE_PERMISSIONS.candidate.map((line) => (
-                            <li key={line}>{line}.</li>
-                        ))}
-                    </ul>
-                    <p style={pStyle}>
-                        You can remove access at any time in <Link href="/settings?tab=account" style={linkStyle}>Settings</Link>,
-                        under Account, in Connected apps.
-                    </p>
-                </Section>
+            <section id="sign-in" className="tr-band tr-g-apricot ai-anchor" aria-labelledby="sign-in-heading">
+                <div className="tr-in ai-split">
+                    <div className="ai-split-side">
+                        <h2 id="sign-in-heading" className="tr-h2 tr-rise">
+                            <em>Signing</em> in
+                        </h2>
+                        {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                        <div className="tr-mat tr-mat--arch tr-g-white ai-arch tr-fade" data-phone-hide="">
+                            <BerryIcon name="key" size={120} />
+                        </div>
+                    </div>
+                    <div className="tr-prose tr-rise">
+                        <p>
+                            Searching jobs works without an account. To apply or see your applications, the app asks you to
+                            sign in on a {brand.name} page and approve what it may do:
+                        </p>
+                        <ul className="ai-ticks">
+                            {SCOPE_PERMISSIONS.candidate.map((line) => (
+                                <li key={line}>
+                                    <span className="ai-tick" aria-hidden="true"><Check size={15} strokeWidth={3} /></span>
+                                    <span>{line}.</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p>
+                            You can remove access at any time in <Link href="/settings?tab=account" className="tr-link">Settings</Link>,
+                            under Account, in Connected apps.
+                        </p>
+                    </div>
+                </div>
+            </section>
 
-                <Section id="applying" icon={<Send size={20} />} title="Applying">
-                    <p style={pStyle}>
+            <section id="applying" className="tr-band tr-g-cream ai-anchor" aria-labelledby="applying-heading">
+                <div className="tr-in ai-statement">
+                    {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                    <div className="tr-mat tr-g-leaftint ai-mat tr-fade" data-phone-hide="">
+                        <BerryIcon name="send" size={96} />
+                    </div>
+                    <h2 id="applying-heading" className="tr-h2 tr-rise">
+                        <em>Applying</em>
+                    </h2>
+                    <p className="tr-rise">
                         For an Easy Apply job, the assistant opens a review with the resume on your profile, a cover letter
                         you can edit, the employer&apos;s screening questions and the consent line. Nothing is sent until you
                         submit it. Other jobs continue on the employer&apos;s site, through the job page.
                     </p>
-                </Section>
+                </div>
+            </section>
 
-                <Section id="examples" icon={<MessageSquareText size={20} />} title="Example prompts">
-                    <ul style={ulStyle}>
+            <section id="examples" className="tr-band tr-g-blush ai-anchor" aria-labelledby="examples-heading">
+                <div className="tr-in">
+                    <h2 id="examples-heading" className="tr-h2 tr-rise">
+                        Example <em>prompts</em>
+                    </h2>
+                    <ul className="ai-prompts">
                         {EXAMPLE_PROMPTS.map((prompt) => (
-                            <li key={prompt}>{prompt}</li>
+                            <li key={prompt} className="tr-rise">{prompt}</li>
                         ))}
                     </ul>
-                </Section>
+                </div>
+            </section>
 
-                <Section id="tools" icon={<ListChecks size={20} />} title="Tools">
-                    <div style={{ overflowX: 'auto' }}>
-                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+            <section id="tools" className="tr-band tr-g-white ai-anchor" aria-labelledby="tools-heading">
+                <div className="tr-in">
+                    <h2 id="tools-heading" className="tr-h2 tr-rise">
+                        <em>Tools</em>
+                    </h2>
+                    <div className="ai-table-card tr-rise">
+                        <table className="phone-stack ai-table">
                             <thead>
-                                <tr style={{ textAlign: 'left', color: '#1A2E35' }}>
-                                    <th style={{ padding: '6px 8px 6px 0' }}>Tool</th>
-                                    <th style={{ padding: '6px 8px' }}>What it does</th>
-                                    <th style={{ padding: '6px 0 6px 8px' }}>Sign-in</th>
+                                <tr>
+                                    <th>Tool</th>
+                                    <th>What it does</th>
+                                    <th>Sign-in</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {TOOLS.map((tool) => (
-                                    <tr key={tool.name} style={{ borderTop: '1px solid rgba(0,0,0,0.06)' }}>
-                                        <td style={{ padding: '6px 8px 6px 0', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', whiteSpace: 'nowrap' }}>
+                                    <tr key={tool.name}>
+                                        <td className="ai-tool">
                                             {tool.name}
                                         </td>
-                                        <td style={{ padding: '6px 8px' }}>{tool.does}</td>
-                                        <td data-label="Sign-in" style={{ padding: '6px 0 6px 8px' }}>{tool.signIn ? 'Yes' : 'No'}</td>
+                                        <td>{tool.does}</td>
+                                        <td data-label="Sign-in">
+                                            <span className={tool.signIn ? 'ai-pill ai-pill--yes' : 'ai-pill'}>{tool.signIn ? 'Yes' : 'No'}</span>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                </Section>
+                </div>
+            </section>
 
-                <Section id="privacy" icon={<ShieldCheck size={20} />} title="Privacy">
-                    <p style={pStyle}>
-                        The app never asks for your NPI, DEA or Social Security number, your license numbers or your EEO
-                        information, and it does not receive your conversation. Section 17 of our{' '}
-                        <Link href="/privacy#ai-apps" style={linkStyle}>Privacy Policy</Link> explains what an assistant
-                        receives and how long we keep it.
-                    </p>
-                </Section>
-
-                <Section id="support" icon={<LifeBuoy size={20} />} title="Support">
-                    <p style={pStyle}>
-                        Email <a href={`mailto:${brand.email.support}`} style={linkStyle}>{brand.email.support}</a> for help,{' '}
-                        <a href={`mailto:${brand.email.privacy}`} style={linkStyle}>{brand.email.privacy}</a> for privacy
-                        requests and <a href={`mailto:${brand.email.security}`} style={linkStyle}>{brand.email.security}</a>{' '}
-                        to report a security issue.
-                    </p>
-                </Section>
-            </article>
+            <div className="tr-band tr-g-berry tr-last">
+                <div className="tr-in ai-close">
+                    {/* Decorative: left out below 1024 pixels. */}
+                    <div className="tr-mat ai-close-mat" aria-hidden="true">
+                        <BerryIcon name="shield" size={120} />
+                    </div>
+                    <section id="privacy" className="ai-anchor" aria-labelledby="privacy-heading">
+                        <h2 id="privacy-heading" className="tr-h2 tr-h2--pair tr-rise">
+                            <em>Privacy</em>
+                        </h2>
+                        <div className="tr-prose">
+                            <p>
+                                The app never asks for your NPI, DEA or Social Security number, your license numbers or your EEO
+                                information, and it does not receive your conversation. Section 17 of our{' '}
+                                <Link href="/privacy#ai-apps" className="tr-link">Privacy Policy</Link> explains what an assistant
+                                receives and how long we keep it.
+                            </p>
+                        </div>
+                    </section>
+                    <section id="support" className="ai-anchor" aria-labelledby="support-heading">
+                        <h2 id="support-heading" className="tr-h2 tr-h2--pair tr-rise">
+                            <em>Support</em>
+                        </h2>
+                        <div className="tr-prose">
+                            <p>
+                                Email <a href={`mailto:${brand.email.support}`} className="tr-link">{brand.email.support}</a> for help,{' '}
+                                <a href={`mailto:${brand.email.privacy}`} className="tr-link">{brand.email.privacy}</a> for privacy
+                                requests and <a href={`mailto:${brand.email.security}`} className="tr-link">{brand.email.security}</a>{' '}
+                                to report a security issue.
+                            </p>
+                        </div>
+                    </section>
+                </div>
+            </div>
         </div>
     );
 }

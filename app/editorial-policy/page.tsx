@@ -40,14 +40,9 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
-import {
-    Database,
-    FileSearch,
-    ShieldCheck,
-    Stethoscope,
-    MailWarning,
-    Ban,
-} from 'lucide-react';
+import BerryIcon from '@/components/berry/BerryIcon';
+import TrustHero from '@/components/trust/TrustHero';
+import { TRUST_BASE_CSS } from '@/components/trust/trust-styles';
 import { brand } from '@/config/brand';
 import { STAT_SOURCES, STATS_LAST_REVIEWED } from '@/lib/stats-sources';
 import { authorDisplayName } from '@/components/EditorialByline';
@@ -64,56 +59,174 @@ export const metadata: Metadata = {
     robots: { index: true, follow: true },
 };
 
-interface SectionProps {
-    icon: React.ReactNode;
-    title: string;
-    children: React.ReactNode;
+/* Berry Editorial (2026-12-08). Each band its own ground and layout:
+     hero                     cream      words left, the shape wall right
+                                         (flipped), a large document drawing
+                                         in a blush arch
+     how pages are produced   white      the heading beside a mat; the first
+                                         paragraph as a serif lede, the next
+                                         two side by side
+     where numbers come from  blush      a heading strip, the table on one
+                                         wide white card, the notes in two
+                                         columns
+     review status            leaf tint  the heading and an arch on the left,
+                                         the account on the right
+     content standards        cream      the four standards as serif lines,
+                                         each led by a mark of its own
+     corrections              berry      a mat beside the words, cream on berry
+     related policies         apricot    three links in a row, the last band,
+                                         under the footer
+   Static CSS only: no template interpolation in style blocks.
+
+   Contrast: the table's figures are berry on white (6.3:1), its head and
+   the hero's date line the muted plum #74505F (6.9:1 on white, 6.5:1 on
+   cream); words on blush and leaf tint are #4E3440 (9.2:1 or more); on the
+   berry band the words are cream (6.0:1); the links on apricot are berry
+   (4.9:1, set at 20px and up). */
+const EDITORIAL_CSS = `
+.ep-mat { width: clamp(96px, 9vw, 132px); aspect-ratio: 1 / 1; }
+
+/* ── How our pages are produced ── */
+.ep-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    margin-bottom: clamp(24px, 2.6vw, 40px);
 }
-
-function Section({ icon, title, children }: SectionProps) {
-    return (
-        <section className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
-            <div
-                style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: '#FDF2F8',
-                    color: '#BE185D',
-                }}
-            >
-                {icon}
-            </div>
-            <div style={{ minWidth: 0 }}>
-                <h2
-                    style={{
-                        fontSize: '18px',
-                        fontWeight: 700,
-                        color: '#1A2E35',
-                        margin: '4px 0 8px 0',
-                    }}
-                >
-                    {title}
-                </h2>
-                <div style={{ fontSize: '14px', color: '#4A5568', lineHeight: 1.7 }}>{children}</div>
-            </div>
-        </section>
-    );
+.ep-produced { font-size: 16px; line-height: 1.72; color: #4E3440; }
+.ep-produced p { margin: 0; }
+.ep-produced > p {
+    max-width: 34em;
+    font-family: var(--font-heading);
+    font-size: clamp(21px, 1.9vw, 28px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: #3A1626;
 }
+/* The serif has one weight, so its strong words take the berry instead. */
+.ep-produced > p strong { font-weight: 400; color: #B8185F; }
+.ep-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px clamp(32px, 4vw, 72px);
+    margin-top: clamp(24px, 2.6vw, 40px);
+    padding-top: clamp(20px, 2vw, 28px);
+    border-top: 1px solid #EADBD3;
+}
+.ep-pair strong { color: #3A1626; }
 
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
-};
+/* ── Where our numbers come from ── */
+.ep-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 16px clamp(40px, 6vw, 112px);
+    align-items: end;
+    margin-bottom: clamp(24px, 2.6vw, 40px);
+}
+.ep-table-card {
+    padding: clamp(18px, 2.2vw, 30px);
+    border-radius: 32px;
+    background: #FFFFFF;
+    box-shadow: 0 24px 60px rgba(126, 15, 64, 0.1);
+    overflow-x: auto;
+}
+.ep-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.ep-table thead tr { text-align: left; border-bottom: 1px solid #EADBD3; }
+.ep-table th { padding: 0 12px 12px 0; font-size: 13.5px; font-weight: 700; color: #74505F; }
+.ep-table tbody { color: #3A1626; }
+.ep-table tbody tr + tr { border-top: 1px solid #EADBD3; }
+.ep-table td { padding: 14px 12px 14px 0; vertical-align: top; }
+.ep-table td:first-child { font-weight: 600; }
+.ep-figure { font-family: var(--font-heading); font-size: 20px; line-height: 1.25; color: #B8185F; white-space: nowrap; }
+.ep-asof { white-space: nowrap; }
+.ep-notes {
+    columns: 2 360px;
+    column-gap: clamp(32px, 4vw, 72px);
+    column-rule: 1px solid #F0C6D6;
+    margin-top: clamp(28px, 3vw, 44px);
+    font-size: 15.5px;
+    line-height: 1.72;
+    color: #4E3440;
+}
+.ep-notes > p { margin: 0 0 16px; }
+.ep-notes strong { color: #3A1626; }
 
-const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'underline' };
+/* ── Review status ── */
+.ep-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(40px, 6vw, 112px);
+}
+.ep-split-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.ep-arch { width: clamp(150px, 15vw, 220px); }
+.ep-split .tr-prose { font-size: 16.5px; }
+
+/* ── Content standards: serif lines, each led by a mark ── */
+.ep-standards { list-style: none; margin: clamp(24px, 2.6vw, 40px) 0 0; padding: 0; max-width: 980px; }
+.ep-standards > li {
+    position: relative;
+    padding: 22px 0 22px 48px;
+    border-top: 1px solid #EADBD3;
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+}
+.ep-standards > li:last-child { border-bottom: 1px solid #EADBD3; }
+.ep-standards > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 30px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: #23704E;
+}
+.ep-standards > li:nth-child(4n + 2)::before { background: #B8185F; border-radius: 50%; }
+.ep-standards > li:nth-child(4n + 3)::before { background: #3A1626; border-radius: 100% 6px 100% 6px; }
+.ep-standards > li:nth-child(4n + 4)::before { background: #B8185F; border-radius: 50% 50% 4px 4px; }
+
+/* ── Corrections ── */
+.ep-contact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 32px clamp(32px, 5vw, 96px);
+    align-items: start;
+}
+.ep-contact-mat { width: clamp(110px, 11vw, 168px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
+.ep-contact .tr-prose { margin-top: 20px; font-size: 17px; }
+
+/* ── Related policies: three links in a row ── */
+.ep-related {
+    list-style: none;
+    margin: clamp(24px, 2.6vw, 40px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(24px, 3vw, 48px);
+}
+.ep-related > li {
+    padding: 20px 0;
+    border-top: 1px solid #F2BC9C;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #4E3440;
+}
+.ep-related .tr-link { font-family: var(--font-heading); font-size: clamp(20px, 1.7vw, 24px); line-height: 1.3; }
+
+@media (max-width: 900px) {
+    .ep-pair, .ep-strip, .ep-split, .ep-related { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+    .ep-standards > li { padding-left: 38px; }
+    .ep-standards > li::before { width: 18px; height: 18px; top: 28px; }
+    .ep-contact { grid-template-columns: minmax(0, 1fr); }
+}
+`;
 
 export default function EditorialPolicyPage() {
     const reviewer = brand.editorial.reviewer;
@@ -137,285 +250,327 @@ export default function EditorialPolicyPage() {
     ];
 
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div className="tr-page">
+            <style>{TRUST_BASE_CSS}</style>
+            <style>{EDITORIAL_CSS}</style>
             <BreadcrumbSchema
                 items={[
                     { name: 'Home', url: brand.baseUrl },
                     { name: 'Editorial Policy', url: `${brand.baseUrl}/editorial-policy` },
                 ]}
             />
-            <article className="page-card" style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
-                <header style={{ marginBottom: '8px' }}>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '6px 14px',
-                            background: '#FDF2F8',
-                            color: '#BE185D',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        <FileSearch size={14} /> Trust Center
-                    </div>
-                    <h1
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-                            fontWeight: 800,
-                            fontFamily: 'var(--font-lora), Georgia, serif',
-                            color: '#1A2E35',
-                            margin: '0 0 12px 0',
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        Editorial <span style={{ color: '#BE185D' }}>Policy</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>
-                        Data sources last verified: {STATS_LAST_REVIEWED}
-                    </p>
-                </header>
 
-                <p style={{ fontSize: '15px', color: '#4A5568', lineHeight: 1.75, marginTop: '32px' }}>
+            <TrustHero
+                id="editorial-policy-heading"
+                pulled
+                flip
+                heading={<>Editorial <em>Policy</em></>}
+                art={{ kind: 'icon', icon: <BerryIcon name="document" size={240} /> }}
+                arch="blush"
+                round={{ ground: 'leaftint', icon: <BerryIcon name="book" size={120} /> }}
+                dot="berry"
+                petal="apricot"
+            >
+                <p className="trh-meta">
+                    Data sources last verified: {STATS_LAST_REVIEWED}
+                </p>
+                <p className="trh-lede">
                     {brand.name} (operated by <strong>{brand.legal.entityName}</strong>) is a job board
                     for {brand.niche.descriptor}s.
                 </p>
+            </TrustHero>
 
-                <Section icon={<Database size={20} />} title="How our pages are produced">
-                    <p>
-                        Most pages on {brand.name} are <strong>deterministic and data-driven</strong>, not
-                        free-written prose. Job counts, salary aggregates, and employer lists on our jobs
-                        and location pages are computed from the live listings in our own database and
-                        refresh as inventory changes. Salary figures, growth projections, and
-                        practice-authority classifications render from one source file, so the same cited
-                        value appears everywhere it is quoted.
-                    </p>
-                    <p>
-                        Blog articles are editorial content written and maintained by the {brand.name}{' '}
-                        team from the cited sources below. Our <strong>state license guide series</strong>{' '}
-                        is generated programmatically, one guide per state, from structured
-                        practice-authority, compact-membership, board-directory, and sourced licensing facts
-                        data. Each guide states only what that data holds and links out for everything
-                        else. The guides carry a generated-content byline.
-                    </p>
-                    <p>
-                        Structured data (schema.org markup) is generated from the same underlying values
-                        as the visible copy, so what search engines read always matches what you read.
-                    </p>
-                </Section>
+            <section className="tr-band tr-g-white" aria-labelledby="produced-heading">
+                <div className="tr-in">
+                    <div className="ep-head">
+                        <h2 id="produced-heading" className="tr-h2 tr-rise">
+                            How our pages are <em>produced</em>
+                        </h2>
+                        {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                        <div className="tr-mat tr-mat--bubble tr-g-apricot ep-mat tr-fade" data-phone-hide="">
+                            <BerryIcon name="chart" size={96} />
+                        </div>
+                    </div>
+                    <div className="ep-produced">
+                        <p className="tr-rise">
+                            Most pages on {brand.name} are <strong>deterministic and data-driven</strong>, not
+                            free-written prose. Job counts, salary aggregates, and employer lists on our jobs
+                            and location pages are computed from the live listings in our own database and
+                            refresh as inventory changes. Salary figures, growth projections, and
+                            practice-authority classifications render from one source file, so the same cited
+                            value appears everywhere it is quoted.
+                        </p>
+                        <div className="ep-pair tr-rise">
+                            <p>
+                                Blog articles are editorial content written and maintained by the {brand.name}{' '}
+                                team from the cited sources below. Our <strong>state license guide series</strong>{' '}
+                                is generated programmatically, one guide per state, from structured
+                                practice-authority, compact-membership, board-directory, and sourced licensing facts
+                                data. Each guide states only what that data holds and links out for everything
+                                else. The guides carry a generated-content byline.
+                            </p>
+                            <p>
+                                Structured data (schema.org markup) is generated from the same underlying values
+                                as the visible copy, so what search engines read always matches what you read.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                <Section icon={<FileSearch size={20} />} title="Where our numbers come from">
-                    <p>
-                        The headline statistics we publish (pay, employment growth, shortage
-                        population, and practice-authority counts) each trace to a named, verifiable
-                        source with an &quot;as of&quot; date:
-                    </p>
-                    <div style={{ ...clayCard, padding: '16px 20px', marginTop: '12px', overflowX: 'auto' }}>
-                        <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+            <section className="tr-band tr-g-blush" aria-labelledby="numbers-heading">
+                <div className="tr-in">
+                    <div className="ep-strip">
+                        <h2 id="numbers-heading" className="tr-h2 tr-rise">
+                            Where our <em>numbers</em> come from
+                        </h2>
+                        <p className="tr-lede">
+                            The headline statistics we publish (pay, employment growth, shortage
+                            population, and practice-authority counts) each trace to a named, verifiable
+                            source with an &quot;as of&quot; date:
+                        </p>
+                    </div>
+                    <div className="ep-table-card tr-rise">
+                        <table className="phone-stack ep-table">
                             <thead>
-                                <tr style={{ textAlign: 'left', color: '#6B7F8A', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                                    <th style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>What we cite</th>
-                                    <th style={{ padding: '8px', fontWeight: 600 }}>Current figure</th>
-                                    <th style={{ padding: '8px', fontWeight: 600 }}>Source</th>
-                                    <th style={{ padding: '8px', fontWeight: 600 }}>As of</th>
+                                <tr>
+                                    <th>What we cite</th>
+                                    <th>Current figure</th>
+                                    <th>Source</th>
+                                    <th>As of</th>
                                 </tr>
                             </thead>
-                            <tbody style={{ color: '#1A2E35' }}>
+                            <tbody>
                                 {dataSourceRows.map((row) => (
-                                    <tr key={row.label} style={{ borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
-                                        <td style={{ padding: '10px 8px 10px 0' }}>{row.label}</td>
-                                        <td data-label="Current figure" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.formatted}</td>
-                                        <td data-label="Source" style={{ padding: '10px 8px' }}>
+                                    <tr key={row.label}>
+                                        <td>{row.label}</td>
+                                        <td data-label="Current figure" className="ep-figure">{row.stat.formatted}</td>
+                                        <td data-label="Source">
                                             <a
                                                 href={row.stat.sourceUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                style={linkStyle}
+                                                className="tr-link"
                                             >
                                                 {row.stat.source}
                                             </a>
                                         </td>
-                                        <td data-label="As of" style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>{row.stat.asOf}</td>
+                                        <td data-label="As of" className="ep-asof">{row.stat.asOf}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                    {guidesWithFacts > 0 ? (
-                        <p style={{ marginTop: '12px' }}>
-                            State practice-authority classifications derive from the AANP State Practice
-                            Environment dataset. Our <strong>state license guide series quotes application
-                            fees, the continuing education required for renewal, renewal cycles and
-                            processing times only in a cited licensing facts section</strong>. We read each
-                            figure at its source: the state board of nursing&apos;s or licensing
-                            agency&apos;s own publications, or the text of the statute or rule that sets it.
-                            The section prints each figure beside a link to that source and the date we
-                            checked it. A guide shows a processing time only where the board or its licensing
-                            agency publishes one, on its own pages or in its rules. Otherwise the guide leaves
-                            that row out rather than estimate it. A guide can appear in search results only
-                            once it lists the application fee, renewal cycle and continuing education
-                            requirement and a second reviewer has re-read every figure in its licensing facts
-                            section at its source. Until then it stays readable but asks search engines not
-                            to index it. Today,{' '}
-                            {indexableGuides} of our {allGuides} guides meet that bar. Anything a guide does
-                            not list is answered with a link to that state&apos;s board of nursing, because
-                            boards change the details without notice.
-                        </p>
-                    ) : (
-                        <p style={{ marginTop: '12px' }}>
-                            State practice-authority classifications derive from the AANP State Practice
-                            Environment dataset. We do <em>not</em> hold verified per-state data for
-                            application fees, CE hours, renewal cycles, or board processing times, so our{' '}
-                            <strong>state license guide series never quotes them</strong>. Each of those
-                            questions is answered with a link to that state&apos;s board of nursing, because
-                            boards change the details without notice.
-                        </p>
-                    )}
-                    <p style={{ marginTop: '10px' }}>
-                        Our licensure checker quotes none of these figures. For certification-exam and
-                        DEA registration fees, license fees and renewal cycles, CE hours, and processing
-                        times, it names the body that sets each one instead of quoting a figure, because
-                        those figures change. Confirm any number you plan to budget or schedule around
-                        with that body before you rely on it.
-                    </p>
-                    <p style={{ marginTop: '10px' }}>
-                        Our metro market pages carry hand-written local guides, and those guides quote
-                        no board processing times, fees, cost-of-living or population figures, pay
-                        figures, or market rankings. They also do not say which areas hold a federal
-                        shortage designation, because loan repayment eligibility depends on the exact
-                        practice site: check the street address with HRSA&apos;s Find Shortage Areas by
-                        Address tool and the county in HPSA Find, and confirm eligibility with the
-                        employer. Their licensing statements, including the hour and year thresholds
-                        some states set, restate our per-state practice-authority entries, which were
-                        checked against each state&apos;s primary sources, plus two rules read at the
-                        source: the Massachusetts law that sets its transition to full practice
-                        authority, and the federal regulation on full practice authority at VA
-                        facilities. What they say about multistate nursing licenses follows the Nurse
-                        Licensure Compact roster that our license guides check against NCSBN, and the
-                        compact&apos;s own scope: it covers RN and LPN licenses, never APRN licenses. The
-                        figures a metro page does show come from three places. First, live job
-                        counts and other listing tallies and, when enough listings from enough
-                        employers state pay, a posted-pay median and how it compares with the statewide
-                        one, all computed from listings on this board. Second, the cited national median from
-                        the table above, shown as a reference point when some local listings state pay
-                        but too few for a local median. Third, the practice-authority entries, meaning the
-                        AANP classification described above and the licensing thresholds in each
-                        state&apos;s entry.
-                    </p>
-                </Section>
-
-                <Section icon={<Stethoscope size={20} />} title="Review status">
-                    {author ? (
-                        <p style={{ marginBottom: '10px' }}>
-                            Our hand-written articles and guides are written by{' '}
-                            <strong>{authorDisplayName(author)}</strong>
-                            {author.title ? <> ({author.title})</> : null}
-                            {author.profileUrl ? (
-                                <>
-                                    {' '}(
-                                    <a href={author.profileUrl} rel="noopener noreferrer" style={linkStyle}>
-                                        bio
-                                    </a>
-                                    )
-                                </>
-                            ) : null}
-                            . Their byline and structured data name the author from the same record.
-                        </p>
-                    ) : null}
-                    {reviewer ? (
+                    <div className="ep-notes">
+                        {guidesWithFacts > 0 ? (
+                            <p>
+                                State practice-authority classifications derive from the AANP State Practice
+                                Environment dataset. Our <strong>state license guide series quotes application
+                                fees, the continuing education required for renewal, renewal cycles and
+                                processing times only in a cited licensing facts section</strong>. We read each
+                                figure at its source: the state board of nursing&apos;s or licensing
+                                agency&apos;s own publications, or the text of the statute or rule that sets it.
+                                The section prints each figure beside a link to that source and the date we
+                                checked it. A guide shows a processing time only where the board or its licensing
+                                agency publishes one, on its own pages or in its rules. Otherwise the guide leaves
+                                that row out rather than estimate it. A guide can appear in search results only
+                                once it lists the application fee, renewal cycle and continuing education
+                                requirement and a second reviewer has re-read every figure in its licensing facts
+                                section at its source. Until then it stays readable but asks search engines not
+                                to index it. Today,{' '}
+                                {indexableGuides} of our {allGuides} guides meet that bar. Anything a guide does
+                                not list is answered with a link to that state&apos;s board of nursing, because
+                                boards change the details without notice.
+                            </p>
+                        ) : (
+                            <p>
+                                State practice-authority classifications derive from the AANP State Practice
+                                Environment dataset. We do <em>not</em> hold verified per-state data for
+                                application fees, CE hours, renewal cycles, or board processing times, so our{' '}
+                                <strong>state license guide series never quotes them</strong>. Each of those
+                                questions is answered with a link to that state&apos;s board of nursing, because
+                                boards change the details without notice.
+                            </p>
+                        )}
                         <p>
-                            Clinical review of our hand-written career and licensure content is performed by{' '}
-                            <strong>
-                                {reviewer.name}, {reviewer.credentials}
-                            </strong>
-                            {reviewer.title ? <> ({reviewer.title})</> : null}
-                            {reviewer.profileUrl ? (
-                                <>
-                                    {' '}(
-                                    <a href={reviewer.profileUrl} rel="noopener noreferrer" style={linkStyle}>
-                                        professional profile
-                                    </a>
-                                    )
-                                </>
-                            ) : null}
-                            . Reviewed articles carry a visible byline and matching structured data, both
-                            generated from the same reviewer record.
+                            Our licensure checker quotes none of these figures. For certification-exam and
+                            DEA registration fees, license fees and renewal cycles, CE hours, and processing
+                            times, it names the body that sets each one instead of quoting a figure, because
+                            those figures change. Confirm any number you plan to budget or schedule around
+                            with that body before you rely on it.
                         </p>
-                    ) : (
                         <p>
-                            Our content is <strong>data-sourced and editorially maintained</strong> by the{' '}
-                            {brand.name} team. It has <strong>not yet been clinically reviewed</strong> by a
-                            named, credentialed {brand.niche.long}. We are recruiting a credentialed
-                            reviewer. Their name and credentials will appear here and on each article they
-                            review.
+                            Our metro market pages carry hand-written local guides, and those guides quote
+                            no board processing times, fees, cost-of-living or population figures, pay
+                            figures, or market rankings. They also do not say which areas hold a federal
+                            shortage designation, because loan repayment eligibility depends on the exact
+                            practice site: check the street address with HRSA&apos;s Find Shortage Areas by
+                            Address tool and the county in HPSA Find, and confirm eligibility with the
+                            employer. Their licensing statements, including the hour and year thresholds
+                            some states set, restate our per-state practice-authority entries, which were
+                            checked against each state&apos;s primary sources, plus two rules read at the
+                            source: the Massachusetts law that sets its transition to full practice
+                            authority, and the federal regulation on full practice authority at VA
+                            facilities. What they say about multistate nursing licenses follows the Nurse
+                            Licensure Compact roster that our license guides check against NCSBN, and the
+                            compact&apos;s own scope: it covers RN and LPN licenses, never APRN licenses. The
+                            figures a metro page does show come from three places. First, live job
+                            counts and other listing tallies and, when enough listings from enough
+                            employers state pay, a posted-pay median and how it compares with the statewide
+                            one, all computed from listings on this board. Second, the cited national median from
+                            the table above, shown as a reference point when some local listings state pay
+                            but too few for a local median. Third, the practice-authority entries, meaning the
+                            AANP classification described above and the licensing thresholds in each
+                            state&apos;s entry.
                         </p>
-                    )}
-                    <p style={{ marginTop: '10px' }}>
-                        Our generated state license guides never carry a named author or clinical
-                        reviewer, in their byline or their structured data. The byline says the guide is
-                        generated from data.
-                    </p>
-                    <p style={{ marginTop: '10px' }}>
-                        Where certification is discussed, we attribute it to the correct certifying body
-                        per specialty: AANPCB (operating as NPCB) or ANCC for {brand.niche.short} certification, NBCRNA for
-                        nurse anesthetists, and AMCB for certified nurse-midwives.
-                    </p>
-                </Section>
+                    </div>
+                </div>
+            </section>
 
-                <Section icon={<Ban size={20} />} title="Content standards">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
+            <section className="tr-band tr-g-leaftint" aria-labelledby="review-heading">
+                <div className="tr-in ep-split">
+                    <div className="ep-split-side">
+                        <h2 id="review-heading" className="tr-h2 tr-rise">
+                            Review <em>status</em>
+                        </h2>
+                        {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                        <div className="tr-mat tr-mat--arch tr-g-white ep-arch tr-fade" data-phone-hide="">
+                            <BerryIcon name="heart-pulse" size={120} />
+                        </div>
+                    </div>
+                    <div className="tr-prose tr-rise">
+                        {author ? (
+                            <p>
+                                Our hand-written articles and guides are written by{' '}
+                                <strong>{authorDisplayName(author)}</strong>
+                                {author.title ? <> ({author.title})</> : null}
+                                {author.profileUrl ? (
+                                    <>
+                                        {' '}(
+                                        <a href={author.profileUrl} rel="noopener noreferrer" className="tr-link">
+                                            bio
+                                        </a>
+                                        )
+                                    </>
+                                ) : null}
+                                . Their byline and structured data name the author from the same record.
+                            </p>
+                        ) : null}
+                        {reviewer ? (
+                            <p>
+                                Clinical review of our hand-written career and licensure content is performed by{' '}
+                                <strong>
+                                    {reviewer.name}, {reviewer.credentials}
+                                </strong>
+                                {reviewer.title ? <> ({reviewer.title})</> : null}
+                                {reviewer.profileUrl ? (
+                                    <>
+                                        {' '}(
+                                        <a href={reviewer.profileUrl} rel="noopener noreferrer" className="tr-link">
+                                            professional profile
+                                        </a>
+                                        )
+                                    </>
+                                ) : null}
+                                . Reviewed articles carry a visible byline and matching structured data, both
+                                generated from the same reviewer record.
+                            </p>
+                        ) : (
+                            <p>
+                                Our content is <strong>data-sourced and editorially maintained</strong> by the{' '}
+                                {brand.name} team. It has <strong>not yet been clinically reviewed</strong> by a
+                                named, credentialed {brand.niche.long}. We are recruiting a credentialed
+                                reviewer. Their name and credentials will appear here and on each article they
+                                review.
+                            </p>
+                        )}
+                        <p>
+                            Our generated state license guides never carry a named author or clinical
+                            reviewer, in their byline or their structured data. The byline says the guide is
+                            generated from data.
+                        </p>
+                        <p>
+                            Where certification is discussed, we attribute it to the correct certifying body
+                            per specialty: AANPCB (operating as NPCB) or ANCC for {brand.niche.short} certification, NBCRNA for
+                            nurse anesthetists, and AMCB for certified nurse-midwives.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section className="tr-band tr-g-cream" aria-labelledby="standards-heading">
+                <div className="tr-in">
+                    <h2 id="standards-heading" className="tr-h2 tr-rise">
+                        Content <em>standards</em>
+                    </h2>
+                    <ul className="ep-standards">
+                        <li className="tr-rise">
                             Every headline figure in the table above carries a
                             named source and an &quot;as of&quot; date. Descriptive market context that is
                             an estimate is labelled as the estimate it is.
                         </li>
-                        <li>Every author, reviewer, testimonial, and review comes from a real person.</li>
-                        <li>
+                        <li className="tr-rise">Every author, reviewer, testimonial, and review comes from a real person.</li>
+                        <li className="tr-rise">
                             Our content is career information, not medical, legal, or financial advice.
                             Individual decisions belong with a licensed clinician or qualified professional.
                         </li>
-                        <li>
+                        <li className="tr-rise">
                             The &quot;updated&quot; date on an article is the date of its last editorial
                             review.
                         </li>
                     </ul>
-                </Section>
+                </div>
+            </section>
 
-                <Section icon={<MailWarning size={20} />} title="Corrections">
-                    <p>
-                        If you spot an error (a stale figure, a wrong practice-authority classification, or a
-                        broken source link), email{' '}
-                        <a href={`mailto:${brand.email.contact}`} style={linkStyle}>
-                            {brand.email.contact}
-                        </a>{' '}
-                        with the page URL and what looks wrong. We review correction reports, fix verified
-                        errors in the underlying data source (so the fix propagates to every page quoting
-                        it), and update the affected page&apos;s modified date. Media and data inquiries:{' '}
-                        <a href={`mailto:${brand.email.press}`} style={linkStyle}>
-                            {brand.email.press}
-                        </a>
-                        .
-                    </p>
-                </Section>
+            <section className="tr-band tr-g-berry" aria-labelledby="corrections-heading">
+                <div className="tr-in ep-contact">
+                    {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                    <div className="tr-mat ep-contact-mat" data-phone-hide="">
+                        <BerryIcon name="inbox" size={120} />
+                    </div>
+                    <div>
+                        <h2 id="corrections-heading" className="tr-h2 tr-rise">
+                            <em>Corrections</em>
+                        </h2>
+                        <div className="tr-prose">
+                            <p>
+                                If you spot an error (a stale figure, a wrong practice-authority classification, or a
+                                broken source link), email{' '}
+                                <a href={`mailto:${brand.email.contact}`} className="tr-link">
+                                    {brand.email.contact}
+                                </a>{' '}
+                                with the page URL and what looks wrong. We review correction reports, fix verified
+                                errors in the underlying data source (so the fix propagates to every page quoting
+                                it), and update the affected page&apos;s modified date. Media and data inquiries:{' '}
+                                <a href={`mailto:${brand.email.press}`} className="tr-link">
+                                    {brand.email.press}
+                                </a>
+                                .
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                <Section icon={<ShieldCheck size={20} />} title="Related policies">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
-                            <Link href="/about" style={linkStyle}>About {brand.name}</Link>: who operates the board.
+            <section className="tr-band tr-g-apricot tr-last" aria-labelledby="related-heading">
+                <div className="tr-in">
+                    <h2 id="related-heading" className="tr-h2 tr-rise">
+                        Related <em>policies</em>
+                    </h2>
+                    <ul className="ep-related">
+                        <li className="tr-rise">
+                            <Link href="/about" className="tr-link">About {brand.name}</Link>: who operates the board.
                         </li>
-                        <li>
-                            <Link href="/security" style={linkStyle}>Security &amp; Trust</Link>: how we protect your data.
+                        <li className="tr-rise">
+                            <Link href="/security" className="tr-link">Security &amp; Trust</Link>: how we protect your data.
                         </li>
-                        <li>
-                            <Link href="/privacy" style={linkStyle}>Privacy Policy</Link> and{' '}
-                            <Link href="/terms" style={linkStyle}>Terms of Service</Link>.
+                        <li className="tr-rise">
+                            <Link href="/privacy" className="tr-link">Privacy Policy</Link> and{' '}
+                            <Link href="/terms" className="tr-link">Terms of Service</Link>.
                         </li>
                     </ul>
-                </Section>
-            </article>
+                </div>
+            </section>
         </div>
     );
 }

@@ -335,9 +335,10 @@ describe('big decorative pictures are left out on a phone', () => {
     // The page heroes beside a heading, as on the sister site: each loads at
     // once (priority, or a high fetch priority), so its frame is left out and
     // the 1 pixel hint sends a phone the smallest copy. Wide screens keep the
-    // size the picture is drawn at.
+    // size the picture is drawn at. (/contact now leads with the trust page
+    // hero, whose wall and picture tests/regressions/trust-pages-design.test.ts
+    // pins the same way.)
     it.each([
-        ['app/contact/page.tsx', '280px'],
         ['app/faq/page.tsx', '280px'],
         ['app/privacy/page.tsx', '140px'],
         ['app/terms/page.tsx', '140px'],

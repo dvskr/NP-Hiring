@@ -47,10 +47,11 @@ describe('P2 #18 — /testimonials only ever shows consented, approved rows', ()
     });
 
     it('degrades a failed read to the same empty path, never to a 500', () => {
-        const fn = page.slice(
-            page.indexOf('async function getApprovedTestimonials'),
-            page.indexOf('const clayCard'),
-        );
+        // Bounded by the declaration that follows the read (the page's own
+        // clay card style before its Berry Editorial pass, 2026-12-08).
+        const end = page.indexOf('const MUTED_TEXT');
+        expect(end).toBeGreaterThan(page.indexOf('async function getApprovedTestimonials'));
+        const fn = page.slice(page.indexOf('async function getApprovedTestimonials'), end);
         expect(fn).toContain('catch (error)');
         expect(fn).toContain('return [];');
     });

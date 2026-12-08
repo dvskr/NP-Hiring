@@ -304,17 +304,18 @@ describe('the phone layout stylesheet', () => {
         expect(rules.find((r) => r.selector === '.icon-section > div:last-child > :not(h2)')?.body).toMatch(/grid-column:\s*1 \/ -1/);
         // Every page that draws such a section (an icon tile, then the heading and words, side by side) carries the class.
         const drawn = CODE.filter(([, code]) => /<section[^>]*style=\{\{ display: 'flex', gap: '14px', marginTop: /.test(code));
-        expect(drawn.length).toBeGreaterThanOrEqual(8);
+        expect(drawn.length).toBeGreaterThanOrEqual(5);
         for (const [file, code] of drawn) expect(code, file).toMatch(/<section (?:id=\{id\} )?className="icon-section" style=/);
     });
 
     it('gives the words of a policy, report or form page card back the width its side padding took', () => {
         expect(innerRules(css).find((r) => r.selector === '.page-card')?.body).toMatch(/padding:\s*28px 20px 32px !important/);
         const cards = CODE.filter(([, code]) => /<article[^>]*style=\{\{ \.\.\.clayCard, maxWidth: '\d+px', margin: '0 auto', padding: '4[48]px (?:36|40)px'/.test(code));
-        // 6 since 2026-12-08: the seven legal pages left the card for the legal
-        // reading style (components/legal/LegalKit.tsx), whose column sits in
-        // the band box: pinned in tests/regressions/legal-pages-design.test.ts.
-        expect(cards.length).toBeGreaterThanOrEqual(6);
+        // 4 since 2026-12-08: the seven legal pages (components/legal/LegalKit.tsx,
+        // pinned in tests/regressions/legal-pages-design.test.ts) and /press and
+        // /editorial-policy (tests/regressions/trust-pages-design.test.ts) left the
+        // card; their columns sit in the band box.
+        expect(cards.length).toBeGreaterThanOrEqual(4);
         for (const [file, code] of cards) expect(code, file).toContain('<article className="page-card" style=');
     });
 
