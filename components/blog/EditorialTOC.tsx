@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
 
 interface Heading {
   id: string;
@@ -17,9 +18,14 @@ interface EditorialTOCProps {
 /** A heading that carries its own number: "2. Practice setting", "1) Apply", "Step 1: Earn your BSN". */
 const OWN_NUMBER = /^(?:step\s+\d+\b|\d+\s*[.:)])/i;
 
+/** The list's faded head and foot, in pixels (app/blog/[slug]/post.css, .ed-toc-list). */
+const LIST_FADE_TOP = 12;
+const LIST_FADE_BOTTOM = 40;
+
 export default function EditorialTOC({ headings, readTime, wordCount }: EditorialTOCProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [progress, setProgress] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
 
   // Track active heading via IntersectionObserver
   useEffect(() => {
@@ -44,6 +50,25 @@ export default function EditorialTOC({ headings, readTime, wordCount }: Editoria
 
     return () => observer.disconnect();
   }, [headings]);
+
+  // The list scrolls inside the rail (post.css). When the section in view has
+  // its row out of sight, or under the list's faded head or foot, the list
+  // (never the page) scrolls to set that row in its middle, so every row,
+  // the last one too, comes into sight as the reader reaches its section.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !activeId || list.clientHeight === 0) return;
+    const row = [...list.querySelectorAll<HTMLElement>('[data-heading-id]')].find((el) => el.dataset.headingId === activeId);
+    if (!row) return;
+    const box = list.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
+    if (at.top >= box.top + LIST_FADE_TOP && at.bottom <= box.bottom - LIST_FADE_BOTTOM) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.scrollTo({
+      top: list.scrollTop + (at.top - box.top) - (box.height - at.height) / 2,
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [activeId]);
 
   // Track scroll progress
   const handleScroll = useCallback(() => {
@@ -74,7 +99,7 @@ export default function EditorialTOC({ headings, readTime, wordCount }: Editoria
   return (
     <nav className="ed-toc" aria-label="Table of contents">
       <div className="ed-toc-label">Contents</div>
-      <ul className="ed-toc-list">
+      <ul className="ed-toc-list" ref={listRef}>
         {headings.map((heading) => {
           const isH3 = heading.level === 3;
           if (!isH3) h2Count++;
@@ -82,6 +107,7 @@ export default function EditorialTOC({ headings, readTime, wordCount }: Editoria
             <li key={heading.id}>
               <a
                 href={`#${heading.id}`}
+                data-heading-id={heading.id}
                 className={`ed-toc-item ${isH3 ? 'ed-toc-h3' : ''} ${activeId === heading.id ? 'ed-toc-active' : ''}`}
                 onClick={(e) => {
                   e.preventDefault();
@@ -93,7 +119,9 @@ export default function EditorialTOC({ headings, readTime, wordCount }: Editoria
                     {String(h2Count).padStart(2, '0')}
                   </span>
                 )}
-                <span className="ed-toc-text">{heading.text}</span>
+                {/* A code stays on one line: the narrow rail had left
+                    "NCLEX-" above "RN" and "FNP-" above "BC". */}
+                <span className="ed-toc-text">{keepHyphenatedWordsWhole(heading.text)}</span>
               </a>
             </li>
           );

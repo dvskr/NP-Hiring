@@ -209,18 +209,34 @@
 }
 
 /* The contents list: the section in view is a blush tint, never an edge.
-   A list taller than the window scrolls inside its rail (editorial.css), and
-   the rail's foot sliced a row in two. The foot fades instead, and the room
-   under the last row lets that row scroll clear of the fade. */
+   The rail keeps the window's height (editorial.css) and only the list
+   scrolls inside it, so the facts and the progress bar under the list are
+   always in sight, never under a fade. The list's foot fades, and the room
+   under its last row lets that row scroll clear of the fade; its head fades
+   only over rows that have scrolled up past it. As the reader reaches a
+   section whose row is out of sight, EditorialTOC scrolls the list (never
+   the page) to bring that row into its middle. */
 .bp-post .ed-toc {
-    padding-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     font-size: 14px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
 }
-.bp-post .ed-toc-label { margin-bottom: 12px; font-size: 14px; font-weight: 700; color: #3A1626; }
+.bp-post .ed-toc-label { flex: none; margin-bottom: 0; font-size: 14px; font-weight: 700; color: #3A1626; }
 .bp-post .ed-toc-label::before { display: none; }
-.bp-post .ed-toc-list { gap: 2px; margin-bottom: 24px; border-left: 0; }
+.bp-post .ed-toc-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    gap: 2px;
+    margin-bottom: 0;
+    padding: 12px 0 40px;
+    border-left: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(58, 22, 38, 0.24) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 40px), transparent);
+}
 .bp-post .ed-toc-item {
     margin-left: 0;
     padding: 8px 12px;
@@ -230,11 +246,12 @@
     transition: background-color 160ms ease, color 160ms ease;
 }
 .bp-post .ed-toc-item:hover { background: #FFF8F2; color: #3A1626; }
-.bp-post .ed-toc-item:focus-visible { outline: 3px solid #B8185F; outline-offset: 1px; }
+/* Inside the row: the scrolling list would clip a ring drawn outside it. */
+.bp-post .ed-toc-item:focus-visible { outline: 3px solid #B8185F; outline-offset: -3px; }
 .bp-post .ed-toc-item.ed-toc-active { background: #FBE3EC; color: #3A1626 !important; border-left-color: transparent !important; font-weight: 600; }
 .bp-post .ed-toc-h3 { padding-left: 24px; font-size: 13px; }
 .bp-post .ed-toc-num { font-size: 12px; font-weight: 700; color: #B8185F; }
-.bp-post .ed-toc-footer { padding: 16px 0 0; border-top: 1px solid #EADBD3; font-size: 13px; color: #6B4655; }
+.bp-post .ed-toc-footer { flex: none; padding: 16px 0 0; border-top: 1px solid #EADBD3; font-size: 13px; color: #6B4655; }
 .bp-post .ed-toc-meta-label { font-size: 13px; font-weight: 600; color: #6B4655; }
 .bp-post .ed-toc-meta-value { font-size: 13px; font-weight: 700; color: #3A1626; }
 .bp-post .ed-toc-progress-bar { overflow: hidden; border-radius: 999px; background: #FBE3EC; }
@@ -327,10 +344,12 @@
 .bp-post .editorial-prose a:hover,
 .bp-post .editorial-prose a:focus-visible { color: #B8185F; text-decoration-thickness: 4px; text-underline-offset: 2px; }
 .bp-post .editorial-prose a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
-/* A bare web address (lib/blog.ts marks it .ed-url) may break anywhere. Kept
-   whole, it set the width of its table column and pushed the table out of
-   its frame, cutting the last columns off. */
-.bp-post .editorial-prose a.ed-url { overflow-wrap: anywhere; }
+/* A bare web address (lib/blog.ts marks it .ed-url) breaks between its parts,
+   after "//", "/" or "." (letWebAddressesBreak puts a <wbr> there), never
+   inside a word of it. Kept whole, it set the width of its table column and
+   pushed the table out of its frame; "anywhere" split the words of its host
+   name. A part longer than its line still breaks (.editorial-prose). */
+.bp-post .editorial-prose a.ed-url { overflow-wrap: break-word; }
 
 .bp-post .editorial-prose h2 {
     display: block;
@@ -447,6 +466,15 @@
 .bp-post .editorial-prose th { padding: 12px 16px; font-size: 13px; font-weight: 700; }
 .bp-post .editorial-prose td { padding: 12px 16px; color: #3A1626; }
 .bp-post .editorial-prose tbody tr:last-child td { border-bottom: 0; }
+/* A license guide's facts table (lib/blog-license-guides.ts: Topic, What the
+   source states, Source, Checked). Each source is named in a long link, and
+   left to itself the table gave it a sliver of a column, seven lines deep at
+   1440; it takes a set share of the table, and the cells a narrower inset. A
+   phone stacks the rows (phone-layout.css), so this is for wider screens. */
+@media (min-width: 761px) {
+    .bp-post .editorial-prose table:has(td[data-label="What the source states"]) :is(th, td) { padding-inline: 12px; }
+    .bp-post .editorial-prose table:has(td[data-label="What the source states"]) td[data-label="Source"] { width: 30%; }
+}
 
 .bp-post .editorial-prose code { border-radius: 6px; }
 .bp-post .editorial-prose pre { border-radius: 18px; }
@@ -479,8 +507,13 @@
     font-size: 13px;
     font-weight: 700;
 }
-.bp-post .ed-kt-list { gap: 10px; }
-.bp-post .ed-kt-list li { padding-left: 26px; font-size: 16px; color: #3A1626; }
+/* The box lists every section (lib/blog.ts, inThisArticleHtml), sixteen in
+   the longest guide, so it sets them close as a contents list does: the
+   prose list's own spacing (editorial.css, .editorial-prose ul) held them
+   48 pixels apart and left a margin under the last one inside the card. */
+.bp-post .ed-kt-list { gap: 10px; margin: 0; }
+.bp-post .ed-kt-list li { margin: 0; padding-left: 26px; font-size: 16px; line-height: 1.5; color: #3A1626; }
+.bp-post .ed-kt-list li::before { top: calc(0.75em - 3px); }
 .bp-post .ed-kt-list li a {
     border-bottom: 1px solid #EADBD3;
     color: #3A1626;
@@ -694,6 +727,14 @@
 
 /* The jobs links: the page's one berry band. */
 .bp-post .bp-jobs-band { background: #B8185F; }
+/* The page's last band runs under the footer's rounded top corners at
+   every width (components/Footer.tsx reads the pull): the footer rises 48px
+   and the band carries the same 48px as extra padding, so no cream shows in
+   the corners and nothing of the band is covered. On a phone the main column
+   drops its bottom padding when the footer follows it (app/globals.css), so
+   the band meets the footer there too. */
+:root:has(.bp-post .bp-jobs-band) { --site-footer-pull: -48px; }
+.bp-post .bp-jobs-band { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
 .bp-post .ed-jobs-cta { max-width: 980px; margin: 0 auto; padding: 0; border-top: 0; text-align: center; }
 .bp-post .ed-jobs-cta-text {
     margin: 0;
@@ -744,6 +785,9 @@
        only a word wider than its column). "anywhere" let a table of two
        columns squeeze its first column until short words split. */
     .bp-post .editorial-prose :is(th, td) { padding: 8px 10px; }
+    /* A stacked row names each cell in ink, as the other Berry pages do
+       (app/phone-layout.css names it in the old slate). */
+    .bp-post .editorial-prose .phone-stack td[data-label]::before { color: #3A1626; }
     .bp-post .editorial-prose blockquote { padding: 18px 20px; font-size: 16px; }
     .bp-post .editorial-prose ol > li { padding: 16px 16px 16px 64px; }
     .bp-post .editorial-prose ol > li::before { left: 14px; top: 14px; width: 36px; height: 36px; font-size: 15px; }

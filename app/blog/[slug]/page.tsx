@@ -12,7 +12,9 @@ import {
     markdownToHtml,
     autoLinkStates,
     resanitizeBlogHtml,
+    letWebAddressesBreak,
     extractHeadings,
+    inThisArticleHtml,
     BLOG_CATEGORIES,
     type BlogPost,
 } from '@/lib/blog';
@@ -366,6 +368,9 @@ export default async function BlogPostPage({ params }: Props) {
     // column's name. After the linkers above, which would put a link inside
     // an attribute that names a state.
     contentHtml = labelBlogTableCells(contentHtml);
+    // A bare web address breaks after "//", "/" or ".", never inside a word.
+    // Last, after the linkers: a <wbr> would hide a link's end from them.
+    contentHtml = letWebAddressesBreak(contentHtml);
 
     // Extract headings for TOC
     const headings = extractHeadings(post.content);
@@ -428,17 +433,9 @@ export default async function BlogPostPage({ params }: Props) {
     if (h2Matches.length >= 2) {
         const firstH2Pos = h2Matches[0]?.index;
         if (firstH2Pos !== undefined) {
-            const ktItems = headings
-                .filter(h => h.level === 2)
-                .slice(0, 5)
-                .map(h => `<li><a href="#${h.id}">${h.text}</a></li>`)
-                .join('');
-            // The box lists the first section headings, so its label says so;
+            // Every section heading, so its label says "In this article";
             // "Key Takeaways" promised conclusions it does not hold.
-            const ktHtml = `<div class="ed-key-takeaways">`
-                + `<div class="ed-kt-header"><span class="ed-kt-label">In this article</span></div>`
-                + `<ul class="ed-kt-list">${ktItems}</ul>`
-                + `</div>`;
+            const ktHtml = inThisArticleHtml(headings);
             const injection = (quickAnswerHtml ?? '') + ktHtml;
             contentHtml = contentHtml.slice(0, firstH2Pos)
                 + injection

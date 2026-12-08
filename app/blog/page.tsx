@@ -20,6 +20,7 @@ import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import VideoJsonLd from '@/components/VideoJsonLd';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
 import { listingCanonical, listingRobots, parseListingPage } from '@/lib/pseo/listing-pagination';
 import './blog-index.css';
 
@@ -159,6 +160,15 @@ async function loadLiveLicenseGuides(): Promise<LicenseGuideState[]> {
     return LICENSE_GUIDE_STATES.filter((_, i) => flags[i]);
 }
 
+/**
+ * A story's title or description as printed: a code or a word joined by
+ * hyphens ("FNP-BC", "RN-to-BSN", "part-time") stays on one line, where a
+ * phone had left "FNP-" at the end of a line and "BC" under it.
+ */
+function storyText(text: string | null) {
+    return keepHyphenatedWordsWhole(text || '');
+}
+
 /** The category chip and the date over a story. */
 function StoryMeta({ entry }: { entry: StoryEntry }) {
     return (
@@ -219,8 +229,8 @@ function LeadStory({ entry, sizes }: { entry: StoryEntry; sizes: string }) {
             <Link href={entry.href} className="bl-lead-link">
                 <StoryPicture entry={entry} className="bl-lead-pic" sizes={sizes} letterbox />
                 <StoryMeta entry={entry} />
-                <h2 className="bl-lead-title">{entry.post.title}</h2>
-                <p className="bl-lead-desc">{entry.post.meta_description || ''}</p>
+                <h2 className="bl-lead-title">{storyText(entry.post.title)}</h2>
+                <p className="bl-lead-desc">{storyText(entry.post.meta_description)}</p>
                 <span className="bl-read">
                     Read article <ArrowRight size={16} className="bl-arrow" />
                 </span>
@@ -236,8 +246,8 @@ function SecondStory({ entry }: { entry: StoryEntry }) {
             <Link href={entry.href} className="bl-second-link">
                 <StoryPicture entry={entry} className="bl-second-pic" sizes="(max-width: 760px) 112px, 150px" />
                 <StoryMeta entry={entry} />
-                <h2 className="bl-second-title">{entry.post.title}</h2>
-                <p className="bl-second-desc">{entry.post.meta_description || ''}</p>
+                <h2 className="bl-second-title">{storyText(entry.post.title)}</h2>
+                <p className="bl-second-desc">{storyText(entry.post.meta_description)}</p>
                 <span className="bl-textlink">
                     Read article <ArrowRight size={15} className="bl-arrow" />
                 </span>
@@ -253,8 +263,8 @@ function RuledRow({ entry }: { entry: StoryEntry }) {
             <Link href={entry.href} className="bl-row">
                 <div className="bl-row-body">
                     <StoryMeta entry={entry} />
-                    <h2 className="bl-row-title">{entry.post.title}</h2>
-                    <p className="bl-row-desc">{entry.post.meta_description || ''}</p>
+                    <h2 className="bl-row-title">{storyText(entry.post.title)}</h2>
+                    <p className="bl-row-desc">{storyText(entry.post.meta_description)}</p>
                     <span className="bl-row-read">Read article</span>
                 </div>
                 <span className="bl-row-go" aria-hidden="true">
@@ -296,8 +306,8 @@ function MoreEntry({ entry }: { entry: StoryEntry }) {
                 <StoryPicture entry={entry} className="bl-entry-pic" sizes="(max-width: 760px) 72px, 104px" />
                 <div className="bl-entry-body">
                     <StoryMeta entry={entry} />
-                    <h2 className="bl-entry-title">{entry.post.title}</h2>
-                    <p className="bl-entry-desc">{entry.post.meta_description || ''}</p>
+                    <h2 className="bl-entry-title">{storyText(entry.post.title)}</h2>
+                    <p className="bl-entry-desc">{storyText(entry.post.meta_description)}</p>
                     <span className="bl-textlink">
                         Read article <ArrowRight size={15} className="bl-arrow" />
                     </span>

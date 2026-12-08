@@ -648,8 +648,13 @@ export async function generateUniqueSlug(title: string): Promise<string> {
 
 // ─── Markdown to HTML ────────────────────────────────────────────────────────
 
-/** A credential or exam code: capitals, a hyphen, capitals (FNP-BC, FNP-C, NCLEX-RN). */
-const CREDENTIAL_CODE = /\b[A-Z]{2,}(?:-[A-Z]+)+\b/g;
+/**
+ * A credential or exam code: capitals joined by hyphens (FNP-BC, FNP-C,
+ * NCLEX-RN), or codes joined by "to" (RN-to-BSN, BSN-to-DNP). It starts and
+ * ends in capitals, so an ordinary hyphenated word (part-time, direct-entry,
+ * post-baccalaureate, DNP-prepared) still breaks at its hyphen as words do.
+ */
+const CREDENTIAL_CODE = /\b[A-Z]{2,}(?:-to-[A-Z]+|-[A-Z]+)+\b/g;
 
 /**
  * Keeps each credential code on one line. A browser may break a line after
@@ -710,9 +715,9 @@ export function markdownToHtml(markdown: string): string {
     html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
     // Auto-link bare URLs (not already inside an <a> tag or href attribute).
-    // class="ed-url" lets the address itself break anywhere (post.css): a long
-    // address with no break in it set the width of its table column, and the
-    // table ran out of its frame.
+    // class="ed-url" marks the address so the page can let it break between
+    // its parts (letWebAddressesBreak): a long address with no break in it
+    // set the width of its table column, and the table ran out of its frame.
     html = html.replace(
         /(?<!")(?<!href=")(?<!<a[^>]*>)(https?:\/\/[^\s<>"',;!)\]]+[^\s<>"',;!.)\]])/g,
         (url) => {
@@ -856,6 +861,53 @@ const BLOG_SANITIZE_CONFIG: sanitizeHtml.IOptions = {
  */
 export function resanitizeBlogHtml(html: string): string {
     return sanitizeHtml(html, BLOG_SANITIZE_CONFIG);
+}
+
+// ─── Web addresses and the contents box ──────────────────────────────────────
+
+/** A bare web address markdownToHtml linked (class="ed-url"), its words with no tag inside. */
+const WEB_ADDRESS_LINK = /(<a\b[^>]*\bclass="ed-url"[^>]*>)([^<]+)(<\/a>)/g;
+
+/** After "//", "/" or "." with more of the address after it (not its trailing slash). */
+const WEB_ADDRESS_BREAK = /(\/\/|[/.])(?=[^/.])/g;
+
+/**
+ * Lets each bare web address break between its parts, after "//", "/" or
+ * ".", never inside a word of it: overflow-wrap: anywhere had split
+ * "healthprofessionlic" from "ensing.mass.gov", and with no place to break,
+ * the address and the bracket and comma after it ran as one piece, so a
+ * phone started its next line with ", used by". A <wbr> holds no text, so
+ * the address copies whole.
+ *
+ * Run it on the page's finished HTML, after the auto linkers: their guard
+ * against linking a name twice looks for the </a> after it, and a <wbr>
+ * between the two would hide it.
+ */
+export function letWebAddressesBreak(html: string): string {
+    return html.replace(
+        WEB_ADDRESS_LINK,
+        (_link, open: string, address: string, close: string) => `${open}${address.replace(WEB_ADDRESS_BREAK, '$1<wbr>')}${close}`,
+    );
+}
+
+/**
+ * The "In this article" box: every section heading (h2) of the post, in
+ * order, each a link to its section (it had listed only the first five).
+ * Its codes stay whole as in the body, and it is sanitized as the body is,
+ * since the heading words come from the post.
+ */
+export function inThisArticleHtml(headings: readonly { level: number; text: string; id: string }[]): string {
+    const items = headings
+        .filter((h) => h.level === 2)
+        .map((h) => `<li><a href="#${h.id}">${keepCredentialCodesWhole(h.text)}</a></li>`)
+        .join('');
+    return sanitizeHtml(
+        `<div class="ed-key-takeaways">`
+            + `<div class="ed-kt-header"><span class="ed-kt-label">In this article</span></div>`
+            + `<ul class="ed-kt-list">${items}</ul>`
+            + `</div>`,
+        BLOG_SANITIZE_CONFIG,
+    );
 }
 
 // ─── Auto-link State Mentions ────────────────────────────────────────────────
