@@ -25,6 +25,68 @@ const getUnlockedSnapshot = () => {
 };
 const getUnlockedServerSnapshot = () => false;
 
+/* Berry Editorial (2026-12-08): the gate is a white card with a hairline
+   edge, its field white with a plum edge and typed in ink, and every button
+   the berry pill of the Berry pages (it was a Tailwind pink gradient). The
+   field carries be-input: the site's INPUT STANDARDIZATION and INPUT COLORS
+   rules (app/globals.css) skip it, so .rdg-input sets its own colours.
+
+   Contrast on white: ink #3A1626 15.9:1, the words #4E3440 11.1:1, the
+   placeholder #74505F 6.9:1, the field's edge #9A7F8A 3.6:1; white on berry
+   #B8185F 6.3:1.
+
+   Static CSS only: no template interpolation in a style block. */
+const GATE_CSS = `
+.rdg-card { max-width: 28rem; padding: 24px; border-radius: 24px; background: #FFFFFF; border: 1px solid #EADBD3; }
+.rdg-head { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.rdg-head svg { flex: 0 0 auto; color: #B8185F; }
+.rdg-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; color: #3A1626; }
+.rdg-text { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #4E3440; }
+.rdg-input {
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 10px 14px;
+    /* 16px keeps iOS Safari from zooming the page when the field takes focus. */
+    font-size: 16px;
+    line-height: 1.4;
+    color: #3A1626;
+    background: #FFFFFF;
+    border: 1px solid #9A7F8A;
+    border-radius: 14px;
+}
+.rdg-input::placeholder { color: #74505F; opacity: 1; }
+.rdg-input:focus { outline: none; }
+.rdg-input:focus-visible { border-color: #B8185F; outline: 3px solid #B8185F; outline-offset: 2px; }
+.rdg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #B8185F;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--be-shadow-button);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rdg-btn:hover { background: #9C134F; color: #FFFFFF; transform: translateY(-2px); }
+.rdg-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--be-keycap), 0 6px 14px rgba(184, 24, 95, 0.14); }
+.rdg-btn:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+.rdg-btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
+.rdg-btn-lg { min-height: 52px; padding: 0 26px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) {
+    .rdg-btn { transition: none; }
+    .rdg-btn:hover, .rdg-btn:active { transform: none; }
+}
+`;
+
 export default function ResourceDownloadGate({ resourceUrl, resourceTitle }: ResourceDownloadGateProps) {
     const storedUnlocked = useSyncExternalStore(subscribeNoop, getUnlockedSnapshot, getUnlockedServerSnapshot);
     const [justUnlocked, setJustUnlocked] = useState(false);
@@ -62,45 +124,36 @@ export default function ResourceDownloadGate({ resourceUrl, resourceTitle }: Res
     // back out for a plain link to the live /salary-guide content.
     if (!SALARY_GUIDE_PDF_AVAILABLE) {
         return (
-            <Link
-                href="/salary-guide"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-white transition-colors"
-                style={{ background: 'linear-gradient(135deg, #F472B6, #DB2777)' }}
-            >
-                View the Full Salary Guide
-                <ArrowRight size={18} />
-            </Link>
+            <>
+                <style>{GATE_CSS}</style>
+                <Link href="/salary-guide" className="rdg-btn rdg-btn-lg">
+                    View the Full Salary Guide
+                    <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+            </>
         );
     }
 
     if (unlocked) {
         return (
-            <a
-                href={resourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-white transition-colors"
-                style={{ background: 'linear-gradient(135deg, #F472B6, #DB2777)' }}
-            >
-                <Download size={18} />
-                Download {resourceTitle}
-            </a>
+            <>
+                <style>{GATE_CSS}</style>
+                <a href={resourceUrl} target="_blank" rel="noopener noreferrer" className="rdg-btn rdg-btn-lg">
+                    <Download size={18} aria-hidden="true" />
+                    Download {resourceTitle}
+                </a>
+            </>
         );
     }
 
     return (
-        <div
-            className="rounded-xl p-6 max-w-md"
-            style={{
-                background: 'linear-gradient(135deg, rgba(244,114,182,0.08), rgba(219,39,119,0.04))',
-                border: '1px solid rgba(244,114,182,0.2)',
-            }}
-        >
-            <div className="flex items-center gap-2 mb-3">
-                <Mail size={20} style={{ color: '#DB2777' }} />
-                <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>Get free access</h4>
+        <div className="rdg-card">
+            <style>{GATE_CSS}</style>
+            <div className="rdg-head">
+                <Mail size={20} aria-hidden="true" />
+                <h4 className="rdg-title">Get free access</h4>
             </div>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="rdg-text">
                 Enter your email address to download the {resourceTitle}. You will also receive career tips and job market updates.
             </p>
             {/* On a phone the button sits under the field, both the full
@@ -113,13 +166,13 @@ export default function ResourceDownloadGate({ resourceUrl, resourceTitle }: Res
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     required
-                    className="min-w-0 flex-auto sm:flex-1 px-3 py-2.5 rounded-lg text-sm border border-gray-300 focus:ring-2 focus:ring-pink-600 focus:border-pink-600 outline-none"
+                    aria-label="Email address"
+                    className="min-w-0 flex-auto sm:flex-1 rdg-input be-input"
                 />
                 <button
                     type="submit"
                     disabled={status === 'loading'}
-                    className="px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-1 whitespace-nowrap"
-                    style={{ background: 'linear-gradient(135deg, #F472B6, #DB2777)' }}
+                    className="rdg-btn whitespace-nowrap"
                 >
                     {status === 'loading' ? (
                         <Loader2 size={16} className="animate-spin" />

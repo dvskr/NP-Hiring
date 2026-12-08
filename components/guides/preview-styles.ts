@@ -55,7 +55,12 @@ export const GUIDE_PREVIEW_CSS = `
   .guide-excerpt-table:focus-visible, .guide-figure-table:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
   .guide-excerpt table, .guide-figure table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; overflow-wrap: normal; }
   .guide-excerpt th, .guide-excerpt td, .guide-figure th, .guide-figure td { padding: 10px 14px; text-align: left; vertical-align: top; border-top: 1px solid rgba(58,22,38,0.08); }
-  .guide-excerpt th, .guide-excerpt td { min-width: 120px; }
+  /* No width floor on an excerpt cell: six columns of at least 120px ran
+     wider than the card (about 690px inside at its widest), so the report's
+     table of five sources was cut at 1440, 1024 and 768. The columns now
+     share the card and wrap their words, a little closer set; a phone still
+     stacks each row (phone-stack). */
+  .guide-excerpt th, .guide-excerpt td { padding: 10px 12px; }
   .guide-figure th, .guide-figure td { min-width: 88px; }
   .guide-excerpt thead th, .guide-figure thead th {
     background: var(--be-blush);

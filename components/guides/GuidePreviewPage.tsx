@@ -135,8 +135,10 @@ function Contents({ guide, preview, chapters }: { readonly guide: Guide; readonl
 
 function BuyAgain({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
     const gets = [`PDF, ${guide.pages} pages, ${chapters} chapters`, editionLine(preview), 'Instant download', ...productPromises(copy)];
+    // The card keeps the reading column's 780px: its words and form stop at
+    // 440px, so at 1000px the right third of the card stood empty.
     return (
-        <StickerStage variant="grid" id={GUIDE_BUY_ID} aria-labelledby="guide-buy-heading" maxWidth={1000}>
+        <StickerStage variant="grid" id={GUIDE_BUY_ID} aria-labelledby="guide-buy-heading" maxWidth={780}>
             <div className="gd-buy-card">
                 <div className="gd-product-hero">
                     <div className="gd-product-art">

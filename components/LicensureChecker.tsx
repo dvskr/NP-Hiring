@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import StateImage from './StateImage';
 import CopyCitation from '@/components/CopyCitation';
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { checklist } from '@/components/berry/icons/general';
 import { brand } from '@/config/brand';
 import { getAuthorityLabel, type PracticeAuthority, type StatePracticeInfo } from '@/lib/state-practice-authority';
 // Pure (no Prisma), so safe in this client bundle.
@@ -165,27 +167,33 @@ export const COST_OWNERS_NOTE =
  * never "Full Practice Authority": the badge sits above the state's own
  * requirement step, which for several full practice states describes a
  * transition period first.
+ *
+ * Berry Editorial (2026-12-08): the tiers take the tints the full practice
+ * guide gives them, leaf for full, apricot for reduced and blush for
+ * restricted, in place of Tailwind's emerald, amber and red. Leaf #23704E on
+ * leaf tint is 5.0:1, ink #3A1626 on apricot 12.3:1 and berry #B8185F on
+ * blush 5.2:1.
  */
 const AUTHORITY_CONFIG: Record<PracticeAuthority, { label: string; color: string; bg: string; border: string; icon: LucideIcon }> = {
   full: {
     label: getAuthorityLabel('full'),
-    color: '#10B981',
-    bg: '#D1FAE5',
-    border: '#6EE7B7',
+    color: '#23704E',
+    bg: '#DCEFE3',
+    border: '#DCEFE3',
     icon: ShieldCheck,
   },
   reduced: {
     label: getAuthorityLabel('reduced'),
-    color: '#F59E0B',
-    bg: '#FEF3C7',
-    border: '#FCD34D',
+    color: '#3A1626',
+    bg: '#FFDCC6',
+    border: '#FFDCC6',
     icon: ShieldAlert,
   },
   restricted: {
     label: getAuthorityLabel('restricted'),
-    color: '#EF4444',
-    bg: '#FEE2E2',
-    border: '#FCA5A5',
+    color: '#B8185F',
+    bg: '#FBE3EC',
+    border: '#FBE3EC',
     icon: ShieldX,
   },
 };
@@ -217,7 +225,7 @@ function ArrowSvg({ size = 16, color = '#fff' }: { size?: number; color?: string
 /* Simple inline chevron SVG */
 function ChevronSvg() {
   return (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#B8185F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
       <polyline points="6 9 12 15 18 9" />
     </svg>
   );
@@ -248,11 +256,18 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
   // Convert state name to slug for diorama image path
   const stateSlug = selectedState.toLowerCase().replace(/\s+/g, '-');
 
+  /* Berry Editorial (2026-12-08): the panel's slate greys (#F1F5F9, #94A3B8,
+     #64748B), indigo and Tailwind pinks became the Berry palette: ink
+     #3A1626 and #4E3440 words, muted #6B4655 labels (6.6:1 on blush, 8.0:1
+     on white), cream rows on hairline #EADBD3, berry #B8185F marks and
+     buttons, and a drawn checklist in place of the clipboard emoji. Every
+     word, figure and link is as it was. The select carries be-input, so the
+     site's grey field rules skip it and its own style types it in ink. */
   return (
-    <div style={{ ...clayCard, padding: '0', overflow: 'hidden', border: '2px solid rgba(190,24,93,0.12)' }}>
+    <div style={{ ...clayCard, padding: '0', overflow: 'hidden', border: '1px solid #EADBD3' }}>
       {/* ─── Header ─── */}
       <div style={{
-        background: 'linear-gradient(145deg, #BE185D, #9D174D)',
+        background: '#B8185F',
         padding: '24px 32px',
         display: 'flex', alignItems: 'center', gap: '16px',
         position: 'relative', overflow: 'hidden',
@@ -267,20 +282,20 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
         <div style={{
           ...iconTile, width: '52px', height: '52px', borderRadius: '16px',
           background: 'rgba(255,255,255,0.15)', color: '#fff',
-          boxShadow: '4px 4px 12px rgba(0,0,0,0.15)', position: 'relative', zIndex: 1,
+          position: 'relative', zIndex: 1,
         }}>
-          <ClipboardCheck size={26} />
+          <ClipboardCheck size={26} aria-hidden="true" />
         </div>
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.2 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', fontWeight: 400, color: '#fff', margin: 0, lineHeight: 1.2 }}>
             {selectedState ? `${selectedState} Licensure` : `${brand.niche.short} Licensure Checker`}
           </h2>
         </div>
       </div>
 
       {/* ─── State Selector ─── */}
-      <div style={{ padding: '28px 32px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
-        <label htmlFor="lic-state" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+      <div style={{ padding: '28px 32px', borderBottom: '1px solid #EADBD3' }}>
+        <label htmlFor="lic-state" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#6B4655', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
           Select Your State
         </label>
         <div style={{ position: 'relative', maxWidth: '400px' }}>
@@ -290,13 +305,13 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
             onChange={e => setSelectedState(e.target.value)}
             style={{
               width: '100%', padding: '14px 44px 14px 16px', borderRadius: '14px',
-              border: '2px solid rgba(190,24,93,0.15)', background: '#FAFAFA',
-              fontSize: '15px', fontWeight: 600, color: '#1A2E35',
-              appearance: 'none', cursor: 'pointer', outline: 'none',
-              boxShadow: 'inset 2px 2px 4px rgba(0,0,0,0.03)',
-              transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+              border: '1px solid #9A7F8A', background: '#FFFFFF',
+              fontSize: '16px', fontWeight: 600, color: '#3A1626',
+              appearance: 'none', cursor: 'pointer',
+              boxShadow: 'none',
+              transition: 'border-color 0.2s ease',
             }}
-            className="lic-select"
+            className="lic-select be-input"
           >
             <option value="">Choose a state…</option>
             {stateList.map(s => (
@@ -310,21 +325,21 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
       {/* ─── Results ─── */}
       {!result ? (
         <div style={{ padding: '48px 32px', textAlign: 'center' }}>
-          <div style={{ ...iconTile, width: '72px', height: '72px', borderRadius: '20px', background: '#F1F5F9', color: '#94A3B8', margin: '0 auto 16px' }} aria-hidden="true">
+          <div style={{ ...iconTile, width: '72px', height: '72px', borderRadius: '20px', background: '#FBE3EC', color: '#B8185F', margin: '0 auto 16px' }} aria-hidden="true">
             <Map size={34} />
           </div>
-          <p style={{ fontSize: '16px', fontWeight: 600, color: '#94A3B8', margin: 0 }}>Select a state above</p>
+          <p style={{ fontSize: '16px', fontWeight: 600, color: '#6B4655', margin: 0 }}>Select a state above</p>
         </div>
       ) : (
         <div className="lic-results-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0' }}>
 
           {/* LEFT: State Diorama + Practice Authority + Requirements */}
-          <div style={{ padding: '28px 32px', borderRight: '1px solid rgba(0,0,0,0.05)' }}>
+          <div style={{ padding: '28px 32px', borderRight: '1px solid #EADBD3' }}>
             {/* State Diorama */}
             <div style={{
               borderRadius: '16px', overflow: 'hidden', marginBottom: '20px',
-              background: 'linear-gradient(145deg, #FDE8D8, #FFF5EE)',
-              border: '1px solid rgba(0,0,0,0.04)',
+              background: '#FFF8F2',
+              border: '1px solid #EADBD3',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               padding: '16px',
             }}>
@@ -349,13 +364,13 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
                 </span>
                 <span style={{ fontSize: '15px', fontWeight: 800, color: result.config.color }}>{result.config.label}</span>
               </div>
-              <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: '12.5px', color: '#4E3440', margin: 0, lineHeight: 1.5 }}>
                 {result.tierNote}
               </p>
             </div>
 
             {/* Requirements Checklist */}
-            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#3A1626', margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
               Licensure Steps for {selectedState}
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -363,16 +378,16 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
                 <div key={req.step} style={{
                   display: 'flex', alignItems: 'flex-start', gap: '12px',
                   padding: '10px 14px', borderRadius: '12px',
-                  background: 'rgba(0,0,0,0.015)', border: '1px solid rgba(0,0,0,0.04)',
+                  background: '#FFF8F2', border: '1px solid #EADBD3',
                 }}>
-                  <span style={{ ...iconTile, width: '28px', height: '28px', borderRadius: '8px', background: '#FDF2F8', color: '#BE185D', marginTop: '2px' }} aria-hidden="true">
+                  <span style={{ ...iconTile, width: '28px', height: '28px', borderRadius: '8px', background: '#FBE3EC', color: '#B8185F', marginTop: '2px' }} aria-hidden="true">
                     <req.icon size={16} />
                   </span>
                   <div>
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#BE185D' }}>STEP {req.step}</span>
-                    <p style={{ fontSize: '13px', color: '#1A2E35', margin: '2px 0 0', fontWeight: 500 }}>{req.text}</p>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#B8185F' }}>STEP {req.step}</span>
+                    <p style={{ fontSize: '13px', color: '#3A1626', margin: '2px 0 0', fontWeight: 500 }}>{req.text}</p>
                     {req.detail && (
-                      <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: '4px 0 0', lineHeight: 1.5 }}>{req.detail}</p>
+                      <p style={{ fontSize: '12.5px', color: '#4E3440', margin: '4px 0 0', lineHeight: 1.5 }}>{req.detail}</p>
                     )}
                   </div>
                 </div>
@@ -386,26 +401,25 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
                 (see processingTimeHeadline). */}
             <div style={{
               padding: '20px', borderRadius: '16px',
-              background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-              border: '1.5px solid rgba(190,24,93,0.12)',
+              background: '#FBE3EC',
               display: 'flex', alignItems: 'flex-start', gap: '16px',
             }}>
-              <div style={{ ...iconTile, width: '44px', height: '44px', borderRadius: '14px', background: 'rgba(190,24,93,0.10)', color: '#BE185D' }} aria-hidden="true">
+              <div style={{ ...iconTile, width: '44px', height: '44px', borderRadius: '14px', background: '#FFFFFF', color: '#B8185F' }} aria-hidden="true">
                 <CalendarClock size={22} />
               </div>
               <div>
-                <p style={{ fontSize: '11px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px' }}>
+                <p style={{ fontSize: '11px', fontWeight: 700, color: '#B8185F', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px' }}>
                   Processing Time
                 </p>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#831843', lineHeight: 1.25 }}>
+                <div style={{ fontSize: '18px', fontWeight: 800, color: '#3A1626', lineHeight: 1.25 }}>
                   {result.processingHeadline}
                 </div>
-                <p style={{ fontSize: '12px', color: '#5A4A42', margin: '6px 0 0', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '12px', color: '#4E3440', margin: '6px 0 0', lineHeight: 1.5 }}>
                   {PROCESSING_TIME_NOTE}
                   {result.guide && (
                     <>
                       {' '}
-                      <Link href={`/blog/${result.guide.slug}`} style={{ color: '#BE185D', fontWeight: 700 }}>
+                      <Link href={`/blog/${result.guide.slug}`} style={{ color: '#B8185F', fontWeight: 700 }}>
                         The {selectedState} licensure guide links the board.
                       </Link>
                     </>
@@ -418,37 +432,37 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
             {result.salary && (
               <div style={{
                 padding: '20px', borderRadius: '16px',
-                background: '#FAFAFA', border: '1px solid rgba(0,0,0,0.06)',
+                background: '#FFF8F2', border: '1px solid #EADBD3',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                  <div style={{ ...iconTile, width: '36px', height: '36px', borderRadius: '10px', background: '#D1FAE5', color: '#10B981' }} aria-hidden="true">
+                  <div style={{ ...iconTile, width: '36px', height: '36px', borderRadius: '10px', background: '#DCEFE3', color: '#23704E' }} aria-hidden="true">
                     <DollarSign size={18} />
                   </div>
                   <div>
-                    <p style={{ fontSize: '11px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0 }}>
+                    <p style={{ fontSize: '11px', fontWeight: 700, color: '#6B4655', textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0 }}>
                       Median Posted Pay in {selectedState}
                     </p>
-                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#1A2E35', lineHeight: 1.1 }}>
+                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#3A1626', lineHeight: 1.1 }}>
                       ${fmt(result.salary.medianSalary)}
                     </div>
                   </div>
                 </div>
-                <p style={{ fontSize: '12px', color: '#94A3B8', margin: '0 0 12px' }}>
+                <p style={{ fontSize: '12px', color: '#6B4655', margin: '0 0 12px' }}>
                   {result.salary.p25 !== null && result.salary.p75 !== null
                     ? `Middle half: $${fmt(result.salary.p25)} to $${fmt(result.salary.p75)}`
                     : `The middle half appears once at least ${BENCHMARK_FULL_MIN_EMPLOYERS} employers disclose pay.`}
                 </p>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                  <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#FDF2F8' }}>
-                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#BE185D' }}>{fmt(result.salary.employers)}</div>
-                    <div style={{ fontSize: '10px', color: '#64748B' }}>Employers disclosing pay</div>
+                  <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#FBE3EC' }}>
+                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#B8185F' }}>{fmt(result.salary.employers)}</div>
+                    <div style={{ fontSize: '11px', color: '#6B4655' }}>Employers disclosing pay</div>
                   </div>
-                  <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#EEF2FF' }}>
-                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#6366F1' }}>
+                  <div style={{ padding: '10px 14px', borderRadius: '10px', background: '#DCEFE3' }}>
+                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#23704E' }}>
                       ~${fmt(Math.round(result.salary.medianSalary / 2080))}
                     </div>
-                    <div style={{ fontSize: '10px', color: '#64748B' }}>Per Hour</div>
+                    <div style={{ fontSize: '11px', color: '#6B4655' }}>Per Hour</div>
                   </div>
                 </div>
               </div>
@@ -457,23 +471,23 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
             {/* Fees and renewal: who sets each figure (licensureCostOwners) */}
             <div style={{
               padding: '16px 18px', borderRadius: '14px',
-              background: 'rgba(0,0,0,0.015)', border: '1px solid rgba(0,0,0,0.04)',
+              background: '#FFF8F2', border: '1px solid #EADBD3',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <span style={{ ...iconTile, width: '24px', height: '24px', borderRadius: '6px', background: '#EEF2FF', color: '#6366F1' }} aria-hidden="true">
+                <span style={{ ...iconTile, width: '24px', height: '24px', borderRadius: '6px', background: '#FFDCC6', color: '#3A1626' }} aria-hidden="true">
                   <Wallet size={14} />
                 </span>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#1A2E35', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fees and Renewal</span>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#3A1626', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fees and Renewal</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {result.costOwners.map(row => (
                   <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', fontSize: '12.5px' }}>
-                    <span style={{ color: '#64748B' }}>{row.label}</span>
-                    <span style={{ fontWeight: 700, color: '#1A2E35', textAlign: 'right' }}>{row.setBy}</span>
+                    <span style={{ color: '#6B4655' }}>{row.label}</span>
+                    <span style={{ fontWeight: 700, color: '#3A1626', textAlign: 'right' }}>{row.setBy}</span>
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: '11.5px', color: '#64748B', margin: '10px 0 0', lineHeight: 1.5 }}>
+              <p style={{ fontSize: '11.5px', color: '#6B4655', margin: '10px 0 0', lineHeight: 1.5 }}>
                 {COST_OWNERS_NOTE}
               </p>
             </div>
@@ -483,23 +497,23 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
               {result.guide && (
                 <Link href={`/blog/${result.guide.slug}`} style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                  padding: '14px 24px', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
-                  background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
+                  padding: '14px 24px', borderRadius: '999px', fontWeight: 700, fontSize: '14px',
+                  background: '#B8185F', color: '#fff',
                   textDecoration: 'none',
-                  boxShadow: '0 4px 16px rgba(190,24,93,0.3)',
-                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                  boxShadow: 'var(--be-shadow-button)',
+                  transition: 'transform 0.2s ease, background-color 0.2s ease',
                 }} className="lic-cta-primary">
                   Read Full {selectedState} Guide <ArrowSvg size={16} />
                 </Link>
               )}
               <Link href={`/jobs/state/${selectedState.toLowerCase().replace(/\s+/g, '-')}`} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                padding: '12px 24px', borderRadius: '12px', fontWeight: 600, fontSize: '13px',
-                background: 'transparent', color: '#BE185D',
-                border: '1.5px solid rgba(190,24,93,0.2)', textDecoration: 'none',
+                padding: '12px 24px', borderRadius: '999px', fontWeight: 700, fontSize: '13px',
+                background: '#FFFFFF', color: '#B8185F',
+                border: '1px solid #EADBD3', textDecoration: 'none',
                 transition: 'border-color 0.2s ease, transform 0.2s ease',
               }} className="lic-cta-secondary">
-                Browse {selectedState} Jobs <ArrowSvg size={14} color="#BE185D" />
+                Browse {selectedState} Jobs <ArrowSvg size={14} color="#B8185F" />
               </Link>
             </div>
           </div>
@@ -509,26 +523,34 @@ export default function LicensureChecker({ stateGuides, stateSalaries, practiceA
 
       {/* ─── Cite This Page ─── */}
       <div style={{
-        padding: '24px 32px', borderTop: '1px solid rgba(0,0,0,0.06)',
-        background: 'rgba(0,0,0,0.015)',
+        padding: '24px 32px', borderTop: '1px solid #EADBD3',
+        background: '#FFF8F2',
       }}>
-        <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 14px' }}>📋 Cite This Page</h3>
+        <h3 style={{ display: 'flex', alignItems: 'center', gap: '12px', fontFamily: 'var(--font-heading)', fontSize: '22px', fontWeight: 400, lineHeight: 1.2, color: '#3A1626', margin: '0 0 14px' }}>
+          <BerryIconSvg size={40}>{checklist}</BerryIconSvg>
+          Cite This Page
+        </h3>
         <CopyCitation citation={`${brand.name}. "2026 ${brand.niche.short} State Licensure Checker: Practice Authority & Requirements by State." ${brand.name}, April 2026, ${brand.domain}/resources.`} />
-        <p style={{ fontSize: '11px', color: '#94A3B8', marginTop: '10px' }}>For media inquiries or custom data requests, contact {brand.email.press}.</p>
+        <p style={{ fontSize: '12.5px', color: '#6B4655', marginTop: '10px' }}>For media inquiries or custom data requests, contact {brand.email.press}.</p>
       </div>
 
       <style>{`
-        .lic-select:focus {
-          border-color: rgba(190,24,93,0.5) !important;
-          box-shadow: 0 0 0 4px rgba(190,24,93,0.08), inset 2px 2px 4px rgba(0,0,0,0.03) !important;
+        .lic-select:focus { outline: none; }
+        .lic-select:focus-visible {
+          border-color: #B8185F !important;
+          outline: 3px solid #B8185F;
+          outline-offset: 2px;
         }
         .lic-cta-primary:hover {
           transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(190,24,93,0.4) !important;
+          background: #9C134F !important;
         }
         .lic-cta-secondary:hover {
           transform: translateY(-2px);
-          border-color: rgba(190,24,93,0.4) !important;
+          border-color: #B8185F !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .lic-cta-primary:hover, .lic-cta-secondary:hover { transform: none; }
         }
         @media (max-width: 768px) {
           .lic-results-body {

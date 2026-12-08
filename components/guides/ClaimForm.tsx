@@ -103,9 +103,13 @@ export default function ClaimForm({ product, cta }: ClaimFormProps) {
     return (
         <form className="gd-form" onSubmit={submit}>
             <label htmlFor={inputId} className="sr-only">Email address</label>
+            {/* be-input: the site's INPUT STANDARDIZATION and INPUT COLORS
+                rules (app/globals.css) skip it, so .gd-input alone draws the
+                field (white, a plum edge, typed in ink) where they painted it
+                grey. */}
             <input
                 id={inputId}
-                className="gd-input"
+                className="gd-input be-input"
                 type="email"
                 name="email"
                 autoComplete="email"

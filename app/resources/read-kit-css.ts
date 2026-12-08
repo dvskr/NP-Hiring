@@ -17,7 +17,7 @@
  *     heading and a reading column beside it.
  *   - Blocks: ticked lists (a berry mark for a caution), a numbered route of
  *     stones, ruled terms, large figures, tables in a white box, tiles,
- *     pills, a two panel split, tier panels (the lead one tall), a numbered
+ *     pills, a two panel split, tier panels (the lead one wide), a numbered
  *     look-for grid and a white sheet for a long list.
  *   - .rl-faq (questions that open onto a white card), .rl-sources (a ruled,
  *     numbered list), .rl-related (rows with an arrow in a circle) and
@@ -460,10 +460,22 @@ export const READ_CSS = `
 .rl-g-cream .rl-note { background: #FFFFFF; }
 .rl-note-h { margin: 0 0 8px; font-size: 15.5px; font-weight: 700; color: #3A1626; }
 
-/* Tiers: the lead panel tall on the left, the other two stacked beside it, each on its own tint. */
-.rl-tiers { margin: 10px 0 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; }
+/* Tiers: the lead panel across the top with its two paragraphs side by side,
+   the other two side by side under it, each on its own tint. Tall on the left
+   beside the two stacked panels, the lead panel stood half empty above its
+   count. */
+.rl-tiers { margin: 10px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .rl-tier { display: flex; flex-direction: column; gap: 10px; padding: clamp(22px, 2.4vw, 32px); border-radius: 30px; background: #FBE3EC; --bi-wash: #FFFFFF; }
-.rl-tier:first-child { grid-row: span 2; background: #DCEFE3; }
+.rl-tier:first-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 10px clamp(20px, 2.4vw, 36px);
+    background: #DCEFE3;
+}
+.rl-tier:first-child > :is(.rl-tier-top, .rl-tier-count) { grid-column: 1 / -1; }
+.rl-tier:first-child > .rl-tier-count { justify-self: start; }
 .rl-tier:nth-child(2) { background: #FFDCC6; }
 .rl-tier-top { display: flex; align-items: center; gap: 14px; margin: 0 0 2px; }
 .rl-tier-top svg { flex: 0 0 auto; }
@@ -613,9 +625,16 @@ export const READ_CSS = `
 .rl-faq-list { min-width: 0; align-self: start; border-bottom: 1px solid #EADBD3; }
 .rl-faq-list:has(.rl-q:last-child[open]) { border-bottom-color: transparent; }
 .rl-q { border-top: 1px solid #EADBD3; }
+/* The open card reaches past the rules on both sides, so its words stay in
+   line with the closed questions. The reach is the band's side gutter less
+   24px, from 12px to 26px: a fixed 26px ran the card to the screen's edge at
+   768, where the gutter is 27px, and to within 10px of it at 1024. The calc
+   adds -24px because a spaced minus sign in this style text reads as a dash
+   to the guide's no-dash copy test. */
 .rl-q[open] {
-    margin: 10px -26px;
-    padding: 4px 26px 0;
+    --rl-faq-reach: clamp(12px, calc(var(--be-band-gutter) + -24px), 26px);
+    margin: 10px calc(-1 * var(--rl-faq-reach));
+    padding: 4px var(--rl-faq-reach) 0;
     border-top-color: transparent;
     border-radius: 30px;
     background: #FFFFFF;
@@ -891,7 +910,9 @@ export const READ_CSS = `
 /* ── Narrower screens ── */
 @media (max-width: 1023px) {
     .rl-hero-in { grid-template-columns: minmax(0, 1fr); }
-    .rl-wall { justify-self: start; max-width: 420px; }
+    /* Under the words the wall centres, as the home hero's does: on the left
+       it left an empty half of the hero beside it at 768. */
+    .rl-wall { justify-self: center; max-width: 420px; }
     .rl-index-in, .rl-faq-in, .rl-rel-in { grid-template-columns: minmax(0, 1fr); }
     .rl-sec-in { grid-template-columns: minmax(0, 1fr); }
     .rl-rail { flex-direction: row; align-items: center; gap: 18px; }
@@ -908,7 +929,11 @@ export const READ_CSS = `
     .rl-table-box .phone-split tr { padding: 12px 16px; }
     .rl-table-box .phone-split thead tr { background: #FBE3EC; }
     .rl-table-box .phone-split thead th { background: transparent; }
-    .rl-tier:first-child { grid-row: auto; }
+    /* A split row's two figures share half the box each, so a cell wraps:
+       kept on one line, a figure column's head or a "None (...)" cell ran
+       over its neighbour and out of the box at 390. */
+    .rl-table-box .phone-split :is(th, td) { white-space: normal; }
+    .rl-tier:first-child { grid-template-columns: minmax(0, 1fr); }
     .rl-stop { grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; }
     .rl-stone { width: 52px; height: 52px; font-size: 24px; }
     .rl-stop::after { left: 22px; top: 62px; }
@@ -916,6 +941,9 @@ export const READ_CSS = `
     .rl-stop-ico { display: none; }
     .rl-figs li { padding-right: 10px; }
     .rl-figs li + li { padding-left: 12px; }
+    /* A third of the column is about 105px at 390: a figure such as "$225K"
+       at 40px ran past its rule into the next figure. */
+    .rl-fig-v { font-size: clamp(26px, 8vw, 40px); }
     .rl-fig-l { font-size: 13px; }
     .rl-bubble { display: none; }
     .rl-q summary { min-height: 62px; gap: 14px; padding: 12px 0; }
@@ -943,5 +971,8 @@ export const READ_CSS = `
     .rl-q[open] .rl-q-a, .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-lookfor li::before, .rl-tier, .rl-sheet, .rl-side, .rl-stone, .rl-stop::after, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
     .rl-band, .rl-hero, .rl-cta { padding: 18px 0; background: #FFFFFF; color: #3A1626; }
     .rl-cta-h { color: #3A1626; }
+    /* The quiet button is drawn in cream for the berry band; on the white
+       paper it prints as an ink outline with ink words. */
+    .rl-btn-line { color: #3A1626; border-color: #3A1626; }
 }
 `;

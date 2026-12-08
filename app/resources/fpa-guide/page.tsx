@@ -349,7 +349,7 @@ export default function FPAGuidePage() {
               </p>
               {/* Each panel: AANP's meaning for the tier, then how states inside
                   it differ. Never a per-state rule (see TIER COPY RULE). The
-                  Full Practice panel leads, tall, on leaf tint. */}
+                  Full Practice panel leads, wide, on leaf tint. */}
               <div className="rl-tiers">
                 <div className="rl-tier">
                   <div className="rl-tier-top">

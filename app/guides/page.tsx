@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, X } from 'lucide-react';
 import { brand } from '@/config/brand';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
@@ -242,7 +242,8 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                                         </>
                                     ) : (
                                         <>
-                                            <span className="gd-table-none" aria-hidden="true">·</span>
+                                            {/* A small cross in muted plum: the pale dot it replaced all but vanished on white. */}
+                                            <X size={16} className="gd-table-none" aria-hidden="true" />
                                             <span className="sr-only">Not included</span>
                                         </>
                                     )}

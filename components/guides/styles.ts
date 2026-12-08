@@ -108,6 +108,9 @@ export const GUIDES_CSS = `
     border: 1px solid #9A7F8A;
     border-radius: 14px;
   }
+  /* The field carries be-input (ClaimForm), so the site's grey field rules
+     skip it; the placeholder rule still reaches it, so it sets its own. */
+  .gd-input::placeholder { color: #74505F; opacity: 1; }
   .gd-input:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
   .gd-addon {
     display: flex;
@@ -175,7 +178,7 @@ export const GUIDES_CSS = `
   .gd-row-card-center { align-items: center; }
   .gd-cover-wrap { flex-shrink: 0; }
   .gd-table-mark { color: var(--be-leaf); display: inline-block; vertical-align: middle; }
-  .gd-table-none { color: #B9A3AD; }
+  .gd-table-none { color: var(--be-muted); display: inline-block; vertical-align: middle; }
   .stk-table td.gd-cell-center, .stk-table th.gd-cell-center { text-align: center; }
 
   /* The psych editions (components/guides/PsychEditionsShelf.tsx): the hero's

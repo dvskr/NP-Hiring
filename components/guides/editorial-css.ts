@@ -113,7 +113,9 @@ export const GUIDES_EDITORIAL_CSS = `
 /* ── Narrower screens ── */
 @media (max-width: 1023px) {
     .gx-hero-in { grid-template-columns: minmax(0, 1fr); }
-    .gx-hero .gd-hero { max-width: 560px; }
+    /* Under the words the library card centres: on the left it left an
+       empty strip beside it at 768. */
+    .gx-hero .gd-hero { width: 100%; max-width: 560px; justify-self: center; }
 }
 @media (max-width: 760px) {
     .gx-facts, .gx-shelf { grid-template-columns: minmax(0, 1fr); }
