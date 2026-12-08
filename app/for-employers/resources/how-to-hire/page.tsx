@@ -26,7 +26,6 @@
  * related reading as row links (blush). Styles: ../resources.css and
  * ./how-to-hire.css.
  */
-import type { ReactNode } from 'react';
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
 import { Metadata } from 'next';
@@ -41,6 +40,7 @@ import { salaryConfig } from '@/config/niche/salary';
 import { config } from '@/lib/config';
 import { LADDER_PRICES } from '@/lib/pricing-copy';
 import { ArrowUpRight, Check, ExternalLink } from 'lucide-react';
+import RelatedRow from '../related-row';
 import '../resources.css';
 import './how-to-hire.css';
 
@@ -216,19 +216,6 @@ const FAQS = [
 // element early (repo pattern: components/BreadcrumbSchema.tsx).
 const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
-
-/** A row link to related reading: its title, its line and an arrow circle. */
-function RelatedRow({ href, title, children }: { href: string; title: ReactNode; children: ReactNode }) {
-  return (
-    <Link href={href} className="rs-row">
-      <h3 className="rs-row__title">{title}</h3>
-      <p className="rs-row__text">{children}</p>
-      <span className="rs-row__arrow" aria-hidden="true">
-        <ArrowUpRight size={20} strokeWidth={2.4} />
-      </span>
-    </Link>
-  );
-}
 
 export default function HowToHireGuidePage() {
   // Decided per render, never at module load (lib/pricing-copy.ts).
