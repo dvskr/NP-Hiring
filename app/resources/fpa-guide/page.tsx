@@ -1,9 +1,12 @@
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Shield, MapPin, CheckCircle, AlertTriangle, XCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import GuidePromo from '@/components/guides/GuidePromo';
+import BerryIcon from '@/components/berry/BerryIcon';
+import { BerryCta, FaqMark, HeroWall, RelatedBand, Tick, Warn } from '@/app/resources/read-kit';
+import { READ_CSS } from '@/app/resources/read-kit-css';
 import { getStatesByAuthority, type PracticeAuthority } from '@/lib/state-practice-authority';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 // P6 #10: this guide carried Article JSON-LD + a review stamp but no
@@ -99,6 +102,21 @@ const ldJson = (obj: unknown): string =>
 const NLC_MAP_URL = 'https://www.nursecompact.com/';
 
 const NP = brand.niche.short;
+
+/**
+ * Berry Editorial (2026-12-08): the page reads as a long read in bands
+ * (app/resources/read-kit-css.ts). The hero wall holds three Full Practice
+ * states' islands, decoration beside the words, so they carry no alt text.
+ */
+const HERO_ISLANDS = ['/images/berry/islands/arizona.webp', '/images/berry/islands/washington.webp', '/images/berry/islands/colorado.webp'] as const;
+
+/** The guide cluster, as ruled rows in the leaf band at the foot. */
+const RELATED_GUIDES = [
+  { href: SCOPE_EXPLORER_PATH, title: 'Scope of practice by state', description: "Every state's classification and its own rule, with board of nursing links." },
+  { href: '/resources/1099-vs-w2', title: '1099 vs W2 guide', description: 'How self-employment tax works and what a contract must pay to match a salary.' },
+  { href: '/resources/private-practice-guide', title: 'Private practice startup guide', description: 'Entity formation, credentialing, EHR, and a transparent revenue model.' },
+  { href: '/salary-guide', title: `${brand.niche.short} salary guide`, description: 'State-by-state pay computed from live postings.' },
+] as const;
 
 /* ─────────────────────────────────────────────────────────────────────────
  * TIER COPY RULE (2026-09 practice-authority accuracy pass)
@@ -224,7 +242,8 @@ export default function FPAGuidePage() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="rl-page">
+      <style>{READ_CSS}</style>
       <BreadcrumbSchema items={[
         { name: "Home", url: brand.baseUrl },
         { name: "Resources", url: `${brand.baseUrl}/resources` },
@@ -264,231 +283,255 @@ export default function FPAGuidePage() {
         }}
       />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-pink-700 to-pink-800 text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <Shield className="w-8 h-8" />
-            </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
+      {/* Hero: the words and the tier counts on cream, three Full Practice
+          states' islands on the wall beside them. */}
+      <section className="rl-hero">
+        <div className="rl-hero-in">
+          <div className="rl-hero-words">
+            <h1 className="rl-h1">
               {PAGE_TITLE}
             </h1>
-            <p className="text-sm text-pink-200 text-center mt-2 mb-4">
+            <p className="rl-answer">
+              AANP&apos;s three practice environments, and what each one changes about how {brand.niche.descriptor}s work and get paid
+            </p>
+            {/* fullStates includes D.C. as a jurisdiction; the hero used
+                its raw length (28) while the section below read "27 states
+                + DC". Both now render fullStateCount so the page cannot
+                contradict itself or STAT_SOURCES.fullPracticeStates. */}
+            <ul className="rl-figs">
+              <li className="is-leaf">
+                <span className="rl-fig-v">{fullStateCount}</span>
+                <span className="rl-fig-l">Full Practice states (+ DC)</span>
+              </li>
+              <li className="is-plum">
+                <span className="rl-fig-v">{reducedStates.length}</span>
+                <span className="rl-fig-l">Reduced Practice</span>
+              </li>
+              <li>
+                <span className="rl-fig-v">{restrictedStates.length}</span>
+                <span className="rl-fig-l">Restricted Practice</span>
+              </li>
+            </ul>
+            <p className="rl-updated">
               {/* Audit P0 #23: render the real review date (same constant the
                   Article schema emits) — never render time, which fabricated
                   freshness and contradicted dateModified. */}
               Last Updated: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
             </p>
-            <p className="text-lg md:text-xl text-pink-100 mb-6">
-              AANP&apos;s three practice environments, and what each one changes about how {brand.niche.descriptor}s work and get paid
-            </p>
-            <div className="flex flex-wrap justify-center gap-6 md:gap-8 mt-8">
-              {/* fullStates includes D.C. as a jurisdiction; the hero used
-                  its raw length (28) while the section below read "27 states
-                  + DC". Both now render fullStateCount so the page cannot
-                  contradict itself or STAT_SOURCES.fullPracticeStates. */}
-              <div className="text-center">
-                <div className="text-3xl font-bold">{fullStateCount}</div>
-                <div className="text-sm text-pink-100">Full Practice states (+ DC)</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold">{reducedStates.length}</div>
-                <div className="text-sm text-pink-100">Reduced Practice</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold">{restrictedStates.length}</div>
-                <div className="text-sm text-pink-100">Restricted Practice</div>
+            {/* P6 #10: visible review-status byline — renders the honest
+                editorial-team state while brand.editorial.reviewer is null,
+                the named credentialed reviewer once contracted. */}
+            <div className="rl-byline">
+              <EditorialByline variant="hero" />
+            </div>
+          </div>
+          <HeroWall art={{ kind: 'islands', islands: HERO_ISLANDS }} />
+        </div>
+      </section>
+
+      {/* What is FPA */}
+      <section id="what-is-fpa" aria-labelledby="what-is-fpa-heading" className="rl-band rl-sec rl-g-white">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="practice-authority" size={96} /></span>
+          </div>
+          <div className="rl-main">
+            <h2 id="what-is-fpa-heading" className="rl-h2">
+              What is Full Practice <em>Authority</em> (FPA)?
+            </h2>
+            <div className="rl-read">
+              <p className="rl-p">
+                Full Practice Authority is one of three practice environments AANP uses to classify state law for {brand.niche.short}s ({brand.niche.descriptor}s).
+              </p>
+              <p className="rl-p">
+                {WITHIN_TIER_NOTE} <strong>Read your state&apos;s entry in the <Link href={SCOPE_EXPLORER_PATH} className="rl-a">scope of practice explorer</Link></strong> before deciding how you can practice there.
+              </p>
+              {/* Each panel: AANP's meaning for the tier, then how states inside
+                  it differ. Never a per-state rule (see TIER COPY RULE). The
+                  Full Practice panel leads, tall, on leaf tint. */}
+              <div className="rl-tiers">
+                <div className="rl-tier">
+                  <div className="rl-tier-top">
+                    <BerryIcon name="license" size={56} />
+                    <h3 className="rl-tier-h">Full Practice Authority</h3>
+                  </div>
+                  <p>AANP places a state here when {AANP_TIER_MEANING.full}.</p>
+                  <p>{TIER_VARIATION.full}</p>
+                  <p className="rl-tier-count">{fullStateCount} states + DC</p>
+                </div>
+                <div className="rl-tier">
+                  <div className="rl-tier-top">
+                    <BerryIcon name="handshake" size={56} />
+                    <h3 className="rl-tier-h">Reduced Practice</h3>
+                  </div>
+                  <p>AANP places a state here when {AANP_TIER_MEANING.reduced}.</p>
+                  <p>{TIER_VARIATION.reduced}</p>
+                  <p className="rl-tier-count">{reducedStates.length} states</p>
+                </div>
+                <div className="rl-tier">
+                  <div className="rl-tier-top">
+                    <BerryIcon name="people" size={56} />
+                    <h3 className="rl-tier-h">Restricted Practice</h3>
+                  </div>
+                  <p>AANP places a state here when {AANP_TIER_MEANING.restricted}.</p>
+                  <p>{TIER_VARIATION.restricted}</p>
+                  <p className="rl-tier-count">{restrictedStates.length} states</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-5xl mx-auto">
-
-          {/* P6 #10: visible review-status byline — renders the honest
-              editorial-team state while brand.editorial.reviewer is null,
-              the named credentialed reviewer once contracted. */}
-          <div className="mb-8">
-            <EditorialByline variant="hero" />
+      {/* How to read a state's rule (CQ-13). The per-state table lives
+          on /scope-of-practice; this section says what to look for in a
+          state's entry instead of repeating the 51 rows here. */}
+      <section id="read-your-rule" aria-labelledby="read-your-rule-heading" className="rl-band rl-sec rl-g-blush">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="search" size={96} /></span>
           </div>
-
-          {/* What is FPA */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                What is Full Practice Authority (FPA)?
-              </h2>
-              <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                Full Practice Authority is one of three practice environments AANP uses to classify state law for {brand.niche.short}s ({brand.niche.descriptor}s).
-              </p>
-              <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                {WITHIN_TIER_NOTE} <strong>Read your state&apos;s entry in the <Link href={SCOPE_EXPLORER_PATH} className="hover:underline" style={{ color: 'var(--color-primary)' }}>scope of practice explorer</Link></strong> before deciding how you can practice there.
-              </p>
-              {/* Each card: AANP's meaning for the tier, then how states inside
-                  it differ. Never a per-state rule (see TIER COPY RULE). */}
-              <div className="grid md:grid-cols-3 gap-4 mt-6">
-                <div className="p-4 rounded-lg bg-green-50 border border-green-200">
-                  <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
-                    <h3 className="font-semibold text-green-800">Full Practice Authority</h3>
-                  </div>
-                  <p className="text-sm text-green-700">AANP places a state here when {AANP_TIER_MEANING.full}.</p>
-                  <p className="text-sm text-green-700 mt-2">{TIER_VARIATION.full}</p>
-                  <p className="text-xs text-green-600 mt-2 font-semibold">{fullStateCount} states + DC</p>
-                </div>
-                <div className="p-4 rounded-lg bg-yellow-50 border border-yellow-200">
-                  <div className="flex items-center gap-2 mb-2">
-                    <AlertTriangle className="h-5 w-5 text-yellow-600" />
-                    <h3 className="font-semibold text-yellow-800">Reduced Practice</h3>
-                  </div>
-                  <p className="text-sm text-yellow-700">AANP places a state here when {AANP_TIER_MEANING.reduced}.</p>
-                  <p className="text-sm text-yellow-700 mt-2">{TIER_VARIATION.reduced}</p>
-                  <p className="text-xs text-yellow-600 mt-2 font-semibold">{reducedStates.length} states</p>
-                </div>
-                <div className="p-4 rounded-lg bg-orange-50 border border-orange-200">
-                  <div className="flex items-center gap-2 mb-2">
-                    <XCircle className="h-5 w-5 text-orange-600" />
-                    <h3 className="font-semibold text-orange-800">Restricted Practice</h3>
-                  </div>
-                  <p className="text-sm text-orange-700">AANP places a state here when {AANP_TIER_MEANING.restricted}.</p>
-                  <p className="text-sm text-orange-700 mt-2">{TIER_VARIATION.restricted}</p>
-                  <p className="text-xs text-orange-600 mt-2 font-semibold">{restrictedStates.length} states</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* How to read a state's rule (CQ-13). The per-state table lives
-              on /scope-of-practice; this section says what to look for in a
-              state's entry instead of repeating the 51 rows here. */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                How to Read Your State&apos;s Practice Rule
-              </h2>
-              <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
+          <div className="rl-main">
+            {/* No coloured word here: the heading is pinned whole by
+                tests/regressions/cannibalization-primary-pages.test.ts. */}
+            <h2 id="read-your-rule-heading" className="rl-h2">
+              How to Read Your State&apos;s Practice Rule
+            </h2>
+            <div className="rl-read">
+              <p className="rl-p">
                 The tier is a starting point, not the rule. The rule that governs your practice is your state&apos;s own, and the{' '}
-                <Link href={SCOPE_EXPLORER_PATH} className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>scope of practice explorer</Link>{' '}
+                <Link href={SCOPE_EXPLORER_PATH} className="rl-a">scope of practice explorer</Link>{' '}
                 prints it for every state and DC, beside a link to that state&apos;s board of nursing. When you read your state&apos;s entry, look for four things:
               </p>
-              <ul className="space-y-3 text-sm mb-5" style={{ color: 'var(--text-secondary)' }}>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>A transition period.</strong> Whether a newly licensed {NP} first practices for a set number of hours or years under a collaborative or supervised arrangement, and how that time has to be documented.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Who may be the other party.</strong> Whether an agreement can be with an experienced {NP} or another advanced practice registered nurse, or only with a physician, and whether that person must hold a license in the same state.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Prescribing conditions.</strong> Whether controlled substances, or particular schedules of them, carry their own protocol, mentorship or delegation.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>A route out.</strong> Whether experience, a board application or a license designation removes the agreement, or part of it.</span></li>
+              <ul className="rl-lookfor">
+                <li><span><strong>A transition period.</strong> Whether a newly licensed {NP} first practices for a set number of hours or years under a collaborative or supervised arrangement, and how that time has to be documented.</span></li>
+                <li><span><strong>Who may be the other party.</strong> Whether an agreement can be with an experienced {NP} or another advanced practice registered nurse, or only with a physician, and whether that person must hold a license in the same state.</span></li>
+                <li><span><strong>Prescribing conditions.</strong> Whether controlled substances, or particular schedules of them, carry their own protocol, mentorship or delegation.</span></li>
+                <li><span><strong>A route out.</strong> Whether experience, a board application or a license designation removes the agreement, or part of it.</span></li>
               </ul>
-              <p className="text-sm mb-5" style={{ color: 'var(--text-secondary)' }}>
+              <p className="rl-p">
                 Then confirm the current rule with the state board of nursing before you plan a practice, a contract or a move around it.
               </p>
-              <Link href={SCOPE_EXPLORER_PATH} className="inline-block bg-pink-700 text-white px-6 py-3 rounded-lg font-medium hover:bg-pink-800 transition-colors">
-                Find your state in the scope of practice explorer
+              <Link href={SCOPE_EXPLORER_PATH} className="rl-btn">
+                Find your state in the scope of practice explorer <ArrowUpRight size={18} aria-hidden="true" />
               </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Salary Impact */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                What Practice Authority Changes About Your Earning Options
-              </h2>
-              <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
+      {/* Salary Impact */}
+      <section id="earning-options" aria-labelledby="earning-options-heading" className="rl-band rl-sec rl-g-white">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="wallet" size={96} /></span>
+          </div>
+          <div className="rl-main">
+            <h2 id="earning-options-heading" className="rl-h2">
+              What Practice Authority Changes About Your Earning <em>Options</em>
+            </h2>
+            <div className="rl-read">
+              <p className="rl-p">
                 Practice authority is a legal classification, not a pay scale. It decides which ways of earning are open to you in that state. The national median annual wage for {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}). What changes from state to state is the structure around that number:
               </p>
-              <ul className="space-y-3 text-sm mb-5" style={{ color: 'var(--text-secondary)' }}>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Whether you need an agreement to practice on your own.</strong> That turns on your state&apos;s own rules, not only its tier. Many Full Practice states allow independent practice once you are licensed, but several first require a transition period of collaborative or supervised practice. Most Reduced and Restricted states require a collaborative agreement, supervision or delegation involving a physician or another health provider, and several of them offer a route out of it after a set amount of experience.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Whether a collaboration fee comes out of your revenue.</strong> Where an agreement is required, the collaborator is typically compensated for it, an ongoing cost against your income that a colleague practicing without an agreement does not carry. Fees are negotiated privately and vary widely, so treat any quoted figure with caution.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>How easily you can take contract and telehealth work.</strong> Independent 1099 and telehealth arrangements are simplest where no supervisory relationship has to be arranged and maintained in each state you cover.</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Check your state&apos;s entry, whatever its tier.</strong> Transition periods, prescribing limits and routes out of an agreement are set state by state, so read your state&apos;s entry in the <Link href={SCOPE_EXPLORER_PATH} className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>scope of practice explorer</Link> before planning how you will practice there.</span></li>
+              <ul className="rl-checks">
+                <li><Tick /><span><strong>Whether you need an agreement to practice on your own.</strong> That turns on your state&apos;s own rules, not only its tier. Many Full Practice states allow independent practice once you are licensed, but several first require a transition period of collaborative or supervised practice. Most Reduced and Restricted states require a collaborative agreement, supervision or delegation involving a physician or another health provider, and several of them offer a route out of it after a set amount of experience.</span></li>
+                <li><Tick /><span><strong>Whether a collaboration fee comes out of your revenue.</strong> Where an agreement is required, the collaborator is typically compensated for it, an ongoing cost against your income that a colleague practicing without an agreement does not carry. Fees are negotiated privately and vary widely, so treat any quoted figure with caution.</span></li>
+                <li><Tick /><span><strong>How easily you can take contract and telehealth work.</strong> Independent 1099 and telehealth arrangements are simplest where no supervisory relationship has to be arranged and maintained in each state you cover.</span></li>
+                <li><Warn /><span><strong>Check your state&apos;s entry, whatever its tier.</strong> Transition periods, prescribing limits and routes out of an agreement are set state by state, so read your state&apos;s entry in the <Link href={SCOPE_EXPLORER_PATH} className="rl-a">scope of practice explorer</Link> before planning how you will practice there.</span></li>
               </ul>
-              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                For actual pay rather than classification, the <Link href="/salary-guide" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} salary guide</Link> computes state medians from live postings once enough employers disclose pay. If independent practice is the goal, the <Link href="/resources/private-practice-guide" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>private practice startup guide</Link> covers entity formation, credentialing, and a revenue model, and the <Link href="/resources/1099-vs-w2" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>1099 vs W2 guide</Link> shows what a contract has to pay to beat a salaried package.
+              <p className="rl-p">
+                For actual pay rather than classification, the <Link href="/salary-guide" className="rl-a">{brand.niche.short} salary guide</Link> computes state medians from live postings once enough employers disclose pay. If independent practice is the goal, the <Link href="/resources/private-practice-guide" className="rl-a">private practice startup guide</Link> covers entity formation, credentialing, and a revenue model, and the <Link href="/resources/1099-vs-w2" className="rl-a">1099 vs W2 guide</Link> shows what a contract has to pay to beat a salaried package.
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Telehealth & Cross-State Practice */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <div className="flex items-center gap-3 mb-4">
-                <MapPin className="h-6 w-6" style={{ color: 'var(--color-primary)' }} />
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Cross-State Telehealth &amp; Prescriptive Authority
-                </h2>
-              </div>
-              <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
+      {/* Telehealth & Cross-State Practice: the considerations in two
+          columns on a white sheet. */}
+      <section id="telehealth" aria-labelledby="telehealth-heading" className="rl-band rl-sec rl-g-apricot">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="telehealth" size={96} /></span>
+          </div>
+          <div className="rl-main">
+            <h2 id="telehealth-heading" className="rl-h2">
+              Cross-State <em>Telehealth</em> &amp; Prescriptive Authority
+            </h2>
+            <div className="rl-read">
+              <p className="rl-p">
                 For remote and telehealth {brand.niche.short}s, practice authority in the <strong>patient&apos;s state</strong> determines your scope, not your home state. Key considerations:
               </p>
-              <ul className="space-y-3 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>You must hold an APRN license in each state where your patients are located</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>DEA registration is required in each state where you prescribe controlled substances</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>Some telehealth companies handle multi-state licensing and credentialing for you</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span>Where the patient&apos;s state requires a collaborative agreement, supervision or a transition period, that requirement applies to your practice there, and some states require your collaborator to hold a license in that state</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span>Pandemic-era telehealth waivers have mostly expired, so verify current requirements</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>The Nurse Licensure Compact can remove the RN endorsement step in member states, but not the APRN application. Membership and implementation dates change, so confirm each state against the <a href={NLC_MAP_URL} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>NCSBN compact map</a></span></li>
-              </ul>
-              <p className="text-sm mt-4" style={{ color: 'var(--text-secondary)' }}>
-                Browse <Link href="/jobs/remote" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>remote {brand.niche.short} jobs</Link> or <Link href="/jobs/telehealth" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>telehealth positions</Link> that handle multi-state licensing.
+              <div className="rl-sheet">
+                <ul className="rl-checks is-two">
+                  <li><Tick /><span>You must hold an APRN license in each state where your patients are located</span></li>
+                  <li><Tick /><span>DEA registration is required in each state where you prescribe controlled substances</span></li>
+                  <li><Tick /><span>Some telehealth companies handle multi-state licensing and credentialing for you</span></li>
+                  <li><Warn /><span>Where the patient&apos;s state requires a collaborative agreement, supervision or a transition period, that requirement applies to your practice there, and some states require your collaborator to hold a license in that state</span></li>
+                  <li><Warn /><span>Pandemic-era telehealth waivers have mostly expired, so verify current requirements</span></li>
+                  <li><Tick /><span>The Nurse Licensure Compact can remove the RN endorsement step in member states, but not the APRN application. Membership and implementation dates change, so confirm each state against the <a href={NLC_MAP_URL} target="_blank" rel="noopener noreferrer" className="rl-a">NCSBN compact map</a></span></li>
+                </ul>
+              </div>
+              <p className="rl-p">
+                Browse <Link href="/jobs/remote" className="rl-a">remote {brand.niche.short} jobs</Link> or <Link href="/jobs/telehealth" className="rl-a">telehealth positions</Link> that handle multi-state licensing.
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* FAQ Section */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Frequently Asked Questions</h2>
-              {fpaFaqs.map((faq, idx) => (
-                <div key={idx} className="mb-6 last:mb-0">
-                  <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{faq.question}</h3>
-                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{faq.answer}</p>
-                </div>
-              ))}
+      {/* FAQ Section: native details, so every answer stays in the page's
+          HTML and the visible questions match the FAQPage JSON-LD. The first
+          is open on a wide screen; data-phone-fold closes it on a phone. */}
+      <section id="faq" aria-labelledby="faq-heading" className="rl-band rl-g-cream">
+        <div className="rl-in rl-faq-in">
+          <div className="rl-faq-side">
+            <h2 id="faq-heading" className="rl-h2">Frequently Asked <em>Questions</em></h2>
+            <div className="rl-bubble" aria-hidden="true">
+              <BerryIcon name="question" size={120} />
             </div>
           </div>
-
-          {/* Related Resources — P2 #22: the /resources guide cluster now
-              cross-links in all directions from every member page. */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-            <Link href={SCOPE_EXPLORER_PATH} className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Scope of practice by state</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Every state&apos;s classification and its own rule, with board of nursing links.</p>
-            </Link>
-            <Link href="/resources/1099-vs-w2" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>1099 vs W2 guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>How self-employment tax works and what a contract must pay to match a salary.</p>
-            </Link>
-            <Link href="/resources/private-practice-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Private practice startup guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Entity formation, credentialing, EHR, and a transparent revenue model.</p>
-            </Link>
-            <Link href="/salary-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} salary guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>State-by-state pay computed from live postings.</p>
-            </Link>
+          <div className="rl-faq-list">
+            {fpaFaqs.map((faq, idx) => (
+              <details key={idx} className="rl-q" open={idx === 0} data-phone-fold="">
+                <summary>
+                  <h3 data-faq-question="" className="rl-q-t">{faq.question}</h3>
+                  <FaqMark />
+                </summary>
+                <p data-faq-answer="" className="rl-q-a">{faq.answer}</p>
+              </details>
+            ))}
           </div>
+        </div>
+      </section>
 
+      {/* Related Resources — P2 #22: the /resources guide cluster now
+          cross-links in all directions from every member page. The guides
+          store card sits under the heading. */}
+      <RelatedBand
+        heading={<>Keep <em>reading</em></>}
+        items={RELATED_GUIDES}
+        aside={
           <GuidePromo
             slug="first-year-playbook"
             heading="Working through transition hours or a collaborative agreement?"
             pitch="Practice authority, transition hours and a five-year plan, with a full chapter on collaborative agreements."
-            style={{ marginBottom: '32px' }}
+            variant="sticker"
           />
+        }
+      />
 
-          {/* CTA */}
-          <div className="text-center py-8">
-            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-              Find {brand.niche.short} Jobs in Your State
-            </h2>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/jobs" className="inline-block bg-pink-700 text-white px-8 py-3 rounded-lg font-medium hover:bg-pink-800 transition-colors">Browse All Jobs</Link>
-              <Link href="/salary-guide" className="inline-block bg-white px-8 py-3 rounded-lg font-medium border border-pink-200 hover:bg-pink-50 transition-colors" style={{ color: 'var(--color-primary)' }}>View Salary Guide</Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* CTA */}
+      <BerryCta
+        heading={`Find ${brand.niche.short} Jobs in Your State`}
+        primary={{ text: 'Browse All Jobs', href: '/jobs' }}
+        secondary={{ text: 'View Salary Guide', href: '/salary-guide' }}
+      />
     </div>
   );
 }

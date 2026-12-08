@@ -1,9 +1,11 @@
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Scale, DollarSign, Calculator, CheckCircle, AlertTriangle, TrendingUp, Building2, Percent } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import GuidePromo from '@/components/guides/GuidePromo';
+import BerryIcon from '@/components/berry/BerryIcon';
+import { FaqMark, Go, HeroWall, RelatedBand, RelatedRow, Tick, Warn, type WallArt } from '@/app/resources/read-kit';
+import { READ_CSS } from '@/app/resources/read-kit-css';
 import { SALARY_BANDS } from '@/lib/stats-sources';
 // P6 #10: this guide carried Article JSON-LD + a review stamp but no
 // E-E-A-T byline. Visible byline and schema both derive from
@@ -166,6 +168,14 @@ const W2_ANNUAL = SALARY_BANDS.typicalW2Annual;
 // Absolute URL because it also feeds Article JSON-LD `image`.
 const HERO_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`1099 vs W2 for ${brand.niche.short}s`)}&type=page`;
 
+// The hero's watercolour: contract work at a home desk, in an apricot arch.
+const HERO_ART: WallArt = {
+  kind: 'scene',
+  src: '/images/berry/scenes/1099.webp',
+  alt: 'Watercolour of a clinician working at a laptop at a home desk, with a stethoscope, a notebook and a calculator beside her',
+  round: 'tax-forms',
+};
+
 export const metadata: Metadata = {
   title: `1099 vs W2 for ${brand.niche.short}s: Complete Compensation Comparison 2026`,
   description: `Compare 1099 independent contractor vs W2 employee ${brand.niche.short} compensation: how self-employment tax actually works, which costs you self-fund, a worked side-by-side with its assumptions shown, and how much more gross a contract needs to match a salaried offer.`,
@@ -213,7 +223,8 @@ export default function CompensationGuidePage() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="rl-page">
+      <style>{READ_CSS}</style>
       <BreadcrumbSchema items={[
         { name: "Home", url: brand.baseUrl },
         { name: "Resources", url: `${brand.baseUrl}/resources` },
@@ -253,47 +264,44 @@ export default function CompensationGuidePage() {
         }}
       />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-pink-700 to-blue-600 text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <Scale className="w-8 h-8" />
-            </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
+      {/* Hero: the words on cream, the contract work scene in the arch. */}
+      <section className="rl-hero">
+        <div className="rl-hero-in">
+          <div className="rl-hero-words">
+            <h1 className="rl-h1">
               1099 vs W2 for {brand.niche.short}s
             </h1>
-            <p className="text-sm text-blue-200 text-center mt-2 mb-4">
+            <p className="rl-answer">
+              Which pays more? Independent contractor vs employee: taxes, benefits, and take-home pay compared
+            </p>
+            <p className="rl-updated">
               {/* Audit P0 #23: render the real review date (same constant the
                   Article schema emits) — never render time, which fabricated
                   freshness and contradicted dateModified. */}
               Last Updated: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
             </p>
-            <p className="text-lg md:text-xl text-blue-100 mb-6">
-              Which pays more? Independent contractor vs employee: taxes, benefits, and take-home pay compared
-            </p>
+            {/* P6 #10: visible review-status byline — renders the honest
+                editorial-team state while brand.editorial.reviewer is null,
+                the named credentialed reviewer once contracted. */}
+            <div className="rl-byline">
+              <EditorialByline variant="hero" />
+            </div>
           </div>
+          <HeroWall art={HERO_ART} tone="apricot" />
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-5xl mx-auto">
-
-          {/* P6 #10: visible review-status byline — renders the honest
-              editorial-team state while brand.editorial.reviewer is null,
-              the named credentialed reviewer once contracted. */}
-          <div className="mb-8">
-            <EditorialByline variant="hero" />
-          </div>
-
-          {/* Quick Summary */}
-          <div className="mb-8 md:mb-12 grid md:grid-cols-2 gap-6">
-            <div className="rounded-xl p-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '2px solid #BE185D' }}>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center"><DollarSign className="h-4 w-4 text-pink-800" /></div>
-                <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>1099 / Independent Contractor</h2>
+      {/* Quick Summary: the two arrangements side by side, contract work on
+          blush and salaried work on leaf tint. */}
+      <div className="rl-band rl-g-white">
+        <div className="rl-in">
+          <div className="rl-versus">
+            <div className="rl-side">
+              <div className="rl-side-top">
+                <BerryIcon name="money" size={64} />
+                <h2 className="rl-side-h">1099 / Independent Contractor</h2>
               </div>
-              <ul className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
+              <ul className="rl-checks">
                 {/* Review follow-up: this bullet used to read "Higher headline
                     rate: contract postings here validate in a $40–$350/hr
                     band". That band's FLOOR is below the W-2 card's own
@@ -301,34 +309,34 @@ export default function CompensationGuidePage() {
                     contradicted the claim it was attached to. What is
                     actually true of a contract rate — and what the worked
                     example below quantifies — is that it is quoted gross. */}
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>You price the work:</strong> the rate is negotiated per engagement and quoted gross, with nothing withheld and no benefits bought out of it</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>Schedule flexibility:</strong> Choose hours &amp; clients</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>Business deductions:</strong> Home office, mileage, CME, equipment</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span><strong>Self-employment tax:</strong> {(SE_TAX_RATE * 100).toFixed(1)}%, and you pay both halves</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span><strong>No employer benefits:</strong> Self-fund health, malpractice, retirement</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span><strong>Admin burden:</strong> Quarterly estimated taxes, bookkeeping</span></li>
+                <li><Tick /><span><strong>You price the work:</strong> the rate is negotiated per engagement and quoted gross, with nothing withheld and no benefits bought out of it</span></li>
+                <li><Tick /><span><strong>Schedule flexibility:</strong> Choose hours &amp; clients</span></li>
+                <li><Tick /><span><strong>Business deductions:</strong> Home office, mileage, CME, equipment</span></li>
+                <li><Warn /><span><strong>Self-employment tax:</strong> {(SE_TAX_RATE * 100).toFixed(1)}%, and you pay both halves</span></li>
+                <li><Warn /><span><strong>No employer benefits:</strong> Self-fund health, malpractice, retirement</span></li>
+                <li><Warn /><span><strong>Admin burden:</strong> Quarterly estimated taxes, bookkeeping</span></li>
               </ul>
-              <p className="mt-4 text-xs font-medium" style={{ color: 'var(--color-primary)' }}>Best for: Experienced {brand.niche.short}s who want maximum control and can price the cost stack</p>
+              <p className="rl-side-best">Best for: Experienced {brand.niche.short}s who want maximum control and can price the cost stack</p>
             </div>
-            <div className="rounded-xl p-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '2px solid #6366f1' }}>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center"><Building2 className="h-4 w-4 text-indigo-700" /></div>
-                <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>W2 / Employee</h2>
+            <div className="rl-side">
+              <div className="rl-side-top">
+                <BerryIcon name="building" size={64} />
+                <h2 className="rl-side-h">W2 / Employee</h2>
               </div>
-              <ul className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>Stability:</strong> Predictable paycheck &amp; schedule</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>Employer benefits:</strong> Subsidized health, 401(k) match, PTO</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>Malpractice included:</strong> Employer-paid coverage</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span><strong>Simpler taxes:</strong> Your employer withholds and pays half of FICA</span></li>
+              <ul className="rl-checks">
+                <li><Tick /><span><strong>Stability:</strong> Predictable paycheck &amp; schedule</span></li>
+                <li><Tick /><span><strong>Employer benefits:</strong> Subsidized health, 401(k) match, PTO</span></li>
+                <li><Tick /><span><strong>Malpractice included:</strong> Employer-paid coverage</span></li>
+                <li><Tick /><span><strong>Simpler taxes:</strong> Your employer withholds and pays half of FICA</span></li>
                 {/* Counterpart to the 1099 card's first bullet: "Lower
                     headline rate" was the other half of the false
                     comparison. The real W-2 trade is that the number is set
                     inside a band and the employer's cost stack is funded
                     before it, not that it is lower than a contract rate. */}
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span><strong>Pay is set inside a band:</strong> less room to price yourself, and the employer funds its cost stack before your number</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" /><span><strong>Less flexibility:</strong> Employer-defined schedule</span></li>
+                <li><Warn /><span><strong>Pay is set inside a band:</strong> less room to price yourself, and the employer funds its cost stack before your number</span></li>
+                <li><Warn /><span><strong>Less flexibility:</strong> Employer-defined schedule</span></li>
               </ul>
-              <p className="mt-4 text-xs font-medium text-indigo-600">Best for: New grads, {brand.niche.short}s wanting stability and mentorship</p>
+              <p className="rl-side-best">Best for: New grads, {brand.niche.short}s wanting stability and mentorship</p>
             </div>
           </div>
 
@@ -339,48 +347,60 @@ export default function CompensationGuidePage() {
               cards they read as a rate comparison, which they cannot
               support. Here they are stated with the reason they are not
               comparable. */}
-          <p className="text-xs mb-8 md:mb-12 -mt-4" style={{ color: 'var(--text-tertiary)' }}>
-            Two pay ranges apply to postings on {brand.name}. Contract postings: {CONTRACT_HOURLY.formatted}, {CONTRACT_HOURLY.basis}. Salaried postings: {W2_ANNUAL.formatted} ({W2_HOURLY.formatted} as {W2_HOURLY.basis}), {W2_ANNUAL.basis}. Neither is a survey of what every {brand.niche.short} earns. <strong>They are not comparable end to end.</strong> The contract range spans every specialty, so CRNA work sets its top and its bottom sits below the salaried floor. A wider range is not a higher rate. Compare a specific offer against a specific offer, the way the worked example below does. For a cited national figure, see the <Link href="/salary-guide" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} salary guide</Link>.
+          <p className="rl-after">
+            Two pay ranges apply to postings on {brand.name}. Contract postings: {CONTRACT_HOURLY.formatted}, {CONTRACT_HOURLY.basis}. Salaried postings: {W2_ANNUAL.formatted} ({W2_HOURLY.formatted} as {W2_HOURLY.basis}), {W2_ANNUAL.basis}. Neither is a survey of what every {brand.niche.short} earns. <strong>They are not comparable end to end.</strong> The contract range spans every specialty, so CRNA work sets its top and its bottom sits below the salaried floor. A wider range is not a higher rate. Compare a specific offer against a specific offer, the way the worked example below does. For a cited national figure, see the <Link href="/salary-guide" className="rl-a">{brand.niche.short} salary guide</Link>.
           </p>
+        </div>
+      </div>
 
-          {/* Self-employment tax mechanics — statutory rates only. Every
-              indexed threshold is described and sourced to the IRS rather
-              than printed, so this section cannot go stale. */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <div className="flex items-center gap-3 mb-4">
-                <Percent className="h-6 w-6" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>How Self-Employment Tax Actually Works</h2>
-              </div>
-              <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+      {/* Self-employment tax mechanics — statutory rates only. Every
+          indexed threshold is described and sourced to the IRS rather
+          than printed, so this section cannot go stale. */}
+      <section id="self-employment-tax" aria-labelledby="self-employment-tax-heading" className="rl-band rl-sec rl-g-blush">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="percent" size={96} /></span>
+          </div>
+          <div className="rl-main">
+            <h2 id="self-employment-tax-heading" className="rl-h2">How Self-Employment Tax Actually <em>Works</em></h2>
+            <div className="rl-read">
+              <p className="rl-p">
                 This is the single biggest line item people miss when they compare a contract rate to a salary. As a W2 employee you pay {(FICA_EMPLOYEE_RATE * 100).toFixed(2)}% of wages in FICA and your employer pays a matching share you never see. As a contractor there is no employer, so you pay both halves yourself:
               </p>
-              <ul className="space-y-3 text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>The rate is {(SE_TAX_RATE * 100).toFixed(1)}%</strong>: 12.4% Social Security plus 2.9% Medicare, both halves combined.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>It applies to {(SE_BASE_FACTOR * 100).toFixed(2)}% of your Schedule C net profit</strong>, not to gross receipts, so the effective rate is {(SE_EFFECTIVE_RATE * 100).toFixed(2)}% of net profit. Business expenses reduce this base. The self-employed health-insurance deduction does not.</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>The 12.4% Social Security portion stops at the annual wage base.</strong> The IRS updates this ceiling every year. Check the current wage base before you model a high-income year. Above it, only the 2.9% Medicare portion continues, with no cap.</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>An extra 0.9% Additional Medicare Tax</strong> applies to earnings above $200,000 (single) or $250,000 (married filing jointly). Those two thresholds are fixed in statute and are <em>not</em> indexed to inflation.</span></li>
-                <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Half of your self-employment tax is deductible</strong> against income tax. It does not come back as cash, but it lowers taxable income, which is why the cash comparison below stops before income tax.</span></li>
-                <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span><strong>Nobody withholds it for you.</strong> Contractors generally owe quarterly estimated payments, and underpaying triggers a penalty even if you settle up in April.</span></li>
+              <ul className="rl-checks">
+                <li><Tick /><span><strong>The rate is {(SE_TAX_RATE * 100).toFixed(1)}%</strong>: 12.4% Social Security plus 2.9% Medicare, both halves combined.</span></li>
+                <li><Tick /><span><strong>It applies to {(SE_BASE_FACTOR * 100).toFixed(2)}% of your Schedule C net profit</strong>, not to gross receipts, so the effective rate is {(SE_EFFECTIVE_RATE * 100).toFixed(2)}% of net profit. Business expenses reduce this base. The self-employed health-insurance deduction does not.</span></li>
+                <li><Warn /><span><strong>The 12.4% Social Security portion stops at the annual wage base.</strong> The IRS updates this ceiling every year. Check the current wage base before you model a high-income year. Above it, only the 2.9% Medicare portion continues, with no cap.</span></li>
+                <li><Warn /><span><strong>An extra 0.9% Additional Medicare Tax</strong> applies to earnings above $200,000 (single) or $250,000 (married filing jointly). Those two thresholds are fixed in statute and are <em>not</em> indexed to inflation.</span></li>
+                <li><Tick /><span><strong>Half of your self-employment tax is deductible</strong> against income tax. It does not come back as cash, but it lowers taxable income, which is why the cash comparison below stops before income tax.</span></li>
+                <li><Warn /><span><strong>Nobody withholds it for you.</strong> Contractors generally owe quarterly estimated payments, and underpaying triggers a penalty even if you settle up in April.</span></li>
               </ul>
-              <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="rl-caption">
                 Rates and the {(SE_BASE_FACTOR * 100).toFixed(2)}% base factor are set by statute and have not changed in years. Dollar thresholds that <em>are</em> indexed each year (the Social Security wage base, retirement contribution caps, the standard deduction, bracket boundaries, and the standard mileage rate) are not listed here. Get those from IRS.gov for the year you are filing. This page is general orientation, not tax advice.
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Detailed Comparison Table */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                Worked Comparison: {usd(EXAMPLE.w2Salary)} W2 vs {usd(EXAMPLE.contractGross)} Gross 1099
-              </h2>
-
+      {/* Detailed Comparison Table */}
+      <section id="worked-comparison" aria-labelledby="worked-comparison-heading" className="rl-band rl-sec rl-g-white">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="calculator" size={96} /></span>
+          </div>
+          <div className="rl-main">
+            <h2 id="worked-comparison-heading" className="rl-h2">
+              Worked <em>Comparison</em>: {usd(EXAMPLE.w2Salary)} W2 vs {usd(EXAMPLE.contractGross)} Gross 1099
+            </h2>
+            <div className="rl-read">
               {/* Assumptions are rendered ABOVE the table, not buried in a
                   footnote: every figure in the table is computed from them. */}
-              <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                <h3 className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>What this example assumes</h3>
-                <ul className="text-xs space-y-1" style={{ color: 'var(--text-secondary)' }}>
+              <div className="rl-note">
+                <h3 className="rl-note-h">What this example assumes</h3>
+                <ul className="rl-ruled">
                   <li>A {usd(EXAMPLE.w2Salary)} salaried offer with an employer plan costing you {usd(EXAMPLE.w2PremiumShare)}/year, employer-paid malpractice, and a {(EXAMPLE.w2MatchRate * 100).toFixed(0)}% 401(k) match.</li>
                   <li>A contract paying {usd(EXAMPLE.contractGross)} gross, with {usd(EXAMPLE.otherBusinessExpenses)} of deductible business spend (home office, mileage, CME, equipment), {usd(EXAMPLE.contractMalpractice)} of malpractice, and {usd(EXAMPLE.contractHealthPremium)} of individually purchased health coverage.</li>
                   <li><strong>Federal and state income tax are excluded from both columns.</strong> At similar taxable income they are broadly comparable, and the deductions that differ (half of self-employment tax, the self-employed health-insurance deduction, and any qualified business income deduction) all cut the contractor&apos;s taxable income, not the employee&apos;s.</li>
@@ -390,79 +410,79 @@ export default function CompensationGuidePage() {
                 </ul>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="phone-split w-full text-sm">
+              <div className="rl-table-box overflow-x-auto">
+                <table className="phone-split rl-table">
                   <caption className="sr-only">
                     Line-by-line comparison of a {usd(EXAMPLE.w2Salary)} W2 package against {usd(EXAMPLE.contractGross)} of gross 1099 contract income, before income tax, subtotalled first on spendable cash and then on total value including the deferred employer retirement match.
                   </caption>
                   <thead>
-                    <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
-                      <th scope="col" className="text-left py-3 pr-4 font-semibold" style={{ color: 'var(--text-primary)' }}>Line Item</th>
-                      <th scope="col" className="text-right py-3 px-4 font-semibold text-indigo-600">W2 ({usd(EXAMPLE.w2Salary)})</th>
-                      <th scope="col" className="text-right py-3 pl-4 font-semibold" style={{ color: 'var(--color-primary)' }}>1099 ({usd(EXAMPLE.contractGross)} gross)</th>
+                    <tr>
+                      <th scope="col">Line Item</th>
+                      <th scope="col" className="is-num is-leaf">W2 ({usd(EXAMPLE.w2Salary)})</th>
+                      <th scope="col" className="is-num is-berry">1099 ({usd(EXAMPLE.contractGross)} gross)</th>
                     </tr>
                   </thead>
-                  <tbody style={{ color: 'var(--text-secondary)' }}>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>Gross income</th>
-                      <td className="py-3 px-4 text-right">{usd(EXAMPLE.w2Salary)}</td>
-                      <td className="py-3 pl-4 text-right">{usd(EXAMPLE.contractGross)}</td>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Gross income</th>
+                      <td className="is-num">{usd(EXAMPLE.w2Salary)}</td>
+                      <td className="is-num">{usd(EXAMPLE.contractGross)}</td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>Business expenses (Schedule C)</th>
-                      <td className="py-3 px-4 text-right">None (not available to employees)</td>
-                      <td className="py-3 pl-4 text-right text-red-500">−{usd(EXAMPLE.otherBusinessExpenses)}</td>
+                    <tr>
+                      <th scope="row">Business expenses (Schedule C)</th>
+                      <td className="is-num">None (not available to employees)</td>
+                      <td className="is-num is-minus">−{usd(EXAMPLE.otherBusinessExpenses)}</td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>Malpractice insurance</th>
-                      <td className="py-3 px-4 text-right">Employer-paid</td>
-                      <td className="py-3 pl-4 text-right text-red-500">−{usd(EXAMPLE.contractMalpractice)}</td>
+                    <tr>
+                      <th scope="row">Malpractice insurance</th>
+                      <td className="is-num">Employer-paid</td>
+                      <td className="is-num is-minus">−{usd(EXAMPLE.contractMalpractice)}</td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>
+                    <tr>
+                      <th scope="row">
                         Payroll tax you personally pay
-                        <span className="block font-normal text-xs" style={{ color: 'var(--text-tertiary)' }}>
+                        <span className="rl-th-note">
                           W2: {(FICA_EMPLOYEE_RATE * 100).toFixed(2)}% of wages · 1099: {(SE_TAX_RATE * 100).toFixed(1)}% of {(SE_BASE_FACTOR * 100).toFixed(2)}% of {usd(contractNetProfit)} net profit
                         </span>
                       </th>
-                      <td className="py-3 px-4 text-right text-red-500">−{usd(w2Fica)}</td>
-                      <td className="py-3 pl-4 text-right text-red-500">−{usd(contractSeTax)}</td>
+                      <td className="is-num is-minus">−{usd(w2Fica)}</td>
+                      <td className="is-num is-minus">−{usd(contractSeTax)}</td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>Health insurance you fund</th>
-                      <td className="py-3 px-4 text-right text-red-500">−{usd(EXAMPLE.w2PremiumShare)}</td>
-                      <td className="py-3 pl-4 text-right text-red-500">−{usd(EXAMPLE.contractHealthPremium)}</td>
+                    <tr>
+                      <th scope="row">Health insurance you fund</th>
+                      <td className="is-num is-minus">−{usd(EXAMPLE.w2PremiumShare)}</td>
+                      <td className="is-num is-minus">−{usd(EXAMPLE.contractHealthPremium)}</td>
                     </tr>
                     {/* Cash subtotal comes FIRST and excludes the employer
                         match — see the w2CashBeforeIncomeTax comment above.
                         The match is deferred compensation, so it sits below
                         the cash line and rolls into total value instead. */}
-                    <tr className="font-bold" style={{ borderTop: '2px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 text-left" style={{ color: 'var(--text-primary)' }}>Cash before income tax</th>
-                      <td className="py-3 px-4 text-right text-indigo-600">{usd(w2CashBeforeIncomeTax)}</td>
-                      <td className="py-3 pl-4 text-right" style={{ color: 'var(--color-primary)' }}>{usd(contractCashBeforeIncomeTax)}</td>
+                    <tr className="is-total">
+                      <th scope="row">Cash before income tax</th>
+                      <td className="is-num is-leaf">{usd(w2CashBeforeIncomeTax)}</td>
+                      <td className="is-num is-berry">{usd(contractCashBeforeIncomeTax)}</td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>
+                    <tr>
+                      <th scope="row">
                         Employer retirement match
-                        <span className="block font-normal text-xs" style={{ color: 'var(--text-tertiary)' }}>
+                        <span className="rl-th-note">
                           Deferred, not cash: locked in a retirement account and not spendable this year
                         </span>
                       </th>
-                      <td className="py-3 px-4 text-right text-green-600">+{usd(w2Match)}</td>
-                      <td className="py-3 pl-4 text-right">None (you are the employer)</td>
+                      <td className="is-num is-plus">+{usd(w2Match)}</td>
+                      <td className="is-num">None (you are the employer)</td>
                     </tr>
-                    <tr className="font-bold" style={{ borderTop: '2px solid var(--border-color)' }}>
-                      <th scope="row" className="py-3 pr-4 text-left" style={{ color: 'var(--text-primary)' }}>Total value before income tax</th>
-                      <td className="py-3 px-4 text-right text-indigo-600">{usd(w2TotalValueBeforeIncomeTax)}</td>
-                      <td className="py-3 pl-4 text-right" style={{ color: 'var(--color-primary)' }}>{usd(contractCashBeforeIncomeTax)}</td>
+                    <tr className="is-total">
+                      <th scope="row">Total value before income tax</th>
+                      <td className="is-num is-leaf">{usd(w2TotalValueBeforeIncomeTax)}</td>
+                      <td className="is-num is-berry">{usd(contractCashBeforeIncomeTax)}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <div className="mt-5 rounded-lg p-4" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                <p className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
+              <div className="rl-note is-key">
+                <p className="rl-note-h">
                   The number worth remembering: about {usd(contractBreakEvenGross)} gross for cash parity, {usd(contractBreakEvenGrossWithMatch)} to also replace the match
                 </p>
                 {/* Review follow-up: this paragraph used to end its first
@@ -477,152 +497,170 @@ export default function CompensationGuidePage() {
                     computed example, which is the only thing this page can
                     stand behind. Do not reintroduce a market-wide premium
                     figure here without a citable source. */}
-                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                <p>
                   Matching the {usd(EXAMPLE.w2Salary)} salaried package on <strong>cash</strong> before income tax takes roughly {usd(contractBreakEvenGross)} gross, about <strong>{contractPremiumNeededPct}% above the salary</strong>. That premium buys cash parity and nothing more: it is the employer&apos;s cost stack priced back in, not a raise. Replacing the {usd(w2Match)} employer retirement match out of your own pocket on top of that takes about {usd(contractBreakEvenGrossWithMatch)}, or <strong>{contractPremiumNeededWithMatchPct}%</strong>, which is the number to quote if you are pricing the whole package rather than this year&apos;s take-home. Both figures are computed from the assumptions listed above this table and hold only for them. The premium you actually need moves with your health premium, how much deductible business spend you genuinely have, and whether a spouse&apos;s plan covers you. It shrinks meaningfully if you are already covered elsewhere.
                 </p>
               </div>
-              <p className="text-xs mt-4" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="rl-caption">
                 What this comparison leaves out: paid time off (already priced into the salary, and unpaid on the contract side, so it favors W2 further), and income tax itself. It also stops at replacing the employer match dollar for dollar, which understates the contract side. A solo 401(k) or SEP-IRA gives a contractor far more tax-advantaged capacity than a {(EXAMPLE.w2MatchRate * 100).toFixed(0)}% match, funded out of the same gross. Contract work wins on retirement capacity and deductions. Salaried work wins on the cost stack. Model your own offer before deciding.
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Tax Tips */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <div className="flex items-center gap-3 mb-4">
-                <Calculator className="h-6 w-6" style={{ color: 'var(--color-primary)' }} />
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Tax Optimization for 1099 {brand.niche.short}s</h2>
-              </div>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Common Deductions</h3>
-                  <ul className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>Home office, simplified method: $5 per square foot of dedicated space, capped at 300 sq ft ($1,500)</span></li>
-                    <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>Business mileage at the IRS standard rate for the filing year, or actual vehicle expenses</span></li>
-                    <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>Professional liability / malpractice insurance</span></li>
-                    <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>CME courses, conferences, licensure, and clinical subscriptions</span></li>
-                    <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>Professional memberships (AANP, ANCC, state and specialty {brand.niche.short} associations)</span></li>
-                    <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>Work devices, EHR and telehealth software, business phone and internet</span></li>
-                    <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>Health insurance premiums are deducted <strong>against income tax, not as a business expense</strong>, so they do not reduce self-employment tax</span></li>
-                    <li className="flex gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true" /><span>The qualified business income deduction may apply, but clinical care is a specified service trade or business, so it phases out above an income threshold the IRS indexes annually. Check eligibility with a CPA rather than assuming it</span></li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Retirement Capacity Compared</h3>
-                  <div className="space-y-3">
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                      <div className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>SEP-IRA</div>
-                      <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>A single employer-side contribution: a percentage of net self-employment earnings, up to the annual defined-contribution cap. Opens in minutes, almost no administration.</div>
-                    </div>
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                      <div className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>Solo 401(k)</div>
-                      <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>Two tiers: an employee elective deferral <em>plus</em> an employer profit-sharing contribution, against the same annual cap. Because the deferral stacks on top, it reaches the cap at a much lower income than a SEP-IRA, and it usually offers a Roth bucket. This is why higher-earning contractors generally choose it.</div>
-                    </div>
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                      <div className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>W2 employer 401(k)</div>
-                      <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>The same employee deferral limit, plus whatever your employer matches. Less total capacity than a solo plan, but the match is compensation you would otherwise leave on the table.</div>
-                    </div>
-                    <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                      The IRS updates these dollar caps every year. Look up the current limits in IRS Publication 560 before you fund an account.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {/* Tax Tips: the deductions on a white sheet, the retirement plans as
+          ruled terms beside them. */}
+      <section id="tax-optimization" aria-labelledby="tax-optimization-heading" className="rl-band rl-sec rl-g-apricot">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="wallet" size={96} /></span>
           </div>
-
-          {/* When to Choose Each */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>When to Choose 1099 vs W2</h2>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <h3 className="font-semibold mb-3" style={{ color: 'var(--color-primary)' }}>Choose 1099 If You:</h3>
-                  <ul className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    <li className="flex gap-2"><TrendingUp className="h-4 w-4 text-pink-600 flex-shrink-0 mt-0.5" /><span>Have 2+ years of clinical experience</span></li>
-                    <li className="flex gap-2"><TrendingUp className="h-4 w-4 text-pink-600 flex-shrink-0 mt-0.5" /><span>Want maximum income potential</span></li>
-                    <li className="flex gap-2"><TrendingUp className="h-4 w-4 text-pink-600 flex-shrink-0 mt-0.5" /><span>Value schedule flexibility and autonomy</span></li>
-                    <li className="flex gap-2"><TrendingUp className="h-4 w-4 text-pink-600 flex-shrink-0 mt-0.5" /><span>Are comfortable managing business finances</span></li>
-                    <li className="flex gap-2"><TrendingUp className="h-4 w-4 text-pink-600 flex-shrink-0 mt-0.5" /><span>Have a spouse with health insurance</span></li>
-                    <li className="flex gap-2"><TrendingUp className="h-4 w-4 text-pink-600 flex-shrink-0 mt-0.5" /><span>Are planning to open a private practice</span></li>
+          <div className="rl-main">
+            <h2 id="tax-optimization-heading" className="rl-h2">Tax <em>Optimization</em> for 1099 {brand.niche.short}s</h2>
+            <div className="rl-read">
+              <div className="rl-duo">
+                <div className="rl-sheet">
+                  <h3 className="rl-duo-h">Common Deductions</h3>
+                  <ul className="rl-checks">
+                    <li><Tick /><span>Home office, simplified method: $5 per square foot of dedicated space, capped at 300 sq ft ($1,500)</span></li>
+                    <li><Tick /><span>Business mileage at the IRS standard rate for the filing year, or actual vehicle expenses</span></li>
+                    <li><Tick /><span>Professional liability / malpractice insurance</span></li>
+                    <li><Tick /><span>CME courses, conferences, licensure, and clinical subscriptions</span></li>
+                    <li><Tick /><span>Professional memberships (AANP, ANCC, state and specialty {brand.niche.short} associations)</span></li>
+                    <li><Tick /><span>Work devices, EHR and telehealth software, business phone and internet</span></li>
+                    <li><Warn /><span>Health insurance premiums are deducted <strong>against income tax, not as a business expense</strong>, so they do not reduce self-employment tax</span></li>
+                    <li><Warn /><span>The qualified business income deduction may apply, but clinical care is a specified service trade or business, so it phases out above an income threshold the IRS indexes annually. Check eligibility with a CPA rather than assuming it</span></li>
                   </ul>
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-3 text-indigo-600">Choose W2 If You:</h3>
-                  <ul className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    <li className="flex gap-2"><Building2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span>Are a new graduate seeking mentorship</span></li>
-                    <li className="flex gap-2"><Building2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span>Need employer-sponsored health insurance</span></li>
-                    <li className="flex gap-2"><Building2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span>Prefer predictable income and schedule</span></li>
-                    <li className="flex gap-2"><Building2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span>Want employer-paid malpractice coverage</span></li>
-                    <li className="flex gap-2"><Building2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span>Value PTO, CME allowance, and retirement match</span></li>
-                    <li className="flex gap-2"><Building2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span>Qualify for employer loan repayment programs</span></li>
-                  </ul>
+                  <h3 className="rl-duo-h">Retirement Capacity Compared</h3>
+                  <dl className="rl-terms is-stacked">
+                    <div>
+                      <dt>SEP-IRA</dt>
+                      <dd>A single employer-side contribution: a percentage of net self-employment earnings, up to the annual defined-contribution cap. Opens in minutes, almost no administration.</dd>
+                    </div>
+                    <div>
+                      <dt>Solo 401(k)</dt>
+                      <dd>Two tiers: an employee elective deferral <em>plus</em> an employer profit-sharing contribution, against the same annual cap. Because the deferral stacks on top, it reaches the cap at a much lower income than a SEP-IRA, and it usually offers a Roth bucket. This is why higher-earning contractors generally choose it.</dd>
+                    </div>
+                    <div>
+                      <dt>W2 employer 401(k)</dt>
+                      <dd>The same employee deferral limit, plus whatever your employer matches. Less total capacity than a solo plan, but the match is compensation you would otherwise leave on the table.</dd>
+                    </div>
+                  </dl>
+                  <p className="rl-caption">
+                    The IRS updates these dollar caps every year. Look up the current limits in IRS Publication 560 before you fund an account.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* FAQ Section */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>1099 vs W2 FAQs</h2>
-              {compFaqs.map((faq, idx) => (
-                <div key={idx} className="mb-6 last:mb-0">
-                  <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{faq.question}</h3>
-                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{faq.answer}</p>
+      {/* When to Choose Each */}
+      <section id="when-to-choose" aria-labelledby="when-to-choose-heading" className="rl-band rl-sec rl-g-white">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-num" />
+            <span className="rl-ico"><BerryIcon name="scale" size={96} /></span>
+          </div>
+          <div className="rl-main">
+            <h2 id="when-to-choose-heading" className="rl-h2">When to <em>Choose</em> 1099 vs W2</h2>
+            <div className="rl-read">
+              <div className="rl-choices">
+                <div className="rl-choice">
+                  <h3 className="rl-choice-h">Choose 1099 If You:</h3>
+                  <ul className="rl-checks">
+                    <li><Tick /><span>Have 2+ years of clinical experience</span></li>
+                    <li><Tick /><span>Want maximum income potential</span></li>
+                    <li><Tick /><span>Value schedule flexibility and autonomy</span></li>
+                    <li><Tick /><span>Are comfortable managing business finances</span></li>
+                    <li><Tick /><span>Have a spouse with health insurance</span></li>
+                    <li><Tick /><span>Are planning to open a private practice</span></li>
+                  </ul>
                 </div>
-              ))}
+                <div className="rl-choice">
+                  <h3 className="rl-choice-h">Choose W2 If You:</h3>
+                  <ul className="rl-checks">
+                    <li><Tick /><span>Are a new graduate seeking mentorship</span></li>
+                    <li><Tick /><span>Need employer-sponsored health insurance</span></li>
+                    <li><Tick /><span>Prefer predictable income and schedule</span></li>
+                    <li><Tick /><span>Want employer-paid malpractice coverage</span></li>
+                    <li><Tick /><span>Value PTO, CME allowance, and retirement match</span></li>
+                    <li><Tick /><span>Qualify for employer loan repayment programs</span></li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
+      {/* FAQ Section: native details, so every answer stays in the page's
+          HTML and the visible questions match the FAQPage JSON-LD. The first
+          is open on a wide screen; data-phone-fold closes it on a phone. */}
+      <section id="faq" aria-labelledby="faq-heading" className="rl-band rl-g-cream">
+        <div className="rl-in rl-faq-in">
+          <div className="rl-faq-side">
+            <h2 id="faq-heading" className="rl-h2">1099 vs W2 <em>FAQs</em></h2>
+            <div className="rl-bubble" aria-hidden="true">
+              <BerryIcon name="question" size={120} />
+            </div>
+          </div>
+          <div className="rl-faq-list">
+            {compFaqs.map((faq, idx) => (
+              <details key={idx} className="rl-q" open={idx === 0} data-phone-fold="">
+                <summary>
+                  <h3 data-faq-question="" className="rl-q-t">{faq.question}</h3>
+                  <FaqMark />
+                </summary>
+                <p data-faq-answer="" className="rl-q-a">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Related Resources — P2 #22: all three /resources guides now
+          cross-link each other plus the salary guide, so the cluster is
+          navigable from any entry point instead of being a dead end.
+          CQ-13: this page is the primary 1099 vs W-2 comparison, so it
+          leads with the two other URLs of the cluster: the calculator
+          for a specific offer, and the blog post, which now covers
+          negotiating the contract itself. The FPA guide explains the
+          concept; the state rule is on /scope-of-practice. The contract
+          post's row is written out in full here, so its heading sits beside
+          its link (tests/regressions/cannibalization-primary-pages.test.ts). */}
+      <RelatedBand
+        heading={<>Keep <em>reading</em></>}
+        aside={
           <GuidePromo
             slug="negotiate-like-an-np"
             heading="Weighing a W-2 job against a 1099 contract?"
             pitch="A 1099 vs. W-2 calculator, every pay model decoded and a 20-point contract red-flag audit."
-            style={{ marginBottom: '32px' }}
+            variant="sticker"
           />
-
-          {/* Related Resources — P2 #22: all three /resources guides now
-              cross-link each other plus the salary guide, so the cluster is
-              navigable from any entry point instead of being a dead end.
-              CQ-13: this page is the primary 1099 vs W-2 comparison, so it
-              leads with the two other URLs of the cluster: the calculator
-              for a specific offer, and the blog post, which now covers
-              negotiating the contract itself. The FPA guide explains the
-              concept; the state rule is on /scope-of-practice. */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-            <Link href="/tools/1099-vs-w2-calculator" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Take-home calculator</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Run a specific contract rate against a specific salary: self-employment tax, federal bracket, expenses and the benefits a contractor funds.</p>
-            </Link>
-            <Link href="/blog/np-1099-vs-w2" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Negotiating a 1099 {brand.niche.short} contract</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>The terms to check before you sign: pay structure, guaranteed volume, malpractice tail, termination and restrictive covenants.</p>
-            </Link>
-            <Link href="/resources/fpa-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Full Practice Authority guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>What full practice authority means, and how the three AANP classifications differ.</p>
-            </Link>
-            <Link href="/scope-of-practice" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Scope of practice by state</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Your state&apos;s practice rule, checked before you contract independently.</p>
-            </Link>
-            <Link href="/resources/private-practice-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Private practice startup guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>The next step past contracting: entity formation, credentialing, and a revenue model.</p>
-            </Link>
-            <Link href="/salary-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} salary guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Live pay data by state, setting, and experience. Anchor your rate to a real market number.</p>
-            </Link>
-            <Link href="/jobs/1099" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Browse 1099 {brand.niche.short} jobs</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Independent contractor positions, updated daily.</p>
-            </Link>
-          </div>
-        </div>
-      </div>
+        }
+      >
+        <RelatedRow href="/tools/1099-vs-w2-calculator" title="Take-home calculator" description="Run a specific contract rate against a specific salary: self-employment tax, federal bracket, expenses and the benefits a contractor funds." />
+        <li>
+          <Link href="/blog/np-1099-vs-w2" className="rl-row">
+            <div>
+              <h3 className="rl-row-t">Negotiating a 1099 {brand.niche.short} contract</h3>
+              <p className="rl-row-d">The terms to check before you sign: pay structure, guaranteed volume, malpractice tail, termination and restrictive covenants.</p>
+            </div>
+            <Go />
+          </Link>
+        </li>
+        <RelatedRow href="/resources/fpa-guide" title="Full Practice Authority guide" description="What full practice authority means, and how the three AANP classifications differ." />
+        <RelatedRow href="/scope-of-practice" title="Scope of practice by state" description="Your state's practice rule, checked before you contract independently." />
+        <RelatedRow href="/resources/private-practice-guide" title="Private practice startup guide" description="The next step past contracting: entity formation, credentialing, and a revenue model." />
+        <RelatedRow href="/salary-guide" title={`${brand.niche.short} salary guide`} description="Live pay data by state, setting, and experience. Anchor your rate to a real market number." />
+        <RelatedRow href="/jobs/1099" title={`Browse 1099 ${brand.niche.short} jobs`} description="Independent contractor positions, updated daily." />
+      </RelatedBand>
     </div>
   );
 }

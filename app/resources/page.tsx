@@ -2,12 +2,10 @@ import { brand } from '@/config/brand';
 import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  Activity, ArrowLeftRight, ArrowRight, BarChart3, Briefcase, Building2, Calculator,
-  CheckCircle2, ClipboardCheck, Clock, Compass, DollarSign, FileText,
-  Globe, GraduationCap, Layers, MapPin, Rocket, Scale, Search, ShieldCheck, Sparkles, Star,
-  TrendingUp, Users, type LucideIcon,
-} from 'lucide-react';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
+import { BerryCta, Go, HeroWall, type WallArt } from '@/app/resources/read-kit';
+import { READ_CSS } from '@/app/resources/read-kit-css';
+import { HUB_CSS } from '@/app/resources/hub-css';
 // P2 tools band — paths come from the registry that renders /tools, so this
 // page can never advertise a tool route the app would 404 on.
 import { TOOLS, type ToolIconKey } from '@/app/tools/tools-registry';
@@ -66,54 +64,92 @@ export const metadata: Metadata = {
   alternates: { canonical: `${brand.baseUrl}/resources` },
 };
 
-/* ─── Paper card system (Berry Editorial, owner direction 2026-12-07; the
-   class names keep the "stk" prefix they were born with): white paper,
-   radius 24, the soft card shadow and a hairline, a tinted chip, a Young
-   Serif title, the berry action word at the foot. Chip fills are the kit's
-   Berry tints (lib/design/sticker-css.ts STICKER_FILLS). Static CSS lives
-   in the page <style> block below (no interpolations). ─── */
-const STICKER_CHIP_FILLS = ['#DCEFE3', '#FBE3EC', '#FFDCC6', '#D5F5F1'];
+/* ─── Berry Editorial hub (2026-12-08): a library front page. The hero's
+   figures beside a scene; the lead guide large with two guides under it and
+   a ruled index of the rest beside them; the checker on leaf tint; the state
+   guides on apricot; each blog category on its own ground; the tools as a
+   ruled index. Static CSS only, in three blocks: READ_CSS (the long-read
+   kit), the paper card rules in the plain <style> block below (kept
+   declaration for declaration beside lib/design/sticker-css.ts; the class
+   names keep the "stk" prefix they were born with) and HUB_CSS. ─── */
 
-/* Same icon per registry key as the /tools hub (app/tools/page.tsx ICONS). */
-const TOOL_ICONS: Record<ToolIconKey, LucideIcon> = {
-  calculator: Calculator,
-  scale: Scale,
-  clipboard: ClipboardCheck,
-  chart: BarChart3,
-  compass: Compass,
-  building: Building2,
-  briefcase: Briefcase,
-  shield: ShieldCheck,
-  clock: Clock,
-  sparkles: Sparkles,
-  layers: Layers,
-  check: CheckCircle2,
-  graduation: GraduationCap,
-  activity: Activity,
-  fileText: FileText,
-  arrows: ArrowLeftRight,
-  dollar: DollarSign,
+/* The hero's watercolour: a consultation in a bright room, in a blush arch. */
+const HERO_ART: WallArt = {
+  kind: 'scene',
+  src: '/images/berry/scenes/aesthetics.webp',
+  alt: 'Watercolour of a clinician in a light coat talking with a patient who holds a hand mirror, in a bright room with orchids and jars on the shelves',
+  round: 'book',
 };
 
-function StickerFooter({ action }: { action: string }) {
-  return (
-    <span className="stk-bar" aria-hidden="true">
-      <span className="stk-action">{action} →</span>
-    </span>
-  );
+/* Each tool's own drawing in the Berry family, by route. A tool added to the
+   registry later falls back to the drawing for its registry icon key, so the
+   band never waits on a new drawing. */
+const TOOL_DRAWINGS: Record<string, BerryIconName> = {
+  '/tools/1099-vs-w2-calculator': 'tax-forms',
+  '/tools/cost-of-living-comparison': 'cost-of-living',
+  '/tools/licensure-checker': 'license',
+  '/tools/salary-benchmark': 'salary-benchmark',
+  '/tools/specialty-finder': 'specialty-finder',
+  '/tools/private-practice-revenue-calculator': 'practice-revenue',
+  '/tools/cost-per-hire-calculator': 'cost-per-hire',
+  '/tools/offer-analyzer': 'offer-analyzer',
+  '/tools/salary-converter': 'salary-converter',
+  '/tools/total-comp-comparator': 'total-comp',
+  '/tools/wrvu-calculator': 'wrvu',
+  '/tools/em-coding-calculator': 'em-coding',
+  '/tools/prescriptive-authority-checker': 'prescriptive-authority',
+  '/tools/clinical-hours-tracker': 'clinical-hours',
+  '/tools/travel-stipend-calculator': 'travel-stipend',
+  '/tools/loan-repayment-calculator': 'loan-repayment',
+  '/tools/tail-coverage-calculator': 'tail-coverage',
+  '/tools/job-description-generator': 'job-description',
+  '/tools/pay-transparency-checker': 'pay-transparency',
+  '/tools/cost-of-vacancy-calculator': 'vacancy-cost',
+  '/tools/clinic-profitability-calculator': 'clinic-profit',
+  '/tools/incident-to-roi-calculator': 'incident-to',
+  '/tools/credentialing-timeline-planner': 'credentialing-timeline',
+  '/tools/interview-scorecard-builder': 'interview-scorecard',
+};
+
+const TOOL_KEY_DRAWINGS: Record<ToolIconKey, BerryIconName> = {
+  calculator: 'calculator',
+  scale: 'scale',
+  clipboard: 'checklist',
+  chart: 'chart',
+  compass: 'target',
+  building: 'building',
+  briefcase: 'briefcase',
+  shield: 'shield',
+  clock: 'clock',
+  sparkles: 'sparkle',
+  layers: 'document',
+  check: 'checklist',
+  graduation: 'graduation',
+  activity: 'heart-pulse',
+  fileText: 'document',
+  arrows: 'scale',
+  dollar: 'money',
+};
+
+function toolDrawing(path: string, key: ToolIconKey): BerryIconName {
+  return TOOL_DRAWINGS[path] ?? TOOL_KEY_DRAWINGS[key];
 }
 
 /* ─── Category config ─── */
-const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string; icon: LucideIcon }> = {
-  career_opportunities: { label: 'Career', color: '#6366F1', bg: '#EEF2FF', icon: TrendingUp },
-  salary_negotiation: { label: 'Salary', color: '#BE185D', bg: '#FDF2F8', icon: DollarSign },
-  job_seeker_attraction: { label: 'Job Search', color: '#3B82F6', bg: '#EFF6FF', icon: Search },
-  career_myths: { label: 'Education', color: '#A855F7', bg: '#FAF5FF', icon: GraduationCap },
-  community_lifestyle: { label: 'Lifestyle', color: '#F59E0B', bg: '#FFFBEB', icon: Users },
-  employer_facing: { label: 'Employers', color: '#EF4444', bg: '#FEF2F2', icon: Briefcase },
-  product_lead_gen: { label: 'Product', color: '#BE185D', bg: '#FDF2F8', icon: Rocket },
-  industry_awareness: { label: 'Industry', color: '#8B5CF6', bg: '#F5F3FF', icon: Globe },
+interface CategoryStyle { label: string; icon: BerryIconName }
+const CATEGORY_CONFIG: Record<string, CategoryStyle> = {
+  career_opportunities: { label: 'Career', icon: 'trend-up' },
+  salary_negotiation: { label: 'Salary', icon: 'money' },
+  job_seeker_attraction: { label: 'Job Search', icon: 'search' },
+  career_myths: { label: 'Education', icon: 'graduation' },
+  community_lifestyle: { label: 'Lifestyle', icon: 'people' },
+  employer_facing: { label: 'Employers', icon: 'briefcase' },
+  product_lead_gen: { label: 'Product', icon: 'rocket' },
+  industry_awareness: { label: 'Industry', icon: 'globe' },
 };
+
+/* Each blog category's shelf takes the next ground in turn. */
+const SHELF_GROUNDS = ['is-blush', 'is-leaf', 'is-apricot', 'is-white'] as const;
 
 /* ─── P4 education wedge ───
    The two decision guides that sit UPSTREAM of the job search: how to
@@ -135,6 +171,13 @@ const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string
    posts linked a few bands up. */
 const EDUCATION_WEDGE_SLUGS = ['how-to-evaluate-np-programs', 'np-preceptor-guide'] as const;
 
+/* The drawing on each wedge card: a school for the program guide, a
+   stethoscope for clinical placement. A guide added later draws a cap. */
+const WEDGE_DRAWINGS: Record<string, BerryIconName> = {
+  'how-to-evaluate-np-programs': 'school',
+  'np-preceptor-guide': 'stethoscope',
+};
+
 /**
  * Posts read for the grids below: one page of the merged listing /blog
  * renders, as large as the merge itself (lib/blog.ts reads at most 1000
@@ -148,8 +191,9 @@ const RESOURCES_POST_SCAN_LIMIT = 1000;
 const ARTICLE_CARDS_PER_GROUP = 6;
 
 /**
- * Teaser budgets in characters, ellipsis included. The band's cards are half
- * the content width, the article cards a third.
+ * Teaser budgets in characters, ellipsis included. The band's cards sit two
+ * to a row; an article teaser prints on a shelf's lead card or on one of its
+ * rows.
  */
 const WEDGE_TEASER_MAX = 140;
 const ARTICLE_TEASER_MAX = 120;
@@ -203,7 +247,15 @@ function stateGuideTiles(posts: readonly Pick<BlogPost, 'slug'>[]): StateGuideTi
 }
 
 /* ─── Featured guides data ─── */
-const featuredGuides = [
+interface FeaturedGuide {
+  href: string;
+  title: string;
+  desc: string;
+  icon: BerryIconName;
+  badge: string;
+}
+
+const featuredGuides: FeaturedGuide[] = [
   {
     href: '/salary-guide',
     title: 'Salary Calculator & Guide',
@@ -213,9 +265,8 @@ const featuredGuides = [
     // only goes stale) and no completeness claim (states below the
     // publishing gate print no figure).
     desc: 'Interactive calculator by state, experience, setting, and specialty, with the BLS national median and state medians from live postings.',
-    icon: Calculator,
+    icon: 'calculator',
     badge: 'Interactive Tool',
-    badgeColor: '#BE185D',
   },
   {
     href: '/resources/fpa-guide',
@@ -223,41 +274,36 @@ const featuredGuides = [
     // CQ-13: the guide explains the concept; the state by state rules live
     // on /scope-of-practice.
     desc: 'What full practice authority means and how the three AANP classifications differ. Your own state\'s rule is in the scope of practice explorer.',
-    icon: ShieldCheck,
+    icon: 'practice-authority',
     badge: 'Practice Rules',
-    badgeColor: '#6366F1',
   },
   {
     href: '/resources/private-practice-guide',
     title: 'Private Practice Startup',
     desc: 'LLC formation, credentialing, EHR, malpractice insurance, and income projections.',
-    icon: Building2,
+    icon: 'startup-checklist',
     badge: 'Step-by-Step',
-    badgeColor: '#F59E0B',
   },
   {
     href: WHAT_IS_A_NURSE_PRACTITIONER_PATH,
     title: `What Is a ${brand.niche.long}?`,
     desc: 'What NPs do, the path from RN to APRN license, the boards that certify NPs, the population foci, DNP vs NP, and BLS pay and outlook.',
-    icon: GraduationCap,
+    icon: 'practitioner',
     badge: 'NP Basics',
-    badgeColor: '#0D9488',
   },
   {
     href: NP_VS_PA_PATH,
     title: `${brand.niche.short} vs PA`,
     desc: 'Nurse practitioner and physician assistant education, clinical hours, certification, practice authority and pay, side by side.',
-    icon: Scale,
+    icon: 'np-vs-pa',
     badge: 'Comparison',
-    badgeColor: '#3B82F6',
   },
   {
     href: NP_VS_DOCTOR_PATH,
     title: `${brand.niche.short} vs Doctor`,
     desc: 'Nurse practitioner and physician training, licensure, practice authority, pay and outlook, with BLS figures.',
-    icon: Scale,
+    icon: 'np-vs-doctor',
     badge: 'Comparison',
-    badgeColor: '#3B82F6',
   },
   // The answer pages of 2026-12-07. The fourth, NP license by state, is
   // linked under the licensure checker, where a reader checking a state is.
@@ -265,25 +311,22 @@ const featuredGuides = [
     href: NP_VS_RN_PATH,
     title: `${brand.niche.short} vs RN`,
     desc: 'Nurse practitioner and registered nurse licenses, education, duties and pay, with both BLS medians for every state and DC.',
-    icon: Scale,
+    icon: 'np-vs-rn',
     badge: 'Comparison',
-    badgeColor: '#3B82F6',
   },
   {
     href: DNP_VS_NP_PATH,
     title: `DNP vs ${brand.niche.short}`,
     desc: 'The DNP degree and the NP role: how MSN and DNP compare for certification and licensure, and what BLS reports about pay.',
-    icon: GraduationCap,
+    icon: 'dnp-vs-np',
     badge: 'Education',
-    badgeColor: '#0D9488',
   },
   {
     href: NP_CERTIFICATION_RENEWAL_PATH,
     title: `${brand.niche.short} Certification Renewal`,
     desc: 'ANCC, AANPCB and NCC renewal rules side by side: the cycle, continuing education, pharmacology and practice hours.',
-    icon: ClipboardCheck,
+    icon: 'cert-renewal',
     badge: 'Certification',
-    badgeColor: '#6366F1',
   },
 ];
 
@@ -394,374 +437,11 @@ export default async function ResourcesPage() {
         ],
       }) }} />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: HERO (warm cream bg)
-          ═══════════════════════════════════════════════════════════════ */}
-      <div className="stk-stage stk-stage-grid">
-        <section style={{ maxWidth: '1100px', margin: '0 auto', padding: '48px 20px 80px', textAlign: 'center' }}>
-          {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
-          <h1 className="stk-h1 font-heading">
-            {brand.niche.short} Resources & Guides
-          </h1>
-
-          {/* Stat pills: count pills render only when the content actually
-              exists (audit F12: no advertised inventory the page cannot deliver).
-              "Articles" and "State Guides" count separate posts (articleCount
-              above), so no post is counted twice. */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px', marginTop: '32px', marginBottom: '56px' }}>
-            {[
-              ...(articleCount > 0 ? [{ value: `${articleCount}`, label: 'Articles' }] : []),
-              ...(sortedStates.length > 0 ? [{ value: `${sortedStates.length}`, label: 'State Guides' }] : []),
-              { value: '3', label: 'Deep Guides' },
-              { value: 'Free', label: 'Always' },
-            ].map((s, i) => (
-              <div key={s.label} className="stk-stat" style={{ background: STICKER_CHIP_FILLS[i % STICKER_CHIP_FILLS.length] }}>
-                <span className="stk-stat-value font-heading">{s.value}</span>
-                <span className="stk-stat-label">{s.label}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* ─── Section 2: Featured Guides Bento ─── */}
-          <div style={{ textAlign: 'left' }}>
-            <div className="res-feat-grid stk-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: '24px' }}>
-              {featuredGuides.map((g, i) => (
-                <Link key={g.href} href={g.href} className="stk-card">
-                  <span className="stk-top">
-                    <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[i % STICKER_CHIP_FILLS.length] }}>{g.badge}</span>
-                    <span className="stk-icon" aria-hidden="true"><g.icon size={18} strokeWidth={2.25} /></span>
-                  </span>
-                  <h2 className="stk-title font-heading">{g.title}</h2>
-                  <p className="stk-desc">{g.desc}</p>
-                  <StickerFooter action="Read guide" />
-                </Link>
-              ))}
-            </div>
-
-            {/* 1099 vs W2: full-width paper banner */}
-            <Link href="/resources/1099-vs-w2" className="stk-card stk-wide">
-              <span className="stk-body">
-                <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[2] }}>Compensation</span>
-                <h2 className="stk-title font-heading">1099 vs W2 for {brand.niche.short}s: Complete Comparison</h2>
-                <p className="stk-desc">
-                  Independent contractor vs employee: tax strategies, income comparison, and which model leaves you more after taxes and benefits.
-                </p>
-                <StickerFooter action="Read guide" />
-              </span>
-              <span className="stk-icon stk-icon-lg" aria-hidden="true"><DollarSign size={26} strokeWidth={2.25} /></span>
-            </Link>
-
-            {/* Scope-of-practice hub: full-width paper banner (P5 sop-hub:
-                interactive 51-jurisdiction practice-authority explorer). */}
-            <Link href="/scope-of-practice" className="stk-card stk-wide" style={{ marginTop: '24px' }}>
-              <span className="stk-body">
-                <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[3] }}>Interactive</span>
-                <h2 className="stk-title font-heading">Scope of Practice by State: All 50 States + DC</h2>
-                <p className="stk-desc">
-                  Sortable, filterable practice-authority explorer with board of nursing links, licensure guides, salary data, and open jobs for every state.
-                </p>
-                <StickerFooter action="Explore" />
-              </span>
-              <span className="stk-icon stk-icon-lg" aria-hidden="true"><MapPin size={26} strokeWidth={2.25} /></span>
-            </Link>
-
-            {/* The guides store: all six PDF guides (the kit variant: this page renders through the card kit). */}
-            <GuidePromo
-              slug="complete-library"
-              variant="sticker"
-              heading={`Go deeper with the ${brand.niche.short} Career Guides`}
-              pitch="All six guides: pay data, your first year, interviews, negotiation, telehealth and launching a practice."
-              style={{ marginTop: '24px' }}
-            />
-
-            {/* ─── P4: Before you apply — the education wedge ───
-                Gated on the /blog listing (see EDUCATION_WEDGE_SLUGS above):
-                the band disappears entirely rather than linking a post that
-                /blog/<slug> would not render. */}
-            {educationWedge.length > 0 && (
-              <div style={{ marginTop: '28px' }}>
-                <p className="stk-eyebrow" style={{ margin: '0 0 14px' }}>
-                  Before you apply
-                </p>
-                <div className="res-tools-grid stk-grid stk-grid-2" style={{ gridTemplateColumns: `repeat(${educationWedge.length}, 1fr)` }}>
-                  {educationWedge.map((post, i) => (
-                    <Link key={post.slug} href={`/blog/${post.slug}`} className="stk-card">
-                      <span className="stk-top">
-                        <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[(i + 1) % STICKER_CHIP_FILLS.length] }}>Education</span>
-                        <span className="stk-icon" aria-hidden="true"><GraduationCap size={18} strokeWidth={2.25} /></span>
-                      </span>
-                      <h2 className="stk-title font-heading">{post.title}</h2>
-                      {post.meta_description && (
-                        <p className="stk-desc">
-                          {cardTeaser(post.meta_description, WEDGE_TEASER_MAX)}
-                        </p>
-                      )}
-                      <StickerFooter action="Read guide" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3A: LICENSURE CHECKER TOOL (cool slate bg)
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="stk-stage stk-stage-mint">
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <div className="stk-head">
-            <p className="stk-eyebrow">
-              Interactive Tool
-            </p>
-            <h2 className="stk-h2 font-heading">
-              {brand.niche.short} Licensure Checker
-            </h2>
-          </div>
-
-          {/* ─── Licensure Checker Tool, in one large rounded frame ─── */}
-          <div className="stk-frame" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-            <LicensureChecker
-              stateGuides={sortedStates}
-              stateSalaries={stateSalaries}
-              practiceAuthority={STATE_PRACTICE_AUTHORITY}
-            />
-          </div>
-
-          {/* The answer page of 2026-12-07: every state's board of nursing,
-              practice tier, compact status and license guide in one table. */}
-          <p style={{ textAlign: 'center', marginTop: '36px', marginBottom: 0 }}>
-            <Link href={NP_LICENSE_BY_STATE_PATH} className="stk-link">
-              {brand.niche.short} license requirements for every state in one table <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3B: BROWSE ALL STATE GUIDES (warm peach bg)
-          Audit F12: rendered only when state guides are listed — a "50-State
-          Coverage" header over an empty grid advertises missing content.
-          The series renders from code (lib/blog-license-guides.ts), so the
-          grid is full whether or not blog_posts holds the rows.
-          ═══════════════════════════════════════════════════════════════ */}
-      {sortedStates.length > 0 && (
-      <section className="stk-stage stk-stage-peach">
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <div className="stk-head">
-            <p className="stk-eyebrow">
-              50-State Coverage
-            </p>
-            <h2 className="stk-h2 font-heading">
-              Browse All Licensure Guides
-            </h2>
-          </div>
-
-          <div className="res-state-grid" style={{
-            display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '24px',
-          }}>
-            {sortedStates.map(s => {
-              const slug = s.name.toLowerCase().replace(/\s+/g, '-');
-              return (
-                <Link key={s.name} href={`/blog/${s.slug}`} className="stk-state">
-                  <span className="stk-state-img">
-                    {/* SEO Fix H15: StateImage falls back if per-state webp is missing. */}
-                    <StateImage
-                      slug={slug}
-                      alt={`${s.name} ${brand.niche.short} licensure guide`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
-                    />
-                  </span>
-                  <span className="stk-state-name font-heading">{s.name}</span>
-                  <span className="stk-action">Read guide →</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 4: BLOG ARTICLES BY CATEGORY (cream bg)
-          Audit F12: rendered only when /blog lists articles, so an empty
-          blog (a fork at launch) shows no empty band. The eyebrow names
-          where the posts live rather than claiming expertise: the byline
-          names no reviewer (components/EditorialByline.tsx).
-          ═══════════════════════════════════════════════════════════════ */}
-      {articles.length > 0 && (
-      <div className="stk-stage stk-stage-grid">
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <div className="stk-head">
-            <p className="stk-eyebrow">
-              From the Blog
-            </p>
-            <h2 className="stk-h2 font-heading">
-              Career Guides & Insights
-            </h2>
-          </div>
-
-          {Object.entries(grouped).map(([category, posts]) => {
-            const cfg = CATEGORY_CONFIG[category] || { label: category, color: '#64748B', bg: '#F1F5F9', icon: Star };
-            // The group counts every post filed under it; its cards are the
-            // newest ones the "Before you apply" band has not already shown.
-            const cards = posts.filter(p => !wedgeSlugs.has(p.slug)).slice(0, ARTICLE_CARDS_PER_GROUP);
-            return (
-              <div key={category} style={{ marginBottom: '56px' }}>
-                {/* Category header */}
-                <div className="stk-cat-head">
-                  <span className="stk-icon" aria-hidden="true"><cfg.icon size={18} strokeWidth={2.25} /></span>
-                  <h3 className="stk-cat-title font-heading">{cfg.label}</h3>
-                  <span className="stk-cat-count">{posts.length}</span>
-                </div>
-                {/* Post grid */}
-                <div className="res-article-grid stk-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-                  {cards.map((post, i) => (
-                    <Link key={post.slug} href={`/blog/${post.slug}`} className="stk-card">
-                      <span className="stk-top">
-                        <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[i % STICKER_CHIP_FILLS.length] }}>{cfg.label}</span>
-                      </span>
-                      <h4 className="stk-title font-heading">{post.title}</h4>
-                      {post.meta_description && (
-                        <p className="stk-desc">
-                          {cardTeaser(post.meta_description, ARTICLE_TEASER_MAX)}
-                        </p>
-                      )}
-                      <StickerFooter action="Read" />
-                    </Link>
-                  ))}
-                </div>
-                {/* "View all <label> articles" opens /blog filtered to the
-                    category (the URL /blog's own filter pills use), not the
-                    unfiltered index the label would misdescribe. Shown
-                    whenever the group holds posts its cards do not. */}
-                {posts.length > cards.length && (
-                  <div style={{ textAlign: 'center', marginTop: '28px' }}>
-                    <Link href={`/blog?category=${encodeURIComponent(category)}`} className="stk-link">
-                      View all {cfg.label} articles <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 5: TOOLS & DOWNLOADS (slate bg)
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="stk-stage stk-stage-blush">
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <div className="stk-head">
-            <p className="stk-eyebrow">
-              Free Tools
-            </p>
-            <h2 className="stk-h2 font-heading">
-              Tools & Downloads
-            </h2>
-          </div>
-
-          {/* P2 #4/#5/#6/#17 — the four interactive tools each have their own
-              route under /tools. Cards render from the TOOLS registry so this
-              band can never link a tool path that does not exist. */}
-          <div className="res-tools-grid stk-grid stk-grid-2" style={{ gridTemplateColumns: 'repeat(2, 1fr)', marginBottom: '24px' }}>
-            {TOOLS.map((t, i) => {
-              const ToolIcon = TOOL_ICONS[t.icon];
-              return (
-                <Link key={t.path} href={t.path} className="stk-card">
-                  <span className="stk-top">
-                    <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[i % STICKER_CHIP_FILLS.length] }}>{t.badge}</span>
-                    <span className="stk-icon" aria-hidden="true"><ToolIcon size={18} strokeWidth={2.25} /></span>
-                  </span>
-                  <h3 className="stk-title font-heading">{t.title}</h3>
-                  <p className="stk-desc">{t.blurb}</p>
-                  <StickerFooter action="Open tool" />
-                </Link>
-              );
-            })}
-          </div>
-
-          <p style={{ textAlign: 'center', margin: '8px 0 32px' }}>
-            <Link href="/tools" className="stk-more">
-              Browse all free tools →
-            </Link>
-          </p>
-
-          <div className="stk-grid" style={{ gridTemplateColumns: '1fr' }}>
-            {/* Salary Calculator: full-width paper banner */}
-            <Link href="/salary-guide" className="stk-card stk-wide">
-              <span className="stk-body">
-                <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[1] }}>Interactive</span>
-                <h3 className="stk-title font-heading">Salary Calculator</h3>
-                <p className="stk-desc">
-                  Get a personalized salary estimate based on your state, experience, setting, and specialty.
-                </p>
-                <StickerFooter action="Use calculator" />
-              </span>
-              <span className="stk-icon stk-icon-lg" aria-hidden="true"><Calculator size={26} strokeWidth={2.25} /></span>
-            </Link>
-
-            {/* PDF Download: not a link (it hosts the download form), so no hover lift.
-                Copy on the left, the email gate on the right. */}
-            <div className="stk-card stk-wide stk-static stk-download">
-              <span className="stk-body">
-              <span className="stk-chip" style={{ background: STICKER_CHIP_FILLS[2] }}>Free download</span>
-              <h3 className="stk-title font-heading">Free Salary Guide PDF</h3>
-              {/* Edition year comes from the artifact on disk, never from the
-                  clock: `currentYear` would advertise a 2027 guide on 1 Jan
-                  while the funnel still delivers np-salary-guide-2026.pdf.
-                  Contents mirror the PDF's own cover lede — it prints no
-                  state-by-state table by design (that data lives on
-                  /salary-guide and updates daily). */}
-              <p className="stk-desc">
-                Download the {SALARY_GUIDE_EDITION_YEAR} salary guide: national wage benchmarks, pay by experience,
-                setting, and specialty, plus what to check before you negotiate.
-              </p>
-              </span>
-              <span className="stk-download-gate">
-                <ResourceDownloadGate resourceUrl={SALARY_GUIDE_URL} resourceTitle="Salary Guide PDF" />
-              </span>
-            </div>
-          </div>
-
-          {/* P6 completeness hole #5 (nav-mesh): the /compare cluster had no
-              human-navigable inbound links anywhere on the site (orphan rule
-              documented in app/sitemap.ts). The footer carries the sitewide
-              link; this is the in-content mention on the resources hub. Href
-              matches COMPARE_HUB_PATH in lib/compare-data.ts — pinned by
-              tests/regressions/p6-nav-mesh-compare-inbound.test.ts. */}
-          <p style={{ textAlign: 'center', marginTop: '36px', marginBottom: 0 }}>
-            <Link href="/compare" className="stk-link">
-              See how {brand.name} compares to other {brand.niche.short} job boards <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 6: CTA
-          ═══════════════════════════════════════════════════════════════ */}
-      <div className="stk-stage stk-stage-cream">
-        <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-          <div className="stk-cta">
-            <span className="stk-icon stk-icon-lg stk-icon-on-berry" aria-hidden="true">
-              <Briefcase size={26} strokeWidth={2.25} />
-            </span>
-            <h2 className="stk-cta-title font-heading" style={{ marginBottom: '28px' }}>Ready to Find Your Next {brand.niche.short} Role?</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' }}>
-              <Link href="/jobs" className="stk-btn">Browse Jobs <ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link href="/job-alerts" className="stk-btn stk-btn-ghost">Set Up Job Alerts</Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ─── Styles ─── */}
+      {/* ─── Styles, first so the page paints in its own look: the long-read
+          kit, the paper card rules (kept declaration for declaration beside
+          lib/design/sticker-css.ts; tests/regressions/sticker-kit.test.ts
+          compares the two) and the hub's own sheet. ─── */}
+      <style>{READ_CSS}</style>
       <style>{`
         /* Paper card system (Berry Editorial): the shared rules match the kit
            in lib/design/sticker-css.ts declaration for declaration */
@@ -850,12 +530,6 @@ export default async function ResourcesPage() {
         }
         .stk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .stk-grid-2 > .stk-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-        .stk-download { align-items: flex-start; }
-        .stk-download-gate { flex: 0 1 420px; min-width: 0; }
-        @media (max-width: 900px) {
-          .stk-download { flex-direction: column; align-items: stretch; }
-          .stk-download-gate { flex-basis: auto; width: 100%; }
-        }
         .stk-body .stk-chip { margin-bottom: 12px; }
         .stk-more {
           display: inline-flex;
@@ -884,7 +558,6 @@ export default async function ResourcesPage() {
         @media (max-width: 560px) {
           .stk-wide { flex-direction: column; align-items: flex-start; }
           .stk-wide .stk-icon-lg { display: none; }
-          .stk-download-gate { flex-basis: auto; width: 100%; }
         }
         /* Stages: each band keeps its own ground, cream, paper, blush, leaf tint or apricot */
         .stk-stage { position: relative; padding: 72px 20px; }
@@ -1042,21 +715,13 @@ export default async function ResourcesPage() {
           .stk-state, .stk-btn { transition: none; }
         }
         @media (max-width: 768px) {
-          .res-feat-grid { grid-template-columns: 1fr !important; }
-          .res-state-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .res-article-grid { grid-template-columns: 1fr !important; }
-          .res-tools-grid { grid-template-columns: 1fr !important; }
           .stk-stage { padding: 60px 16px; }
           .stk-cta { padding: 36px 20px; }
         }
-        /* A phone (760 pixels and narrower): each column may shrink to the
-           screen (a plain 1fr column grows to its widest content), and the
-           50 state guides are compact paper tiles, two to a row, words only,
-           where a picture each made them about seven screens long. */
+        /* A phone (760 pixels and narrower): the 50 state guides are compact
+           paper tiles, words only, where a picture each made them about seven
+           screens long. Their grid (two to a row here) is in hub-css.ts. */
         @media (max-width: 760px) {
-          .res-feat-grid, .res-article-grid, .res-tools-grid { grid-template-columns: minmax(0, 1fr) !important; }
-          .res-state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
-          .res-state-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
           .stk-state-img { display: none; }
           .stk-state {
             align-items: flex-start;
@@ -1070,14 +735,420 @@ export default async function ResourcesPage() {
           .stk-state:hover { background-color: #fff; }
           .stk-state-name { text-align: left; font-size: 17px; }
         }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .res-feat-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          /* An odd number of guide cards in two columns: the last one takes the full row. */
-          .res-feat-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-          .res-state-grid { grid-template-columns: repeat(3, 1fr) !important; }
-          .res-article-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
       `}</style>
+      <style>{HUB_CSS}</style>
+
+      <div className="rl-page">
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 1: HERO (cream): the H1 and the figures beside a
+            consultation scene in a blush arch
+            ═══════════════════════════════════════════════════════════════ */}
+        <section className="rl-hero">
+          <div className="rl-hero-in">
+            <div className="rl-hero-words">
+              {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
+              <h1 className="rl-h1">
+                {brand.niche.short} Resources & <em>Guides</em>
+              </h1>
+
+              {/* Hero figures: the count figures render only when the content
+                  actually exists (audit F12: no advertised inventory the page
+                  cannot deliver). "Articles" and "State Guides" count separate
+                  posts (articleCount above), so no post is counted twice. */}
+              <ul className="rh-figs">
+                {[
+                  ...(articleCount > 0 ? [{ value: `${articleCount}`, label: 'Articles' }] : []),
+                  ...(sortedStates.length > 0 ? [{ value: `${sortedStates.length}`, label: 'State Guides' }] : []),
+                  { value: '3', label: 'Deep Guides' },
+                  { value: 'Free', label: 'Always' },
+                ].map((s) => (
+                  <li key={s.label} className="stk-stat">
+                    <span className="stk-stat-value font-heading">{s.value}</span>
+                    <span className="stk-stat-label">{s.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <HeroWall art={HERO_ART} tone="blush" />
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 2: THE FRONT PAGE (white): the lead guide large, two
+            guides under it, a ruled index of the rest beside them, then
+            the guides store beside the two guides to read before applying
+            ═══════════════════════════════════════════════════════════════ */}
+        <div className="rl-band rl-g-white">
+          <div className="rl-in rh-front">
+            <div className="rh-front-main">
+              {featuredGuides.slice(0, 1).map((g) => (
+                <Link key={g.href} href={g.href} className="rh-lead">
+                  <span className="rh-top">
+                    <span className="stk-chip">{g.badge}</span>
+                    <span className="rh-plate"><BerryIcon name={g.icon} size={120} /></span>
+                  </span>
+                  <h2 className="rh-lead-t font-heading">{g.title}</h2>
+                  <p className="stk-desc">{g.desc}</p>
+                  <span className="rh-act" aria-hidden="true">Read guide <Go /></span>
+                </Link>
+              ))}
+
+              <div className="rh-bars">
+                {/* 1099 vs W2: a blush panel under the lead */}
+                <Link href="/resources/1099-vs-w2" className="rh-bar is-blush">
+                  <span className="rh-top">
+                    <span className="stk-chip">Compensation</span>
+                    <BerryIcon name="tax-forms" size={64} />
+                  </span>
+                  <h2 className="rh-bar-t font-heading">1099 vs W2 for {brand.niche.short}s: Complete Comparison</h2>
+                  <p className="stk-desc">
+                    Independent contractor vs employee: tax strategies, income comparison, and which model leaves you more after taxes and benefits.
+                  </p>
+                  <span className="rh-act" aria-hidden="true">Read guide <Go /></span>
+                </Link>
+
+                {/* Scope-of-practice hub: a leaf panel (P5 sop-hub:
+                    interactive 51-jurisdiction practice-authority explorer). */}
+                <Link href="/scope-of-practice" className="rh-bar is-leaf">
+                  <span className="rh-top">
+                    <span className="stk-chip">Interactive</span>
+                    <BerryIcon name="map" size={64} />
+                  </span>
+                  <h2 className="rh-bar-t font-heading">Scope of Practice by State: All 50 States + DC</h2>
+                  <p className="stk-desc">
+                    Sortable, filterable practice-authority explorer with board of nursing links, licensure guides, salary data, and open jobs for every state.
+                  </p>
+                  <span className="rh-act" aria-hidden="true">Explore <Go /></span>
+                </Link>
+              </div>
+            </div>
+
+            {/* The other guides as a ruled index: drawing, kind, title, line. */}
+            <ul className="rh-index">
+              {featuredGuides.slice(1).map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} className="rh-entry">
+                    <BerryIcon name={g.icon} size={56} />
+                    <div>
+                      <span className="rh-kicker">{g.badge}</span>
+                      <h2 className="rh-entry-t font-heading">{g.title}</h2>
+                      <p className="stk-desc">{g.desc}</p>
+                    </div>
+                    <Go />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="rh-front-foot">
+              {/* The guides store: all six PDF guides (the kit variant: this page renders through the card kit). */}
+              <GuidePromo
+                slug="complete-library"
+                variant="sticker"
+                heading={`Go deeper with the ${brand.niche.short} Career Guides`}
+                pitch="All six guides: pay data, your first year, interviews, negotiation, telehealth and launching a practice."
+              />
+
+              {/* ─── P4: Before you apply, the education wedge ───
+                  Gated on the /blog listing (see EDUCATION_WEDGE_SLUGS above):
+                  the panel disappears entirely rather than linking a post that
+                  /blog/<slug> would not render. */}
+              {educationWedge.length > 0 && (
+                <div className="rh-before">
+                  <p className="stk-eyebrow">
+                    Before you apply
+                  </p>
+                  <ul className="rh-before-list">
+                    {educationWedge.map((post) => (
+                      <li key={post.slug}>
+                        <Link href={`/blog/${post.slug}`} className="rh-before-card">
+                          <span className="rh-top">
+                            <span className="stk-chip">Education</span>
+                            <BerryIcon name={WEDGE_DRAWINGS[post.slug] ?? 'graduation'} size={56} />
+                          </span>
+                          <h2 className="rh-before-t font-heading">{post.title}</h2>
+                          {post.meta_description && (
+                            <p className="stk-desc">
+                              {cardTeaser(post.meta_description, WEDGE_TEASER_MAX)}
+                            </p>
+                          )}
+                          <span className="rh-act" aria-hidden="true">Read guide <Go /></span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 3A: LICENSURE CHECKER TOOL (leaf tint)
+            ═══════════════════════════════════════════════════════════════ */}
+        <section className="rl-band rl-g-leaf stk-stage-mint rh-check">
+          <div className="rl-in">
+            <div className="rh-check-head">
+              <div className="rl-head">
+                <p className="stk-eyebrow">
+                  Interactive Tool
+                </p>
+                <h2 className="rl-h2">
+                  {brand.niche.short} Licensure <em>Checker</em>
+                </h2>
+              </div>
+              <span className="rh-check-ico"><BerryIcon name="license" size={96} /></span>
+            </div>
+
+            {/* ─── Licensure Checker Tool, in one large rounded frame ─── */}
+            <div className="stk-frame">
+              <LicensureChecker
+                stateGuides={sortedStates}
+                stateSalaries={stateSalaries}
+                practiceAuthority={STATE_PRACTICE_AUTHORITY}
+              />
+            </div>
+
+            {/* The answer page of 2026-12-07: every state's board of nursing,
+                practice tier, compact status and license guide in one table. */}
+            <p className="rh-after">
+              <Link href={NP_LICENSE_BY_STATE_PATH} className="rl-go-link">
+                {brand.niche.short} license requirements for every state in one table <Go />
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 3B: BROWSE ALL STATE GUIDES (apricot)
+            Audit F12: rendered only when state guides are listed — a "50-State
+            Coverage" header over an empty grid advertises missing content.
+            The series renders from code (lib/blog-license-guides.ts), so the
+            grid is full whether or not blog_posts holds the rows.
+            ═══════════════════════════════════════════════════════════════ */}
+        {sortedStates.length > 0 && (
+        <section className="rl-band rl-g-apricot rh-states">
+          <div className="rl-in">
+            <div className="rl-head">
+              <p className="stk-eyebrow">
+                50-State Coverage
+              </p>
+              <h2 className="rl-h2">
+                Browse All Licensure Guides
+              </h2>
+            </div>
+
+            <div className="res-state-grid">
+              {sortedStates.map(s => {
+                const slug = s.name.toLowerCase().replace(/\s+/g, '-');
+                return (
+                  <Link key={s.name} href={`/blog/${s.slug}`} className="stk-state">
+                    <span className="stk-state-img">
+                      {/* SEO Fix H15: StateImage falls back if per-state webp is missing. */}
+                      <StateImage
+                        slug={slug}
+                        alt={`${s.name} ${brand.niche.short} licensure guide`}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                      />
+                    </span>
+                    <span className="stk-state-name font-heading">{s.name}</span>
+                    <span className="stk-action">Read guide →</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 4: BLOG ARTICLES BY CATEGORY (cream), each category a
+            shelf on its own ground: the newest post as a white lead card,
+            the rest as ruled rows, every other shelf mirrored
+            Audit F12: rendered only when /blog lists articles, so an empty
+            blog (a fork at launch) shows no empty band. The eyebrow names
+            where the posts live rather than claiming expertise: the byline
+            names no reviewer (components/EditorialByline.tsx).
+            ═══════════════════════════════════════════════════════════════ */}
+        {articles.length > 0 && (
+        <div className="rl-band rl-g-cream">
+          <div className="rl-in">
+            <div className="rl-head">
+              <p className="stk-eyebrow">
+                From the Blog
+              </p>
+              <h2 className="rl-h2">
+                Career Guides & Insights
+              </h2>
+            </div>
+
+            <div className="rh-shelves">
+              {Object.entries(grouped).map(([category, posts], gi) => {
+                const cfg: CategoryStyle = CATEGORY_CONFIG[category] ?? { label: category, icon: 'star' };
+                // The group counts every post filed under it; its cards are the
+                // newest ones the "Before you apply" band has not already shown.
+                const cards = posts.filter(p => !wedgeSlugs.has(p.slug)).slice(0, ARTICLE_CARDS_PER_GROUP);
+                const ground = SHELF_GROUNDS[gi % SHELF_GROUNDS.length];
+                return (
+                  <div key={category} className={gi % 2 === 1 ? `rh-shelf ${ground} is-flip` : `rh-shelf ${ground}`}>
+                    {/* Category header */}
+                    <div className="stk-cat-head">
+                      <BerryIcon name={cfg.icon} size={56} />
+                      <h3 className="stk-cat-title font-heading">{cfg.label}</h3>
+                      <span className="stk-cat-count">{posts.length}</span>
+                    </div>
+                    {/* The newest post as the lead card, the rest as rows */}
+                    <div className="rh-shelf-body">
+                      {cards.slice(0, 1).map((post) => (
+                        <Link key={post.slug} href={`/blog/${post.slug}`} className="rh-shelf-lead">
+                          <span className="stk-chip">{cfg.label}</span>
+                          <h4 className="rh-post-t font-heading">{post.title}</h4>
+                          {post.meta_description && (
+                            <p className="stk-desc">
+                              {cardTeaser(post.meta_description, ARTICLE_TEASER_MAX)}
+                            </p>
+                          )}
+                          <span className="rh-act" aria-hidden="true">Read <Go /></span>
+                        </Link>
+                      ))}
+                      {cards.length > 1 && (
+                        <ul className="rh-rows">
+                          {cards.slice(1).map((post) => (
+                            <li key={post.slug}>
+                              <Link href={`/blog/${post.slug}`} className="rh-srow">
+                                <div>
+                                  <h4 className="rh-srow-t font-heading">{post.title}</h4>
+                                  {post.meta_description && (
+                                    <p className="stk-desc">
+                                      {cardTeaser(post.meta_description, ARTICLE_TEASER_MAX)}
+                                    </p>
+                                  )}
+                                </div>
+                                <Go />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    {/* "View all <label> articles" opens /blog filtered to the
+                        category (the URL /blog's own filter pills use), not the
+                        unfiltered index the label would misdescribe. Shown
+                        whenever the group holds posts its cards do not. */}
+                    {posts.length > cards.length && (
+                      <p className="rh-all">
+                        <Link href={`/blog?category=${encodeURIComponent(category)}`} className="rl-go-link">
+                          View all {cfg.label} articles <Go />
+                        </Link>
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 5: TOOLS & DOWNLOADS (blush): the tools as a ruled index
+            in two columns, then the calculator beside the PDF download
+            ═══════════════════════════════════════════════════════════════ */}
+        <section className="rl-band rl-g-blush rh-tools">
+          <div className="rl-in">
+            <div className="rh-tools-head">
+              <div className="rl-head">
+                <p className="stk-eyebrow">
+                  Free Tools
+                </p>
+                <h2 className="rl-h2">
+                  Tools & Downloads
+                </h2>
+              </div>
+              <Link href="/tools" className="rl-btn">
+                Browse all free tools →
+              </Link>
+            </div>
+
+            {/* P2 #4/#5/#6/#17 — the four interactive tools each have their own
+                route under /tools. Rows render from the TOOLS registry so this
+                band can never link a tool path that does not exist. */}
+            <ul className="rh-tools-list">
+              {TOOLS.map((t) => (
+                <li key={t.path}>
+                  <Link href={t.path} className="rh-tool">
+                    <BerryIcon name={toolDrawing(t.path, t.icon)} size={56} />
+                    <div>
+                      <span className="rh-tool-badge">{t.badge}</span>
+                      <h3 className="rh-tool-t font-heading">{t.title}</h3>
+                      <p className="rh-tool-d">{t.blurb}</p>
+                    </div>
+                    <Go />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="rh-duo">
+              {/* Salary Calculator: a white panel */}
+              <Link href="/salary-guide" className="rh-calc">
+                <span className="rh-top">
+                  <span className="stk-chip">Interactive</span>
+                  <BerryIcon name="calculator" size={96} />
+                </span>
+                <h3 className="rh-panel-t font-heading">Salary Calculator</h3>
+                <p className="stk-desc">
+                  Get a personalized salary estimate based on your state, experience, setting, and specialty.
+                </p>
+                <span className="rh-act" aria-hidden="true">Use calculator <Go /></span>
+              </Link>
+
+              {/* PDF Download: not a link (it hosts the download form), so no hover lift.
+                  The copy above, the email gate under it. */}
+              <div className="rh-download">
+                <span className="stk-chip">Free download</span>
+                <h3 className="rh-panel-t font-heading">Free Salary Guide PDF</h3>
+                {/* Edition year comes from the artifact on disk, never from the
+                    clock: `currentYear` would advertise a 2027 guide on 1 Jan
+                    while the funnel still delivers np-salary-guide-2026.pdf.
+                    Contents mirror the PDF's own cover lede — it prints no
+                    state-by-state table by design (that data lives on
+                    /salary-guide and updates daily). */}
+                <p className="stk-desc">
+                  Download the {SALARY_GUIDE_EDITION_YEAR} salary guide: national wage benchmarks, pay by experience,
+                  setting, and specialty, plus what to check before you negotiate.
+                </p>
+                <div className="rh-gate">
+                  <ResourceDownloadGate resourceUrl={SALARY_GUIDE_URL} resourceTitle="Salary Guide PDF" />
+                </div>
+              </div>
+            </div>
+
+            {/* P6 completeness hole #5 (nav-mesh): the /compare cluster had no
+                human-navigable inbound links anywhere on the site (orphan rule
+                documented in app/sitemap.ts). The footer carries the sitewide
+                link; this is the in-content mention on the resources hub. Href
+                matches COMPARE_HUB_PATH in lib/compare-data.ts — pinned by
+                tests/regressions/p6-nav-mesh-compare-inbound.test.ts. */}
+            <p className="rh-compare">
+              <Link href="/compare" className="rl-go-link">
+                See how {brand.name} compares to other {brand.niche.short} job boards <Go />
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 6: CTA, the page's one berry band
+            ═══════════════════════════════════════════════════════════════ */}
+        <BerryCta
+          heading={<>Ready to Find Your Next {brand.niche.short} Role?</>}
+          primary={{ text: 'Browse Jobs', href: '/jobs' }}
+          secondary={{ text: 'Set Up Job Alerts', href: '/job-alerts' }}
+        />
+      </div>
     </>
   );
 }

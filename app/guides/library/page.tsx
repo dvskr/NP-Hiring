@@ -6,6 +6,7 @@ import { brand } from '@/config/brand';
 import { StickerStage, StickerStyles } from '@/components/sticker';
 import GuideCover from '@/components/guides/GuideCover';
 import { GUIDES_CSS } from '@/components/guides/styles';
+import { GUIDES_EDITORIAL_CSS } from '@/components/guides/editorial-css';
 import { GUIDES, getProduct } from '@/lib/guides/catalog';
 import { GUIDES_COOKIE, MAX_DOWNLOADS_PER_PURCHASE, parseLibraryCookie } from '@/lib/guides/access';
 import { loadLibrary } from '@/lib/guides/library';
@@ -57,6 +58,7 @@ export default async function GuideLibraryPage({ searchParams }: PageProps) {
         <>
             <StickerStyles />
             <style>{GUIDES_CSS}</style>
+            <style>{GUIDES_EDITORIAL_CSS}</style>
             <StickerStage variant="grid" aria-labelledby="library-heading" maxWidth={900}>
                 <div style={{ textAlign: 'left', minHeight: '50vh' }}>
                     {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}

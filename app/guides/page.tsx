@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Check, CreditCard, Download, FileText, ShieldCheck, UserCheck, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { brand } from '@/config/brand';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import { StickerAccordion, StickerFooter, StickerHead, StickerStage, StickerStyles } from '@/components/sticker';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
+import { StickerAccordion, StickerHead, StickerStage, StickerStyles } from '@/components/sticker';
 import GuideAction from '@/components/guides/GuideAction';
+import { GUIDES_EDITORIAL_CSS } from '@/components/guides/editorial-css';
 import GuideCover, { COVER_PALETTES, CoverStack } from '@/components/guides/GuideCover';
 import GuidePrice from '@/components/guides/GuidePrice';
 import GuideSchema from '@/components/guides/GuideSchema';
@@ -64,25 +66,24 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-const PILL_ICONS: Readonly<Record<GuidesPill['key'], LucideIcon>> = {
-    pdf: FileText,
-    download: Download,
-    account: UserCheck,
-    purchase: CreditCard,
-    stripe: ShieldCheck,
+/* Each fact's drawing in the Berry family. */
+const PILL_ICONS: Readonly<Record<GuidesPill['key'], BerryIconName>> = {
+    pdf: 'document',
+    download: 'lightning',
+    account: 'inbox',
+    purchase: 'wallet',
+    stripe: 'shield',
 };
 
+/** The store's facts under the H1, each beside its drawing. */
 function Pills({ pills }: { readonly pills: readonly GuidesPill[] }) {
     return (
-        <ul className="gd-pill-row gd-pill-row-center" style={{ listStyle: 'none', padding: 0, margin: '0 0 44px' }}>
-            {pills.map((pill) => {
-                const Icon = PILL_ICONS[pill.key];
-                return (
-                    <li key={pill.key} className="gd-pill">
-                        <Icon size={13} aria-hidden="true" /> {pill.label}
-                    </li>
-                );
-            })}
+        <ul className="gx-facts">
+            {pills.map((pill) => (
+                <li key={pill.key}>
+                    <BerryIcon name={PILL_ICONS[pill.key]} size={40} /> {pill.label}
+                </li>
+            ))}
         </ul>
     );
 }
@@ -143,30 +144,31 @@ function BundleCard({ bundle, copy, index }: { readonly bundle: Bundle; readonly
     );
 }
 
+/** The single guides as a ruled shelf: cover, kind, title, line, price and pages, then the arrow. */
 function SingleGuides({ copies }: { readonly copies: PriceCopies }) {
     return (
-        <div className="stk-grid stk-cols-3">
-            {OWN_GUIDE_SLUGS.map((slug, index) => {
+        <ul className="gx-shelf">
+            {OWN_GUIDE_SLUGS.map((slug) => {
                 const guide = GUIDES[slug];
                 return (
-                    <Link key={slug} href={`/guides/${slug}`} className="stk-card">
-                        <div className="gd-row-card">
-                            <div className="gd-cover-wrap"><GuideCover slug={slug} width={88} /></div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0 }}>
-                                <span className="stk-chip" style={{ background: stickerFill(index) }}>{COVER_PALETTES[slug].label}</span>
-                                <h3 className="stk-title font-heading" style={{ fontSize: '17px', margin: 0 }}>{guide.title}</h3>
-                                <p className="stk-desc" style={{ margin: 0 }}>{guide.subtitle}</p>
+                    <li key={slug}>
+                        <Link href={`/guides/${slug}`} className="gx-shelf-row">
+                            <div className="gd-cover-wrap"><GuideCover slug={slug} width={76} /></div>
+                            <div>
+                                <span className="gx-shelf-kind">{COVER_PALETTES[slug].label}</span>
+                                <h3 className="gx-shelf-t font-heading">{guide.title}</h3>
+                                <p className="gx-shelf-d">{guide.subtitle}</p>
+                                <div className="gx-shelf-meta">
+                                    <GuidePrice copy={copies[slug]} size="sm" withNote={false} />
+                                    <span className="gd-meta">{guide.pages} pages</span>
+                                </div>
                             </div>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', margin: '16px 0 14px' }}>
-                            <GuidePrice copy={copies[slug]} size="sm" withNote={false} />
-                            <span className="gd-meta">{guide.pages} pages</span>
-                        </div>
-                        <StickerFooter action="See chapters" />
-                    </Link>
+                            <span className="gx-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
+                        </Link>
+                    </li>
                 );
             })}
-        </div>
+        </ul>
     );
 }
 
@@ -275,29 +277,35 @@ export default function GuidesStorePage() {
         <>
             <StickerStyles />
             <style>{GUIDES_CSS}</style>
+            <style>{GUIDES_EDITORIAL_CSS}</style>
             <GuideSchema data={storeItemListJsonLd()} />
 
             <div className="pseo-crumb-band">
                 <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Career Guides' }]} />
             </div>
 
-            <StickerStage variant="grid" aria-labelledby="guides-heading">
-                {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
-                <StickerHead
-                    title={`Practical guides for every stage of an ${brand.niche.short} career`}
-                    id="guides-heading"
-                    headingLevel={1}
-                    lede={`Six PDF guides for ${brand.niche.descriptor}s in every specialty: pay data, your first year, interviews, negotiation, telehealth rules and a practice launch toolkit.`}
-                />
-                <Pills pills={pills} />
-                <PsychEditionsJump />
-                <LibraryHero copy={copies[LIBRARY.slug]} />
+            {/* The hero: the words and the facts beside the library's offer card. */}
+            <StickerStage variant="grid" className="gx-hero" aria-labelledby="guides-heading">
+                <div className="gx-hero-in">
+                    <div>
+                        {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
+                        <StickerHead
+                            title={<>Practical guides for every stage of an {brand.niche.short} <em>career</em></>}
+                            id="guides-heading"
+                            headingLevel={1}
+                            lede={`Six PDF guides for ${brand.niche.descriptor}s in every specialty: pay data, your first year, interviews, negotiation, telehealth rules and a practice launch toolkit.`}
+                        />
+                        <Pills pills={pills} />
+                        <PsychEditionsJump />
+                    </div>
+                    <LibraryHero copy={copies[LIBRARY.slug]} />
+                </div>
             </StickerStage>
 
             <PsychEditionsShelf copies={copies} />
 
             <StickerStage variant="peach" aria-labelledby="bundles-heading">
-                <StickerHead eyebrow="Bundles" title="Pick the set for where you are" id="bundles-heading" />
+                <StickerHead eyebrow="Bundles" title={<>Pick the <em>set</em> for where you are</>} id="bundles-heading" />
                 <div className="stk-grid stk-cols-2">
                     {BUNDLE_ORDER.filter((slug) => slug !== LIBRARY.slug).map((slug, index) => (
                         <BundleCard key={slug} bundle={BUNDLES[slug]} copy={copies[slug]} index={index} />
@@ -306,17 +314,17 @@ export default function GuidesStorePage() {
             </StickerStage>
 
             <StickerStage variant="mint" aria-labelledby="singles-heading">
-                <StickerHead eyebrow="Single guides" title="Or pick one guide" id="singles-heading" />
+                <StickerHead eyebrow="Single guides" title={<>Or pick <em>one</em> guide</>} id="singles-heading" />
                 <SingleGuides copies={copies} />
             </StickerStage>
 
             <StickerStage variant="cream" aria-labelledby="compare-heading">
-                <StickerHead eyebrow="Compare" title="What each bundle includes" id="compare-heading" />
+                <StickerHead eyebrow="Compare" title={<>What each bundle <em>includes</em></>} id="compare-heading" />
                 <ComparisonTable copies={copies} />
             </StickerStage>
 
             <StickerStage variant="blush" aria-labelledby="faq-heading" maxWidth={820}>
-                <StickerHead eyebrow="Questions" title="Common questions" id="faq-heading" />
+                <StickerHead eyebrow="Questions" title={<>Common <em>questions</em></>} id="faq-heading" />
                 <StickerAccordion items={faqs.map(({ question, answer }) => ({ question, answer }))} />
             </StickerStage>
         </>

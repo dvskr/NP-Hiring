@@ -13,6 +13,7 @@ import GuidePrice from '@/components/guides/GuidePrice';
 import GuideSchema from '@/components/guides/GuideSchema';
 import { BundleUpsell, productPromises } from '@/components/guides/ProductBlocks';
 import { GUIDES_CSS } from '@/components/guides/styles';
+import { GUIDES_EDITORIAL_CSS } from '@/components/guides/editorial-css';
 import { stickerFill } from '@/lib/design/sticker-css';
 import {
     GUIDES,
@@ -207,6 +208,7 @@ export default async function GuideProductPage({ params }: PageProps) {
         <>
             <StickerStyles />
             <style>{GUIDES_CSS}</style>
+            <style>{GUIDES_EDITORIAL_CSS}</style>
             <GuideSchema data={productJsonLd(product, phase)} />
 
             <div className="pseo-crumb-band">

@@ -7,6 +7,7 @@ import { brand } from '@/config/brand';
 import { StickerStyles } from '@/components/sticker';
 import GuideCover from '@/components/guides/GuideCover';
 import { GUIDES_CSS } from '@/components/guides/styles';
+import { GUIDES_EDITORIAL_CSS } from '@/components/guides/editorial-css';
 import { GUIDES, isGuideSlug, type GuideSlug } from '@/lib/guides/catalog';
 
 /** This tab's guide checkout session id, kept once it leaves the address bar. */
@@ -203,6 +204,7 @@ export default function GuidesSuccessPage() {
         <>
             <StickerStyles />
             <style>{GUIDES_CSS}</style>
+            <style>{GUIDES_EDITORIAL_CSS}</style>
             <div className="stk-stage stk-stage-grid" style={{ minHeight: '70vh' }}>
                 {/* One polite live region, so the result is announced when it replaces the spinner. */}
                 <div aria-live="polite" className="stk-card stk-static" style={{ maxWidth: '640px', margin: '0 auto', padding: '40px 28px', textAlign: 'center', height: 'auto' }}>
