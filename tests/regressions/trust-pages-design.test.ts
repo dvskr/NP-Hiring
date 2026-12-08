@@ -20,6 +20,11 @@
  *  4. /testimonials, rendered: every approved quote in order with its
  *     consented name, the newest across the band, a rating only where one was
  *     given; the collection rules; no review markup.
+ *  5. /press, rendered: every national figure from lib/stats-sources.ts with
+ *     its source and date, the practice authority counts from the dataset,
+ *     the live listing counts (and no block at all when they cannot be read),
+ *     every report, the CSV, the citation, the brand files and the press
+ *     address.
  * Every page paints each band on a ground of its own beside its neighbours,
  * with one berry band at most, and its last band runs under the footer.
  */
@@ -46,6 +51,12 @@ import { TRUST_BASE_CSS } from '@/components/trust/trust-styles';
 import ContactPage from '@/app/contact/page';
 import TestimonialsPage from '@/app/testimonials/page';
 import { formatAttribution } from '@/components/FeaturedTestimonials';
+import PressPage from '@/app/press/page';
+import { STAT_SOURCES, STATS_LAST_REVIEWED } from '@/lib/stats-sources';
+import { getStatesByAuthority } from '@/lib/state-practice-authority';
+import { ALL_REPORTS } from '@/lib/reports/editions';
+import { NP_PAY_CSV_PATH } from '@/lib/reports/np-pay-model';
+import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
 
@@ -63,12 +74,14 @@ const STYLED_FILES = [
     'app/contact/ContactFAQ.tsx',
     'app/contact/ContactForm.tsx',
     'app/testimonials/page.tsx',
+    'app/press/page.tsx',
 ] as const;
 
 /** The trust pages that lead with TrustHero, by route. */
 const HERO_PAGES: [route: string, file: string][] = [
     ['/contact', 'app/contact/page.tsx'],
     ['/testimonials', 'app/testimonials/page.tsx'],
+    ['/press', 'app/press/page.tsx'],
 ];
 
 const decode = (s: string) =>
@@ -343,5 +356,128 @@ describe('/testimonials', () => {
 
     it('paints each band on a ground of its own, the last under the footer', async () => {
         expectBands(await render());
+    });
+});
+
+describe('/press', () => {
+    const job = prisma.job as unknown as { count: ReturnType<typeof vi.fn>; groupBy: ReturnType<typeof vi.fn> };
+    /** The global Prisma mock has no company count; /press reads one. */
+    const company = prisma.company as unknown as { count: ReturnType<typeof vi.fn> };
+    company.count = vi.fn();
+    /** Renders the page with its live listing counts readable, or with the database down. */
+    const render = async (live: boolean) => {
+        if (live) job.count.mockResolvedValue(1234);
+        else job.count.mockRejectedValue(new Error('database unreachable'));
+        company.count.mockResolvedValue(56);
+        job.groupBy.mockResolvedValue([{ state: 'Texas' }, { state: 'Ohio' }, { state: 'Maine' }]);
+        return renderToStaticMarkup((await PressPage()) as ReactElement);
+    };
+
+    it('keeps one H1, its headings at their levels and its anchors', async () => {
+        const html = await render(true);
+        expect(headings(html, 1)).toEqual(['Press & Data Room']);
+        expect(headings(html, 2)).toEqual([
+            'The figures we publish',
+            'What our own listings show',
+            'Data reports',
+            'Methodology',
+            'How to cite us',
+            'Brand assets',
+            'Company facts',
+            'Media contact',
+        ]);
+        expect(headings(html, 3)).toEqual(['Practice authority across the 50 states and DC']);
+        for (const id of ['data', 'inventory', 'reports']) expect(html).toContain(`id="${id}"`);
+    });
+
+    it('quotes every national figure from its one source, with the source and its date', async () => {
+        const html = await render(true);
+        const table = /<table class="phone-stack pr-table">([\s\S]*?)<\/table>/.exec(html)?.[1] ?? '';
+        const rows = [...table.matchAll(/<tr><th scope="row">[\s\S]*?<\/th>([\s\S]*?)<\/tr>/g)].map((m) => decode(m[1]));
+        const stats = [
+            STAT_SOURCES.npMedianWageBls,
+            STAT_SOURCES.blsGrowth2035,
+            STAT_SOURCES.hrsaShortagePopulation,
+            STAT_SOURCES.fullPracticeStates,
+        ];
+        expect(rows.length).toBe(stats.length);
+        rows.forEach((cells, index) => {
+            const stat = stats[index];
+            expect(text(/<td data-label="Value"[^>]*>([\s\S]*?)<\/td>/.exec(cells)?.[1] ?? '')).toBe(stat.formatted);
+            expect(cells).toContain(`<a href="${stat.sourceUrl}" target="_blank" rel="noopener noreferrer" class="tr-link">${stat.source}</a>`);
+            expect(text(/<td data-label="As of"[^>]*>([\s\S]*?)<\/td>/.exec(cells)?.[1] ?? '')).toBe(stat.asOf);
+        });
+    });
+
+    it('takes the practice authority counts from the dataset', async () => {
+        const html = await render(true);
+        const tiles = [...html.matchAll(/<p class="pr-tile-n">([\s\S]*?)<\/p>\s*<p class="pr-tile-label">([\s\S]*?)<\/p>/g)].map((m) => [
+            text(m[2]),
+            Number(text(m[1])),
+        ]);
+        expect(tiles).toEqual([
+            ['Full practice states, plus DC', getStatesByAuthority('full').filter((s) => s !== 'District of Columbia').length],
+            ['Reduced practice', getStatesByAuthority('reduced').length],
+            ['Restricted practice', getStatesByAuthority('restricted').length],
+        ]);
+    });
+
+    it('counts the live listings, and leaves the block out when they cannot be read', async () => {
+        const live = await render(true);
+        const block = /<section id="inventory"[\s\S]*?<\/section>/.exec(live)?.[0] ?? '';
+        expect([...block.matchAll(/<p class="pr-big-n">([\s\S]*?)<\/p>/g)].map((m) => text(m[1]))).toEqual(
+            [1234, 56, 3].map((n) => n.toLocaleString()),
+        );
+        expect(text(block)).toContain('They describe this board only, not the national job market.');
+        // A press page never quotes a placeholder: no count, no block, and the failure is logged.
+        const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+        const down = await render(false);
+        expect(down).not.toContain('id="inventory"');
+        expect(down).not.toContain('class="pr-big-n"');
+        expect(errors).toHaveBeenCalled();
+        errors.mockRestore();
+        expectBands(down);
+    });
+
+    it('lists every report the hub lists and offers the CSV as a download', async () => {
+        const html = await render(true);
+        const reports = /<section id="reports"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+        const list = /<ul class="tr-rows">([\s\S]*?)<\/ul>/.exec(reports)?.[1] ?? '';
+        expect([...list.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(ALL_REPORTS.map((report) => report.path));
+        expect(reports).toContain(`href="${NP_PAY_CSV_PATH}" class="tr-link" download=""`);
+    });
+
+    it('keeps the five method rules, the citation, the brand files and the press address', async () => {
+        const html = await render(true);
+        const rules = /<ul class="pr-rules">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+        expect([...rules.matchAll(/<li\b/g)].length).toBe(5);
+        expect(text(html)).toContain(`Data last verified ${STATS_LAST_REVIEWED}. ${brand.baseUrl}/salary-guide`);
+        const files = [...html.matchAll(/<a [^>]*class="pr-asset\b[^"]*"[^>]*>/g)].map((m) => m[0]);
+        expect(files.length).toBe(3);
+        for (const tag of files) expect(tag).toContain('download=""');
+        // The press address in the hero, beside the citation and in the media
+        // contact band, which also names the corrections address.
+        const press = `href="mailto:${brand.email.press}"`;
+        expect(/<p class="trh-meta">[\s\S]*?<\/p>/.exec(html)?.[0]).toContain(press);
+        expect(/<div class="pr-cite-card[\s\S]*?<\/section>/.exec(html)?.[0]).toContain(press);
+        const contact = /<section id="contact"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+        expect(contact).toContain(press);
+        expect(contact).toContain(`href="mailto:${brand.email.contact}"`);
+        expect(jsonLd(html).map((block) => block['@type'])).toEqual(['BreadcrumbList', 'Organization']);
+    });
+
+    it('leads with the employer track drawing in a pulled hero', async () => {
+        const html = await render(true);
+        expect(html).toContain('<section class="trh trh--pulled" aria-labelledby="press-heading">');
+        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(wall).toContain('src="/images/berry/steps/step-employer-track.webp"');
+        expect(wall).toContain('data-priority="yes"');
+    });
+
+    it('paints each band on a ground of its own, one berry band, the last under the footer', async () => {
+        const html = await render(true);
+        expectBands(html);
+        const list = bands(html);
+        expect(list[list.length - 1]).toContain('tr-g-berry');
     });
 });

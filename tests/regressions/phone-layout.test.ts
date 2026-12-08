@@ -304,14 +304,14 @@ describe('the phone layout stylesheet', () => {
         expect(rules.find((r) => r.selector === '.icon-section > div:last-child > :not(h2)')?.body).toMatch(/grid-column:\s*1 \/ -1/);
         // Every page that draws such a section (an icon tile, then the heading and words, side by side) carries the class.
         const drawn = CODE.filter(([, code]) => /<section[^>]*style=\{\{ display: 'flex', gap: '14px', marginTop: /.test(code));
-        expect(drawn.length).toBeGreaterThanOrEqual(8);
+        expect(drawn.length).toBeGreaterThanOrEqual(7);
         for (const [file, code] of drawn) expect(code, file).toMatch(/<section (?:id=\{id\} )?className="icon-section" style=/);
     });
 
     it('gives the words of a policy, report or form page card back the width its side padding took', () => {
         expect(innerRules(css).find((r) => r.selector === '.page-card')?.body).toMatch(/padding:\s*28px 20px 32px !important/);
         const cards = CODE.filter(([, code]) => /<article[^>]*style=\{\{ \.\.\.clayCard, maxWidth: '\d+px', margin: '0 auto', padding: '4[48]px (?:36|40)px'/.test(code));
-        expect(cards.length).toBeGreaterThanOrEqual(13);
+        expect(cards.length).toBeGreaterThanOrEqual(12);
         for (const [file, code] of cards) expect(code, file).toContain('<article className="page-card" style=');
     });
 
