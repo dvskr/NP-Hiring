@@ -550,7 +550,7 @@ export default function ScopeOfPracticePage() {
                                 <BerryIcon name="practice-authority" size={96} />
                                 <div className="sop-tile__text">
                                     <h3>Full Practice Authority guide</h3>
-                                    <p>What practice authority changes about how you can work and earn.</p>
+                                    <p>What practice authority changes about how you can work and get paid.</p>
                                 </div>
                                 <span className="sop-tile__circle" aria-hidden="true">
                                     <ArrowUpRight className="h-5 w-5" />

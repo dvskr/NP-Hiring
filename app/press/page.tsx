@@ -636,8 +636,8 @@ export default async function PressPage() {
                                 ))}
                             </div>
                             <p className="pr-note" style={{ color: MUTED_TEXT }}>
-                                The full-practice count includes the District of Columbia, which is why it reads one higher
-                                than the &quot;{STAT_SOURCES.fullPracticeStates.formatted}&quot; phrasing in the table above.
+                                The full-practice tile counts states only; the District of Columbia, which also has full practice
+                                authority, is named in its label, matching the &quot;{STAT_SOURCES.fullPracticeStates.formatted}&quot; phrasing in the table above.
                                 Each state&apos;s rule is in our{' '}
                                 <Link href="/scope-of-practice" className="tr-link">
                                     scope of practice explorer

@@ -431,11 +431,11 @@ export default function FPAGuidePage() {
           </div>
           <div className="rl-main">
             <h2 id="earning-options-heading" className="rl-h2">
-              What Practice Authority Changes About Your Earning <em>Options</em>
+              What Practice Authority Changes About Your Pay <em>Options</em>
             </h2>
             <div className="rl-read">
               <p className="rl-p">
-                Practice authority is a legal classification, not a pay scale. It decides which ways of earning are open to you in that state. The national median annual wage for {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}). What changes from state to state is the structure around that number:
+                Practice authority is a legal classification, not a pay scale. It decides which practice and pay arrangements are open to you in that state. The national median annual wage for {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}). What changes from state to state is the structure around that number:
               </p>
               <ul className="rl-checks">
                 <li><Tick /><span><strong>Whether you need an agreement to practice on your own.</strong> That turns on your state&apos;s own rules, not only its tier. Many Full Practice states allow independent practice once you are licensed, but several first require a transition period of collaborative or supervised practice. Most Reduced and Restricted states require a collaborative agreement, supervision or delegation involving a physician or another health provider, and several of them offer a route out of it after a set amount of experience.</span></li>

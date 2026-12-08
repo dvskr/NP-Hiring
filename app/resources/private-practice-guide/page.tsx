@@ -487,7 +487,7 @@ export default async function PrivatePracticeGuidePage() {
                 </table>
               </div>
               <p className="rl-caption">
-                For comparison, the national median annual wage for employed {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}), with malpractice, health coverage, and payroll taxes largely handled by an employer. Our <Link href="/salary-guide" className="rl-a">salary guide</Link> computes state-level averages from live postings.
+                For comparison, the national median annual wage for employed {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}), with malpractice, health coverage, and payroll taxes largely handled by an employer. Our <Link href="/salary-guide" className="rl-a">salary guide</Link> shows state-level medians of advertised pay from live postings.
               </p>
             </div>
           </div>
