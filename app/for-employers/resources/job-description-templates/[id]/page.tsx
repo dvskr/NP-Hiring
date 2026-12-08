@@ -16,20 +16,34 @@
  * follows the launch-promo clock (../../post-job-cta.ts), read per render;
  * every template page re-renders hourly so it switches to the paid ladder
  * without a deploy when the promo ends.
+ *
+ * Berry Editorial (2026-12-08): the hero on cream with the setting's
+ * drawing in an arch that rises into place (hero-arch-reveal); the
+ * skeleton on a sheet of white paper laid on a blush band, each
+ * [bracketed] prompt marked on apricot; the call to action as the page's
+ * one berry band; the other templates of the setting as arrow rows on
+ * white. Shared parts in ../../resources.css, the page's own in
+ * ./template.css (the skeleton's typography moved there from an inline
+ * style block).
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon from '@/components/berry/BerryIcon';
 import {
   JD_TEMPLATES,
   TEMPLATE_CATEGORY_LABELS,
   renderTemplate,
   type JdTemplate,
 } from '@/lib/jd-templates';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { CATEGORY_ICONS } from '../../category-icons';
 import { postJobCta } from '../../post-job-cta';
+import RelatedRow from '../../related-row';
+import '../../resources.css';
+import './template.css';
 
 export const revalidate = 3600;
 
@@ -74,6 +88,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
+/**
+ * Each [bracketed] prompt in the skeleton wrapped in a mark, so the parts an
+ * employer replaces stand out on the sheet. The registry HTML is plain tags
+ * around repo-authored text, so a bracket never sits inside a tag; the
+ * pattern still refuses to cross one.
+ */
+const markPrompts = (html: string): string =>
+  html.replace(/\[[^[\]<>]+\]/g, (prompt) => `<mark class="jd-prompt">${prompt}</mark>`);
+
+/**
+ * The template's name split for the headline: the part after the colon in
+ * berry when it has one ("Outpatient: " + "Pediatrics"), else its last word.
+ * Joined, the two parts are the label exactly.
+ */
+function headlineParts(label: string): { lead: string; accent: string } {
+  const colon = label.indexOf(': ');
+  if (colon > -1) return { lead: label.slice(0, colon + 2), accent: label.slice(colon + 2) };
+  const space = label.lastIndexOf(' ');
+  if (space > -1) return { lead: label.slice(0, space + 1), accent: label.slice(space + 1) };
+  return { lead: '', accent: label };
+}
+
 export default async function JdTemplateDetailPage({ params }: Props) {
   const { id } = await params;
   const template = findTemplate(id);
@@ -82,14 +118,17 @@ export default async function JdTemplateDetailPage({ params }: Props) {
   const cta = postJobCta(new Date());
   const pageUrl = `${brand.baseUrl}${LIBRARY_PATH}/${template.id}`;
   const pageTitle = `${template.label} | ${brand.niche.short} Job Description Template`;
-  // Registry-authored HTML with the neutral token fallbacks applied.
-  const bodyHtml = renderTemplate(template, {});
+  // Registry-authored HTML with the neutral token fallbacks applied, its
+  // prompts marked.
+  const bodyHtml = markPrompts(renderTemplate(template, {}));
   const related = JD_TEMPLATES.filter(
     (t) => t.category === template.category && t.id !== template.id,
   );
+  const category = TEMPLATE_CATEGORY_LABELS[template.category];
+  const headline = headlineParts(template.label);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
       {/* Article schema derives from the same registry entry the page renders. */}
       <script
         type="application/ld+json"
@@ -107,136 +146,112 @@ export default async function JdTemplateDetailPage({ params }: Props) {
         }}
       />
 
-      {/* Hero */}
-      <section className="py-10 md:py-14 text-white" style={{ background: 'linear-gradient(135deg, #831843, #BE185D)' }}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-pink-200 mb-3">
-              {TEMPLATE_CATEGORY_LABELS[template.category]} · {template.population}
-            </p>
-            <h1 className="text-2xl md:text-4xl font-bold mb-4">{template.label}</h1>
-            <p className="text-base md:text-lg text-pink-100">{template.summary}</p>
+      {/* 1. Hero, cream: the template's name, its setting and population on
+          the tag under it, beside the setting's drawing in an arch. */}
+      <section className="rs-hero" aria-labelledby="td-heading">
+        <div className="rs-col">
+          <div className="rs-crumbs">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'For Employers', href: '/for-employers' },
+                { label: 'Resources', href: '/for-employers/resources' },
+                { label: 'Templates', href: LIBRARY_PATH },
+                { label: template.label },
+              ]}
+            />
+          </div>
+          <div className="rs-hero__grid">
+            <div className="rs-hero__words">
+              <h1 id="td-heading" className="rs-h1 td-h1">
+                {headline.lead}<em>{headline.accent}</em>
+              </h1>
+              <p className="rs-tag">
+                {category} · {template.population}
+              </p>
+              <p className="rs-hero__lede">{template.summary}</p>
+            </div>
+            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
+              <div className="rs-wall__round rs-mat--leaf">
+                <BerryIcon name="document" size={96} />
+              </div>
+              <div className="rs-wall__half rs-mat--apricot" />
+              <div className="rs-wall__arch rs-wall__arch--reveal rs-mat--blush">
+                <BerryIcon name={CATEGORY_ICONS[template.category]} size={120} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-4xl mx-auto">
-          <Breadcrumbs
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'For Employers', href: '/for-employers' },
-              { label: 'Resources', href: '/for-employers/resources' },
-              { label: 'Templates', href: LIBRARY_PATH },
-              { label: template.label },
-            ]}
-          />
-
-          {/* How to use */}
-          <div className="mb-8 rounded-xl p-5 flex gap-3" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-            <Info className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              This is a skeleton. Replace everything in [square brackets] with your actual specifics, such as visit lengths, EHR, schedule, and salary range. Inside the{' '}
-              <Link href="/post-job" className="underline font-medium" style={{ color: 'var(--color-primary)' }}>post-job form</Link>, picking this template also fills in your practice name and location from the fields you have already entered.
+      {/* 2. The template, blush: how to use it, then the skeleton on a sheet
+          of paper. */}
+      <section className="rs-band rs-band--blush">
+        <div className="rs-col td-desk">
+          <div className="td-note">
+            <span className="td-note__mat" aria-hidden="true">
+              <BerryIcon name="lightbulb" size={56} />
+            </span>
+            <p className="td-note__text">
+              This is a skeleton. Replace everything in <mark className="jd-prompt">[square brackets]</mark> with your actual specifics, such as visit lengths, EHR, schedule, and salary range. Inside the{' '}
+              <Link href="/post-job" className="td-link">post-job form</Link>, picking this template also fills in your practice name and location from the fields you have already entered.
             </p>
           </div>
+          {/* Template body: frozen registry HTML (see file header). */}
+          <div className="jd-template-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+        </div>
+      </section>
 
-          {/* Template body — frozen registry HTML (see file header). */}
-          <div
-            className="jd-template-body rounded-xl p-6 md:p-10 mb-8"
-            style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-            dangerouslySetInnerHTML={{ __html: bodyHtml }}
-          />
-
-          {/* CTA */}
-          <div
-            className="rounded-xl p-6 md:p-8 text-center mb-10"
-            style={{ background: 'linear-gradient(135deg, #FDF2F8, #FCE7F3)', border: '1px solid rgba(190,24,93,0.2)' }}
-          >
-            <h2 className="text-xl md:text-2xl font-bold mb-2" style={{ color: '#831843' }}>
-              Use this template in your posting
+      {/* 3. CTA, the page's one berry band. */}
+      <section className="rs-band rs-band--berry" aria-labelledby="td-cta-heading">
+        <div className="rs-col rs-cta__grid">
+          <div className="rs-cta__words">
+            <h2 id="td-cta-heading" className="rs-h2">
+              Use this template in your <em>posting</em>
             </h2>
-            <p className="text-sm mb-5 max-w-lg mx-auto" style={{ color: '#9D174D' }}>
+            <p className="rs-cta__text">
               Open the post-job form and pick &ldquo;{template.label}&rdquo; from the description editor&apos;s template starters. {cta.offer}
             </p>
-            <Link
-              href="/post-job"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-white"
-              style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-            >
-              {cta.button} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <div className="rs-cta__actions">
+              <Link href="/post-job" className="rs-btn rs-btn--light">
+                {cta.button} <ArrowUpRight size={18} className="rs-btn__arrow" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
+          <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
+            <BerryIcon name="send" size={120} />
+          </div>
+        </div>
+      </section>
 
-          {/* Related templates in the same category */}
+      {/* 4. Related templates in the same category, white: row links, then
+          the way back to the library. */}
+      <section className="rs-band rs-band--white" aria-labelledby={related.length > 0 ? 'td-related-heading' : undefined}>
+        <div className="rs-col">
           {related.length > 0 && (
-            <div className="mb-8">
-              <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                More {TEMPLATE_CATEGORY_LABELS[template.category]} Templates
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <>
+              <div className="rs-head">
+                <h2 id="td-related-heading" className="rs-h2">
+                  More {category} <em>Templates</em>
+                </h2>
+              </div>
+              <div className="rs-rows">
                 {related.map((t) => (
-                  <Link
-                    key={t.id}
-                    href={`${LIBRARY_PATH}/${t.id}`}
-                    className="block rounded-xl p-4 transition-all hover:shadow-md"
-                    style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                  >
-                    <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--color-primary)' }}>{t.label}</h3>
-                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{t.summary}</p>
-                  </Link>
+                  <RelatedRow key={t.id} href={`${LIBRARY_PATH}/${t.id}`} title={t.label}>
+                    {t.summary}
+                  </RelatedRow>
                 ))}
               </div>
-            </div>
+            </>
           )}
-
-          <Link
-            href={LIBRARY_PATH}
-            className="text-sm font-medium underline"
-            style={{ color: 'var(--color-primary)' }}
-          >
+          <Link href={LIBRARY_PATH} className="td-back">
+            <span className="td-back__arrow" aria-hidden="true">
+              <ArrowLeft size={18} strokeWidth={2.4} />
+            </span>
             Back to all {JD_TEMPLATES.length} templates
           </Link>
         </div>
-      </div>
-
-      {/* Typography for the registry HTML — scoped by the wrapper class.
-          Static CSS only (no ${} interpolations — styled-jsx Turbopack
-          deadlock note in project memory). */}
-      <style>{`
-        .jd-template-body h2 {
-          font-size: 1.35rem;
-          font-weight: 700;
-          color: var(--text-primary);
-          margin: 1.75rem 0 0.6rem;
-        }
-        .jd-template-body h2:first-child {
-          margin-top: 0;
-        }
-        .jd-template-body h3 {
-          font-size: 1.1rem;
-          font-weight: 600;
-          color: var(--text-primary);
-          margin: 1.4rem 0 0.5rem;
-        }
-        .jd-template-body p {
-          font-size: 0.925rem;
-          line-height: 1.7;
-          color: var(--text-secondary);
-          margin: 0 0 0.75rem;
-        }
-        .jd-template-body ul {
-          list-style: disc;
-          padding-left: 1.4rem;
-          margin: 0 0 1rem;
-        }
-        .jd-template-body li {
-          font-size: 0.925rem;
-          line-height: 1.65;
-          color: var(--text-secondary);
-          margin-bottom: 0.35rem;
-        }
-      `}</style>
+      </section>
     </div>
   );
 }
