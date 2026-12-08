@@ -575,6 +575,9 @@ const LEGAL_CSS = `
 .lg-input[readonly] { background: #FFF8F2; color: #4E3440; cursor: not-allowed; }
 textarea.lg-input { min-height: 132px; resize: vertical; }
 .lg-prose .lg-help { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; color: #76505F; }
+.lg-action .lg-help { margin-top: 18px; }
+/* A signal the page has found switched on (Global Privacy Control). */
+.lg-prose .lg-ok { font-weight: 600; color: #23704E; }
 .lg-prose .lg-error { margin: 0; font-size: 15px; font-weight: 600; color: #B91C1C; }
 
 /* ── Band 3: the end band. The heading on the left with its icon, the

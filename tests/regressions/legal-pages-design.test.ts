@@ -27,6 +27,7 @@ const PAGES = [
     'app/accessibility/page.tsx',
     'app/security/page.tsx',
     'app/sub-processors/page.tsx',
+    'app/do-not-sell/page.tsx',
 ] as const;
 
 const kit = read('components/legal/LegalKit.tsx');
@@ -147,6 +148,12 @@ describe('legal pages: one reading style', () => {
         expect(css).not.toMatch(/infinite/);
         expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^@]*transition: none/);
         expect(css).toMatch(/@media print \{[^@]*animation: none/);
+    });
+
+    it('restyles the opt-out without touching what it does', () => {
+        const optOut = read('app/do-not-sell/page.tsx');
+        expect(optOut).toContain('onClick={handleOptOut}');
+        expect(optOut).toMatch(/denyAllConsent\(\);\s*updateConsentByCategories\(ALL_DENIED\);\s*await setConsentCategories\(ALL_DENIED\);\s*setOptedOut\(true\);/);
     });
 
     it('stays safe for the client form pages: it never imports the whole icon family', () => {
