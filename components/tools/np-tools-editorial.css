@@ -213,8 +213,6 @@
 
     .nptl .nptl-chooser-link:hover .nptl-chooser-link-title {
       color: var(--nptl-accent-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
     }
 
     .nptl .nptl-chooser-link:hover .nptl-arrow {

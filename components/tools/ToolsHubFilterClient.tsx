@@ -282,8 +282,6 @@ export default function ToolsHubFilterClient({ items }: Props) {
               fontSize: '13px',
               cursor: 'pointer',
               padding: '4px 6px',
-              textDecoration: 'underline',
-              textUnderlineOffset: '3px',
             }}
           >
             Reset filters
