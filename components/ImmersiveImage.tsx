@@ -64,8 +64,13 @@ export function artFadeMasks(aspectRatio = 1): { across: string; down: string } 
  * the art). The bands were once the art's outermost columns stretched 40
  * times, which drew streaks and hard seams wherever an edge carried detail.
  *
- * The cell is a size container, so the art box and its fades follow the
- * cell's own width and height.
+ * A layer pinned to the cell (absolute, inset 0) is a size container, so the
+ * art box and its fades follow the cell's own width and height. The cell
+ * itself is not the container: a cell whose height comes from min-height
+ * alone (a picture above its words in a column card, a lone grid cell)
+ * measures 0 tall as a size container, and its art box drew nothing. The
+ * pinned layer takes the cell's size however the cell got it
+ * (tests/e2e/picture-cells.spec.ts).
  *
  * data-immersive marks the cell for app/globals.css and app/phone-layout.css:
  * on a phone (760px and narrower) the cell is left out whole, so no empty
@@ -86,30 +91,32 @@ export default function ImmersiveImage({
   const background = ART_GROUND[src] ?? ground;
   const { across, down } = artFadeMasks(aspectRatio);
   return (
-    <div className={className} data-immersive="" style={{ ...style, position: 'relative', overflow: 'hidden', minHeight, background, containerType: 'size' }}>
-      <div
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: `min(100cqw, ${100 * aspectRatio}cqh)`,
-          aspectRatio,
-          maxWidth: '100%',
-          maxHeight: '100%',
-          WebkitMaskImage: across,
-          maskImage: across,
-        }}
-      >
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={hint}
-          priority={priority}
-          style={{ objectFit: 'contain', WebkitMaskImage: down, maskImage: down }}
-          quality={90}
-        />
+    <div className={className} data-immersive="" style={{ ...style, position: 'relative', overflow: 'hidden', minHeight, background }}>
+      <div style={{ position: 'absolute', inset: 0, containerType: 'size' }}>
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: `min(100cqw, ${100 * aspectRatio}cqh)`,
+            aspectRatio,
+            maxWidth: '100%',
+            maxHeight: '100%',
+            WebkitMaskImage: across,
+            maskImage: across,
+          }}
+        >
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={hint}
+            priority={priority}
+            style={{ objectFit: 'contain', WebkitMaskImage: down, maskImage: down }}
+            quality={90}
+          />
+        </div>
       </div>
     </div>
   );

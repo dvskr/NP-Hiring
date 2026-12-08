@@ -1372,9 +1372,9 @@ const PAGE_SIZE = LISTING_PAGE_SIZE;
 const CATEGORY_CITY_LIST_NAME = 'Category City Jobs';
 
 /** A picture in its own clay frame: padding 0, the art edge to edge inside the card. */
-function PictureFrame({ src, alt, minHeight }: { src: string; alt: string; minHeight: number }) {
+function PictureFrame({ src, alt, minHeight, className }: { src: string; alt: string; minHeight: number; className?: string }) {
   return (
-    <div className="pseo-bento-card" style={{ ...clayCard, padding: 0, overflow: 'hidden', display: 'grid' }}>
+    <div className={className ? `pseo-bento-card ${className}` : 'pseo-bento-card'} style={{ ...clayCard, padding: 0, overflow: 'hidden', display: 'grid' }}>
       <ImmersiveImage src={src} alt={alt} minHeight={minHeight} />
     </div>
   );
@@ -1985,9 +1985,14 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
             )}
 
             <div className="pseo-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px', marginTop: freshness ? 0 : '40px' }}>
-              {/* ROW 1: how to use this page (8col, CC-K7) + practice slot (4col, CC-K6) */}
+              {/* ROW 1: how to use this page (CC-K7), the whole row when the
+                  practice card renders below it. Beside that card's long
+                  state text it once shared a row about 900 pixels tall: a
+                  short paragraph floating in a tall white half beside a tall
+                  column of ground colour. Without a practice card it keeps
+                  8 columns beside the practice picture. */}
               {axisGuide && (
-                <div className="pseo-bento-card" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                <div className="pseo-bento-card" style={{ ...clayCard, gridColumn: env ? 'span 12' : 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
                   <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                       <IconWell icon={Info} size="sm" />
@@ -2000,15 +2005,16 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
                 </div>
               )}
 
-              <div style={{ gridColumn: 'span 4', display: 'grid', gap: '14px', alignContent: 'start' }}>
-                <PictureFrame src={assets.bentoImages[1]} alt={`Practice rules for ${NP}s in ${city!.state}`} minHeight={200} />
-                <PracticeCard
-                  env={env}
-                  variant={{ kind: 'practicing', certification: credentials.certification }}
-                  licenseGuideLive={licenseGuideLive}
-                  title={`Practicing as ${credentials.article} ${credentials.role} in ${city!.state}`}
-                />
-              </div>
+              {/* ROW 2: the state's practice rules (8col, CC-K6) beside their
+                  picture (4col); the card renders nothing off the dataset. */}
+              <PracticeCard
+                env={env}
+                variant={{ kind: 'practicing', certification: credentials.certification }}
+                licenseGuideLive={licenseGuideLive}
+                title={`Practicing as ${credentials.article} ${credentials.role} in ${city!.state}`}
+                className="pseo-bento-span-8"
+              />
+              <PictureFrame src={assets.bentoImages[1]} alt={`Practice rules for ${NP}s in ${city!.state}`} minHeight={200} className="pseo-bento-span-4" />
 
               {/* ROW 2: benefit cards, rendered once (CC P4) */}
               {config.benefits.map((benefit, i) => (
