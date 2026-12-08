@@ -81,6 +81,26 @@
   font-weight: 700;
   line-height: 1.3;
 }
+/* The package chip's two phrases wrap as wholes. The "·" sits in the gap
+   before the second phrase (0.85em, a space, the dot and a space); where the
+   chip breaks into two lines the second phrase starts the new line, its "·"
+   falls left of this clipped box, and no line ends or starts with the dot. */
+.fe-chip__in {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.85em;
+  overflow: hidden;
+}
+.fe-chip__next {
+  position: relative;
+}
+.fe-chip__dot {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 0.85em;
+  text-align: center;
+}
 .fe-link {
   color: var(--be-berry);
   font-weight: 700;
@@ -1089,7 +1109,14 @@
    back a few pixels and settles. */
 .fe-faq-wrap {
   background: var(--be-blush);
-  padding: var(--be-band-pad-y) var(--be-band-gutter);
+  padding: var(--be-band-pad-y) var(--be-band-gutter) calc(var(--be-band-pad-y) + 48px);
+}
+/* The page's last band meets the footer: the footer comes 48px up over the
+   blush and the band's foot (the rule above) grows by the same 48px to keep
+   its words clear, so the footer's round top corners sit on blush, not on a
+   cream notch. */
+:root:has(.fe-faq-wrap) {
+  --site-footer-pull: -48px;
 }
 .fe-faq {
   display: grid;

@@ -48,6 +48,16 @@ export const READ_CSS = `
 .rl-g-blush { background: #FBE3EC; }
 .rl-g-leaf { background: #DCEFE3; }
 .rl-g-apricot { background: #FFDCC6; }
+/* A reading page ends on a band (the related guides or the berry CTA), and
+   that band meets the footer: the footer comes 48px up over it
+   (components/Footer.tsx reads the pull) and the band grows 48px to keep its
+   words clear, so the footer's round top corners sit on the band's colour,
+   not on a cream notch. Screen only: print sets every band compact (the
+   print block at the end). */
+@media screen {
+    :root:has(.rl-page > .rl-band:last-child) { --site-footer-pull: -48px; }
+    .rl-page > .rl-band:last-child { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
+}
 
 /* ── Hero ── */
 .rl-hero {

@@ -422,12 +422,13 @@
     grid-area: body;
     padding-top: 4px;
   }
+  /* The drawing stays beside the words, a little smaller: under them it sat
+     alone at the left of an empty band at 768. */
   .hh-salary {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(180px, 26vw, 240px);
   }
   .hh-salary__mat {
-    justify-self: start;
-    width: 240px;
+    width: 100%;
   }
   .hh-checks {
     grid-template-columns: minmax(0, 1fr);
@@ -491,6 +492,11 @@
   }
   .hh-step__title {
     padding-top: 10px;
+  }
+  /* A phone leaves the drawing out (data-phone-hide), so the words take the
+     whole band. */
+  .hh-salary {
+    grid-template-columns: minmax(0, 1fr);
   }
   .hh-salary__actions,
   .hh-salary__actions .rs-btn {

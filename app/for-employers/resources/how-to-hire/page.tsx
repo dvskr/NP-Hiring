@@ -466,7 +466,7 @@ export default function HowToHireGuidePage() {
       </section>
 
       {/* 8. Related resources, blush: row links. */}
-      <section className="rs-band rs-band--blush">
+      <section className="rs-band rs-band--blush rs-last">
         <div className="rs-col rs-rows">
           <RelatedRow
             href="/for-employers/resources/job-description-guide"

@@ -233,7 +233,7 @@ export default async function JdTemplateDetailPage({ params }: Props) {
 
       {/* 4. Related templates in the same category, white: row links, then
           the way back to the library. */}
-      <section className="rs-band rs-band--white" aria-labelledby={related.length > 0 ? 'td-related-heading' : undefined}>
+      <section className="rs-band rs-band--white rs-last" aria-labelledby={related.length > 0 ? 'td-related-heading' : undefined}>
         <div className="rs-col">
           {related.length > 0 && (
             <>

@@ -371,6 +371,11 @@
 
 /* ── Still have questions: the one berry band ─────────────────────────── */
 .fq-ask { background: #B8185F; color: #FFF8F2; }
+/* The page's last band meets the footer: the footer comes 48px up over the
+   berry and the band grows 48px to keep its words clear, so the footer's
+   round top corners sit on berry, not on a cream notch. */
+:root:has(.fq-ask) { --site-footer-pull: -48px; }
+.fq-band.fq-ask { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
 .fq-ask-inner {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

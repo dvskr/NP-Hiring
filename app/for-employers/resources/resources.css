@@ -44,6 +44,16 @@
   background: var(--be-berry);
   color: #FFFFFF;
 }
+/* A page's last band meets the footer: no page here ends on cream, so the
+   footer comes 48px up over the last band and that band grows 48px to keep
+   its words clear. The footer's round top corners then sit on the band's
+   colour, not on a cream notch. Only a page's last band carries rs-last. */
+:root:has(.rs-last) {
+  --site-footer-pull: -48px;
+}
+.rs-band.rs-last {
+  padding-bottom: calc(var(--be-band-pad-y) + 48px);
+}
 .rs-col {
   box-sizing: border-box;
   width: 100%;

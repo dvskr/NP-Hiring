@@ -454,14 +454,28 @@ function packageTiles(copy: ForEmployersCopy): WaveTile[] {
 }
 
 /**
- * The package chip as it prints. A phone wraps the chip, and it left the
- * price alone on the second line: no-break spaces keep the price with the
- * words that lead to it ("Then From") and the "·" with the words before it.
+ * The package chip: two phrases with a "·" between them. A phone wraps the
+ * chip. It once left the price alone on the second line, so no-break spaces
+ * keep the second phrase whole ("Then From" and its price); then the "·" hung at the
+ * end of the first line. Now the phrases wrap as wholes and the "·" sits in
+ * the gap before the second one: where the chip breaks into two lines, the
+ * second phrase starts the new line and its "·" falls outside the chip's
+ * clipped box (.fe-chip__in), so neither line ends or starts with the dot.
  */
-function chipText(text: string): string {
+function PackageChip({ text }: { text: string }) {
   const at = text.indexOf(' · ');
-  if (at === -1) return text;
-  return `${text.slice(0, at)}\u00A0· ${text.slice(at + 3).replace(/ /g, '\u00A0')}`;
+  if (at === -1) return <p className="fe-chip">{text}</p>;
+  return (
+    <p className="fe-chip">
+      <span className="fe-chip__in">
+        <span>{text.slice(0, at)}</span>
+        <span className="fe-chip__next">
+          <span className="fe-chip__dot"> · </span>
+          {text.slice(at + 3).replace(/ /g, '\u00A0')}
+        </span>
+      </span>
+    </p>
+  );
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -475,7 +489,7 @@ function PackageSection({ copy }: { copy: ForEmployersCopy }) {
       <div className="fe-col">
         <div className="fe-head">
           <div className="fe-pack-titles">
-            <p className="fe-chip">{chipText(copy.bentoEyebrow)}</p>
+            <PackageChip text={copy.bentoEyebrow} />
             <h2 id="fe-package-heading" className="fe-h2">Every Post Gets the <em>Full</em> Package</h2>
           </div>
           <p className="fe-lede">{copy.bentoIntro}</p>

@@ -301,7 +301,7 @@ export default function FPAGuidePage() {
             <ul className="rl-figs">
               <li className="is-leaf">
                 <span className="rl-fig-v">{fullStateCount}</span>
-                <span className="rl-fig-l">Full Practice states (+ DC)</span>
+                <span className="rl-fig-l">Full Practice states (+&nbsp;DC)</span>
               </li>
               <li className="is-plum">
                 <span className="rl-fig-v">{reducedStates.length}</span>

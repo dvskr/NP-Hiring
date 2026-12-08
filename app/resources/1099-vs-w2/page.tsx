@@ -168,6 +168,23 @@ const W2_ANNUAL = SALARY_BANDS.typicalW2Annual;
 // Absolute URL because it also feeds Article JSON-LD `image`.
 const HERO_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`1099 vs W2 for ${brand.niche.short}s`)}&type=page`;
 
+/**
+ * This page's own rules, beside READ_CSS (which also lets the page's last
+ * band meet the footer).
+ *
+ * The worked table: its figure columns keep each cell on one line, so a
+ * "None (...)" cell held the W2 column wide while the line items took 2 to 4
+ * lines at 1024 and 768. From 761px to 1199px the Line Item column is 320px,
+ * enough for its longest name on one line, and the "None (...)" and
+ * "Employer-paid" cells may wrap. From 1200px the table has room for both.
+ */
+const VS_CSS = `
+@media (min-width: 761px) and (max-width: 1199px) {
+    .vs-worked thead th:first-child { width: 320px; }
+    .rl-table.vs-worked .vs-words { white-space: normal; }
+}
+`;
+
 // The hero's watercolour: contract work at a home desk, in an apricot arch.
 const HERO_ART: WallArt = {
   kind: 'scene',
@@ -225,6 +242,7 @@ export default function CompensationGuidePage() {
   return (
     <div className="rl-page">
       <style>{READ_CSS}</style>
+      <style>{VS_CSS}</style>
       <BreadcrumbSchema items={[
         { name: "Home", url: brand.baseUrl },
         { name: "Resources", url: `${brand.baseUrl}/resources` },
@@ -411,7 +429,7 @@ export default function CompensationGuidePage() {
               </div>
 
               <div className="rl-table-box overflow-x-auto">
-                <table className="phone-split rl-table">
+                <table className="phone-split rl-table vs-worked">
                   <caption className="sr-only">
                     Line-by-line comparison of a {usd(EXAMPLE.w2Salary)} W2 package against {usd(EXAMPLE.contractGross)} of gross 1099 contract income, before income tax, subtotalled first on spendable cash and then on total value including the deferred employer retirement match.
                   </caption>
@@ -430,12 +448,12 @@ export default function CompensationGuidePage() {
                     </tr>
                     <tr>
                       <th scope="row">Business expenses (Schedule C)</th>
-                      <td className="is-num">None (not available to employees)</td>
+                      <td className="is-num vs-words">None (not available to employees)</td>
                       <td className="is-num is-minus">−{usd(EXAMPLE.otherBusinessExpenses)}</td>
                     </tr>
                     <tr>
                       <th scope="row">Malpractice insurance</th>
-                      <td className="is-num">Employer-paid</td>
+                      <td className="is-num vs-words">Employer-paid</td>
                       <td className="is-num is-minus">−{usd(EXAMPLE.contractMalpractice)}</td>
                     </tr>
                     <tr>
@@ -470,7 +488,7 @@ export default function CompensationGuidePage() {
                         </span>
                       </th>
                       <td className="is-num is-plus">+{usd(w2Match)}</td>
-                      <td className="is-num">None (you are the employer)</td>
+                      <td className="is-num vs-words">None (you are the employer)</td>
                     </tr>
                     <tr className="is-total">
                       <th scope="row">Total value before income tax</th>

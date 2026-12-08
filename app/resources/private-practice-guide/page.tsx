@@ -158,6 +158,44 @@ const SCENARIO_ROWS: readonly ScenarioRow[] = PRACTICE_SCENARIOS.map(projectScen
 
 /** Full-time telehealth gross band — the headline the hero renders. */
 const HEADLINE_GROSS = SCENARIO_ROWS[1].gross;
+
+/**
+ * A hero figure that breaks only where it may. A range (the gross band,
+ * "6 to 12 mo") may break before "to" and nowhere else, so each half stays
+ * whole; a figure with no "to" ("27 + DC") never breaks. The hero showed
+ * the gross band on three lines with "to" alone in the middle, "6 to 12" /
+ * "mo" and "27 +" / "DC".
+ */
+function figureText(text: string): string {
+  const whole = (part: string) => part.replace(/ /g, '\u00A0');
+  const at = text.indexOf(' to ');
+  return at === -1 ? whole(text) : `${whole(text.slice(0, at))} ${whole(text.slice(at + 1))}`;
+}
+
+/**
+ * This page's own rules, beside READ_CSS (which also lets the page's last
+ * band meet the footer).
+ *
+ * The hero figures are long and whole (figureText), so a third of the shared
+ * 620px row could not hold them. From 761px the row is wider and the ramp's
+ * column a little wider than the others; from 1024px, where the words share
+ * the hero with the wall, the figures are a little smaller. On a phone the
+ * pay range takes the first row and the other two share the second.
+ */
+const PP_CSS = `
+@media (min-width: 761px) {
+    .pp-figs { max-width: 680px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr); }
+}
+@media (min-width: 1024px) {
+    .pp-figs { max-width: 760px; }
+    .pp-figs .rl-fig-v { font-size: clamp(34px, 3.2vw, 46px); }
+}
+@media (max-width: 760px) {
+    .pp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+    .pp-figs li:first-child { grid-column: 1 / -1; }
+    .pp-figs li:nth-child(2) { padding-left: 0; border-left: 0; }
+}
+`;
 // P0 OG sweep: edge-generated card via /api/og — the previous Supabase
 // page-screenshot 400'd on every share (pattern: app/for-employers/page.tsx).
 // Absolute URL because it also feeds Article JSON-LD `image`.
@@ -293,6 +331,7 @@ export default async function PrivatePracticeGuidePage() {
   return (
     <div className="rl-page">
       <style>{READ_CSS}</style>
+      <style>{PP_CSS}</style>
       <BreadcrumbSchema items={[
         { name: "Home", url: brand.baseUrl },
         { name: "Resources", url: `${brand.baseUrl}/resources` },
@@ -366,17 +405,17 @@ export default async function PrivatePracticeGuidePage() {
             </p>
             {/* Headline figure is the MODELLED full-time telehealth gross
                 band, computed from PRACTICE_MODEL — not an earnings claim. */}
-            <ul className="rl-figs">
+            <ul className="rl-figs pp-figs">
               <li>
-                <span className="rl-fig-v">{HEADLINE_GROSS}</span>
+                <span className="rl-fig-v">{figureText(HEADLINE_GROSS)}</span>
                 <span className="rl-fig-l">Modelled full-time gross</span>
               </li>
               <li className="is-plum">
-                <span className="rl-fig-v">6 to 12 mo</span>
+                <span className="rl-fig-v">{figureText('6 to 12 mo')}</span>
                 <span className="rl-fig-l">Typical ramp to a full caseload</span>
               </li>
               <li className="is-leaf">
-                <span className="rl-fig-v">{FULL_PRACTICE_STATE_COUNT} + DC</span>
+                <span className="rl-fig-v">{figureText(`${FULL_PRACTICE_STATE_COUNT} + DC`)}</span>
                 <span className="rl-fig-l">Full Practice Authority states</span>
               </li>
             </ul>

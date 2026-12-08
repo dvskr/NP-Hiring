@@ -229,7 +229,7 @@ export default function EmployerResourcesHubPage() {
       </section>
 
       {/* 4. CTA, the page's one berry band. */}
-      <section className="rs-band rs-band--berry" aria-labelledby="rs-hub-cta-heading">
+      <section className="rs-band rs-band--berry rs-last" aria-labelledby="rs-hub-cta-heading">
         <div className="rs-col rs-cta__grid">
           <div className="rs-cta__words">
             <h2 id="rs-hub-cta-heading" className="rs-h2">

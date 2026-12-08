@@ -492,7 +492,7 @@ export default function JobDescriptionGuidePage() {
       </section>
 
       {/* 8. Related resources, blush: row links. */}
-      <section className="rs-band rs-band--blush">
+      <section className="rs-band rs-band--blush rs-last">
         <div className="rs-col rs-rows">
           <RelatedRow href="/for-employers/resources/how-to-hire" title={<>How to Hire a {brand.niche.long}</>}>
             Process, credentialing, and timeline expectations.

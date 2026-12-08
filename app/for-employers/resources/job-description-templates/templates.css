@@ -269,6 +269,24 @@
   outline: 3px solid var(--be-berry);
   outline-offset: 4px;
 }
+/* Beside the two stacked shelves the outpatient shelf stands as tall as
+   both, and it ended in an empty band of blush. Its rows share that height
+   instead: each row stands as tall as the others, its words and arrow
+   centred, so the rules between them fall evenly down the shelf. */
+@media (min-width: 1024px) {
+  .tl-shelf--outpatient {
+    display: flex;
+    flex-direction: column;
+  }
+  .tl-shelf--outpatient .tl-shelf__list {
+    flex: 1 1 auto;
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+  .tl-shelf--outpatient .tl-shelf__item {
+    display: grid;
+  }
+}
 
 /* ═══ Tablets ═══ */
 @media (max-width: 1023px) {

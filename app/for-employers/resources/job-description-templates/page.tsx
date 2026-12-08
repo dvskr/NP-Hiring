@@ -199,7 +199,7 @@ export default function JdTemplateLibraryPage() {
       </section>
 
       {/* 3. CTA, the page's one berry band. */}
-      <section className="rs-band rs-band--berry" aria-labelledby="tl-cta-heading">
+      <section className="rs-band rs-band--berry rs-last" aria-labelledby="tl-cta-heading">
         <div className="rs-col rs-cta__grid">
           <div className="rs-cta__words">
             <h2 id="tl-cta-heading" className="rs-h2">
