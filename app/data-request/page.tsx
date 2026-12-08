@@ -204,7 +204,7 @@ export default function DataRequestPage() {
                                     </select>
                                     <p className="lg-help">
                                         {/* Inline glossary so users don't have to hunt through the policy. */}
-                                        Not sure which one applies? <Link href="/privacy#11">See descriptions in the Privacy Policy</Link>.
+                                        Not sure which one applies? <Link href="/privacy#your-privacy-rights">See descriptions in the Privacy Policy</Link>.
                                     </p>
                                 </div>
 

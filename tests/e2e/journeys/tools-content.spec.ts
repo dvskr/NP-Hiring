@@ -1461,7 +1461,9 @@ test.describe('/scope-of-practice explorer', () => {
     test('51 rows, search by name and code, tier filters with aria-pressed, keyboard sort with aria-sort', async ({ page }) => {
         await gotoOk(page, '/scope-of-practice');
         await expect(page.getByText('Showing 51 of 51 jurisdictions')).toBeVisible();
-        const rows = page.locator('table tbody tr');
+        // The explorer's own table: the page's "at a glance" table has rows too.
+        const explorer = page.locator('table.sopx-table');
+        const rows = explorer.locator('tbody tr');
         await expect(rows).toHaveCount(51);
 
         const search = page.locator('#sop-state-search');
@@ -1496,9 +1498,9 @@ test.describe('/scope-of-practice explorer', () => {
         await expect(rows).toHaveCount(51);
 
         // Sort by authority via keyboard: most autonomous first, then reversed.
-        const authorityHeader = page.locator('th', { hasText: 'Practice authority' });
+        const authorityHeader = explorer.locator('th', { hasText: 'Practice authority' });
         const authorityBtn = authorityHeader.getByRole('button');
-        const stateHeader = page.locator('th', { hasText: /^State/ });
+        const stateHeader = explorer.locator('th', { hasText: /^State/ });
         await expect(stateHeader).toHaveAttribute('aria-sort', 'ascending');
         await authorityBtn.focus();
         await page.keyboard.press('Enter');
@@ -1520,7 +1522,8 @@ test.describe('/scope-of-practice explorer', () => {
         await gotoOk(page, '/scope-of-practice');
         await page.locator('#sop-state-search').fill('Massachusetts');
         await expect(page.getByText('Showing 1 of 51 jurisdictions')).toBeVisible();
-        const row = page.locator('table tbody tr').first();
+        const explorer = page.locator('table.sopx-table');
+        const row = explorer.locator('tbody tr').first();
         await expect(row).toContainText('Massachusetts');
         await expect(row).toContainText('Enacted, implementation pending');
         await expect(row).not.toContainText(/\bMember\b/);
@@ -1533,11 +1536,11 @@ test.describe('/scope-of-practice explorer', () => {
         await expect(row.locator('a[href="/jobs/state/massachusetts"]')).toBeVisible();
         // The three statuses are all represented across the table.
         await page.locator('#sop-state-search').fill('');
-        await expect(page.locator('table tbody').getByText('Member', { exact: true }).first()).toBeVisible();
-        await expect(page.locator('table tbody').getByText('Not a member', { exact: true }).first()).toBeVisible();
+        await expect(explorer.locator('tbody').getByText('Member', { exact: true }).first()).toBeVisible();
+        await expect(explorer.locator('tbody').getByText('Not a member', { exact: true }).first()).toBeVisible();
         // Alaska is a known non-member (the stale set that once omitted it is the thing this page replaced).
         await page.locator('#sop-state-search').fill('Alaska');
-        await expect(page.locator('table tbody tr').first()).toContainText('Not a member');
+        await expect(explorer.locator('tbody tr').first()).toContainText('Not a member');
     });
 });
 

@@ -574,12 +574,15 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                     <div className="spx-wall">
                         <div className="spx-arch">
                             {heroScene ? (
+                                // A square scene covering the tall arch is drawn as
+                                // wide as the wall is tall, so it asks for the
+                                // wall's width (specialty-berry.css), not the arch's.
                                 <Image
                                     src={heroScene.src}
                                     alt={heroScene.alt}
                                     fill
                                     priority
-                                    sizes="(max-width: 760px) 62vw, (max-width: 1023px) 320px, 380px"
+                                    sizes="(max-width: 440px) calc(100vw - 40px), (max-width: 760px) 400px, (max-width: 1023px) 480px, 580px"
                                 />
                             ) : (
                                 <BerryIcon name={heroIcon} size={120} />

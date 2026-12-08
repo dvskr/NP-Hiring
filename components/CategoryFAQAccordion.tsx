@@ -27,6 +27,8 @@ interface CategoryFAQAccordionProps {
     faqs: FAQItem[];
 }
 
+/* The palette colours are the Berry tokens (2026-12-08); the soft shadows
+   are kept as they were. */
 const ACCORDION_CSS = `
 .cfaq-list { display: flex; flex-direction: column; gap: 12px; }
 .cfaq-item {
@@ -50,26 +52,26 @@ const ACCORDION_CSS = `
   list-style: none;
   font-size: 15px;
   font-weight: 600;
-  color: #1A2E35;
+  color: var(--be-ink);
   line-height: 1.4;
 }
 .cfaq-q::-webkit-details-marker { display: none; }
-.cfaq-q:focus-visible { outline: 2px solid #BE185D; outline-offset: -2px; border-radius: 16px; }
+.cfaq-q:focus-visible { outline: 3px solid var(--be-berry); outline-offset: -3px; border-radius: 16px; }
 .cfaq-chevron {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #FDF2F8;
-  color: #BE185D;
+  background: var(--be-blush);
+  color: var(--be-berry);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   transition: background 0.2s ease, transform 0.2s ease;
 }
-.cfaq-item[open] .cfaq-chevron { background: #BE185D; color: #FFFFFF; transform: rotate(180deg); }
+.cfaq-item[open] .cfaq-chevron { background: var(--be-berry); color: var(--be-paper); transform: rotate(180deg); }
 .cfaq-body { padding: 0 24px 20px; border-top: 1px solid rgba(0,0,0,0.04); }
-.cfaq-body .faq-answer { font-size: 14px; color: #5A4A42; line-height: 1.7; margin: 16px 0 0; }
+.cfaq-body .faq-answer { font-size: 14px; color: var(--be-muted); line-height: 1.7; margin: 16px 0 0; }
 @media (prefers-reduced-motion: reduce) {
   .cfaq-item, .cfaq-chevron { transition: none; }
 }
