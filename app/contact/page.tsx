@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Mail, Clock, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon from '@/components/berry/BerryIcon';
+import TrustHero from '@/components/trust/TrustHero';
+import { TRUST_BASE_CSS } from '@/components/trust/trust-styles';
 import { brand } from '@/config/brand';
 import ContactForm from './ContactForm';
 import ContactFAQ from './ContactFAQ';
@@ -52,8 +54,8 @@ const FAQ_ITEMS = [
 ];
 
 export const metadata: Metadata = {
-    // `absolute` opts out of the layout title template so we don't
-    // double-suffix " | PMHNP Hiring".
+    // `absolute` opts out of the layout title template so the brand suffix
+    // is not added twice.
     title: { absolute: `Contact ${brand.name}: Support, Employer, and Partnership Inquiries` },
     description: `Reach the ${brand.name} team for job-seeker support, employer questions, partnerships, or feedback. We respond within 24 to 48 hours.`,
     alternates: { canonical: `${brand.baseUrl}/contact` },
@@ -69,19 +71,108 @@ export const metadata: Metadata = {
     twitter: { card: 'summary_large_image', title: `Contact ${brand.name}`, description: 'Get in touch with the team for support, employer, and partnership inquiries.' },
 };
 
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF', borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
+/* Berry Editorial (2026-12-08). Three bands under the hero, each on its own
+   ground with its own layout:
+     hero          cream     words left, the shape wall right (TrustHero),
+                             the telehealth scene in a blush arch
+     quick answers leaf tint the heading and an apricot speech bubble on the
+                             left, the questions on hairlines on the right
+     the form      blush     the form on a white card, beside an apricot
+                             contact tile and the quick links on hairlines
+   The last band runs under the footer's rounded corners (trust-styles.ts,
+   .tr-last), as the home page's last band does.
 
-const clayIconWrap = (gradient: string): React.CSSProperties => ({
-    width: '40px', height: '40px', borderRadius: '12px',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: gradient,
-    boxShadow: '3px 3px 8px rgba(0,0,0,0.06), inset 1px 1px 2px rgba(255,255,255,0.2)',
-    flexShrink: 0,
-});
+   Static CSS only: no template interpolation in style blocks.
+
+   Contrast: on apricot #FFDCC6 the tile's labels are ink #3A1626 (12.3:1),
+   its words #4E3440 (8.6:1) and its email link berry #B8185F (4.9:1). The
+   row links are ink on blush (13.1:1), #9C134F on hover (6.6:1). */
+const CONTACT_CSS = `
+/* An address's #name lands below the fixed header, 100 pixels tall. */
+.ct-anchor { scroll-margin-top: 112px; }
+
+/* ── Quick answers ── */
+.ct-faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(40px, 6vw, 112px);
+}
+.ct-faq-side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+}
+.ct-faq-bubble {
+    width: clamp(160px, 16vw, 240px);
+    aspect-ratio: 1 / 1;
+    margin-top: auto;
+}
+
+/* ── The form, the contact tile and the quick links ── */
+.ct-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 48px clamp(28px, 3.6vw, 64px);
+    align-items: start;
+}
+.ct-aside {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 3vw, 48px);
+}
+.ct-info {
+    border-radius: 32px;
+    padding: clamp(26px, 2.4vw, 36px);
+}
+.ct-info-list {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.ct-info-row {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.ct-info-row > svg { flex: 0 0 auto; }
+.ct-info-label {
+    margin: 0 0 3px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3A1626;
+}
+.ct-info-text {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: #4E3440;
+}
+.ct-info-link { font-size: 15.5px; overflow-wrap: anywhere; }
+.ct-links .tr-rows { margin-top: 14px; }
+
+@media (max-width: 1023px) {
+    .ct-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .ct-aside {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+@media (max-width: 900px) {
+    .ct-faq-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+    .ct-aside { grid-template-columns: minmax(0, 1fr); }
+}
+`;
 
 export default function ContactPage() {
     const contactPageSchema = {
@@ -117,7 +208,9 @@ export default function ContactPage() {
     };
 
     return (
-        <div style={{ background: '#F5F6F8', minHeight: '100vh' }}>
+        <div className="tr-page">
+            <style>{TRUST_BASE_CSS}</style>
+            <style>{CONTACT_CSS}</style>
             <BreadcrumbSchema items={[
                 { name: 'Home', url: brand.baseUrl },
                 { name: 'Contact', url: `${brand.baseUrl}/contact` },
@@ -132,69 +225,80 @@ export default function ContactPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
 
-            {/* Hero */}
-            <section style={{ padding: '80px 16px 64px', maxWidth: '1000px', margin: '0 auto' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: '32px', alignItems: 'center' }} className="contact-hero-grid">
-                    <div>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', background: '#E6F4F1', color: '#BE185D', borderRadius: '20px', fontSize: '13px', fontWeight: 700, marginBottom: '24px' }}>
-                            <Mail size={14} /> Contact Us
+            {/* Hero. The lede is the first sentence of this page's own
+                description above, so it states nothing new. */}
+            <TrustHero
+                id="contact-heading"
+                heading={<>We&apos;d love to <em>hear from you</em></>}
+                art={{
+                    kind: 'scene',
+                    src: '/images/berry/scenes/telehealth.webp',
+                    alt: 'Watercolour of a clinician at a desk on a video visit with a patient, beside a sunny window',
+                    focus: 'right',
+                }}
+                arch="blush"
+                round={{ ground: 'apricot', icon: <BerryIcon name="mail" size={120} /> }}
+                dot="leaf"
+                petal="berry"
+            >
+                <p className="trh-lede">
+                    Reach the {brand.name} team for job-seeker support, employer questions, partnerships, or feedback.
+                </p>
+                <div className="trh-actions">
+                    <a href="#contact-form" className="tr-btn">
+                        Send us a message
+                        <span className="tr-btn__arrow tr-btn__arrow--down" aria-hidden="true"><ArrowDown size={18} strokeWidth={2.4} /></span>
+                    </a>
+                    <a href="#quick-answers" className="tr-btn-quiet">Quick answers</a>
+                </div>
+            </TrustHero>
+
+            {/* Quick answers */}
+            <section id="quick-answers" className="tr-band tr-g-leaftint ct-anchor" aria-labelledby="quick-answers-heading">
+                <div className="tr-in ct-faq-grid">
+                    <div className="ct-faq-side">
+                        <h2 id="quick-answers-heading" className="tr-h2 tr-rise">
+                            Quick <em>Answers</em>
+                        </h2>
+                        {/* Decorative: left out on a phone (760 pixels and narrower). */}
+                        <div className="tr-mat tr-mat--bubble tr-g-apricot ct-faq-bubble tr-fade" data-phone-hide="">
+                            <BerryIcon name="question" size={120} />
                         </div>
-                        <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 3.5rem)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: 0, lineHeight: 1.1, letterSpacing: '-0.02em' }}>
-                            We&apos;d love to <span style={{ color: '#BE185D' }}>hear from you</span>
-                        </h1>
                     </div>
-                    {/* Decorative on a phone (760 pixels and narrower): not shown there,
-                        and the 1 pixel size hint sends a phone the smallest copy. */}
-                    <div data-phone-hide="" style={{ display: 'flex', justifyContent: 'center' }}>
-                        <Image src="/images/contact/hero.webp" alt={`Contact ${brand.niche.short} Jobs`} width={280} height={280} sizes="(max-width: 760px) 1px, 280px" style={{ objectFit: 'contain', filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.15))' }} priority quality={90} />
-                    </div>
+                    <ContactFAQ items={FAQ_ITEMS} />
                 </div>
             </section>
 
-            {/* FAQ Section */}
-            <section style={{ maxWidth: '700px', margin: '0 auto', padding: '0 16px 40px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>
-                    Quick Answers
-                </h2>
-                <ContactFAQ items={FAQ_ITEMS} />
-            </section>
-
-            {/* Main Content — Two Column */}
-            <section style={{ maxWidth: '960px', margin: '0 auto', padding: '0 16px 80px' }}>
-                <div className="contact-main-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', alignItems: 'start' }}>
-
-                    {/* Left: Form (interactive — extracted as a client child) */}
+            {/* The form (interactive, a client child), the contact tile and
+                the quick links (static, server-rendered) */}
+            <section id="contact-form" className="tr-band tr-g-blush tr-last ct-anchor" aria-labelledby="contact-form-heading">
+                <div className="tr-in ct-form-grid">
                     <ContactForm />
 
-                    {/* Right: Info (static — server-rendered) */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <div style={{ ...clayCard, padding: '24px' }}>
-                            <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', marginBottom: '18px' }}>Contact Info</h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                                    <div style={{ ...clayIconWrap('linear-gradient(145deg, #BE185D, #9D174D)'), width: '36px', height: '36px', borderRadius: '10px' }}>
-                                        <Mail size={16} color="#fff" />
-                                    </div>
+                    <div className="ct-aside">
+                        <div className="ct-info tr-g-apricot tr-rise">
+                            <h3 className="tr-h3">Contact Info</h3>
+                            <ul className="ct-info-list">
+                                <li className="ct-info-row">
+                                    <BerryIcon name="mail" size={56} />
                                     <div>
-                                        <p style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35', margin: '0 0 2px' }}>Email</p>
-                                        <a href={`mailto:${brand.email.support}`} style={{ fontSize: '13px', color: '#BE185D', textDecoration: 'none' }}>{brand.email.support}</a>
+                                        <p className="ct-info-label">Email</p>
+                                        <a href={`mailto:${brand.email.support}`} className="tr-link ct-info-link">{brand.email.support}</a>
                                     </div>
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                                    <div style={{ ...clayIconWrap('linear-gradient(145deg, #3B82F6, #60A5FA)'), width: '36px', height: '36px', borderRadius: '10px' }}>
-                                        <Clock size={16} color="#fff" />
-                                    </div>
+                                </li>
+                                <li className="ct-info-row">
+                                    <BerryIcon name="clock" size={56} />
                                     <div>
-                                        <p style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35', margin: '0 0 2px' }}>Response Time</p>
-                                        <p style={{ fontSize: '13px', color: '#8A9BA6', margin: 0 }}>We respond within 24 to 48 hours</p>
+                                        <p className="ct-info-label">Response Time</p>
+                                        <p className="ct-info-text">We respond within 24 to 48 hours</p>
                                     </div>
-                                </div>
-                            </div>
+                                </li>
+                            </ul>
                         </div>
 
-                        <div style={{ ...clayCard, padding: '24px' }}>
-                            <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', marginBottom: '14px' }}>Quick Links</h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div className="ct-links tr-rise">
+                            <h3 className="tr-h3">Quick Links</h3>
+                            <ul className="tr-rows">
                                 {[
                                     { label: 'FAQ', href: '/faq' },
                                     // The two answers above name the posting flow and its
@@ -206,37 +310,18 @@ export default function ContactPage() {
                                     { label: 'Terms of Service', href: '/terms' },
                                     { label: 'Privacy Policy', href: '/privacy' },
                                 ].map(link => (
-                                    <Link key={link.href} href={link.href} style={{
-                                        fontSize: '13px', color: '#BE185D', textDecoration: 'none',
-                                        padding: '8px 12px', borderRadius: '10px', background: '#F5F6F8',
-                                        boxShadow: 'inset 1px 1px 2px rgba(0,0,0,0.03)',
-                                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                                    }}>
-                                        {link.label} <ArrowRight size={12} />
-                                    </Link>
+                                    <li key={link.href}>
+                                        <Link href={link.href} className="tr-row">
+                                            {link.label}
+                                            <span className="tr-go" aria-hidden="true"><ArrowUpRight size={18} strokeWidth={2.2} /></span>
+                                        </Link>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         </div>
                     </div>
                 </div>
             </section>
-
-            <style>{`
-                /* A phone. By class: the rendered style attribute reads
-                   "grid-template-columns:2fr 1fr" with no space, so the
-                   attribute selector this used never matched, and the form
-                   was squeezed beside the contact cards, which ran off the
-                   screen. */
-                @media (max-width: 760px) {
-                    .contact-main-grid {
-                        grid-template-columns: minmax(0, 1fr) !important;
-                    }
-                }
-                @media (max-width: 768px) {
-                    .contact-hero-grid { grid-template-columns: 1fr !important; text-align: center; }
-                    .contact-hero-grid > div:last-child { order: -1; }
-                }
-            `}</style>
         </div>
     );
 }
