@@ -1070,10 +1070,14 @@ describe('/blog index (app/blog/page.tsx)', () => {
         expect(index).toContain('categoriesWithPosts');
     });
 
-    it('the licensure band is clay like the rest of the page', () => {
+    it('the licensure band is Berry Editorial like the rest of the page', () => {
         expect(index).not.toMatch(STICKER_RULE);
         expect(index).not.toContain('<style jsx');
-        expect(index).toMatch(/\.\.\.clayCard, padding: '24px 24px 20px'/);
+        expect(index).toContain("import './blog-index.css';");
+        expect(index).toContain('<div key={tier} className="blog-tier">');
+        const css = read('app/blog/blog-index.css');
+        expect(css).toContain('.bl-licensure { background: #DCEFE3; }');
+        expect(css).not.toMatch(STICKER_RULE);
     });
 
     it('makes no ranking, expertise or cadence claim', () => {

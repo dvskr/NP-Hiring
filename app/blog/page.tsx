@@ -2,12 +2,13 @@ import { brand } from '@/config/brand';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Metadata } from 'next';
-import { ArrowRight, BookOpen, Newspaper, PenLine, DollarSign, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
     getPublishedPosts,
     getPostCount,
     getAllPublishedSlugs,
     BLOG_CATEGORIES,
+    type BlogPost,
 } from '@/lib/blog';
 import { LICENSE_GUIDE_SERIES_PUBLISHED, LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { LICENSE_GUIDE_STATES, type LicenseGuideState } from '@/lib/blog-license-guides';
@@ -17,7 +18,9 @@ import type { PracticeAuthority } from '@/lib/state-practice-authority';
 import { formatCount, joinWithAnd } from '@/lib/display-text';
 import VideoJsonLd from '@/components/VideoJsonLd';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { listingCanonical, listingRobots, parseListingPage } from '@/lib/pseo/listing-pagination';
+import './blog-index.css';
 
 const NP = brand.niche.short;
 
@@ -92,32 +95,58 @@ export async function generateMetadata({
     };
 }
 
-/* ─── Clay Design Tokens ─── */
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF', borderRadius: '20px',
-    border: '1px solid rgba(255,255,255,0.5)',
-    boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
+/* ─── Berry Editorial (2026-12-08): a magazine front page ───
+ * A cream masthead (the heading, three facts, the lifted midwifery scene in
+ * an arch and the category bar), then the posts of the page as a front page
+ * on white: the lead story in the middle, two more beside it, a ruled list on
+ * the right. The rest of the page's posts follow on blush as text led
+ * entries, then the licensure guides on leaf tint and the resources on cream.
+ * Styles in ./blog-index.css.
+ */
+
+/* The masthead picture: a watercolour of a nurse practitioner talking with
+   an expecting mother, lifted off its painted ground so it can stand in an
+   arch. Decorative (empty alt): the heading says what the page is. */
+const MASTHEAD_PICTURE_SRC = '/images/berry/scenes/midwifery.webp';
+
+/* Beside the licensure guides: the lifted map of the states in a circle. */
+const LICENSURE_PICTURE_SRC = '/images/berry/scenes/us-map.webp';
+
+/* ─── Category chips ───
+ * Keyed by BlogCategory id (was 'job_seeker_tips', a key that exists in no
+ * category taxonomy: Job Seeker Tips posts fell through to the fallback
+ * style). Each category takes one of three palette pairs, every one 5:1 or
+ * more: #9C134F on blush 6.6:1, leaf on leaf tint 5.0:1, #4E3440 on apricot
+ * 8.7:1 (blog-index.css, .bl-chip--*).
+ */
+type ChipTone = 'berry' | 'leaf' | 'plum';
+
+const CATEGORY_COLORS: Record<string, ChipTone> = {
+    job_seeker_attraction: 'berry',
+    career_opportunities: 'leaf',
+    salary_negotiation: 'plum',
+    career_myths: 'berry',
+    state_spotlight: 'leaf',
+    employer_facing: 'plum',
+    community_lifestyle: 'berry',
+    industry_awareness: 'leaf',
+    product_lead_gen: 'plum',
+    success_stories: 'leaf',
+    mental_health_trends: 'berry',
+    policy_industry: 'plum',
+    tech_tools: 'leaf',
 };
 
-/* ─── Category colors ─── */
-const CATEGORY_COLORS: Record<string, { color: string; bg: string }> = {
-    // Keyed by BlogCategory id (was 'job_seeker_tips', a key that exists in
-    // no category taxonomy — Job Seeker Tips posts fell through to the
-    // gray fallback style).
-    job_seeker_attraction: { color: '#BE185D', bg: '#FDF2F8' },
-    career_opportunities: { color: '#6366F1', bg: '#EEF2FF' },
-    salary_negotiation: { color: '#F59E0B', bg: '#FFFBEB' },
-    career_myths: { color: '#A855F7', bg: '#FAF5FF' },
-    state_spotlight: { color: '#3B82F6', bg: '#EFF6FF' },
-    employer_facing: { color: '#EF4444', bg: '#FEF2F2' },
-    community_lifestyle: { color: '#EC4899', bg: '#FDF2F8' },
-    industry_awareness: { color: '#8B5CF6', bg: '#F5F3FF' },
-    product_lead_gen: { color: '#9D174D', bg: '#FDF2F8' }, // pink-800 for AA contrast on the pink-50 tint (DB2777 was 4.2:1)
-    success_stories: { color: '#10B981', bg: '#ECFDF5' },
-    mental_health_trends: { color: '#6366F1', bg: '#EEF2FF' },
-    policy_industry: { color: '#64748B', bg: '#F1F5F9' },
-    tech_tools: { color: '#0EA5E9', bg: '#F0F9FF' },
-};
+const chipTone = (catId: string): ChipTone => CATEGORY_COLORS[catId] ?? 'plum';
+
+/** One post as the front page shows it: where it goes and how it is labelled. */
+interface StoryEntry {
+    post: BlogPost;
+    href: string;
+    label: string;
+    tone: ChipTone;
+    date: string;
+}
 
 /**
  * License guides whose slug is actually published (C.0: every link to a
@@ -129,60 +158,263 @@ async function loadLiveLicenseGuides(): Promise<LicenseGuideState[]> {
     return LICENSE_GUIDE_STATES.filter((_, i) => flags[i]);
 }
 
+/** The category chip and the date over a story. */
+function StoryMeta({ entry }: { entry: StoryEntry }) {
+    return (
+        <span className="bl-meta">
+            <span className={`bl-chip bl-chip--${entry.tone}`}>{entry.label}</span>
+            <span className="bl-date">{entry.date}</span>
+        </span>
+    );
+}
+
+/** A post's cover in its shape, or its category's tint with an icon when it has none. */
+function StoryPicture({ entry, className, sizes }: { entry: StoryEntry; className: string; sizes: string }) {
+    return (
+        <div className={className}>
+            {entry.post.image_url ? (
+                <Image src={entry.post.image_url} alt={entry.post.title} fill sizes={sizes} quality={90} />
+            ) : (
+                <span className={`bl-pic-mat bl-pic-mat--${entry.tone}`} aria-hidden="true">
+                    <BerryIcon name="newspaper" size={72} />
+                </span>
+            )}
+        </div>
+    );
+}
+
+/** How wide the lead's arch is drawn, by the front page's shape (1, 2 or 3 columns). */
+const LEAD_PICTURE_SIZES: Record<1 | 2 | 3, string> = {
+    1: '(max-width: 760px) 92vw, (max-width: 1023px) 46vw, 700px',
+    2: '(max-width: 760px) 92vw, (max-width: 1023px) 88vw, 880px',
+    3: '(max-width: 760px) 92vw, (max-width: 1023px) 88vw, 640px',
+};
+
+/** The lead story: its cover in a wide arch, then its words and a quiet pill. */
+function LeadStory({ entry, sizes }: { entry: StoryEntry; sizes: string }) {
+    return (
+        <article className="bl-lead">
+            <Link href={entry.href} className="bl-lead-link">
+                <StoryPicture entry={entry} className="bl-lead-pic" sizes={sizes} />
+                <StoryMeta entry={entry} />
+                <h2 className="bl-lead-title">{entry.post.title}</h2>
+                <p className="bl-lead-desc">{entry.post.meta_description || ''}</p>
+                <span className="bl-read">
+                    Read article <ArrowRight size={16} className="bl-arrow" />
+                </span>
+            </Link>
+        </article>
+    );
+}
+
+/** A second story beside the lead: its cover in a circle. */
+function SecondStory({ entry }: { entry: StoryEntry }) {
+    return (
+        <article className="bl-second">
+            <Link href={entry.href} className="bl-second-link">
+                <StoryPicture entry={entry} className="bl-second-pic" sizes="(max-width: 760px) 112px, 150px" />
+                <StoryMeta entry={entry} />
+                <h2 className="bl-second-title">{entry.post.title}</h2>
+                <p className="bl-second-desc">{entry.post.meta_description || ''}</p>
+                <span className="bl-textlink">
+                    Read article <ArrowRight size={15} className="bl-arrow" />
+                </span>
+            </Link>
+        </article>
+    );
+}
+
+/** A row of the ruled list on the right: words only, with a round arrow. */
+function RuledRow({ entry }: { entry: StoryEntry }) {
+    return (
+        <li>
+            <Link href={entry.href} className="bl-row">
+                <div className="bl-row-body">
+                    <StoryMeta entry={entry} />
+                    <h2 className="bl-row-title">{entry.post.title}</h2>
+                    <p className="bl-row-desc">{entry.post.meta_description || ''}</p>
+                    <span className="bl-row-read">Read article</span>
+                </div>
+                <span className="bl-row-go" aria-hidden="true">
+                    <ArrowUpRight size={18} />
+                </span>
+            </Link>
+        </li>
+    );
+}
+
+/** The front page: the lead in the middle, two more on the left, a ruled list on the right. */
+function FrontPage({ entries }: { entries: readonly StoryEntry[] }) {
+    const [lead, ...rest] = entries;
+    const seconds = rest.slice(0, 2);
+    const ruled = rest.slice(2);
+    const shape: 1 | 2 | 3 = ruled.length > 0 ? 3 : seconds.length > 0 ? 2 : 1;
+    return (
+        <div className={`bl-front bl-front--${shape}`}>
+            <LeadStory entry={lead} sizes={LEAD_PICTURE_SIZES[shape]} />
+            {seconds.length > 0 && (
+                <div className="bl-seconds">
+                    {seconds.map((entry) => <SecondStory key={entry.post.slug} entry={entry} />)}
+                </div>
+            )}
+            {ruled.length > 0 && (
+                <ul className="bl-ruled">
+                    {ruled.map((entry) => <RuledRow key={entry.post.slug} entry={entry} />)}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+/** A text led entry on the blush band, its cover small in a circle. */
+function MoreEntry({ entry }: { entry: StoryEntry }) {
+    return (
+        <article className="bl-entry">
+            <Link href={entry.href} className="bl-entry-link">
+                <StoryPicture entry={entry} className="bl-entry-pic" sizes="(max-width: 760px) 72px, 104px" />
+                <div className="bl-entry-body">
+                    <StoryMeta entry={entry} />
+                    <h2 className="bl-entry-title">{entry.post.title}</h2>
+                    <p className="bl-entry-desc">{entry.post.meta_description || ''}</p>
+                    <span className="bl-textlink">
+                        Read article <ArrowRight size={15} className="bl-arrow" />
+                    </span>
+                </div>
+            </Link>
+        </article>
+    );
+}
+
+/** Previous, the page numbers (gaps as an ellipsis) and Next. */
+function Pagination({ currentPage, totalPages, hrefFor }: { currentPage: number; totalPages: number; hrefFor: (page: number) => string }) {
+    if (totalPages <= 1) return null;
+    const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
+        .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2)
+        .reduce<(number | string)[]>((acc, p, idx, arr) => {
+            if (idx > 0 && p - (arr[idx - 1] as number) > 1) {
+                acc.push('...');
+            }
+            acc.push(p);
+            return acc;
+        }, []);
+    return (
+        <div className="bl-pages">
+            {currentPage > 1 && (
+                <Link href={hrefFor(currentPage - 1)} className="bl-page bl-page--step">
+                    ← Previous
+                </Link>
+            )}
+            {pages.map((p, idx) =>
+                typeof p === 'string' ? (
+                    <span key={`ellipsis-${idx}`} className="bl-page-gap">
+                        …
+                    </span>
+                ) : (
+                    <Link
+                        key={p}
+                        href={hrefFor(p)}
+                        className={p === currentPage ? 'bl-page bl-page--current' : 'bl-page'}
+                        aria-current={p === currentPage ? 'page' : undefined}
+                    >
+                        {p}
+                    </Link>
+                )
+            )}
+            {currentPage < totalPages && (
+                <Link href={hrefFor(currentPage + 1)} className="bl-page bl-page--step">
+                    Next →
+                </Link>
+            )}
+        </div>
+    );
+}
+
 /**
  * State licensure guides grouped by AANP tier, links gated on publication.
- * Clay, like the rest of this page (owner decision 2026-09-20: new blocks on
- * a clay page are clay): one clay card per tier, a pastel count chip, and
- * state pills styled like the category filter pills above.
+ * Berry Editorial, like the rest of this page: the leaf tint band, each tier
+ * a ruled group with its count and white state pills.
  */
 function LicensureGuidesBand({ guides }: { guides: readonly LicenseGuideState[] }) {
     if (guides.length === 0) return null;
     return (
-        <section
-            aria-labelledby={LICENSURE_HEADING_ID}
-            style={{ background: 'linear-gradient(180deg, #FFF8F0 0%, #FFF3E8 50%, #FFF8F0 100%)', padding: '64px 20px' }}
-        >
-            <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-                <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-                    State licensure guides
-                </p>
-                <h2 id={LICENSURE_HEADING_ID} className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', margin: '0 0 8px' }}>
-                    {NP} license guides by state
+        <section aria-labelledby={LICENSURE_HEADING_ID} className="bl-band bl-licensure">
+            <div className="bl-band-inner bl-licensure-inner">
+                <div className="bl-licensure-head">
+                    <h2 id={LICENSURE_HEADING_ID} className="bl-h2">
+                        {NP} license guides by <em>state</em>
+                    </h2>
+                    <p className="bl-sub">
+                        Grouped by the AANP practice-authority classification.
+                    </p>
+                    <div className="bl-licensure-pic" data-phone-hide="">
+                        <Image src={LICENSURE_PICTURE_SRC} alt="" fill loading="lazy" sizes="(max-width: 760px) 1px, 300px" />
+                    </div>
+                </div>
+                <div className="bl-tiers">
+                    {AUTHORITY_ORDER.map((tier) => {
+                        const states = guides.filter((s) => s.authority === tier);
+                        if (states.length === 0) return null;
+                        return (
+                            <div key={tier} className="blog-tier">
+                                <div className="blog-tier-head">
+                                    <h3 className="blog-tier-title">{AUTHORITY_TITLE[tier]}</h3>
+                                    <span className="blog-tier-count">{states.length}</span>
+                                </div>
+                                <div className="blog-tier-states">
+                                    {states.map((s) => (
+                                        <Link key={s.slug} href={`/blog/${s.slug}`} className="blog-state-pill">
+                                            {s.name}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/** The three resources, as a bento: the salary guide tall on the left. */
+const BROWSE_LINKS: ReadonlyArray<{ href: string; icon: BerryIconName; tone: 'wide' | 'blush' | 'apricot'; title: string; desc: string }> = [
+    { href: '/salary-guide', icon: 'salary-benchmark', tone: 'wide', title: 'Salary Guide', desc: 'Median posted pay by state and specialty' },
+    // P0 #5: no inventory count or cadence claim here; counts live on the listing pages.
+    { href: '/jobs', icon: 'search', tone: 'blush', title: 'Browse Jobs', desc: `Open ${NP} positions by state and setting` },
+    { href: '/resources', icon: 'book', tone: 'apricot', title: 'Resources', desc: 'Licensure guides and tools' },
+];
+
+function BrowseMoreBand() {
+    return (
+        <section className="bl-band bl-browse" aria-labelledby="bl-browse-title">
+            <div className="bl-band-inner">
+                <h2 id="bl-browse-title" className="bl-h2 bl-browse-title">
+                    Browse More <em>Resources</em>
                 </h2>
-                <p style={{ fontSize: '15px', color: '#5A4A42', textAlign: 'center', maxWidth: '600px', margin: '0 auto 40px', lineHeight: 1.6 }}>
-                    Grouped by the AANP practice-authority classification.
+                <div className="bl-bento">
+                    {BROWSE_LINKS.map((item) => (
+                        <Link key={item.href} href={item.href} className={`bl-tile bl-tile--${item.tone}`}>
+                            <span className="bl-tile-mat" aria-hidden="true">
+                                <BerryIcon name={item.icon} size={item.tone === 'wide' ? 88 : 56} />
+                            </span>
+                            <div className="bl-tile-text">
+                                <h3 className="bl-tile-title">{item.title}</h3>
+                                <p className="bl-tile-desc">{item.desc}</p>
+                            </div>
+                            <span className="bl-tile-go" aria-hidden="true">
+                                <ArrowUpRight size={18} />
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+                {/* SITE-COPY 58/152b: the CE hub's only listing link sat on a
+                    noindexed ?page=N, so every page of the index links it here. */}
+                <p className="bl-ceu">
+                    Renewing a license?{' '}
+                    <Link href={`/blog/${CEU_GUIDE_SLUG}`} className="bl-ceu-link">
+                        {CEU_GUIDE_TITLE}
+                    </Link>
                 </p>
-                {AUTHORITY_ORDER.map((tier) => {
-                    const states = guides.filter((s) => s.authority === tier);
-                    if (states.length === 0) return null;
-                    return (
-                        <div key={tier} style={{ ...clayCard, padding: '24px 24px 20px', marginBottom: '16px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-                                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>{AUTHORITY_TITLE[tier]}</h3>
-                                <span style={{ padding: '3px 10px', borderRadius: '999px', background: '#FDF2F8', color: '#BE185D', fontSize: '12px', fontWeight: 700 }}>
-                                    {states.length}
-                                </span>
-                            </div>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                {states.map((s) => (
-                                    <Link
-                                        key={s.slug}
-                                        href={`/blog/${s.slug}`}
-                                        className="blog-state-pill"
-                                        style={{
-                                            padding: '8px 16px', borderRadius: '40px', fontSize: '13px', fontWeight: 600,
-                                            textDecoration: 'none', background: '#FDFBF7', color: '#5A4A42',
-                                            border: '1px solid #EAE6DF',
-                                            boxShadow: '3px 3px 8px rgba(0,0,0,0.03), -2px -2px 5px rgba(255,255,255,0.8)',
-                                        }}
-                                    >
-                                        {s.name}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    );
-                })}
             </div>
         </section>
     );
@@ -236,10 +468,30 @@ export default async function BlogIndexPage({
         return `/blog${qs ? `?${qs}` : ''}`;
     };
 
-    const getCatStyle = (catId: string) => CATEGORY_COLORS[catId] || { color: '#64748B', bg: '#F1F5F9' };
+    // The page's posts in listing order: the first seven make the front
+    // page, the rest follow on the blush band.
+    const entries: StoryEntry[] = posts.map((post) => ({
+        post,
+        href: `/blog/${post.slug}`,
+        label: categoryLabels[post.category] || post.category,
+        tone: chipTone(post.category),
+        date: formatDate(post.publish_date || post.created_at),
+    }));
+    const frontEntries = entries.slice(0, 7);
+    const moreEntries = entries.slice(7);
+
+    const facts: ReadonlyArray<{ value: string; label: string; icon: BerryIconName; mat: 'blush' | 'leaf' | 'apricot' }> = [
+        { value: `${totalCount}`, label: 'Articles', icon: 'newspaper', mat: 'blush' },
+        { value: `${visibleCategories.length}`, label: 'Categories', icon: 'book', mat: 'leaf' },
+        { value: 'Free', label: 'Always', icon: 'gift', mat: 'apricot' },
+    ];
+
+    const pagination = (
+        <Pagination currentPage={currentPage} totalPages={totalPages} hrefFor={(p) => buildUrl(p, categoryFilter)} />
+    );
 
     return (
-        <>
+        <div className="bl-index">
             <VideoJsonLd pathname="/blog" />
             <BreadcrumbSchema items={[
                 { name: 'Home', url: brand.baseUrl },
@@ -288,396 +540,127 @@ export default async function BlogIndexPage({
                 }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }}
             />
 
-            {/* ═══ HERO — Warm Cream ═══ */}
-            <div style={{ background: 'linear-gradient(180deg, #FFF5EE 0%, #FDE8D8 40%, #FFF5EE 100%)' }}>
-                <section style={{ maxWidth: '1100px', margin: '0 auto', padding: '80px 20px 48px', textAlign: 'center' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
-                        Career Insights
-                    </p>
-                    <h1 className="font-lora" style={{
-                        fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 800, lineHeight: 1.15,
-                        color: '#1A2E35', marginBottom: '32px',
-                    }}>
-                        {NP} Career Articles
+            {/* Masthead (cream): the heading with a hand drawn line under its
+                last word, three facts, the arch, and the category bar. */}
+            <section className="bl-hero" aria-labelledby="bl-title">
+                <div className="bl-hero-inner">
+                    <h1 id="bl-title" className="bl-h1">
+                        {NP} Career{' '}
+                        <em>
+                            Articles
+                            <svg className="bl-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
+                                <path d="M5 11 C 38 3, 66 16, 102 9 S 160 3, 195 8" pathLength="1" />
+                            </svg>
+                        </em>
                     </h1>
 
-                    {/* Stat Pills */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px', marginBottom: '0' }}>
-                        {[
-                            { value: `${totalCount}`, label: 'Articles', bg: '#D4F5E9', color: '#065F46', icon: <Newspaper size={16} /> },
-                            { value: `${visibleCategories.length}`, label: 'Categories', bg: '#E0E7FF', color: '#3730A3', icon: <BookOpen size={16} /> },
-                            { value: 'Free', label: 'Always', bg: '#FFE0D3', color: '#7C2D12', icon: <PenLine size={16} /> },
-                        ].map(s => (
-                            <div key={s.label} className="blog-stat-pill" style={{
-                                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                                padding: '10px 20px 10px 16px', borderRadius: '40px',
-                                background: s.bg,
-                                boxShadow: '3px 3px 8px rgba(0,0,0,0.04), inset 1px 1px 2px rgba(255,255,255,0.5)',
-                            }}>
-                                <span style={{ color: s.color, display: 'flex' }}>{s.icon}</span>
-                                <span style={{ fontSize: '18px', fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</span>
-                                <span style={{ fontSize: '12px', color: s.color, opacity: 0.7, fontWeight: 500 }}>{s.label}</span>
-                            </div>
+                    <ul className="bl-facts">
+                        {facts.map((fact) => (
+                            <li key={fact.label} className="bl-fact">
+                                <span className={`bl-fact-mat bl-mat--${fact.mat}`} aria-hidden="true">
+                                    <BerryIcon name={fact.icon} size={40} />
+                                </span>
+                                <span className="bl-fact-value">{fact.value}</span>
+                                <span className="bl-fact-label">{fact.label}</span>
+                            </li>
                         ))}
-                    </div>
-                </section>
-            </div>
+                    </ul>
 
-            {/* ═══ FILTER PILLS ═══ */}
-            <div style={{ background: '#FDFBF7', padding: '32px 20px 0' }}>
-                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-                    <div className="blog-filter-wrap" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px', marginBottom: '36px' }}>
-                        <Link
-                            href="/blog"
-                            className="blog-filter-pill"
-                            style={{
-                                padding: '8px 20px', borderRadius: '40px', fontSize: '13px', fontWeight: 600,
-                                textDecoration: 'none', transition: 'all 0.2s ease',
-                                ...(!categoryFilter
-                                    ? { background: '#BE185D', color: '#fff', boxShadow: '0 4px 12px rgba(190,24,93,0.25)' }
-                                    : {
-                                        background: '#FFFFFF', color: '#5A4A42',
-                                        border: '1px solid #EAE6DF',
-                                        boxShadow: '3px 3px 8px rgba(0,0,0,0.03), -2px -2px 5px rgba(255,255,255,0.8)',
-                                    }),
-                            }}
-                        >
-                            All
-                        </Link>
-                        {visibleCategories.map((cat) => {
-                            const isActive = categoryFilter === cat.id;
-                            const cs = getCatStyle(cat.id);
-                            return (
-                                <Link
-                                    key={cat.id}
-                                    href={`/blog?category=${cat.id}`}
-                                    className="blog-filter-pill"
-                                    style={{
-                                        padding: '8px 20px', borderRadius: '40px', fontSize: '13px', fontWeight: 600,
-                                        textDecoration: 'none', transition: 'all 0.2s ease',
-                                        ...(isActive
-                                            ? { background: cs.color, color: '#fff', boxShadow: `0 4px 12px ${cs.color}40` }
-                                            : {
-                                                background: '#FFFFFF', color: '#5A4A42',
-                                                border: '1px solid #EAE6DF',
-                                                boxShadow: '3px 3px 8px rgba(0,0,0,0.03), -2px -2px 5px rgba(255,255,255,0.8)',
-                                            }),
-                                    }}
-                                >
-                                    {cat.label}
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </div>
-            </div>
-
-            {/* ═══ BLOG GRID ═══ */}
-            <div style={{ background: '#FDFBF7', padding: '0 20px 80px' }}>
-                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-                    <div className="blog-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
-                        {posts.length > 0 ? (
-                            posts.map((post) => {
-                                const cs = getCatStyle(post.category);
-                                return (
-                                    <Link
-                                        key={post.slug}
-                                        href={`/blog/${post.slug}`}
-                                        className="blog-card"
-                                        style={{ ...clayCard, overflow: 'hidden', textDecoration: 'none', display: 'flex', flexDirection: 'column' }}
-                                    >
-                                        {/* Image */}
-                                        <div style={{ position: 'relative', height: '180px', overflow: 'hidden' }}>
-                                            {post.image_url ? (
-                                                <Image
-                                                    src={post.image_url}
-                                                    alt={post.title}
-                                                    fill
-                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 360px"
-                                                    quality={90}
-                                                    className="object-cover"
-                                                    style={{ transition: 'transform 0.4s ease' }}
-                                                />
-                                            ) : (
-                                                <div style={{
-                                                    position: 'absolute', inset: 0,
-                                                    background: `linear-gradient(135deg, ${cs.bg}, ${cs.color}20)`,
-                                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                }}>
-                                                    <PenLine size={48} style={{ color: cs.color, opacity: 0.3 }} />
-                                                </div>
-                                            )}
-                                            {/* Category badge */}
-                                            <div style={{
-                                                position: 'absolute', top: '14px', left: '14px',
-                                                padding: '5px 12px', borderRadius: '20px',
-                                                fontSize: '11px', fontWeight: 700, letterSpacing: '0.03em',
-                                                color: cs.color, background: 'rgba(255,255,255,0.92)',
-                                                backdropFilter: 'blur(8px)',
-                                                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                                            }}>
-                                                {categoryLabels[post.category] || post.category}
-                                            </div>
-                                        </div>
-
-                                        {/* Content */}
-                                        <div style={{ padding: '20px 22px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                            {/* Date */}
-                                            <p style={{ fontSize: '12px', color: '#7A6A62', fontWeight: 500, margin: '0 0 8px' }}>
-                                                {formatDate(post.publish_date || post.created_at)}
-                                            </p>
-                                            {/* Title */}
-                                            <h2 className="blog-card-title" style={{
-                                                fontSize: '16px', fontWeight: 700, lineHeight: 1.4,
-                                                color: '#1A2E35', margin: '0 0 10px',
-                                                display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-                                                transition: 'color 0.2s ease',
-                                            }}>
-                                                {post.title}
-                                            </h2>
-                                            {/* Excerpt */}
-                                            <p style={{
-                                                fontSize: '13px', color: '#5A4A42', lineHeight: 1.55,
-                                                margin: '0 0 16px', flex: 1,
-                                                display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-                                            }}>
-                                                {post.meta_description || ''}
-                                            </p>
-                                            {/* CTA */}
-                                            <span className="blog-card-cta" style={{
-                                                fontSize: '13px', fontWeight: 600, color: '#BE185D',
-                                                display: 'inline-flex', alignItems: 'center', gap: '4px',
-                                                marginTop: 'auto',
-                                            }}>
-                                                Read article <ArrowRight size={14} className="blog-card-arrow" />
-                                            </span>
-                                        </div>
-                                    </Link>
-                                );
-                            })
-                        ) : (
-                            <div style={{
-                                gridColumn: '1 / -1', textAlign: 'center', padding: '60px 20px',
-                                ...clayCard,
-                            }}>
-                                <PenLine size={48} style={{ color: '#7A6A62', margin: '0 auto 16px', display: 'block' }} />
-                                <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>
-                                    No posts found
-                                </h3>
-                                <p style={{ fontSize: '14px', color: '#5A4A42' }}>
-                                    {/* A page number past the end must not claim nothing
-                                        is published while posts exist on earlier pages. */}
-                                    {totalCount > 0 ? (
-                                        <>
-                                            This page is past the end of the list.{' '}
-                                            <Link href={buildUrl(1, categoryFilter)} style={{ color: '#BE185D', fontWeight: 600 }}>
-                                                Go to the first page
-                                            </Link>
-                                        </>
-                                    ) : categoryFilter
-                                        ? 'There are no posts in this category yet.'
-                                        : 'No articles are listed yet.'}
-                                </p>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* ═══ PAGINATION ═══ */}
-                    {totalPages > 1 && (
-                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '48px' }}>
-                            {currentPage > 1 && (
-                                <Link
-                                    href={buildUrl(currentPage - 1, categoryFilter)}
-                                    className="blog-page-btn"
-                                    style={{
-                                        padding: '10px 20px', borderRadius: '14px', fontSize: '13px', fontWeight: 600,
-                                        textDecoration: 'none', color: '#1A2E35',
-                                        ...clayCard,
-                                    }}
-                                >
-                                    ← Previous
-                                </Link>
-                            )}
-
-                            {Array.from({ length: totalPages }, (_, i) => i + 1)
-                                .filter(
-                                    (p) =>
-                                        p === 1 ||
-                                        p === totalPages ||
-                                        Math.abs(p - currentPage) <= 2
-                                )
-                                .reduce<(number | string)[]>((acc, p, idx, arr) => {
-                                    if (idx > 0 && p - (arr[idx - 1] as number) > 1) {
-                                        acc.push('...');
-                                    }
-                                    acc.push(p);
-                                    return acc;
-                                }, [])
-                                .map((p, idx) =>
-                                    typeof p === 'string' ? (
-                                        <span key={`ellipsis-${idx}`} style={{ padding: '0 4px', color: '#7A6A62', fontSize: '14px' }}>
-                                            …
-                                        </span>
-                                    ) : (
-                                        <Link
-                                            key={p}
-                                            href={buildUrl(p, categoryFilter)}
-                                            className="blog-page-btn"
-                                            style={{
-                                                width: '42px', height: '42px', borderRadius: '14px',
-                                                fontSize: '14px', fontWeight: 600,
-                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                textDecoration: 'none', transition: 'all 0.2s ease',
-                                                ...(p === currentPage
-                                                    ? {
-                                                        background: '#BE185D', color: '#fff',
-                                                        boxShadow: '0 4px 14px rgba(190,24,93,0.3)',
-                                                    }
-                                                    : { ...clayCard, color: '#1A2E35' }),
-                                            }}
-                                        >
-                                            {p}
-                                        </Link>
-                                    )
-                                )}
-
-                            {currentPage < totalPages && (
-                                <Link
-                                    href={buildUrl(currentPage + 1, categoryFilter)}
-                                    className="blog-page-btn"
-                                    style={{
-                                        padding: '10px 20px', borderRadius: '14px', fontSize: '13px', fontWeight: 600,
-                                        textDecoration: 'none', color: '#1A2E35',
-                                        ...clayCard,
-                                    }}
-                                >
-                                    Next →
-                                </Link>
-                            )}
+                    {/* Decorative on a phone (760 pixels and narrower): not shown
+                        there, and the 1 pixel size hint sends a phone the
+                        smallest copy. */}
+                    <div className="bl-hero-wall" data-phone-hide="">
+                        <div className="bl-arch">
+                            <Image src={MASTHEAD_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, 370px" />
                         </div>
-                    )}
-                </div>
-            </div>
-
-            {/* ═══ STATE LICENSURE GUIDES (clay band; links gated on publication) ═══ */}
-            <LicensureGuidesBand guides={liveGuides} />
-
-            {/* ═══ BROWSE MORE — Clay CTA Section ═══ */}
-            <section style={{ background: 'linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 50%, #F1F5F9 100%)', padding: '64px 20px' }}>
-                <div style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
-                        Explore More
-                    </p>
-                    <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', marginBottom: '32px' }}>
-                        Browse More Resources
-                    </h2>
-                    <div className="blog-cta-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
-                        {[
-                            { href: '/salary-guide', IconComp: DollarSign, title: 'Salary Guide', desc: 'Median posted pay by state and specialty' },
-                            // P0 #5: no inventory count or cadence claim here; counts live on the listing pages.
-                            { href: '/jobs', IconComp: Search, title: 'Browse Jobs', desc: `Open ${NP} positions by state and setting` },
-                            { href: '/resources', IconComp: BookOpen, title: 'Resources', desc: 'Licensure guides and tools' },
-                        ].map(item => {
-                            const IconC = item.IconComp;
-                            return (
-                                <Link key={item.href} href={item.href} className="blog-cta-card" style={{
-                                    ...clayCard, padding: '28px 22px', textDecoration: 'none',
-                                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', textAlign: 'center',
-                                }}>
-                                    <div style={{
-                                        width: '64px', height: '64px', borderRadius: '18px',
-                                        background: '#D4E2D4', color: '#1E3A5F',
-                                        boxShadow: 'inset 2px 2px 4px rgba(255,255,255,0.7), inset -2px -2px 4px rgba(0,0,0,0.04), 3px 3px 8px rgba(0,0,0,0.05)',
-                                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                                    }}>
-                                        <IconC size={28} />
-                                    </div>
-                                    <div>
-                                        <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 4px' }}>{item.title}</h3>
-                                        <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>{item.desc}</p>
-                                    </div>
-                                </Link>
-                            );
-                        })}
+                        <div className="bl-wall-side" aria-hidden="true">
+                            <span className="bl-round">
+                                <BerryIcon name="bookmark" size={64} />
+                            </span>
+                            <span className="bl-dot" />
+                        </div>
                     </div>
-                    {/* SITE-COPY 58/152b: the CE hub's only listing link sat on a
-                        noindexed ?page=N, so every page of the index links it here. */}
-                    <p style={{ fontSize: '14px', color: '#5A4A42', margin: '24px 0 0' }}>
-                        Renewing a license?{' '}
-                        <Link href={`/blog/${CEU_GUIDE_SLUG}`} style={{ color: '#BE185D', fontWeight: 600 }}>
-                            {CEU_GUIDE_TITLE}
-                        </Link>
-                    </p>
+
+                    <nav className="bl-sections" aria-label="Blog categories">
+                        <ul>
+                            <li>
+                                <Link
+                                    href="/blog"
+                                    className={!categoryFilter ? 'bl-section-link is-active' : 'bl-section-link'}
+                                    aria-current={!categoryFilter ? 'true' : undefined}
+                                >
+                                    All
+                                </Link>
+                            </li>
+                            {visibleCategories.map((cat) => {
+                                const isActive = categoryFilter === cat.id;
+                                return (
+                                    <li key={cat.id}>
+                                        <Link
+                                            href={`/blog?category=${cat.id}`}
+                                            className={isActive ? 'bl-section-link is-active' : 'bl-section-link'}
+                                            aria-current={isActive ? 'true' : undefined}
+                                        >
+                                            {cat.label}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </nav>
                 </div>
             </section>
 
-            {/* ─── Styles ─── */}
-            <style>{`
-                .blog-stat-pill {
-                    transition: transform 0.2s ease, box-shadow 0.2s ease;
-                }
-                .blog-stat-pill:hover {
-                    transform: translateY(-2px) scale(1.02);
-                    box-shadow: 6px 6px 20px rgba(0,0,0,0.1), -3px -3px 10px rgba(255,255,255,0.9) !important;
-                }
-                .blog-filter-pill {
-                    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-                }
-                .blog-filter-pill:hover {
-                    transform: translateY(-2px);
-                }
-                .blog-card {
-                    transition: transform 0.3s ease, box-shadow 0.3s ease;
-                }
-                .blog-card:hover {
-                    transform: translateY(-6px);
-                    box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important;
-                }
-                .blog-card:hover img {
-                    transform: scale(1.05);
-                }
-                .blog-card:hover .blog-card-title {
-                    color: #BE185D !important;
-                }
-                .blog-card:hover .blog-card-arrow {
-                    transform: translateX(3px);
-                    transition: transform 0.2s ease;
-                }
-                .blog-state-pill {
-                    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-                }
-                .blog-state-pill:hover {
-                    transform: translateY(-2px);
-                    color: #BE185D !important;
-                    box-shadow: 6px 6px 16px rgba(0,0,0,0.08), -3px -3px 10px rgba(255,255,255,0.9) !important;
-                }
-                .blog-state-pill:focus-visible {
-                    outline: 3px solid #BE185D;
-                    outline-offset: 3px;
-                }
-                .blog-page-btn {
-                    transition: transform 0.2s ease, box-shadow 0.2s ease;
-                }
-                .blog-page-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 6px 6px 16px rgba(0,0,0,0.08), -3px -3px 10px rgba(255,255,255,0.9) !important;
-                }
-                .blog-cta-card {
-                    transition: transform 0.3s ease, box-shadow 0.3s ease;
-                }
-                .blog-cta-card:hover {
-                    transform: translateY(-4px);
-                    box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important;
-                }
-                @media (max-width: 768px) {
-                    .blog-grid { grid-template-columns: 1fr !important; }
-                    .blog-cta-grid { grid-template-columns: 1fr !important; }
-                }
-                @media (min-width: 769px) and (max-width: 1024px) {
-                    .blog-grid { grid-template-columns: repeat(2, 1fr) !important; }
-                    .blog-cta-grid { grid-template-columns: repeat(2, 1fr) !important; }
-                }
-            `}</style>
-        </>
+            {/* The front page (white). */}
+            <div className="bl-band bl-front-band">
+                <div className="bl-band-inner">
+                    {frontEntries.length > 0 ? (
+                        <FrontPage entries={frontEntries} />
+                    ) : (
+                        <div className="bl-empty">
+                            <span className="bl-empty-mat" aria-hidden="true">
+                                <BerryIcon name="newspaper" size={72} />
+                            </span>
+                            <h3 className="bl-empty-title">
+                                No posts found
+                            </h3>
+                            <p className="bl-empty-text">
+                                {/* A page number past the end must not claim nothing
+                                    is published while posts exist on earlier pages. */}
+                                {totalCount > 0 ? (
+                                    <>
+                                        This page is past the end of the list.{' '}
+                                        <Link href={buildUrl(1, categoryFilter)} className="bl-inline-link">
+                                            Go to the first page
+                                        </Link>
+                                    </>
+                                ) : categoryFilter
+                                    ? 'There are no posts in this category yet.'
+                                    : 'No articles are listed yet.'}
+                            </p>
+                        </div>
+                    )}
+                    {moreEntries.length === 0 && pagination}
+                </div>
+            </div>
+
+            {/* The rest of the page's posts (blush), then the page numbers. */}
+            {moreEntries.length > 0 && (
+                <div className="bl-band bl-more">
+                    <div className="bl-band-inner">
+                        <div className="bl-more-grid">
+                            {moreEntries.map((entry) => <MoreEntry key={entry.post.slug} entry={entry} />)}
+                        </div>
+                        {pagination}
+                    </div>
+                </div>
+            )}
+
+            {/* State licensure guides (leaf tint; links gated on publication). */}
+            <LicensureGuidesBand guides={liveGuides} />
+
+            {/* Browse more resources (cream). */}
+            <BrowseMoreBand />
+        </div>
     );
 }
