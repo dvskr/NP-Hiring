@@ -25,6 +25,10 @@
  *     the live listing counts (and no block at all when they cannot be read),
  *     every report, the CSV, the citation, the brand files and the press
  *     address.
+ *  6. /editorial-policy, rendered: one H1 and its headings at their levels,
+ *     every cited figure with its source and date in the phone-stacked
+ *     table, the correction and press addresses, the related policy links in
+ *     their order, and a large icon (no picture) leading the hero.
  * Every page paints each band on a ground of its own beside its neighbours,
  * with one berry band at most, and its last band runs under the footer.
  */
@@ -57,6 +61,7 @@ import { getStatesByAuthority } from '@/lib/state-practice-authority';
 import { ALL_REPORTS } from '@/lib/reports/editions';
 import { NP_PAY_CSV_PATH } from '@/lib/reports/np-pay-model';
 import { logger } from '@/lib/logger';
+import EditorialPolicyPage from '@/app/editorial-policy/page';
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
 
@@ -75,6 +80,7 @@ const STYLED_FILES = [
     'app/contact/ContactForm.tsx',
     'app/testimonials/page.tsx',
     'app/press/page.tsx',
+    'app/editorial-policy/page.tsx',
 ] as const;
 
 /** The trust pages that lead with TrustHero, by route. */
@@ -82,6 +88,7 @@ const HERO_PAGES: [route: string, file: string][] = [
     ['/contact', 'app/contact/page.tsx'],
     ['/testimonials', 'app/testimonials/page.tsx'],
     ['/press', 'app/press/page.tsx'],
+    ['/editorial-policy', 'app/editorial-policy/page.tsx'],
 ];
 
 const decode = (s: string) =>
@@ -479,5 +486,61 @@ describe('/press', () => {
         expectBands(html);
         const list = bands(html);
         expect(list[list.length - 1]).toContain('tr-g-berry');
+    });
+});
+
+describe('/editorial-policy', () => {
+    const html = renderToStaticMarkup(createElement(EditorialPolicyPage) as ReactElement);
+
+    it('keeps one H1 and its headings at their levels', () => {
+        expect(headings(html, 1)).toEqual(['Editorial Policy']);
+        expect(headings(html, 2)).toEqual([
+            'How our pages are produced',
+            'Where our numbers come from',
+            'Review status',
+            'Content standards',
+            'Corrections',
+            'Related policies',
+        ]);
+        expect(headings(html, 3)).toEqual([]);
+    });
+
+    it('cites every headline figure with its source and date, in a table a phone stacks', () => {
+        const table = /<table class="phone-stack ep-table">([\s\S]*?)<\/table>/.exec(html)?.[1] ?? '';
+        const rows = [...table.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].flatMap((m) => [...m[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => decode(r[1])));
+        const stats = [
+            STAT_SOURCES.npMedianWageBls,
+            STAT_SOURCES.blsGrowth2035,
+            STAT_SOURCES.hrsaShortagePopulation,
+            STAT_SOURCES.fullPracticeStates,
+        ];
+        expect(rows.length).toBe(stats.length);
+        rows.forEach((cells, index) => {
+            const stat = stats[index];
+            expect(text(/<td data-label="Current figure"[^>]*>([\s\S]*?)<\/td>/.exec(cells)?.[1] ?? '')).toBe(stat.formatted);
+            expect(cells).toContain(`<a href="${stat.sourceUrl}" target="_blank" rel="noopener noreferrer" class="tr-link">${stat.source}</a>`);
+            expect(text(/<td data-label="As of"[^>]*>([\s\S]*?)<\/td>/.exec(cells)?.[1] ?? '')).toBe(stat.asOf);
+        });
+    });
+
+    it('keeps the correction and press addresses and the related policies in their order', () => {
+        const corrections = /<section class="tr-band tr-g-berry"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+        expect(corrections).toContain(`href="mailto:${brand.email.contact}"`);
+        expect(corrections).toContain(`href="mailto:${brand.email.press}"`);
+        const related = /<ul class="ep-related">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+        expect([...related.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/about', '/security', '/privacy', '/terms']);
+        const standards = /<ul class="ep-standards">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+        expect([...standards.matchAll(/<li\b/g)].length).toBe(4);
+    });
+
+    it('leads with a large icon on its mat, not a picture, in a pulled hero', () => {
+        const hero = /<section class="trh trh--pulled" aria-labelledby="editorial-policy-heading">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(hero).toContain('<div class="trh-bigicon" aria-hidden="true"><svg');
+        expect(hero).not.toContain('<img');
+        expect(hero).toContain('<div class="trh-wall trh-wall--flip" data-phone-hide="">');
+    });
+
+    it('paints each band on a ground of its own, one berry band, the last under the footer', () => {
+        expectBands(html);
     });
 });
