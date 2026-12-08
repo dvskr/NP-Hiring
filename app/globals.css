@@ -765,6 +765,20 @@ html:not([data-scroll-behavior]) {
   }
 }
 
+/* ===== MAIN COLUMN vs SITE FOOTER ON A PHONE =====
+   Below md the main column pads its foot (components/MainContent.tsx) so the
+   fixed BottomNav never covers its last row. When the site footer follows the
+   column, the footer already clears the nav itself (its bottom padding adds
+   --bottom-nav-h), so the column's padding only showed as a cream strip
+   between the last band and the footer. App-shell routes wrap the footer in a
+   box hidden on a phone, so this does not match there and the column keeps its
+   padding. Unlayered, so it outranks the Tailwind pb utilities. */
+@media (max-width: 767.98px) {
+  #main-content:has(~ .site-footer) {
+    padding-bottom: 0;
+  }
+}
+
 /* ===== COOKIE BANNER vs JOB DETAIL STICKY APPLY BAR =====
    Below lg the job detail page pins its apply bar (class
    job-detail-apply-bar, see app/jobs/[slug]/sticky-apply-bar.ts) to the
@@ -1018,16 +1032,19 @@ footer {
   left: 0;
 }
 
-/* ══════ INPUT STANDARDIZATION ══════ */
-input[type="text"]:not(.hero-search-input),
-input[type="email"]:not(.hero-search-input),
-input[type="password"]:not(.hero-search-input),
-input[type="search"]:not(.hero-search-input),
-input[type="tel"]:not(.hero-search-input),
-input[type="url"]:not(.hero-search-input),
-input[type="number"]:not(.hero-search-input),
-textarea,
-select {
+/* ══════ INPUT STANDARDIZATION ══════
+   A Berry Editorial field styles itself and carries .be-input, so it is left
+   out here: this rule weighs a class, an attribute and an element, more than
+   the single class a field's own rule uses, so it would paint the field grey. */
+input[type="text"]:not(.hero-search-input):not(.be-input),
+input[type="email"]:not(.hero-search-input):not(.be-input),
+input[type="password"]:not(.hero-search-input):not(.be-input),
+input[type="search"]:not(.hero-search-input):not(.be-input),
+input[type="tel"]:not(.hero-search-input):not(.be-input),
+input[type="url"]:not(.hero-search-input):not(.be-input),
+input[type="number"]:not(.hero-search-input):not(.be-input),
+textarea:not(.be-input),
+select:not(.be-input) {
   border-radius: 14px;
   border: 1px solid rgba(0,0,0,0.06);
   background-color: #F1F5F2;
@@ -1035,15 +1052,15 @@ select {
   transition: all 0.2s ease;
   box-shadow: inset 1px 1px 2px rgba(255,255,255,0.6), 2px 2px 4px rgba(0,0,0,0.03);
 }
-input:focus:not(.hero-search-input),
-textarea:focus,
-select:focus {
+input:focus:not(.hero-search-input):not(.be-input),
+textarea:focus:not(.be-input),
+select:focus:not(.be-input) {
   border-color: #BE185D;
   box-shadow: inset 1px 1px 2px rgba(255,255,255,0.6), 0 0 0 3px rgba(190,24,93, 0.1);
   outline: none;
 }
-input:not(.hero-search-input)::placeholder,
-textarea::placeholder {
+input:not(.hero-search-input):not(.be-input)::placeholder,
+textarea:not(.be-input)::placeholder {
   color: var(--text-muted);
 }
 

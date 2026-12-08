@@ -180,6 +180,13 @@ const HERO_CSS = `
 @keyframes trh-pop {
     from { opacity: 0; transform: scale(0.72); }
 }
+/* From 1024 to 1099 the words and the wall (520 + 56 + 400) do not fit
+   beside each other, least of all beside a desktop scrollbar, so the wall
+   dropped under the words. A narrower start for the words keeps the two side
+   by side; wider screens keep the 520. */
+@media (max-width: 1099px) {
+    .trh-copy { flex-basis: 440px; }
+}
 @media (max-width: 1023px) {
     .trh-wall { flex-basis: 100%; max-width: 560px; margin: 0 auto; }
 }

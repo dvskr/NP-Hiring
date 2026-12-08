@@ -37,15 +37,14 @@ export const TRUST_BASE_CSS = `
 /* ── One band box: every band's words start at the hero heading's edge ── */
 .tr-band { padding: var(--be-band-pad-y) var(--be-band-gutter); }
 .tr-in { max-width: var(--be-band-max); margin: 0 auto; }
-/* The page's last band runs under the footer's rounded top corners, as the
-   home page's last band does (components/Footer.tsx reads the pull): the
-   footer rises 48px and the band carries the same 48px as extra padding, so
-   nothing of the band is covered. Below 768px the main column keeps its own
-   bottom padding for the phone's bottom bar, so nothing changes there. */
-@media (min-width: 768px) {
-    :root:has(.tr-last) { --site-footer-pull: -48px; }
-    .tr-last { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
-}
+/* The page's last band runs under the footer's rounded top corners at every
+   width, as the home page's last band does (components/Footer.tsx reads the
+   pull): the footer rises 48px and the band carries the same 48px as extra
+   padding, so nothing of the band is covered. On a phone the main column
+   drops its bottom padding when the footer follows it (app/globals.css), so
+   the band meets the footer there too. */
+:root:has(.tr-last) { --site-footer-pull: -48px; }
+.tr-last { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
 
 /* ── Grounds (bands, tiles and mats). A tinted ground turns the icon wash
    white so the wash still shows. ── */
