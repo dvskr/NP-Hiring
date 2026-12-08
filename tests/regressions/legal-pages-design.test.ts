@@ -26,6 +26,7 @@ const PAGES = [
     'app/terms/page.tsx',
     'app/accessibility/page.tsx',
     'app/security/page.tsx',
+    'app/sub-processors/page.tsx',
 ] as const;
 
 const kit = read('components/legal/LegalKit.tsx');
@@ -77,7 +78,7 @@ describe('legal pages: one reading style', () => {
         expect(src).not.toContain('page-card');
     });
 
-    it.each(PAGES.filter((rel) => read(rel).includes('className="lg-index"')))(
+    it.each(PAGES.filter((rel) => /className="lg-index[ "]/.test(read(rel))))(
         '%s: every "On this page" entry jumps to the heading it names',
         (rel) => {
             const src = read(rel);
@@ -92,6 +93,20 @@ describe('legal pages: one reading style', () => {
             }
         },
     );
+
+    it('lists every sub-processor in the index, each jumping to its own entry', () => {
+        const src = read('app/sub-processors/page.tsx');
+        // The index entry and the vendor's section take the same anchor, made from the name.
+        expect(src).toMatch(/SUB_PROCESSORS\.map\(\(sp\) => \(\s*<li key=\{sp\.name\}>\s*<a href=\{`#\$\{vendorId\(sp\.name\)\}`\}/);
+        expect(src).toContain('<section key={sp.name} id={vendorId(sp.name)} className="lg-vendor">');
+        expect(src).toContain(".toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')");
+        // ...and no two vendors share one.
+        const list = src.slice(src.indexOf('export const SUB_PROCESSORS'), src.indexOf('\n];', src.indexOf('export const SUB_PROCESSORS')));
+        const names = [...list.matchAll(/^ {8}name: '([^']+)',$/gm)].map((m) => m[1]);
+        expect(names.length).toBe((list.match(/^ {4}\{$/gm) ?? []).length);
+        const ids = names.map((n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
+        expect(new Set(ids).size).toBe(names.length);
+    });
 
     it('gives every page an icon and a mat of its own', () => {
         const heroes = PAGES.map(hero);

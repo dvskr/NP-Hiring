@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
-import { Building2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import BerryIcon from '@/components/berry/BerryIcon';
+import { IndexLabel, LegalEnd, LegalHero } from '@/components/legal/LegalKit';
 import { brand } from '@/config/brand';
 
 export const metadata: Metadata = {
@@ -106,110 +108,134 @@ export const SUB_PROCESSORS: SubProcessor[] = [
     },
 ];
 
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
-};
-const h2Style: React.CSSProperties = { fontSize: '20px', fontWeight: 700, color: '#1A2E35', marginBottom: '16px', marginTop: '40px' };
-const h3Style: React.CSSProperties = { fontSize: '16px', fontWeight: 600, color: '#1A2E35', marginBottom: '8px' };
-const pStyle: React.CSSProperties = { fontSize: '14px', color: '#4A5568', lineHeight: 1.75, marginBottom: '14px' };
-const labelStyle: React.CSSProperties = { fontSize: '12px', fontWeight: 600, color: '#6B7F8A', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' };
-const valueStyle: React.CSSProperties = { fontSize: '14px', color: '#1A2E35', lineHeight: 1.55 };
+/** A vendor's anchor, from its name: "Vercel, Inc." is #vercel-inc. */
+function vendorId(name: string): string {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/**
+ * The "On this page" index (each vendor is listed under the first entry).
+ * Each id is the id of the heading it jumps to (pinned in
+ * tests/regressions/legal-pages-design.test.ts), and each title is that
+ * heading, word for word.
+ */
+const SUB_PROCESSOR_SECTIONS: ReadonlyArray<{ id: string; title: string }> = [
+    { id: 'active-sub-processors', title: 'Active sub-processors' },
+    { id: 'cross-border-transfers', title: 'Cross-border transfers' },
+    { id: 'questions-or-dpa-requests', title: 'Questions or DPA requests' },
+];
 
 export default function SubProcessorsPage() {
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <>
             <BreadcrumbSchema items={[
                 { name: 'Home', url: brand.baseUrl },
                 { name: 'Sub-processors', url: `${brand.baseUrl}/sub-processors` },
             ]} />
-            <article className="page-card" style={{ ...clayCard, maxWidth: '880px', margin: '0 auto', padding: '48px 40px' }}>
-                <header style={{ marginBottom: '40px', paddingBottom: '32px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', background: '#EFF6FF', color: '#1D4ED8', borderRadius: '20px', fontSize: '13px', fontWeight: 700, marginBottom: '16px' }}>
-                        <Building2 size={14} /> Vendor Transparency
-                    </div>
-                    <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.75rem)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 12px 0', lineHeight: 1.15 }}>
-                        Sub-<span style={{ color: '#1D4ED8' }}>processors</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: '#6B7F8A', margin: 0, lineHeight: 1.6 }}>Last updated: 2026-06-01</p>
-                </header>
+            <LegalHero icon={<BerryIcon name="handshake" size={120} />} mat="sun" shape="circle">
+                <h1 className="lg-h1">
+                    Sub-<em>processors</em>
+                </h1>
+                <p className="lg-date">Last updated: 2026-06-01</p>
+            </LegalHero>
 
-                <p style={pStyle}>
-                    {brand.name} is operated by <strong>{brand.legal.entityName}</strong> ({brand.legal.address}). To operate the service,
-                    {' '}{brand.legal.entityName} engages a small set of third-party service providers (&quot;sub-processors&quot;).
-                    Each sub-processor receives only the data necessary for its specific function and is bound by a Data
-                    Processing Agreement that mirrors the protections in our{' '}
-                    <Link href="/privacy" style={{ color: '#1D4ED8', textDecoration: 'underline' }}>Privacy Policy</Link>.
-                </p>
-                <p style={pStyle}>
-                    We notify customers of material changes to this list at least 30 days before they take effect, via
-                    a banner on this page and (for active employer accounts) an email to the billing contact.
-                </p>
+            <div className="lg-read">
+                <div className="lg-read-inner">
+                    {/* Table of contents: beside the column on a wide screen, above it on a narrow one; every vendor has its own entry */}
+                    <nav aria-labelledby="sub-processors-toc-heading" className="lg-index lg-index--nested">
+                        <h2 id="sub-processors-toc-heading" className="lg-index-title">On this page</h2>
+                        <ol className="lg-index-list">
+                            {SUB_PROCESSOR_SECTIONS.map((s) => (
+                                <li key={s.id}>
+                                    <a href={`#${s.id}`} className="lg-index-link"><IndexLabel title={s.title} /></a>
+                                    {s.id === 'active-sub-processors' ? (
+                                        <ul className="lg-index-sub">
+                                            {SUB_PROCESSORS.map((sp) => (
+                                                <li key={sp.name}>
+                                                    <a href={`#${vendorId(sp.name)}`} className="lg-index-link"><IndexLabel title={sp.name} /></a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : null}
+                                </li>
+                            ))}
+                        </ol>
+                    </nav>
 
-                <h2 style={h2Style}>Active sub-processors</h2>
+                    <article className="lg-prose">
+                        <p>
+                            {brand.name} is operated by <strong>{brand.legal.entityName}</strong> ({brand.legal.address}). To operate the service,
+                            {' '}{brand.legal.entityName} engages a small set of third-party service providers (&quot;sub-processors&quot;).
+                            Each sub-processor receives only the data necessary for its specific function and is bound by a Data
+                            Processing Agreement that mirrors the protections in our{' '}
+                            <Link href="/privacy">Privacy Policy</Link>.
+                        </p>
+                        <p>
+                            We notify customers of material changes to this list at least 30 days before they take effect, via
+                            a banner on this page and (for active employer accounts) an email to the billing contact.
+                        </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    {SUB_PROCESSORS.map((sp) => (
-                        <section
-                            key={sp.name}
-                            style={{
-                                ...clayCard,
-                                padding: '24px',
-                                boxShadow: 'inset 1px 1px 2px rgba(255,255,255,0.6), 0 1px 3px rgba(0,0,0,0.04)',
-                            }}
-                        >
-                            <h3 style={h3Style}>{sp.name}</h3>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginTop: '12px' }}>
-                                <div>
-                                    <div style={labelStyle}>Purpose</div>
-                                    <div style={valueStyle}>{sp.purpose}</div>
-                                </div>
-                                <div>
-                                    <div style={labelStyle}>Data shared</div>
-                                    <div style={valueStyle}>{sp.dataShared}</div>
-                                </div>
-                                <div>
-                                    <div style={labelStyle}>Processing location</div>
-                                    <div style={valueStyle}>{sp.location}</div>
-                                </div>
-                                <div>
-                                    <div style={labelStyle}>Transfer mechanism</div>
-                                    <div style={valueStyle}>{sp.transferMechanism}</div>
-                                </div>
-                            </div>
-                            <div style={{ display: 'flex', gap: '16px', marginTop: '16px', flexWrap: 'wrap' }}>
-                                <a href={sp.dpa} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', color: '#1D4ED8', fontWeight: 600 }}>
-                                    DPA →
-                                </a>
-                                <a href={sp.privacyUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', color: '#1D4ED8', fontWeight: 600 }}>
-                                    Privacy policy →
-                                </a>
-                            </div>
-                        </section>
-                    ))}
+                        <h2 id="active-sub-processors">Active sub-processors</h2>
+
+                        {/* One ruled entry per vendor: its facts in two columns, then its two documents */}
+                        <div className="lg-vendors">
+                            {SUB_PROCESSORS.map((sp) => (
+                                <section key={sp.name} id={vendorId(sp.name)} className="lg-vendor">
+                                    <h3 className="lg-vendor-name">{sp.name}</h3>
+                                    <dl className="lg-facts">
+                                        <div>
+                                            <dt>Purpose</dt>
+                                            <dd>{sp.purpose}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Data shared</dt>
+                                            <dd>{sp.dataShared}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Processing location</dt>
+                                            <dd>{sp.location}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Transfer mechanism</dt>
+                                            <dd>{sp.transferMechanism}</dd>
+                                        </div>
+                                    </dl>
+                                    <div className="lg-pills">
+                                        <a href={sp.dpa} target="_blank" rel="noopener noreferrer" className="lg-pill">
+                                            DPA
+                                            <span className="lg-pill-go" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2.2} /></span>
+                                        </a>
+                                        <a href={sp.privacyUrl} target="_blank" rel="noopener noreferrer" className="lg-pill">
+                                            Privacy policy
+                                            <span className="lg-pill-go" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2.2} /></span>
+                                        </a>
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
+
+                        <h2 id="cross-border-transfers">Cross-border transfers</h2>
+                        <p>
+                            Several of our sub-processors are based in the United States. Where personal data of residents of
+                            the European Economic Area, the United Kingdom, or Switzerland is transferred outside its country
+                            of origin, the transfer is governed by the European Commission&apos;s Standard Contractual Clauses
+                            (SCCs) included in each sub-processor&apos;s DPA, supplemented by additional safeguards (encryption
+                            in transit and at rest, IP anonymization for analytics, and access controls).
+                        </p>
+                    </article>
                 </div>
+            </div>
 
-                <h2 style={h2Style}>Cross-border transfers</h2>
-                <p style={pStyle}>
-                    Several of our sub-processors are based in the United States. Where personal data of residents of
-                    the European Economic Area, the United Kingdom, or Switzerland is transferred outside its country
-                    of origin, the transfer is governed by the European Commission&apos;s Standard Contractual Clauses
-                    (SCCs) included in each sub-processor&apos;s DPA, supplemented by additional safeguards (encryption
-                    in transit and at rest, IP anonymization for analytics, and access controls).
-                </p>
-
-                <h2 style={h2Style}>Questions or DPA requests</h2>
-                <p style={pStyle}>
+            {/* Questions and DPA requests, on their own ground */}
+            <LegalEnd ground="blush" icon={<BerryIcon name="message" size={80} />} titleId="questions-or-dpa-requests" title={<>Questions or DPA <em>requests</em></>}>
+                <p>
                     If you are an employer customer and need a counter-signed Data Processing Addendum, or if you have
                     any questions about this list, contact{' '}
-                    <a href={`mailto:${brand.email.privacy}`} style={{ color: '#1D4ED8', textDecoration: 'underline' }}>
+                    <a href={`mailto:${brand.email.privacy}`}>
                         {brand.email.privacy}
                     </a>.
                 </p>
-            </article>
-        </div>
+            </LegalEnd>
+        </>
     );
 }
