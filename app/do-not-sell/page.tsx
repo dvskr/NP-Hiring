@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import BerryIconSvg from '@/components/berry/BerryIconSvg';
 import { scale } from '@/components/berry/icons/core';
-import { key as keyIcon } from '@/components/berry/icons/general';
+import { consent } from '@/components/berry/icons/general';
 import { LegalEnd, LegalHero } from '@/components/legal/LegalKit';
 import { denyAllConsent, updateConsentByCategories } from '@/lib/analytics';
 import {
@@ -47,7 +47,7 @@ export default function DoNotSellPage() {
 
     return (
         <>
-            <LegalHero icon={<BerryIconSvg size={120}>{keyIcon}</BerryIconSvg>} mat="rose" shape="arch">
+            <LegalHero icon={<BerryIconSvg size={120}>{consent}</BerryIconSvg>} mat="rose" shape="arch">
                 <h1 className="lg-h1 lg-h1--long">
                     Do Not Sell or Share My Personal <em>Information</em>
                 </h1>

@@ -94,6 +94,9 @@ const DRAWINGS = {
     'heart-pulse': general.heartPulse,
     eye: general.eye,
     cursor: general.cursor,
+    embed: general.embed,
+    bug: general.bug,
+    consent: general.consent,
 } as const satisfies Record<string, ReactNode>;
 
 export type BerryIconName = keyof typeof DRAWINGS;

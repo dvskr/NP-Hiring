@@ -728,7 +728,7 @@ export default async function ForProgramsPage() {
               Live Preview
             </p>
             <div className="fp-demo__mark" data-phone-hide="">
-              <BerryIcon name="cursor" size={120} />
+              <BerryIcon name="embed" size={120} />
             </div>
           </FpReveal>
           <FpReveal className="fp-demo__panel" delay={0.1}>

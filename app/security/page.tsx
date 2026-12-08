@@ -235,7 +235,7 @@ export default function SecurityPage() {
             </div>
 
             {/* How to report a vulnerability, and the two addresses, on their own ground */}
-            <LegalEnd ground="leaf-tint" icon={<BerryIcon name="search" size={80} />} titleId="reporting-a-vulnerability" title={<>Reporting a <em>vulnerability</em></>}>
+            <LegalEnd ground="leaf-tint" icon={<BerryIcon name="bug" size={80} />} titleId="reporting-a-vulnerability" title={<>Reporting a <em>vulnerability</em></>}>
                 <p>
                     If you believe you have found a security vulnerability, please email{' '}
                     <a href={`mailto:${brand.email.security}`}>

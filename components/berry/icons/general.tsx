@@ -488,3 +488,37 @@ export const cursor: ReactNode = (
         <path d="M21.900 11.400 20.200 6.700M18.400 15 13.700 13.200" />
     </>
 );
+
+export const embed: ReactNode = (
+    <>
+        <path className="bi-w" d="M9 33C9 19 20 8 33 9s22 10 22 23-9 24-23 24S9 46 9 33z" />
+        <rect className="bi-f" x="8" y="14" width="48" height="36" rx="5" />
+        <path className="bi-p" d="M8 24v-5a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v5z" />
+        <circle className="bi-k" cx="14.500" cy="19" r="1.100" />
+        <circle className="bi-k" cx="21" cy="19" r="1.100" />
+        <circle className="bi-k" cx="27.500" cy="19" r="1.100" />
+        <path d="M24 31 18 37l6 6M40 31l6 6-6 6M35 29l-6 16" />
+    </>
+);
+
+export const bug: ReactNode = (
+    <>
+        <path className="bi-w" d="M10 34c-1-14 9-25 22-25s24 9 23 23-10 23-23 23-21-8-22-21z" />
+        <path d="M29 16.500c-.8-3-2.500-5.200-5-6.500M35 16.500c.8-3 2.500-5.200 5-6.500" />
+        <path d="M18 30 12.500 26.800M16 38h-6.500M18 46l-5.500 3.200M46 30l5.500-3.200M48 38h6.500M46 46l5.500 3.200" />
+        <circle className="bi-i" cx="32" cy="21" r="6.500" />
+        <circle className="bi-p" cx="32" cy="38" r="16" />
+        <path d="M32 22v32" />
+        <path className="bi-k" d="M21.200 36.100a11 11 0 0 1 5.300-7.600" />
+    </>
+);
+
+export const consent: ReactNode = (
+    <>
+        <path className="bi-w" d="M8 30c1-13 12-21 25-20s23 9 22 22-11 23-24 23S7 44 8 30z" />
+        <circle className="bi-f" cx="23" cy="18" r="7" />
+        <path className="bi-t" d="M8 45v-1.500c0-8.500 6.500-14.500 15-14.500s15 6 15 14.500V45z" />
+        <rect className="bi-p" x="25" y="35" width="32" height="19" rx="9.500" />
+        <circle className="bi-f" cx="47.500" cy="44.500" r="6" />
+    </>
+);
