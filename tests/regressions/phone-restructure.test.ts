@@ -337,11 +337,10 @@ describe('big decorative pictures are left out on a phone', () => {
     // the 1 pixel hint sends a phone the smallest copy. Wide screens keep the
     // size the picture is drawn at. (/contact now leads with the trust page
     // hero, whose wall and picture tests/regressions/trust-pages-design.test.ts
-    // pins the same way.)
+    // pins the same way; /privacy and /terms now lead with an icon on a mat and
+    // carry no hero picture, tests/regressions/legal-pages-design.test.ts.)
     it.each([
-        ['app/faq/page.tsx', '280px'],
-        ['app/privacy/page.tsx', '140px'],
-        ['app/terms/page.tsx', '140px'],
+        ['app/faq/page.tsx', '460px'],
     ])('%s: the hero picture is left out on a phone and sends it the smallest copy', (rel, wide) => {
         const code = readCode(rel);
         const frameAt = code.indexOf(`<div data-phone-hide="" style={{ display: 'flex', justifyContent: 'center' }}>`);
