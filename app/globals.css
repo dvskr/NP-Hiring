@@ -812,10 +812,13 @@ html:not([data-scroll-behavior]) {
   overflow: hidden !important;
 }
 
-/* ===== INPUT COLORS (theme-aware) ===== */
-input:not([type="checkbox"]):not([type="radio"]),
-textarea,
-select {
+/* ===== INPUT COLORS (theme-aware) =====
+   A Berry field (.be-input) sets its own text colour: this rule weighs two
+   attribute tests and an element, more than the field's single class, so it
+   would type the field's text in slate. */
+input:not([type="checkbox"]):not([type="radio"]):not(.be-input),
+textarea:not(.be-input),
+select:not(.be-input) {
   color: var(--input-text);
 }
 
@@ -826,9 +829,9 @@ select::placeholder {
   opacity: 1;
 }
 
-input:focus:not([type="checkbox"]):not([type="radio"]),
-textarea:focus,
-select:focus {
+input:focus:not([type="checkbox"]):not([type="radio"]):not(.be-input),
+textarea:focus:not(.be-input),
+select:focus:not(.be-input) {
   color: var(--input-text);
 }
 

@@ -25,6 +25,17 @@
  *      region is named and focusable for large text sizes.
  *   7. The "Other sources" links on /salary-guide differed from the sentence
  *      around them by colour alone; they are underlined.
+ *   8. The site's two global field rules (INPUT STANDARDIZATION and INPUT
+ *      COLORS in app/globals.css) weigh more than the one class a Berry field
+ *      styles itself with, so the contact, legal, alerts and guide forms
+ *      showed grey boxes typed in slate. Both rules skip a field that carries
+ *      be-input.
+ *   9. Below 768px the main column padded its foot for the phone's bottom
+ *      bar although the site footer clears that bar itself, so a cream strip
+ *      sat between every page's last band and the footer. The column drops
+ *      that padding when the footer follows it.
+ *  10. The trust pages' last band runs under the footer's rounded corners at
+ *      every width, as the home page's does, not from 768px up only.
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -170,5 +181,50 @@ describe('the advertised pay tables on /salary-guide', () => {
 
     it('underline the source links, so they do not rely on colour alone', () => {
         expect(readCode('app/salary-guide/salary-guide.css')).toMatch(/\.sgx-sources a \{[^}]*text-decoration: underline;/);
+    });
+});
+
+describe('a Berry field keeps its own look', () => {
+    const rules = cssRules(readCode('app/globals.css')).filter((r) => r.within.length === 0);
+    const FIELD = /^(input|textarea|select)\b/;
+    const PAINTS = /(^|[;{\s])(color|background(-color)?|border(-color)?|box-shadow)\s*:/;
+    // A selector that names a class of its own (outside :not) reaches that
+    // class only. The generic field selectors are the ones that catch a Berry
+    // field, and each of them outweighs the field's single class.
+    const generic = (s: string) => FIELD.test(s) && !s.includes('::') && !/\.[A-Za-z]/.test(s.replace(/:not\([^)]*\)/g, ''));
+    const painting = rules.filter((r) => PAINTS.test(r.body)).flatMap((r) => r.selectors.filter(generic));
+
+    it('finds the global field rules (the scan is not vacuous)', () => {
+        expect(painting).toContain('textarea:not(.be-input)');
+        expect(painting).toContain('input:not([type="checkbox"]):not([type="radio"]):not(.be-input)');
+        expect(painting.length).toBeGreaterThanOrEqual(12);
+    });
+
+    it('leaves out every field that carries be-input', () => {
+        expect(painting.filter((s) => !s.includes(':not(.be-input)'))).toEqual([]);
+    });
+});
+
+describe("a page's last band meets the footer", () => {
+    it('on a phone: the main column drops its foot padding when the site footer follows it', () => {
+        const strip = cssRules(readCode('app/globals.css')).find((r) => r.selectors.includes('#main-content:has(~ .site-footer)'));
+        expect(strip?.within).toEqual(['@media (max-width: 767.98px)']);
+        expect(strip?.body).toMatch(/padding-bottom:\s*0;/);
+        expect(readCode('components/MainContent.tsx')).toContain('<main id="main-content"');
+        const footer = readCode('components/Footer.tsx');
+        expect(footer).toContain('className="site-footer"');
+        // The footer clears the phone's bottom bar itself.
+        expect(footer).toContain("paddingBottom: 'calc(24px + var(--bottom-nav-h, 0px))'");
+    });
+
+    it('on the trust pages: the footer rises over the last band at every width', () => {
+        const ts = readCode('components/trust/trust-styles.ts');
+        const rules = cssRules(/export const TRUST_BASE_CSS = `([\s\S]*?)`;/.exec(ts)?.[1] ?? '');
+        const pull = rules.find((r) => r.selectors.includes(':root:has(.tr-last)'));
+        const pad = rules.find((r) => r.selectors.includes('.tr-last'));
+        expect(pull?.within).toEqual([]);
+        expect(pull?.body).toMatch(/--site-footer-pull:\s*-48px;/);
+        expect(pad?.within).toEqual([]);
+        expect(pad?.body).toMatch(/padding-bottom:\s*calc\(var\(--be-band-pad-y\) \+ 48px\);/);
     });
 });
