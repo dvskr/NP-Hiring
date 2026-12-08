@@ -168,27 +168,37 @@ export interface RelatedItem {
     readonly description?: string;
 }
 
-/** Keep reading: the heading on the left, ruled rows with an arrow in a circle on the right. */
-export function RelatedBand({ heading, items, children }: { heading: ReactNode; items: readonly RelatedItem[]; children?: ReactNode }) {
+/** One ruled row: the title, a line under it and the arrow in a circle. */
+export function RelatedRow({ href, title, description }: RelatedItem) {
+    return (
+        <li>
+            <Link href={href} className="rl-row">
+                <div>
+                    <h3 className="rl-row-t">{title}</h3>
+                    {description && <p className="rl-row-d">{description}</p>}
+                </div>
+                <Go />
+            </Link>
+        </li>
+    );
+}
+
+/**
+ * Keep reading: the heading on the left (with anything in `aside` under it,
+ * such as the guides store card), ruled rows on the right. Rows come from
+ * `items`, then from any RelatedRow children.
+ */
+export function RelatedBand({ heading, items = [], aside, children }: { heading: ReactNode; items?: readonly RelatedItem[]; aside?: ReactNode; children?: ReactNode }) {
     return (
         <section className="rl-band rl-g-leaf" aria-label="Related guides">
             <div className="rl-in rl-rel-in">
                 <div className="rl-head">
                     <h2 className="rl-h2">{heading}</h2>
-                    {children}
+                    {aside}
                 </div>
                 <ul className="rl-rel-list">
-                    {items.map((item) => (
-                        <li key={item.href}>
-                            <Link href={item.href} className="rl-row">
-                                <div>
-                                    <h3 className="rl-row-t">{item.title}</h3>
-                                    {item.description && <p className="rl-row-d">{item.description}</p>}
-                                </div>
-                                <Go />
-                            </Link>
-                        </li>
-                    ))}
+                    {items.map((item) => <RelatedRow key={item.href} {...item} />)}
+                    {children}
                 </ul>
             </div>
         </section>

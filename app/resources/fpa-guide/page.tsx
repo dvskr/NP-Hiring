@@ -513,14 +513,18 @@ export default function FPAGuidePage() {
       {/* Related Resources — P2 #22: the /resources guide cluster now
           cross-links in all directions from every member page. The guides
           store card sits under the heading. */}
-      <RelatedBand heading={<>Keep <em>reading</em></>} items={RELATED_GUIDES}>
-        <GuidePromo
-          slug="first-year-playbook"
-          heading="Working through transition hours or a collaborative agreement?"
-          pitch="Practice authority, transition hours and a five-year plan, with a full chapter on collaborative agreements."
-          variant="sticker"
-        />
-      </RelatedBand>
+      <RelatedBand
+        heading={<>Keep <em>reading</em></>}
+        items={RELATED_GUIDES}
+        aside={
+          <GuidePromo
+            slug="first-year-playbook"
+            heading="Working through transition hours or a collaborative agreement?"
+            pitch="Practice authority, transition hours and a five-year plan, with a full chapter on collaborative agreements."
+            variant="sticker"
+          />
+        }
+      />
 
       {/* CTA */}
       <BerryCta

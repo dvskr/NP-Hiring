@@ -1,9 +1,11 @@
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Building2, DollarSign, FileText, CheckCircle, Shield, Users, BookOpen, Landmark } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import GuidePromo from '@/components/guides/GuidePromo';
+import BerryIcon from '@/components/berry/BerryIcon';
+import { FaqMark, HeroWall, RelatedBand, RelatedRow, Tick, type WallArt } from '@/app/resources/read-kit';
+import { READ_CSS } from '@/app/resources/read-kit-css';
 import { getStatesByAuthority } from '@/lib/state-practice-authority';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 // P6 #10: this guide carried Article JSON-LD + a review stamp but no
@@ -19,6 +21,18 @@ import { mayLinkLanding } from '@/lib/pseo/live-landing-links';
 export const revalidate = 3600;
 
 const PRIVATE_PRACTICE_JOBS = '/jobs/private-practice';
+
+/**
+ * Berry Editorial (2026-12-08): the page reads as a long read in bands
+ * (app/resources/read-kit-css.ts). The hero arch holds the private practice
+ * scene, the page's LCP picture, so it says what it shows.
+ */
+const HERO_ART: WallArt = {
+  kind: 'scene',
+  src: '/images/berry/scenes/private-practice.webp',
+  alt: 'Watercolour of a clinician writing notes at a wooden desk in a quiet office, an armchair and a potted plant beside her',
+  round: 'startup-checklist',
+};
 
 // Editorial review constants — bump LAST_REVIEWED on each pass so Article
 // dateModified reflects real freshness, not the original publish date.
@@ -175,7 +189,7 @@ export default async function PrivatePracticeGuidePage() {
     {
       number: 1,
       title: 'Verify Your State Requirements',
-      icon: Shield,
+      icon: 'practice-authority' as const,
       // Tier-level copy only (same rule as the TIER COPY RULE block in
       // app/resources/fpa-guide/page.tsx): what AANP's classification means
       // and that states inside a tier differ, never a per-state rule read
@@ -190,7 +204,7 @@ export default async function PrivatePracticeGuidePage() {
     {
       number: 2,
       title: 'Form Your Business Entity',
-      icon: Landmark,
+      icon: 'building' as const,
       content: `Most ${brand.niche.short}s choose a Professional Limited Liability Company (PLLC) for liability protection and tax flexibility. Key steps: choose a business name, file with your Secretary of State, get an EIN from the IRS (free), and open a business bank account before any patient revenue lands.`,
       details: [
         'LLC/PLLC: the usual choice for solo practitioners. Formation fees are set per state, so check your Secretary of State fee schedule rather than budgeting a national average',
@@ -202,7 +216,7 @@ export default async function PrivatePracticeGuidePage() {
     {
       number: 3,
       title: 'Get Insurance Credentialing',
-      icon: FileText,
+      icon: 'credentialing-timeline' as const,
       content: 'Insurance credentialing allows you to bill insurance companies directly. This process takes 90 to 180 days, so start early.',
       details: [
         'Create your CAQH ProView profile (universal credentialing application)',
@@ -215,7 +229,7 @@ export default async function PrivatePracticeGuidePage() {
     {
       number: 4,
       title: 'Set Up Your EHR & Billing',
-      icon: BookOpen,
+      icon: 'em-coding' as const,
       content: `Choose an EHR (Electronic Health Records) system with integrated billing. Popular options for ${brand.niche.short} private practices include:`,
       details: [
         'SimplePractice: popular for solo and telehealth practices',
@@ -228,7 +242,7 @@ export default async function PrivatePracticeGuidePage() {
     {
       number: 5,
       title: 'Secure Malpractice Insurance',
-      icon: Shield,
+      icon: 'tail-coverage' as const,
       content: `Individual malpractice (professional liability) insurance is essential. Most private practice ${brand.niche.short}s need:`,
       details: [
         'Prefer an occurrence-based policy over claims-made: it covers incidents that happened during the policy period even after you cancel, so you do not need to buy tail coverage later',
@@ -241,7 +255,7 @@ export default async function PrivatePracticeGuidePage() {
     {
       number: 6,
       title: 'Launch & Build Your Caseload',
-      icon: Users,
+      icon: 'rocket' as const,
       content: `Plan on several months to fill a schedule. The revenue model below assumes ${PRACTICE_SCENARIOS[1].visitsPerWeek.min} to ${PRACTICE_SCENARIOS[1].visitsPerWeek.max} visits a week at full-time capacity. That is the number every projection depends on, so track it weekly from day one.`,
       details: [
         'Create a professional website with online scheduling',
@@ -277,7 +291,8 @@ export default async function PrivatePracticeGuidePage() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="rl-page">
+      <style>{READ_CSS}</style>
       <BreadcrumbSchema items={[
         { name: "Home", url: brand.baseUrl },
         { name: "Resources", url: `${brand.baseUrl}/resources` },
@@ -338,195 +353,196 @@ export default async function PrivatePracticeGuidePage() {
         }}
       />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-pink-700 to-emerald-600 text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <Building2 className="w-8 h-8" />
-            </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
+      {/* Hero: the words and three figures on cream, the private practice
+          scene in the arch beside them. */}
+      <section className="rl-hero">
+        <div className="rl-hero-in">
+          <div className="rl-hero-words">
+            <h1 className="rl-h1">
               How to Start an {brand.niche.short} Private Practice
             </h1>
-            <p className="text-sm text-pink-200 text-center mt-2 mb-4">
+            <p className="rl-answer">
+              From LLC formation to a full caseload: everything you need to launch your {brand.niche.short} practice
+            </p>
+            {/* Headline figure is the MODELLED full-time telehealth gross
+                band, computed from PRACTICE_MODEL — not an earnings claim. */}
+            <ul className="rl-figs">
+              <li>
+                <span className="rl-fig-v">{HEADLINE_GROSS}</span>
+                <span className="rl-fig-l">Modelled full-time gross</span>
+              </li>
+              <li className="is-plum">
+                <span className="rl-fig-v">6 to 12 mo</span>
+                <span className="rl-fig-l">Typical ramp to a full caseload</span>
+              </li>
+              <li className="is-leaf">
+                <span className="rl-fig-v">{FULL_PRACTICE_STATE_COUNT} + DC</span>
+                <span className="rl-fig-l">Full Practice Authority states</span>
+              </li>
+            </ul>
+            <p className="rl-updated">
               {/* Audit P0 #23: render the real review date (same constant the
                   Article schema emits) — never render time, which fabricated
                   freshness and contradicted dateModified. */}
               Last Updated: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
             </p>
-            <p className="text-lg md:text-xl text-pink-100 mb-6">
-              From LLC formation to a full caseload: everything you need to launch your {brand.niche.short} practice
-            </p>
-            <div className="flex flex-wrap justify-center gap-6 md:gap-8 mt-8">
-              {/* Headline figure is the MODELLED full-time telehealth gross
-                  band, computed from PRACTICE_MODEL — not an earnings claim. */}
-              <div className="text-center">
-                <div className="text-3xl font-bold">{HEADLINE_GROSS}</div>
-                <div className="text-sm text-pink-100">Modelled full-time gross</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold">6 to 12 mo</div>
-                <div className="text-sm text-pink-100">Typical ramp to a full caseload</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold">{FULL_PRACTICE_STATE_COUNT} + DC</div>
-                <div className="text-sm text-pink-100">Full Practice Authority states</div>
-              </div>
+            {/* P6 #10: visible review-status byline — renders the honest
+                editorial-team state while brand.editorial.reviewer is null,
+                the named credentialed reviewer once contracted. */}
+            <div className="rl-byline">
+              <EditorialByline variant="hero" />
             </div>
           </div>
+          <HeroWall art={HERO_ART} tone="leaf" />
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-4xl mx-auto">
-
-          {/* P6 #10: visible review-status byline — renders the honest
-              editorial-team state while brand.editorial.reviewer is null,
-              the named credentialed reviewer once contracted. */}
-          <div className="mb-8">
-            <EditorialByline variant="hero" />
-          </div>
-
-          {/* Step-by-Step Guide */}
-          <div className="space-y-6 mb-12">
+      {/* Step-by-Step Guide: a route of six stones, a dotted path from each
+          to the next, and the step beside it with its own drawing. */}
+      <div className="rl-band rl-g-white">
+        <div className="rl-in">
+          <ol className="rl-route">
             {steps.map((step) => (
-              <div key={step.number} className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                <div className="icon-section flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-pink-700 text-white flex items-center justify-center font-bold text-lg">
-                    {step.number}
-                  </div>
-                  <div className="flex-1">
-                    <h2 className="text-xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+              <li key={step.number} id={`step-${step.number}`} className="rl-stop">
+                <span className="rl-stone">{step.number}</span>
+                <div className="rl-stop-body">
+                  <div className="rl-stop-head">
+                    <h2 className="rl-stop-h">
                       {step.title}
                     </h2>
-                    <p className="mb-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                      {step.content}
-                    </p>
-                    {step.details && (
-                      <ul className="space-y-2">
-                        {step.details.map((detail, idx) => (
-                          <li key={idx} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                            <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
-                            <span>{detail}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {step.link && (
-                      <Link href={step.link.href} className="inline-block mt-3 text-sm font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
-                        {step.link.text}
-                      </Link>
-                    )}
+                    <span className="rl-stop-ico"><BerryIcon name={step.icon} size={64} /></span>
                   </div>
+                  <p className="rl-p">
+                    {step.content}
+                  </p>
+                  {step.details && (
+                    <ul className="rl-checks">
+                      {step.details.map((detail, idx) => (
+                        <li key={idx}>
+                          <Tick />
+                          <span>{detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {step.link && (
+                    <Link href={step.link.href} className="rl-pill">
+                      {step.link.text}
+                    </Link>
+                  )}
                 </div>
-              </div>
+              </li>
             ))}
+          </ol>
+        </div>
+      </div>
+
+      {/* Income Projections */}
+      <section id="revenue-model" aria-labelledby="revenue-model-heading" className="rl-band rl-sec rl-g-blush">
+        <div className="rl-in rl-sec-in">
+          <div className="rl-rail" aria-hidden="true">
+            <span className="rl-ico"><BerryIcon name="practice-revenue" size={96} /></span>
           </div>
-
-          {/* Income Projections */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <div className="flex items-center gap-3 mb-4">
-                <DollarSign className="h-6 w-6" style={{ color: 'var(--color-primary)' }} />
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Revenue Model</h2>
-              </div>
-
+          <div className="rl-main">
+            <h2 id="revenue-model-heading" className="rl-h2">Revenue <em>Model</em></h2>
+            <div className="rl-read">
               {/* Assumptions render ABOVE the table because every number in
                   it is computed from them (P2 #22). */}
-              <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                <h3 className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>What this model assumes</h3>
-                <ul className="text-xs space-y-1" style={{ color: 'var(--text-secondary)' }}>
+              <div className="rl-note">
+                <h3 className="rl-note-h">What this model assumes</h3>
+                <ul className="rl-ruled">
                   <li><strong>Gross collections = visits per week × {PRACTICE_MODEL.workingWeeksPerYear} working weeks × amount collected per visit.</strong> {PRACTICE_MODEL.workingWeeksPerYear} weeks leaves roughly six for holidays, vacation, and admin days.</li>
                   <li>Collections of <strong>${PRACTICE_MODEL.insuranceCollectedPerVisit} per visit</strong> on an insurance panel and <strong>${PRACTICE_MODEL.cashCollectedPerVisit} per visit</strong> cash-pay are planning inputs, not contracted rates. Replace them with your own payer contracts.</li>
                   <li>Net is collections less overhead. Each net band pairs the <em>lowest</em> volume with the <em>highest</em> overhead and vice versa, so it brackets outcomes rather than stacking best cases.</li>
-                  <li>Net is <strong>before</strong> self-employment tax and income tax. A practice owner is a contractor for tax purposes. See the <Link href="/resources/1099-vs-w2" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>1099 vs W2 guide</Link> for what comes off next.</li>
+                  <li>Net is <strong>before</strong> self-employment tax and income tax. A practice owner is a contractor for tax purposes. See the <Link href="/resources/1099-vs-w2" className="rl-a">1099 vs W2 guide</Link> for what comes off next.</li>
                   <li>This is a model you can re-run with your own inputs, not a survey of what practices earn.</li>
                 </ul>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="phone-stack w-full text-sm">
+              <div className="rl-table-box overflow-x-auto">
+                <table className="phone-stack phone-stack-flush rl-table">
                   <caption className="sr-only">
                     Modelled gross collections and net income by practice scenario, computed from the stated visit-volume, per-visit collection, and overhead assumptions.
                   </caption>
                   <thead>
-                    <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
-                      <th scope="col" className="text-left py-3 pr-4 font-semibold" style={{ color: 'var(--text-primary)' }}>Scenario</th>
-                      <th scope="col" className="text-right py-3 px-4 font-semibold" style={{ color: 'var(--text-primary)' }}>Visits/week</th>
-                      <th scope="col" className="text-right py-3 px-4 font-semibold" style={{ color: 'var(--text-primary)' }}>Gross collections</th>
-                      <th scope="col" className="text-right py-3 px-4 font-semibold" style={{ color: 'var(--text-primary)' }}>Overhead</th>
-                      <th scope="col" className="text-right py-3 pl-4 font-semibold" style={{ color: 'var(--color-primary)' }}>Net before tax</th>
+                    <tr>
+                      <th scope="col">Scenario</th>
+                      <th scope="col" className="is-num">Visits/week</th>
+                      <th scope="col" className="is-num">Gross collections</th>
+                      <th scope="col" className="is-num">Overhead</th>
+                      <th scope="col" className="is-num is-key">Net before tax</th>
                     </tr>
                   </thead>
-                  <tbody style={{ color: 'var(--text-secondary)' }}>
-                    {SCENARIO_ROWS.map((row, idx) => (
-                      <tr key={row.label} style={idx < SCENARIO_ROWS.length - 1 ? { borderBottom: '1px solid var(--border-color)' } : undefined}>
-                        <th scope="row" className="py-3 pr-4 font-medium text-left" style={{ color: 'var(--text-primary)' }}>{row.label}</th>
-                        <td data-label="Visits/week" className="py-3 px-4 text-right">{row.visits}</td>
-                        <td data-label="Gross collections" className="py-3 px-4 text-right">{row.gross}</td>
-                        <td data-label="Overhead" className="py-3 px-4 text-right">{row.overhead}</td>
-                        <td data-label="Net before tax" className="py-3 pl-4 text-right font-semibold" style={{ color: 'var(--color-primary)' }}>{row.net}</td>
+                  <tbody>
+                    {SCENARIO_ROWS.map((row) => (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        <td data-label="Visits/week" className="is-num">{row.visits}</td>
+                        <td data-label="Gross collections" className="is-num">{row.gross}</td>
+                        <td data-label="Overhead" className="is-num">{row.overhead}</td>
+                        <td data-label="Net before tax" className="is-num is-key">{row.net}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs mt-4" style={{ color: 'var(--text-tertiary)' }}>
-                For comparison, the national median annual wage for employed {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}), with malpractice, health coverage, and payroll taxes largely handled by an employer. Our <Link href="/salary-guide" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>salary guide</Link> computes state-level averages from live postings.
+              <p className="rl-caption">
+                For comparison, the national median annual wage for employed {brand.niche.descriptor}s is {STAT_SOURCES.npMedianWageBls.formatted} ({STAT_SOURCES.npMedianWageBls.source}), with malpractice, health coverage, and payroll taxes largely handled by an employer. Our <Link href="/salary-guide" className="rl-a">salary guide</Link> computes state-level averages from live postings.
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* FAQ Section */}
-          <div className="mb-8 md:mb-12">
-            <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Private Practice FAQs</h2>
-              {ppFaqs.map((faq, idx) => (
-                <div key={idx} className="mb-6 last:mb-0">
-                  <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{faq.question}</h3>
-                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{faq.answer}</p>
-                </div>
-              ))}
+      {/* FAQ Section: native details, so every answer stays in the page's
+          HTML and the visible questions match the FAQPage JSON-LD. The first
+          is open on a wide screen; data-phone-fold closes it on a phone. */}
+      <section id="faq" aria-labelledby="faq-heading" className="rl-band rl-g-cream">
+        <div className="rl-in rl-faq-in">
+          <div className="rl-faq-side">
+            <h2 id="faq-heading" className="rl-h2">Private Practice <em>FAQs</em></h2>
+            <div className="rl-bubble" aria-hidden="true">
+              <BerryIcon name="question" size={120} />
             </div>
           </div>
+          <div className="rl-faq-list">
+            {ppFaqs.map((faq, idx) => (
+              <details key={idx} className="rl-q" open={idx === 0} data-phone-fold="">
+                <summary>
+                  <h3 data-faq-question="" className="rl-q-t">{faq.question}</h3>
+                  <FaqMark />
+                </summary>
+                <p data-faq-answer="" className="rl-q-a">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* Related Resources — P2 #22: full cross-linking across the
+          /resources guide cluster plus the salary guide, as ruled rows on
+          leaf tint, with the guides store card under the heading. */}
+      <RelatedBand
+        heading={<>Keep <em>reading</em></>}
+        aside={
           <GuidePromo
             slug="launch-your-practice"
             heading="Ready to open your own practice?"
             pitch="A 120-day launch timeline with the forms, costs, billing codes and templates for each step, from choosing your entity to your first claim."
-            style={{ marginBottom: '32px' }}
+            variant="sticker"
           />
-
-          {/* Related Resources — P2 #22: full cross-linking across the
-              /resources guide cluster plus the salary guide. */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-            {/* CQ-13: /scope-of-practice is the state by state reference;
-                /resources/fpa-guide explains the concept. */}
-            <Link href="/scope-of-practice" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Scope of practice by state</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Your state&apos;s practice rule and any transition period. Check this before anything else.</p>
-            </Link>
-            <Link href="/resources/fpa-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Full Practice Authority guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>What full practice authority means, and how the three AANP classifications differ.</p>
-            </Link>
-            <Link href="/resources/1099-vs-w2" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>1099 vs W2 guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Self-employment tax, deductions, and retirement capacity: what comes off your net.</p>
-            </Link>
-            <Link href="/salary-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-              <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} salary guide</h3>
-              <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>What employed roles pay in your state: the opportunity cost of going independent.</p>
-            </Link>
-            {showPracticeJobs && (
-              <Link href={PRIVATE_PRACTICE_JOBS} className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Private practice jobs</h3>
-                <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Browse private practice {brand.niche.short} positions.</p>
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
+        }
+      >
+        {/* CQ-13: /scope-of-practice is the state by state reference;
+            /resources/fpa-guide explains the concept. */}
+        <RelatedRow href="/scope-of-practice" title="Scope of practice by state" description="Your state's practice rule and any transition period. Check this before anything else." />
+        <RelatedRow href="/resources/fpa-guide" title="Full Practice Authority guide" description="What full practice authority means, and how the three AANP classifications differ." />
+        <RelatedRow href="/resources/1099-vs-w2" title="1099 vs W2 guide" description="Self-employment tax, deductions, and retirement capacity: what comes off your net." />
+        <RelatedRow href="/salary-guide" title={`${brand.niche.short} salary guide`} description="What employed roles pay in your state: the opportunity cost of going independent." />
+        {showPracticeJobs && (
+          <RelatedRow href={PRIVATE_PRACTICE_JOBS} title="Private practice jobs" description={`Browse private practice ${brand.niche.short} positions.`} />
+        )}
+      </RelatedBand>
     </div>
   );
 }

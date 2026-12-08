@@ -510,6 +510,59 @@ export const READ_CSS = `
 .rl-figs .is-plum .rl-fig-v { color: #3A1626; }
 .rl-fig-l { font-size: 14.5px; font-weight: 600; line-height: 1.4; color: #4E3440; }
 
+/* A route of steps: a berry stone with the step's number, a dotted path down
+   to the next stone, and the step beside it with its drawing. */
+.rl-route { list-style: none; margin: 0; padding: 0; }
+.rl-stop { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: clamp(20px, 3vw, 48px); padding-bottom: clamp(40px, 4.4vw, 64px); }
+.rl-stop:last-child { padding-bottom: 0; }
+.rl-stop::after {
+    content: '';
+    position: absolute;
+    left: 34px;
+    top: 90px;
+    bottom: 12px;
+    width: 8px;
+    background-image: radial-gradient(circle, #D9839F 1.8px, transparent 2.3px);
+    background-size: 8px 12px;
+    background-repeat: repeat-y;
+    transform-origin: top center;
+}
+.rl-stop:last-child::after { display: none; }
+.rl-stone {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #B8185F;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: 34px;
+    line-height: 1;
+    box-shadow: 0 14px 28px rgba(184, 24, 95, 0.22);
+}
+.rl-stop-body { min-width: 0; max-width: 860px; }
+.rl-stop-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 8px 0 16px; }
+.rl-stop-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(28px, 2.8vw, 42px); line-height: 1.08; letter-spacing: -0.015em; color: #3A1626; text-wrap: balance; }
+.rl-stop-ico { flex: 0 0 auto; width: 92px; height: 92px; border-radius: 50%; background: #FBE3EC; display: flex; align-items: center; justify-content: center; --bi-wash: #FFFFFF; }
+.rl-stop-ico svg { width: 64px; height: 64px; }
+.rl-stop:nth-child(3n + 2) .rl-stop-ico { background: #DCEFE3; }
+.rl-stop:nth-child(3n) .rl-stop-ico { background: #FFDCC6; }
+.rl-stop-body > .rl-p, .rl-stop-body > .rl-checks { max-width: 760px; }
+.rl-stop-body > :last-child { margin-bottom: 0; }
+
+/* A ruled list in a note: hairlines between the items, no marks. */
+.rl-ruled { list-style: none; margin: 0; padding: 0; }
+.rl-ruled li { padding: 11px 0; border-top: 1px solid rgba(58, 22, 38, 0.12); font-size: 15px; line-height: 1.6; color: #4E3440; }
+.rl-ruled li:first-child { border-top: 0; padding-top: 2px; }
+.rl-ruled strong { color: #3A1626; }
+
+/* Figures in a table read right aligned; the column that matters most in berry. */
+.rl-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rl-table thead th.is-num { text-align: right; }
+.rl-table .is-key { color: #B8185F; font-weight: 700; }
+
 /* ── Questions: an open one lifts onto a white card ── */
 .rl-faq-in { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 40px clamp(40px, 6vw, 104px); }
 .rl-faq-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: clamp(26px, 2.8vw, 40px); }
@@ -757,6 +810,16 @@ export const READ_CSS = `
             animation-range: entry 20% cover 30%;
         }
         .rl-tick.is-warn circle { animation-name: rl-warn-fill; }
+        .rl-stone {
+            animation: rl-stone linear both;
+            animation-timeline: view();
+            animation-range: entry 20% cover 30%;
+        }
+        .rl-stop::after {
+            animation: rl-path linear both;
+            animation-timeline: view();
+            animation-range: entry 30% cover 55%;
+        }
         .rl-tier, .rl-sheet {
             animation: rl-rise linear both;
             animation-timeline: view();
@@ -767,6 +830,10 @@ export const READ_CSS = `
 @keyframes rl-warn-fill {
     from { fill: #F3C9D8; }
     to { fill: #9C134F; }
+}
+@keyframes rl-path {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
 }
 @keyframes rl-rise {
     from { opacity: 0; transform: translateY(26px); }
@@ -807,6 +874,11 @@ export const READ_CSS = `
     .rl-terms > div { grid-template-columns: minmax(0, 1fr); }
     .rl-cards, .rl-choices, .rl-tiers, .rl-lookfor { grid-template-columns: minmax(0, 1fr); }
     .rl-tier:first-child { grid-row: auto; }
+    .rl-stop { grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; }
+    .rl-stone { width: 52px; height: 52px; font-size: 24px; }
+    .rl-stop::after { left: 22px; top: 62px; }
+    .rl-stop-head { margin-top: 6px; }
+    .rl-stop-ico { display: none; }
     .rl-figs li { padding-right: 10px; }
     .rl-figs li + li { padding-left: 12px; }
     .rl-fig-l { font-size: 13px; }
@@ -833,7 +905,7 @@ export const READ_CSS = `
 @media print {
     .rl-wall, .rl-rail, .rl-bubble { display: none; }
     .rl-hero-in, .rl-sec-in, .rl-faq-in, .rl-rel-in, .rl-index-in { display: block; }
-    .rl-q[open] .rl-q-a, .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-lookfor li::before, .rl-tier, .rl-sheet, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
+    .rl-q[open] .rl-q-a, .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-lookfor li::before, .rl-tier, .rl-sheet, .rl-stone, .rl-stop::after, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
     .rl-band, .rl-hero, .rl-cta { padding: 18px 0; background: #FFFFFF; color: #3A1626; }
     .rl-cta-h { color: #3A1626; }
 }
