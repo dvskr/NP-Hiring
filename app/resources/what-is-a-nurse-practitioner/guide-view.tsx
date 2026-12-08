@@ -375,7 +375,7 @@ function FaqSection({ guide }: { guide: GuideContent }) {
                 <div className="rl-faq-side">
                     <h2 id="faq-heading" className="rl-h2"><LastWord text={guide.faqHeading} /></h2>
                     <div className="rl-bubble" aria-hidden="true">
-                        <BerryIcon name="question" size={160} />
+                        <BerryIcon name="question" size={120} />
                     </div>
                 </div>
                 {/* Native details, so every answer is in the page's HTML: the

@@ -15,8 +15,10 @@
  *   - .rl-sec: a guide section. A side rail with the section's number (a CSS
  *     counter, so no digit sits in the page text) and its drawing, the
  *     heading and a reading column beside it.
- *   - Blocks: ticked lists, a numbered route of stones, ruled terms, large
- *     figures, tables in a white box, tiles, pills and a two panel split.
+ *   - Blocks: ticked lists (a berry mark for a caution), a numbered route of
+ *     stones, ruled terms, large figures, tables in a white box, tiles,
+ *     pills, a two panel split, tier panels (the lead one tall), a numbered
+ *     look-for grid and a white sheet for a long list.
  *   - .rl-faq (questions that open onto a white card), .rl-sources (a ruled,
  *     numbered list), .rl-related (rows with an arrow in a circle) and
  *     .rl-cta (the berry band).
@@ -162,8 +164,21 @@ export const READ_CSS = `
     background: #23704E;
 }
 .rl-mat { display: flex; align-items: center; justify-content: center; --bi-wash: #FFFFFF; }
-.rl-mat svg { width: 60%; height: auto; aspect-ratio: 1 / 1; }
-.rl-arch.rl-mat svg { width: 66%; margin-top: 14%; }
+/* Drawings stay inside the 40 to 120px they are made for. */
+.rl-mat svg { width: min(60%, 120px); height: auto; aspect-ratio: 1 / 1; }
+.rl-plate {
+    width: 64%;
+    aspect-ratio: 1 / 1;
+    margin-top: 16%;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 18px 36px rgba(58, 22, 38, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FBE3EC;
+}
+.rl-plate svg { width: min(54%, 120px); }
 .rl-arch.is-blush { background: #FBE3EC; }
 .rl-arch.is-leaf { background: #DCEFE3; }
 .rl-round.is-apricot { background: #FFDCC6; }
@@ -290,7 +305,15 @@ export const READ_CSS = `
 .rl-tick { width: 30px; height: 30px; }
 .rl-tick circle { fill: #23704E; }
 .rl-tick path { fill: none; stroke: #FFFFFF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.rl-checks.is-warn .rl-tick circle { fill: #9C134F; }
+/* A caution in a ticked list: the same circle in berry with an exclamation mark. */
+.rl-tick.is-warn circle { fill: #9C134F; }
+.rl-tick.is-warn path { stroke-width: 3; }
+/* Two columns of ticks in a white sheet, for a long list of short items. */
+.rl-sheet { margin: 0 0 22px; padding: clamp(22px, 2.6vw, 36px); border-radius: 30px; background: #FFFFFF; box-shadow: 0 18px 40px rgba(58, 22, 38, 0.08); }
+.rl-sheet > :last-child { margin-bottom: 0; }
+@media (min-width: 1024px) {
+    .rl-checks.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px; }
+}
 
 .rl-steps { list-style: none; margin: 0 0 22px; padding: 0; counter-reset: rl-step; display: grid; }
 .rl-steps li {
@@ -437,12 +460,62 @@ export const READ_CSS = `
 .rl-g-cream .rl-note { background: #FFFFFF; }
 .rl-note-h { margin: 0 0 8px; font-size: 15.5px; font-weight: 700; color: #3A1626; }
 
+/* Tiers: the lead panel tall on the left, the other two stacked beside it, each on its own tint. */
+.rl-tiers { margin: 10px 0 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; }
+.rl-tier { display: flex; flex-direction: column; gap: 10px; padding: clamp(22px, 2.4vw, 32px); border-radius: 30px; background: #FBE3EC; --bi-wash: #FFFFFF; }
+.rl-tier:first-child { grid-row: span 2; background: #DCEFE3; }
+.rl-tier:nth-child(2) { background: #FFDCC6; }
+.rl-tier-top { display: flex; align-items: center; gap: 14px; margin: 0 0 2px; }
+.rl-tier-top svg { flex: 0 0 auto; }
+.rl-tier-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.15; color: #3A1626; }
+.rl-tier:first-child .rl-tier-h { font-size: clamp(27px, 2.5vw, 38px); }
+.rl-tier p { margin: 0; font-size: 15.5px; line-height: 1.65; color: #4E3440; }
+.rl-tier:first-child p { font-size: 16.5px; }
+.rl-tier .rl-tier-count {
+    align-self: flex-start;
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #3A1626;
+}
+
+/* Things to look for: a ruled grid, each item numbered by a counter, its lead words set as a small heading. */
+.rl-lookfor { list-style: none; margin: 0 0 24px; padding: 0; counter-reset: rl-look; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 48px); }
+.rl-lookfor li {
+    counter-increment: rl-look;
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px 0 22px;
+    border-top: 1px solid rgba(58, 22, 38, 0.14);
+    font-size: 16px;
+    line-height: 1.65;
+    color: #4E3440;
+}
+.rl-lookfor li::before { content: counter(rl-look, decimal-leading-zero); font-family: var(--font-heading); font-size: 32px; line-height: 1; color: #B8185F; }
+.rl-lookfor strong { display: block; margin: 0 0 4px; font-family: var(--font-heading); font-weight: 400; font-size: 21px; line-height: 1.2; color: #3A1626; }
+
+/* Hero figures: ruled columns, a large number over its label. */
+.rl-figs { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.rl-figs li { display: flex; flex-direction: column; gap: 8px; padding: 2px 18px 2px 0; }
+.rl-figs li + li { padding-left: 18px; border-left: 1px solid #EADBD3; }
+.rl-fig-v { font-family: var(--font-heading); font-weight: 400; font-size: clamp(40px, 4vw, 62px); line-height: 1; letter-spacing: -0.01em; color: #B8185F; }
+.rl-figs .is-leaf .rl-fig-v { color: #23704E; }
+.rl-figs .is-plum .rl-fig-v { color: #3A1626; }
+.rl-fig-l { font-size: 14.5px; font-weight: 600; line-height: 1.4; color: #4E3440; }
+
 /* ── Questions: an open one lifts onto a white card ── */
 .rl-faq-in { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 40px clamp(40px, 6vw, 104px); }
 .rl-faq-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: clamp(26px, 2.8vw, 40px); }
 .rl-bubble {
     position: relative;
-    width: min(100%, 300px);
+    width: min(100%, 240px);
     aspect-ratio: 1 / 1;
     border-radius: 50% 50% 50% 12%;
     background: #FFDCC6;
@@ -451,7 +524,7 @@ export const READ_CSS = `
     justify-content: center;
     --bi-wash: #FFFFFF;
 }
-.rl-bubble svg { width: 56%; height: auto; }
+.rl-bubble svg { width: min(50%, 120px); height: auto; }
 .rl-faq-list { min-width: 0; align-self: start; border-bottom: 1px solid #EADBD3; }
 .rl-faq-list:has(.rl-q:last-child[open]) { border-bottom-color: transparent; }
 .rl-q { border-top: 1px solid #EADBD3; }
@@ -678,12 +751,22 @@ export const READ_CSS = `
             animation-timeline: view();
             animation-range: entry 55% cover 40%;
         }
-        .rl-steps li::before {
+        .rl-steps li::before, .rl-lookfor li::before {
             animation: rl-stone linear both;
             animation-timeline: view();
             animation-range: entry 20% cover 30%;
         }
+        .rl-tick.is-warn circle { animation-name: rl-warn-fill; }
+        .rl-tier, .rl-sheet {
+            animation: rl-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 20%;
+        }
     }
+}
+@keyframes rl-warn-fill {
+    from { fill: #F3C9D8; }
+    to { fill: #9C134F; }
 }
 @keyframes rl-rise {
     from { opacity: 0; transform: translateY(26px); }
@@ -722,7 +805,11 @@ export const READ_CSS = `
     .rl-wall { max-width: 300px; }
     .rl-toc { grid-template-columns: minmax(0, 1fr); }
     .rl-terms > div { grid-template-columns: minmax(0, 1fr); }
-    .rl-cards, .rl-choices { grid-template-columns: minmax(0, 1fr); }
+    .rl-cards, .rl-choices, .rl-tiers, .rl-lookfor { grid-template-columns: minmax(0, 1fr); }
+    .rl-tier:first-child { grid-row: auto; }
+    .rl-figs li { padding-right: 10px; }
+    .rl-figs li + li { padding-left: 12px; }
+    .rl-fig-l { font-size: 13px; }
     .rl-bubble { display: none; }
     .rl-q summary { min-height: 62px; gap: 14px; padding: 12px 0; }
     .rl-q-t { font-size: 18px; }
@@ -746,7 +833,7 @@ export const READ_CSS = `
 @media print {
     .rl-wall, .rl-rail, .rl-bubble { display: none; }
     .rl-hero-in, .rl-sec-in, .rl-faq-in, .rl-rel-in, .rl-index-in { display: block; }
-    .rl-q[open] .rl-q-a, .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
+    .rl-q[open] .rl-q-a, .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-lookfor li::before, .rl-tier, .rl-sheet, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
     .rl-band, .rl-hero, .rl-cta { padding: 18px 0; background: #FFFFFF; color: #3A1626; }
     .rl-cta-h { color: #3A1626; }
 }

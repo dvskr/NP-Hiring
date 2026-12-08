@@ -67,11 +67,12 @@ export function HeroWall({ art, tone = 'apricot' }: { art: WallArt; tone?: WallT
                 </div>
             ) : (
                 <div className={`${ARCH_TONE[tone]} rl-mat`} aria-hidden="true">
-                    <BerryIcon name={art.icon} size={240} />
+                    {/* The drawings are made for 40 to 120px, so the arch holds a white plate and the drawing at its own size. */}
+                    <span className="rl-plate"><BerryIcon name={art.icon} size={120} /></span>
                 </div>
             )}
             <div className={ROUND_TONE[tone]} aria-hidden="true">
-                <BerryIcon name={art.round} size={140} />
+                <BerryIcon name={art.round} size={104} />
             </div>
             <div className="rl-dot" aria-hidden="true" />
             <div className="rl-leaf" aria-hidden="true" />
@@ -111,6 +112,17 @@ export function Tick() {
         <svg className="rl-tick" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
             <circle cx="15" cy="15" r="15" />
             <path d="M9 15.6l4 4 8-8.6" pathLength={1} />
+        </svg>
+    );
+}
+
+/** A caution in a ticked list: the tick's circle in berry with an exclamation mark. */
+export function Warn() {
+    return (
+        <svg className="rl-tick is-warn" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+            <circle cx="15" cy="15" r="15" />
+            <path d="M15 8.6v8.2" pathLength={1} />
+            <path d="M15 21.4v0.4" pathLength={1} />
         </svg>
     );
 }
