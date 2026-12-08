@@ -15,19 +15,29 @@
  * The post-a-job CTA follows the launch-promo clock (./post-job-cta.ts),
  * read per render; the page re-renders hourly so it switches to the paid
  * ladder without a deploy when the promo ends.
+ *
+ * Berry Editorial (2026-12-08): a cream hero beside a wall of drawings on
+ * palette mats, the three resources as a lead card beside two rows on
+ * white, the template library as a ruled index on leaf tint, and the
+ * post-a-job call to action as the page's one berry band. Styles:
+ * ./resources.css (shared with the guides and the library) and ./hub.css.
  */
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import {
   JD_TEMPLATES,
   TEMPLATE_CATEGORY_LABELS,
   type JdTemplateCategory,
 } from '@/lib/jd-templates';
-import { BookOpen, PenLine, ClipboardList, ArrowRight, FileText } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { postJobCta } from './post-job-cta';
+import { CATEGORY_ICONS } from './category-icons';
+import './resources.css';
+import './hub.css';
 
 export const revalidate = 3600;
 
@@ -47,36 +57,65 @@ export const metadata: Metadata = {
   alternates: { canonical: HUB_URL },
 };
 
+interface HubResource {
+  href: string;
+  title: string;
+  description: string;
+  icon: BerryIconName;
+  tag: string;
+}
+
 // Single source of truth for the three hub resources. Feeds BOTH the
 // visible cards and the ItemList JSON-LD below.
-const HUB_RESOURCES = [
+const HUB_RESOURCES: readonly HubResource[] = [
   {
     href: '/for-employers/resources/how-to-hire',
     title: `How to Hire a ${brand.niche.long}`,
     description: `The full hiring process: defining the role, benchmarking pay against live salary data, credential verification, and realistic timeline planning.`,
-    icon: BookOpen,
+    icon: 'book',
     tag: 'Guide',
   },
   {
     href: '/for-employers/resources/job-description-guide',
     title: `Writing ${indefiniteArticle(brand.niche.short)} ${brand.niche.short} Job Description`,
     description: `The anatomy of a job description that qualified ${brand.niche.descriptor}s actually respond to, section by section, with the mistakes to avoid.`,
-    icon: PenLine,
+    icon: 'job-description',
     tag: 'Guide',
   },
   {
     href: '/for-employers/resources/job-description-templates',
     title: `${brand.niche.short} Job Description Templates`,
     description: `${JD_TEMPLATES.length} setting-specific skeleton templates (outpatient, inpatient, telehealth, and specialty settings), ready to customize in the post-job form.`,
-    icon: ClipboardList,
+    icon: 'checklist',
     tag: 'Template Library',
   },
-] as const;
+];
 
 // Escape < and > so serialized content can never terminate the script
 // element early (repo pattern: components/BreadcrumbSchema.tsx).
 const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+
+/** One resource card: the lead (the first) stands tall, the others are rows. */
+function GuideCard({ resource, lead }: { resource: HubResource; lead: boolean }) {
+  return (
+    <Link href={resource.href} className={lead ? 'rs-guide rs-guide--lead' : 'rs-guide rs-guide--row'}>
+      <span className="rs-guide__tab">{resource.tag}</span>
+      <div className="rs-guide__face">
+        <div className="rs-guide__mat" aria-hidden="true">
+          <BerryIcon name={resource.icon} size={lead ? 96 : 64} />
+        </div>
+        <div className="rs-guide__words">
+          <h2 className="rs-guide__title">{resource.title}</h2>
+          <p className="rs-guide__text">{resource.description}</p>
+        </div>
+        <span className="rs-guide__arrow" aria-hidden="true">
+          <ArrowUpRight size={20} strokeWidth={2.4} />
+        </span>
+      </div>
+    </Link>
+  );
+}
 
 export default function EmployerResourcesHubPage() {
   const cta = postJobCta(new Date());
@@ -89,7 +128,7 @@ export default function EmployerResourcesHubPage() {
   }));
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
       {/* ItemList derives from the SAME HUB_RESOURCES array the cards render. */}
       <script
         type="application/ld+json"
@@ -108,118 +147,108 @@ export default function EmployerResourcesHubPage() {
         }}
       />
 
-      {/* Hero */}
-      <section className="py-12 md:py-16 text-white" style={{ background: 'linear-gradient(135deg, #831843, #BE185D)' }}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-              <FileText className="w-8 h-8" aria-hidden="true" />
+      {/* 1. Hero, cream: the words beside a wall of drawings on mats. */}
+      <section className="rs-hero" aria-labelledby="rs-hub-heading">
+        <div className="rs-col">
+          <div className="rs-crumbs">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'For Employers', href: '/for-employers' },
+                { label: 'Resources' },
+              ]}
+            />
+          </div>
+          <div className="rs-hero__grid">
+            <div className="rs-hero__words">
+              <h1 id="rs-hub-heading" className="rs-h1">
+                Employer Hiring <em className="rs-mark">Resources</em>
+              </h1>
+              <p className="rs-hero__lede">
+                Everything your team needs to recruit {brand.niche.descriptor}s: hiring guides, salary benchmarking pointers, and {JD_TEMPLATES.length} job-description templates.
+              </p>
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              Employer Hiring Resources
-            </h1>
-            <p className="text-lg md:text-xl text-pink-100">
-              Everything your team needs to recruit {brand.niche.descriptor}s: hiring guides, salary benchmarking pointers, and {JD_TEMPLATES.length} job-description templates.
-            </p>
+            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
+              <div className="rs-wall__round rs-mat--leaf">
+                <BerryIcon name="job-description" size={96} />
+              </div>
+              <div className="rs-wall__half rs-mat--apricot" />
+              <div className="rs-wall__arch rs-mat--blush">
+                <BerryIcon name="book" size={120} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-5xl mx-auto">
-          <Breadcrumbs
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'For Employers', href: '/for-employers' },
-              { label: 'Resources' },
-            ]}
-          />
+      {/* 2. The guides and the library, white: a lead card beside two rows. */}
+      <section className="rs-band rs-band--white">
+        <div className="rs-col rs-guides">
+          {HUB_RESOURCES.map((r, i) => (
+            <GuideCard key={r.href} resource={r} lead={i === 0} />
+          ))}
+        </div>
+      </section>
 
-          {/* Guide + library cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
-            {HUB_RESOURCES.map((r) => {
-              const Icon = r.icon;
-              return (
-                <Link
-                  key={r.href}
-                  href={r.href}
-                  className="block rounded-xl p-6 transition-all hover:shadow-md hover:-translate-y-0.5"
-                  style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                >
-                  <div className="w-10 h-10 rounded-lg bg-pink-100 flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-pink-800" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: 'var(--color-primary)' }}>
-                    {r.tag}
-                  </p>
-                  <h2 className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                    {r.title}
-                  </h2>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {r.description}
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Template library preview — grouped by category, derived from
-              the frozen JD_TEMPLATES registry so this list can never drift
-              from what the post-job wizard offers. */}
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-              Browse the Template Library
+      {/* 3. Template library preview, leaf tint: a ruled index grouped by
+          category, derived from the frozen JD_TEMPLATES registry so this
+          list can never drift from what the post-job wizard offers. */}
+      <section className="rs-band rs-band--leaf" aria-labelledby="rs-library-heading">
+        <div className="rs-col">
+          <div className="rs-head">
+            <h2 id="rs-library-heading" className="rs-h2">
+              Browse the Template <em>Library</em>
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {categories.map(({ cat, label, templates }) => (
-                <div
-                  key={cat}
-                  className="rounded-xl p-5"
-                  style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                >
-                  <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide" style={{ color: 'var(--color-primary)' }}>
-                    {label}
-                  </h3>
-                  <ul className="space-y-2">
-                    {templates.map((t) => (
-                      <li key={t.id}>
-                        <Link
-                          href={`/for-employers/resources/job-description-templates/${t.id}`}
-                          className="text-sm font-medium hover:underline"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          {t.label}
-                        </Link>
-                        <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{t.summary}</p>
-                      </li>
-                    ))}
-                  </ul>
+          </div>
+          <div className="rs-shelf">
+            {categories.map(({ cat, label, templates }) => (
+              <div key={cat} className="rs-shelf__row">
+                <div className="rs-shelf__label">
+                  <span className="rs-shelf__mat" aria-hidden="true">
+                    <BerryIcon name={CATEGORY_ICONS[cat]} size={56} />
+                  </span>
+                  <h3 className="rs-shelf__name">{label}</h3>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* CTA */}
-          <div
-            className="rounded-xl p-6 md:p-8 text-center"
-            style={{ background: 'linear-gradient(135deg, #FDF2F8, #FCE7F3)', border: '1px solid rgba(190,24,93,0.2)' }}
-          >
-            <h2 className="text-xl md:text-2xl font-bold mb-2" style={{ color: '#831843' }}>
-              Ready to post your {brand.niche.short} role?
-            </h2>
-            <p className="text-sm mb-5 max-w-lg mx-auto" style={{ color: '#9D174D' }}>
-              {cta.offer} The same {JD_TEMPLATES.length} templates are available inside the description editor.
-            </p>
-            <Link
-              href="/post-job"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-white"
-              style={{ background: 'linear-gradient(145deg, #BE185D, #9D174D)' }}
-            >
-              {cta.button} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+                <ul className="rs-shelf__list">
+                  {templates.map((t) => (
+                    <li key={t.id} className="rs-shelf__item">
+                      <Link
+                        href={`/for-employers/resources/job-description-templates/${t.id}`}
+                        className="rs-shelf__link"
+                      >
+                        {t.label}
+                      </Link>
+                      <p className="rs-shelf__summary">{t.summary}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* 4. CTA, the page's one berry band. */}
+      <section className="rs-band rs-band--berry" aria-labelledby="rs-hub-cta-heading">
+        <div className="rs-col rs-cta__grid">
+          <div className="rs-cta__words">
+            <h2 id="rs-hub-cta-heading" className="rs-h2">
+              Ready to post your {brand.niche.short} <em>role</em>?
+            </h2>
+            <p className="rs-cta__text">
+              {cta.offer} The same {JD_TEMPLATES.length} templates are available inside the description editor.
+            </p>
+            <div className="rs-cta__actions">
+              <Link href="/post-job" className="rs-btn rs-btn--light">
+                {cta.button} <ArrowUpRight size={18} className="rs-btn__arrow" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
+            <BerryIcon name="megaphone" size={120} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
