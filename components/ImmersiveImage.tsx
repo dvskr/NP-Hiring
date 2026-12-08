@@ -23,36 +23,53 @@ interface ImmersiveImageProps {
 }
 
 const FOREGROUND_HEADROOM = 1.25;
-/** How far the edge columns are stretched; anything above the band width works. */
-const EDGE_STRETCH = 40;
 
-const edgeBox: CSSProperties = { position: 'absolute', top: 0, bottom: 0, height: 'auto' };
+/** How much of the art, at most, fades into the ground on a side with a band beside it. */
+const ART_FADE = '12%';
+
 /**
- * One half of the cell, clipping the edge layer on its side. A stretched
- * layer spans EDGE_STRETCH picture widths, wider than any cell, so unclipped
- * the right layer (painted after the left) covered the whole cell and
- * painted the left band with the picture's right edge.
+ * A fade on both ends of one axis of the art box, `band` long at most. Each
+ * difference is written as a sum with a negative term ("+ -1 *"), never with
+ * a spaced minus sign, so the markup carries no spaced hyphen (the house
+ * style tests read the rendered markup, style attributes included).
  */
-const halfBox: CSSProperties = { position: 'absolute', top: 0, bottom: 0, width: '50%', overflow: 'hidden' };
+function fadeMask(direction: 'to right' | 'to bottom', band: string): string {
+  const fade = `min(${ART_FADE}, ${band})`;
+  return `linear-gradient(${direction}, transparent 0, #000 ${fade}, #000 calc(100% + -1 * ${fade}), transparent 100%)`;
+}
+
+/**
+ * The masks that fade the art into the ground beside it, for a box inside a
+ * size container (cqw and cqh are the cell's width and height). `across`
+ * fades the left and right edges, `down` the top and bottom. A side fades
+ * only where a band lies beside it, never where the art meets the cell's
+ * edge, and never by more than the bands are wide.
+ */
+export function artFadeMasks(aspectRatio = 1): { across: string; down: string } {
+  return {
+    across: fadeMask('to right', `max(0px, 100cqw + ${-100 * aspectRatio}cqh)`),
+    down: fadeMask('to bottom', `max(0px, 100cqh + ${-100 / aspectRatio}cqw)`),
+  };
+}
 
 /**
  * Edge-to-edge image cell.
  *
- * The picture is letterboxed inside the cell so nothing is cropped. The bands
- * beside it are painted by the picture's own outermost columns, stretched
- * across the band (one copy clamped to each edge), so the color at the seam
- * is exactly the picture's edge, row by row: flat grounds stay flat and
- * vignettes continue outward. A blurred copy cannot do this, because a band
- * always maps to interior columns of the picture. All three layers request
- * the same URL, so the cell costs one image download.
+ * The picture is letterboxed inside the cell so nothing is cropped: the art
+ * box is as large as the cell allows at the picture's own ratio, centred.
+ * The bands beside it are the picture's sampled ground (ART_GROUND, the mean
+ * of its outermost 4 pixels), and the art's own edges fade into that ground
+ * on each side where a band lies, so no seam and no streak shows at any
+ * width (owner request, 2026-09-16: no padding, frame or color seam around
+ * the art). The bands were once the art's outermost columns stretched 40
+ * times, which drew streaks and hard seams wherever an edge carried detail.
  *
- * The wrapper is painted the picture's sampled ground color as a placeholder
- * while the image loads (owner request, 2026-09-16: no padding, frame or
- * color seam around the art).
+ * The cell is a size container, so the art box and its fades follow the
+ * cell's own width and height.
  *
- * data-immersive marks the cell for app/globals.css: on a phone (760px and
- * narrower) a cell that shows one of the bento or call-to-action pictures is
- * left out whole, so no empty painted block is left where the picture was.
+ * data-immersive marks the cell for app/globals.css and app/phone-layout.css:
+ * on a phone (760px and narrower) the cell is left out whole, so no empty
+ * painted block is left where the picture was.
  */
 export default function ImmersiveImage({
   src,
@@ -67,20 +84,32 @@ export default function ImmersiveImage({
 }: ImmersiveImageProps) {
   const hint = sizes ?? `${Math.round(minHeight * FOREGROUND_HEADROOM)}px`;
   const background = ART_GROUND[src] ?? ground;
+  const { across, down } = artFadeMasks(aspectRatio);
   return (
-    <div className={className} data-immersive="" style={{ ...style, position: 'relative', overflow: 'hidden', minHeight, background }}>
-      <div aria-hidden="true" style={{ ...halfBox, left: 0 }}>
-        <div style={{ ...edgeBox, left: 0, aspectRatio, transformOrigin: 'left center', transform: `scaleX(${EDGE_STRETCH})` }}>
-          <Image src={src} alt="" fill sizes={hint} style={{ objectFit: 'fill' }} quality={90} />
-        </div>
-      </div>
-      <div aria-hidden="true" style={{ ...halfBox, right: 0 }}>
-        <div style={{ ...edgeBox, right: 0, aspectRatio, transformOrigin: 'right center', transform: `scaleX(${EDGE_STRETCH})` }}>
-          <Image src={src} alt="" fill sizes={hint} style={{ objectFit: 'fill' }} quality={90} />
-        </div>
-      </div>
-      <div style={{ ...edgeBox, left: '50%', transform: 'translateX(-50%)', aspectRatio, maxWidth: '100%' }}>
-        <Image src={src} alt={alt} fill sizes={hint} priority={priority} style={{ objectFit: 'contain' }} quality={90} />
+    <div className={className} data-immersive="" style={{ ...style, position: 'relative', overflow: 'hidden', minHeight, background, containerType: 'size' }}>
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: `min(100cqw, ${100 * aspectRatio}cqh)`,
+          aspectRatio,
+          maxWidth: '100%',
+          maxHeight: '100%',
+          WebkitMaskImage: across,
+          maskImage: across,
+        }}
+      >
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={hint}
+          priority={priority}
+          style={{ objectFit: 'contain', WebkitMaskImage: down, maskImage: down }}
+          quality={90}
+        />
       </div>
     </div>
   );

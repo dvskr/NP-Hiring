@@ -2,7 +2,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { brand } from '@/config/brand';
+import { artFadeMasks } from '@/components/ImmersiveImage';
 import { JOB_ALERT_LINK_REL, isPrefilledJobAlertHref } from '@/lib/job-alerts/alert-link';
+import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 
 /**
  * The hero art is square and letterboxed to the panel height (380px, 240px
@@ -11,6 +13,9 @@ import { JOB_ALERT_LINK_REL, isPrefilledJobAlertHref } from '@/lib/job-alerts/al
  * the art, the one picture here that loads at once.
  */
 const HERO_ART_SIZES = '(max-width: 760px) 1px, (max-width: 900px) 240px, 380px';
+
+/** The hero art is square; its edges fade into the panel's ground where a band lies beside them. */
+const HERO_ART_FADE = artFadeMasks(1);
 
 /* ═══════════════════════════════════════════════════════════════
    CategoryHero — Layout 5: Oversized type / asymmetric collage
@@ -106,8 +111,9 @@ interface CategoryHeroProps {
 }
 
 // (An `isDark(hex)` luminance helper used to sit here with no call site —
-// removed alongside the dead-prop fix below. bgColor now only ever feeds the
-// --cat-color custom property, and nothing branches on its luminance.)
+// removed alongside the dead-prop fix below. bgColor now feeds the --cat-color
+// custom property (the swatch circle) and stands in for the panel's ground when
+// the art has no sampled ground; nothing branches on its luminance.)
 
 /**
  * Trailing "· updated <something>" segment of a badge string.
@@ -203,6 +209,10 @@ export default function CategoryHero({
   // freshness claim does not.
   const badge = stripUnverifiableFreshness(badgeText ?? '');
   const crumbs = normalizeCrumbs(breadcrumbs ?? [], brand.baseUrl);
+  // The panel beside the art is the art's own sampled edge colour (a state
+  // diorama's declared backdrop when the art is not in the table), so the
+  // swatch colour never shows as a band beside the picture.
+  const photoGround = ART_GROUND[heroImage] ?? bgColor;
 
   return (
     <section className="cath5" style={{ background: '#faf6ef', padding: '48px 56px 0', position: 'relative', overflow: 'hidden' }}>
@@ -276,24 +286,16 @@ export default function CategoryHero({
             </span>
           </h1>
           {/* Decorative on a phone (the phone restructure the owner approved
-              on 2026-11-27): not shown there, and the two edge copies load
-              lazily, so a phone never fetches them. */}
+              on 2026-11-27): not shown there. */}
           <div className="cath5-photo" data-phone-hide="">
             {/* The art is letterboxed so nothing is cropped. The bands beside
-                it are painted by the art's own outermost columns, stretched
-                across the band (one copy clamped to each edge), so the color
-                at the seam is exactly the picture's edge, row by row: flat
-                grounds stay flat and the state dioramas' vignettes continue
-                outward (owner request, 2026-09-16). All three layers share
-                one URL, so the panel costs one download. The art is square
-                and renders at the panel height, so the size hint is the
-                panel height, not the column width. */}
-            <div aria-hidden="true" className="cath5-photo-edge" style={{ left: 0, transformOrigin: 'left center' }}>
-              <Image src={heroImage} alt="" fill sizes={HERO_ART_SIZES} style={{ objectFit: 'fill' }} quality={90} />
-            </div>
-            <div aria-hidden="true" className="cath5-photo-edge" style={{ right: 0, transformOrigin: 'right center' }}>
-              <Image src={heroImage} alt="" fill sizes={HERO_ART_SIZES} style={{ objectFit: 'fill' }} quality={90} />
-            </div>
+                it are the art's own sampled edge colour, and the art's left
+                and right edges fade into it, so no seam shows (owner request,
+                2026-09-16). The bands were once the art's outermost columns
+                stretched 40 times, which drew streaks wherever an edge
+                carried detail. The art is square and renders at the panel
+                height, so the size hint is the panel height, not the column
+                width. */}
             <div className="cath5-photo-art">
               <Image src={heroImage} alt={heroAlt} fill priority sizes={HERO_ART_SIZES} style={{ objectFit: 'contain' }} quality={90} />
             </div>
@@ -357,6 +359,7 @@ export default function CategoryHero({
           --teal: ${teal};
           --teal-deep: ${tealDeep};
           --cat-color: ${bgColor};
+          --photo-ground: ${photoGround};
           /* .cath5-badge referenced --pill-bg / --pill-border, which nothing
              ever defined — an unresolved custom property is invalid at
              computed-value time, so the pill would have rendered with no
@@ -508,21 +511,32 @@ export default function CategoryHero({
           font-style: italic;
           color: var(--teal);
         }
+        /* A size container, so the art box and its fades follow the panel's
+           own width and height (cqw, cqh). */
         .cath5-photo {
           position: relative;
           overflow: hidden;
           align-self: end;
           height: clamp(260px, 28vw, 380px);
-          background: var(--cat-color);
+          background: var(--photo-ground);
+          container-type: size;
         }
-        /* Square boxes the height of the panel: the art centered, and one
-           copy clamped to each edge with its outermost columns stretched
-           across the band beside the art. */
-        .cath5-photo-edge, .cath5-photo-art {
-          position: absolute; top: 0; bottom: 0; height: auto; aspect-ratio: 1 / 1;
+        /* The square art as large as the panel allows, centred; a side fades
+           into the ground only where a band lies beside it. */
+        .cath5-photo-art {
+          position: absolute;
+          left: 50%; top: 50%;
+          transform: translate(-50%, -50%);
+          width: min(100cqw, 100cqh);
+          aspect-ratio: 1 / 1;
+          max-width: 100%; max-height: 100%;
+          -webkit-mask-image: ${HERO_ART_FADE.across};
+          mask-image: ${HERO_ART_FADE.across};
         }
-        .cath5-photo-edge { transform: scaleX(40); }
-        .cath5-photo-art { left: 50%; transform: translateX(-50%); max-width: 100%; }
+        .cath5-photo-art img {
+          -webkit-mask-image: ${HERO_ART_FADE.down};
+          mask-image: ${HERO_ART_FADE.down};
+        }
         .cath5-photo-tag {
           position: absolute;
           left: 16px; bottom: 16px;
@@ -611,12 +625,14 @@ export default function CategoryHero({
         /* ── Responsive ── */
         /* Under 1200 pixels the footer stacks, the buttons under the numbers
            and the description: beside them, the buttons' column was too
-           narrow for the two labels. */
+           narrow for the two labels. Stacked, they start at the left edge
+           with the numbers and the description above them. */
         @media (max-width: 1199px) {
           .cath5-footer {
             grid-template-columns: 1fr;
             gap: 20px;
           }
+          .cath5-ctas { justify-content: flex-start; }
         }
         @media (max-width: 900px) {
           .cath5 { padding: 32px 24px 0 !important; }
