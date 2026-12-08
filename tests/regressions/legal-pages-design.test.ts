@@ -1,0 +1,104 @@
+/**
+ * The legal and policy pages' one reading style (design pass, 2026-12-08).
+ *
+ * /privacy, /terms, /accessibility, /security, /sub-processors, /do-not-sell
+ * and /data-request left their clay card and painted hero picture for
+ * components/legal/LegalKit.tsx: a hero with the page's own icon on its own
+ * mat, a white reading band with an index beside a column of about 70
+ * characters, and an end band on a tint.
+ *
+ * These pins take over from the ones that held the old look:
+ *   - tests/regressions/phone-layout.test.ts: the card's phone padding (the
+ *     column now sits in the band box, which has no card padding to give back);
+ *   - tests/regressions/phone-restructure.test.ts: the hero grid's one column
+ *     where its picture is left out (the wall is left out at the same width,
+ *     and the words grow into the whole row).
+ */
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+
+const PAGES = [
+    'app/privacy/page.tsx',
+] as const;
+
+const kit = read('components/legal/LegalKit.tsx');
+const css = kit.slice(kit.indexOf('const LEGAL_CSS = `'));
+
+/** The body of the rule whose selector list is exactly `selector`. */
+function rule(selector: string): string {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+}
+
+/** The page's hero: its icon (a BerryIcon name or a BerryIconSvg drawing) and its mat. */
+function hero(rel: string): { icon: string | undefined; mat: string | undefined } {
+    const src = read(rel);
+    const at = src.indexOf('<LegalHero ');
+    const tag = src.slice(at, src.indexOf('\n', at));
+    return {
+        icon: /<BerryIcon name="([a-z-]+)"/.exec(tag)?.[1] ?? /\}>\{(\w+)\}<\/BerryIconSvg>/.exec(tag)?.[1],
+        mat: /\bmat="([a-z-]+)"/.exec(tag)?.[1],
+    };
+}
+
+describe('legal pages: one reading style', () => {
+    it.each(PAGES)('%s leads with the kit hero: its own icon on a mat, no painted picture', (rel) => {
+        const src = read(rel);
+        expect(src).toContain("from '@/components/legal/LegalKit'");
+        expect(src).toMatch(/<LegalHero icon=\{<BerryIcon(?:Svg)? /);
+        expect(src).toMatch(/<h1 className="lg-h1/);
+        expect(src).not.toContain("from 'next/image'");
+        expect(src).not.toContain('page-card');
+    });
+
+    it('gives every page an icon and a mat of its own', () => {
+        const heroes = PAGES.map(hero);
+        for (const [i, h] of heroes.entries()) {
+            expect(h.icon, PAGES[i]).toBeTruthy();
+            expect(h.mat, PAGES[i]).toBeTruthy();
+        }
+        expect(new Set(heroes.map((h) => h.icon)).size).toBe(PAGES.length);
+        expect(new Set(heroes.map((h) => h.mat)).size).toBe(PAGES.length);
+    });
+
+    it('leaves the icon wall out on a phone, where the words then take the whole row', () => {
+        const globals = read('app/globals.css');
+        expect(/@media \(max-width: (\d+)px\) \{\s*\[data-phone-hide\]/.exec(globals)?.[1]).toBe('760');
+        expect(kit).toContain('<div className="lg-wall" data-mat={mat} data-phone-hide="" aria-hidden="true">');
+        expect(rule('.lg-hero-inner')).toMatch(/flex-wrap:\s*wrap/);
+        expect(rule('.lg-hero-copy')).toMatch(/flex:\s*1 1 \d+px/);
+    });
+
+    it('sets every band in the band box and the reading column at about 70 characters', () => {
+        for (const band of ['.lg-read', '.lg-end']) {
+            expect(rule(band), band).toMatch(/padding:\s*var\(--be-band-pad-y\) var\(--be-band-gutter\)/);
+        }
+        for (const inner of ['.lg-hero-inner', '.lg-read-inner', '.lg-end-inner']) {
+            expect(rule(inner), inner).toMatch(/max-width:\s*var\(--be-band-max\)/);
+        }
+        expect(rule('.lg-read-inner')).toMatch(/grid-template-columns:\s*minmax\(0, 37em\)/);
+        expect(rule('.lg-read-inner')).toMatch(/font-size:\s*17px/);
+    });
+
+    it('keeps its styles in one static string', () => {
+        expect(css).not.toContain('${');
+        expect(kit).toContain('<style>{LEGAL_CSS}</style>');
+    });
+
+    it('plays its one entrance only for those who allow motion, nothing cycles, and print stays still', () => {
+        expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.lg-mat \{ animation:/);
+        expect(css).not.toMatch(/infinite/);
+        expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^@]*transition: none/);
+        expect(css).toMatch(/@media print \{[^@]*animation: none/);
+    });
+
+    it('stays safe for the client form pages: it never imports the whole icon family', () => {
+        expect(kit).not.toMatch(/^\s*['"]use client['"]/m);
+        expect(kit).not.toMatch(/from '@\/components\/berry\/BerryIcon'/);
+    });
+});

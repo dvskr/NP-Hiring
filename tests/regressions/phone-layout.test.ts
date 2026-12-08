@@ -311,7 +311,10 @@ describe('the phone layout stylesheet', () => {
     it('gives the words of a policy, report or form page card back the width its side padding took', () => {
         expect(innerRules(css).find((r) => r.selector === '.page-card')?.body).toMatch(/padding:\s*28px 20px 32px !important/);
         const cards = CODE.filter(([, code]) => /<article[^>]*style=\{\{ \.\.\.clayCard, maxWidth: '\d+px', margin: '0 auto', padding: '4[48]px (?:36|40)px'/.test(code));
-        expect(cards.length).toBeGreaterThanOrEqual(13);
+        // 6 since 2026-12-08: the seven legal pages left the card for the legal
+        // reading style (components/legal/LegalKit.tsx), whose column sits in
+        // the band box: pinned in tests/regressions/legal-pages-design.test.ts.
+        expect(cards.length).toBeGreaterThanOrEqual(6);
         for (const [file, code] of cards) expect(code, file).toContain('<article className="page-card" style=');
     });
 
