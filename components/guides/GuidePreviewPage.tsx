@@ -250,7 +250,8 @@ export default function GuidePreviewPage(props: GuidePreviewPageProps) {
     return (
         <>
             <StickerStyles />
-            <style>{`${GUIDES_CSS}${GUIDE_PREVIEW_CSS}`}</style>
+            <style>{GUIDES_CSS}</style>
+            <style>{GUIDE_PREVIEW_CSS}</style>
             <style>{GUIDES_EDITORIAL_CSS}</style>
             <GuideSchema data={previewProductJsonLd(guide, preview, phase)} />
             <GuideSchema data={previewFaqJsonLd(guide, preview)} />
