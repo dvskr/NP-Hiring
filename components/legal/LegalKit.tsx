@@ -377,7 +377,9 @@ const LEGAL_CSS = `
 .lg-note p { margin: 0; }
 
 /* A report or policy section: the icon on its tile beside the heading
-   (on a phone the words below take the whole width: app/phone-layout.css). */
+   (on a phone the words below take the whole width: app/phone-layout.css),
+   each section opening under a hairline like a heading of the column. */
+.lg-prose .icon-section { padding-top: 36px; border-top: 1px solid #EADBD3; scroll-margin-top: 116px; }
 .lg-tile {
     width: 64px;
     height: 64px;
@@ -405,9 +407,10 @@ const LEGAL_CSS = `
 }
 
 /* A list of entries, one per ruled row. */
-.lg-ruled { list-style: none; margin: 0 0 1.15em; padding: 0; border-bottom: 1px solid #EADBD3; }
-.lg-prose .lg-ruled > li { margin: 0; padding: 16px 0; border-top: 1px solid #EADBD3; }
-.lg-ruled-title {
+.lg-prose .lg-ruled { list-style: none; margin: 0 0 1.15em; padding: 0; border-bottom: 1px solid #EADBD3; }
+.lg-prose .lg-ruled > li { margin: 0; padding: 18px 0; border-top: 1px solid #EADBD3; }
+.lg-prose .lg-ruled p { margin: 0; }
+.lg-prose .lg-ruled .lg-ruled-title {
     margin: 0 0 6px;
     font-family: var(--font-heading);
     font-weight: 400;
@@ -415,7 +418,7 @@ const LEGAL_CSS = `
     line-height: 1.25;
     color: #3A1626;
 }
-.lg-prose .lg-ruled-plan { margin: 8px 0 0; font-size: 15.5px; color: #6B4655; }
+.lg-prose .lg-ruled .lg-ruled-plan { margin: 10px 0 0; font-size: 15.5px; color: #76505F; }
 .lg-ruled-plan strong { color: #B8185F; }
 
 /* A table: one hairline box, the first column set in the serif. */
@@ -433,7 +436,7 @@ const LEGAL_CSS = `
     font-size: 13.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
-    color: #6B4655;
+    color: #76505F;
     border-bottom: 1px solid #EADBD3;
 }
 .lg-table td {
@@ -464,7 +467,7 @@ const LEGAL_CSS = `
     color: #3A1626;
 }
 .lg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin: 0; }
-.lg-facts dt { margin: 0 0 3px; font-size: 13.5px; font-weight: 700; color: #6B4655; }
+.lg-facts dt { margin: 0 0 3px; font-size: 13.5px; font-weight: 700; color: #76505F; }
 .lg-facts dd { margin: 0; font-size: 16px; line-height: 1.55; color: #3A1626; }
 .lg-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .lg-pill {
@@ -570,7 +573,7 @@ const LEGAL_CSS = `
 .lg-input:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-color: #B8185F; }
 .lg-input[readonly] { background: #FFF8F2; color: #4E3440; cursor: not-allowed; }
 textarea.lg-input { min-height: 132px; resize: vertical; }
-.lg-prose .lg-help { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; color: #6B4655; }
+.lg-prose .lg-help { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; color: #76505F; }
 .lg-prose .lg-error { margin: 0; font-size: 15px; font-weight: 600; color: #B91C1C; }
 
 /* ── Band 3: the end band. The heading on the left with its icon, the
@@ -625,6 +628,20 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
 .lg-end-body li { margin: 0 0 0.5em; padding-left: 0.25em; }
 .lg-end-body li::marker { color: #B8185F; }
 .lg-end-body strong { color: #3A1626; }
+/* A second section the end band carries: its own heading, a step smaller. */
+.lg-end-sub {
+    margin: 1.9em 0 0.6em;
+    padding-top: 1.1em;
+    border-top: 1px solid rgba(58, 22, 38, 0.14);
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(25px, 2vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+    text-wrap: balance;
+    scroll-margin-top: 116px;
+}
 .lg-rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
 .lg-end-body .lg-rows li { margin: 0; padding: 0; border-top: 1px solid rgba(58, 22, 38, 0.14); }
 .lg-row {

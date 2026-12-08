@@ -24,6 +24,7 @@ const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8').repl
 const PAGES = [
     'app/privacy/page.tsx',
     'app/terms/page.tsx',
+    'app/accessibility/page.tsx',
 ] as const;
 
 const kit = read('components/legal/LegalKit.tsx');
@@ -47,6 +48,24 @@ function hero(rel: string): { icon: string | undefined; mat: string | undefined 
     };
 }
 
+/** The "On this page" entries: each `{ id: '…', title: '…' }` of the page's *_SECTIONS list. */
+function indexEntries(src: string): { id: string; title: string }[] {
+    const list = /const \w+_SECTIONS\b[^=]*= \[([\s\S]*?)\n\];/.exec(src)?.[1] ?? '';
+    const entries = [...list.matchAll(/\{ id: '([^']+)', title: (['"])(.+?)\2 \}/g)].map((m) => ({ id: m[1], title: m[3] }));
+    expect(entries.length, 'every entry of the list is read').toBe((list.match(/\{ id: /g) ?? []).length);
+    return entries;
+}
+
+/** JSX text as it reads: tags dropped, entities decoded, whitespace collapsed. */
+function words(jsx: string): string {
+    return jsx
+        .replace(/<[^<>]*>/g, ' ')
+        .replace(/&apos;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, '&')
+        .replace(/\s+/g, ' ');
+}
+
 describe('legal pages: one reading style', () => {
     it.each(PAGES)('%s leads with the kit hero: its own icon on a mat, no painted picture', (rel) => {
         const src = read(rel);
@@ -56,6 +75,22 @@ describe('legal pages: one reading style', () => {
         expect(src).not.toContain("from 'next/image'");
         expect(src).not.toContain('page-card');
     });
+
+    it.each(PAGES.filter((rel) => read(rel).includes('className="lg-index"')))(
+        '%s: every "On this page" entry jumps to the heading it names',
+        (rel) => {
+            const src = read(rel);
+            const entries = indexEntries(src);
+            expect(entries.length, rel).toBeGreaterThanOrEqual(3);
+            expect(src).toMatch(/_SECTIONS\.map\(\(s\) => \(/);
+            for (const { id, title } of entries) {
+                // The anchor is a heading's id, a section's id, or the end band's titleId.
+                const at = src.search(new RegExp(`\\b(?:id|titleId)="${id}"`));
+                expect(at, `${rel}: #${id}`).toBeGreaterThan(-1);
+                expect(words(src.slice(at, at + 600)), `${rel}: #${id}`).toContain(title);
+            }
+        },
+    );
 
     it('gives every page an icon and a mat of its own', () => {
         const heroes = PAGES.map(hero);
