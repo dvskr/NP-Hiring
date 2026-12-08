@@ -10,12 +10,16 @@
  *      live note; a refused clipboard selects the citation for the reader.
  *   2. Breadcrumbs (40 pages) used slate greys and a pink-400 hover that read
  *      2.5:1 on cream. Links and chevrons are now plum muted, the current
- *      crumb ink, the hover berry.
+ *      crumb ink, the hover berry. The current crumb keeps its whole name
+ *      when its line has room (a 140px cap on phones cut it short).
  *
  * Colours are read from the palette tokens in app/globals.css, so a token
  * change that breaks contrast fails here.
  */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { readCode } from '../helpers/source';
 
 const TOKENS = new Map(
@@ -121,5 +125,22 @@ describe('Breadcrumbs in the Berry palette', () => {
                 expect(contrast(hex(ink), hex(ground)), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
             }
         }
+    });
+
+    it('lets the page you are on keep its whole name when its line has room, and end in an ellipsis when not', () => {
+        const html = renderToStaticMarkup(createElement(Breadcrumbs, {
+            items: [
+                { label: 'Home', href: '/' },
+                { label: 'Resources', href: '/for-employers/resources' },
+                { label: 'Job Description Guide' },
+            ],
+        }));
+        // No fixed cap on the current crumb: 140px on phones cut "Job
+        // Description Guide" short on a line of its own.
+        expect(html).not.toMatch(/max-w-\[/);
+        // Its item may shrink to the line (min-w-0), so a name wider than the
+        // line truncates rather than running off it; linked crumbs keep theirs.
+        expect(html).toMatch(/<li class="flex items-center min-w-0">[\s\S]*?<span class="font-medium truncate" style="color:var\(--be-ink\)">Job Description Guide<\/span><\/li>/);
+        expect(html.match(/<li class="flex items-center">/g)).toHaveLength(2);
     });
 });

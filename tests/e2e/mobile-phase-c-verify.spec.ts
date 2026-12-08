@@ -43,15 +43,18 @@ test.describe('Phase C mobile-render fixes', () => {
     // logged-in user reaches their 3rd visit AND idles for 60 seconds. The
     // class change is a single-line className verified by source diff.
 
-    test('M9: Breadcrumb current-page max-width tighter on mobile', async ({ page }) => {
+    test('M9: Breadcrumb current page keeps its name when its line has room, truncates when not', async ({ page }) => {
         // /jobs/[slug] uses Breadcrumbs. Find a real job url first.
         await page.goto('http://localhost:3000/jobs', { waitUntil: 'networkidle' });
         const firstHref = await page.locator('a[href*="/jobs/"]').first().getAttribute('href');
         test.skip(!firstHref || firstHref === '/jobs', 'no job listing available');
         await page.goto(`http://localhost:3000${firstHref}`, { waitUntil: 'networkidle' });
         const html = await page.content();
-        // The truncate cap should be 140px on mobile (was 200px before fix).
-        expect(html).toMatch(/max-w-\[140px\] sm:max-w-none/);
+        // No fixed cap (140px cut "Job Description Guide" short on a line of
+        // its own, 2026-12-08): the current crumb's item may shrink to its
+        // line, so a name wider than the line still ends in an ellipsis.
+        expect(html).not.toMatch(/max-w-\[140px\]/);
+        expect(html).toMatch(/<li class="flex items-center min-w-0">[\s\S]*?<span class="font-medium truncate"/);
     });
 
     test('L1: anonymous home + jobs do NOT trigger 401 to /api/applications or /api/saved-jobs', async ({ page }) => {

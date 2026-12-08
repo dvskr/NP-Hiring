@@ -125,6 +125,7 @@ import {
   formatK,
   formatUtcDate,
   formatUtcDateShort,
+  isNearbyStateListed,
   receivesNpMedian,
   type FaqEntry,
 } from '@/lib/pseo/listing-narrative';
@@ -296,6 +297,19 @@ describe('locations', () => {
     ]));
     expect(out).toBe(`Nearby states with open ${NP} roles on this site, with AANP's classification of each: Oklahoma (3 roles, Restricted Practice) and Louisiana (1 role, Reduced Practice).`);
     expect(keep(NEARBY_STATES_NOTE)).not.toMatch(/border/i);
+  });
+
+  it('HUB-S9 names every state its table lists, with no cap: "and" before the last, no serial comma', () => {
+    // California's four neighbors: a cap of three once left Washington out
+    // of the sentence while the table beside it showed the row.
+    expect(keep(buildNearbyStatesSentence([
+      { name: 'Oregon', count: 4 },
+      { name: 'Nevada', count: 1 },
+      { name: 'Arizona', count: 12 },
+      { name: 'Washington', count: 3 },
+    ]))).toBe(`Nearby states with open ${NP} roles on this site, with AANP's classification of each: Oregon (4 roles, Full Practice), Nevada (1 role, Full Practice), Arizona (12 roles, Full Practice) and Washington (3 roles, Full Practice).`);
+    expect(isNearbyStateListed(1)).toBe(true);
+    expect(isNearbyStateListed(0)).toBe(false);
   });
 });
 

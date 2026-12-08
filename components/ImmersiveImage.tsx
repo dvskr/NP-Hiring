@@ -27,6 +27,13 @@ const FOREGROUND_HEADROOM = 1.25;
 const EDGE_STRETCH = 40;
 
 const edgeBox: CSSProperties = { position: 'absolute', top: 0, bottom: 0, height: 'auto' };
+/**
+ * One half of the cell, clipping the edge layer on its side. A stretched
+ * layer spans EDGE_STRETCH picture widths, wider than any cell, so unclipped
+ * the right layer (painted after the left) covered the whole cell and
+ * painted the left band with the picture's right edge.
+ */
+const halfBox: CSSProperties = { position: 'absolute', top: 0, bottom: 0, width: '50%', overflow: 'hidden' };
 
 /**
  * Edge-to-edge image cell.
@@ -62,11 +69,15 @@ export default function ImmersiveImage({
   const background = ART_GROUND[src] ?? ground;
   return (
     <div className={className} data-immersive="" style={{ ...style, position: 'relative', overflow: 'hidden', minHeight, background }}>
-      <div aria-hidden="true" style={{ ...edgeBox, left: 0, aspectRatio, transformOrigin: 'left center', transform: `scaleX(${EDGE_STRETCH})` }}>
-        <Image src={src} alt="" fill sizes={hint} style={{ objectFit: 'fill' }} quality={90} />
+      <div aria-hidden="true" style={{ ...halfBox, left: 0 }}>
+        <div style={{ ...edgeBox, left: 0, aspectRatio, transformOrigin: 'left center', transform: `scaleX(${EDGE_STRETCH})` }}>
+          <Image src={src} alt="" fill sizes={hint} style={{ objectFit: 'fill' }} quality={90} />
+        </div>
       </div>
-      <div aria-hidden="true" style={{ ...edgeBox, right: 0, aspectRatio, transformOrigin: 'right center', transform: `scaleX(${EDGE_STRETCH})` }}>
-        <Image src={src} alt="" fill sizes={hint} style={{ objectFit: 'fill' }} quality={90} />
+      <div aria-hidden="true" style={{ ...halfBox, right: 0 }}>
+        <div style={{ ...edgeBox, right: 0, aspectRatio, transformOrigin: 'right center', transform: `scaleX(${EDGE_STRETCH})` }}>
+          <Image src={src} alt="" fill sizes={hint} style={{ objectFit: 'fill' }} quality={90} />
+        </div>
       </div>
       <div style={{ ...edgeBox, left: '50%', transform: 'translateX(-50%)', aspectRatio, maxWidth: '100%' }}>
         <Image src={src} alt={alt} fill sizes={hint} priority={priority} style={{ objectFit: 'contain' }} quality={90} />

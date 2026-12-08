@@ -365,12 +365,24 @@ export interface NearbyStateCount {
 }
 
 /**
+ * HUB-S9's one row rule: a nearby state is listed once it has an open role.
+ * The sentence below and the table beside it
+ * (components/seo/pseo/NearbyStatesTable.tsx) both apply it and neither caps
+ * the list, so the sentence names exactly the states the table shows.
+ */
+export function isNearbyStateListed(openRoles: number): boolean {
+  return openRoles >= 1;
+}
+
+/**
  * HUB-S9, rendered at 1 or more nearby states with jobs; wording says
  * "nearby", never "borders". Each state's tier is AANP's name for it, and the
- * sentence attributes it to AANP.
+ * sentence attributes it to AANP. Every listed state is named, in the table's
+ * order: a cap of three once left California's fourth neighbor, Washington,
+ * out of the sentence while the table showed it.
  */
 export function buildNearbyStatesSentence(rows: ReadonlyArray<NearbyStateCount>): string | null {
-  const live = rows.filter((r) => r.count >= 1).slice(0, 3);
+  const live = rows.filter((r) => isNearbyStateListed(r.count));
   if (live.length === 0) return null;
   const parts = live.map((r) => {
     const tier = aanpTierOf(r.name);

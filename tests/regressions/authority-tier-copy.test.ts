@@ -323,7 +323,9 @@ describe('5. meta descriptions and hero decks attribute the tier, built the way 
         if (nearby.length > 0) {
             expect(sentence, stateName).toMatch(/with AANP's classification of each: /);
             expect(sentence, stateName).not.toMatch(/Authority/);
-            for (const row of nearby.slice(0, 3)) {
+            // Every nearby state the table lists, not the first three: the
+            // sentence has no cap of its own (California's fourth, Washington).
+            for (const row of nearby) {
                 expect(sentence, `${stateName} near ${row.stateName}`).toContain(`${row.stateName} (1 role, ${getAuthorityLabel(row.authority)})`);
             }
         }

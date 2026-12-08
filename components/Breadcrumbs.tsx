@@ -48,7 +48,12 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
       <nav aria-label="Breadcrumb" className="mb-4">
         <ol className="flex items-center flex-wrap gap-1 text-sm">
           {items.map((item, index) => (
-            <li key={index} className="flex items-center">
+            // The page you are on (the crumb without a link) keeps its whole
+            // name when its line has room; min-w-0 lets its item shrink to
+            // the line, so a name wider than the line still ends in an
+            // ellipsis. A 140px cap on phones once cut "Job Description
+            // Guide" short on a line of its own.
+            <li key={index} className={item.href ? 'flex items-center' : 'flex items-center min-w-0'}>
               {index > 0 && (
                 <ChevronRight
                   className="w-4 h-4 mx-1 flex-shrink-0"
@@ -67,10 +72,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
                 </Link>
               ) : (
                 <span
-                  // Tighter cap on phones (where parents + separators are
-                  // already eating row width) so the current crumb still
-                  // shows a useful chunk before truncating.
-                  className="font-medium truncate max-w-[140px] sm:max-w-none"
+                  className="font-medium truncate"
                   style={{ color: 'var(--be-ink)' }}
                 >
                   {item.label}

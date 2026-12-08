@@ -7,6 +7,7 @@ import {
   SALARY_NEARBY_NOT_PUBLISHED,
   buildNearbyStatesSentence,
   buildSalaryNearbyCaption,
+  isNearbyStateListed,
 } from '@/lib/pseo/listing-narrative';
 import { clayLede, clayLink, clayMuted } from './clay';
 import ClayTable, { type ClayTableColumn } from './ClayTable';
@@ -91,9 +92,13 @@ function cellsFor(row: NearbyStateRow, variant: NearbyStatesVariant): ReactNode[
   return [state, authority, compact];
 }
 
-/** Rows the variant shows: hubs drop neighbors without jobs; salary needs two. */
+/**
+ * Rows the variant shows: hubs list a neighbor once it has an open role, the
+ * rule the sentence above the table shares (neither caps the list, so the
+ * sentence names every row); salary needs two.
+ */
 function liveRows(rows: readonly NearbyStateRow[], variant: NearbyStatesVariant): NearbyStateRow[] {
-  if (variant === 'hub') return rows.filter((row) => row.jobs >= 1);
+  if (variant === 'hub') return rows.filter((row) => isNearbyStateListed(row.jobs));
   if (variant === 'salary') return rows.length >= 2 ? [...rows] : [];
   return [...rows];
 }

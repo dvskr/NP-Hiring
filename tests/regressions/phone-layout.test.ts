@@ -255,6 +255,9 @@ describe('the phone layout stylesheet', () => {
         expect(fit?.body).toMatch(/white-space:\s*normal !important/);
         expect(rules.find((r) => r.selector === '.phone-split tr')?.body).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
         expect(rules.find((r) => r.selector === '.phone-split tr > :first-child')?.body).toMatch(/grid-column:\s*1 \/ -1/);
+        // A split cell's words wrap, as a stacked cell's do: on one line they ran over the cell beside it.
+        expect(rules.find((r) => r.selector === '.phone-stack :is(th, td)')?.body).toMatch(/white-space:\s*normal !important/);
+        expect(rules.find((r) => r.selector === '.phone-split :is(th, td)')?.body).toMatch(/white-space:\s*normal !important/);
         expect(rules.find((r) => r.selector.startsWith('.scope-table tbody td:last-child'))?.body).toMatch(/flex-basis:\s*100%/);
         for (const [file, cls] of [
             ['app/salary-guide/page.tsx', 'phone-fit phone-fit-flush'],

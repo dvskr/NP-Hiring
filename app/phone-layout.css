@@ -205,9 +205,12 @@
   .phone-split thead tr > :first-child {
     display: none;
   }
+  /* A cell's words wrap, as in a stacked table: a cell kept on one line ran
+     over the cell beside it. */
   .phone-split :is(th, td) {
     padding: 2px 0 !important;
     text-align: left !important;
+    white-space: normal !important;
   }
 
   /* Four short figures under the row's name (an employer's job analytics). */
