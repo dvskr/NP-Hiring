@@ -256,7 +256,7 @@ export default function AiAppsPage() {
                 art={{
                     kind: 'drawing',
                     src: '/images/berry/steps/seeker-step3-v2.webp',
-                    alt: 'Drawing of a woman tapping Apply on a large phone screen as a paper plane flies to an office building',
+                    alt: 'Drawing of a woman tapping a button on a large phone screen as a paper plane flies to an office building',
                 }}
                 arch="leaftint"
                 round={{ ground: 'apricot', icon: <BerryIcon name="sparkle" size={120} /> }}
