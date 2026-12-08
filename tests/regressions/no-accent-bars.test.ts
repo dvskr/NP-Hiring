@@ -62,6 +62,11 @@ const KEPT: readonly Kept[] = [
     { file: 'app/admin/users/page.tsx', snippet: 'borderBottom: active ?', count: 1, why: 'admin tabs: underline on the active tab' },
     { file: 'app/messages/page.tsx', snippet: 'borderLeft: activeConvId === conv.id ?', count: 1, why: 'inbox: marks the open conversation' },
     // Keys: buttons keep their depth edge; cards, callouts and headers do not.
+    { file: 'app/compare/comparison-styles.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'app/compare/page.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'app/scope-of-practice/scope-styles.ts', snippet: '0 3px 0 #7E0F40', count: 1, why: 'cream pill button on the berry band: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'app/companies/companies-styles.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'app/companies/[slug]/profile-styles.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill buttons on the company profile and its claim step: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'app/page.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'components/auth/HeaderAuth.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'components/EmployerHowItWorks.tsx', snippet: '0 3px 0 #7E0F40', count: 1, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },

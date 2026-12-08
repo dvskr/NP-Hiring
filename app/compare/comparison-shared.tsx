@@ -1,5 +1,5 @@
 /**
- * app/compare/comparison-shared.tsx — shared renderer + metadata builder for
+ * app/compare/comparison-shared.tsx: shared renderer + metadata builder for
  * the three /compare/<slug> pages (P5 A2).
  *
  * NOT a route file. All three comparison routes render THIS component from
@@ -8,13 +8,29 @@
  * drift from each other or from the single review-date constant. JSON-LD
  * derives from the same profile object the visible sections render.
  *
- * Competitor names appear as text only (nominative use) — no logos, no
+ * Competitor names appear as text only (nominative use): no logos, no
  * competitor imagery. External competitor links carry rel="nofollow".
+ *
+ * Design (Berry Editorial, 2026-12-08). Each band has its own ground and
+ * its own layout: a cream hero beside a wall of the site's own drawings
+ * (the arch's drawing rises into place, hero-arch-reveal), the intro as one
+ * editorial column under a drop cap (page-rise-in), the competitor's
+ * strengths as ticks that draw one by one on leaf tint (band-checklist),
+ * the side by side table as a ruled sheet whose rows arrive in turn
+ * (jobs-rows-arrive), the differences as numbered stones on the one berry
+ * band (steps-stones-pop), the two "better choice" lists as a staggered
+ * pair on apricot (page-stagger), the method note with its pages as rows
+ * a blush wipe crosses (jobs-row-wipe), and the closing call on blush
+ * (buttons-arrow-nudge). Motion is static CSS, screen only, and off for
+ * reduced motion; a waiting state needs script, so nothing hides without it.
  */
+import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle, Scale, ExternalLink, ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ExternalLink } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon from '@/components/berry/BerryIcon';
+import InViewClass from '@/components/InViewClass';
 import { brand } from '@/config/brand';
 import {
     COMPARE_HUB_PATH,
@@ -23,6 +39,7 @@ import {
     COMPARE_REVIEW_DATE_LABEL,
     type CompetitorProfile,
 } from '@/lib/compare-data';
+import { COMPARE_CSS } from './comparison-styles';
 
 /**
  * JSON-LD serializer matching the repo convention (app/resources/fpa-guide/
@@ -53,10 +70,19 @@ export function buildCompareMetadata(profile: CompetitorProfile): Metadata {
     };
 }
 
-const cardStyle: React.CSSProperties = {
-    backgroundColor: 'var(--bg-secondary)',
-    border: '1px solid var(--border-color)',
-};
+/** The place of an item in its list, for the staggered entrances. */
+const order = (index: number): CSSProperties => ({ '--i': index }) as CSSProperties;
+
+/** The page title with its existing word "vs" set in berry, when it has one. */
+function TitleWithVs({ title }: { title: string }) {
+    const at = title.indexOf(' vs ');
+    if (at < 0) return <>{title}</>;
+    return (
+        <>
+            {title.slice(0, at)} <em>vs</em> {title.slice(at + 4)}
+        </>
+    );
+}
 
 interface ComparisonPageBodyProps {
     profile: CompetitorProfile;
@@ -66,7 +92,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
     const pageUrl = `${brand.baseUrl}${COMPARE_HUB_PATH}/${profile.slug}`;
 
     return (
-        <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+        <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
             <BreadcrumbSchema
                 items={[
                     { name: 'Home', url: brand.baseUrl },
@@ -75,7 +101,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                 ]}
             />
             {/* Article schema derives from the SAME profile object the visible
-                page renders — headline, dates, and description cannot diverge. */}
+                page renders: headline, dates, and description cannot diverge. */}
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -93,260 +119,284 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                     }),
                 }}
             />
+            <style>{COMPARE_CSS}</style>
 
             {/* Hero */}
-            <section className="bg-gradient-to-r from-pink-700 to-pink-800 text-white py-12 md:py-16">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto text-center">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-                            <Scale className="w-8 h-8" aria-hidden="true" />
+            <section className="cmp-hero">
+                <div className="cmp-in cmp-hero__in">
+                    <div>
+                        <h1 className="cmp-h1">
+                            <TitleWithVs title={profile.title} />
+                        </h1>
+                        <p className="cmp-checked">
+                            <BerryIcon name="calendar" size={44} />
+                            <span>
+                                Claims checked against {profile.competitorName}&apos;s own public pages on {COMPARE_REVIEW_DATE_LABEL}
+                            </span>
+                        </p>
+                    </div>
+                    <div className="cmp-wall" aria-hidden="true" data-phone-hide="">
+                        <span className="cmp-wall__arch"><BerryIcon name="scale" size={120} /></span>
+                        <span className="cmp-wall__round"><BerryIcon name="eye" size={72} /></span>
+                        <span className="cmp-wall__leaf"><BerryIcon name="document" size={64} /></span>
+                        <span className="cmp-wall__dot" />
+                    </div>
+                </div>
+            </section>
+
+            {/* Intro */}
+            <section className="cmp-intro">
+                <InViewClass className="cmp-in cmp-intro__in">
+                    <span className="cmp-intro__mat" aria-hidden="true">
+                        <BerryIcon name="lightbulb" size={96} />
+                    </span>
+                    <div className="cmp-intro__text">
+                        {profile.intro.map((paragraph, idx) => (
+                            <p key={idx}>{paragraph}</p>
+                        ))}
+                    </div>
+                </InViewClass>
+            </section>
+
+            {/* What the competitor does well */}
+            <section className="cmp-well" aria-labelledby="cmp-well-heading">
+                <div className="cmp-in cmp-well__in">
+                    <div className="cmp-well__head">
+                        <h2 id="cmp-well-heading" className="cmp-h2">
+                            What {profile.competitorName} does <em>well</em>
+                        </h2>
+                        <span className="cmp-well__mat" aria-hidden="true">
+                            <BerryIcon name="award" size={88} />
+                        </span>
+                    </div>
+                    <InViewClass as="ul" className="cmp-checks">
+                        {profile.strengths.map((claim, idx) => (
+                            <li key={idx} style={order(idx)}>
+                                <svg className="cmp-tick" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                                    <circle cx="16" cy="16" r="15" />
+                                    <path d="M9.5 16.5l4.5 4.5 8.5-9" pathLength={1} />
+                                </svg>
+                                <p>
+                                    {claim.text}{' '}
+                                    <a
+                                        href={claim.sourceUrl}
+                                        target="_blank"
+                                        rel="nofollow noopener noreferrer"
+                                        className="cmp-src"
+                                    >
+                                        source <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                    </a>
+                                </p>
+                            </li>
+                        ))}
+                    </InViewClass>
+                </div>
+            </section>
+
+            {/* Capability table */}
+            <section className="cmp-side" aria-labelledby="cmp-side-heading">
+                <div className="cmp-in">
+                    <div className="cmp-side__head">
+                        <h2 id="cmp-side-heading" className="cmp-h2">
+                            Side by <em>side</em>
+                        </h2>
+                        <p className="cmp-side__note">
+                            {profile.competitorName} figures are snapshots from {COMPARE_REVIEW_DATE_LABEL}.
+                            &ldquo;Not found on the pages we reviewed&rdquo; refers only to the pages listed in the
+                            method note below.
+                        </p>
+                    </div>
+                    <InViewClass className="cmp-sheet">
+                        <div className="cmp-sheet__scroll">
+                            <table className="phone-stack cmp-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Dimension</th>
+                                        <th scope="col" className="cmp-us">
+                                            {brand.name}
+                                        </th>
+                                        <th scope="col">
+                                            {profile.competitorName}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {profile.table.map((row, idx) => (
+                                        <tr key={row.dimension} style={order(idx)}>
+                                            <th scope="row">{row.dimension}</th>
+                                            <td data-label={brand.name} className="cmp-us">
+                                                {row.us}
+                                            </td>
+                                            <td data-label={profile.competitorName}>
+                                                {row.them}
+                                                {row.themSourceUrl ? (
+                                                    <>
+                                                        {' '}
+                                                        <a
+                                                            href={row.themSourceUrl}
+                                                            target="_blank"
+                                                            rel="nofollow noopener noreferrer"
+                                                            className="cmp-src"
+                                                            aria-label={`Source for ${profile.competitorName}: ${row.dimension}`}
+                                                        >
+                                                            [source]
+                                                        </a>
+                                                    </>
+                                                ) : null}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">{profile.title}</h1>
-                        <p className="text-sm text-pink-200">
-                            Claims checked against {profile.competitorName}&apos;s own public pages on {COMPARE_REVIEW_DATE_LABEL}
+                    </InViewClass>
+                </div>
+            </section>
+
+            {/* Where we differ */}
+            <section className="cmp-diff" aria-labelledby="cmp-diff-heading">
+                <div className="cmp-in">
+                    <h2 id="cmp-diff-heading" className="cmp-h2">
+                        Where {brand.name} <em>differs</em>
+                    </h2>
+                    <InViewClass as="ol" className="cmp-diff__list">
+                        {profile.differences.map((item, idx) => (
+                            <li key={item.title} style={order(idx)}>
+                                <span className="cmp-stone" aria-hidden="true">{idx + 1}</span>
+                                <div>
+                                    <h3>{item.title}</h3>
+                                    <p>
+                                        {item.body}
+                                        {item.href ? (
+                                            <>
+                                                {' '}
+                                                <Link href={item.href} className="cmp-live">
+                                                    See it live <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                                </Link>
+                                            </>
+                                        ) : null}
+                                    </p>
+                                </div>
+                            </li>
+                        ))}
+                    </InViewClass>
+                </div>
+            </section>
+
+            {/* Honest guidance */}
+            <section className="cmp-guide">
+                <InViewClass className="cmp-in cmp-guide__in">
+                    <div className="cmp-guide__col" style={order(0)}>
+                        <span className="cmp-guide__mat" aria-hidden="true">
+                            <BerryIcon name="handshake" size={60} />
+                        </span>
+                        <h2>When {profile.competitorName} is the better choice</h2>
+                        <ul>
+                            {profile.guidance.useThem.map((reason, idx) => (
+                                <li key={idx}>
+                                    <span className="cmp-guide__tick" aria-hidden="true">
+                                        <Check className="h-4 w-4" strokeWidth={3} />
+                                    </span>
+                                    <span>{reason}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="cmp-guide__col cmp-guide__col--us" style={order(1)}>
+                        <span className="cmp-guide__mat" aria-hidden="true">
+                            <BerryIcon name="target" size={60} />
+                        </span>
+                        <h2>When {brand.name} is the better choice</h2>
+                        <ul>
+                            {profile.guidance.useUs.map((reason, idx) => (
+                                <li key={idx}>
+                                    <span className="cmp-guide__tick" aria-hidden="true">
+                                        <Check className="h-4 w-4" strokeWidth={3} />
+                                    </span>
+                                    <span>{reason}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </InViewClass>
+            </section>
+
+            {/* Factual-claims-basis footer */}
+            <section className="cmp-method" aria-labelledby="cmp-method-heading">
+                <div className="cmp-in cmp-method__in">
+                    <div className="cmp-method__head">
+                        <h2 id="cmp-method-heading" className="cmp-h2">
+                            How we verified this page
+                        </h2>
+                        <p className="cmp-method__lede">
+                            Every factual claim about {profile.competitorName} on this page was checked directly against
+                            the public pages listed below on {COMPARE_REVIEW_DATE_LABEL}. Counts and prices are snapshots
+                            from that date and will change. Claims we could not confirm that day were left out. A
+                            &ldquo;not found&rdquo; cell covers only these pages on that date.
+                        </p>
+                        <span className="cmp-method__mat" aria-hidden="true">
+                            <BerryIcon name="search" size={80} />
+                        </span>
+                    </div>
+                    <div>
+                        <ul className="cmp-pages">
+                            {profile.pagesReviewed.map((page) => (
+                                <li key={page.url}>
+                                    <a
+                                        href={page.url}
+                                        target="_blank"
+                                        rel="nofollow noopener noreferrer"
+                                        className="cmp-page"
+                                    >
+                                        <span>{page.label}</span>
+                                        <span className="cmp-page__circle" aria-hidden="true">
+                                            <ArrowUpRight className="h-5 w-5" />
+                                        </span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="cmp-fine">
+                            {profile.competitorName} and any related marks are trademarks of their respective owners.{' '}
+                            {brand.name} is not affiliated with, sponsored by, or endorsed by {profile.competitorName}.
+                            The name is used only to identify the service being compared.
+                        </p>
+                        <p className="cmp-fine">
+                            If you spot something outdated or incorrect, email{' '}
+                            <a href={`mailto:${brand.email.press}`}>{brand.email.press}</a>{' '}
+                            and we will correct it. Our own editorial standards are documented in the{' '}
+                            <Link href={brand.editorial.policyPath}>editorial policy</Link>.
                         </p>
                     </div>
                 </div>
             </section>
 
-            <div className="container mx-auto px-4 py-8 md:py-12">
-                <div className="max-w-5xl mx-auto">
-                    {/* Intro */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={cardStyle}>
-                            {profile.intro.map((paragraph, idx) => (
-                                <p
-                                    key={idx}
-                                    className={idx === profile.intro.length - 1 ? 'text-base' : 'text-base mb-4'}
-                                    style={{ color: 'var(--text-secondary)' }}
-                                >
-                                    {paragraph}
-                                </p>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* What the competitor does well */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={cardStyle}>
-                            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                                What {profile.competitorName} does well
-                            </h2>
-                            <ul className="space-y-4">
-                                {profile.strengths.map((claim, idx) => (
-                                    <li key={idx} className="flex gap-3">
-                                        <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                                        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                            {claim.text}{' '}
-                                            <a
-                                                href={claim.sourceUrl}
-                                                target="_blank"
-                                                rel="nofollow noopener noreferrer"
-                                                className="inline-flex items-center gap-1 font-medium hover:underline whitespace-nowrap"
-                                                style={{ color: 'var(--color-primary)' }}
-                                            >
-                                                source <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                            </a>
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-
-                    {/* Capability table */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={cardStyle}>
-                            <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                                Side by side
-                            </h2>
-                            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-                                {profile.competitorName} figures are snapshots from {COMPARE_REVIEW_DATE_LABEL}.
-                                &ldquo;Not found on the pages we reviewed&rdquo; refers only to the pages listed in the
-                                method note below.
-                            </p>
-                            <div className="overflow-x-auto">
-                                <table className="phone-stack w-full text-sm">
-                                    <thead>
-                                        <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
-                                            <th scope="col" className="text-left py-3 pr-4 font-semibold" style={{ color: 'var(--text-primary)' }}>
-                                                Dimension
-                                            </th>
-                                            <th scope="col" className="text-left py-3 px-4 font-semibold" style={{ color: 'var(--text-primary)' }}>
-                                                {brand.name}
-                                            </th>
-                                            <th scope="col" className="text-left py-3 pl-4 font-semibold" style={{ color: 'var(--text-primary)' }}>
-                                                {profile.competitorName}
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {profile.table.map((row) => (
-                                            <tr key={row.dimension} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                                <th scope="row" className="text-left py-3 pr-4 font-medium align-top" style={{ color: 'var(--text-primary)' }}>
-                                                    {row.dimension}
-                                                </th>
-                                                <td data-label={brand.name} className="py-3 px-4 align-top" style={{ color: 'var(--text-secondary)' }}>
-                                                    {row.us}
-                                                </td>
-                                                <td data-label={profile.competitorName} className="py-3 pl-4 align-top" style={{ color: 'var(--text-secondary)' }}>
-                                                    {row.them}
-                                                    {row.themSourceUrl ? (
-                                                        <>
-                                                            {' '}
-                                                            <a
-                                                                href={row.themSourceUrl}
-                                                                target="_blank"
-                                                                rel="nofollow noopener noreferrer"
-                                                                className="font-medium hover:underline whitespace-nowrap"
-                                                                style={{ color: 'var(--color-primary)' }}
-                                                                aria-label={`Source for ${profile.competitorName}: ${row.dimension}`}
-                                                            >
-                                                                [source]
-                                                            </a>
-                                                        </>
-                                                    ) : null}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Where we differ */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={cardStyle}>
-                            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                                Where {brand.name} differs
-                            </h2>
-                            <div className="space-y-6">
-                                {profile.differences.map((item) => (
-                                    <div key={item.title}>
-                                        <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                                            {item.title}
-                                        </h3>
-                                        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                            {item.body}
-                                            {item.href ? (
-                                                <>
-                                                    {' '}
-                                                    <Link
-                                                        href={item.href}
-                                                        className="inline-flex items-center gap-1 font-medium hover:underline"
-                                                        style={{ color: 'var(--color-primary)' }}
-                                                    >
-                                                        See it live <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                                                    </Link>
-                                                </>
-                                            ) : null}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Honest guidance */}
-                    <div className="mb-8 md:mb-12 grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-xl p-6" style={cardStyle}>
-                            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                When {profile.competitorName} is the better choice
-                            </h2>
-                            <ul className="space-y-3">
-                                {profile.guidance.useThem.map((reason, idx) => (
-                                    <li key={idx} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                        <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                                        <span>{reason}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="rounded-xl p-6" style={cardStyle}>
-                            <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                When {brand.name} is the better choice
-                            </h2>
-                            <ul className="space-y-3">
-                                {profile.guidance.useUs.map((reason, idx) => (
-                                    <li key={idx} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                        <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                                        <span>{reason}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-
-                    {/* Factual-claims-basis footer */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={cardStyle}>
-                            <h2 className="text-xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
-                                How we verified this page
-                            </h2>
-                            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                Every factual claim about {profile.competitorName} on this page was checked directly against
-                                the public pages listed below on {COMPARE_REVIEW_DATE_LABEL}. Counts and prices are snapshots
-                                from that date and will change. Claims we could not confirm that day were left out. A
-                                &ldquo;not found&rdquo; cell covers only these pages on that date.
-                            </p>
-                            <ul className="space-y-1 mb-4">
-                                {profile.pagesReviewed.map((page) => (
-                                    <li key={page.url} className="text-sm">
-                                        <a
-                                            href={page.url}
-                                            target="_blank"
-                                            rel="nofollow noopener noreferrer"
-                                            className="font-medium hover:underline"
-                                            style={{ color: 'var(--color-primary)' }}
-                                        >
-                                            {page.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
-                                {profile.competitorName} and any related marks are trademarks of their respective owners.{' '}
-                                {brand.name} is not affiliated with, sponsored by, or endorsed by {profile.competitorName}.
-                                The name is used only to identify the service being compared.
-                            </p>
-                            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                                If you spot something outdated or incorrect, email{' '}
-                                <a href={`mailto:${brand.email.press}`} className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                    {brand.email.press}
-                                </a>{' '}
-                                and we will correct it. Our own editorial standards are documented in the{' '}
-                                <Link href={brand.editorial.policyPath} className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                    editorial policy
-                                </Link>
-                                .
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Cross-links + CTA */}
-                    <div className="text-center py-8">
-                        <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                            See the product for yourself
+            {/* Cross-links + CTA */}
+            <section className="cmp-cta" aria-labelledby="cmp-cta-heading">
+                <div className="cmp-in cmp-cta__in">
+                    <div>
+                        <h2 id="cmp-cta-heading" className="cmp-h2">
+                            See the product for <em>yourself</em>
                         </h2>
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            <Link
-                                href="/jobs"
-                                className="inline-block bg-pink-700 text-white px-8 py-3 rounded-lg font-medium hover:bg-pink-800 transition-colors"
-                            >
+                        <div className="cmp-cta__row">
+                            <Link href="/jobs" className="cmp-btn">
                                 Browse {brand.niche.short} jobs
+                                <span className="cmp-btn__arrow" aria-hidden="true">
+                                    <ArrowRight className="h-5 w-5" />
+                                </span>
                             </Link>
-                            <Link
-                                href={COMPARE_HUB_PATH}
-                                className="inline-block bg-white px-8 py-3 rounded-lg font-medium border border-pink-200 hover:bg-pink-50 transition-colors"
-                                style={{ color: 'var(--color-primary)' }}
-                            >
+                            <Link href={COMPARE_HUB_PATH} className="cmp-quiet">
                                 All comparisons
                             </Link>
                         </div>
                     </div>
+                    <div className="cmp-cta__art" aria-hidden="true" data-phone-hide="">
+                        <span className="cmp-cta__arch"><BerryIcon name="briefcase" size={110} /></span>
+                        <span className="cmp-cta__round"><BerryIcon name="search" size={64} /></span>
+                        <span className="cmp-cta__leaf"><BerryIcon name="bell" size={56} /></span>
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
     );
 }
