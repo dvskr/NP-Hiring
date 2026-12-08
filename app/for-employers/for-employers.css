@@ -17,7 +17,7 @@
  *   7. Questions, blush: the heading and a speech bubble beside the list.
  *
  * Contrast (measured): on white #4E3440 11.1:1, #6B4655 8.0:1, berry 6.3:1,
- * leaf 6.0:1, the cross mark #94707F 4.3:1; on blush #4E3440 9.2:1, #6B4655
+ * leaf 6.0:1, the cross mark #6B4655 8.0:1; on blush #4E3440 9.2:1, #6B4655
  * 6.6:1, berry 5.2:1; on cream #6B4655 7.9:1; on leaf tint ink 13.2:1,
  * #6B4655 6.6:1, berry 5.25:1, leaf 5.0:1; on apricot #6B4655 6.2:1, berry
  * 4.9:1; on the leaf tile cream 5.7:1 and leaf tint 5.0:1; on the berry card
@@ -805,7 +805,7 @@
 }
 .fe-no {
   vertical-align: middle;
-  color: #94707F;
+  color: var(--be-muted);
 }
 .fe-limited {
   display: inline-block;

@@ -16,7 +16,7 @@
  *   5. Questions, cream: the heading and a speech bubble beside the list.
  *
  * Contrast (measured, as on /for-employers): on white #4E3440 11.1:1,
- * #6B4655 8.0:1, berry 6.3:1, leaf 6.0:1, the cross mark #94707F 4.3:1 (a
+ * #6B4655 8.0:1, berry 6.3:1, leaf 6.0:1, the cross mark #6B4655 8.0:1 (a
  * mark, with words for a screen reader); on blush #4E3440 9.2:1, #6B4655
  * 6.6:1, berry 5.2:1; on cream #6B4655 7.9:1; on leaf tint ink 13.2:1,
  * #6B4655 6.6:1; on apricot #6B4655 6.2:1; on the berry card white 6.3:1 and
@@ -822,7 +822,7 @@
 }
 .pr-no {
   vertical-align: middle;
-  color: #94707F;
+  color: var(--be-muted);
 }
 .pr-partial {
   display: inline-block;
