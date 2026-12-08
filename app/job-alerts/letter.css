@@ -126,10 +126,13 @@
   color: var(--be-muted);
   overflow-wrap: anywhere;
 }
+/* text-wrap: pretty evens the last lines, so a letter's paragraph never
+   ends on one lone word (F-N2); the footnote below does the same. */
 .jl-body {
   margin: 0;
   font-size: 17px;
   line-height: 1.6;
+  text-wrap: pretty;
   color: #4E3440;
 }
 .jl-body + .jl-body,
@@ -227,6 +230,7 @@
   border-top: 1px solid rgba(58, 22, 38, 0.12);
   font-size: 14px;
   line-height: 1.6;
+  text-wrap: pretty;
   color: var(--be-muted);
 }
 .jl-foot a {

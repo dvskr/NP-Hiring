@@ -89,13 +89,16 @@ const AI_APPS_CSS = `
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(16px, 2vw, 28px);
-    align-items: start;
 }
 /* Both cards are white, as every card on a tinted band of the trust pages
    is (the form on /contact, the quotes on /testimonials, the citation on
    /press, the table on /editorial-policy); a cream second card beside the
-   white one looked like a mistake. */
+   white one looked like a mistake. Side by side they stand equally tall
+   and each URL bar sits at its card's foot, so the two bars line up when
+   one card's words run a line longer (AI-N1). */
 .ai-card {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     padding: clamp(24px, 2.6vw, 40px);
     border-radius: 32px;
@@ -107,6 +110,7 @@ const AI_APPS_CSS = `
 }
 .ai-card > p { margin: 14px 0 0; }
 .ai-card > h2 + p { margin-top: 20px; }
+.ai-card > p:last-child { margin-top: auto; padding-top: 14px; }
 .ai-url {
     display: block;
     padding: 14px 18px;

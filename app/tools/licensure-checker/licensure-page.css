@@ -1,0 +1,398 @@
+/* /tools/licensure-checker in Berry Editorial (2026-12-08, R-N3).
+
+   The page shell takes the home page's band box and section headings in
+   place of the tool theme's slate grounds (#EEF1F6, #E9ECF3), slate titles
+   and 20px sides: every band pads by the site's gutter and its words start
+   at the hero heading's left edge. Grounds run cream (hero), leaf tint (the
+   checker), white (the planner), cream (what the tools assume), blush (the
+   questions) and cream (keep going), so no two neighbours share one. The
+   last band is cream, the page's own ground, so the footer needs no pull.
+
+   Every class carries the lcx- prefix, so nothing reaches another page after
+   a client-side navigation. Static CSS only.
+
+   Contrast (WCAG 2.x): ink #3A1626 is 13.1:1 or more on every ground here;
+   plum #4E3440 is 10.6 on cream and 11.1 on white; muted #6B4655 is 7.6 on
+   cream and 8.0 on white; berry #B8185F is 6.0 on cream, 6.3 on white and
+   5.2 on blush, and its hover #9C134F 6.6 on blush; leaf #23704E, the
+   coloured word on leaf tint, is 5.0; white on berry is 6.3. */
+
+/* ── One band box ── */
+.lcx-band {
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.lcx-in {
+  max-width: var(--be-band-max);
+  margin: 0 auto;
+}
+
+/* ── Grounds. A tinted ground turns the icon wash white so it still shows. ── */
+.lcx-g-cream { background: #FFF8F2; --bi-wash: #FBE3EC; }
+.lcx-g-white { background: #FFFFFF; --bi-wash: #FBE3EC; }
+.lcx-g-blush { background: #FBE3EC; --bi-wash: #FFFFFF; }
+.lcx-g-leaftint { background: #DCEFE3; --bi-wash: #FFFFFF; }
+
+/* ── The hero: breadcrumbs, then the words beside an arch that holds the
+   tool's own drawing. No eyebrow above the H1: "Free Tool" is a chip under
+   the words. The hero starts right under the header (the main column's top
+   padding clears it), so its top padding is the breadcrumbs' own. ── */
+.lcx-hero {
+  padding-top: clamp(20px, 2.4vw, 36px);
+}
+.lcx-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px clamp(40px, 6vw, 112px);
+  margin-top: clamp(14px, 1.6vw, 24px);
+}
+.lcx-hero__words {
+  min-width: 0;
+  max-width: 820px;
+}
+.lcx-h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(44px, 5.6vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: #3A1626;
+  text-wrap: balance;
+}
+.lcx-h1 em,
+.lcx-h2 em {
+  font-style: normal;
+  color: #B8185F;
+}
+.lcx-lede {
+  margin: clamp(18px, 2vw, 26px) 0 0;
+  max-width: 60ch;
+  font-size: clamp(16.5px, 1.2vw, 19px);
+  line-height: 1.6;
+  color: #4E3440;
+}
+.lcx-chip {
+  display: inline-block;
+  margin: 22px 0 0;
+  padding: 5px 14px;
+  border: 1px solid rgba(58, 22, 38, 0.06);
+  border-radius: 999px;
+  background: #DCEFE3;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #3A1626;
+}
+/* A true arch on a 4:5 box: the dome is half the width tall (V = 40%). */
+.lcx-hero__mat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(150px, 15vw, 230px);
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 28px 28px / 40% 40% 28px 28px;
+  background: #DCEFE3;
+  --bi-wash: #FFFFFF;
+}
+.lcx-hero__mat .bi {
+  width: 66%;
+  height: auto;
+}
+
+/* ── Section headings: the home page's, left at the band's edge ── */
+.lcx-h2 {
+  margin: 0 0 clamp(28px, 3vw, 44px);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #3A1626;
+  text-wrap: balance;
+}
+.lcx-g-leaftint .lcx-h2 em {
+  color: #23704E;
+}
+
+/* ── The checker in one large rounded frame, as /resources holds it (the
+   card kit's .stk-frame): the frame draws the edge and the shadow, so the
+   checker's own soft clay shadow and corners give way to it. ── */
+.lcx-frame {
+  overflow: hidden;
+  border: 1px solid #EADBD3;
+  border-radius: var(--be-radius-frame);
+  background: #FFFFFF;
+  box-shadow: 0 26px 52px rgba(58, 22, 38, 0.08);
+}
+.lcx-frame > * {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ── The guide card under the planner, in the card kit's Berry paper
+   variant (GuidePromo variant="sticker"), with the kit's chip drawn here. ── */
+.lcx-promo {
+  margin-top: clamp(28px, 3vw, 44px);
+}
+.lcx-promo .guide-promo :is(h2, h3) {
+  text-wrap: balance;
+}
+.lcx-promo .stk-chip {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(58, 22, 38, 0.06);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #3A1626;
+}
+
+/* ── What the tools assume: the shared panel (a clay card, as on every tool
+   page) at a reading width, from the band's left edge ── */
+.lcx-assume > * {
+  max-width: 860px;
+}
+
+/* ── Questions: the heading and a drawing on the left, the questions on the
+   right on hairlines; an open question lifts onto a white card (the home
+   page's FAQ, components/HomepageFAQ.tsx). ── */
+.lcx-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 40px clamp(40px, 6vw, 104px);
+}
+.lcx-faq__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(26px, 2.8vw, 40px);
+}
+.lcx-faq__side .lcx-h2 {
+  margin: 0;
+}
+/* A speech bubble: a circle with one corner left nearly square. */
+.lcx-faq__mat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(150px, 15vw, 220px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50% 50% 50% 12%;
+  background: #FFFFFF;
+  --bi-wash: #FBE3EC;
+}
+.lcx-faq__mat .bi {
+  width: 62%;
+  height: auto;
+}
+.lcx-faq__list {
+  min-width: 0;
+  align-self: start;
+  border-bottom: 1px solid #F0C6D6;
+}
+.lcx-faq__list:has(.lcx-faq__item:last-child[open]) {
+  border-bottom-color: transparent;
+}
+.lcx-faq__item {
+  border-top: 1px solid #F0C6D6;
+}
+/* The open card reaches past the rules on both sides, so its words stay in
+   line with the closed questions: the band's gutter less 24px, 12 to 26px. */
+.lcx-faq__item[open] {
+  --lcx-reach: clamp(12px, calc(var(--be-band-gutter) - 24px), 26px);
+  margin: 10px calc(-1 * var(--lcx-reach));
+  padding: 4px var(--lcx-reach) 0;
+  border-top-color: transparent;
+  border-radius: 28px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 40px rgba(184, 24, 95, 0.1);
+}
+.lcx-faq__item:first-child[open] {
+  margin-top: 0;
+}
+.lcx-faq__item[open] + .lcx-faq__item {
+  border-top-color: transparent;
+}
+.lcx-faq__item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  box-sizing: border-box;
+  padding: 14px 0;
+  border-radius: 18px;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(19px, 1.6vw, 23px);
+  line-height: 1.25;
+  color: #3A1626;
+  transition: color 0.18s ease;
+}
+.lcx-faq__item summary::-webkit-details-marker { display: none; }
+.lcx-faq__item summary::marker { content: ''; }
+.lcx-faq__item summary:hover { color: #9C134F; }
+.lcx-faq__item summary:focus-visible {
+  outline: 3px solid #B8185F;
+  outline-offset: 2px;
+}
+.lcx-faq__mark {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #B8185F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lcx-faq__mark-v {
+  transition: transform 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lcx-faq__item summary:hover .lcx-faq__mark,
+.lcx-faq__item[open] .lcx-faq__mark {
+  background: #B8185F;
+  color: #FFFFFF;
+}
+.lcx-faq__item[open] .lcx-faq__mark-v {
+  transform: rotate(90deg);
+}
+.lcx-faq__answer {
+  margin: 0;
+  padding: 0 66px 26px 0;
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.68;
+  color: #4E3440;
+}
+
+/* ── Keep going: white paper cards on cream ── */
+.lcx-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.lcx-link {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px 22px 20px;
+  border: 1px solid #EADBD3;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: var(--be-shadow-card);
+  color: #3A1626;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.lcx-link:hover {
+  transform: translateY(-2px);
+  border-color: #B8185F;
+}
+.lcx-link:focus-visible {
+  outline: 3px solid #B8185F;
+  outline-offset: 3px;
+}
+.lcx-link__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #3A1626;
+}
+.lcx-link__blurb {
+  margin: 6px 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6B4655;
+}
+.lcx-link__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #B8185F;
+}
+.lcx-link__go svg {
+  transition: transform 0.18s ease;
+}
+.lcx-link:hover .lcx-link__go svg {
+  transform: translateX(3px);
+}
+
+/* ── Narrower screens ── */
+@media (max-width: 1023px) {
+  .lcx-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lcx-faq__side {
+    flex-direction: row;
+    align-items: center;
+  }
+  .lcx-faq__mat {
+    flex: 0 0 auto;
+    width: clamp(120px, 18vw, 170px);
+  }
+}
+@media (max-width: 760px) {
+  /* The arch and the bubble are left out on a phone (data-phone-hide), so
+     the words take the whole row. */
+  .lcx-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lcx-faq__item summary {
+    min-height: 62px;
+    gap: 14px;
+    padding: 12px 0;
+    font-size: 18px;
+  }
+  .lcx-faq__mark {
+    width: 38px;
+    height: 38px;
+  }
+  .lcx-faq__item[open] {
+    margin: 8px -12px;
+    padding: 2px 12px 0;
+    border-radius: 24px;
+  }
+  .lcx-faq__answer {
+    padding: 0 0 22px;
+    font-size: 15.5px;
+  }
+}
+
+/* ── Reduced motion and print: nothing moves ── */
+@media (prefers-reduced-motion: reduce) {
+  .lcx-faq__item summary,
+  .lcx-faq__mark,
+  .lcx-faq__mark-v,
+  .lcx-link,
+  .lcx-link__go svg {
+    transition: none;
+  }
+  .lcx-link:hover,
+  .lcx-link:hover .lcx-link__go svg {
+    transform: none;
+  }
+}
+@media print {
+  .lcx-link,
+  .lcx-link__go svg {
+    transition: none;
+  }
+}

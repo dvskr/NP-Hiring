@@ -648,6 +648,23 @@
     width: 44px;
     height: 44px;
   }
+  /* "How We Compare" on a phone (R-N1): the phone rules (app/phone-layout.css)
+     give the three mark columns 16 percent each, narrower than a "Limited"
+     pill at 390, so the pill ran past its cell and the card's edge, and an
+     overflowing pill sat off centre. Auto layout keeps those widths as the
+     aim but never sets a column narrower than what it holds; the feature
+     column gives up the difference. */
+  .sk-table {
+    table-layout: auto;
+  }
+}
+/* A smaller pill on a narrow phone, so the four columns fit the card down
+   to a 320 screen: the feature column keeps room for "Applications". */
+@media (max-width: 480px) {
+  .sk-limited {
+    padding: 3px 7px;
+    font-size: 11.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

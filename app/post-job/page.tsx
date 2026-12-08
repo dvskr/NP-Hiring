@@ -189,11 +189,15 @@ function SavedIndicator({
     return deviceOnly ? 'Saved on this device' : 'All changes auto-save';
   })();
 
+  // The resting pill ("Saved on this device" signed out, "All changes
+  // auto-save" signed in) is the clay page's slate #5A6B73, as the page's
+  // other greys are (contrast only, the clay look kept): 5.1:1 on its
+  // #F5F6F8. The #94A3B8 it wore read at about 2.6:1 (H-N2, F-N1).
   const color =
     status === 'error' ? '#B45309' :
     status === 'saving' ? '#9D174D' :
     status === 'saved' ? '#9D174D' :
-    '#94A3B8';
+    '#5A6B73';
 
   const bg =
     status === 'error' ? '#FEF3C7' :

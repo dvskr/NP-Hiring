@@ -59,7 +59,7 @@
  * tests/regressions/p2-tools-calculators-routes.test.ts pin the omission;
  * lifting it is a deliberate change to them too.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight, BadgeCheck, ExternalLink, Map as MapIcon,
@@ -68,7 +68,33 @@ import {
 import { brand } from '@/config/brand';
 import { getAanpTierDefinition, getStatePracticeAuthority } from '@/lib/state-practice-authority';
 import ToolStyles from './ToolStyles';
-import { TOOL_ACCENT, clayCard, labelStyle } from './tool-theme';
+
+/**
+ * Berry Editorial (2026-12-08): the planner wears the Berry look the
+ * licensure checker above it wears (components/LicensureChecker.tsx), in
+ * place of its indigo header and checked state, slate greys and Tailwind
+ * tier tiles. Ink heads, plum #4E3440 words (10.6:1 on cream), muted
+ * #6B4655 labels (6.2:1 on apricot, the least), berry marks and links
+ * (5.2:1 on blush), cream rows on hairline, and the checker's tier tints:
+ * leaf on leaf tint 5.0:1, ink on apricot 12.3:1, berry on blush 5.2:1.
+ */
+const BERRY = '#B8185F';
+const INK = '#3A1626';
+const INK_2 = '#4E3440';
+const MUTED = '#6B4655';
+const CREAM = '#FFF8F2';
+const BLUSH = '#FBE3EC';
+const HAIRLINE = '#EADBD3';
+
+const LABEL: CSSProperties = {
+  display: 'block',
+  fontSize: '12px',
+  fontWeight: 700,
+  color: MUTED,
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+  marginBottom: '6px',
+};
 
 export type PlannerAuthority = 'full' | 'reduced' | 'restricted';
 
@@ -98,20 +124,20 @@ const AUTHORITY_META: Record<PlannerAuthority, {
     // "Full practice authority": the chip sits above rows whose details
     // describe a transition period before independent practice.
     label: 'Full practice',
-    color: '#047857',
-    bg: '#D1FAE5',
+    color: '#23704E',
+    bg: '#DCEFE3',
     icon: ShieldCheck,
   },
   reduced: {
     label: 'Reduced practice',
-    color: '#B45309',
-    bg: '#FEF3C7',
+    color: INK,
+    bg: '#FFDCC6',
     icon: ShieldAlert,
   },
   restricted: {
     label: 'Restricted practice',
-    color: '#B91C1C',
-    bg: '#FEE2E2',
+    color: BERRY,
+    bg: BLUSH,
     icon: ShieldX,
   },
 };
@@ -175,11 +201,16 @@ export default function MultiStatePlanner({ states }: Props) {
   const restrictedCount = planned.filter((s) => s.authority === 'restricted').length;
 
   return (
-    <div style={{ ...clayCard, padding: '0', overflow: 'hidden', border: '2px solid rgba(99,102,241,0.14)' }}>
+    <div
+      style={{
+        background: '#FFFFFF', borderRadius: 'var(--be-radius-card, 24px)', border: `1px solid ${HAIRLINE}`,
+        boxShadow: 'var(--be-shadow-card)', padding: '0', overflow: 'hidden',
+      }}
+    >
       <ToolStyles />
 
-      {/* Header */}
-      <div style={{ background: 'linear-gradient(145deg, #4338CA, #3730A3)', padding: '24px 30px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+      {/* Header: the checker's berry, its white heading in the heading face. */}
+      <div style={{ background: BERRY, padding: '24px 30px', display: 'flex', alignItems: 'center', gap: '15px' }}>
         <span
           style={{
             width: '50px', height: '50px', borderRadius: '15px', flexShrink: 0,
@@ -191,16 +222,16 @@ export default function MultiStatePlanner({ states }: Props) {
           <MapIcon size={25} />
         </span>
         <div>
-          <h2 style={{ fontSize: '21px', fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.2 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '24px', fontWeight: 400, color: '#fff', margin: 0, lineHeight: 1.2 }}>
             Multi-state licensure planner
           </h2>
         </div>
       </div>
 
       {/* Inputs */}
-      <div style={{ padding: '26px 30px', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
+      <div style={{ padding: '26px 30px', borderBottom: `1px solid ${HAIRLINE}` }}>
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend style={{ ...labelStyle, marginBottom: '10px' }}>States where you want to practice</legend>
+          <legend style={{ ...LABEL, marginBottom: '10px' }}>States where you want to practice</legend>
           <div
             style={{
               display: 'grid',
@@ -209,9 +240,9 @@ export default function MultiStatePlanner({ states }: Props) {
               maxHeight: '270px',
               overflowY: 'auto',
               padding: '4px',
-              border: '1px solid rgba(0,0,0,0.07)',
+              border: `1px solid ${HAIRLINE}`,
               borderRadius: '14px',
-              background: '#FAFAFA',
+              background: CREAM,
             }}
           >
             {states.map((s) => {
@@ -224,9 +255,9 @@ export default function MultiStatePlanner({ states }: Props) {
                   style={{
                     display: 'flex', alignItems: 'center', gap: '9px',
                     padding: '8px 11px', borderRadius: '10px', cursor: 'pointer',
-                    background: checked ? '#EEF2FF' : 'transparent',
+                    background: checked ? BLUSH : 'transparent',
                     fontSize: '13.5px', fontWeight: checked ? 700 : 500,
-                    color: checked ? '#3730A3' : '#1A2E35',
+                    color: checked ? BERRY : INK,
                   }}
                 >
                   <input
@@ -234,7 +265,7 @@ export default function MultiStatePlanner({ states }: Props) {
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleTarget(s.name)}
-                    style={{ width: '16px', height: '16px', accentColor: '#4338CA', flexShrink: 0, cursor: 'pointer' }}
+                    style={{ width: '16px', height: '16px', accentColor: BERRY, flexShrink: 0, cursor: 'pointer' }}
                   />
                   {s.name}
                 </label>
@@ -248,15 +279,15 @@ export default function MultiStatePlanner({ states }: Props) {
               disabled={targets.length === 0}
               style={{
                 padding: '8px 16px', borderRadius: '10px',
-                border: '1.5px solid rgba(190,24,93,0.2)', background: 'transparent',
+                border: '1.5px solid rgba(184,24,95,0.25)', background: 'transparent',
                 fontSize: '12px', fontWeight: 700,
-                color: targets.length === 0 ? '#CBD5E1' : TOOL_ACCENT,
+                color: targets.length === 0 ? '#A3818F' : BERRY,
                 cursor: targets.length === 0 ? 'not-allowed' : 'pointer',
               }}
             >
               Clear selection
             </button>
-            <span style={{ fontSize: '12px', color: '#94A3B8', alignSelf: 'center' }}>
+            <span style={{ fontSize: '12px', color: MUTED, alignSelf: 'center' }}>
               {targets.length} selected
             </span>
           </div>
@@ -270,13 +301,13 @@ export default function MultiStatePlanner({ states }: Props) {
             style={{
               width: '64px', height: '64px', borderRadius: '18px', margin: '0 auto 14px',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: '#F1F5F9', color: '#94A3B8',
+              background: BLUSH, color: BERRY,
             }}
             aria-hidden="true"
           >
             <BadgeCheck size={30} />
           </span>
-          <p style={{ fontSize: '16px', fontWeight: 700, color: '#94A3B8', margin: 0 }}>
+          <p style={{ fontSize: '16px', fontWeight: 600, color: MUTED, margin: 0 }}>
             Pick the states you are considering
           </p>
         </div>
@@ -284,16 +315,23 @@ export default function MultiStatePlanner({ states }: Props) {
         <div style={{ padding: '26px 30px' }}>
           {/* Summary tiles */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '22px' }}>
+            {/* The two counts of every pick on cream; each tier in its own tint. */}
             {[
-              { value: planned.length, label: 'States selected', bg: '#F1F5F9', color: '#334155' },
-              { value: planned.length, label: 'Need their own APRN license', bg: '#EEF2FF', color: '#3730A3' },
-              { value: fullCount, label: AUTHORITY_META.full.label, bg: '#D1FAE5', color: '#047857' },
-              { value: reducedCount, label: 'Reduced practice', bg: '#FEF3C7', color: '#B45309' },
-              { value: restrictedCount, label: 'Restricted practice', bg: '#FEE2E2', color: '#B91C1C' },
+              { value: planned.length, label: 'States selected', bg: CREAM, color: INK },
+              { value: planned.length, label: 'Need their own APRN license', bg: CREAM, color: INK },
+              { value: fullCount, label: AUTHORITY_META.full.label, bg: AUTHORITY_META.full.bg, color: AUTHORITY_META.full.color },
+              { value: reducedCount, label: 'Reduced practice', bg: AUTHORITY_META.reduced.bg, color: AUTHORITY_META.reduced.color },
+              { value: restrictedCount, label: 'Restricted practice', bg: AUTHORITY_META.restricted.bg, color: AUTHORITY_META.restricted.color },
             ].map((tile) => (
-              <div key={tile.label} style={{ padding: '14px 16px', borderRadius: '13px', background: tile.bg }}>
+              <div
+                key={tile.label}
+                style={{
+                  padding: '14px 16px', borderRadius: '13px', background: tile.bg,
+                  border: `1px solid ${tile.bg === CREAM ? HAIRLINE : tile.bg}`,
+                }}
+              >
                 <div style={{ fontSize: '24px', fontWeight: 800, color: tile.color, lineHeight: 1 }}>{tile.value}</div>
-                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px', lineHeight: 1.35 }}>{tile.label}</div>
+                <div style={{ fontSize: '11.5px', color: MUTED, marginTop: '3px', lineHeight: 1.35 }}>{tile.label}</div>
               </div>
             ))}
           </div>
@@ -309,24 +347,24 @@ export default function MultiStatePlanner({ states }: Props) {
                   key={s.name}
                   style={{
                     padding: '16px 18px', borderRadius: '14px',
-                    background: '#FFF', border: '1px solid rgba(0,0,0,0.07)',
+                    background: CREAM, border: `1px solid ${HAIRLINE}`,
                     display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '14px', alignItems: 'start',
                   }}
                   className="planner-row"
                 >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap', marginBottom: '7px' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>{s.name}</h3>
+                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: INK, margin: 0 }}>{s.name}</h3>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '3px 10px', borderRadius: '20px', background: meta.bg, color: meta.color, fontSize: '11px', fontWeight: 700 }}>
                         <AuthorityIcon size={12} aria-hidden="true" /> {meta.label}
                       </span>
                     </div>
                     {requirement && (
-                      <p style={{ fontSize: '13px', color: '#5A4A42', margin: '0 0 5px', lineHeight: 1.6 }}>
+                      <p style={{ fontSize: '13px', color: INK_2, margin: '0 0 5px', lineHeight: 1.6 }}>
                         <strong>Practice authority:</strong> {requirement}
                       </p>
                     )}
-                    <p style={{ fontSize: '13px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+                    <p style={{ fontSize: '13px', color: INK_2, margin: 0, lineHeight: 1.6 }}>
                       <strong>APRN layer:</strong> {s.name} issues its own APRN license, which the compact does
                       not cover. Confirm current requirements with the {s.name} board of nursing.
                     </p>
@@ -335,14 +373,14 @@ export default function MultiStatePlanner({ states }: Props) {
                     {s.guideSlug && (
                       <Link
                         href={`/blog/${s.guideSlug}`}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 13px', borderRadius: '18px', background: '#FDF2F8', color: TOOL_ACCENT, fontSize: '12px', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 13px', borderRadius: '18px', background: BLUSH, color: BERRY, fontSize: '12px', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
                       >
                         {s.name} guide <ArrowRight size={11} />
                       </Link>
                     )}
                     <Link
                       href={jobsPath(s.name)}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 13px', borderRadius: '18px', background: '#EEF2FF', color: '#4338CA', fontSize: '12px', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', borderRadius: '18px', background: '#FFFFFF', border: `1px solid ${HAIRLINE}`, color: BERRY, fontSize: '12px', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
                     >
                       {s.name} jobs <ArrowRight size={11} />
                     </Link>
@@ -353,21 +391,21 @@ export default function MultiStatePlanner({ states }: Props) {
           </div>
 
           {/* Tier legend: AANP's definitions, attributed, never a per-state claim. */}
-          <div style={{ marginTop: '18px', padding: '16px 18px', borderRadius: '14px', background: '#F8FAFC', border: '1px solid rgba(0,0,0,0.05)' }}>
-            <h3 style={{ fontSize: '12px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div style={{ marginTop: '18px', padding: '16px 18px', borderRadius: '14px', background: '#FFFFFF', border: `1px solid ${HAIRLINE}` }}>
+            <h3 style={{ fontSize: '12px', fontWeight: 800, color: INK, margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               What the tiers mean
             </h3>
-            <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: '0 0 8px', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '12.5px', color: INK_2, margin: '0 0 8px', lineHeight: 1.6 }}>
               Full, reduced and restricted are AANP&apos;s state practice environment tiers.
             </p>
             <ul style={{ margin: '0 0 8px', padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
               {AANP_TIER_LEGEND.map(({ authority, definition }) => (
-                <li key={authority} style={{ fontSize: '12.5px', color: '#5A4A42', lineHeight: 1.6 }}>
+                <li key={authority} style={{ fontSize: '12.5px', color: INK_2, lineHeight: 1.6 }}>
                   <strong style={{ color: AUTHORITY_META[authority].color }}>{AUTHORITY_META[authority].label}:</strong> {definition}
                 </li>
               ))}
             </ul>
-            <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: '12.5px', color: INK_2, margin: 0, lineHeight: 1.6 }}>
               {TIER_VARIATION_NOTE}
             </p>
           </div>
@@ -375,26 +413,26 @@ export default function MultiStatePlanner({ states }: Props) {
       )}
 
       {/* Compact rules — stated as rules, never as a per-state verdict. */}
-      <div style={{ padding: '22px 30px 26px', borderTop: '1px solid rgba(0,0,0,0.05)', background: '#F8FAFC' }}>
-        <h3 style={{ fontSize: '13px', fontWeight: 800, color: '#1A2E35', margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <div style={{ padding: '22px 30px 26px', borderTop: `1px solid ${HAIRLINE}`, background: CREAM }}>
+        <h3 style={{ fontSize: '13px', fontWeight: 800, color: INK, margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           The RN layer: how the Nurse Licensure Compact works
         </h3>
         <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: '7px' }}>
-          <li style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6 }}>
+          <li style={{ fontSize: '13px', color: INK_2, lineHeight: 1.6 }}>
             The compact covers the <strong>RN license</strong> underneath an APRN credential. It never makes
             an APRN license portable, so a {brand.niche.short} adding a state always files an APRN
             application with that state.
           </li>
-          <li style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6 }}>
+          <li style={{ fontSize: '13px', color: INK_2, lineHeight: 1.6 }}>
             A multistate RN license is issued by your <strong>primary state of residence</strong>, and only if
             that state is a compact member. If you live in a non-member state, there is no multistate privilege to
             carry anywhere, whatever the destination.
           </li>
-          <li style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6 }}>
+          <li style={{ fontSize: '13px', color: INK_2, lineHeight: 1.6 }}>
             Between two member states, the compact removes only the separate RN endorsement step. For a
             non-member state, you need an RN license by endorsement as well as that state&apos;s APRN license.
           </li>
-          <li style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6 }}>
+          <li style={{ fontSize: '13px', color: INK_2, lineHeight: 1.6 }}>
             <strong>Check membership with NCSBN.</strong> Jurisdictions enact the compact and implement it on
             separate timelines, and some are only partly implemented. Check the current list before you plan
             around it.
@@ -405,7 +443,7 @@ export default function MultiStatePlanner({ states }: Props) {
           target="_blank"
           rel="noopener noreferrer"
           className="tool-link"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '13px', fontSize: '12.5px', fontWeight: 700, color: TOOL_ACCENT, textDecoration: 'none' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '13px', fontSize: '12.5px', fontWeight: 700, color: BERRY, textDecoration: 'none' }}
         >
           NCSBN: current compact member jurisdictions <ExternalLink size={12} aria-hidden="true" />
         </a>

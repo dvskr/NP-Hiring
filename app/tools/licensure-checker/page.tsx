@@ -32,14 +32,14 @@
 import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ClipboardCheck, HelpCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon from '@/components/berry/BerryIcon';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import LicensureChecker from '@/components/LicensureChecker';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import GuidePromo from '@/components/guides/GuidePromo';
 import MultiStatePlanner, { type PlannerState } from '@/components/tools/MultiStatePlanner';
-import { TOOL_ACCENT, TOOL_PAGE_CSS, TOOL_HERO_BG, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
 import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { getAllPublishedSlugs } from '@/lib/blog';
 import { getGatedStateBenchmarks } from '@/lib/salary-analytics';
@@ -47,6 +47,8 @@ import { BENCHMARK_FULL_MIN_EMPLOYERS, BENCHMARK_MIN_EMPLOYERS } from '@/compone
 import { logger } from '@/lib/logger';
 import { STATE_PRACTICE_AUTHORITY } from '@/lib/state-practice-authority';
 import { STAT_SOURCES } from '@/lib/stats-sources';
+// The page shell in Berry Editorial: band box, grounds, headings (R-N3).
+import './licensure-page.css';
 
 export const revalidate = 86400;
 
@@ -260,62 +262,72 @@ export default async function LicensureCheckerToolPage() {
         }}
       />
 
-      <div style={{ background: TOOL_HERO_BG }}>
-        <section style={{ maxWidth: '1180px', margin: '0 auto', padding: '32px 20px 56px' }}>
+      {/* ─── Hero. Berry Editorial (2026-12-08, R-N3): the shell's bands,
+          grounds and headings come from ./licensure-page.css; the words are
+          as they were. ─── */}
+      <section className="lcx-band lcx-g-cream lcx-hero">
+        <div className="lcx-in">
           <Breadcrumbs items={[
             { label: 'Home', href: '/' },
             { label: 'Tools', href: '/tools' },
             { label: 'Licensure Checker' },
           ]} />
-          <div style={{ maxWidth: '760px' }}>
-            <p style={{ fontSize: '13px', fontWeight: 600, color: TOOL_ACCENT, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '10px' }}>
-              Free Tool
-            </p>
-            <h1 className="font-lora" style={{ fontSize: 'clamp(2rem, 4.4vw, 2.9rem)', fontWeight: 800, lineHeight: 1.12, color: '#1A2E35', margin: '0 0 16px' }}>
-              {brand.niche.short} licensure checker
-            </h1>
-            <p style={{ fontSize: '17px', color: '#5A4A42', lineHeight: 1.65, margin: 0 }}>
-              Pick a state for its practice authority, licensure steps, and live pay data.
-              Then line up every state you are considering in the planner below: all {plannerStates.length}{' '}
-              jurisdictions, sorted by what actually differs between them, starting with practice authority.
-            </p>
+          <div className="lcx-hero__grid">
+            <div className="lcx-hero__words">
+              <h1 className="lcx-h1">
+                {brand.niche.short} licensure <em>checker</em>
+              </h1>
+              <p className="lcx-lede">
+                Pick a state for its practice authority, licensure steps, and live pay data.
+                Then line up every state you are considering in the planner below: all {plannerStates.length}{' '}
+                jurisdictions, sorted by what actually differs between them, starting with practice authority.
+              </p>
+              <p className="lcx-chip">Free Tool</p>
+            </div>
+            <div className="lcx-hero__mat" data-phone-hide="">
+              <BerryIcon name="license-by-state" size={120} />
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* ─── Single-state checker ─── */}
-      <section style={{ background: TOOL_PANEL_BG, padding: '48px 20px 56px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', margin: '0 0 34px' }}>
-            Check one state
+      <section className="lcx-band lcx-g-leaftint" aria-labelledby="lcx-check-heading">
+        <div className="lcx-in">
+          <h2 id="lcx-check-heading" className="lcx-h2">
+            Check one <em>state</em>
           </h2>
-          <LicensureChecker
-            stateGuides={stateGuides}
-            stateSalaries={stateSalaries}
-            practiceAuthority={STATE_PRACTICE_AUTHORITY}
-          />
+          <div className="lcx-frame">
+            <LicensureChecker
+              stateGuides={stateGuides}
+              stateSalaries={stateSalaries}
+              practiceAuthority={STATE_PRACTICE_AUTHORITY}
+            />
+          </div>
         </div>
       </section>
 
       {/* ─── Multi-state planner ─── */}
-      <section style={{ background: '#FFF', padding: '56px 20px' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', margin: '0 0 34px' }}>
-            Plan several states
+      <section className="lcx-band lcx-g-white" aria-labelledby="lcx-plan-heading">
+        <div className="lcx-in">
+          <h2 id="lcx-plan-heading" className="lcx-h2">
+            Plan several <em>states</em>
           </h2>
           <MultiStatePlanner states={plannerStates} />
-          <GuidePromo
-            slug="telehealth-playbook"
-            heading="Licensing in more than one state?"
-            pitch="A worksheet for choosing your first three states, step by step license adds, DEA registration strategy and the telehealth prescribing rules for 2027."
-            style={{ maxWidth: '860px', margin: '40px auto 0' }}
-          />
+          <div className="lcx-promo">
+            <GuidePromo
+              slug="telehealth-playbook"
+              variant="sticker"
+              heading="Licensing in more than one state?"
+              pitch="A worksheet for choosing your first three states, step by step license adds, DEA registration strategy and the telehealth prescribing rules for 2027."
+            />
+          </div>
         </div>
       </section>
 
       {/* ─── Assumptions ─── */}
-      <section style={{ background: TOOL_PANEL_BG, padding: '56px 20px' }}>
-        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+      <section className="lcx-band lcx-g-cream">
+        <div className="lcx-in lcx-assume">
           <AssumptionsPanel
             title="What these tools do and do not tell you"
             assumptions={[
@@ -341,30 +353,30 @@ export default async function LicensureCheckerToolPage() {
         </div>
       </section>
 
-      {/* ─── FAQ ─── */}
-      <section style={{ background: TOOL_HERO_BG, padding: '64px 20px' }}>
-        <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 32px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '28px' }}>
-            Licensure questions
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {/* ─── FAQ: the questions on hairlines, an open one on a white card ─── */}
+      <section className="lcx-band lcx-g-blush" aria-labelledby="lcx-faq-heading">
+        <div className="lcx-in lcx-faq">
+          <div className="lcx-faq__side">
+            <h2 id="lcx-faq-heading" className="lcx-h2">
+              Licensure <em>questions</em>
+            </h2>
+            <span className="lcx-faq__mat" data-phone-hide="">
+              <BerryIcon name="question" size={120} />
+            </span>
+          </div>
+          <div className="lcx-faq__list">
             {FAQS.map(({ q, a }) => (
-              <details key={q} style={{ ...clayCard, padding: 0, overflow: 'hidden' }}>
-                <summary style={{
-                  padding: '18px 22px', cursor: 'pointer', listStyle: 'none',
-                  display: 'flex', alignItems: 'center', gap: '12px',
-                  fontSize: '15px', fontWeight: 600, color: '#1A2E35',
-                }}>
-                  <span style={{
-                    width: '26px', height: '26px', borderRadius: '8px', flexShrink: 0,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'linear-gradient(145deg, #BE185D, #9D174D)',
-                  }} aria-hidden="true">
-                    <HelpCircle size={14} color="#fff" />
-                  </span>
+              <details key={q} className="lcx-faq__item">
+                <summary>
                   {q}
+                  <span aria-hidden="true" className="lcx-faq__mark">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+                      <path d="M5 12h14" />
+                      <path className="lcx-faq__mark-v" d="M12 5v14" />
+                    </svg>
+                  </span>
                 </summary>
-                <div style={{ padding: '0 22px 18px 60px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.68 }}>{a}</div>
+                <p className="lcx-faq__answer">{a}</p>
               </details>
             ))}
           </div>
@@ -372,12 +384,12 @@ export default async function LicensureCheckerToolPage() {
       </section>
 
       {/* ─── Cross-links ─── */}
-      <section style={{ background: '#FFF', padding: '56px 20px 72px' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <h2 className="font-lora" style={{ fontSize: '22px', fontWeight: 700, color: '#1A2E35', margin: '0 0 18px' }}>
-            Keep going
+      <section className="lcx-band lcx-g-cream" aria-labelledby="lcx-more-heading">
+        <div className="lcx-in">
+          <h2 id="lcx-more-heading" className="lcx-h2">
+            Keep <em>going</em>
           </h2>
-          <div className="tool-three-col" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
+          <div className="lcx-links">
             {[
               { href: '/scope-of-practice', title: 'Scope of practice by state', blurb: 'The practice rule in each state, before you license there.' },
               { href: '/resources/fpa-guide', title: 'Full practice authority guide', blurb: 'What full practice authority means, and how the three classifications differ.' },
@@ -387,22 +399,17 @@ export default async function LicensureCheckerToolPage() {
               { href: '/resources', title: 'All career resources', blurb: 'Guides, state licensure series, and the salary guide.' },
               { href: '/salary-guide', title: `${brand.niche.short} salary guide`, blurb: 'What each state currently pays, from live postings.' },
             ].map((l) => (
-              <Link key={l.href} href={l.href} className="tool-card" style={{ ...clayCard, padding: '20px 20px 18px', textDecoration: 'none', display: 'block' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <ClipboardCheck size={15} color={TOOL_ACCENT} aria-hidden="true" />
-                  <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>{l.title}</h3>
-                </div>
-                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: '0 0 10px', lineHeight: 1.55 }}>{l.blurb}</p>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 700, color: TOOL_ACCENT }}>
-                  Open <ArrowRight size={12} />
+              <Link key={l.href} href={l.href} className="lcx-link">
+                <h3 className="lcx-link__title">{l.title}</h3>
+                <p className="lcx-link__blurb">{l.blurb}</p>
+                <span className="lcx-link__go">
+                  Open <ArrowRight size={13} aria-hidden="true" />
                 </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
-
-      <style>{TOOL_PAGE_CSS}</style>
     </>
   );
 }

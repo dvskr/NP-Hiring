@@ -869,7 +869,7 @@ export default async function ForProgramsPage() {
                   style={{
                     fontSize: '15px',
                     fontWeight: 700,
-                    color: '#1A2E35',
+                    color: 'var(--be-ink)',
                     margin: '0 0 2px',
                   }}
                 >
@@ -1058,7 +1058,7 @@ export default async function ForProgramsPage() {
                     style={{
                       cursor: 'pointer',
                       fontWeight: 700,
-                      color: '#1A2E35',
+                      color: 'var(--be-ink)',
                       fontSize: '15.5px',
                       listStyle: 'none',
                     }}

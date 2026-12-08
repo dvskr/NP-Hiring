@@ -405,6 +405,10 @@ export default function ProgramEmbedBuilder({ baseUrl }: Props) {
             )}
           </button>
         </div>
+        {/* The whole snippet shows: it wraps inside its box, at a space
+            where it can and anywhere in the long address where it must,
+            rather than running past the box's edge with nothing to say it
+            goes on (H-N4). Copy snippet still copies the one line. */}
         <code
           style={{
             display: 'block',
@@ -415,8 +419,8 @@ export default function ProgramEmbedBuilder({ baseUrl }: Props) {
             padding: '14px 16px',
             borderRadius: '10px',
             border: '1px solid rgba(0,0,0,0.06)',
-            overflowX: 'auto',
-            whiteSpace: 'nowrap',
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
             lineHeight: 1.5,
           }}
         >
