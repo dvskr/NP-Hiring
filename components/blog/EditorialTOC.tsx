@@ -14,6 +14,9 @@ interface EditorialTOCProps {
   wordCount?: number;
 }
 
+/** A heading that carries its own number: "2. Practice setting", "1) Apply", "Step 1: Earn your BSN". */
+const OWN_NUMBER = /^(?:step\s+\d+\b|\d+\s*[.:)])/i;
+
 export default function EditorialTOC({ headings, readTime, wordCount }: EditorialTOCProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [progress, setProgress] = useState(0);
@@ -62,7 +65,10 @@ export default function EditorialTOC({ headings, readTime, wordCount }: Editoria
 
   if (headings.length === 0) return null;
 
-  // Number only h2 headings
+  // Number only h2 headings. When a section heading already carries a number
+  // of its own, the list numbers none of them: a count beside it read twice
+  // and could disagree ("03 2. Practice setting").
+  const numbered = !headings.some((h) => h.level === 2 && OWN_NUMBER.test(h.text));
   let h2Count = 0;
 
   return (
@@ -82,7 +88,7 @@ export default function EditorialTOC({ headings, readTime, wordCount }: Editoria
                   document.getElementById(heading.id)?.scrollIntoView({ behavior: 'smooth' });
                 }}
               >
-                {!isH3 && (
+                {!isH3 && numbered && (
                   <span className="ed-toc-num">
                     {String(h2Count).padStart(2, '0')}
                   </span>

@@ -421,8 +421,10 @@ export default async function BlogPostPage({ params }: Props) {
                 .slice(0, 5)
                 .map(h => `<li><a href="#${h.id}">${h.text}</a></li>`)
                 .join('');
+            // The box lists the first section headings, so its label says so;
+            // "Key Takeaways" promised conclusions it does not hold.
             const ktHtml = `<div class="ed-key-takeaways">`
-                + `<div class="ed-kt-header"><span class="ed-kt-label">Key Takeaways</span></div>`
+                + `<div class="ed-kt-header"><span class="ed-kt-label">In this article</span></div>`
                 + `<ul class="ed-kt-list">${ktItems}</ul>`
                 + `</div>`;
             const injection = (quickAnswerHtml ?? '') + ktHtml;

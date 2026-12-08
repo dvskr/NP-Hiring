@@ -10,6 +10,7 @@
  * motion that waits for the visitor's consent.
  */
 import { describe, it, expect } from 'vitest';
+import { markdownToHtml } from '@/lib/blog';
 import { readCode } from '../helpers/source';
 
 const PAGE = 'app/blog/[slug]/page.tsx';
@@ -63,7 +64,17 @@ describe('/blog/[slug] in Berry Editorial', () => {
 
         const selectors = selectorsOf(css);
         expect(selectors.length).toBeGreaterThan(50);
-        for (const selector of selectors) expect(selector, selector).toMatch(/^(?:\.ed-page)?\.bp-post(?![\w-])/);
+        // A rule may also start at the document that holds the post page
+        // (:root:has(.bp-post)): the print rule that leaves the site header
+        // and footer out reaches them that way.
+        for (const selector of selectors) expect(selector, selector).toMatch(/^(?:(?:\.ed-page)?\.bp-post|:root:has\(\.bp-post\))(?![\w-])/);
+    });
+
+    it('prints the article alone: the site header before the page and the footer after it are left out', () => {
+        const print = css.slice(css.lastIndexOf('@media print'));
+        expect(print).toContain(':root:has(.bp-post) :has(~ #main-content),');
+        expect(print).toContain(':root:has(.bp-post) #main-content ~ * {');
+        expect(print).toContain('display: none !important;');
     });
 
     it('leaves the lead picture out on a phone, sends it the smallest copy, and turns the hero one column at that width', () => {
@@ -114,5 +125,29 @@ describe('/blog/[slug] in Berry Editorial', () => {
         const print = blockOf(css, '@media print');
         expect(print).toContain('.bp-post .bp-jobs-band');
         expect(print).toContain('animation: none;');
+    });
+});
+
+describe('the article renderer, as the post page shows it', () => {
+    it('keeps a numbered list one list when the post has Windows line endings, so the step cards count up', () => {
+        const html = markdownToHtml('Steps:\r\n\r\n1. Earn a BSN\r\n2. Pass the boards\r\n3. Apply\r\n');
+        expect(html.match(/<ol>/g)).toHaveLength(1);
+        expect(html.match(/<li>/g)).toHaveLength(3);
+        expect(html).not.toContain('\r');
+    });
+
+    it('marks a bare web address so it may break, and leaves a written link as it was', () => {
+        const html = markdownToHtml('Apply online (https://example.org/portal/), or read [the guide](https://example.org/guide).');
+        expect(html).toContain('<a href="https://example.org/portal/" class="ed-url" target="_blank" rel="noopener noreferrer">https://example.org/portal/</a>');
+        expect(html).toContain('<a href="https://example.org/guide">the guide</a>');
+        expect(readCode(CSS)).toMatch(/\.bp-post \.editorial-prose a\.ed-url \{ overflow-wrap: anywhere; \}/);
+    });
+
+    it('keeps a credential code on one line in the text, never inside a tag', () => {
+        const html = markdownToHtml('## FNP-BC or FNP-C\n\nThe ANCC awards the [FNP-BC](https://example.org/FNP-BC) and NCLEX-RN comes first.');
+        expect(html).toContain('<span class="whitespace-nowrap">FNP-BC</span> or <span class="whitespace-nowrap">FNP-C</span></h2>');
+        expect(html).toContain('href="https://example.org/FNP-BC"');
+        expect(html).toContain('<span class="whitespace-nowrap">NCLEX-RN</span>');
+        expect(html).toMatch(/<h2 id="fnp-bc-or-fnp-c">/);
     });
 });

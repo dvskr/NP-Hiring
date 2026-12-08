@@ -190,8 +190,16 @@
     .bp-post .ed-layout { grid-template-columns: minmax(0, 640px); gap: 0; }
 }
 
-/* The contents list: the section in view is a blush tint, never an edge. */
-.bp-post .ed-toc { font-size: 14px; }
+/* The contents list: the section in view is a blush tint, never an edge.
+   A list taller than the window scrolls inside its rail (editorial.css), and
+   the rail's foot sliced a row in two. The foot fades instead, and the room
+   under the last row lets that row scroll clear of the fade. */
+.bp-post .ed-toc {
+    padding-bottom: 40px;
+    font-size: 14px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
 .bp-post .ed-toc-label { margin-bottom: 12px; font-size: 14px; font-weight: 700; color: #3A1626; }
 .bp-post .ed-toc-label::before { display: none; }
 .bp-post .ed-toc-list { gap: 2px; margin-bottom: 24px; border-left: 0; }
@@ -301,6 +309,10 @@
 .bp-post .editorial-prose a:hover,
 .bp-post .editorial-prose a:focus-visible { color: #B8185F; text-decoration-thickness: 4px; text-underline-offset: 2px; }
 .bp-post .editorial-prose a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
+/* A bare web address (lib/blog.ts marks it .ed-url) may break anywhere. Kept
+   whole, it set the width of its table column and pushed the table out of
+   its frame, cutting the last columns off. */
+.bp-post .editorial-prose a.ed-url { overflow-wrap: anywhere; }
 
 .bp-post .editorial-prose h2 {
     display: block;
@@ -699,6 +711,9 @@
     .bp-post .ed-next-card:not(.ed-next-card-featured) { grid-column: 1; }
     .bp-post .ed-next-card-featured:only-child { display: flex; margin-bottom: 0; }
     .bp-post .ed-next-card-featured:only-child .ed-next-card-img { margin-bottom: 22px; }
+    /* Two facts a row: from 761 to 900 pixels the words column beside the
+       arch holds three of the four, and the fourth sat alone under them. */
+    .bp-post .ed-hero-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
 }
 
 /* A phone: one column. The arch is left out (data-phone-hide), so the hero
@@ -707,8 +722,10 @@
     .bp-post .ed-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
     .bp-post .ed-hero-side { align-items: flex-start; }
     .bp-post .ed-hero-side:not(:has(.ed-video-play-btn)) { display: none; }
-    .bp-post .ed-hero-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
-    .bp-post .editorial-prose :is(th, td) { padding: 8px 10px; overflow-wrap: anywhere; }
+    /* Words in a cell stay whole (break-word, from .editorial-prose, breaks
+       only a word wider than its column). "anywhere" let a table of two
+       columns squeeze its first column until short words split. */
+    .bp-post .editorial-prose :is(th, td) { padding: 8px 10px; }
     .bp-post .editorial-prose blockquote { padding: 18px 20px; font-size: 16px; }
     .bp-post .editorial-prose ol > li { padding: 16px 16px 16px 64px; }
     .bp-post .editorial-prose ol > li::before { left: 14px; top: 14px; width: 36px; height: 36px; font-size: 15px; }
@@ -738,4 +755,16 @@
     }
     .bp-post .ed-hero-meta > div { animation: none; }
     .bp-post .bp-reading { background: #FFFFFF; }
+    /* The header's pull-up (editorial.css) is undone: with the header left
+       out, it would lift the article off the top of the first sheet. */
+    .ed-page.bp-post { margin-top: 0; }
+}
+/* An article prints as the article: the site header before the page and
+   the footer after it stay on the screen. A rule of its own, so a browser
+   without :has() drops only this one. */
+@media print {
+    :root:has(.bp-post) :has(~ #main-content),
+    :root:has(.bp-post) #main-content ~ * {
+        display: none !important;
+    }
 }

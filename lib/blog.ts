@@ -648,8 +648,28 @@ export async function generateUniqueSlug(title: string): Promise<string> {
 
 // ─── Markdown to HTML ────────────────────────────────────────────────────────
 
+/** A credential or exam code: capitals, a hyphen, capitals (FNP-BC, FNP-C, NCLEX-RN). */
+const CREDENTIAL_CODE = /\b[A-Z]{2,}(?:-[A-Z]+)+\b/g;
+
+/**
+ * Keeps each credential code on one line. A browser may break a line after
+ * any hyphen, and "FNP-" at the end of a line with "BC" under it reads as
+ * two words. Only the text between tags is touched, never a tag or its
+ * attributes (an href or an id may hold the same letters).
+ */
+function keepCredentialCodesWhole(html: string): string {
+    return html
+        .split(/(<[^>]*>)/)
+        .map((part) => (part.startsWith('<') ? part : part.replace(CREDENTIAL_CODE, '<span class="whitespace-nowrap">$&</span>')))
+        .join('');
+}
+
 export function markdownToHtml(markdown: string): string {
-    let html = markdown;
+    // Windows line endings (a checkout with core.autocrlf, or text pasted
+    // into the editor) leave a \r before every \n, and the list and quote
+    // merges below join only lines that end in \n: each step of a numbered
+    // list became a list of its own, so every step card read "01".
+    let html = markdown.replace(/\r\n?/g, '\n');
 
     // Escape HTML entities in code blocks first (preserve them)
     const codeBlocks: string[] = [];
@@ -689,14 +709,17 @@ export function markdownToHtml(markdown: string): string {
     // Links (markdown syntax)
     html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
-    // Auto-link bare URLs (not already inside an <a> tag or href attribute)
+    // Auto-link bare URLs (not already inside an <a> tag or href attribute).
+    // class="ed-url" lets the address itself break anywhere (post.css): a long
+    // address with no break in it set the width of its table column, and the
+    // table ran out of its frame.
     html = html.replace(
         /(?<!")(?<!href=")(?<!<a[^>]*>)(https?:\/\/[^\s<>"',;!)\]]+[^\s<>"',;!.)\]])/g,
         (url) => {
             const isInternal = url.includes(brand.domain);
             return isInternal
-                ? `<a href="${url}">${url}</a>`
-                : `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+                ? `<a href="${url}" class="ed-url">${url}</a>`
+                : `<a href="${url}" class="ed-url" target="_blank" rel="noopener noreferrer">${url}</a>`;
         }
     );
 
@@ -772,6 +795,9 @@ export function markdownToHtml(markdown: string): string {
 
     // Remove empty paragraphs
     html = html.replace(/<p>\s*<\/p>/g, '');
+
+    // Before the code comes back, so a code sample keeps its own text.
+    html = keepCredentialCodesWhole(html);
 
     // Restore code blocks
     codeBlocks.forEach((code, i) => {

@@ -203,8 +203,11 @@ describe.each(POSTS)('%s', (slug) => {
 
     it('renders through the repo converter with every question as an anchored H2', () => {
         const html = markdownToHtml(post.body);
+        // Each H2's words, inline tags aside: the converter keeps a credential
+        // code such as AGACNP-BC on one line in a no-wrap span.
+        const h2s = [...html.matchAll(/<h2 id="[^"]+">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
         for (const question of QUESTION_H2S[slug]) {
-            expect(html).toContain(`>${question}</h2>`);
+            expect(h2s).toContain(question);
         }
         expect(html, 'unconverted bold markers').not.toMatch(/\*\*/);
     });

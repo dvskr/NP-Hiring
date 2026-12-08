@@ -420,6 +420,12 @@
 .fq-ask-contact:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
 
 /* ── Narrower screens ─────────────────────────────────────────────────── */
+/* Beside the bubble from 1024 to 1199 pixels, two columns of groups left
+   each name about 110 pixels: "Compensation" ran under its arrow and the
+   "&" of "NP Career & Education" sat alone. One column there. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+    .fq-index ul { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 1023px) {
     .fq-hero-inner {
         grid-template-columns: minmax(0, 1fr);
@@ -445,7 +451,9 @@
 @media (max-width: 760px) {
     .fq-index ul { grid-template-columns: minmax(0, 1fr); }
     .fq-index-link { min-height: 72px; padding: 10px 6px; }
-    .fq-employers .fq-side { display: flex; }
+    /* Back to a column, and to the start: the grid above sets align-items:
+       end, which in a column pushed the heading to the right edge. */
+    .fq-employers .fq-side { display: flex; align-items: flex-start; }
     .fq-side-mat { width: 88px; }
     .fq-qa { --fq-lift: 14px; }
     .fq-qa [id^="faq-answer-"] > div { padding-right: 0; }

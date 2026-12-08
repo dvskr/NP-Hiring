@@ -16,6 +16,7 @@ import { CEU_GUIDE_SLUG, CEU_GUIDE_TITLE } from '@/lib/blog-ceu-guide';
 import { AUTHORITY_TITLE, isLicenseGuideLive } from '@/lib/pseo/practice-environment';
 import type { PracticeAuthority } from '@/lib/state-practice-authority';
 import { formatCount, joinWithAnd } from '@/lib/display-text';
+import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import VideoJsonLd from '@/components/VideoJsonLd';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
@@ -168,12 +169,33 @@ function StoryMeta({ entry }: { entry: StoryEntry }) {
     );
 }
 
-/** A post's cover in its shape, or its category's tint with an icon when it has none. */
-function StoryPicture({ entry, className, sizes }: { entry: StoryEntry; className: string; sizes: string }) {
+/**
+ * A post's cover in its shape, or its category's tint with an icon when it has none.
+ * With `letterbox` (the lead's arch), square category art, the pictures
+ * lib/pseo/category-art-ground.ts knows the ground of, is shown whole on that
+ * ground (blog-index.css, .bl-pic-art); any other cover keeps its crop.
+ */
+function StoryPicture({
+    entry,
+    className,
+    sizes,
+    letterbox = false,
+}: {
+    entry: StoryEntry;
+    className: string;
+    sizes: string;
+    letterbox?: boolean;
+}) {
+    const src = entry.post.image_url;
+    const ground = letterbox && src ? ART_GROUND[src] : undefined;
     return (
-        <div className={className}>
-            {entry.post.image_url ? (
-                <Image src={entry.post.image_url} alt={entry.post.title} fill sizes={sizes} quality={90} />
+        <div className={className} style={ground ? { background: ground } : undefined}>
+            {src && ground ? (
+                <span className="bl-pic-art">
+                    <Image src={src} alt={entry.post.title} fill sizes={sizes} quality={90} />
+                </span>
+            ) : src ? (
+                <Image src={src} alt={entry.post.title} fill sizes={sizes} quality={90} />
             ) : (
                 <span className={`bl-pic-mat bl-pic-mat--${entry.tone}`} aria-hidden="true">
                     <BerryIcon name="newspaper" size={72} />
@@ -195,7 +217,7 @@ function LeadStory({ entry, sizes }: { entry: StoryEntry; sizes: string }) {
     return (
         <article className="bl-lead">
             <Link href={entry.href} className="bl-lead-link">
-                <StoryPicture entry={entry} className="bl-lead-pic" sizes={sizes} />
+                <StoryPicture entry={entry} className="bl-lead-pic" sizes={sizes} letterbox />
                 <StoryMeta entry={entry} />
                 <h2 className="bl-lead-title">{entry.post.title}</h2>
                 <p className="bl-lead-desc">{entry.post.meta_description || ''}</p>

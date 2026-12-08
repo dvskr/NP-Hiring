@@ -51,7 +51,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "title wall" "facts wall" "sections sections";
-    grid-template-rows: auto 1fr auto;
+    /* The wall is taller than the words beside it. Two auto rows share that
+       height, so the title (aligned to its row's foot) and the facts (to
+       their row's head) sit together at the wall's middle. A 1fr facts row
+       took it all and left an empty field under the facts. */
+    grid-template-rows: auto auto auto;
     gap: clamp(26px, 3vw, 44px) clamp(32px, 5vw, 80px);
 }
 .bl-h1 {
@@ -232,6 +236,23 @@
     transition: border-radius 300ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 .bl-entry-pic { flex: none; width: 104px; aspect-ratio: 1 / 1; border-radius: 50%; }
+/* Square category art in the lead's arch (page.tsx, StoryPicture): shown
+   whole at the arch's height on the art's own ground, its sides fading into
+   that ground. Cropped to the arch's width instead, it lost a twelfth at top
+   and bottom, and the round top then took its upper corners (the US map's
+   Washington and Maine). */
+.bl-pic-art {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    aspect-ratio: 1 / 1;
+    max-width: 100%;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.bl-lead-pic .bl-pic-art img { object-fit: contain; }
 /* tiles-frame-morph: a picture's shape relaxes as its story is pointed at or focused. */
 .bl-lead-link:hover .bl-lead-pic,
 .bl-lead-link:focus-visible .bl-lead-pic { border-radius: 28px; }
@@ -611,6 +632,21 @@
 /* ── Narrower screens ─────────────────────────────────────────────────── */
 @media (max-width: 1023px) {
     .bl-hero-wall { width: clamp(240px, 34vw, 330px); }
+    /* Three facts side by side need about 560 pixels in a row; beside the
+       wall here they wrapped, the last one alone after its rule. Each fact
+       stands as a column instead: its mat over its figure over its label. */
+    .bl-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bl-fact {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "mat" "value" "label";
+        justify-items: start;
+        row-gap: 8px;
+        padding: 0 12px;
+    }
+    .bl-fact-mat { width: 52px; height: 52px; }
+    /* Two even columns: at 1.25 to 1, the small tiles kept about 120 pixels
+       for their words and "Browse Jobs" broke in two. */
+    .bl-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bl-front--3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas: "lead lead" "seconds ruled";
@@ -655,15 +691,6 @@
         grid-template-areas: "title" "facts" "sections";
         grid-template-rows: auto;
     }
-    .bl-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .bl-fact {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "mat" "value" "label";
-        justify-items: start;
-        row-gap: 8px;
-        padding: 0 12px;
-    }
-    .bl-fact-mat { width: 52px; height: 52px; }
     .bl-front--3,
     .bl-front--2 { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lead" "seconds" "ruled"; }
     .bl-front--3 .bl-seconds,
