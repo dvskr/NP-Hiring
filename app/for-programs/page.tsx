@@ -713,9 +713,9 @@ export default async function ForProgramsPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: LIVE DEMO (the one berry band). The heading column
-          beside a cream panel holding the embed builder, whose behaviour,
-          generated code and copy button stay exactly as they were.
+          SECTION 3: LIVE DEMO (the one berry band). A heading row above a
+          cream panel holding the embed builder, whose behaviour, generated
+          code and copy button stay exactly as they were.
           ═══════════════════════════════════════════════════════════════ */}
       <section id="demo" className="fp-band fp-band--berry" aria-labelledby="fp-demo-h">
         <div className="fp-in fp-demo">
@@ -865,12 +865,12 @@ export default async function ForProgramsPage() {
             >
               <div>
                 <p
+                  className="font-lora"
                   style={{
                     fontSize: '15px',
                     fontWeight: 700,
                     color: '#1A2E35',
                     margin: '0 0 2px',
-                    fontFamily: "'Lora', serif",
                   }}
                 >
                   Not sure how to install it?
@@ -1046,6 +1046,7 @@ export default async function ForProgramsPage() {
               <FpReveal key={i} delay={i * 0.06}>
                 <details
                   key={i}
+                  className="fp-faq__item"
                   style={{
                     ...clayCard,
                     marginBottom: '12px',
@@ -1053,16 +1054,22 @@ export default async function ForProgramsPage() {
                   }}
                 >
                   <summary
+                    className="fp-faq__q font-lora"
                     style={{
                       cursor: 'pointer',
                       fontWeight: 700,
                       color: '#1A2E35',
                       fontSize: '15.5px',
                       listStyle: 'none',
-                      fontFamily: "'Lora', serif",
                     }}
                   >
                     {q}
+                    <span className="fp-faq__mark" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" focusable="false">
+                        <path d="M5 12h14" />
+                        <path className="fp-faq__mark-v" d="M12 5v14" />
+                      </svg>
+                    </span>
                   </summary>
                   <p
                     style={{

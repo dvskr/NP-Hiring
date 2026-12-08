@@ -24,7 +24,8 @@ import { categoryFilterLabel } from '@/lib/filters'
  *
  * Visually mirrors components/JobCard.tsx (viewMode='list') so a PD's
  * career-services page shows the same clay-pill job rows students will
- * see on the main site. Server-rendered HTML, no React on the client.
+ * see on the main site. Server-rendered HTML, no React on the client:
+ * the one script reports the widget's height to the page that frames it.
  *
  * ── PARAMS / EMBED SNIPPET ───────────────────────────────────────────
  *   state    (required) 2-letter US state/territory code. Invalid → 400
@@ -46,11 +47,18 @@ import { categoryFilterLabel } from '@/lib/filters'
  *
  *   <iframe
  *     src="https://<domain>/widget?state=CA&program=Your%20Program&category=family-practice"
- *     width="100%" height="1260" style="border:0;border-radius:14px"
+ *     width="100%" height="1480" style="border:0;border-radius:14px"
  *     loading="lazy"></iframe>
  *
  * Height rule of thumb (matches components/ProgramEmbedBuilder.tsx):
- * 240px of chrome + 170px per row. Drop `&category=` for all specialties.
+ * 280px of chrome + 200px per row, the height a row takes in a content
+ * column of about 700 to 880px, where its actions sit on a line of their
+ * own. A wider frame leaves some room at the foot; a narrower one scrolls
+ * inside. The widget also posts its own height to the page that frames it,
+ * `{ type: 'pd-widget:height', height }` (the height only, nothing else),
+ * and the /for-programs preview listens and fits it exactly. A page that
+ * does not listen keeps the height it set. Drop `&category=` for all
+ * specialties.
  *
  * Inclusion rule (mirrors lib/ai/job-classifier.isPlatformRevenueJob):
  *   - employer-submitted (sourceType='employer') → highest weight
@@ -788,20 +796,51 @@ function renderHtml(args: {
   }
   .pd-stamp a:hover { color: var(--pd-teal); }
 
-  /* Responsive: keep the avatar | body | actions horizontal layout at
-     iframe widths down to ~500px — same as the /jobs list-mode card
-     does on the live site. Only stack below that (true mobile). */
+  /* Responsive. Above 880px the row reads avatar | body | actions, as
+     the /jobs list-mode card does on the live site.
+
+     880px and narrower (a content column, a sidebar, a tablet): the three
+     action buttons need about 370px on one line, which left the title
+     some 200px, cut at about 20 characters, with the space under the
+     buttons empty. Here the actions take a line of their own under the
+     body, lined up with the title (the avatar's 48px and the 16px gap),
+     so the title gets the row's full width. */
+  @media (max-width: 880px) {
+    .pd-row { flex-wrap: wrap; row-gap: 12px; }
+    .pd-actions {
+      flex: 1 1 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 64px;
+    }
+  }
+  /* 500px and narrower (a phone): one column. Every part takes the
+     card's width (stretch): sized to its content instead, the body grew
+     as wide as the employer's name and its Featured pill on one line,
+     past the card's edge, which clips (frames down to about 300px). The
+     avatar keeps its own size. The wrap pads 12px here, so the header row
+     keeps inside it rather than pull 14px past it and scroll the frame
+     sideways. */
   @media (max-width: 500px) {
     .pd-wrap { padding: 16px 12px 24px; }
+    .pd-header-top { margin: 0; }
     .pd-heading { font-size: 19px; }
     .pd-row {
       flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
       gap: 12px;
       padding: 14px 16px;
     }
+    .pd-avatar-wrap { align-self: flex-start; }
     .pd-actions {
+      flex: none;
       width: 100%;
+      flex-direction: column;
       align-items: flex-start;
+      padding-left: 0;
     }
     .pd-action-row { flex-wrap: wrap; }
     .pd-title { white-space: normal; }
@@ -837,6 +876,25 @@ function renderHtml(args: {
     </span>
   </div>
 </div>
+<script>
+  /* Tells the page that frames this widget how tall it is, so a page that
+     listens can fit the frame to the list (the /for-programs preview does).
+     Only the height is sent. A page that does not listen keeps the height
+     its snippet set. */
+  (function () {
+    if (window.parent === window) return;
+    var last = 0;
+    function report() {
+      var height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (!height || height === last) return;
+      last = height;
+      window.parent.postMessage({ type: 'pd-widget:height', height: height }, '*');
+    }
+    report();
+    window.addEventListener('load', report);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(report).observe(document.body);
+  })();
+</script>
 </body>
 </html>`
 }

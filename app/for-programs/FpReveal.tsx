@@ -12,9 +12,17 @@ import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
            resolution raster of it);
      pop   a round step mark springs from a little smaller, for the
            stones of the route, in step order ("steps-path-draw").
-   A delay staggers the parts of one band. Under prefers-reduced-motion
-   initial is false, so every part renders at rest and nothing moves.
-   Printing shows every part at rest too (for-programs.css). */
+   A delay staggers the parts of one band.
+
+   Reduced motion: the server cannot know the preference, so it always
+   draws a part at the start of its entrance, and the browser's first
+   render must draw the same or React reports a hydration mismatch on the
+   style attribute (a part drawn at rest by initial false where the server
+   drew opacity 0). So initial is always "hidden"; for-programs.css holds
+   every part at rest under the preference (and in print) with !important,
+   the one thing that outranks the inline style, from the first paint; and
+   once the preference is known the part settles at once instead of
+   waiting to be scrolled to. */
 
 const VARIANTS = {
     rise: {
@@ -52,10 +60,11 @@ export default function FpReveal({ children, className, kind = 'rise', delay = 0
                 className={className ? `fp-reveal ${className}` : 'fp-reveal'}
                 data-phone-hide={phoneHide ? '' : undefined}
                 variants={VARIANTS[kind]}
-                initial={reduceMotion ? false : 'hidden'}
+                initial="hidden"
+                animate={reduceMotion ? 'visible' : undefined}
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{
+                transition={reduceMotion ? { duration: 0 } : {
                     duration: DURATION[kind],
                     delay,
                     ease: kind === 'pop' ? [...POP_EASE] : 'easeOut',

@@ -5,11 +5,19 @@ import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 
 /* The entrances on /for-job-seekers (Berry Editorial, 2026-12-08). Each plays
    once, when its block comes into view, and not at all for a reader who
-   prefers reduced motion: `initial={false}` renders the resting state, so
-   whileInView never moves anything. Words rise; a picture's frame only
-   fades, because a transform on a picture's ancestor can leave Chrome
-   holding a blurred copy of it. Every wrapper carries the sk-in class, which
-   the page's print rule (for-job-seekers.css) sets to its resting state. */
+   prefers reduced motion. Words rise; a picture's frame only fades, because
+   a transform on a picture's ancestor can leave Chrome holding a blurred
+   copy of it. Every wrapper carries the sk-in class.
+
+   Reduced motion: the server cannot know the preference, so it draws every
+   part at the start of its entrance (initial "hidden"), and the browser's
+   first render must draw the same, or React reports a hydration mismatch on
+   the style attribute (initial false drew the part at rest where the server
+   drew opacity 0). So `initial` never depends on the preference. Instead
+   for-job-seekers.css holds every sk-in part at rest under the preference
+   and in print, with !important (the one thing that outranks the inline
+   style), from the first paint; and once the preference is known, `animate`
+   settles the parts at once instead of waiting for a scroll. */
 
 const rise = {
     hidden: { opacity: 0, y: 18 },
@@ -48,6 +56,9 @@ interface WrapProps {
 
 const withIn = (className?: string): string => (className ? `sk-in ${className}` : 'sk-in');
 
+/** Under reduced motion, the entrance's end state as soon as the preference is known. */
+const settleAt = (reduceMotion: boolean | null): 'visible' | undefined => (reduceMotion ? 'visible' : undefined);
+
 /** The page's one LazyMotion root: every m.* below it loads the same small feature set. */
 export function MotionRoot({ children }: { children: ReactNode }) {
     return <LazyMotion features={domAnimation}>{children}</LazyMotion>;
@@ -57,7 +68,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 export function Rise({ children, className }: WrapProps) {
     const reduceMotion = useReducedMotion();
     return (
-        <m.div className={withIn(className)} initial={reduceMotion ? false : 'hidden'} whileInView="visible" viewport={inViewOnce} variants={rise}>
+        <m.div className={withIn(className)} initial="hidden" animate={settleAt(reduceMotion)} whileInView="visible" viewport={inViewOnce} variants={rise}>
             {children}
         </m.div>
     );
@@ -67,7 +78,7 @@ export function Rise({ children, className }: WrapProps) {
 export function Fade({ children, className }: WrapProps) {
     const reduceMotion = useReducedMotion();
     return (
-        <m.div className={withIn(className)} initial={reduceMotion ? false : 'hidden'} whileInView="visible" viewport={inViewOnce} variants={fade}>
+        <m.div className={withIn(className)} initial="hidden" animate={settleAt(reduceMotion)} whileInView="visible" viewport={inViewOnce} variants={fade}>
             {children}
         </m.div>
     );
@@ -77,7 +88,7 @@ export function Fade({ children, className }: WrapProps) {
 export function WaveGrid({ children, className }: WrapProps) {
     const reduceMotion = useReducedMotion();
     return (
-        <m.div className={withIn(className)} initial={reduceMotion ? false : 'hidden'} whileInView="visible" viewport={{ once: true, amount: 0.15 }}>
+        <m.div className={withIn(className)} initial="hidden" animate={settleAt(reduceMotion)} whileInView="visible" viewport={{ once: true, amount: 0.15 }}>
             {children}
         </m.div>
     );
@@ -95,16 +106,16 @@ export function WaveCell({ children, className, step }: WrapProps & { step: numb
 /** A list whose rows rise into place one after another. */
 export function RevealList({ children, className, ordered = false }: WrapProps & { ordered?: boolean }) {
     const reduceMotion = useReducedMotion();
-    const initial = reduceMotion ? false : 'hidden';
+    const animate = settleAt(reduceMotion);
     if (ordered) {
         return (
-            <m.ol className={withIn(className)} initial={initial} whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={stagger}>
+            <m.ol className={withIn(className)} initial="hidden" animate={animate} whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={stagger}>
                 {children}
             </m.ol>
         );
     }
     return (
-        <m.ul className={withIn(className)} initial={initial} whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={stagger}>
+        <m.ul className={withIn(className)} initial="hidden" animate={animate} whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={stagger}>
             {children}
         </m.ul>
     );

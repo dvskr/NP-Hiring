@@ -738,6 +738,13 @@
   .sk-wall__t {
     animation: none;
   }
+  /* The framer entrances (seeker-motion.tsx) rest from the first paint: the
+     server draws each part at the start of its entrance, inline, and only
+     !important outranks an inline style. */
+  .sk-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Print: every entrance at rest, the pen line drawn, the shapes in place. */

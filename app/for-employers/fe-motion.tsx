@@ -6,9 +6,14 @@
  * The server page draws every tile's words and drawing and passes them in;
  * this file adds only the entrance, so it carries no drawing of its own.
  *
- * Reduced motion: the tiles render at rest and never move (initial false),
- * and for-employers.css holds them at rest before this script has loaded
- * and in print. The tiles hold no picture, so they may move as well as fade.
+ * Reduced motion: for-employers.css holds the tiles at rest under the
+ * preference and in print, from the first paint. `initial` never depends on
+ * the preference: the server cannot know it and draws every tile at the
+ * start of the wave, and a browser that drew them at rest instead (initial
+ * false) would not match that HTML, a hydration mismatch on the style
+ * attribute. Once the preference is known the tiles settle at once rather
+ * than wait for a scroll. The tiles hold no picture, so they may move as
+ * well as fade.
  */
 import type { ReactNode } from 'react';
 import { LazyMotion, domAnimation, m, useReducedMotion, type Variants } from 'framer-motion';
@@ -46,7 +51,8 @@ export default function WaveGrid({ className, tiles }: WaveGridProps) {
         <LazyMotion features={domAnimation}>
             <m.ul
                 className={className}
-                initial={reduceMotion ? false : 'hidden'}
+                initial="hidden"
+                animate={reduceMotion ? 'visible' : undefined}
                 whileInView="visible"
                 viewport={{ once: true, margin: '-80px' }}
             >

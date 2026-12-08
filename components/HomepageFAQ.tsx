@@ -243,10 +243,14 @@ const FAQ_CSS = `
 .hp-faq-list:has(.hp-faq-item:last-child[open]) { border-bottom-color: transparent; }
 .hp-faq-item { border-top: 1px solid #B7D6C2; }
 /* An open question lifts onto a white card. The card reaches past the rules
-   on both sides, so its words stay in line with the closed questions. */
+   on both sides, so its words stay in line with the closed questions. The
+   reach is the band's side gutter less 24px, from 12px to 26px: a fixed 26px
+   ran the card to the screen's edge at 768, where the gutter is 27px, and to
+   within 10px of it at 1024 (the same rule as /contact's questions). */
 .hp-faq-item[open] {
-    margin: 10px -26px;
-    padding: 4px 26px 0;
+    --hp-faq-reach: clamp(12px, calc(var(--be-band-gutter) - 24px), 26px);
+    margin: 10px calc(-1 * var(--hp-faq-reach));
+    padding: 4px var(--hp-faq-reach) 0;
     border-top-color: transparent;
     border-radius: 30px;
     background: #FFFFFF;

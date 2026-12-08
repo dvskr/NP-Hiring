@@ -210,8 +210,8 @@ test.describe('/for-programs — embed builder', () => {
     await limitSelect.selectOption('12')
 
     const codeBlock = page.locator('code', { hasText: '<iframe' })
-    // 240 base + 170 * 12 = 2280
-    await expect(codeBlock.first()).toContainText('height="2280"')
+    // 280 base + 200 * 12 = 2680
+    await expect(codeBlock.first()).toContainText('height="2680"')
 
     const iframe = page.locator('iframe[title*="Live PMHNP jobs widget"]')
     await expect(iframe).toHaveAttribute('src', /limit=12/)

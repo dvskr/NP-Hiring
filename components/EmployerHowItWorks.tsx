@@ -290,6 +290,15 @@ const css = `
         .ehw-cta, .ehw-arrow, .ehw-pic, .ehw-text, .ehw-tab, .ehw-tab::before, .ehw-num { transition: none; }
         .ehw-cta:hover, .ehw-cta:active, .ehw-cta:hover .ehw-arrow { transform: none; }
     }
+    /* The entrances rest from the first paint under reduced motion, and in
+       print: the server draws each part at the start of its entrance, inline,
+       and only !important outranks an inline style. */
+    @media print, (prefers-reduced-motion: reduce) {
+        .ehw-h2, .ehw-lede, .ehw-go, .ehw-steps {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
 
     /* One column from here down: the heading and the button share a row on
        top of the panel (the button's label needs about 450px on one line). */
@@ -354,10 +363,14 @@ interface EmployerHowItWorksProps {
 }
 
 export default function EmployerHowItWorks({ promoActive: promoActiveProp }: EmployerHowItWorksProps) {
-    // B60: honor prefers-reduced-motion for JS-driven framer entrance
-    // animations. `initial={false}` renders elements in their visible
-    // resting state so whileInView never moves them. The same preference
-    // keeps the steps from taking turns by themselves (see isTimed).
+    // B60: honor prefers-reduced-motion for the JS-driven framer entrances.
+    // `initial` stays "hidden" for every reader: the server cannot know the
+    // preference, and a first render that drew the parts at rest (initial
+    // false) would not match the server's HTML, a hydration mismatch on the
+    // style attribute. The stylesheet holds every part at rest under the
+    // preference with !important, from the first paint, and once the
+    // preference is known `animate` settles the parts at once. The same
+    // preference keeps the steps from taking turns by themselves (see isTimed).
     const reduceMotion = useReducedMotion();
     // The CTA carries the pricing hook: "free through <date>" while the
     // launch promo runs, a plain "Post a Job" once the ladder is live. The
@@ -405,7 +418,8 @@ export default function EmployerHowItWorks({ promoActive: promoActiveProp }: Emp
             <style>{css}</style>
 
             <m.div
-                initial={reduceMotion ? false : 'hidden'}
+                initial="hidden"
+                animate={reduceMotion ? 'visible' : undefined}
                 whileInView="visible"
                 viewport={{ once: true, margin: '-60px' }}
                 variants={stagger}
@@ -421,7 +435,7 @@ export default function EmployerHowItWorks({ promoActive: promoActiveProp }: Emp
                             Built for hiring managers: four steps from a posted role to a hire.
                         </m.p>
                     </div>
-                    <m.div variants={fadeUp}>
+                    <m.div variants={fadeUp} className="ehw-go">
                         <Link href="/post-job" className="ehw-cta">
                             {promoActive ? `Post a Job (Free Through ${config.promoEndsLabel})` : 'Post a Job'} <ArrowUpRight size={17} className="ehw-arrow" aria-hidden="true" />
                         </Link>

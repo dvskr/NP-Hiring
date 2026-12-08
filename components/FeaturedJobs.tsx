@@ -252,7 +252,12 @@ const css = `
         .lo-arch { display: none; }
     }
     @media (max-width: 760px) {
-        .lo-dot { display: none; }
+        /* The employer takes a line of its own, so the dot after it, which
+           would end that line, steps aside; the dot between the job type and
+           the age stays, a short pair that keeps to one line. With the dots
+           gone the line read as one run ("Pinecrest Primary Care Full-Time"). */
+        .lo-meta strong { flex-basis: 100%; }
+        .lo-meta strong + .lo-dot { display: none; }
         .lo-job {
             grid-template-columns: 2.1em minmax(0, 1fr) 38px;
             gap: 6px 10px;
@@ -433,6 +438,16 @@ const css = `
         .lo-all:hover, .lo-all:active, .lo-job:hover .lo-go, .hs-join:hover, .hs-join:active,
         .lo-all:hover .lo-arrow, .hs-join:hover .lo-arrow { transform: none; }
     }
+    /* The entrances rest from the first paint under reduced motion, and in
+       print (a row never scrolled to still prints): the server draws each
+       part at the start of its entrance, inline, and only !important
+       outranks an inline style. */
+    @media print, (prefers-reduced-motion: reduce) {
+        .lo-h2, .lo-sub, .lo-cta, .lo-arch, .lo-row, .hs-h2, .hs-lede, .hs-step, .hs-cta-row {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
 
     /* Two by two: no wave, no route. */
     @media (max-width: 1100px) {
@@ -492,11 +507,15 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
         return () => clearTimeout(arm);
     }, []);
 
-    // B60: honor prefers-reduced-motion for the JS-driven framer entrance
-    // animations (the global CSS gate in globals.css cannot reach inline
-    // styles framer sets). `initial={false}` renders elements already in
-    // their visible resting state, so whileInView becomes a no-op.
+    // B60: honor prefers-reduced-motion for the JS-driven framer entrances.
+    // `initial` stays "hidden" for every reader: the server cannot know the
+    // preference, and a first render that drew the parts at rest (initial
+    // false) would not match the server's HTML, a hydration mismatch on the
+    // style attribute. The stylesheet above holds every part at rest under
+    // the preference with !important, from the first paint, and once the
+    // preference is known `animate` settles the parts at once.
     const reduceMotion = useReducedMotion();
+    const settle = reduceMotion ? 'visible' : undefined;
 
     useEffect(() => {
         if (jobs.length === 0) return;
@@ -517,7 +536,8 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
                 <div className="lo-in">
                     <m.div
                         className="lo-side"
-                        initial={reduceMotion ? false : 'hidden'}
+                        initial="hidden"
+                        animate={settle}
                         whileInView="visible"
                         viewport={{ once: true }}
                         variants={stagger}
@@ -528,7 +548,7 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
                         <m.p variants={fadeUp} className="lo-sub">
                             Posted in the last three days, each with a direct way to apply.
                         </m.p>
-                        <m.div variants={fadeUp}>
+                        <m.div variants={fadeUp} className="lo-cta">
                             <Link href="/jobs" className="lo-all">
                                 View all jobs <ArrowUpRight size={17} className="lo-arrow" aria-hidden="true" />
                             </Link>
@@ -542,7 +562,8 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
                     <m.ol
                         className="lo-list"
                         aria-label="Latest openings"
-                        initial={reduceMotion ? false : 'hidden'}
+                        initial="hidden"
+                        animate={settle}
                         whileInView="visible"
                         viewport={{ once: true, amount: 0.08 }}
                         variants={stagger}
@@ -559,7 +580,7 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
                                             <h3 className="lo-title">{displayJobTitle(job.title)}</h3>
                                             <p className="lo-meta">
                                                 <strong>{displayText(job.employer)}</strong>
-                                                {/* The dots are left out on a phone, where the line wraps and one would start or end it. */}
+                                                {/* On a phone the employer takes its own line and the dot after it steps aside (see .lo-meta in the phone rules). */}
                                                 {job.jobType && <><span className="lo-dot" aria-hidden="true">·</span><span>{job.jobType}</span></>}
                                                 <span className="lo-dot" aria-hidden="true">·</span>
                                                 <span>{mounted ? relativeTime(postedDate) : ''}</span>
@@ -591,7 +612,8 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
                 <section className="hs-wrap" aria-labelledby="how-it-works-heading">
                     <m.div
                         className="hs-in"
-                        initial={reduceMotion ? false : 'hidden'}
+                        initial="hidden"
+                        animate={settle}
                         whileInView="visible"
                         viewport={{ once: true, amount: 0.12 }}
                         variants={stagger}

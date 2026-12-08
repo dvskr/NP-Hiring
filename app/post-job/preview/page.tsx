@@ -455,7 +455,7 @@ export default function PreviewPage() {
         <div className="preview-section" style={{ ...cardBase, padding: '24px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', margin: 0 }}>How it appears in listings</h2>
-            <span style={{ ...clayPill, background: '#F5F6F8', color: '#B0BEC5', fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>PREVIEW</span>
+            <span style={{ ...clayPill, background: '#F5F6F8', color: '#5A6B73', fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>PREVIEW</span>
           </div>
 
           <div className="preview-frame" style={{
@@ -477,7 +477,7 @@ export default function PreviewPage() {
         <div className="preview-section" style={{ ...cardBase, padding: '24px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', margin: 0 }}>Job detail page</h2>
-            <span style={{ ...clayPill, background: '#F5F6F8', color: '#B0BEC5', fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>PREVIEW</span>
+            <span style={{ ...clayPill, background: '#F5F6F8', color: '#5A6B73', fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>PREVIEW</span>
           </div>
 
           {/* Faux-window framed exactly like the live page background */}

@@ -262,7 +262,11 @@ function StepProgressBar({ currentStep, onStepClick, completedSteps }: {
                 background: isActive
                   ? 'linear-gradient(145deg, #BE185D, #9D174D)'
                   : isCompleted ? '#D1FAE5' : '#F5F6F8',
-                color: isActive ? '#fff' : isCompleted ? '#059669' : '#8A9BA6',
+                // Every step's name stays readable: a step not reached yet is
+                // the way ahead. The slate reads 5.1:1 on its grey pill and the
+                // emerald 4.8:1 on its mint one; the lighter grey, dimmed by
+                // half, read at about 1.6:1, and the brighter green at 3.3:1.
+                color: isActive ? '#fff' : isCompleted ? '#047857' : '#5A6B73',
                 border: 'none', cursor: isClickable ? 'pointer' : 'default',
                 fontSize: '12px', fontWeight: 600,
                 boxShadow: isActive
@@ -270,7 +274,6 @@ function StepProgressBar({ currentStep, onStepClick, completedSteps }: {
                   : 'inset 1px 1px 2px rgba(0,0,0,0.03)',
                 transition: 'all 0.25s ease',
                 whiteSpace: 'nowrap',
-                opacity: isClickable ? 1 : 0.5,
               }}
             >
               {isCompleted && !isActive ? <Check size={14} /> : <Icon size={14} />}
@@ -991,7 +994,7 @@ function PostJobContent() {
             applies. Both strings come from postJobPricingCopy, built from
             lib/config tokens, so this cannot drift from what the preview /
             checkout actually charge. */}
-        <p style={{ fontSize: '13px', color: '#8A9BA6', margin: '0 0 20px' }}>
+        <p style={{ fontSize: '13px', color: '#5A6B73', margin: '0 0 20px' }}>
           {pricingCopy.subtitle}
         </p>
 
@@ -1087,7 +1090,7 @@ function PostJobContent() {
                 {/* Contact Email */}
                 <div>
                   <Label required htmlFor="contactEmail">Contact Email</Label>
-                  <p style={{ fontSize: '12px', color: '#8A9BA6', margin: '-4px 0 8px' }}>
+                  <p style={{ fontSize: '12px', color: '#5A6B73', margin: '-4px 0 8px' }}>
                     Use your company email (not Gmail or Yahoo) to verify your identity.
                   </p>
                   <input type="email" id="contactEmail" placeholder="hiring@yourcompany.com"
@@ -1121,7 +1124,7 @@ function PostJobContent() {
                           {uploadingLogo ? 'Uploading...' : logoPreview ? 'Change Logo' : 'Upload Logo'}
                           <input type="file" accept="image/*" onChange={handleLogoUpload} style={{ display: 'none' }} disabled={uploadingLogo} />
                         </label>
-                        <span style={{ fontSize: '11px', color: '#B0BEC5' }}>PNG or JPG, max 2MB</span>
+                        <span style={{ fontSize: '11px', color: '#5A6B73' }}>PNG or JPG, max 2MB</span>
                       </>
                     )}
                   </div>
@@ -1228,7 +1231,7 @@ function PostJobContent() {
                       ("psych ICU background preferred"). */}
                   <div style={{ marginTop: '12px' }}>
                     <Label htmlFor="experienceQualifier">
-                      Additional note <span style={{ fontWeight: 400, color: '#B0BEC5' }}>(optional, 80 chars)</span>
+                      Additional note <span style={{ fontWeight: 400, color: '#5A6B73' }}>(optional, 80 chars)</span>
                     </Label>
                     <input
                       type="text"
@@ -1240,7 +1243,7 @@ function PostJobContent() {
                     />
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
                       <ErrorMsg message={errors.experienceQualifier?.message} />
-                      <span style={{ fontSize: '11px', color: '#8A9BA6' }}>
+                      <span style={{ fontSize: '11px', color: '#5A6B73' }}>
                         {(watch('experienceQualifier') || '').length}/80
                       </span>
                     </div>
@@ -1277,7 +1280,7 @@ function PostJobContent() {
                     The value below is only ever resolvable at insert time,
                     by the two routes above. */}
                 <div>
-                  <Label htmlFor="specialty">NP Specialty <span style={{ fontWeight: 400, color: '#B0BEC5' }}>(optional)</span></Label>
+                  <Label htmlFor="specialty">NP Specialty <span style={{ fontWeight: 400, color: '#5A6B73' }}>(optional)</span></Label>
                   <select id="specialty" {...register('specialty')} style={clayInput} defaultValue="">
                     <option value="">Select a specialty...</option>
                     {SPECIALTY_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
@@ -1289,7 +1292,7 @@ function PostJobContent() {
 
                 {/* Clinical Setting */}
                 <div>
-                  <Label htmlFor="setting">Clinical Setting <span style={{ fontWeight: 400, color: '#B0BEC5' }}>(optional)</span></Label>
+                  <Label htmlFor="setting">Clinical Setting <span style={{ fontWeight: 400, color: '#5A6B73' }}>(optional)</span></Label>
                   <select id="setting" {...register('setting')} style={clayInput} defaultValue="">
                     <option value="">Select a setting...</option>
                     {SETTING_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -1298,7 +1301,7 @@ function PostJobContent() {
 
                 {/* Patient Population */}
                 <div>
-                  <Label htmlFor="population">Patient Population <span style={{ fontWeight: 400, color: '#B0BEC5' }}>(optional)</span></Label>
+                  <Label htmlFor="population">Patient Population <span style={{ fontWeight: 400, color: '#5A6B73' }}>(optional)</span></Label>
                   <select id="population" {...register('population')} style={clayInput} defaultValue="">
                     <option value="">Select a population...</option>
                     {POPULATION_OPTIONS.map((p) => <option key={p} value={p}>{p}</option>)}
@@ -1363,7 +1366,7 @@ function PostJobContent() {
                 </div>
                 <ErrorMsg message={errors.description?.message} />
                 <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <p style={{ fontSize: '11px', color: '#B0BEC5', margin: 0 }}>Minimum 200 characters.</p>
+                  <p style={{ fontSize: '11px', color: '#5A6B73', margin: 0 }}>Minimum 200 characters.</p>
                   <span style={{ fontSize: '11px', fontWeight: 600, color: (watch('description') || '').replace(/<[^>]*>/g, '').length > 25000 ? '#EF4444' : '#94A3B8' }}>
                     {(watch('description') || '').replace(/<[^>]*>/g, '').length.toLocaleString()} / 25,000
                   </span>
@@ -1518,7 +1521,7 @@ function PostJobContent() {
               <h2 style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 4px' }}>
                 Your Posting Includes
               </h2>
-              <p style={{ fontSize: '13px', color: '#8A9BA6', margin: '0 0 24px' }}>{pricingCopy.packageIntro}</p>
+              <p style={{ fontSize: '13px', color: '#5A6B73', margin: '0 0 24px' }}>{pricingCopy.packageIntro}</p>
 
               <div style={{
                 ...cardBase, padding: '20px',
@@ -1572,7 +1575,7 @@ function PostJobContent() {
                 The footer keeps Back + Clear + Continue, matching the
                 LinkedIn / Indeed pattern. */}
             <button type="button" onClick={handleClearDraft} className="wizard-nav-btn" style={{
-              ...clayBtn, background: '#fff', color: '#B0BEC5', padding: '10px 14px', fontSize: '12px',
+              ...clayBtn, background: '#fff', color: '#5A6B73', padding: '10px 14px', fontSize: '12px',
             }}>
               <Trash2 size={13} /> Clear
             </button>

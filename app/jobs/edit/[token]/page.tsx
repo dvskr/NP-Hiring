@@ -230,7 +230,10 @@ function EditStepProgressBar({ currentStep, onStepClick, completedSteps }: {
                 background: isActive
                   ? 'linear-gradient(145deg, #BE185D, #9D174D)'
                   : isCompleted ? '#D1FAE5' : '#F5F6F8',
-                color: isActive ? '#fff' : isCompleted ? '#059669' : '#8A9BA6',
+                // Every step's name stays readable, as on /post-job: the slate
+                // reads 5.1:1 on its grey pill and the emerald 4.8:1 on its mint
+                // one; the lighter grey, dimmed by half, read at about 1.6:1.
+                color: isActive ? '#fff' : isCompleted ? '#047857' : '#5A6B73',
                 border: 'none',
                 cursor: isClickable ? 'pointer' : 'default',
                 fontSize: '12px', fontWeight: 600,
@@ -239,7 +242,6 @@ function EditStepProgressBar({ currentStep, onStepClick, completedSteps }: {
                   : 'inset 1px 1px 2px rgba(0,0,0,0.03)',
                 transition: 'all 0.25s ease',
                 whiteSpace: 'nowrap',
-                opacity: isClickable ? 1 : 0.5,
               }}
             >
               {isCompleted && !isActive ? <Check size={14} /> : <Icon size={14} />}
@@ -837,7 +839,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
               {/* Clinical Setting */}
               <div>
                 <label htmlFor="setting" style={fieldLabel}>
-                  Clinical Setting <span style={{ fontWeight: 400, color: '#B0BEC5', fontSize: '12px' }}>(optional)</span>
+                  Clinical Setting <span style={{ fontWeight: 400, color: '#5A6B73', fontSize: '12px' }}>(optional)</span>
                 </label>
                 <select id="setting" {...register('setting')} style={clayInput} defaultValue="">
                   <option value="">Select a setting...</option>
@@ -848,7 +850,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
               {/* Patient Population */}
               <div>
                 <label htmlFor="population" style={fieldLabel}>
-                  Patient Population <span style={{ fontWeight: 400, color: '#B0BEC5', fontSize: '12px' }}>(optional)</span>
+                  Patient Population <span style={{ fontWeight: 400, color: '#5A6B73', fontSize: '12px' }}>(optional)</span>
                 </label>
                 <select id="population" {...register('population')} style={clayInput} defaultValue="">
                   <option value="">Select a population...</option>
@@ -867,7 +869,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
               fontFamily: 'var(--font-lora), Georgia, serif',
               color: '#1A2E35', margin: '0 0 4px',
             }}>Job Description</h2>
-            <p style={{ fontSize: '12px', color: '#8A9BA6', margin: '0 0 20px' }}>
+            <p style={{ fontSize: '12px', color: '#5A6B73', margin: '0 0 20px' }}>
               Minimum 200 characters.
             </p>
             <style>{`
@@ -977,7 +979,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
                     );
                   }}
                 />
-                <p style={{ marginTop: '8px', fontSize: '11px', color: '#B0BEC5' }}>
+                <p style={{ marginTop: '8px', fontSize: '11px', color: '#5A6B73' }}>
                   {benefits.length} selected
                 </p>
               </div>
@@ -1241,7 +1243,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
               fontFamily: 'var(--font-lora), Georgia, serif',
               color: '#1A2E35', margin: '0 0 4px',
             }}>This free post cannot be renewed</h3>
-            <p style={{ fontSize: '13px', color: '#8A9BA6', margin: '0 0 16px' }}>{job.title}</p>
+            <p style={{ fontSize: '13px', color: '#5A6B73', margin: '0 0 16px' }}>{job.title}</p>
 
             <p style={{ fontSize: '14px', color: '#1A2E35', lineHeight: 1.6, margin: '0 0 8px' }}>
               Renewals from ${config.renewalPrice} (+{config.durationDays} days) are available for posts made under our current pricing. This legacy free-trial post isn&apos;t one of them.
@@ -1290,7 +1292,7 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
               fontFamily: 'var(--font-lora), Georgia, serif',
               color: '#1A2E35', margin: '0 0 4px',
             }}>Renew Job Posting</h3>
-            <p style={{ fontSize: '13px', color: '#8A9BA6', margin: '0 0 18px' }}>{job.title}</p>
+            <p style={{ fontSize: '13px', color: '#5A6B73', margin: '0 0 18px' }}>{job.title}</p>
 
             <button
               onClick={() => handleRenewCheckout('pro')}

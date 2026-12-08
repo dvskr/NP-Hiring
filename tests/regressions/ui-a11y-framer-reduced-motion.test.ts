@@ -9,10 +9,17 @@
  * on /) previously ran their y/x entrance variants regardless of the user's
  * motion preference.
  *
- * The fix uses framer's own useReducedMotion() hook and the documented
- * `initial={false}` pattern: elements render already in their visible resting
- * state, so whileInView/animate never move them. These static pins keep that
- * wiring from being silently stripped in a future redesign.
+ * The first fix used framer's useReducedMotion() hook and `initial={false}`,
+ * which drew the parts at rest in the browser. The hook answers null on the
+ * server, though, so the server drew them hidden, and a reduced motion
+ * browser's first render did not match that HTML: a hydration mismatch on
+ * the style attribute (2026-12-08, A6). Now every entrance starts
+ * `initial="hidden"` on both sides; each component's own stylesheet holds
+ * the parts at rest with !important under the preference and in print, from
+ * the first paint; and once the hook knows the preference, `animate` settles
+ * them at once. tests/regressions/reduced-motion-hydration-parity.test.ts
+ * renders them; these static pins keep the wiring from being silently
+ * stripped in a future redesign.
  *
  * (components/HomepageHero.tsx also uses framer variants, through
  * getHeroVariants(reduceMotion); its role line fades in CSS, and a local
@@ -24,6 +31,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readCode } from '../helpers/source';
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -41,15 +49,21 @@ describe('B60 — framer-motion components honor prefers-reduced-motion', () => 
         expect(src).toContain('const reduceMotion = useReducedMotion()');
     });
 
-    it.each(GATED_COMPONENTS)('%s gates every entrance `initial` prop on the preference', (rel) => {
-        const src = read(rel);
-        // No ungated variant entrances may remain…
-        expect(src).not.toContain('initial="hidden"');
-        // …and no ungated raw object entrances either (comments excluded by
-        // requiring the JSX prop position: `initial={{`).
+    it.each(GATED_COMPONENTS)('%s starts every entrance hidden on both sides and settles it under reduced motion', (rel) => {
+        const src = readCode(rel);
+        // `initial` never reads the preference, which the server cannot know:
+        // every entrance prop is the same string on server and browser.
         expect(src).not.toMatch(/initial=\{\{/);
-        // The gate itself must be present.
-        expect(src).toMatch(/initial=\{reduceMotion \? false : /);
+        const initials = src.match(/\binitial=(\{[^}]*\}|"[^"]*")/g) ?? [];
+        expect(initials.length).toBeGreaterThan(0);
+        for (const one of initials) expect(one).toBe('initial="hidden"');
+        // Once the preference is known, reduced motion settles every entrance…
+        const animates = src.match(/\banimate=\{[^}]*\}/g) ?? [];
+        expect(animates.length).toBe(initials.length);
+        for (const one of animates) expect(one).toMatch(/^animate=\{(reduceMotion \? 'visible' : undefined|settle)\}$/);
+        // …and until then the component's stylesheet holds the parts at rest
+        // from the first paint (only !important beats framer's inline style).
+        expect(src).toMatch(/@media print, \(prefers-reduced-motion: reduce\) \{\s*[^{}]+\{\s*opacity: 1 !important;\s*transform: none !important;\s*\}\s*\}/);
     });
 
     it('TopStatesList calls the hook before its early return (rules of hooks)', () => {

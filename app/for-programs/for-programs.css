@@ -7,8 +7,8 @@
  *                            a leaf tint arch), a white figures strip
  *   Two tools     blush      heading row, the report drawing in an apricot
  *                            arch beside the bento
- *   Live preview  berry      heading column beside a cream panel holding
- *                            the embed builder (the one berry band)
+ *   Live preview  berry      a heading row above a cream panel holding the
+ *                            embed builder (the one berry band)
  *   Install       cream      the platform cards as a list beside a stage
  *                            (a blush circle with the drawing)
  *   How it works  apricot    a route: three stones in a gentle wave, joined
@@ -17,7 +17,8 @@
  *   Get hired     white      two circles holding a picture beside the words
  *
  * The clay cards and clay buttons keep their own inline styles; these rules
- * only place them. Static CSS: no template interpolation anywhere.
+ * only place them, and add the questions' plus marks. Static CSS: no
+ * template interpolation anywhere.
  *
  * Contrast: ink #3A1626 and #4E3440 are above 8:1 on every ground here;
  * #6B4655 is 6.6:1 or more on cream, white and blush; berry #B8185F is 5.2:1
@@ -158,15 +159,16 @@
   line-height: 1.65;
   color: var(--be-muted);
 }
-/* The two tools, each named in a small paper box inside the sentence. */
+/* The two tools, each named in a small paper box inside the sentence. A box
+   never breaks across lines (it moves to the next line whole): broken, it
+   read as two half boxes. The longest, at the phone's 17px, is about 240px. */
 .fp-boxed {
   padding: 0.04em 0.34em 0.1em;
   border: 1px solid #E8CBD7;
   border-radius: 0.42em;
   background: var(--be-paper);
   color: var(--be-ink);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  white-space: nowrap;
 }
 .fp-actions {
   margin: clamp(24px, 2.2vw, 34px) 0 0;
@@ -329,21 +331,31 @@
   gap: clamp(12px, 1.2vw, 18px);
 }
 
-/* ═══ Live preview: the berry band, the builder on a cream panel ═══ */
+/* ═══ Live preview: the berry band, a heading row above the builder on a
+   cream panel ═══
+   The heading used to stand in a column beside the panel, which left about
+   1,100px of empty berry under it at 1440, beside a builder taller than the
+   screen. Now the heading and its chip sit on the left of a row above the
+   panel, the embed mark on its right (from 1101px), and the panel takes the
+   band's full width at every size. */
 .fp-demo {
   display: grid;
-  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(28px, 4.2vw, 68px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3.4vw, 48px);
 }
 .fp-demo__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 22px 40px;
 }
+/* The heading and its chip keep together when the mark makes the row taller. */
+.fp-demo__side > .fp-h2 { align-self: end; }
+.fp-demo__side > .fp-chip { align-self: start; }
 .fp-demo__mark {
-  margin-top: clamp(8px, 2vw, 34px);
+  grid-column: 2;
+  grid-row: 1 / span 2;
   width: clamp(150px, 14vw, 220px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -493,6 +505,45 @@
 }
 .fp-faq__bubble svg { width: 56%; height: 56%; }
 .fp-faq__list { min-width: 0; align-self: start; }
+/* Each question (a clay card) ends in a plus that turns to a minus once
+   open, as the questions on /for-employers do. The card is white, so the
+   mark rests on blush (berry on blush, 5.2:1) and turns berry when open. */
+.fp-faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fp-faq__q::-webkit-details-marker { display: none; }
+.fp-faq__q::marker { content: ''; }
+.fp-faq__q:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.fp-faq__mark {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  color: var(--be-berry);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.fp-faq__mark-v {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+.fp-faq__q:hover .fp-faq__mark,
+.fp-faq__item[open] .fp-faq__mark {
+  background: var(--be-berry);
+  color: #FFFFFF;
+}
+.fp-faq__item[open] .fp-faq__mark-v { transform: scaleY(0); }
 
 /* ═══ Get hired: white, two circles beside the words ═══ */
 .fp-cta {
@@ -538,8 +589,8 @@
   .fp-offer__body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1100px) {
-  .fp-demo { grid-template-columns: minmax(0, 1fr); }
-  .fp-demo__side { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .fp-demo__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; }
+  .fp-demo__side > .fp-h2, .fp-demo__side > .fp-chip { align-self: auto; }
   .fp-demo__mark { display: none; }
 }
 @media (max-width: 1023px) {
@@ -576,6 +627,11 @@
 @media (prefers-reduced-motion: reduce) {
   .fp-squiggle path, .fp-wall__round, .fp-wall__dot, .fp-wall__petal,
   .fp-lede, .fp-actions, .fp-audience, .fp-route__line { animation: none; }
+  /* The entrances (FpReveal.tsx) rest from the first paint: the server draws
+     each part at the start of its entrance, inline, and only !important
+     outranks an inline style. */
+  .fp-reveal { opacity: 1 !important; transform: none !important; }
+  .fp-faq__mark, .fp-faq__mark-v { transition: none; }
 }
 
 /* ── Print: every part as it rests ── */

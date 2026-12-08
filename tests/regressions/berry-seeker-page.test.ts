@@ -14,7 +14,8 @@
  *   4. none of the sticker look survives: no oxblood, no hard offset shadow,
  *      no graph paper, no capitals;
  *   5. motion stops under prefers-reduced-motion, in CSS and in framer: every
- *      entrance is gated on the preference, the stage walks by itself only
+ *      entrance rests from the first paint under the preference (held in
+ *      CSS, settled once it is known), the stage walks by itself only
  *      when motion is allowed, a picture's frame only fades, and print shows
  *      everything at rest;
  *   6. the page keeps its phone hooks and has one berry band at most.
@@ -152,19 +153,31 @@ describe('/for-job-seekers in Berry Editorial (enhancement pass)', () => {
         expect(sections.slice(sections.indexOf('@media print'))).toMatch(/stroke-dashoffset: 0/);
     });
 
-    it('gates every framer entrance on the reduced motion preference', () => {
+    it('starts every framer entrance hidden on server and browser alike, and settles it under reduced motion', () => {
         for (const file of [MOTION, STAGE]) {
             const src = readCode(file);
             expect(src, file).toMatch(/import \{[^}]*useReducedMotion[^}]*\} from 'framer-motion'/);
             expect(src, file).toContain('const reduceMotion = useReducedMotion()');
-            expect(src, file).not.toContain('initial="hidden"');
+            // `initial` never reads the preference. The server cannot know it
+            // and draws every part hidden; a browser that drew a part at rest
+            // instead (initial false) would not match that HTML, a hydration
+            // mismatch on the style attribute.
             expect(src, file).not.toMatch(/initial=\{\{/);
-            const initials = src.match(/initial=\{[^}]*\}/g) ?? [];
+            const initials = src.match(/\binitial=(\{[^}]*\}|"[^"]*")/g) ?? [];
             expect(initials.length, file).toBeGreaterThan(0);
-            for (const one of initials) expect(one, file).toMatch(/^initial=\{(reduceMotion \? false : |initial\})/);
+            for (const one of initials) expect(one, file).toBe('initial="hidden"');
+            // Once the preference is known, reduced motion settles every entrance at once.
+            const animates = src.match(/\banimate=\{[^}]*\}/g) ?? [];
+            expect(animates.length, file).toBe(initials.length);
+            for (const one of animates) {
+                expect(one, file).toMatch(/^animate=\{(reduceMotion \? 'visible' : undefined|settleAt\(reduceMotion\)|animate)\}$/);
+            }
         }
-        // The list's own `initial` is the gated value.
-        expect(readCode(MOTION)).toContain("const initial = reduceMotion ? false : 'hidden';");
+        expect(readCode(MOTION)).toContain('const animate = settleAt(reduceMotion);');
+        // Until then the stylesheet holds every sk-in part at rest under the
+        // preference, from the first paint; only !important beats the inline style.
+        const reduced = main.slice(main.indexOf('@media (prefers-reduced-motion: reduce)'), main.indexOf('@media print'));
+        expect(reduced).toMatch(/\.sk-in \{\s*opacity: 1 !important;\s*transform: none !important;\s*\}/);
     });
 
     it('fades a picture frame without a transform, and walks the stage only when motion is allowed', () => {

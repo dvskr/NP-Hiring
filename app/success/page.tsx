@@ -218,7 +218,7 @@ function SuccessContent() {
               <Link href="/contact" style={clayBtnSecondary}>Contact Support</Link>
             </div>
             {sessionId && (
-              <p style={{ marginTop: '24px', fontSize: '11px', color: '#B0BEC5', fontFamily: 'monospace' }}>
+              <p style={{ marginTop: '24px', fontSize: '11px', color: '#5A6B73', fontFamily: 'monospace' }}>
                 Reference: {sessionId.slice(0, 20)}…
               </p>
             )}
@@ -256,7 +256,10 @@ function SuccessContent() {
                   ? `Your job is live. Free during our launch period through ${config.promoEndsLabel}.`
                   : 'Your job post is now live.'}
           </p>
-          <p style={{ fontSize: '14px', color: '#8A9BA6', margin: '0 0 28px', lineHeight: 1.6 }}>
+          {/* The greys here are the darker shade of the page's blue grey
+              (#5A6B73, 5.5:1 on the white card); #8A9BA6 and #B0BEC5 read
+              at 2.9:1 and 1.9:1. */}
+          <p style={{ fontSize: '14px', color: '#5A6B73', margin: '0 0 28px', lineHeight: 1.6 }}>
             {isFreeMode
               ? "We've sent a confirmation email with a link to your dashboard."
               : "We've sent a confirmation email with your receipt and a link to your dashboard."}
@@ -286,7 +289,7 @@ function SuccessContent() {
           </div>
 
           {sessionId && (
-            <p style={{ marginTop: '24px', fontSize: '11px', color: '#B0BEC5', fontFamily: 'monospace' }}>
+            <p style={{ marginTop: '24px', fontSize: '11px', color: '#5A6B73', fontFamily: 'monospace' }}>
               Reference: {sessionId.slice(0, 20)}…
             </p>
           )}

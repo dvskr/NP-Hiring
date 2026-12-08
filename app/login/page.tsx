@@ -17,10 +17,25 @@ export const metadata = {
   robots: { index: false, follow: true },
 }
 
+/** True for a page of the employer area, /employer and everything under it. */
+function isEmployerPath(path: string): boolean {
+  return path === '/employer' || path.startsWith('/employer/')
+}
+
+/** This sign in address with ?role=employer added, every other parameter kept. */
+function employerSignInPath(params: Readonly<Record<string, string | string[] | undefined>>): string {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    for (const one of [value ?? []].flat()) query.append(key, one)
+  }
+  query.set('role', 'employer')
+  return `/login?${query.toString()}`
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string; next?: string }>
+  searchParams: Promise<{ redirectTo?: string; next?: string; role?: string }>
 }) {
   const currentUser = await getCurrentUser()
   const params = await searchParams
@@ -30,6 +45,13 @@ export default async function LoginPage({
   const safeRedirect = safeInternalPath(params.redirectTo || params.next, '/dashboard')
   if (currentUser) {
     redirect(safeRedirect)
+  }
+  // A page of the employer area sends a signed out visitor here with
+  // ?next=/employer/... (requireEmployer, lib/auth/protect.ts). The form
+  // opens on the employer tab for them, by the same ?role=employer that
+  // /employer/login sends; an explicit ?role= is left as it is.
+  if (!params.role && isEmployerPath(safeRedirect)) {
+    redirect(employerSignInPath(params))
   }
 
   return (

@@ -167,6 +167,20 @@ describe('homepage sister band', () => {
         expect(read('components/sister-board/SisterBoardBand.tsx')).not.toContain('sticker-css');
     });
 
+    it('sets the picture beside the heading on a tablet, the two cards across under both', () => {
+        // A13 (2026-12-08): at 768px the picture stood alone above the words
+        // with the right half of the band empty. The heading block is one
+        // element, so the tablet grid can set it beside the picture.
+        const start = SISTER_BOARD_BAND_CSS.indexOf('@media (min-width: 761px) and (max-width: 1023px)');
+        expect(start).toBeGreaterThan(-1);
+        const tablet = SISTER_BOARD_BAND_CSS.slice(start);
+        const block = tablet.slice(0, tablet.indexOf('\n  }'));
+        expect(block).toContain('.sb-inner { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }');
+        expect(block).toContain('.sb-main { display: contents; }');
+        expect(block).toContain('.sb-grid { grid-column: 1 / -1;');
+        expect(html).toMatch(/<div class="sb-head"><p class="sb-eyeb">[^<]*<\/p><h2 [^>]*>[^<]*<\/h2><p class="sb-lede">[^<]*<\/p><\/div><ul class="sb-grid">/);
+    });
+
     it('sits after the employer band and before the blog tape', () => {
         const page = read('app/page.tsx');
         const employer = page.indexOf('<EmployerHowItWorks');

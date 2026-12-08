@@ -13,7 +13,10 @@ import { m, useReducedMotion } from 'framer-motion';
    motion is allowed, the band is in view and nobody points at or tabs into
    the rows. The stage repeats what the rows say, so it is hidden from a
    screen reader and left out below 960 pixels, where each row shows its
-   picture small instead. Styles: seeker-sections.css (sk-set-*). */
+   picture small instead. Styles: seeker-sections.css (sk-set-*).
+   The entrances start "hidden" on the server and in the browser alike, so
+   the two renders match; reduced motion settles them at once, and
+   for-job-seekers.css holds every sk-in part at rest (seeker-motion.tsx). */
 
 export interface WorkSetting {
     title: string;
@@ -85,7 +88,8 @@ export default function WorkSettingsStage({ settings }: { settings: readonly Wor
         <div className="sk-set" ref={bandRef}>
             <m.ol
                 className="sk-in seeker-types-grid sk-set__list"
-                initial={reduceMotion ? false : 'hidden'}
+                initial="hidden"
+                animate={reduceMotion ? 'visible' : undefined}
                 whileInView="visible"
                 viewport={{ once: true, margin: '-60px' }}
                 variants={stagger}
@@ -129,7 +133,8 @@ export default function WorkSettingsStage({ settings }: { settings: readonly Wor
                 className="sk-in sk-set__stage-col"
                 data-phone-hide=""
                 aria-hidden="true"
-                initial={reduceMotion ? false : 'hidden'}
+                initial="hidden"
+                animate={reduceMotion ? 'visible' : undefined}
                 whileInView="visible"
                 viewport={{ once: true, margin: '-60px' }}
                 variants={fadeIn}

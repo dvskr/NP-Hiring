@@ -65,6 +65,15 @@ export const SISTER_BOARD_BAND_CSS = `
     align-items: flex-start;
     gap: 14px;
   }
+  /* The eyebrow, the heading and its line, kept together so a tablet can
+     set them beside the picture (below). */
+  .sb-head {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
   .sb-eyeb {
     margin: 0;
     font-size: 15.5px;
@@ -168,10 +177,22 @@ export const SISTER_BOARD_BAND_CSS = `
     .sb-card, .sb-arrow, .sb-card__icon .bi-w { transition: none; }
     .sb-card:hover, .sb-card:hover .sb-arrow, .sb-card:hover .sb-card__icon .bi-w { transform: none; }
   }
-  /* One column: the picture, smaller, on top of the words. */
+  /* One column below 1024px. On a phone the picture is left out
+     (data-phone-hide) and the words lead. */
   @media (max-width: 1023px) {
     .sb-inner { grid-template-columns: minmax(0, 1fr); }
-    .sb-pic { width: min(72%, 340px); justify-self: start; }
+  }
+  /* A tablet: the picture, smaller, beside the heading and its line, and
+     the two cards across the full width under both, the way the blog and
+     the questions bands set their pictures at this width. Alone above the
+     words, the picture left the right half of the band empty. .sb-main
+     steps aside (display: contents; it is a plain div, so nothing is lost
+     to a screen reader) and its two parts join the band's grid. */
+  @media (min-width: 761px) and (max-width: 1023px) {
+    .sb-inner { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+    .sb-main { display: contents; }
+    .sb-pic { width: min(100%, 300px); }
+    .sb-grid { grid-column: 1 / -1; margin-top: 0; }
   }
 `;
 
@@ -210,15 +231,17 @@ export default function SisterBoardBand() {
                             src="/images/berry/scenes/telehealth.webp"
                             alt="Watercolour of a clinician at a desk on a video visit with a patient, beside a sunny window"
                             fill
-                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 340px, 440px"
+                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 300px, 440px"
                         />
                     </div>
                 </div>
 
                 <div className="sb-main">
-                    <p className="sb-eyeb">{home.eyebrow}</p>
-                    <h2 id={HEADING_ID} className="sb-h2">{home.heading}</h2>
-                    <p className="sb-lede">{home.lede}</p>
+                    <div className="sb-head">
+                        <p className="sb-eyeb">{home.eyebrow}</p>
+                        <h2 id={HEADING_ID} className="sb-h2">{home.heading}</h2>
+                        <p className="sb-lede">{home.lede}</p>
+                    </div>
 
                     <ul className="sb-grid">
                         {CARDS.map((card) => {
