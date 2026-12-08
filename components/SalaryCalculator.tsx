@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { ChevronDown, Sparkles } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import {
   SALARY_CALC_EXPERIENCE_OPTIONS,
   SALARY_CALC_SETTING_OPTIONS,
@@ -14,6 +14,10 @@ import { brand } from '@/config/brand';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { formatStatVintage } from '@/components/SalaryProvenance';
 import { roundSalaryToNearestThousand } from '@/lib/salary-utils';
+// The site's own icon family: a client component takes the frame and the
+// one drawing it needs, never the lookup that holds every drawing.
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { calculator } from '@/components/berry/icons/core';
 
 interface StateSalary {
   state: string;
@@ -50,20 +54,164 @@ const EXPERIENCE_OPTIONS = SALARY_CALC_EXPERIENCE_OPTIONS;
 const SETTING_OPTIONS = SALARY_CALC_SETTING_OPTIONS;
 const SPECIALTY_OPTIONS = SALARY_CALC_SPECIALTY_OPTIONS;
 
-const clayCard: React.CSSProperties = {
-  background: '#FFFFFF', borderRadius: '20px',
-  border: '1px solid rgba(255,255,255,0.5)',
-  boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
-
-const selectStyle: React.CSSProperties = {
-  width: '100%', padding: '12px 40px 12px 14px', borderRadius: '12px',
-  border: '1.5px solid rgba(0,0,0,0.08)', background: '#FAFAFA',
-  fontSize: '14px', fontWeight: 500, color: '#1A2E35',
-  appearance: 'none', cursor: 'pointer', outline: 'none',
-  boxShadow: 'inset 2px 2px 4px rgba(0,0,0,0.03)',
-  transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-};
+/*
+ * Berry Editorial (2026-12-08), the salary guide's calculator band: a white
+ * instrument on the leaf ground. The questions at the left, on white
+ * selects with a hairline; the answer at the right on a blush panel, the
+ * estimate in the serif. A factor that adds pay reads berry and one that
+ * takes pay away reads muted plum (#6B4655, 6.6 to 1 on blush), where a
+ * red that failed AA stood. Static CSS: no interpolation.
+ */
+const CALC_CSS = `
+.sgx-calc {
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 40px rgba(35, 112, 78, 0.12);
+}
+.sgx-calc-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(24px, 2.4vw, 34px) clamp(22px, 2.6vw, 36px) 0;
+}
+.sgx-calc-mat {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #DCEFE3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --bi-wash: #FFFFFF;
+}
+.sgx-calc-mat .bi { width: 44px; height: 44px; }
+.sgx-calc-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #3A1626;
+}
+.sgx-calc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.sgx-calc-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(22px, 2.4vw, 32px) clamp(22px, 2.6vw, 36px) clamp(26px, 2.6vw, 36px);
+}
+.sgx-calc-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4E3440;
+}
+.sgx-calc-field { position: relative; }
+.sgx-calc-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 44px 0 16px;
+  border-radius: 16px;
+  border: 1px solid #E2CFC6;
+  background: #FFFFFF;
+  font-size: 16px;
+  font-weight: 500;
+  color: #3A1626;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.sgx-calc-field select:hover { border-color: #B8185F; background: #FFF8F2; }
+.sgx-calc-field select:focus { outline: none; }
+.sgx-calc-field select:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-color: #B8185F; }
+.sgx-calc-chev {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6B4655;
+  pointer-events: none;
+}
+.sgx-calc-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 clamp(14px, 1.6vw, 22px) clamp(14px, 1.6vw, 22px) 0;
+  padding: clamp(24px, 2.6vw, 36px);
+  border-radius: 26px;
+  background: #FBE3EC;
+}
+.sgx-calc-kicker {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #9C134F;
+}
+.sgx-calc-figure {
+  margin-bottom: 6px;
+  font-family: var(--font-heading);
+  font-size: clamp(44px, 4.4vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #3A1626;
+}
+.sgx-calc-range {
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6B4655;
+}
+.sgx-calc-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #EFC6D6;
+}
+.sgx-calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #EFC6D6;
+  font-size: 14.5px;
+  color: #4E3440;
+}
+.sgx-calc-row strong { font-weight: 700; color: #3A1626; }
+.sgx-calc-up { color: #9C134F; }
+.sgx-calc-down { color: #6B4655; }
+.sgx-calc-hourly {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: #4E3440;
+}
+.sgx-calc-hourly strong { font-family: var(--font-heading); font-weight: 400; font-size: 22px; color: #3A1626; }
+.sgx-calc-foot {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #6B4655;
+}
+@media (max-width: 768px) {
+  .sgx-calc-body { grid-template-columns: minmax(0, 1fr); }
+  .sgx-calc-result { margin: 0 14px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgx-calc-field select { transition: none; }
+}
+`;
 
 /**
  * Review P9 #2f: every displayed figure rounds to the nearest $1,000 —
@@ -116,160 +264,144 @@ export default function SalaryCalculator({ stateSalaries, national }: Props) {
   }, [selectedState, experience, setting, specialty, stateSalaries, national]);
 
   return (
-    <div style={{ ...clayCard, padding: '0', overflow: 'hidden', border: '2px solid rgba(190,24,93,0.12)' }}>
+    <div className="sgx-calc">
+      <style>{CALC_CSS}</style>
       {/* Header */}
-      <div style={{
-        background: 'linear-gradient(145deg, #BE185D, #9D174D)',
-        padding: '20px 28px',
-        display: 'flex', alignItems: 'center', gap: '12px',
-      }}>
-        <div style={{
-          width: '40px', height: '40px', borderRadius: '12px',
-          background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Sparkles size={20} color="#fff" />
-        </div>
-        <div>
-          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#fff', margin: 0 }}>{brand.niche.short} Salary Calculator</h2>
-        </div>
+      <div className="sgx-calc-head">
+        <span className="sgx-calc-mat"><BerryIconSvg size={44}>{calculator}</BerryIconSvg></span>
+        <h2 className="sgx-calc-title">{brand.niche.short} Salary Calculator</h2>
       </div>
 
-      <div className="sal-calc-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0' }}>
+      <div className="sgx-calc-body">
         {/* LEFT: Inputs */}
-        <div style={{ padding: '28px 28px', borderRight: '1px solid rgba(0,0,0,0.05)' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div className="sgx-calc-inputs">
 
-            {/* State */}
-            <div>
-              <label htmlFor="sal-state" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                State
-              </label>
-              <div style={{ position: 'relative' }}>
-                <select
-                  id="sal-state"
-                  value={selectedState}
-                  onChange={e => setSelectedState(e.target.value)}
-                  style={selectStyle}
-                >
-                  <option value="">National median</option>
-                  {stateSalaries.map(s => (
-                    <option key={s.state} value={s.state}>{s.state} ({s.stateCode})</option>
-                  ))}
-                </select>
-                <ChevronDown size={16} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', pointerEvents: 'none' }} />
-              </div>
+          {/* State */}
+          <div>
+            <label htmlFor="sal-state" className="sgx-calc-label">
+              State
+            </label>
+            <div className="sgx-calc-field">
+              <select
+                id="sal-state"
+                value={selectedState}
+                onChange={e => setSelectedState(e.target.value)}
+              >
+                <option value="">National median</option>
+                {stateSalaries.map(s => (
+                  <option key={s.state} value={s.state}>{s.state} ({s.stateCode})</option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden="true" className="sgx-calc-chev" />
             </div>
-
-            {/* Experience */}
-            <div>
-              <label htmlFor="sal-experience" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                Experience Level
-              </label>
-              <div style={{ position: 'relative' }}>
-                <select id="sal-experience" value={experience} onChange={e => setExperience(e.target.value)} style={selectStyle}>
-                  {EXPERIENCE_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-                <ChevronDown size={16} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', pointerEvents: 'none' }} />
-              </div>
-            </div>
-
-            {/* Setting */}
-            <div>
-              <label htmlFor="sal-setting" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                Practice Setting
-              </label>
-              <div style={{ position: 'relative' }}>
-                <select id="sal-setting" value={setting} onChange={e => setSetting(e.target.value)} style={selectStyle}>
-                  {SETTING_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-                <ChevronDown size={16} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', pointerEvents: 'none' }} />
-              </div>
-            </div>
-
-            {/* Specialty */}
-            <div>
-              <label htmlFor="sal-specialty" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                Specialty
-              </label>
-              <div style={{ position: 'relative' }}>
-                <select id="sal-specialty" value={specialty} onChange={e => setSpecialty(e.target.value)} style={selectStyle}>
-                  {SPECIALTY_OPTIONS.map(o => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-                <ChevronDown size={16} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', pointerEvents: 'none' }} />
-              </div>
-            </div>
-
           </div>
+
+          {/* Experience */}
+          <div>
+            <label htmlFor="sal-experience" className="sgx-calc-label">
+              Experience Level
+            </label>
+            <div className="sgx-calc-field">
+              <select id="sal-experience" value={experience} onChange={e => setExperience(e.target.value)}>
+                {EXPERIENCE_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden="true" className="sgx-calc-chev" />
+            </div>
+          </div>
+
+          {/* Setting */}
+          <div>
+            <label htmlFor="sal-setting" className="sgx-calc-label">
+              Practice Setting
+            </label>
+            <div className="sgx-calc-field">
+              <select id="sal-setting" value={setting} onChange={e => setSetting(e.target.value)}>
+                {SETTING_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden="true" className="sgx-calc-chev" />
+            </div>
+          </div>
+
+          {/* Specialty */}
+          <div>
+            <label htmlFor="sal-specialty" className="sgx-calc-label">
+              Specialty
+            </label>
+            <div className="sgx-calc-field">
+              <select id="sal-specialty" value={specialty} onChange={e => setSpecialty(e.target.value)}>
+                {SPECIALTY_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden="true" className="sgx-calc-chev" />
+            </div>
+          </div>
+
         </div>
 
         {/* RIGHT: Results */}
-        <div style={{ padding: '28px 28px', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div className="sgx-calc-result">
           {/* Main number */}
-          <p style={{ fontSize: '11px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px' }}>
+          <p className="sgx-calc-kicker">
             Estimated Annual Salary
           </p>
-          <div style={{ fontSize: '42px', fontWeight: 800, color: '#831843', lineHeight: 1, marginBottom: '4px' }}>
+          <div className="sgx-calc-figure">
             {formatSalary(result.estimated)}
           </div>
-          <p style={{ fontSize: '13px', color: '#BE185D', margin: '0 0 20px', fontWeight: 500 }}>
+          <p className="sgx-calc-range">
             Range: {formatSalary(result.low)} to {formatSalary(result.high)}
           </p>
 
           {/* Breakdown */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px' }}>
-              <span style={{ color: '#5A4A42' }}>Base ({result.stateName})</span>
-              <span style={{ fontWeight: 700, color: '#831843' }}>{formatSalary(result.baseSalary)}</span>
+          <div className="sgx-calc-rows">
+            <div className="sgx-calc-row">
+              <span>Base ({result.stateName})</span>
+              <strong>{formatSalary(result.baseSalary)}</strong>
             </div>
             {result.expImpact !== 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px' }}>
-                <span style={{ color: '#5A4A42' }}>Experience</span>
-                <span style={{ fontWeight: 700, color: result.expImpact > 0 ? '#BE185D' : '#EF4444' }}>
+              <div className="sgx-calc-row">
+                <span>Experience</span>
+                <strong className={result.expImpact > 0 ? 'sgx-calc-up' : 'sgx-calc-down'}>
                   {result.expImpact > 0 ? '+' : ''}{formatSalary(result.expImpact)}
-                </span>
+                </strong>
               </div>
             )}
             {result.setImpact !== 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px' }}>
-                <span style={{ color: '#5A4A42' }}>Setting</span>
-                <span style={{ fontWeight: 700, color: result.setImpact > 0 ? '#BE185D' : '#EF4444' }}>
+              <div className="sgx-calc-row">
+                <span>Setting</span>
+                <strong className={result.setImpact > 0 ? 'sgx-calc-up' : 'sgx-calc-down'}>
                   {result.setImpact > 0 ? '+' : ''}{formatSalary(result.setImpact)}
-                </span>
+                </strong>
               </div>
             )}
             {result.specImpact !== 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px' }}>
-                <span style={{ color: '#5A4A42' }}>Specialty</span>
-                <span style={{ fontWeight: 700, color: result.specImpact > 0 ? '#BE185D' : '#EF4444' }}>
+              <div className="sgx-calc-row">
+                <span>Specialty</span>
+                <strong className={result.specImpact > 0 ? 'sgx-calc-up' : 'sgx-calc-down'}>
                   {result.specImpact > 0 ? '+' : ''}{formatSalary(result.specImpact)}
-                </span>
+                </strong>
               </div>
             )}
           </div>
 
           {/* Hourly */}
-          <div style={{
-            marginTop: '16px', paddingTop: '14px', borderTop: '1px solid rgba(190,24,93,0.15)',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          }}>
-            <span style={{ fontSize: '12px', color: '#5A4A42' }}>Hourly equivalent</span>
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#831843' }}>
+          <div className="sgx-calc-hourly">
+            <span>Hourly equivalent</span>
+            <strong>
               {/* Whole dollars, NOT the $1k rounding (which would zero it out) */}
               ~${Math.round(roundSalaryToNearestThousand(result.estimated) / 2080)}/hr
-            </span>
+            </strong>
           </div>
 
           {/* Audit P0 #22 + review P9 #2f: no fabricated posting counts, and
               the footnote names the ACTUAL base — BLS is credited only when
               BLS actually enters the computation. The multipliers remain
               editorial estimates and say so. */}
-          <p style={{ fontSize: '10px', color: '#94A3B8', marginTop: '14px', lineHeight: 1.4 }}>
+          <p className="sgx-calc-foot">
             {result.basis === 'postings' ? (
               <>* Estimate based on the median posted pay across {result.basisCount ?? 'the'} employers that disclose pay in {result.stateName === 'National' ? '' : `${result.stateName} `}live job postings on {brand.name}, each employer counted once. </>
             ) : (
@@ -279,18 +411,6 @@ export default function SalaryCalculator({ stateSalaries, national }: Props) {
           </p>
         </div>
       </div>
-
-      <style>{`
-        .sal-calc-body select:focus {
-          border-color: rgba(190,24,93,0.4) !important;
-          box-shadow: 0 0 0 3px rgba(190,24,93,0.08), inset 2px 2px 4px rgba(0,0,0,0.03) !important;
-        }
-        @media (max-width: 768px) {
-          .sal-calc-body {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

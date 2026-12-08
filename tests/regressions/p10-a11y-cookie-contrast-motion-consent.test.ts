@@ -95,28 +95,53 @@ describe('P10 a11y-cookie: colour contrast on the axe-flagged nodes', () => {
         expect(contrast('#64748B', '#FFFFFF')).toBeGreaterThanOrEqual(AA);
     });
 
-    it('/salary-guide: stat pills, quick stats, setting ranges and captions clear AA', () => {
+    it('/salary-guide: key numbers, headline figures, provenance, captions and the calculator clear AA', () => {
         const src = read('app/salary-guide/page.tsx');
         expect(src).not.toMatch(/#94A3B8/i);
         expect(src).not.toMatch(/#8A7A72/i);
         expect(src).not.toMatch(/#F59E0B|#8B5CF6|#3B82F6|#EF4444/i);
-        // Stat pill labels lost their 0.7 opacity; provenance on pink too.
-        // Salary build 2026-11: the pink state-table provenance went with
-        // the old table, so every provenance line left must sit in the AA
-        // slate (#64748B, checked against #FAFAFA below) or the AA pink.
-        expect(src).toContain("<span style={{ fontSize: '12px', color: s.color, fontWeight: 500 }}>{s.label}</span>");
+        // Berry Editorial (2026-12-08): the key numbers (white band) and the
+        // headline figures (cream hero) are drawn by the page's stylesheets,
+        // full opacity, and every pair is measured here from the rule itself.
+        expect(src).toContain('<span className="sgx-key-label">{s.label}</span>');
+        expect(src).toContain('<span className="slr-fig-label">{s.label}</span>');
+        const shared = read('app/salary-guide/salary-berry.css');
+        const hub = read('app/salary-guide/salary-guide.css');
+        const onCream: [string, string, number][] = [
+            ['.slr-fig-label', shared, AA],
+            ['.slr-fig-value', shared, AA_LARGE],
+            ['.slr-fig:first-child .slr-fig-value', shared, AA_LARGE],
+            ['.sgx-reviewed', hub, AA],
+            ['.sgx-byline > p', hub, AA],
+        ];
+        for (const [selector, css, floor] of onCream) {
+            expect(contrast(ruleColor(css, selector), '#FFF8F2'), `${selector} on cream`).toBeGreaterThanOrEqual(floor);
+        }
+        const onWhite: [string, string, number][] = [
+            ['.sgx-key-label', hub, AA],
+            ['.sgx-key-value', hub, AA_LARGE],
+            ['.slr-table caption', shared, AA],
+            ['.sgx-answer-note', hub, AA],
+        ];
+        for (const [selector, css, floor] of onWhite) {
+            expect(contrast(ruleColor(css, selector), '#FFFFFF'), `${selector} on white`).toBeGreaterThanOrEqual(floor);
+        }
+        // Every provenance line sits on white in the AA muted plum (or the
+        // slate and pink it replaced, should either return).
         const provenanceColours = [...src.matchAll(/<SalaryProvenance[\s\S]*?color: '(#[0-9A-Fa-f]{6})'/g)].map((m) => m[1]);
         expect(provenanceColours.length).toBeGreaterThan(0);
-        for (const colour of provenanceColours) expect(['#64748B', '#831843']).toContain(colour);
-        const pills: [string, string][] = [['#065F46', '#D4F5E9'], ['#3730A3', '#E0E7FF'], ['#92400E', '#FEF3C7'], ['#7C2D12', '#FFE0D3']];
-        for (const [fg, bg] of pills) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(AA);
-        for (const fg of ['#7C3AED', '#2563EB', '#B45309', '#DC2626']) {
-            expect(contrast(fg, '#FAFAFA'), `${fg} setting range`).toBeGreaterThanOrEqual(AA);
+        for (const colour of provenanceColours) {
+            expect(['#64748B', '#831843', '#6B4655']).toContain(colour);
+            expect(contrast(colour, '#FFFFFF'), `provenance ${colour}`).toBeGreaterThanOrEqual(AA);
         }
-        expect(contrast('#B45309', '#FFFFFF')).toBeGreaterThanOrEqual(AA_LARGE);
-        expect(contrast('#64748B', '#FAFAFA')).toBeGreaterThanOrEqual(AA);
-        expect(contrast('#6B5B53', '#FFFFFF')).toBeGreaterThanOrEqual(AA);
-        expect(contrast('#831843', '#FDF2F8')).toBeGreaterThanOrEqual(AA);
+        // The calculator's answer panel is blush: the footnote (once a 2.6 to
+        // 1 grey) and a factor that takes pay away (once a failing red).
+        const calculator = read('components/SalaryCalculator.tsx');
+        expect(calculator).not.toMatch(/#94A3B8|#EF4444/i);
+        for (const selector of ['.sgx-calc-foot', '.sgx-calc-down', '.sgx-calc-up', '.sgx-calc-range', '.sgx-calc-kicker']) {
+            expect(contrast(ruleColor(calculator, selector), '#FBE3EC'), `${selector} on blush`).toBeGreaterThanOrEqual(AA);
+        }
+        expect(contrast(ruleColor(calculator, '.sgx-calc-label'), '#FFFFFF')).toBeGreaterThanOrEqual(AA);
     });
 
     it('/salary-guide: PDF form submit button white text clears AA', () => {

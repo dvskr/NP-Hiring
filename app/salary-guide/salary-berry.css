@@ -1,0 +1,444 @@
+/* Salary guide, specialty guides and data reports: Berry Editorial
+   (2026-12-08). The parts these pages share: the one band box (globals.css
+   --be-band-*, so every band's words start at the hero heading's left
+   edge), the grounds, the Young Serif headings, the buttons, the row links,
+   the figure row, the ruled table, the questions and the method list.
+   Static CSS only.
+
+   Contrast (measured): on cream #FFF8F2 berry 6.0, #6B4655 7.6; on white
+   berry 6.3, #6B4655 8.0; on blush #6B4655 6.6, #9C134F 6.6; on leaf tint
+   leaf 5.0, #4E3440 9.3; on apricot #4E3440 8.6, #6B4655 6.2, berry 4.9;
+   on berry cream 6.0, blush 5.2, apricot 4.9 (large words only); cream on
+   leaf 5.7. */
+
+/* ── Band box and grounds ── */
+.slr-band {
+    box-sizing: border-box;
+    padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.slr-inner {
+    box-sizing: border-box;
+    max-width: var(--be-band-max);
+    margin: 0 auto;
+}
+.slr-on-cream { background: #FFF8F2; }
+.slr-on-white { background: #FFFFFF; }
+.slr-on-blush { background: #FBE3EC; }
+.slr-on-leaf { background: #DCEFE3; }
+.slr-on-apricot { background: #FFDCC6; }
+.slr-on-berry { background: #B8185F; color: #FFF8F2; }
+
+/* ── Headings and words ── */
+.slr-h1 {
+    margin: 0;
+    max-width: 11em;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(46px, 5.6vw, 96px);
+    line-height: 0.99;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.slr-h1 em { font-style: normal; color: #B8185F; }
+.slr-h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(38px, 4.3vw, 66px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.slr-h2 em { font-style: normal; color: #B8185F; }
+.slr-on-leaf .slr-h2 em { color: #23704E; }
+.slr-on-berry .slr-h2 { color: #FFF8F2; }
+.slr-on-berry .slr-h2 em { color: #FFDCC6; }
+/* A second heading inside a band: a list or a card's title. */
+.slr-h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(25px, 2.2vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.slr-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: clamp(28px, 3.2vw, 48px);
+}
+.slr-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px 40px;
+    margin-bottom: clamp(28px, 3.2vw, 48px);
+}
+.slr-head-row .slr-head { margin-bottom: 0; }
+.slr-sub {
+    margin: 0;
+    max-width: 64ch;
+    font-size: 17px;
+    line-height: 1.62;
+    color: #4E3440;
+}
+.slr-note {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #6B4655;
+}
+.slr-link {
+    color: #B8185F;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.slr-link:hover { color: #9C134F; }
+.slr-link:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
+.slr-on-berry .slr-link { color: #FFF8F2; }
+.slr-on-berry .slr-link:focus-visible { outline-color: #FFF8F2; }
+
+/* ── Buttons: a berry pill on a key, a quiet white pill ── */
+.slr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: #B8185F;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 3px 0 #7E0F40, 0 12px 24px rgba(184, 24, 95, 0.16);
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.slr-btn:hover { background: #9C134F; transform: translateY(-2px); }
+.slr-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #7E0F40, 0 6px 14px rgba(184, 24, 95, 0.14); }
+.slr-btn:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; box-shadow: 0 3px 0 #7E0F40; }
+.slr-btn-arrow { display: inline-flex; transition: transform 0.18s ease; }
+.slr-btn:hover .slr-btn-arrow { transform: translate(2px, -2px); }
+.slr-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1px solid #EADBD3;
+    background: #FFFFFF;
+    color: #3A1626;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.slr-quiet:hover { border-color: #B8185F; color: #B8185F; transform: translateY(-2px); }
+.slr-quiet:active { transform: translateY(1px); }
+.slr-quiet:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+
+/* ── Row links: words and an arrow in a circle that turns berry ── */
+.slr-go {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #FBE3EC;
+    color: #B8185F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.slr-on-blush .slr-go { background: #FFFFFF; }
+a:hover > .slr-go,
+a:focus-visible > .slr-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
+.slr-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #EADBD3;
+}
+.slr-rows > li { border-top: 1px solid #EADBD3; }
+.slr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 10px 6px 10px 4px;
+    border-radius: 16px;
+    color: #3A1626;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+.slr-row:hover { color: #9C134F; }
+.slr-row:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
+.slr-row-name {
+    min-width: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(19px, 1.6vw, 23px);
+    line-height: 1.2;
+}
+.slr-row-meta {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-geist-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: #6B4655;
+}
+
+/* ── The figure row: big numerals on hairline columns, no boxes ── */
+.slr-figs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    row-gap: 22px;
+}
+.slr-fig {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px clamp(16px, 2vw, 32px) 2px;
+    border-left: 1px solid #E2CFC6;
+}
+.slr-fig-value {
+    font-family: var(--font-heading);
+    font-size: clamp(40px, 4.4vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #3A1626;
+    overflow-wrap: anywhere;
+}
+.slr-fig:first-child .slr-fig-value { color: #B8185F; }
+.slr-fig-label {
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: #6B4655;
+}
+
+/* ── The ruled table: hairline rules on white, state names in the serif ── */
+.slr-table-box {
+    overflow-x: auto;
+    border-radius: 28px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+}
+.slr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    color: #3A1626;
+    font-variant-numeric: tabular-nums;
+}
+.slr-table caption {
+    caption-side: bottom;
+    padding: 14px 22px 20px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4655;
+}
+.slr-table thead th {
+    padding: 18px 18px 12px;
+    text-align: right;
+    vertical-align: bottom;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #6B4655;
+    border-bottom: 1px solid #EADBD3;
+    white-space: nowrap;
+}
+.slr-table thead th:first-child { text-align: left; padding-left: 24px; }
+.slr-table tbody :is(th, td) {
+    padding: 12px 18px;
+    text-align: right;
+    border-bottom: 1px solid #F3E8E2;
+    white-space: nowrap;
+}
+.slr-table tbody th {
+    padding-left: 24px;
+    text-align: left;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.25;
+}
+.slr-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.slr-table tbody tr { transition: background-color 0.15s ease; }
+.slr-table tbody tr:hover { background: #FFF8F2; }
+.slr-table .slr-strong { font-weight: 700; color: #3A1626; }
+.slr-table .slr-soft { color: #6B4655; }
+.slr-table .slr-small { display: block; font-size: 12.5px; color: #6B4655; }
+.slr-table a:not(.slr-jobs) {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.2s ease, color 0.15s ease;
+}
+.slr-table a:not(.slr-jobs):hover { color: #B8185F; background-size: 100% 1px; }
+.slr-table a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
+.slr-jobs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px 4px 11px;
+    border-radius: 999px;
+    background: #FBE3EC;
+    color: #9C134F;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.slr-jobs:hover { background: #B8185F; color: #FFFFFF; }
+
+/* ── Questions: big serif questions on hairlines; an open one lifts onto a
+   white card and its plus turns into a berry cross with a small wobble
+   (Motion Library faq-plus-cross). ── */
+.slr-faq {
+    min-width: 0;
+    align-self: start;
+    border-bottom: 1px solid #B7D6C2;
+}
+.slr-faq:has(.slr-faq-item:last-child[open]) { border-bottom-color: transparent; }
+.slr-faq-item { border-top: 1px solid #B7D6C2; }
+.slr-faq-item[open] {
+    margin: 10px -26px;
+    padding: 4px 26px 0;
+    border-top-color: transparent;
+    border-radius: 30px;
+    background: #FFFFFF;
+    box-shadow: 0 18px 40px rgba(35, 112, 78, 0.13);
+}
+.slr-faq-item:first-child[open] { margin-top: 0; }
+.slr-faq-item[open] + .slr-faq-item { border-top-color: transparent; }
+.slr-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 74px;
+    box-sizing: border-box;
+    padding: 14px 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(19px, 1.6vw, 24px);
+    line-height: 1.24;
+    color: #3A1626;
+    border-radius: 18px;
+    transition: color 0.18s ease;
+}
+.slr-faq-item summary::-webkit-details-marker { display: none; }
+.slr-faq-item summary::marker { content: ''; }
+.slr-faq-item summary:hover { color: #9C134F; }
+.slr-faq-item summary:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; box-shadow: none; }
+.slr-faq-mark {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #B8185F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.64s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+}
+.slr-faq-item summary:hover .slr-faq-mark { background: #FBE3EC; }
+.slr-faq-item[open] .slr-faq-mark { background: #B8185F; color: #FFFFFF; transform: rotate(135deg); }
+.slr-faq-answer {
+    margin: 0;
+    padding: 0 68px 28px 0;
+    max-width: 70ch;
+    font-size: 16px;
+    line-height: 1.68;
+    color: #4E3440;
+}
+.slr-faq-item[open] .slr-faq-answer { animation: slr-answer-in 0.3s ease both; }
+@keyframes slr-answer-in {
+    from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* ── The method list: each point's lead words in berry serif, then its
+   sentence, on hairline rules. ── */
+.slr-method {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #EADBD3;
+}
+.slr-method > li {
+    padding: 18px 0 20px;
+    border-top: 1px solid #EADBD3;
+    font-size: 16px;
+    line-height: 1.66;
+    color: #4E3440;
+}
+.slr-method > li > strong:first-child {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(21px, 1.7vw, 25px);
+    line-height: 1.2;
+    color: #B8185F;
+}
+
+/* ── An icon on a round palette mat ── */
+.slr-mat {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #FBE3EC;
+}
+.slr-mat .bi { width: 66%; height: 66%; }
+
+/* ── Phone ── */
+@media (max-width: 760px) {
+    .slr-faq-item summary { min-height: 62px; gap: 14px; padding: 12px 0; font-size: 18px; }
+    .slr-faq-mark { width: 38px; height: 38px; }
+    .slr-faq-item[open] { margin: 8px -12px; padding: 2px 12px 0; border-radius: 24px; }
+    .slr-faq-answer { padding: 0 0 22px; font-size: 15.5px; }
+    .slr-fig { padding-left: 14px; padding-right: 10px; }
+    .slr-table-box { border-radius: 22px; }
+}
+
+/* ── Quiet motion: off for those who ask ── */
+@media (prefers-reduced-motion: reduce) {
+    .slr-btn, .slr-btn-arrow, .slr-quiet, .slr-go, .slr-row, .slr-faq-mark,
+    .slr-faq-item summary, .slr-table tbody tr, .slr-table a, .slr-jobs { transition: none; }
+    .slr-btn:hover, .slr-btn:active, .slr-btn:hover .slr-btn-arrow,
+    .slr-quiet:hover, .slr-quiet:active,
+    a:hover > .slr-go, a:focus-visible > .slr-go { transform: none; }
+    .slr-faq-item[open] .slr-faq-mark { transform: rotate(45deg); }
+    .slr-faq-item[open] .slr-faq-answer { animation: none; }
+}
+
+/* ── Print: every part at rest, whether or not it has entered the screen ── */
+@media print {
+    [data-reveal] { opacity: 1 !important; transform: none !important; }
+    .slr-faq-item[open] .slr-faq-answer { animation: none; }
+}
