@@ -1,17 +1,20 @@
 'use client';
 
 /**
- * Interactive filter bar + SSR-complete card grid for /tools.
+ * Interactive filter bar + SSR-complete editorial card grid for /tools.
  *
- * By default (`audience === 'all'`, `category === 'all'`, `query === ''`),
- * every registered tool card renders in initial server HTML so search crawlers
- * and link-integrity checks see all 24 indexable tool links immediately.
+ * Modeled on the high-craft editorial "Receipt & Ruler" hub with custom 3D
+ * matte polymer clay icons, tactile segmented audience tabs, recessed search
+ * well, and balanced responsive cards. By default every registered tool renders
+ * in initial server HTML so search crawlers and link-integrity checks see all
+ * indexable tool links immediately.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search, X } from 'lucide-react';
 import ToolStyles from './ToolStyles';
-import { TOOL_ACCENT, clayCard, controlStyle, iconTile, labelStyle } from './tool-theme';
+import { ToolClayIcon, clayKindForTool } from './ToolVisuals';
+import { TOOL_ACCENT, clayCard, controlStyle, labelStyle } from './tool-theme';
 import type { ToolAudience, ToolCategory } from '@/app/tools/tools-registry';
 
 export interface HubToolCardItem {
@@ -24,9 +27,9 @@ export interface HubToolCardItem {
   iconNode: ReactNode;
 }
 
-const AUDIENCE_META: Record<ToolAudience, { label: string; color: string; bg: string }> = {
-  seeker: { label: 'For clinicians', color: '#BE185D', bg: '#FDF2F8' },
-  employer: { label: 'For employers', color: '#4338CA', bg: '#EEF2FF' },
+const AUDIENCE_META: Record<ToolAudience, { label: string; color: string; bg: string; border: string }> = {
+  seeker: { label: 'For clinicians', color: '#9D174D', bg: '#FDF2F8', border: '#FBCFE8' },
+  employer: { label: 'For employers', color: '#3730A3', bg: '#EEF2FF', border: '#C7D2FE' },
 };
 
 const CATEGORIES: readonly ToolCategory[] = [
@@ -77,24 +80,36 @@ export default function ToolsHubFilterClient({ items }: Props) {
   };
 
   return (
-    <div>
+    <div className="nptl-hub-scope">
       <ToolStyles />
 
-      {/* Filter Control Deck */}
-      <div style={{ ...clayCard, padding: '20px 22px', marginBottom: '26px' }}>
+      {/* Editorial Filter Deck */}
+      <div style={{ ...clayCard, padding: '22px 24px', marginBottom: '28px' }}>
         <div
           className="tool-two-col"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)',
-            gap: '16px',
+            gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
+            gap: '18px',
             alignItems: 'end',
           }}
         >
           {/* Audience Segmented Tabs */}
           <div>
             <span style={labelStyle}>Browse by audience</span>
-            <div role="group" aria-label="Filter tools by audience" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div
+              role="group"
+              aria-label="Filter tools by audience"
+              style={{
+                display: 'inline-flex',
+                flexWrap: 'wrap',
+                gap: '6px',
+                padding: '5px',
+                borderRadius: '14px',
+                background: '#F7F2EC',
+                border: '1px solid rgba(26, 46, 53, 0.08)',
+              }}
+            >
               {[
                 { key: 'all' as const, label: `All Tools (${items.length})` },
                 { key: 'seeker' as const, label: `For Clinicians (${seekerCount})` },
@@ -108,16 +123,16 @@ export default function ToolsHubFilterClient({ items }: Props) {
                     aria-pressed={active}
                     onClick={() => selectAudience(tab.key)}
                     style={{
-                      padding: '10px 16px',
-                      borderRadius: '12px',
+                      padding: '9px 16px',
+                      borderRadius: '10px',
                       fontSize: '13.5px',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      border: active ? '1.5px solid #BE185D' : '1.5px solid rgba(0,0,0,0.09)',
-                      background: active ? 'linear-gradient(145deg, #BE185D, #9D174D)' : '#F8FAFC',
-                      color: active ? '#FFFFFF' : '#334155',
-                      boxShadow: active ? '0 4px 12px rgba(190,24,93,0.22)' : 'none',
-                      transition: 'all 0.15s ease',
+                      border: active ? '1px solid #9D174D' : '1px solid transparent',
+                      background: active ? '#BE185D' : 'transparent',
+                      color: active ? '#FFFFFF' : '#1A2E35',
+                      boxShadow: active ? '0 3px 10px rgba(190, 24, 93, 0.22)' : 'none',
+                      transition: 'all 150ms ease',
                     }}
                   >
                     {tab.label}
@@ -135,9 +150,9 @@ export default function ToolsHubFilterClient({ items }: Props) {
             <div style={{ position: 'relative' }}>
               <Search
                 size={16}
-                color="#64748B"
+                color="#586779"
                 aria-hidden="true"
-                style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
               />
               <input
                 id="tools-hub-search"
@@ -146,7 +161,7 @@ export default function ToolsHubFilterClient({ items }: Props) {
                 value={query}
                 placeholder="Search wRVU, E/M, PSLF, vacancy, licensure..."
                 onChange={(e) => setQuery(e.target.value)}
-                style={{ ...controlStyle, paddingLeft: '38px', paddingRight: query ? '36px' : '14px', fontSize: '14px' }}
+                style={{ ...controlStyle, paddingLeft: '40px', paddingRight: query ? '38px' : '14px', fontSize: '14px' }}
               />
               {query && (
                 <button
@@ -155,15 +170,15 @@ export default function ToolsHubFilterClient({ items }: Props) {
                   onClick={() => setQuery('')}
                   style={{
                     position: 'absolute',
-                    right: '10px',
+                    right: '8px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '6px',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '8px',
                     border: 'none',
-                    background: '#F1F5F9',
-                    color: '#475569',
+                    background: '#ECE3D9',
+                    color: '#1A2E35',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -185,9 +200,9 @@ export default function ToolsHubFilterClient({ items }: Props) {
             display: 'flex',
             flexWrap: 'wrap',
             gap: '8px',
-            marginTop: '16px',
-            paddingTop: '14px',
-            borderTop: '1px solid rgba(0,0,0,0.06)',
+            marginTop: '18px',
+            paddingTop: '16px',
+            borderTop: '1px solid rgba(26, 46, 53, 0.08)',
           }}
         >
           <button
@@ -195,14 +210,14 @@ export default function ToolsHubFilterClient({ items }: Props) {
             aria-pressed={categoryFilter === 'all'}
             onClick={() => setCategoryFilter('all')}
             style={{
-              padding: '6px 13px',
+              padding: '7px 14px',
               borderRadius: '999px',
-              fontSize: '12px',
+              fontSize: '12.5px',
               fontWeight: 700,
               cursor: 'pointer',
-              border: categoryFilter === 'all' ? '1.5px solid #BE185D' : '1px solid rgba(0,0,0,0.10)',
+              border: categoryFilter === 'all' ? '1.5px solid #BE185D' : '1px solid rgba(26, 46, 53, 0.14)',
               background: categoryFilter === 'all' ? '#FDF2F8' : '#FFFFFF',
-              color: categoryFilter === 'all' ? '#9D174D' : '#475569',
+              color: categoryFilter === 'all' ? '#9D174D' : '#5A4A42',
             }}
           >
             All topics
@@ -216,14 +231,14 @@ export default function ToolsHubFilterClient({ items }: Props) {
                 aria-pressed={active}
                 onClick={() => setCategoryFilter(active ? 'all' : cat)}
                 style={{
-                  padding: '6px 13px',
+                  padding: '7px 14px',
                   borderRadius: '999px',
-                  fontSize: '12px',
+                  fontSize: '12.5px',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  border: active ? '1.5px solid #BE185D' : '1px solid rgba(0,0,0,0.10)',
+                  border: active ? '1.5px solid #BE185D' : '1px solid rgba(26, 46, 53, 0.14)',
                   background: active ? '#FDF2F8' : '#FFFFFF',
-                  color: active ? '#9D174D' : '#475569',
+                  color: active ? '#9D174D' : '#5A4A42',
                 }}
               >
                 {cat}
@@ -243,7 +258,7 @@ export default function ToolsHubFilterClient({ items }: Props) {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '8px',
-            marginBottom: '16px',
+            marginBottom: '18px',
             fontSize: '13.5px',
             color: '#5A4A42',
             fontWeight: 600,
@@ -266,7 +281,9 @@ export default function ToolsHubFilterClient({ items }: Props) {
               fontWeight: 700,
               fontSize: '13px',
               cursor: 'pointer',
-              padding: '2px 4px',
+              padding: '4px 6px',
+              textDecoration: 'underline',
+              textUnderlineOffset: '3px',
             }}
           >
             Reset filters
@@ -276,11 +293,11 @@ export default function ToolsHubFilterClient({ items }: Props) {
 
       {/* Cards Grid */}
       {filtered.length === 0 ? (
-        <div style={{ ...clayCard, padding: '36px 24px', textAlign: 'center' }}>
-          <p style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>
+        <div style={{ ...clayCard, padding: '40px 24px', textAlign: 'center', maxWidth: '540px', margin: '0 auto' }}>
+          <p className="font-lora" style={{ fontSize: '19px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px' }}>
             No tools match your current filter
           </p>
-          <p style={{ fontSize: '14px', color: '#5A4A42', margin: '0 0 16px' }}>
+          <p style={{ fontSize: '14px', color: '#5A4A42', margin: '0 0 18px' }}>
             Try clearing your search term or switching back to all topics.
           </p>
           <button
@@ -291,7 +308,7 @@ export default function ToolsHubFilterClient({ items }: Props) {
               setQuery('');
             }}
             style={{
-              padding: '10px 18px',
+              padding: '10px 20px',
               borderRadius: '12px',
               border: 'none',
               background: TOOL_ACCENT,
@@ -305,9 +322,18 @@ export default function ToolsHubFilterClient({ items }: Props) {
           </button>
         </div>
       ) : (
-        <div className="tools-hub-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+        <div
+          className="tools-hub-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: filtered.length === 1 ? 'minmax(0, 560px)' : 'repeat(2, minmax(0, 1fr))',
+            justifyContent: filtered.length === 1 ? 'center' : undefined,
+            gap: '20px',
+          }}
+        >
           {filtered.map((tool) => {
             const audience = AUDIENCE_META[tool.audience];
+            const clayKind = clayKindForTool(tool.path, tool.category);
             return (
               <Link
                 key={tool.path}
@@ -315,26 +341,25 @@ export default function ToolsHubFilterClient({ items }: Props) {
                 className="tool-card"
                 style={{
                   ...clayCard,
-                  padding: '26px 24px 22px',
+                  padding: '26px 26px 22px',
                   textDecoration: 'none',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '13px',
+                  gap: '14px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                  <span style={{ ...iconTile, background: audience.bg, color: audience.color }} aria-hidden="true">
-                    {tool.iconNode}
-                  </span>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '14px' }}>
+                  <ToolClayIcon kind={clayKind} size={60} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     <span
                       style={{
                         fontSize: '11px',
                         fontWeight: 700,
-                        color: '#475569',
-                        background: '#F1F5F9',
+                        color: '#5A4A42',
+                        background: '#F7F2EC',
+                        border: '1px solid rgba(26, 46, 53, 0.08)',
                         padding: '4px 10px',
-                        borderRadius: '20px',
+                        borderRadius: '999px',
                       }}
                     >
                       {tool.category}
@@ -345,22 +370,33 @@ export default function ToolsHubFilterClient({ items }: Props) {
                         fontWeight: 700,
                         color: audience.color,
                         background: audience.bg,
+                        border: `1px solid ${audience.border}`,
                         padding: '4px 11px',
-                        borderRadius: '20px',
+                        borderRadius: '999px',
                       }}
                     >
                       {tool.badge}
                     </span>
                   </div>
                 </div>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#1A2E35', margin: 0, lineHeight: 1.3 }}>
+                <h2 className="font-lora" style={{ fontSize: '19px', fontWeight: 700, color: '#1A2E35', margin: 0, lineHeight: 1.3 }}>
                   {tool.title}
                 </h2>
-                <p style={{ fontSize: '13.5px', color: '#5A4A42', lineHeight: 1.6, margin: 0, flex: 1 }}>
+                <p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.62, margin: 0, flex: 1 }}>
                   {tool.blurb}
                 </p>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: TOOL_ACCENT }}>
-                  Open the tool <ArrowRight size={14} />
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    color: audience.color,
+                    paddingTop: '4px',
+                  }}
+                >
+                  Open this tool <ArrowRight className="nptl-arrow" size={15} aria-hidden="true" />
                 </span>
               </Link>
             );

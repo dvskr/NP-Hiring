@@ -8,7 +8,8 @@
  *   with an explicit <label>.
  * - Renders <ToolStyles /> so WCAG 2.4.7 focus rings and responsive collapse
  *   travel with every embedded control.
- * - Zero dashes or hyphen ranges in visible copy.
+ * - Warm editorial Receipt & Ruler treatment: recessed warm wells, crisp
+ *   tabular numerals, tactile pill share buttons, and warm paper tracks.
  */
 import { useState } from 'react';
 import { Check, Link2, Printer, RotateCcw, ShieldAlert } from 'lucide-react';
@@ -49,7 +50,7 @@ export function SliderNumberField({
   return (
     <div>
       <ToolStyles />
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', marginBottom: '7px' }}>
         <label htmlFor={numId} style={{ ...labelStyle, marginBottom: 0 }}>
           {label}
         </label>
@@ -60,12 +61,12 @@ export function SliderNumberField({
             aria-hidden="true"
             style={{
               position: 'absolute',
-              left: '13px',
+              left: '14px',
               top: '50%',
               transform: 'translateY(-50%)',
               fontSize: '14.5px',
               fontWeight: 700,
-              color: '#64748B',
+              color: '#586779',
               pointerEvents: 'none',
             }}
           >
@@ -89,8 +90,8 @@ export function SliderNumberField({
           style={{
             ...controlStyle,
             padding: '10px 14px',
-            paddingLeft: prefix ? '28px' : '14px',
-            paddingRight: suffix ? '52px' : '14px',
+            paddingLeft: prefix ? '30px' : '14px',
+            paddingRight: suffix ? '56px' : '14px',
             fontVariantNumeric: 'tabular-nums',
           }}
         />
@@ -99,12 +100,12 @@ export function SliderNumberField({
             aria-hidden="true"
             style={{
               position: 'absolute',
-              right: '13px',
+              right: '14px',
               top: '50%',
               transform: 'translateY(-50%)',
               fontSize: '12.5px',
-              fontWeight: 700,
-              color: '#64748B',
+              fontWeight: 600,
+              color: '#586779',
               pointerEvents: 'none',
             }}
           >
@@ -126,14 +127,14 @@ export function SliderNumberField({
         onChange={(e) => onChange(Number(e.target.value))}
         style={{
           width: '100%',
-          marginTop: '7px',
+          marginTop: '10px',
           accentColor: TOOL_ACCENT,
           cursor: 'pointer',
-          height: '6px',
+          height: '8px',
         }}
       />
       {hint && (
-        <p id={hintId} style={{ fontSize: '12px', color: '#5A4A42', margin: '4px 0 0', lineHeight: 1.45 }}>
+        <p id={hintId} style={{ fontSize: '12.5px', color: '#5A4A42', margin: '6px 0 0', lineHeight: 1.5 }}>
           {hint}
         </p>
       )}
@@ -152,29 +153,29 @@ export interface BarSegment {
 export function BreakdownBarList({ items, maxOverride }: { items: readonly BarSegment[]; maxOverride?: number }) {
   const maxVal = maxOverride ?? Math.max(1, ...items.map((item) => Math.abs(item.value)));
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       {items.map((item) => {
         const pct = Math.min(100, Math.max(2, (Math.abs(item.value) / Math.max(1, maxVal)) * 100));
         return (
           <div key={item.label}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '5px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
               <div>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#1A2E35' }}>{item.label}</span>
+                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#1A2E35' }}>{item.label}</span>
                 {item.sublabel && (
                   <span style={{ fontSize: '12px', color: '#5A4A42', marginLeft: '6px' }}>({item.sublabel})</span>
                 )}
               </div>
-              <span className="tool-bar-value" style={{ fontSize: '13.5px', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
+              <span className="tool-bar-value" style={{ fontSize: '14px', fontWeight: 800, color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
                 {item.formatted}
               </span>
             </div>
-            <div style={{ height: '10px', borderRadius: '999px', background: '#E2E8F0', overflow: 'hidden' }}>
+            <div style={{ height: '10px', borderRadius: '999px', background: '#E5DDD3', overflow: 'hidden' }}>
               <div
                 style={{
                   width: `${pct}%`,
                   height: '100%',
                   borderRadius: '999px',
-                  background: item.color ?? 'linear-gradient(90deg, #BE185D, #EC4899)',
+                  background: item.color ?? 'linear-gradient(90deg, #9D174D, #BE185D)',
                   transition: 'width 0.25s ease',
                 }}
               />
@@ -225,19 +226,21 @@ export function ShareableToolbar({
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: '6px',
-          padding: '8px 14px',
-          borderRadius: '10px',
-          border: '1.5px solid rgba(190,24,93,0.28)',
-          background: copied ? '#ECFDF5' : '#FDF2F8',
-          color: copied ? '#065F46' : '#9D174D',
-          fontSize: '12.5px',
-          fontWeight: 700,
+          gap: '7px',
+          minHeight: '38px',
+          padding: '7px 15px',
+          borderRadius: '999px',
+          border: copied ? '1px solid #86EFAC' : '1px solid #857A70',
+          background: copied ? '#EEF8F1' : '#FFFFFF',
+          color: copied ? '#166534' : '#1A2E35',
+          fontSize: '13px',
+          fontWeight: 600,
           cursor: 'pointer',
+          transition: 'background-color 150ms ease, border-color 150ms ease',
         }}
       >
         {copied ? <Check size={14} /> : <Link2 size={14} />}
-        {copied ? 'Copied shareable link!' : 'Copy shareable link'}
+        {copied ? 'Link copied' : 'Copy link'}
       </button>
 
       {showPrint && (
@@ -247,14 +250,15 @@ export function ShareableToolbar({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '8px 14px',
-            borderRadius: '10px',
-            border: '1px solid rgba(0,0,0,0.12)',
+            gap: '7px',
+            minHeight: '38px',
+            padding: '7px 15px',
+            borderRadius: '999px',
+            border: '1px solid #857A70',
             background: '#FFFFFF',
-            color: '#334155',
-            fontSize: '12.5px',
-            fontWeight: 700,
+            color: '#1A2E35',
+            fontSize: '13px',
+            fontWeight: 600,
             cursor: 'pointer',
           }}
         >
@@ -270,14 +274,15 @@ export function ShareableToolbar({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '5px',
-            padding: '8px 13px',
-            borderRadius: '10px',
-            border: '1px solid rgba(0,0,0,0.10)',
-            background: '#F8FAFC',
-            color: '#475569',
-            fontSize: '12.5px',
-            fontWeight: 700,
+            gap: '6px',
+            minHeight: '38px',
+            padding: '7px 14px',
+            borderRadius: '999px',
+            border: '1px solid rgba(26, 46, 53, 0.14)',
+            background: '#FBF8F4',
+            color: '#5A4A42',
+            fontSize: '13px',
+            fontWeight: 600,
             cursor: 'pointer',
           }}
         >
@@ -295,16 +300,16 @@ export function ZeroPhiBanner({ text }: { text?: string }) {
       style={{
         display: 'flex',
         alignItems: 'flex-start',
-        gap: '10px',
-        padding: '12px 15px',
-        borderRadius: '13px',
-        background: '#ECFDF5',
-        border: '1.5px solid rgba(5,150,105,0.24)',
-        marginBottom: '18px',
+        gap: '12px',
+        padding: '14px 18px',
+        borderRadius: '16px',
+        background: '#EEF8F1',
+        border: '1px solid rgba(21, 128, 61, 0.24)',
+        marginBottom: '20px',
       }}
     >
-      <ShieldAlert size={17} color="#047857" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
-      <p style={{ fontSize: '12.5px', color: '#064E3B', margin: 0, lineHeight: 1.55 }}>
+      <ShieldAlert size={18} color="#166534" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
+      <p style={{ fontSize: '13px', color: '#166534', margin: 0, lineHeight: 1.55 }}>
         <strong>100% browser-only, zero PHI:</strong>{' '}
         {text ??
           'All calculations run locally in your browser. Never enter patient names, medical record numbers, dates of birth, or protected health information.'}
