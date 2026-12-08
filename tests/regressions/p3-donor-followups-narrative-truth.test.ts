@@ -509,17 +509,20 @@ describe('P3 #5 — CategoryHero renders every prop it accepts', () => {
     });
 
     it('the live-indicator dot is gated on the badge claiming live inventory', () => {
-        // /jobs/locations passes "Nationwide" and /job-alerts passes "Job
-        // Alerts": neither states any live inventory, so neither should get a
-        // pulsing live dot.
+        // /jobs/locations passes "Nationwide": it states no live inventory, so
+        // it should get no pulsing live dot.
         expect(body()).toMatch(/claimsLiveInventory\(badge\) && <span className="cath5-dot"/);
         for (const [rel, literal] of [
             ['app/jobs/locations/page.tsx', 'Nationwide'],
-            ['app/job-alerts/page.tsx', 'Job Alerts'],
         ] as const) {
             expect(read(rel), rel).toContain(`badgeText="${literal}"`);
             expect(/\blive\b/i.test(literal), literal).toBe(false);
         }
+        // /job-alerts passed "Job Alerts" here until the Berry pass
+        // (2026-12-08) gave it a hero of its own, with no badge and no dot.
+        // Its code still claims no live inventory anywhere, in a badge or
+        // in words.
+        expect(readCode('app/job-alerts/page.tsx'), 'app/job-alerts/page.tsx').not.toMatch(/\blive\b/i);
     });
 
     it('the newly-rendered dot pulse honors prefers-reduced-motion', () => {
