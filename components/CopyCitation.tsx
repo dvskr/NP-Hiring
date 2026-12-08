@@ -1,43 +1,74 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Copy, Check } from 'lucide-react';
+import './copy-citation.css';
 
 interface CopyCitationProps {
     citation: string;
 }
 
+type CopyState = 'idle' | 'copied' | 'manual';
+
+const NOTES: Record<CopyState, string> = {
+    idle: '',
+    copied: 'Citation copied.',
+    manual: 'Your browser blocked copying, so the citation is selected: copy it with your keyboard.',
+};
+
+/** How long the tick stays on the button after a copy. */
+const COPIED_MS = 2000;
+
+/**
+ * A citation to copy (Berry Editorial, 2026-12-08): the text on a white sheet
+ * with a hairline edge, a round berry copy button, and a short note that says
+ * what happened. When the browser refuses the clipboard, the citation is
+ * selected instead, so the reader can copy it by hand. The sheet's own white
+ * ground keeps the note readable on any band. Used on /press, /salary-guide,
+ * /reports/np-pay and the licensure checker.
+ */
 export default function CopyCitation({ citation }: CopyCitationProps) {
-    const [copied, setCopied] = useState(false);
+    const [state, setState] = useState<CopyState>('idle');
+    const textRef = useRef<HTMLParagraphElement>(null);
+
+    const selectText = () => {
+        const node = textRef.current;
+        const selection = window.getSelection();
+        if (!node || !selection) return;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    };
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(citation);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error('Failed to copy citation:', err);
+            setState('copied');
+            window.setTimeout(() => setState((now) => (now === 'copied' ? 'idle' : now)), COPIED_MS);
+        } catch {
+            selectText();
+            setState('manual');
         }
     };
 
     return (
-        <div className="relative group">
-            <div className="bg-white border border-gray-300 rounded p-4 font-mono text-sm text-gray-700 pr-12 break-words">
+        <div className="cc" data-state={state}>
+            <p ref={textRef} className="cc__text">
                 {citation}
-            </div>
+            </p>
+            <p className="cc__note" role="status">
+                {NOTES[state]}
+            </p>
             <button
+                type="button"
                 onClick={handleCopy}
-                className="absolute top-2 right-2 p-2 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded transition-colors"
+                className="cc__btn"
                 aria-label="Copy citation"
                 title="Copy to clipboard"
             >
-                {copied ? <Check className="w-5 h-5 text-emerald-600" /> : <Copy className="w-5 h-5" />}
+                {state === 'copied' ? <Check size={20} aria-hidden="true" /> : <Copy size={20} aria-hidden="true" />}
             </button>
-            {copied && (
-                <span className="absolute top-[-25px] right-0 text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded shadow-sm animate-fade-in-up">
-                    Copied!
-                </span>
-            )}
         </div>
     );
 }

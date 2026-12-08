@@ -41,7 +41,10 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
         }}
       />
 
-      {/* Visual breadcrumbs */}
+      {/* Visual breadcrumbs, in the Berry palette (2026-12-08): plum muted
+          links and chevrons (7.6:1 on cream, 6.2 on apricot), ink for the
+          page you are on, berry on hover. The pink-400 hover they replace
+          read 2.5:1 on cream. */}
       <nav aria-label="Breadcrumb" className="mb-4">
         <ol className="flex items-center flex-wrap gap-1 text-sm">
           {items.map((item, index) => (
@@ -49,7 +52,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
               {index > 0 && (
                 <ChevronRight
                   className="w-4 h-4 mx-1 flex-shrink-0"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: 'var(--be-muted)' }}
                   aria-hidden="true"
                 />
               )}
@@ -57,7 +60,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
                 <Link
                   href={item.href}
                   className="bc-link flex items-center gap-1 transition-colors"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  style={{ color: 'var(--be-muted)' }}
                 >
                   {index === 0 && <Home className="w-3.5 h-3.5" aria-hidden="true" />}
                   <span>{item.label}</span>
@@ -68,7 +71,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
                   // already eating row width) so the current crumb still
                   // shows a useful chunk before truncating.
                   className="font-medium truncate max-w-[140px] sm:max-w-none"
-                  style={{ color: 'var(--text-primary)' }}
+                  style={{ color: 'var(--be-ink)' }}
                 >
                   {item.label}
                 </span>
@@ -80,7 +83,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
 
       <style>{`
         .bc-link:hover {
-          color: #F472B6 !important;
+          color: var(--be-berry) !important;
         }
       `}</style>
     </>

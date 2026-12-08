@@ -1,0 +1,81 @@
+/* CopyCitation (Berry Editorial, 2026-12-08): a white sheet with a hairline
+   edge holds the citation, a short note and a round copy button. The sheet's
+   own white ground keeps the note readable on any band it sits in. Used on
+   /press, /salary-guide, /reports/np-pay and the licensure checker. */
+.cc {
+  position: relative;
+  padding: 16px 68px 16px 18px;
+  border: 1px solid var(--be-hairline);
+  border-radius: 18px;
+  background: var(--be-paper);
+  text-align: left;
+}
+.cc__text {
+  margin: 0;
+  color: var(--be-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* The note is always in the page, empty at rest, so a screen reader hears it
+   change. Leaf when copied (6.0:1 on white); plum muted when the reader must
+   copy by hand (8.0:1). */
+.cc__note {
+  margin: 0;
+  color: var(--be-leaf);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.cc__note:not(:empty) {
+  margin-top: 8px;
+}
+.cc[data-state="manual"] .cc__note {
+  color: var(--be-muted);
+}
+/* A 44px round button: berry on blush (5.2:1), white on berry when hovered,
+   leaf on leaf tint while the tick shows. */
+.cc__btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--be-blush);
+  color: var(--be-berry);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+@media (hover: hover) {
+  .cc__btn:hover {
+    background: var(--be-berry);
+    color: var(--be-paper);
+  }
+}
+.cc__btn:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.cc[data-state="copied"] .cc__btn {
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc__btn {
+    transition: none;
+  }
+}
+@media print {
+  .cc {
+    padding-right: 18px;
+  }
+  .cc__btn {
+    display: none;
+  }
+}
