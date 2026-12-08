@@ -7,7 +7,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { keepCodesWhole } from '@/components/keep-codes';
+import { keepCodesWhole, keepHyphenatedWordsWhole } from '@/components/keep-codes';
 import CopyCitation from '@/components/CopyCitation';
 import { BLS_STATE_SOURCE_LABEL } from '@/lib/salary-guide-bls-states';
 import { readCode } from '../helpers/source';
@@ -23,6 +23,28 @@ describe('keepCodesWhole', () => {
 
     it('returns text with no code as it is', () => {
         expect(keepCodesWhole('Nurse practitioners, May 2025')).toBe('Nurse practitioners, May 2025');
+    });
+
+    it('keeps a code written with its "SOC" prefix whole', () => {
+        const text = 'Nurse practitioners (SOC 29-1171); excludes other roles';
+        const html = renderToStaticMarkup(createElement('p', null, keepCodesWhole(text)));
+        expect(html).toContain('<span style="white-space:nowrap">(SOC 29-1171)</span>');
+        expect(words(html)).toBe(text);
+    });
+});
+
+describe('keepHyphenatedWordsWhole', () => {
+    it('sets each hyphenated word in a span that does not break, and keeps every word', () => {
+        const text = 'Is part-time work multi-state? RN-to-BSN first.';
+        const html = renderToStaticMarkup(createElement('p', null, keepHyphenatedWordsWhole(text)));
+        for (const word of ['part-time', 'multi-state', 'RN-to-BSN']) {
+            expect(html).toContain(`<span style="white-space:nowrap">${word}</span>`);
+        }
+        expect(words(html)).toBe(text);
+    });
+
+    it('returns text with no hyphenated word as it is', () => {
+        expect(keepHyphenatedWordsWhole('Travel NP jobs')).toBe('Travel NP jobs');
     });
 });
 
