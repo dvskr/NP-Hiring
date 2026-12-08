@@ -13,11 +13,15 @@ export function headingSlug(text: string): string {
     return text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
 }
 
-/** Returns a function that gives each heading of one document an id no other heading in it has. */
+/**
+ * Returns a function that gives each heading of one document an id no other
+ * heading in it has. A heading with no letters or digits is "section", as on
+ * PMHNP Hiring.
+ */
 export function createHeadingIdAllocator(): (text: string) => string {
     const used = new Set<string>();
     return (text) => {
-        const base = headingSlug(text);
+        const base = headingSlug(text) || 'section';
         let id = base;
         for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
         used.add(id);

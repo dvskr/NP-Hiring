@@ -29,6 +29,12 @@ describe('blog heading ids', () => {
         expect(extractHeadings(md).map((h) => h.id)).toEqual(['pay', 'pay-2', 'pay-2-2']);
     });
 
+    it('names a heading with no letters or digits "section", never an empty id', () => {
+        const md = ['## ???', '## !!!'].join('\n\n');
+        expect(ids(markdownToHtml(md))).toEqual(['section', 'section-2']);
+        expect(extractHeadings(md).map((h) => h.id)).toEqual(['section', 'section-2']);
+    });
+
     it('renders a single-hash heading as an h2, and finds no heading inside fenced code', () => {
         const md = ['# Big heading', '', '```', '## Not a heading', '```', '', '## Next'].join('\n');
         const html = markdownToHtml(md);
