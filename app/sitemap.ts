@@ -70,8 +70,10 @@ import { companyProfilePath, companySlugFor } from '@/lib/company-slug'
 // it has passed, for the pages whose copy switches then); never a write or
 // cron timestamp.
 import { JOB_CONTENT_DATE_FIELDS, jobContentDate, latestJobContentDate, latestOf, pageContentDate, withPromoSwitch } from '@/app/api/sitemaps/lastmod'
-// FB-4 / fixSoon 15: the state artwork rides on the gated state entries.
-import { stateDioramaSitemapImages } from '@/lib/image-seo'
+// FB-4 / fixSoon 15: the state artwork rides on the gated state entries, each
+// entry the picture its own page shows (the job page's diorama, the salary
+// guide's island).
+import { stateDioramaSitemapImages, stateIslandSitemapImages } from '@/lib/image-seo'
 // P2 #21: the budget guard pages the team channel, not only a log line.
 import { sendDiscordMessage } from '@/lib/discord-notifier'
 
@@ -582,7 +584,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: latestOf(stateLastmod.get(state), salaryStateTemplateDate) ?? latestJobDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
-      images: stateDioramaSitemapImages(state, baseUrl),
+      images: stateIslandSitemapImages(state, baseUrl),
     }));
 
     // Metro guides (thin-spec-3 M3, CQ-08): one inventory predicate for page

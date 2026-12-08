@@ -1848,7 +1848,7 @@ textarea:not(.be-input)::placeholder {
 /* ── Phone restructure (2026-11-27) ─────────────────────────────────────────
    On a phone (760 pixels and narrower) big decorative pictures are left out:
    anything marked data-phone-hide (the category hero painting, the how it
-   works step drawings, the state salary page's diorama), a frame that holds
+   works step drawings, the state salary page's island wall), a frame that holds
    nothing but one of the bento or call-to-action pictures, and an
    ImmersiveImage cell (data-immersive) that shows one. A lazy picture that is
    not shown is never fetched; one that loads at once also carries a 1 pixel

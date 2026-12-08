@@ -26,8 +26,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { brand } from '@/config/brand';
-import { stateDioramaSitemapImages } from '@/lib/image-seo';
+import { stateDioramaSitemapImages, stateIslandSitemapImages } from '@/lib/image-seo';
 import { STATE_DIORAMA_SLUGS } from '@/components/StateImage';
+import { stateIslandSrc } from '@/components/state-islands';
 import { URL_TO_STATE } from '@/lib/pseo/setting-state-config';
 import { pingIndexNow as searchIndexingPingIndexNow } from '@/lib/search-indexing';
 
@@ -251,13 +252,34 @@ describe('P2 #21 / FB-4 — the state dioramas ride on the gated state entries',
     expect(missing, `sitemap images missing on disk: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('only app/sitemap.ts attaches them, and only to the gated state hub and salary guide entries', () => {
+  it('only app/sitemap.ts attaches them, each gated state entry the picture its own page shows', () => {
     const sitemap = src('app/sitemap.ts');
-    expect(sitemap.match(/images: stateDioramaSitemapImages\(state, baseUrl\)/g) ?? []).toHaveLength(2);
-    const hubBlock = sitemap.slice(sitemap.indexOf('statePages = US_STATES.filter((state) => indexableHubSlugs.has(state))'));
-    expect(hubBlock.indexOf('images: stateDioramaSitemapImages(state, baseUrl)')).toBeGreaterThan(0);
-    const salaryBlock = sitemap.slice(sitemap.indexOf('salaryGuideStatePages = US_STATES.filter'));
-    expect(salaryBlock.indexOf('images: stateDioramaSitemapImages(state, baseUrl)')).toBeGreaterThan(0);
+    // The state job page renders the diorama; the salary guide's hero draws
+    // the state island (Berry Editorial, 2026-12-08), so its entry carries
+    // the island and never the diorama it no longer shows.
+    expect(sitemap.match(/images: stateDioramaSitemapImages\(state, baseUrl\)/g) ?? []).toHaveLength(1);
+    expect(sitemap.match(/images: stateIslandSitemapImages\(state, baseUrl\)/g) ?? []).toHaveLength(1);
+    const hubStart = sitemap.indexOf('statePages = US_STATES.filter((state) => indexableHubSlugs.has(state))');
+    const salaryStart = sitemap.indexOf('salaryGuideStatePages = US_STATES.filter');
+    expect(hubStart).toBeGreaterThan(0);
+    expect(salaryStart).toBeGreaterThan(hubStart);
+    const hubBlock = sitemap.slice(hubStart, salaryStart);
+    expect(hubBlock).toContain('images: stateDioramaSitemapImages(state, baseUrl)');
+    const salaryBlock = sitemap.slice(salaryStart);
+    expect(salaryBlock.indexOf('images: stateIslandSitemapImages(state, baseUrl)')).toBeGreaterThan(0);
+    expect(src('app/salary-guide/[state]/page.tsx')).toContain('stateIslandSrc(stateSlug)');
+  });
+
+  it('a salary guide entry carries exactly its own island, and none for a state without one', () => {
+    const withIsland = Object.keys(URL_TO_STATE).filter((slug) => stateIslandSrc(slug) !== null);
+    expect(withIsland.length).toBeGreaterThanOrEqual(40);
+    for (const slug of withIsland) {
+      const images = stateIslandSitemapImages(slug, brand.baseUrl);
+      expect(images).toEqual([`${brand.baseUrl}/images/berry/islands/${slug}.webp`]);
+      expect(fs.existsSync(path.join(ROOT, 'public', 'images', 'berry', 'islands', `${slug}.webp`))).toBe(true);
+    }
+    expect(stateIslandSitemapImages('nevada', brand.baseUrl)).toEqual([]);
+    expect(stateIslandSitemapImages('not-a-state', `${brand.baseUrl}/`)).toEqual([]);
   });
 
   it('the standalone image sitemap is retired (its URL answers 404)', () => {

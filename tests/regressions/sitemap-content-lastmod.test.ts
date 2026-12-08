@@ -56,6 +56,7 @@ import { COMPARE_HUB_PATH, COMPARE_PAGE_PATHS, COMPARE_REVIEW_DATE } from '@/lib
 import { loadStateHubVerdicts, type StateHubVerdict } from '@/lib/pseo/state-hub-index';
 import { ALL_CATEGORY_CONFIGS } from '@/lib/pseo/category-city-template';
 import { stateDioramaSrc } from '@/components/StateImage';
+import { stateIslandSrc } from '@/components/state-islands';
 import { allProducts } from '@/lib/guides/catalog';
 import { isSelfCanonical } from '@/lib/guides/canonical';
 import { GUIDE_PREVIEWS, getGuidePreview } from '@/lib/guides/previews';
@@ -1115,19 +1116,23 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         expect(urls).not.toContain(`${BASE}/jobs/state/texas`);
     });
 
-    it('fixSoon 15: the diorama rides only on the gated state hub and salary guide entries', async () => {
+    it('fixSoon 15: state pictures ride only on the gated state hub and salary guide entries', async () => {
         const entries = await sitemap();
         const withImages = entries.filter((entry) => (entry.images ?? []).length > 0);
         // Texas's hub stays noindex, but its salary guide now indexes on the
-        // BLS state median, so that entry carries Texas's diorama.
+        // BLS state median, so that entry carries Texas's picture.
         expect(withImages.map((entry) => entry.url).sort()).toEqual([
             `${BASE}/jobs/state/rhode-island`,
             `${BASE}/salary-guide/rhode-island`,
             `${BASE}/salary-guide/texas`,
         ]);
+        // Each entry names the picture its own page shows: the state hub its
+        // diorama, the salary guide the island its hero draws (2026-12-08).
         for (const entry of withImages) {
             const slug = entry.url.split('/').pop() as string;
-            expect(entry.images).toEqual([`${BASE}${stateDioramaSrc(slug)}`]);
+            const src = entry.url.includes('/salary-guide/') ? stateIslandSrc(slug) : stateDioramaSrc(slug);
+            expect(src).not.toBeNull();
+            expect(entry.images).toEqual([`${BASE}${src}`]);
         }
     });
 

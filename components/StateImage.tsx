@@ -25,9 +25,10 @@ import Image from 'next/image';
  * /images/states (it is legacy migration output pointing at a retired Supabase
  * bucket, so deleting it may beat renaming its keys; either way do not leave
  * 4 of 5 behind). The diorama URL is advertised to Google Images on the
- * gated /jobs/state/{slug} and /salary-guide/{slug} entries of /sitemap.xml
- * (lib/image-seo.ts stateDioramaSitemapImages); the standalone image sitemap
- * is retired (indexing audit FB-4). Renaming to the
+ * gated /jobs/state/{slug} entries of /sitemap.xml (lib/image-seo.ts
+ * stateDioramaSitemapImages; the salary guide's entry carries the island its
+ * hero draws instead); the standalone image sitemap is retired (indexing
+ * audit FB-4). Renaming to the
  * truthful `.webp` is one coordinated change across those files, not a
  * component-local edit; `node scripts/optimize-state-images.mjs
  * --measure-webp` prices it (a further ~1.3 MB) and prints the current
@@ -43,13 +44,15 @@ import Image from 'next/image';
  * against the actual directory listing. Resolving the fallback on the
  * server is strictly better — no broken-image flash while the failed
  * request round-trips, no JS shipped, and server pages
- * (app/jobs/state/[state], app/salary-guide/[state], /jobs/locations,
- * /resources) can read the slug/colour helpers directly instead of
- * crossing a client boundary.
+ * (app/jobs/state/[state], /jobs/locations, /jobs/metro, /resources) can
+ * read the slug/colour helpers directly instead of crossing a client
+ * boundary.
  *
- * Used in: app/jobs/state/[state]/page.tsx, app/salary-guide/[state]/page.tsx,
- * app/jobs/locations/page.tsx, app/resources/page.tsx,
- * components/TopStatesList.tsx, components/LicensureChecker.tsx.
+ * Used in: app/jobs/state/[state]/page.tsx, app/jobs/locations/page.tsx,
+ * app/jobs/locations/[state]/page.tsx, app/jobs/metro/[slug]/page.tsx,
+ * app/resources/page.tsx, lib/blog-license-guides.ts and lib/image-seo.ts.
+ * The state salary guide draws the state's island instead (Berry Editorial,
+ * 2026-12-08).
  */
 
 const STATE_IMAGE_BASE = '/images/states';

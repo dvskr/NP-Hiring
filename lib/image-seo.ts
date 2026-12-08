@@ -10,26 +10,43 @@
  * to make Google drop a sitemap it already knows) and robots.txt no longer
  * lists it.
  *
- * The one image with search value, the state diorama, now rides on the
- * primary sitemap entries that already passed their index gate: app/sitemap.ts
- * attaches it (MetadataRoute.Sitemap `images`, emitted as
- * <image:image><image:loc>) to the gated /jobs/state/{slug} and
- * /salary-guide/{slug} entries, the two pages that render it. An image can
- * therefore never be offered for a page Google should not index, and there is
- * no second list to drift from the gates.
+ * A state page's own picture rides on the primary sitemap entry that already
+ * passed its index gate: app/sitemap.ts attaches it (MetadataRoute.Sitemap
+ * `images`, emitted as <image:image><image:loc>) to the gated
+ * /jobs/state/{slug} entry (the state diorama that page renders) and to the
+ * gated /salary-guide/{slug} entry (the state island its hero draws since the
+ * Berry Editorial redesign of 2026-12-08). Each entry names only the picture
+ * its own page shows. An image can therefore never be offered for a page
+ * Google should not index, and there is no second list to drift from the
+ * gates.
  */
 
-// The diorama path comes from the component both state surfaces render
-// (app/jobs/state/[state], app/salary-guide/[state]). That module owns the
-// slug to artwork contract and is pinned against the real directory listing
-// by tests/regressions/p2-state-imagery-diorama-wiring.test.ts.
+// The diorama path comes from the component the state job page renders
+// (app/jobs/state/[state]). That module owns the slug to artwork contract and
+// is pinned against the real directory listing by
+// tests/regressions/p2-state-imagery-diorama-wiring.test.ts. The island path
+// comes from the list the salary guide's hero reads.
 import { stateDioramaSrc } from '@/components/StateImage';
+import { stateIslandSrc } from '@/components/state-islands';
 
 /**
- * The absolute image URLs a state page's sitemap entry carries: its diorama,
- * or none when no artwork ships for the slug.
+ * The absolute image URLs a state job page's sitemap entry carries: its
+ * diorama, or none when no artwork ships for the slug.
  */
 export function stateDioramaSitemapImages(stateSlug: string, baseUrl: string): string[] {
-    const src = stateDioramaSrc(stateSlug);
+    return absoluteImages(stateDioramaSrc(stateSlug), baseUrl);
+}
+
+/**
+ * The absolute image URLs a state salary guide's sitemap entry carries: the
+ * island its hero draws, or none for a state without one (that hero shows the
+ * map drawing instead).
+ */
+export function stateIslandSitemapImages(stateSlug: string, baseUrl: string): string[] {
+    return absoluteImages(stateIslandSrc(stateSlug), baseUrl);
+}
+
+/** A site path as an absolute URL, the base and the path joined once. */
+function absoluteImages(src: string | null, baseUrl: string): string[] {
     return src ? [`${baseUrl.replace(/\/+$/, '')}${src}`] : [];
 }
