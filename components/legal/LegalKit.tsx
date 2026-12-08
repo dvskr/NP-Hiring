@@ -394,6 +394,7 @@ const LEGAL_CSS = `
 .lg-tile--leaf-tint { background: #DCEFE3; }
 .lg-tile .bi { width: 48px; height: 48px; }
 .lg-sec-text { min-width: 0; flex: 1 1 auto; }
+.lg-sec-text > div > :last-child { margin-bottom: 0; }
 .lg-prose .lg-sec-title {
     margin: 12px 0 14px;
     font-family: var(--font-heading);
@@ -642,7 +643,7 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     text-wrap: balance;
     scroll-margin-top: 116px;
 }
-.lg-rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
+.lg-end-body .lg-rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
 .lg-end-body .lg-rows li { margin: 0; padding: 0; border-top: 1px solid rgba(58, 22, 38, 0.14); }
 .lg-row {
     display: grid;
@@ -674,7 +675,7 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .lg-row:hover .lg-row-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
-.lg-contacts { list-style: none; margin: 1.4em 0 0; padding: 0; border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
+.lg-end-body .lg-contacts { list-style: none; margin: 1.4em 0 0; padding: 0; border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
 .lg-end-body .lg-contacts li {
     display: flex;
     flex-wrap: wrap;

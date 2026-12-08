@@ -25,6 +25,7 @@ const PAGES = [
     'app/privacy/page.tsx',
     'app/terms/page.tsx',
     'app/accessibility/page.tsx',
+    'app/security/page.tsx',
 ] as const;
 
 const kit = read('components/legal/LegalKit.tsx');
