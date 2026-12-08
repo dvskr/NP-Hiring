@@ -14,6 +14,7 @@ import { SALARY_FILTER_BUCKETS } from '@/config/niche/stats';
 import { EXPERIENCE_FILTER_BUCKETS } from '@/lib/filters';
 import { ALERT_KEYWORD_SUGGESTIONS, ALERT_KEYWORD_PLACEHOLDER } from '@/config/niche/alert-keywords';
 import './alerts.css';
+import './alerts-hero.css';
 
 
 /**
@@ -74,7 +75,8 @@ const JOB_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Per Diem'];
 
 /* ═══════════════════════════════════════════
    BERRY EDITORIAL (2026-12-08)
-   The look lives in ./alerts.css, which the alert and email pages share.
+   The look lives in ./alerts.css, which the alert and email pages share,
+   and the hero's in ./alerts-hero.css.
    ═══════════════════════════════════════════ */
 
 // P0 #5: evergreen cadence/price claims only — the previous

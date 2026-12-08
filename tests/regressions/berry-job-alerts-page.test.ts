@@ -3,8 +3,9 @@
  * page drew the shared category hero in teal and a form in the old "warm
  * diorama" look (inline styles, inset clay shadows, grey teal labels, capitals
  * over the preview, emoji in the digest choice). It now has a hero of its own
- * and a Berry form band, styled from app/job-alerts/alerts.css. These pins
- * hold the new look:
+ * and a Berry form band, styled from app/job-alerts/alerts.css (shared with
+ * the manage page and the letter) and app/job-alerts/alerts-hero.css (the
+ * hero, which only this page draws). These pins hold the new look:
  *   1. the hero opens with its own H1 in Young Serif 400, with only the
  *      breadcrumb before it (no eyebrow, no badge), and it renders outside
  *      the form's Suspense boundary, so the server's HTML carries it;
@@ -33,7 +34,8 @@ import { readCode } from '../helpers/source';
 
 const PAGE = 'app/job-alerts/page.tsx';
 const SHEET = 'app/job-alerts/alerts.css';
-const MANAGE = 'app/job-alerts/manage/page.tsx';
+const HERO_SHEET = 'app/job-alerts/alerts-hero.css';
+const MANAGE ='app/job-alerts/manage/page.tsx';
 const MANAGE_SHEET = 'app/job-alerts/manage/manage.css';
 const LETTER = 'app/job-alerts/Letter.tsx';
 const LETTER_SHEET = 'app/job-alerts/letter.css';
@@ -92,6 +94,20 @@ function contrast(a: string, b: string): number {
 describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
     const tsx = readCode(PAGE);
     const css = readCode(SHEET);
+    const heroCss = readCode(HERO_SHEET);
+    const both = `${css}\n${heroCss}`;
+
+    it('loads the hero\'s sheet after the shared one, and only on this page', () => {
+        // The hero's rules must come after the shared sheet's, so its own
+        // reduced-motion block is the one that wins (same specificity).
+        const shared = tsx.indexOf("import './alerts.css';");
+        expect(shared).toBeGreaterThan(-1);
+        expect(tsx.indexOf("import './alerts-hero.css';")).toBeGreaterThan(shared);
+        for (const other of [MANAGE, LETTER]) expect(readCode(other), other).not.toContain('alerts-hero.css');
+        // The bell's keyframes stay shared: the manage page's bell rings with them.
+        expect(css).toContain('@keyframes ja-bell-ring');
+        expect(heroCss).not.toContain('@keyframes');
+    });
 
     it('opens with its own H1 in Young Serif 400, with only the breadcrumb before it', () => {
         expect(tsx).not.toContain('<CategoryHero');
@@ -119,14 +135,14 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
 
     it('stands the wall\'s shapes in cells of their own beside a true arch, as decoration', () => {
         expect(tsx).toMatch(/className="ja-wall" aria-hidden="true" data-phone-hide=""/);
-        const arch = rule(css, '.ja-wall__arch');
+        const arch = rule(heroCss, '.ja-wall__arch');
         // Two of the wall's three columns wide and all three rows tall:
         // 50 x width / height = 32.9% (SHARED rule 4).
         expect(arch.get('border-radius')).toBe('50% 50% 30px 30px / 32.9% 32.9% 30px 30px');
         expect(arch.get('overflow')).toBe('hidden');
         const [r1, c1, r2, c2] = area(arch.get('grid-area'));
         for (const shape of ['.ja-wall__round', '.ja-wall__dot', '.ja-wall__petal']) {
-            const [s1, d1, s2, d2] = area(rule(css, shape).get('grid-area'));
+            const [s1, d1, s2, d2] = area(rule(heroCss, shape).get('grid-area'));
             const overlaps = s1 < r2 && r1 < s2 && d1 < c2 && c1 < d2;
             expect(overlaps, `${shape} shares the arch's cells`).toBe(false);
         }
@@ -147,7 +163,7 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
     });
 
     it('keeps a berry focus ring on every link, button and field it draws', () => {
-        const ringed = rules(css)
+        const ringed = rules(both)
             .filter(([s, d]) => s.includes(':focus-visible') && d.get('outline') === '3px solid var(--be-berry)')
             .map(([s]) => s)
             .join(',');
@@ -165,11 +181,11 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
     it('drops the old look, and keeps its fields and placeholders readable', () => {
         expect(tsx).not.toMatch(/style=\{\{/);
         expect(tsx).not.toMatch(/<style[ >]/);
-        expect(`${tsx}\n${css}`).not.toMatch(/uppercase|#1A2E35|#6B7F8A|#B0C4BC|#8A9BA6|#EF4444|#1b9688|clay/i);
+        expect(`${tsx}\n${both}`).not.toMatch(/uppercase|#1A2E35|#6B7F8A|#B0C4BC|#8A9BA6|#EF4444|#1b9688|clay/i);
         expect(tsx).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
         expect(tsx).not.toMatch(/>\s*Popular\b/);
         // A hard offset shadow is a shadow with no blur on both axes (6px 6px 0).
-        for (const [selector, decls] of rules(css)) {
+        for (const [selector, decls] of rules(both)) {
             expect(decls.get('box-shadow') ?? '', selector).not.toMatch(/\b[1-9]\d*px\s+[1-9]\d*px\s+0\b/);
         }
         // A field's edge needs 3:1 against the white card; a placeholder is text.
@@ -180,22 +196,34 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
     });
 
     it('stops its motion when reduced motion is asked for, and in print', () => {
-        const at = css.indexOf('@media (prefers-reduced-motion: reduce)');
-        expect(at).toBeGreaterThan(-1);
-        const reduced = css.slice(at, css.indexOf('@media print'));
-        expect(reduced).toMatch(/transition:\s*none/);
-        const moving = rules(css.slice(0, at)).filter(([, d]) => /transform|rotate|translate|stroke-dashoffset/.test(d.get('transition') ?? ''));
-        expect(moving.length).toBeGreaterThan(0);
-        for (const [selector] of moving) {
-            for (const one of selector.split(',').map((s) => s.trim())) expect(reduced, one).toContain(one);
+        // Each sheet rests its own motion, in a reduced block after the rules
+        // it calms (a later rule of the same weight wins).
+        let movingCount = 0;
+        for (const [name, sheet] of [[SHEET, css], [HERO_SHEET, heroCss]] as const) {
+            const at = sheet.indexOf('@media (prefers-reduced-motion: reduce)');
+            expect(at, name).toBeGreaterThan(-1);
+            const reduced = sheet.slice(at, sheet.indexOf('@media print'));
+            expect(reduced, name).toMatch(/transition:\s*none|animation:\s*none/);
+            const before = rules(sheet.slice(0, at));
+            const moving = before.filter(([, d]) => /transform|rotate|translate|stroke-dashoffset/.test(d.get('transition') ?? ''));
+            movingCount += moving.length;
+            for (const [selector] of moving) {
+                for (const one of selector.split(',').map((s) => s.trim())) expect(reduced, `${name}: ${one}`).toContain(one);
+            }
+            for (const [selector, decls] of before) {
+                if (!decls.get('animation')) continue;
+                for (const one of selector.split(',').map((s) => s.trim())) expect(reduced, `${name}: ${one}`).toContain(one);
+            }
         }
-        for (const [selector, decls] of rules(css.slice(0, at))) {
-            if (!decls.get('animation')) continue;
-            for (const one of selector.split(',').map((s) => s.trim())) expect(reduced, one).toContain(one);
-        }
+        expect(movingCount).toBeGreaterThan(0);
+        // The breadcrumb's fade rests too, after the rule that sets it.
+        const crumbs = heroCss.indexOf('.ja-crumbs a {');
+        expect(crumbs).toBeGreaterThan(-1);
+        expect(heroCss.indexOf('@media (prefers-reduced-motion: reduce)')).toBeGreaterThan(crumbs);
+        expect(heroCss.slice(heroCss.indexOf('@media (prefers-reduced-motion: reduce)'))).toMatch(/\.ja-crumbs a \{\s*transition: none;/);
         // The bell only ever swings where motion is welcome, and prints still.
-        expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.ja-wall__bell \{\s*animation: ja-bell-ring/);
-        expect(css.slice(css.indexOf('@media print'))).toMatch(/\.ja-wall__bell \{\s*animation: none;/);
+        expect(heroCss).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.ja-wall__bell \{\s*animation: ja-bell-ring/);
+        expect(heroCss.slice(heroCss.indexOf('@media print'))).toMatch(/\.ja-wall__bell \{\s*animation: none;/);
     });
 });
 

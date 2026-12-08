@@ -1,0 +1,206 @@
+/* The /job-alerts hero: the breadcrumb, the words and the wall of palette
+   shapes (2026-12-08). Split from ./alerts.css, which every alert and email
+   page shares; only app/job-alerts/page.tsx draws this hero, and it imports
+   this sheet after ./alerts.css. */
+
+/* ── Hero: words left, a wall of palette shapes right ── */
+.ja-hero {
+  background: var(--be-cream);
+  padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) var(--be-band-pad-y);
+}
+.ja-hero__split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(28px, 4vw, 72px);
+}
+.ja-hero__copy {
+  flex: 1.3 1 340px;
+  min-width: 0;
+}
+.ja-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 clamp(18px, 2vw, 30px);
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--be-muted);
+}
+.ja-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ja-crumbs a {
+  border-radius: 4px;
+  color: var(--be-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+@media (hover: hover) {
+  .ja-crumbs a:hover {
+    color: var(--be-berry);
+    text-decoration-color: currentColor;
+  }
+}
+.ja-crumbs [aria-current="page"] {
+  color: var(--be-ink);
+  font-weight: 600;
+}
+.ja-hero__deck {
+  max-width: 34em;
+  margin: clamp(18px, 2vw, 26px) 0 0;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.6;
+  color: #4E3440;
+}
+.ja-hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 36px;
+  margin-top: clamp(24px, 2.8vw, 38px);
+}
+.ja-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ja-facts li {
+  display: grid;
+  gap: 6px;
+}
+.ja-facts strong {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(28px, 2.4vw, 36px);
+  line-height: 1;
+  color: var(--be-berry);
+}
+.ja-facts span {
+  font-size: 14px;
+  color: var(--be-muted);
+}
+
+/* The wall is a grid, so every shape keeps cells of its own and nothing lies
+   over another. The true arch is two columns by three rows:
+   50 x width / height = 32.9% (SHARED rule 4). It holds the bell inside two
+   still white rings; an apricot round holds the mail drawing, a berry dot
+   sits below it and a leaf tint petal holds the calendar. */
+.ja-wall {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 480px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 16px);
+}
+.ja-wall__arch {
+  --bi-wash: #FFFFFF;
+  position: relative;
+  grid-area: 1 / 1 / 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+  background: var(--be-blush);
+}
+.ja-wall__arch::before,
+.ja-wall__arch::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.ja-wall__arch::before {
+  width: 64%;
+  opacity: 0.9;
+}
+.ja-wall__arch::after {
+  width: 92%;
+  opacity: 0.55;
+}
+.ja-wall__bell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 14%;
+}
+.ja-wall__bell .bi {
+  width: clamp(72px, 8vw, 120px);
+  height: auto;
+}
+.ja-wall__round {
+  --bi-wash: #FFFFFF;
+  grid-area: 1 / 3 / 2 / 4;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--be-apricot);
+}
+.ja-wall__round .bi {
+  width: 56%;
+  height: auto;
+}
+.ja-wall__dot {
+  grid-area: 2 / 3 / 3 / 4;
+  place-self: center;
+  width: 44%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--be-berry);
+}
+.ja-wall__petal {
+  --bi-wash: #FFFFFF;
+  grid-area: 3 / 3 / 4 / 4;
+  display: grid;
+  place-items: center;
+  border-radius: 50% 0 50% 50%;
+  background: var(--be-leaf-tint);
+}
+.ja-wall__petal .bi {
+  width: 52%;
+  height: auto;
+}
+/* Motion Library cards-bell (keyframes ja-bell-ring in ./alerts.css, which
+   the manage page's bell shares): the bell swings from its top once as the
+   page opens, a little less each time, then hangs still. */
+@media (prefers-reduced-motion: no-preference) {
+  .ja-wall__bell {
+    animation: ja-bell-ring 1100ms ease-in-out 500ms 1 both;
+  }
+}
+
+/* ── Reduced motion: the bell rests, the breadcrumb changes colour at once.
+   (Here, not in ./alerts.css: this sheet loads later, so its own rules would
+   win over the shared sheet's.) ── */
+@media (prefers-reduced-motion: reduce) {
+  .ja-crumbs a {
+    transition: none;
+  }
+  .ja-wall__bell {
+    animation: none;
+  }
+}
+
+/* ── Print: the bell at rest ── */
+@media print {
+  .ja-wall__bell {
+    animation: none;
+  }
+}
