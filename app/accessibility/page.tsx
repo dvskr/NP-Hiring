@@ -161,6 +161,16 @@ const SHIPPED_CONTROLS: { claim: string; criterion: string }[] = [
 ];
 
 /**
+ * A criterion as the list prints it. A phone lets the criterion wrap
+ * (.a11y-criterion in app/phone-layout.css), and it broke between "(WCAG"
+ * and the number; no-break spaces keep "WCAG" with its number and a "·" with
+ * the words before it.
+ */
+function criterionText(criterion: string): string {
+    return criterion.replace('WCAG ', 'WCAG\u00A0').replace(' · ', '\u00A0· ');
+}
+
+/**
  * Verified gaps. Each entry states the barrier, who it affects, and what we
  * intend to do — no "we are committed to accessibility" filler.
  */
@@ -215,7 +225,10 @@ export default function AccessibilityPage() {
                 <h1 className="lg-h1">
                     Accessibility <em>Statement</em>
                 </h1>
-                <p className="lg-date">Last reviewed against the live site: {ACCESSIBILITY_LAST_REVIEWED}</p>
+                {/* The chip is a flex box, so its words stay one item and the date inside keeps to one line */}
+                <p className="lg-date">
+                    <span>Last reviewed against the live site: <span className="lg-keep">{ACCESSIBILITY_LAST_REVIEWED}</span></span>
+                </p>
                 <p className="lg-summary">
                     {brand.name} (operated by <strong>{brand.legal.entityName}</strong>) is a job board for{' '}
                     {brand.niche.descriptor}s. People use it to find work, so it has to work with a keyboard, with a
@@ -252,7 +265,7 @@ export default function AccessibilityPage() {
                                     <li key={c.criterion + c.claim.slice(0, 24)}>
                                         {c.claim}{' '}
                                         <span className="a11y-criterion" style={{ color: MUTED_TEXT, fontSize: '14.5px', whiteSpace: 'nowrap' }}>
-                                            ({c.criterion})
+                                            ({criterionText(c.criterion)})
                                         </span>
                                     </li>
                                 ))}

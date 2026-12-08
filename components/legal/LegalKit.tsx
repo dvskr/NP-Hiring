@@ -129,6 +129,14 @@ const LEGAL_CSS = `
     padding: clamp(28px, 3vw, 56px) var(--be-band-gutter) clamp(52px, 5.4vw, 92px);
 }
 .lg-hero--blush { background: #FBE3EC; }
+/* Most addresses get a 64 pixel top padding on the main column
+   (components/MainContent.tsx). On the cream ground it reads as part of the
+   hero, but above a blush hero it showed as a cream strip under the header.
+   The column drops it there, so the hero starts right below the header's 100
+   pixel spacer, as the heroes on the bare routes do (app/not-found.css does
+   the same). A browser without :has() keeps the padding: the hero sits
+   lower, never under the header. */
+#main-content:has(.lg-hero--blush) { padding-top: 0; }
 .lg-hero-inner {
     max-width: var(--be-band-max);
     margin: 0 auto;
@@ -176,6 +184,9 @@ const LEGAL_CSS = `
     font-weight: 600;
     color: #4E3440;
 }
+/* Words that read as one (a date, a hyphenated word) never break inside: a
+   narrow line broke "2026-09-15" and "opt-out" at a hyphen. */
+.lg-keep { white-space: nowrap; }
 .lg-summary {
     margin: clamp(18px, 1.8vw, 26px) 0 0;
     max-width: 36em;
@@ -340,6 +351,11 @@ const LEGAL_CSS = `
     color: #3A1626;
 }
 .lg-prose ul, .lg-prose ol { margin: 0 0 1.15em; padding-left: 1.3em; }
+/* Tailwind's base styles take the marker off every list, so the column's
+   lists showed no bullets. They keep theirs (berry, below); a list meant to
+   read plain says so (.lg-plain, .lg-ruled). */
+.lg-prose ul { list-style-type: disc; }
+.lg-prose ol { list-style-type: decimal; }
 .lg-prose li { margin: 0 0 0.55em; padding-left: 0.25em; }
 .lg-prose li::marker { color: #B8185F; }
 .lg-prose .lg-plain { list-style: none; padding-left: 0; }
@@ -364,6 +380,17 @@ const LEGAL_CSS = `
     outline: 3px solid #B8185F;
     outline-offset: 2px;
     border-radius: 4px;
+}
+/* A code word in running words (a header's value): the blog's code chip,
+   cream with a hairline, in the system monospace (the site loads no
+   monospace face). */
+.lg-prose code {
+    padding: 2px 6px;
+    border: 1px solid #EADBD3;
+    border-radius: 6px;
+    background: #FFF8F2;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
 }
 
 /* A sentence that matters set apart: a tint with no edge stripe. */
@@ -424,6 +451,9 @@ const LEGAL_CSS = `
 }
 .lg-prose .lg-ruled .lg-ruled-plan { margin: 10px 0 0; font-size: 15.5px; color: #76505F; }
 .lg-ruled-plan strong { color: #B8185F; }
+/* A ruled list that ends its section closes on the next section's hairline:
+   a closing rule of its own, a margin above that one, read as a double line. */
+.lg-prose .lg-sec-text .lg-ruled:last-child { border-bottom: 0; }
 
 /* A table: one hairline box, the first column set in the serif. */
 .lg-table-wrap {
@@ -459,8 +489,11 @@ const LEGAL_CSS = `
     color: #3A1626;
 }
 
-/* The sub-processors: one ruled entry per vendor, its facts in two columns. */
-.lg-vendors { margin: 0 0 1.4em; border-bottom: 1px solid #EADBD3; }
+/* The sub-processors: one ruled entry per vendor, its facts in two columns.
+   The list has no closing rule: the heading after it opens on its own
+   hairline, and a rule of the list's own a margin above it read as a double
+   line. */
+.lg-vendors { margin: 0 0 1.4em; }
 .lg-vendor { padding: 26px 0; border-top: 1px solid #EADBD3; scroll-margin-top: 116px; }
 .lg-prose .lg-vendor-name {
     margin: 0 0 14px;
@@ -551,9 +584,13 @@ const LEGAL_CSS = `
 .lg-done p:last-child { margin-bottom: 0; }
 .lg-done code {
     padding: 2px 8px;
+    border: 0;
     border-radius: 8px;
     background: #FFFFFF;
-    font-family: var(--font-mono), ui-monospace, monospace;
+    /* The system monospace, as .lg-prose code: --font-mono lives in Tailwind's
+       inline theme, so var(--font-mono) is unset here and dropped the whole
+       list, which set the reference in the body face. */
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.92em;
 }
 .lg-form { display: flex; flex-direction: column; gap: 24px; }
@@ -631,7 +668,8 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
 }
 .lg-end-body > :first-child { margin-top: 0; }
 .lg-end-body p { margin: 0 0 1em; }
-.lg-end-body ul { margin: 0 0 1em; padding-left: 1.3em; }
+/* The marker Tailwind's base styles take off, as in the column. */
+.lg-end-body ul { margin: 0 0 1em; padding-left: 1.3em; list-style-type: disc; }
 .lg-end-body li { margin: 0 0 0.5em; padding-left: 0.25em; }
 .lg-end-body li::marker { color: #B8185F; }
 .lg-end-body strong { color: #3A1626; }

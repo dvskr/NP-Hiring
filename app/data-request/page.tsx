@@ -170,6 +170,8 @@ export default function DataRequestPage() {
                             </div>
                         ) : (
                             <form onSubmit={onSubmit} className="lg-form">
+                                {/* Every field carries be-input, which the site-wide INPUT STANDARDIZATION
+                                    (app/globals.css) skips: it painted the fields grey over .lg-input. */}
                                 <div>
                                     <label htmlFor="email" className="lg-label">Email address *</label>
                                     <input
@@ -180,7 +182,7 @@ export default function DataRequestPage() {
                                         maxLength={254}
                                         defaultValue={authEmail ?? ''}
                                         readOnly={!!authEmail}
-                                        className="lg-input"
+                                        className="lg-input be-input"
                                     />
                                     <p className="lg-help">
                                         {authEmail
@@ -191,12 +193,12 @@ export default function DataRequestPage() {
 
                                 <div>
                                     <label htmlFor="fullName" className="lg-label">Full name (optional)</label>
-                                    <input id="fullName" name="fullName" type="text" maxLength={120} className="lg-input" />
+                                    <input id="fullName" name="fullName" type="text" maxLength={120} className="lg-input be-input" />
                                 </div>
 
                                 <div>
                                     <label htmlFor="type" className="lg-label">What would you like us to do? *</label>
-                                    <select id="type" name="type" required className="lg-input" defaultValue="">
+                                    <select id="type" name="type" required className="lg-input be-input" defaultValue="">
                                         <option value="" disabled>Choose a request type</option>
                                         {REQUEST_TYPES.map((t) => (
                                             <option key={t.value} value={t.value}>{t.label}</option>
@@ -210,7 +212,7 @@ export default function DataRequestPage() {
 
                                 <div>
                                     <label htmlFor="jurisdiction" className="lg-label">Where are you a resident? (optional)</label>
-                                    <select id="jurisdiction" name="jurisdiction" className="lg-input" defaultValue="">
+                                    <select id="jurisdiction" name="jurisdiction" className="lg-input be-input" defaultValue="">
                                         {JURISDICTIONS.map((j) => (
                                             <option key={j.value} value={j.value}>{j.label}</option>
                                         ))}
@@ -222,7 +224,7 @@ export default function DataRequestPage() {
 
                                 <div>
                                     <label htmlFor="description" className="lg-label">Anything else we should know? (optional)</label>
-                                    <textarea id="description" name="description" rows={5} maxLength={2000} className="lg-input" />
+                                    <textarea id="description" name="description" rows={5} maxLength={2000} className="lg-input be-input" />
                                     <p className="lg-help">
                                         For example, specific records to delete, an alternate email address you used, or the AI decision you would like reviewed.
                                     </p>

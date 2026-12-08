@@ -93,7 +93,8 @@ export default function DoNotSellPage() {
                             </button>
                         )}
 
-                        <h2>The most durable opt-out: Global Privacy Control</h2>
+                        {/* "opt-out:" never breaks at its hyphen (.lg-keep) */}
+                        <h2>The most durable <span className="lg-keep">opt-out:</span> Global Privacy Control</h2>
                         <p>
                             Global Privacy Control (GPC) is a browser-level signal that travels with you across every
                             site you visit. We honor it automatically: when GPC is on, the consent banner does not

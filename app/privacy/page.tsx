@@ -178,7 +178,7 @@ export default function PrivacyPage() {
             <ul className="lg-plain">
               <li><strong>Data controller:</strong> {brand.legal.entityName}</li>
               <li><strong>Mailing address:</strong> {brand.legal.address}</li>
-              <li><strong>Email:</strong> <a href={`mailto:${brand.email.privacy}`}>{brand.email.privacy}</a> (privacy-specific) or <a href={`mailto:${brand.email.support}`}>{brand.email.support}</a></li>
+              <li><strong>Email:</strong> <a href={`mailto:${brand.email.privacy}`}>{brand.email.privacy}</a></li>
               <li><strong>Subject line:</strong> &quot;Privacy Inquiry&quot;</li>
             </ul>
             <p>For general questions, visit our <Link href="/faq">FAQ page</Link> or <Link href="/contact">Contact page</Link>.</p>

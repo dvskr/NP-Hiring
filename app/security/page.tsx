@@ -92,7 +92,7 @@ export default function SecurityPage() {
 
                     <article className="lg-prose">
                         <Practice id="encryption-everywhere" icon={<BerryIcon name="lock" size={48} />} title="Encryption everywhere">
-                            All traffic is served over TLS 1.3 with HSTS enabled (`includeSubDomains; preload`).
+                            All traffic is served over TLS 1.3 with HSTS enabled (<code>includeSubDomains; preload</code>).
                             Data at rest is encrypted by default in Supabase Postgres and Supabase Storage.
                             Resume files are stored in a private bucket and are accessed only through signed URLs that
                             expire after one hour, so a leaked link cannot be replayed days later.
@@ -189,7 +189,7 @@ export default function SecurityPage() {
                                     <tr>
                                         <td>SOC 2</td>
                                         <td>
-                                            In progress. A Type 1 attestation is planned when our first enterprise customer requires it. Most controls are already in place. See the audit summary below.
+                                            In progress. A Type 1 attestation is planned when our first enterprise customer requires it. Most controls are already in place.
                                         </td>
                                     </tr>
                                     <tr>
