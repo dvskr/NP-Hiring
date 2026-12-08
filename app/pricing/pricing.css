@@ -1,0 +1,1250 @@
+/*
+ * /pricing in Berry Editorial, raised to the home page's standard
+ * (2026-12-08). A decision page: calm, ruled, the lead rung given the most
+ * weight. Every band uses the one band box (--be-band-pad-y,
+ * --be-band-gutter, --be-band-max), so its words start at the hero's left
+ * edge; each section has its own ground and its own layout.
+ *
+ *   1. Hero, cream: the words beside a shape wall (a leaf tint circle with
+ *      the wallet drawing, a leaf green half circle, the urgent care scene in
+ *      a true arch).
+ *   2. The full package, blush: the promo ticket while the promo runs, then
+ *      the listing card beside a ruled sheet of the other six features.
+ *   3. What a post costs, white: a ruled rate card; the pack, the lead rung,
+ *      on its own blush row.
+ *   4. How we compare, leaf tint: the ruled table beside the berry card.
+ *   5. Questions, cream: the heading and a speech bubble beside the list.
+ *
+ * Contrast (measured, as on /for-employers): on white #4E3440 11.1:1,
+ * #6B4655 8.0:1, berry 6.3:1, leaf 6.0:1, the cross mark #94707F 4.3:1 (a
+ * mark, with words for a screen reader); on blush #4E3440 9.2:1, #6B4655
+ * 6.6:1, berry 5.2:1; on cream #6B4655 7.9:1; on leaf tint ink 13.2:1,
+ * #6B4655 6.6:1; on apricot #6B4655 6.2:1; on the berry card white 6.3:1 and
+ * apricot 4.9:1. Phones stack the bento grid and the comparison through
+ * app/phone-layout.css by their shared class names (bento-grid,
+ * pricing-hero-list, emp-compare-grid).
+ */
+
+/* ── Shared pieces ── */
+.pr-col {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--be-band-max);
+  margin: 0 auto;
+}
+.pr-h2 {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+/* A section's heading on the left, its words on the right. */
+.pr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 56px;
+}
+.pr-head__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pr-head__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 50ch;
+}
+.pr-lede {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.pr-chip {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ── Pills: berry (the main action), quiet, and the two on the berry card.
+   buttons-arrow-nudge (Motion Library): only the arrow moves, a few pixels
+   toward where the button goes. ── */
+.pr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pr-btn--berry {
+  background: var(--be-berry);
+  color: #FFFFFF;
+  box-shadow: var(--be-shadow-button);
+}
+.pr-btn--quiet {
+  background: var(--be-paper);
+  color: var(--be-ink);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+}
+.pr-btn--light {
+  background: #FFFFFF;
+  color: var(--be-berry);
+  box-shadow: 0 12px 26px rgba(58, 22, 38, 0.22);
+}
+.pr-btn--ghost {
+  background: transparent;
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 242, 0.62);
+}
+.pr-btn__arrow {
+  flex: 0 0 auto;
+  transition: transform 0.18s ease;
+}
+.pr-btn:hover {
+  transform: translateY(-2px);
+}
+.pr-btn:hover .pr-btn__arrow {
+  transform: translate(2px, -2px);
+}
+.pr-btn--berry:hover {
+  background: var(--be-berry-hover);
+}
+.pr-btn--quiet:hover {
+  background: var(--be-blush);
+}
+.pr-btn--light:hover {
+  background: var(--be-cream);
+}
+.pr-btn--ghost:hover {
+  background: rgba(255, 248, 242, 0.12);
+}
+.pr-btn:active {
+  transform: translateY(2px);
+}
+.pr-btn--berry:active {
+  box-shadow: 0 1px 0 var(--be-keycap), 0 5px 12px rgba(184, 24, 95, 0.14);
+}
+.pr-btn:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.pr-cta .pr-btn:focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* ═══ 1. Hero: cream ═══ */
+.pr-hero {
+  box-sizing: border-box;
+  background: var(--be-cream);
+  color: var(--be-ink);
+  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) var(--be-band-pad-y);
+  overflow-x: clip;
+}
+.pr-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 40px clamp(36px, 4.6vw, 84px);
+}
+.pr-hero__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.pr-hero__h1 {
+  margin: 0;
+  max-width: 10.5em;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(46px, 5.6vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+/* The page's own label, under the headline (never above it). */
+.pr-tag {
+  margin: clamp(20px, 2vw, 28px) 0 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pr-hero__lede {
+  margin: clamp(16px, 1.6vw, 22px) 0 0;
+  max-width: 36em;
+  font-size: clamp(16.5px, 1.2vw, 19px);
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.pr-hero__actions {
+  margin-top: clamp(24px, 2.4vw, 34px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+
+/* The shape wall: a column of two small shapes, then the arch. Nothing
+   floats or tilts, and nothing is laid over the picture. */
+.pr-wall {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+  grid-template-rows: repeat(2, auto);
+  align-items: center;
+  gap: clamp(10px, 1vw, 16px);
+}
+/* A true arch: 4 wide by 5 tall, so the top corners' vertical radius is
+   half the width as a share of the height (50 x 4 / 5 = 40%).
+   hero-arch-reveal (Motion Library): the scene is uncovered from the
+   bottom up inside its arch, like a blind going up, while it eases back to
+   size. The arch clips; nothing moves the picture's ancestors. */
+.pr-hero__frame {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
+  overflow: hidden;
+  background: var(--be-blush);
+}
+/* The square scene fills the arch's height and loses a strip of each side;
+   the clinician and the patient both stay whole. */
+.pr-hero__scene {
+  object-fit: cover;
+  object-position: 50% bottom;
+}
+.pr-wall__round,
+.pr-wall__half {
+  grid-column: 1;
+  justify-self: center;
+  width: 92%;
+}
+.pr-wall__round {
+  grid-row: 1;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--be-leaf-tint);
+  --bi-wash: #FFFFFF;
+}
+.pr-wall__round svg {
+  width: min(62%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+/* A half circle standing on its flat side: 2 wide by 1 tall. */
+.pr-wall__half {
+  grid-row: 2;
+  align-self: start;
+  aspect-ratio: 2 / 1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--be-leaf);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .pr-hero__frame {
+    animation: pr-arch-up 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+  }
+  .pr-hero__scene {
+    animation: pr-arch-settle 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  }
+}
+@keyframes pr-arch-up {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes pr-arch-settle {
+  from { transform: scale(1.3); }
+  to { transform: scale(1); }
+}
+
+/* ═══ 2. The full package: blush ═══ */
+.pr-package {
+  background: var(--be-blush);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.pr-package__head {
+  margin-bottom: clamp(30px, 3.4vw, 48px);
+}
+/* The listing card in the first column, beside a sheet of six ruled cells
+   in the other two; the promo ticket, while it runs, across all three. */
+.pr-package .bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  gap: 0;
+  align-items: stretch;
+}
+
+/* The promo ticket: the price stub, a dashed perforation with a notch at
+   each end, then what every post gets on ruled lines.
+   band-checklist (Motion Library): as the ticket comes up the screen each
+   circle fills and its tick draws, one line after the other. */
+.pr-promo {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(16px, 1.8vw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.6fr);
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  color: var(--be-ink);
+  box-shadow: 0 22px 48px rgba(122, 22, 66, 0.10);
+}
+.pr-promo__stub {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(28px, 3vw, 46px);
+  border-right: 1px dashed #DCC6BD;
+}
+.pr-promo__stub::before,
+.pr-promo__stub::after {
+  content: '';
+  position: absolute;
+  right: -15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--be-blush);
+}
+.pr-promo__stub::before {
+  top: -15px;
+}
+.pr-promo__stub::after {
+  bottom: -15px;
+}
+.pr-promo__tag {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pr-promo__price {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.pr-promo__amount {
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(76px, 8vw, 124px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--be-berry);
+}
+.pr-promo__unit {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--be-muted);
+}
+.pr-promo__terms {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--be-ink);
+}
+.pr-promo__renewal {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--be-leaf-tint);
+  color: var(--be-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pr-promo__renewal strong {
+  font-weight: 600;
+}
+.pr-promo__stub .pr-btn {
+  margin-top: 6px;
+}
+.pr-promo__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(28px, 3vw, 46px) clamp(28px, 3.4vw, 54px);
+}
+.pr-promo__title {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(30px, 2.9vw, 44px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--be-ink);
+  text-wrap: balance;
+}
+.pr-promo__intro {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.pr-checks {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  border-top: 1px solid var(--be-hairline);
+}
+.pr-checks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--be-hairline);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--be-ink);
+}
+.pr-checks__tick {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+.pr-checks__tick svg {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pr-promo {
+      view-timeline-name: --pr-promo;
+    }
+    .pr-checks__tick {
+      animation: pr-tick-fill linear both;
+      animation-timeline: --pr-promo;
+    }
+    .pr-checks__tick svg {
+      animation: pr-tick-draw linear both;
+      animation-timeline: --pr-promo;
+    }
+    .pr-checks li:nth-child(1) :is(.pr-checks__tick, svg) { animation-range: cover 6% cover 18%; }
+    .pr-checks li:nth-child(2) :is(.pr-checks__tick, svg) { animation-range: cover 10% cover 22%; }
+    .pr-checks li:nth-child(3) :is(.pr-checks__tick, svg) { animation-range: cover 14% cover 26%; }
+    .pr-checks li:nth-child(4) :is(.pr-checks__tick, svg) { animation-range: cover 18% cover 30%; }
+    .pr-checks li:nth-child(5) :is(.pr-checks__tick, svg) { animation-range: cover 22% cover 34%; }
+    .pr-checks li:nth-child(6) :is(.pr-checks__tick, svg) { animation-range: cover 26% cover 38%; }
+    .pr-checks li:nth-child(7) :is(.pr-checks__tick, svg) { animation-range: cover 30% cover 42%; }
+    .pr-checks li:nth-child(8) :is(.pr-checks__tick, svg) { animation-range: cover 34% cover 46%; }
+  }
+}
+@keyframes pr-tick-fill {
+  from { background-color: #FFFFFF; box-shadow: inset 0 0 0 1.5px #CFE5D7; }
+  to { background-color: #DCEFE3; box-shadow: inset 0 0 0 1.5px #DCEFE3; }
+}
+@keyframes pr-tick-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* The features. Each one: its drawing, then its name and words. */
+.pr-tile {
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: clamp(22px, 2vw, 30px);
+  background: var(--be-paper);
+  color: var(--be-ink);
+}
+.pr-tile__icon {
+  flex: 0 0 auto;
+  display: flex;
+}
+.pr-tile__icon svg {
+  width: 64px;
+  height: 64px;
+}
+.pr-tile__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pr-tile__title {
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(21px, 1.7vw, 25px);
+  line-height: 1.18;
+  color: var(--be-ink);
+}
+.pr-tile__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+
+/* The listing card: apricot, three rows tall, the drawing on a white round
+   mat at the top and the title in display size at the foot. */
+.pr-tile--listing {
+  grid-row: span 3;
+  margin-right: clamp(14px, 1.6vw, 22px);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(26px, 2.6vw, 40px);
+  border-radius: 28px;
+  background: var(--be-apricot);
+  --bi-wash: #FFFFFF;
+}
+.pr-tile--listing .pr-tile__icon {
+  width: clamp(132px, 11vw, 168px);
+  aspect-ratio: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--be-paper);
+  --bi-wash: #FBE3EC;
+}
+.pr-tile--listing .pr-tile__icon svg {
+  width: 62%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.pr-tile--listing .pr-tile__words {
+  gap: 12px;
+}
+.pr-tile--listing .pr-tile__title {
+  font-size: clamp(34px, 3.4vw, 50px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.pr-tile--listing .pr-tile__text {
+  max-width: 34ch;
+  font-size: 17px;
+}
+
+/* The sheet: six white cells ruled by hairlines, rounded at its four outer
+   corners. The second column's cells carry the rule between the columns. */
+.pr-tile--badge,
+.pr-tile--alerts,
+.pr-tile--inmails {
+  border-right: 1px solid var(--be-hairline);
+}
+.pr-tile--badge,
+.pr-tile--search,
+.pr-tile--alerts,
+.pr-tile--unlocks {
+  border-bottom: 1px solid var(--be-hairline);
+}
+.pr-tile--badge {
+  border-top-left-radius: 28px;
+}
+.pr-tile--search {
+  border-top-right-radius: 28px;
+}
+.pr-tile--inmails {
+  border-bottom-left-radius: 28px;
+}
+.pr-tile--analytics {
+  border-bottom-right-radius: 28px;
+}
+
+/* ═══ 3. What a post costs: white, a ruled rate card ═══ */
+.pr-ladder {
+  background: var(--be-paper);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.pr-ladder__note {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.pr-ladder .pricing-ladder-grid {
+  margin-top: clamp(30px, 3.4vw, 48px);
+  border-top: 1px solid var(--be-hairline);
+}
+/* A rung: its drawing, its name over its line, its price, its terms and its
+   button, on one ruled row. */
+.pr-rung {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.6fr) minmax(170px, auto);
+  grid-template-areas:
+    "icon name price note cta"
+    "icon blurb price note cta";
+  align-items: center;
+  gap: 4px clamp(18px, 2.2vw, 36px);
+  padding: clamp(22px, 2.2vw, 30px) clamp(8px, 1vw, 16px);
+  border-bottom: 1px solid var(--be-hairline);
+}
+.pr-rung__icon {
+  grid-area: icon;
+  justify-self: start;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-apricot);
+  --bi-wash: #FFFFFF;
+}
+.pr-rung:nth-child(2) .pr-rung__icon {
+  background: var(--be-leaf-tint);
+}
+.pr-rung__icon svg {
+  width: 52px;
+  height: 52px;
+}
+.pr-rung__name {
+  grid-area: name;
+  align-self: end;
+  margin: 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(24px, 2vw, 30px);
+  line-height: 1.12;
+  color: var(--be-ink);
+}
+.pr-rung__blurb {
+  grid-area: blurb;
+  align-self: start;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--be-berry-hover);
+}
+.pr-rung__price {
+  grid-area: price;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.pr-rung__amount {
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(44px, 4vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+}
+.pr-rung__unit {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--be-muted);
+}
+.pr-rung__note {
+  grid-area: note;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--be-ink-2);
+}
+.pr-rung__cta {
+  grid-area: cta;
+  justify-self: end;
+}
+
+/* The lead rung: its own blush row under the rules, reaching past them on
+   both sides so its columns stay in line with the rows above; a larger
+   drawing on a white mat, the largest price in berry, and the berry button. */
+.pr-rung--lead {
+  margin: clamp(16px, 1.8vw, 26px) calc(-1 * clamp(14px, 1.6vw, 24px)) 0;
+  padding: clamp(28px, 3vw, 46px) calc(clamp(8px, 1vw, 16px) + clamp(14px, 1.6vw, 24px));
+  border-bottom: 0;
+  border-radius: var(--be-radius-card);
+  background: var(--be-blush);
+}
+.pr-rung--lead .pr-rung__icon {
+  width: 96px;
+  height: 96px;
+  background: var(--be-paper);
+  --bi-wash: #FFDCC6;
+}
+.pr-rung--lead .pr-rung__icon svg {
+  width: 64px;
+  height: 64px;
+}
+.pr-rung--lead .pr-rung__name {
+  font-size: clamp(28px, 2.5vw, 38px);
+}
+.pr-rung--lead .pr-rung__amount {
+  font-size: clamp(56px, 5.4vw, 84px);
+  color: var(--be-berry);
+}
+
+/* ═══ 4. How we compare: leaf tint, the ruled table beside a berry card ═══ */
+.pr-compare-wrap {
+  background: var(--be-leaf-tint);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.pr-compare {
+  margin-top: clamp(30px, 3.4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 28px);
+}
+.pr-table-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px) clamp(14px, 2vw, 28px) clamp(14px, 1.6vw, 22px);
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  color: var(--be-ink);
+  box-shadow: 0 18px 40px rgba(35, 112, 78, 0.12);
+}
+.pr-table-scroll {
+  overflow-x: auto;
+}
+.pr-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+}
+.pr-table thead th {
+  padding: 16px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--be-muted);
+  text-align: center;
+  border-bottom: 1px solid var(--be-hairline);
+}
+.pr-table thead .pr-table__feature-head {
+  text-align: left;
+}
+.pr-table thead .pr-table__us-head {
+  border-radius: 16px 16px 0 0;
+  background: var(--be-blush);
+  color: var(--be-berry-hover);
+}
+.pr-table tbody th,
+.pr-table tbody td {
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--be-hairline);
+}
+.pr-table tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+.pr-table tbody td {
+  text-align: center;
+}
+.pr-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.pr-table .pr-table__us {
+  background: #FDF0F5;
+}
+.pr-table tbody tr:last-child .pr-table__us {
+  border-radius: 0 0 16px 16px;
+}
+.pr-table__feature {
+  display: block;
+  font-size: 15.5px;
+  color: var(--be-ink);
+}
+.pr-table__note {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--be-muted);
+}
+.pr-yes {
+  vertical-align: middle;
+  color: var(--be-leaf);
+}
+.pr-yes--us {
+  color: var(--be-berry);
+}
+.pr-no {
+  vertical-align: middle;
+  color: #94707F;
+}
+.pr-partial {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--be-apricot);
+  color: var(--be-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* The call to action: the page's one berry surface, the practitioner
+   drawing on a round cream mat. */
+.pr-cta {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(28px, 3vw, 44px);
+  border-radius: var(--be-radius-card);
+  background: var(--be-berry);
+  color: #FFF8F2;
+  box-shadow: 0 22px 44px rgba(126, 15, 64, 0.22);
+}
+.pr-cta__mark {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-cream);
+}
+.pr-cta__mark svg {
+  width: 76px;
+  height: 76px;
+}
+.pr-cta__title {
+  margin: 8px 0 0;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(30px, 2.8vw, 42px);
+  line-height: 1.06;
+  color: #FFFFFF;
+  text-wrap: balance;
+}
+.pr-cta__accent {
+  color: var(--be-apricot);
+}
+.pr-cta__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #FFF8F2;
+}
+.pr-cta__actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ═══ 5. Questions: cream, the heading and a speech bubble beside the list ═══
+   faq-drawer (Motion Library): an answer slides open, meets its stop, gives
+   back a few pixels and settles. */
+.pr-faq-wrap {
+  background: var(--be-cream);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
+}
+.pr-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 40px clamp(40px, 6vw, 104px);
+}
+.pr-faq__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(26px, 2.8vw, 40px);
+}
+/* A speech bubble: a circle with one corner left nearly square. */
+.pr-faq__bubble {
+  width: min(100%, 300px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50% 50% 50% 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-leaf-tint);
+  --bi-wash: #FFFFFF;
+}
+.pr-faq__bubble svg {
+  width: min(44%, 120px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.pr-faq__list {
+  min-width: 0;
+  align-self: start;
+  border-bottom: 1px solid var(--be-hairline);
+}
+.pr-faq__list:has(.pr-faq__item:last-child[open]) {
+  border-bottom-color: transparent;
+}
+.pr-faq__item {
+  border-top: 1px solid var(--be-hairline);
+}
+/* An open question lifts onto a white card that reaches past the rules on
+   both sides, so its words stay in line with the closed questions. */
+.pr-faq__item[open] {
+  margin: 10px -26px;
+  padding: 4px 26px 0;
+  border-top-color: transparent;
+  border-radius: 30px;
+  background: var(--be-paper);
+  box-shadow: 0 18px 40px rgba(122, 22, 66, 0.08);
+}
+.pr-faq__item:first-child[open] {
+  margin-top: 0;
+}
+.pr-faq__item[open] + .pr-faq__item {
+  border-top-color: transparent;
+}
+.pr-faq__q {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-sizing: border-box;
+  min-height: 74px;
+  padding: 14px 0;
+  border-radius: 18px;
+  font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.24;
+  color: var(--be-ink);
+  transition: color 0.18s ease;
+}
+.pr-faq__q::-webkit-details-marker {
+  display: none;
+}
+.pr-faq__q::marker {
+  content: '';
+}
+.pr-faq__q:hover {
+  color: var(--be-berry-hover);
+}
+.pr-faq__q:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 2px;
+}
+.pr-faq__mark {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-blush);
+  color: var(--be-berry);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+/* Open, the upright stroke of the plus folds flat and leaves a minus. */
+.pr-faq__mark-v {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+.pr-faq__q:hover .pr-faq__mark,
+.pr-faq__item[open] .pr-faq__mark {
+  background: var(--be-berry);
+  color: #FFFFFF;
+}
+.pr-faq__item[open] .pr-faq__mark-v {
+  transform: scaleY(0);
+}
+.pr-faq__a {
+  margin: 0;
+  padding: 0 68px 28px 0;
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--be-ink-2);
+}
+.pr-faq__item[open] .pr-faq__a {
+  animation: pr-faq-drawer 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes pr-faq-drawer {
+  0% { opacity: 0; transform: translateY(-12px); }
+  70% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Two columns and below ── */
+@media (max-width: 1023px) {
+  .pr-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-wall {
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
+  }
+
+  .pr-package .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pr-tile--listing {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin: 0 0 clamp(14px, 1.6vw, 22px);
+    flex-direction: row;
+    align-items: center;
+  }
+  .pr-tile--listing .pr-tile__icon {
+    width: 132px;
+  }
+
+  .pr-rung,
+  .pr-rung--lead {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon name price"
+      "icon blurb price"
+      ". note note"
+      ". cta cta";
+    row-gap: 6px;
+  }
+  .pr-rung__icon,
+  .pr-rung--lead .pr-rung__icon {
+    width: 64px;
+    height: 64px;
+  }
+  .pr-rung__icon svg,
+  .pr-rung--lead .pr-rung__icon svg {
+    width: 44px;
+    height: 44px;
+  }
+  .pr-rung__price {
+    justify-content: flex-end;
+  }
+  .pr-rung__note {
+    margin-top: 8px;
+  }
+  .pr-rung__cta {
+    justify-self: start;
+    margin-top: 8px;
+  }
+
+  .pr-compare,
+  .pr-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-faq__side {
+    flex-direction: row;
+    align-items: center;
+  }
+  .pr-faq__bubble {
+    flex: 0 0 auto;
+    width: clamp(140px, 22vw, 200px);
+  }
+}
+
+/* ── Phone (760px and narrower): one column, compact rows. The hero wall
+   is left out (data-phone-hide, app/globals.css), and app/phone-layout.css
+   lays the bento grid out as one column. ── */
+@media (max-width: 760px) {
+  .pr-hero__actions .pr-btn {
+    flex: 1 1 100%;
+  }
+
+  .pr-promo__stub {
+    border-right: 0;
+    border-bottom: 1px dashed #DCC6BD;
+  }
+  .pr-promo__stub::before,
+  .pr-promo__stub::after {
+    top: auto;
+    right: auto;
+    bottom: -15px;
+  }
+  .pr-promo__stub::before {
+    left: -15px;
+  }
+  .pr-promo__stub::after {
+    right: -15px;
+  }
+  .pr-promo__stub .pr-btn {
+    align-self: stretch;
+  }
+
+  .pr-package .bento-grid > .pr-tile {
+    margin: 0;
+    border: 0;
+    border-radius: 22px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .pr-tile .pr-tile__icon,
+  .pr-tile--listing .pr-tile__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 0;
+    background: none;
+  }
+  .pr-tile .pr-tile__icon svg,
+  .pr-tile--listing .pr-tile__icon svg {
+    width: 52px;
+    height: 52px;
+  }
+  .pr-tile .pr-tile__words,
+  .pr-tile--listing .pr-tile__words {
+    gap: 4px;
+  }
+  .pr-tile .pr-tile__title,
+  .pr-tile--listing .pr-tile__title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .pr-tile .pr-tile__text,
+  .pr-tile--listing .pr-tile__text {
+    font-size: 14.5px;
+    max-width: none;
+  }
+
+  .pr-rung,
+  .pr-rung--lead {
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-areas:
+      "icon name"
+      "icon blurb"
+      "price price"
+      "note note"
+      "cta cta";
+    column-gap: 14px;
+  }
+  .pr-rung--lead {
+    margin: 16px 0 0;
+    padding: 24px 18px;
+  }
+  .pr-rung__icon,
+  .pr-rung--lead .pr-rung__icon {
+    width: 52px;
+    height: 52px;
+  }
+  .pr-rung__icon svg,
+  .pr-rung--lead .pr-rung__icon svg {
+    width: 40px;
+    height: 40px;
+  }
+  .pr-rung__price {
+    justify-content: flex-start;
+    margin-top: 10px;
+  }
+  .pr-rung__cta,
+  .pr-rung__cta .pr-btn {
+    width: 100%;
+  }
+
+  .pr-faq__bubble {
+    display: none;
+  }
+  .pr-faq__q {
+    min-height: 62px;
+    gap: 14px;
+    padding: 12px 0;
+    font-size: 18px;
+  }
+  .pr-faq__mark {
+    width: 38px;
+    height: 38px;
+  }
+  .pr-faq__item[open] {
+    margin: 8px -12px;
+    padding: 2px 12px 0;
+    border-radius: 24px;
+  }
+  .pr-faq__a {
+    padding: 0 0 22px;
+    font-size: 15.5px;
+  }
+}
+
+/* In print every part takes its rest look. */
+@media print {
+  .pr-hero__frame,
+  .pr-hero__scene,
+  .pr-checks__tick,
+  .pr-checks__tick svg,
+  .pr-faq__item[open] .pr-faq__a {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-btn,
+  .pr-btn__arrow,
+  .pr-faq__q,
+  .pr-faq__mark,
+  .pr-faq__mark-v {
+    transition: none;
+  }
+  .pr-btn:hover,
+  .pr-btn:active,
+  .pr-btn:hover .pr-btn__arrow {
+    transform: none;
+  }
+  .pr-hero__frame,
+  .pr-hero__scene,
+  .pr-checks__tick,
+  .pr-checks__tick svg,
+  .pr-faq__item[open] .pr-faq__a {
+    animation: none;
+  }
+}
