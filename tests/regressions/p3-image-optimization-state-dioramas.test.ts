@@ -207,14 +207,11 @@ describe('P3 #10: public/images/how-it-works carries no unreachable file', () =>
   function requestableNames(): Set<string> {
     const names = new Set<string>();
 
-    // app/faq/page.tsx serves its hero from an exact-DPR ladder; the widths
-    // come from the page's own srcSet, so this cannot drift from what the
-    // browser asks for.
-    const faq = fs.readFileSync(path.join(ROOT, 'app/faq/page.tsx'), 'utf8');
-    const ladder = /srcSet=\{(\[[^\]]+\])\s*\n?\s*\.map\(\(w\) => `\/images\/how-it-works\/(step-employer-[a-z]+)-\$\{w\}\.webp/.exec(faq)!;
-    const widths = JSON.parse(ladder[1]) as number[];
-    expect(widths.length).toBe(8);
-    for (const w of widths) names.add(`${ladder[2]}-${w}.webp`);
+    // No page serves a ladder from here any more: the /faq hero, the last
+    // one, became a scene through next/image on 2026-12-08, and its
+    // step-employer-browse ladder left with it. Any ladder registered here
+    // later still counts as requestable.
+    expect(fs.readFileSync(path.join(ROOT, 'app/faq/page.tsx'), 'utf8')).not.toContain('/images/how-it-works/');
 
     // The ladder sources scripts/regen-image-ladders.mjs still reads here.
     // REGISTRY means WIRED, so a registered source without a srcSet
@@ -223,7 +220,6 @@ describe('P3 #10: public/images/how-it-works carries no unreachable file', () =>
     const from = regen.indexOf('const REGISTRY = [');
     const registry = regen.slice(from, regen.indexOf('];', from));
     for (const m of registry.matchAll(/src: 'public\/images\/how-it-works\/([a-z0-9-]+\.webp)'/g)) names.add(m[1]);
-    expect(names.has(`${ladder[2]}.webp`), 'the /faq ladder has its source in REGISTRY').toBe(true);
     return names;
   }
 
@@ -261,7 +257,8 @@ describe('P3 #10: public/images/how-it-works carries no unreachable file', () =>
     // 27 such files shipped before the first pass (1,133,958 bytes): rejected
     // .svg recreations, superseded -v3/-v4/-v5 artwork, -512/-1120 widths left
     // from an earlier CSS size, and 4 byte-identical copies of the -v2 seeker
-    // steps. 61 more went on 2026-12-07 with the old home page steps.
+    // steps. 61 more went on 2026-12-07 with the old home page steps, and the
+    // 9 step-employer-browse files on 2026-12-08 with the /faq ladder.
     expect(orphans, 'unreferenced image variants are repo + deploy weight').toEqual([]);
   });
 

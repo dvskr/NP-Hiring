@@ -87,7 +87,6 @@ export interface SharedArt {
   /** City page and locations hero; also the template fallback hero. */
   usMapHero: Art;
   /** The /job-alerts hero (a CategoryHero consumer). */
-  jobAlertsHero: Art;
   /** Practice-authority card art. */
   statePractice: string;
   /** Pay card art, and the default pay slot. */
@@ -175,7 +174,6 @@ export const PSYCH_ONLY_ART: ReadonlySet<string> = new Set([
 
 export const SHARED_ART: SharedArt = {
   usMapHero: sampled(heroPath('us-map')),
-  jobAlertsHero: sampled(heroPath('job-alerts')),
   statePractice: bento('state-practice'),
   stateSalary: bento('state-salary'),
   multistateMap: bento('multistate-map'),

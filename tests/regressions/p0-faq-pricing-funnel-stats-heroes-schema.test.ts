@@ -103,16 +103,12 @@ describe('P0 #8 — /faq hero and /pricing CTA serve local ladder assets', () =>
         expect(fs.existsSync(path.join(ROOT, rel)), `missing hero picture: ${rel}`).toBe(true);
     });
 
-    it('/pricing CTA uses the cta-illustration-v2 ladder', () => {
-        expect(pricingSrc).toContain('/images/employers/cta-illustration-v2-');
-        expect(pricingSrc).toContain('sizes="260px"');
-    });
-
-    it('every /pricing CTA ladder rung exists on disk', () => {
-        for (const w of [260, 325, 390, 455, 520, 585, 650, 780]) {
-            const rel = `public/images/employers/cta-illustration-v2-${w}.webp`;
-            expect(fs.existsSync(path.join(ROOT, rel)), `missing ladder file: ${rel}`).toBe(true);
-        }
+    it('/pricing serves no retired CTA ladder', () => {
+        // The CTA card and its cta-illustration-v2 ladder left /pricing with
+        // the Berry Editorial page (2026-12-08); the ladder files went with
+        // them. tests/regressions/picture-paths-exist.test.ts fails any page
+        // that names a picture missing from public/.
+        expect(pricingSrc).not.toContain('cta-illustration-v2');
     });
 
     it('both pages OG cards use the edge-generated /api/og endpoint', () => {

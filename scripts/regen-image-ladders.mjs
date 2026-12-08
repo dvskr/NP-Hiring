@@ -43,21 +43,12 @@ const DPR_STEPS = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3];
 
 /** Every ladder-served image on the site: source file + CSS display px. */
 const REGISTRY = [
-    // /faq hero. (The home page steps moved to public/images/berry/steps on
-    // 2026-12-07; next/image sizes them, so their ladders were retired.)
-    { src: 'public/images/how-it-works/step-employer-browse.webp', css: 280 },
-    // /for-employers comparison-section CTA card
-    { src: 'public/images/employers/cta-illustration-v2.webp', css: 260 },
-    // /salary-guide "Factors Affecting Salary" icon tiles. NOTE: sources are
-    // only 96px, so the ladder caps at 2x — DPR 2.25–3 reuses the 96px file.
-    // Truly crisp high-DPR icons need the artwork regenerated at >=144px
-    // (ideally 1024 like the other illustrations).
-    { src: 'public/images/salary-guide/factor-location.webp', css: 48 },
-    { src: 'public/images/salary-guide/factor-experience.webp', css: 48 },
-    { src: 'public/images/salary-guide/factor-setting.webp', css: 48 },
-    { src: 'public/images/salary-guide/factor-employment.webp', css: 48 },
-    { src: 'public/images/salary-guide/factor-specialty.webp', css: 48 },
-    { src: 'public/images/salary-guide/factor-negotiate.webp', css: 48 },
+    // Empty since 2026-12-08. The home page steps moved to
+    // public/images/berry/steps on 2026-12-07, and the Berry Editorial pages
+    // retired the last three consumers the next day: the /faq hero (now a
+    // scene through next/image), the employer CTA card and the /salary-guide
+    // factor tiles (now drawn icons). next/image sizes the new pictures, so
+    // none of them needs a ladder.
 ];
 
 /**
@@ -109,19 +100,16 @@ const PENDING_WIRING = [
  * `needs` = ceil(css * 3) — the top DPR step the ladder targets.
  */
 const PENDING_RERENDER = [
-    { src: 'public/images/contact/hero.webp', css: 280, note: '/contact hero (priority/LCP)' },
-    { src: 'public/images/terms/hero.webp', css: 140, note: '/terms hero (priority)' },
-    { src: 'public/images/employers/bento-60day.webp', css: 280, note: '/for-employers + /pricing bento' },
-    { src: 'public/images/employers/bento-analytics.webp', css: 280, note: '/for-employers + /pricing bento' },
-    { src: 'public/images/employers/bento-featured.webp', css: 200, note: '/for-employers + /pricing bento' },
-    { src: 'public/images/job-seekers/bento-match.webp', css: 280, note: '/for-job-seekers bento' },
-    { src: 'public/images/job-seekers/bento-salary.webp', css: 200, note: '/for-job-seekers bento' },
-    { src: 'public/images/job-seekers/bento-guides.webp', css: 280, note: '/for-job-seekers bento' },
-    { src: 'public/images/job-seekers/cta-dream-role.webp', css: 260, note: '/for-job-seekers CTA card' },
-    { src: 'public/images/job-seekers/remote-telehealth.webp', css: 280, note: '/for-job-seekers explore card + /about diorama' },
-    { src: 'public/images/job-seekers/clinical-inperson.webp', css: 280, note: '/for-job-seekers explore card + /about diorama' },
-    { src: 'public/images/job-seekers/private-practice.webp', css: 280, note: '/for-job-seekers explore card + /about diorama' },
-    { src: 'public/images/job-seekers/parttime-prn.webp', css: 280, note: '/for-job-seekers explore card' },
+    // 2026-12-08: the /contact and /terms heroes, the employer bento 60-day and
+    // featured tiles, the seeker CTA card and the part-time explore card left
+    // public/ with the Berry Editorial pages (their files stay in git history).
+    { src: 'public/images/employers/bento-analytics.webp', css: 280, note: 'metro and state hub art' },
+    { src: 'public/images/job-seekers/bento-match.webp', css: 280, note: 'no page shows it since the Berry Editorial seeker page' },
+    { src: 'public/images/job-seekers/bento-salary.webp', css: 200, note: 'metro and state hub art' },
+    { src: 'public/images/job-seekers/bento-guides.webp', css: 280, note: 'metro and state hub art' },
+    { src: 'public/images/job-seekers/remote-telehealth.webp', css: 280, note: '/about diorama' },
+    { src: 'public/images/job-seekers/clinical-inperson.webp', css: 280, note: '/about diorama' },
+    { src: 'public/images/job-seekers/private-practice.webp', css: 280, note: '/about diorama' },
 ];
 
 async function buildLadder(src, css) {

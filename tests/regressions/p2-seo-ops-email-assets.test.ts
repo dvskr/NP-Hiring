@@ -33,7 +33,9 @@
  * (2026-12-07: seeker-step2-v2, seeker-step3-v2 and step-employer-post,
  * -reach and -track left public/ when the home page steps moved to
  * public/images/berry/steps. The PNGs above are what ship; those sources
- * stay in git history.)
+ * stay in git history. 2026-12-08: step-employer-browse.webp and its ladder
+ * followed when the /faq hero became a scene; a lifted copy of the drawing
+ * is public/images/berry/steps/step-employer-browse.webp.)
  *
  * `contain` fills the letterbox with the artwork's own sampled corner colour
  * (materialise the extract before .stats() — see components/StateImage.tsx);

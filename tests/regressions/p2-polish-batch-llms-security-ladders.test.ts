@@ -338,9 +338,11 @@ describe('P3 #12 — the image ladder ships nothing it has not wired', () => {
         // These are at/below their CSS size — a ladder cannot help until the
         // artwork is re-rendered, so they must NOT sit in REGISTRY pretending
         // to be crisp.
+        // (The /contact and /terms heroes were listed here until they left
+        // public/ with the Berry Editorial pages, 2026-12-08.)
         for (const src of [
-            'public/images/contact/hero.webp',
-            'public/images/terms/hero.webp',
+            'public/images/employers/bento-analytics.webp',
+            'public/images/job-seekers/bento-guides.webp',
             'public/images/job-seekers/bento-match.webp',
         ]) {
             expect(script, `${src} should be tracked as pending re-render`).toContain(src);
