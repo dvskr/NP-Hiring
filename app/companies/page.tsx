@@ -2,10 +2,14 @@ import { cache } from 'react';
 import { brand } from '@/config/brand';
 import { prisma } from '@/lib/prisma';
 import { getSiteStats } from '@/lib/site-stats';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { ArrowRight } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon from '@/components/berry/BerryIcon';
+import InViewClass from '@/components/InViewClass';
 import { canonicalActiveJobWhere, canonicalEmployerWhere } from '@/lib/canonical-counts';
 import { companyProfilePath } from '@/lib/company-slug';
 import {
@@ -19,6 +23,7 @@ import {
   totalPageCount,
   DIRECTORY_LETTERS,
 } from './directory';
+import { COMPANIES_CSS } from './companies-styles';
 
 /**
  * ISR: revalidate every hour.
@@ -44,6 +49,9 @@ const SPOTLIGHT_COUNT = 12;
  * denormalized column has drifted since the last refresh.
  */
 const SPOTLIGHT_CANDIDATES = 40;
+
+/** The place of an item in its row, for the staggered entrances (Berry Editorial). */
+const order = (index: number): React.CSSProperties => ({ '--i': index }) as React.CSSProperties;
 
 interface CompaniesPageProps {
   searchParams: Promise<{ page?: string | string[] }>;
@@ -288,56 +296,76 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
           hoists these into <head>. */}
       {prevPath && <link rel="prev" href={`${brand.baseUrl}${prevPath}`} />}
       {nextPath && <link rel="next" href={`${brand.baseUrl}${nextPath}`} />}
+      <style>{COMPANIES_CSS}</style>
 
-      <div className="min-h-screen" style={{ background: '#FDFBF7' }}>
-        {/* Hero */}
-        <section
-          style={{
-            background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-            padding: '64px 24px 48px',
-            textAlign: 'center',
-          }}
-        >
-          <p
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#BE185D',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              marginBottom: '8px',
-            }}
-          >
-            Employers
-          </p>
-          <h1
-            className="font-lora"
-            style={{
-              fontSize: 'clamp(28px, 4vw, 42px)',
-              fontWeight: 700,
-              color: '#1A2E35',
-              marginBottom: '12px',
-            }}
-          >
-            Companies Hiring {brand.niche.short}s
-          </h1>
-          <p style={{ fontSize: '16px', color: '#5A4A42', maxWidth: '560px', margin: '0 auto', lineHeight: 1.6 }}>
-            {/* Honest range label — never claims to show more than it renders. */}
-            Showing {pageRangeLabel(currentPage, listed.length, totalCompanies)} employers with active{' '}
-            {brand.niche.descriptor} positions.
-          </p>
+      <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
+        {/* Hero: cream, the words left, the hospital scene in a leaf tint
+            arch beside two palette shapes. */}
+        <section className="cdx-hero">
+          <div className="cdx-in cdx-hero__in">
+            <div>
+              <h1 className="cdx-h1">
+                Companies Hiring {brand.niche.short}s
+              </h1>
+              <p className="cdx-lede">
+                {/* Honest range label: never claims to show more than it renders. */}
+                Showing {pageRangeLabel(currentPage, listed.length, totalCompanies)} employers with active{' '}
+                {brand.niche.descriptor} positions.
+              </p>
+              <nav aria-label="On this page" className="cdx-chips">
+                <ul>
+                  {spotlight.length > 0 && (
+                    <li style={order(0)}>
+                      <a href="#most-open-roles" className="cdx-chip">
+                        <BerryIcon name="briefcase" size={40} />
+                        Employers with the most open roles
+                      </a>
+                    </li>
+                  )}
+                  <li style={order(1)}>
+                    <a href="#a-z" className="cdx-chip">
+                      <BerryIcon name="book" size={40} />
+                      All employers A to Z
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div className="cdx-wall" aria-hidden="true" data-phone-hide="">
+              <div className="cdx-wall__mat">
+                <div className="cdx-wall__arch">
+                  <Image
+                    src="/images/berry/scenes/hospital.webp"
+                    alt=""
+                    fill
+                    priority
+                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 32vw, 440px"
+                  />
+                </div>
+              </div>
+              <div className="cdx-wall__side">
+                <span className="cdx-wall__apricot"><BerryIcon name="building" size={64} /></span>
+                <span className="cdx-wall__blush"><BerryIcon name="handshake" size={64} /></span>
+                <span className="cdx-wall__dot" />
+              </div>
+            </div>
+          </div>
         </section>
 
-        {/* Editorial intro — adds substantive prose so the page isn't just
+        {/* Editorial intro: adds substantive prose so the page isn't just
             a card grid (audit 15 thin-pages CRITICAL). Explains who shows
             up here, why they made the list, and what a candidate should
             consider when evaluating an employer.
             Page 1 only: repeating it verbatim on every paged view is
             boilerplate that dilutes the paged URLs. */}
         {currentPage === 1 && (
-        <section style={{ maxWidth: '760px', margin: '0 auto', padding: '32px 24px 0' }}>
-          <div style={{ fontSize: '15px', color: '#3D3530', lineHeight: 1.75 }}>
-            <p style={{ marginBottom: '16px' }}>
+        <section className="cdx-intro">
+          <InViewClass className="cdx-in cdx-intro__in">
+            <div className="cdx-intro__mat" aria-hidden="true" data-phone-hide="">
+              <BerryIcon name="checklist" size={120} />
+            </div>
+            <div className="cdx-intro__text">
+            <p>
               Every employer below has at least one currently published {brand.niche.short} role on
               {' '}{brand.name}. The list is a mix of <strong>direct employers</strong>, which
               include health systems, community health centers, Federally
@@ -347,7 +375,7 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
               updates every day from each employer&apos;s career pages and job feeds,
               so it shows who is hiring now.
             </p>
-            <p style={{ marginBottom: '16px' }}>
+            <p>
               When evaluating an {brand.niche.short} employer, the questions that matter most are
               practical: <strong>practice authority</strong> in the states they hire
               for (full vs. reduced vs. restricted, plus Nurse Licensure Compact
@@ -360,7 +388,7 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
               standardize these. Private practices and telehealth startups vary
               widely.
             </p>
-            <p style={{ marginBottom: 0 }}>
+            <p>
               Compensation patterns differ by employer type too. VA roles bundle a
               federal pension with EDRP loan repayment up to $200K. At FQHCs and CMHCs,
               NHSC loan repayment depends on the site&apos;s approval. Telehealth platforms typically offer the
@@ -368,198 +396,144 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
               bonuses and relocation. Open one of the listings below to see specific
               roles, compensation ranges, and apply paths for that employer.
             </p>
-          </div>
+            </div>
+          </InViewClass>
         </section>
         )}
 
-        {/* Spotlight — preserves the old `jobCount desc` reading order that the
-            A–Z index replaced, so the employers with the most open roles are
+        {/* Spotlight: preserves the old `jobCount desc` reading order that the
+            A to Z index replaced, so the employers with the most open roles are
             still the first thing a visitor sees. Page 1 only. */}
         {spotlight.length > 0 && (
-          <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px 0' }}>
-            <h2
-              className="font-lora"
-              style={{ fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 700, color: '#1A2E35', margin: '0 0 20px' }}
-            >
-              Employers with the most open roles
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
-              {spotlight.map((entry) => (
-                <CompanyCard key={`spotlight-${entry.id}`} entry={entry} />
-              ))}
+          <section className="cdx-spot" aria-labelledby="most-open-roles">
+            <div className="cdx-in cdx-spot__in">
+              <div>
+                <h2 id="most-open-roles" className="cdx-h2">
+                  Employers with the <em>most</em> open roles
+                </h2>
+                <div className="cdx-spot__stage" aria-hidden="true">
+                  <span className="cdx-spot__round"><BerryIcon name="briefcase" size={120} /></span>
+                  <span className="cdx-spot__apricot"><BerryIcon name="people" size={64} /></span>
+                  <span className="cdx-spot__dot" />
+                </div>
+              </div>
+              <InViewClass as="ul" className="cdx-cards cdx-cards--spot">
+                {spotlight.map((entry, idx) => (
+                  <li key={`spotlight-${entry.id}`} style={order(idx)}>
+                    <CompanyCard entry={entry} />
+                  </li>
+                ))}
+              </InViewClass>
             </div>
           </section>
         )}
 
-        {/* A–Z directory */}
-        <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px 64px' }}>
-          <h2
-            className="font-lora"
-            id="a-z"
-            style={{ fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 700, color: '#1A2E35', margin: '0 0 16px' }}
-          >
-            All employers A to Z
-          </h2>
+        {/* A to Z directory */}
+        <section className="cdx-az" aria-labelledby="a-z">
+          <div className="cdx-in">
+            <InViewClass className="cdx-az__head">
+              <h2 id="a-z" className="cdx-h2">
+                All <em>employers</em> A to Z
+              </h2>
 
-          {/* Jump nav. Letters with no employers on this page render as plain
-              text rather than links to empty anchors. */}
-          <nav
-            aria-label="Jump to employers by first letter"
-            style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '28px' }}
-          >
-            {DIRECTORY_LETTERS.map((letter) => {
-              const populated = populatedLetters.has(letter);
-              const label = letter === '#' ? 'Other' : letter;
-              const shared: React.CSSProperties = {
-                minWidth: '38px',
-                padding: '8px 10px',
-                borderRadius: '12px',
-                fontSize: '14px',
-                fontWeight: 700,
-                textAlign: 'center',
-                lineHeight: 1.1,
-              };
-              return populated ? (
-                <Link
-                  key={letter}
-                  href={`#${letterAnchorId(letter)}`}
-                  className="letter-jump"
-                  style={{
-                    ...shared,
-                    color: '#BE185D',
-                    background: '#FDF2F8',
-                    border: '1px solid rgba(190,24,93,0.18)',
-                    textDecoration: 'none',
-                  }}
-                >
-                  {label}
-                </Link>
-              ) : (
-                <span
-                  key={letter}
-                  aria-disabled="true"
-                  style={{
-                    ...shared,
-                    color: '#B9AEA8',
-                    background: '#F5F0EB',
-                    border: '1px solid rgba(0,0,0,0.03)',
-                  }}
-                >
-                  {label}
-                </span>
-              );
-            })}
-          </nav>
+              {/* Jump nav. Letters with no employers on this page render as plain
+                  text rather than links to empty anchors. */}
+              <nav aria-label="Jump to employers by first letter" className="cdx-letters">
+                {DIRECTORY_LETTERS.map((letter, idx) => {
+                  const populated = populatedLetters.has(letter);
+                  const label = letter === '#' ? 'Other' : letter;
+                  return populated ? (
+                    <Link
+                      key={letter}
+                      href={`#${letterAnchorId(letter)}`}
+                      className="letter-jump"
+                      style={order(idx)}
+                    >
+                      {label}
+                    </Link>
+                  ) : (
+                    <span
+                      key={letter}
+                      aria-disabled="true"
+                      className="cdx-letters__off"
+                      style={order(idx)}
+                    >
+                      {label}
+                    </span>
+                  );
+                })}
+              </nav>
+            </InViewClass>
 
-          {letterGroups.map((group) => (
-            <div key={group.letter} style={{ marginBottom: '36px' }}>
-              <h3
-                id={letterAnchorId(group.letter)}
-                style={{
-                  fontSize: '18px',
-                  fontWeight: 800,
-                  color: '#1A2E35',
-                  margin: '0 0 14px',
-                  paddingBottom: '8px',
-                  borderBottom: '1px solid rgba(90,74,66,0.12)',
-                  scrollMarginTop: '120px',
-                }}
-              >
-                {group.letter === '#' ? 'Other' : group.letter}
-                <span style={{ fontSize: '13px', fontWeight: 600, color: '#7A6A62', marginLeft: '10px' }}>
-                  {group.items.length} {group.items.length === 1 ? 'employer' : 'employers'}
-                </span>
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
-                {group.items.map((entry) => (
-                  <CompanyCard key={entry.id} entry={entry} />
-                ))}
-              </div>
+            <div className="cdx-groups">
+              {letterGroups.map((group) => (
+                <InViewClass key={group.letter} className="cdx-group">
+                  <h3
+                    id={letterAnchorId(group.letter)}
+                    className={group.letter === '#' ? 'cdx-letter cdx-letter--word' : 'cdx-letter'}
+                  >
+                    {group.letter === '#' ? 'Other' : group.letter}
+                    <span>
+                      {group.items.length} {group.items.length === 1 ? 'employer' : 'employers'}
+                    </span>
+                  </h3>
+                  <ul className="cdx-cards">
+                    {group.items.map((entry, idx) => (
+                      <li key={entry.id} style={order(idx)}>
+                        <CompanyCard entry={entry} />
+                      </li>
+                    ))}
+                  </ul>
+                </InViewClass>
+              ))}
             </div>
-          ))}
 
-          {/* Pagination — only rendered once inventory outgrows one page. */}
-          {totalPages > 1 && (
-            <nav
-              aria-label="Employer directory pagination"
-              style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginTop: '8px' }}
-            >
-              {prevPath ? (
-                <Link href={prevPath} rel="prev" className="pager-link" style={pagerButton}>
-                  ← Previous
-                </Link>
-              ) : (
-                <span style={{ ...pagerButton, color: '#B9AEA8', background: '#F5F0EB' }}>← Previous</span>
+            <div className="cdx-close">
+              {/* Pagination: only rendered once inventory outgrows one page. */}
+              {totalPages > 1 && (
+                <nav aria-label="Employer directory pagination" className="cdx-pager">
+                  {prevPath ? (
+                    <Link href={prevPath} rel="prev" className="pager-link">
+                      ← Previous
+                    </Link>
+                  ) : (
+                    <span className="cdx-pager__off">← Previous</span>
+                  )}
+                  <span className="cdx-pager__at">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  {nextPath ? (
+                    <Link href={nextPath} rel="next" className="pager-link">
+                      Next →
+                    </Link>
+                  ) : (
+                    <span className="cdx-pager__off">Next →</span>
+                  )}
+                </nav>
               )}
-              <span style={{ fontSize: '14px', fontWeight: 600, color: '#5A4A42' }}>
-                Page {currentPage} of {totalPages}
-              </span>
-              {nextPath ? (
-                <Link href={nextPath} rel="next" className="pager-link" style={pagerButton}>
-                  Next →
-                </Link>
-              ) : (
-                <span style={{ ...pagerButton, color: '#B9AEA8', background: '#F5F0EB' }}>Next →</span>
-              )}
-            </nav>
-          )}
 
-          {/* Browse all jobs CTA */}
-          <div style={{ textAlign: 'center', marginTop: '48px' }}>
-            <Link
-              href="/jobs"
-              style={{
-                padding: '14px 32px',
-                borderRadius: '16px',
-                fontWeight: 700,
-                fontSize: '15px',
-                background: 'linear-gradient(145deg, #BE185D, #9D174D)',
-                color: '#fff',
-                textDecoration: 'none',
-                display: 'inline-block',
-                boxShadow:
-                  '4px 4px 12px rgba(190,24,93,0.25), -2px -2px 6px rgba(255,255,255,0.3)',
-              }}
-            >
-              Browse All {brand.niche.short} Jobs
-            </Link>
+              {/* Browse all jobs CTA */}
+              <Link href="/jobs" className="cdx-go">
+                Browse All {brand.niche.short} Jobs
+                <span className="cdx-go__arrow" aria-hidden="true">
+                  <ArrowRight className="h-5 w-5" />
+                </span>
+              </Link>
+            </div>
           </div>
         </section>
       </div>
 
-      {/* Hover styles */}
+      {/* Clay card hover (the clay CompanyCard below keeps its own look) */}
       <style>{`
         .company-card:hover {
           transform: translateY(-4px) !important;
           box-shadow: 12px 12px 28px rgba(0,0,0,0.1), -8px -8px 20px rgba(255,255,255,0.95), inset 3px 3px 6px rgba(255,255,255,0.7), inset -2px -2px 4px rgba(0,0,0,0.03) !important;
         }
-        .letter-jump:hover,
-        .letter-jump:focus-visible {
-          background: #BE185D !important;
-          color: #fff !important;
-          border-color: #BE185D !important;
-        }
-        .pager-link:hover,
-        .pager-link:focus-visible {
-          background: #FDF2F8 !important;
-          border-color: rgba(190,24,93,0.35) !important;
-        }
       `}</style>
     </>
   );
 }
-
-/** Pager button token — shared by the enabled links and the disabled ends. */
-const pagerButton: React.CSSProperties = {
-  padding: '10px 18px',
-  borderRadius: '12px',
-  fontSize: '14px',
-  fontWeight: 700,
-  color: '#BE185D',
-  background: '#FFFFFF',
-  border: '1px solid rgba(190,24,93,0.18)',
-  textDecoration: 'none',
-};
 
 interface DirectoryEntry {
   id: string;
