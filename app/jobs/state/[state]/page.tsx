@@ -73,6 +73,7 @@ import {
   buildHubWorkModeSentence,
   buildNewGradSentence,
   formatK,
+  isNearbyStateListed,
 } from '@/lib/pseo/listing-narrative';
 import {
   MIN_JOBS_FOR_LINK_LIST_ROW,
@@ -610,10 +611,11 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
     const count = nearbyCounts.get(env.stateName) ?? 0;
     return { env, jobs: count, link: { href: `/jobs/state/${env.stateSlug}`, renders: count >= 1 } };
   });
-  const nearbyWithJobs = nearbyRows.filter((row) => row.jobs >= 1).sort((a, b) => b.jobs - a.jobs);
+  const nearbyWithJobs = nearbyRows.filter((row) => isNearbyStateListed(row.jobs)).sort((a, b) => b.jobs - a.jobs);
   // HUB-S9 continued: the nearby states that publish a city directory of
-  // their own, in the same order as the table. Eligibility is the shared
-  // map's, never re-derived here.
+  // their own, the most open roles first, as the nearby links above the
+  // listings run (the table keeps the neighbours' own order). Eligibility
+  // is the shared map's, never re-derived here.
   const nearbyDirectories = nearbyWithJobs
     .map((row) => cityDirectories.get(row.env.stateName))
     .filter((summary): summary is StateCityDirectorySummary => Boolean(summary));

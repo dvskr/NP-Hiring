@@ -7,7 +7,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { ArrowRight, Bell, BookOpen, ShieldCheck } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
 import {
@@ -102,7 +101,7 @@ const BLUSH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FDF2F8 50%, #FDFBF7 10
 const COPY = HUB_ANSWERS.remote;
 
 /** The sentence that answers a band's question, centered under its heading. */
-const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: '#1A2E35', lineHeight: 1.7 };
+const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: 'var(--be-ink)', lineHeight: 1.7 };
 
 // Force dynamic rendering: not statically generated during build
 // force-dynamic removed: it overrides revalidate and defeats ISR caching

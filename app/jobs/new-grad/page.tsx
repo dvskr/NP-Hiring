@@ -7,7 +7,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { BookOpen, GraduationCap, Bell, ArrowRight, ShieldCheck } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
 import {

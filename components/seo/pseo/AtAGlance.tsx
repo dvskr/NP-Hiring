@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { sourcesFromRows, type GlanceRow, type SourceLink } from '@/lib/pseo/answer-first';
-import { CLAY_MUTED, clayLink } from './clay';
+import { CLAY_MUTED, clayEyebrow, clayLink } from './clay';
 import ClayHead from './ClayHead';
 import ClayTable from './ClayTable';
 
@@ -49,7 +49,11 @@ export default function AtAGlance({ id, title, rows, background }: AtAGlanceProp
   return (
     <div style={{ background }}>
       <section aria-labelledby={id} className="pseo-at-a-glance" style={{ maxWidth: '1000px', margin: '0 auto', padding: '40px 24px 24px' }}>
-        <ClayHead eyebrow="At a Glance" title={title} id={id} />
+        {/* The band sits on a category page's ground (part-time, remote and
+            telehealth), so its head takes their band head colours: a berry
+            eyebrow and a plum ink title. */}
+        <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>At a Glance</p>
+        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
         <ClayTable
           caption="Each row names its source. Counts and posted pay come from current listings and are omitted below their publishing floors."
           columns={['Fact', 'Detail', 'Source']}

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { CLAY_MUTED, ClayHead, ClayTable, clayLink } from '@/components/seo/pseo';
+import { CLAY_MUTED, ClayHead, ClayTable, clayEyebrow, clayLink } from '@/components/seo/pseo';
 import type { StateHubGlanceRow, StateHubSourceLink } from '@/lib/pseo/state-hub-answers';
 
 interface StateHubGlanceProps {
@@ -40,10 +40,12 @@ export default function StateHubGlance({ heading, stateName, rows, sources, date
   return (
     <section aria-labelledby="at-a-glance" style={{ padding: '8px 0 48px' }}>
       <div style={{ maxWidth: '960px', margin: '0 auto', padding: '0 20px' }}>
-        {/* The heading sits on the page ground, so it takes the Berry plum
-            ink like the hub's other band titles; ClayHead keeps its slate
+        {/* The head sits on the page ground, so it takes the hub's band head
+            colours: a berry eyebrow (the clay orange read about 3.1:1 on the
+            cream) and the Berry plum ink. ClayHead keeps its orange and slate
             for the clay pages that share it. */}
-        <ClayHead eyebrow="Key facts" title={<span style={{ color: 'var(--be-ink)' }}>{heading}</span>} id="at-a-glance" />
+        <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>Key facts</p>
+        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{heading}</span>} id="at-a-glance" />
         <ClayTable
           caption="Each figure beside its source: live counts from active postings, wages from BLS, practice data from AANP and NCSBN."
           columns={['Fact', stateName, 'Source']}

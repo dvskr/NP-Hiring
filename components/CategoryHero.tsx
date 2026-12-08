@@ -191,10 +191,11 @@ export default function CategoryHero({
   secondaryCtaHref,
 }: CategoryHeroProps) {
   // Asymmetric coloring: cream bg, category color on photo + decorative circle.
-  // The ink and its soft tone are the Berry plum ink and muted plum.
+  // The ink and its soft tone are the Berry plum ink and muted plum, and
+  // the hairlines are drawn from the same plum.
   const ink       = '#3A1626';
   const inkSoft   = '#6B4655';
-  const rule      = 'rgba(31,26,23,.16)';
+  const rule      = 'rgba(58,22,38,.16)';
   const teal      = '#BE185D';
   const tealDeep  = '#9D174D';
 
@@ -362,7 +363,7 @@ export default function CategoryHero({
              background and an inherited border colour. Defined here against
              the cream stage so the glass pill reads as intended. */
           --pill-bg: rgba(255, 255, 255, .72);
-          --pill-border: rgba(31, 26, 23, .12);
+          --pill-border: rgba(58, 22, 38, .12);
         }
 
         /* ── Decorative swatch ── */

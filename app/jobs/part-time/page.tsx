@@ -6,7 +6,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { Bell, BookOpen, ShieldCheck, ArrowRight } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
 import {
@@ -93,7 +92,7 @@ const BLUSH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FDF2F8 50%, #FDFBF7 10
 const COPY = HUB_ANSWERS['part-time'];
 
 /** The sentence that answers a band's question, centered under its heading. */
-const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: '#1A2E35', lineHeight: 1.7 };
+const directAnswerStyle: React.CSSProperties = { maxWidth: '760px', margin: '-4px auto 28px', textAlign: 'center', fontSize: '15.5px', fontWeight: 500, color: 'var(--be-ink)', lineHeight: 1.7 };
 
 export const revalidate = 900;
 
@@ -521,7 +520,7 @@ export default async function PartTimePage({ searchParams }: PageProps) {
           </div>
           {/* Controlled-substance prescribing is the DEA guide's subject:
               link it, never restate its rules here. */}
-          <p style={{ maxWidth: '760px', margin: '28px auto 0', textAlign: 'center', fontSize: '13.5px', color: '#5A4A42', lineHeight: 1.6 }}>
+          <p style={{ maxWidth: '760px', margin: '28px auto 0', textAlign: 'center', fontSize: '13.5px', color: 'var(--be-muted)', lineHeight: 1.6 }}>
             State and DEA rules for prescribing controlled substances are in the{' '}
             <Link href="/blog/can-nurse-practitioners-prescribe-controlled-substances" style={clayLink}>controlled substances guide</Link>.
           </p>

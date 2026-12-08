@@ -6,7 +6,6 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Bell, BookOpen, ShieldCheck } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
 import {

@@ -737,7 +737,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
               {careDemand && (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <Users size={18} style={{ color: '#E86C2C' }} />
+                    <Users size={18} style={{ color: 'var(--be-berry)' }} />
                     <h3 style={{ fontSize: '15px', fontWeight: 800, color: HEAD_INK, margin: 0 }}>Who you will be caring for</h3>
                   </div>
                   <p style={{ fontSize: '15px', color: BODY, lineHeight: 1.75, margin: '0 0 24px' }}>
