@@ -34,6 +34,7 @@ import {
   ClayHead,
   ClayStyles,
   IconWell,
+  categoryNavIcon,
   LocationSpread,
   MarketSnapshot,
   PostedPay,
@@ -497,8 +498,11 @@ export default async function LgbtqPage({ searchParams }: PageProps) {
               return (
                 <Link key={c.href} href={c.href} className="cat-bento-card" style={{ ...clayCard, padding: '24px 20px', textDecoration: 'none', textAlign: 'center', display: 'block' }}>
                   {/* The well is painted the icon's sampled ground, so the picture's own ground never
-                      shows as a square on the white card. */}
-                  {c.icon && <IconWell icon={{ src: c.icon, bg: ART_GROUND[c.icon] ?? '#FFFFFF' }} size="lg" style={{ display: 'flex', margin: '0 auto 12px' }} />}
+                      shows as a square on the white card. A card without a picture of its own takes
+                      the registry's nav tile or glyph, so no card in the grid is left bare. */}
+                  {c.icon
+                    ? <IconWell icon={{ src: c.icon, bg: ART_GROUND[c.icon] ?? '#FFFFFF' }} size="lg" style={{ display: 'flex', margin: '0 auto 12px' }} />
+                    : slug && <IconWell icon={categoryNavIcon(slug)} size="lg" style={{ display: 'flex', margin: '0 auto 12px' }} />}
                   <span style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', display: 'block', marginBottom: '4px' }}>{c.label}</span>
                   <span style={{ fontSize: '12px', color: '#7A6A62', display: 'block' }}>{c.sub}</span>
                   {count !== undefined && count >= 1 && (

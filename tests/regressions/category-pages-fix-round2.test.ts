@@ -11,7 +11,9 @@
  *          sits alone on a line ("Positions (n)" joined by a no-break space).
  *   C2-N3  no hero swatch circle is blue, blue-grey or grey-sage: blush.
  *   C2-N5  a More Ways icon sits in the clay well painted its own sampled
- *          ground, so its baked ground never shows as a square.
+ *          ground, so its baked ground never shows as a square; a card
+ *          without its own picture, in a grid with pictures, takes the
+ *          registry's nav tile or glyph (categoryNavIcon).
  *   C2-N6  the 404's search hint is the muted plum, and whole at 1024.
  *   C3-N9  "Entry-Level" is hyphenated where it is a modifier.
  */
@@ -22,6 +24,7 @@ import { prisma } from '@/lib/prisma';
 import { readCode } from '../helpers/source';
 import CategoryLocationsExplore from '@/components/seo/CategoryLocationsExplore';
 import CategoryFAQAccordion from '@/components/CategoryFAQAccordion';
+import { ALL_CATEGORY_SLUGS } from '@/lib/pseo/taxonomy-registry';
 
 vi.mock('@/lib/prisma', () => ({
     prisma: { pseoStats: { findMany: vi.fn() } },
@@ -106,6 +109,25 @@ describe('the 23 category pages', () => {
             }
         }
         expect(withIcons).toBe(19);
+    });
+
+    it('C2-N5: a More Ways grid that mixes pictured cards with bare ones gives the bare ones the registry icon', () => {
+        // LGBTQ+ (12-08): Community Health and Pediatric had no icon beside
+        // four cards with one, so their words sat high in an emptier card.
+        let mixed = 0;
+        for (const slug of CATEGORY_PAGES) {
+            const src = page(slug);
+            const cards = src.match(/\{ href: '\/[^']*', label: '[^']*', sub: '[^']*'[^}]*\}/g) ?? [];
+            const bare = cards.filter((card) => !/\bicon: '/.test(card));
+            if (bare.length === 0 || bare.length === cards.length) continue;
+            mixed++;
+            expect(src, slug).toMatch(/<IconWell icon=\{categoryNavIcon\(slug\)\} size="lg"/);
+            for (const card of bare) {
+                const target = card.match(/href: '\/jobs\/([^']+)'/)?.[1] ?? '';
+                expect(ALL_CATEGORY_SLUGS.includes(target), `${slug}: ${card}`).toBe(true);
+            }
+        }
+        expect(mixed).toBe(1);
     });
 
     it('C3-N9: "Entry-Level" is hyphenated as a modifier in the page\'s visible text', () => {
