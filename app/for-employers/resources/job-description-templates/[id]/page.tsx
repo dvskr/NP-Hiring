@@ -110,6 +110,13 @@ function headlineParts(label: string): { lead: string; accent: string } {
   return { lead: '', accent: label };
 }
 
+/**
+ * A headline part as the H1 prints it: a no-break space before each " /"
+ * keeps the slash with the word before it, so no line starts with "/" (the H1
+ * broke as "Outpatient: Adult" over "/ Primary Care").
+ */
+const keepSlash = (text: string): string => text.replace(/ \//g, '\u00A0/');
+
 export default async function JdTemplateDetailPage({ params }: Props) {
   const { id } = await params;
   const template = findTemplate(id);
@@ -164,7 +171,7 @@ export default async function JdTemplateDetailPage({ params }: Props) {
           <div className="rs-hero__grid">
             <div className="rs-hero__words">
               <h1 id="td-heading" className="rs-h1 td-h1">
-                {headline.lead}<em>{headline.accent}</em>
+                {keepSlash(headline.lead)}<em>{keepSlash(headline.accent)}</em>
               </h1>
               <p className="rs-tag">
                 {category} · {template.population}

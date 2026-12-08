@@ -453,6 +453,17 @@ function packageTiles(copy: ForEmployersCopy): WaveTile[] {
   ];
 }
 
+/**
+ * The package chip as it prints. A phone wraps the chip, and it left the
+ * price alone on the second line: no-break spaces keep the price with the
+ * words that lead to it ("Then From") and the "·" with the words before it.
+ */
+function chipText(text: string): string {
+  const at = text.indexOf(' · ');
+  if (at === -1) return text;
+  return `${text.slice(0, at)}\u00A0· ${text.slice(at + 3).replace(/ /g, '\u00A0')}`;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════
    3. THE FULL PACKAGE, on blush: a bento of tiles on white, apricot, leaf
    tint, cream and leaf green, each with a drawing from the site's family.
@@ -464,7 +475,7 @@ function PackageSection({ copy }: { copy: ForEmployersCopy }) {
       <div className="fe-col">
         <div className="fe-head">
           <div className="fe-pack-titles">
-            <p className="fe-chip">{copy.bentoEyebrow}</p>
+            <p className="fe-chip">{chipText(copy.bentoEyebrow)}</p>
             <h2 id="fe-package-heading" className="fe-h2">Every Post Gets the <em>Full</em> Package</h2>
           </div>
           <p className="fe-lede">{copy.bentoIntro}</p>

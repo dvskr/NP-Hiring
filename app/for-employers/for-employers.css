@@ -423,7 +423,10 @@
 /* ═══ 2. How employers hire: white, a numbered route ═══
    steps-scroll-fill (Motion Library): the dotted line beside the steps turns
    berry only as far as the reader has scrolled, and each number lights as
-   the line reaches it (both follow the middle of the screen). */
+   the line reaches it (both follow the middle of the screen). At rest the
+   numbers are lit: the scroll animation only holds a number's unlit look
+   until the line gets there, so a still page, reduced motion and print all
+   show the full line with every number lit. */
 .fe-route-wrap {
   background: var(--be-paper);
   padding: var(--be-band-pad-y) var(--be-band-gutter);
@@ -499,8 +502,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--be-blush);
-  color: var(--be-berry-hover);
+  background: var(--be-berry);
+  color: #FFFFFF;
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-size: 27px;
   line-height: 1;
@@ -539,11 +542,16 @@
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    /* The fill starts when the line's top reaches the middle of the screen
+       and ends when its bottom does, so its front sits on the middle all the
+       way down, the same point where each number below lights (its centre
+       at cover 50%). A range in percentages kept the front on the middle
+       only when the line was as tall as the screen. */
     .fe-track--fill {
       display: block;
       animation: fe-track-fill linear both;
       animation-timeline: view();
-      animation-range: cover 25% cover 75%;
+      animation-range: cover 50vh exit calc(100% - 50vh);
     }
     .fe-stop__num {
       animation: fe-num-light steps(1, end) both;
@@ -901,6 +909,11 @@
   align-items: flex-start;
   gap: 12px;
   padding: clamp(26px, 2.6vw, 40px);
+  /* The words start below the round drawing: its width less the 44px it
+     hangs off the top, and 24px of air, enough for its hover step down. A
+     title that wrapped up beside the drawing ran under it ("How to Hire a
+     Nur"). Both percentages read the card's width (the card has no border). */
+  padding-top: calc(min(54%, 250px) - 44px + 24px);
   overflow: hidden;
   text-decoration: none;
   box-shadow: 0 16px 34px rgba(122, 62, 28, 0.10);
@@ -1119,10 +1132,14 @@
   border-top: 1px solid #EFC3D4;
 }
 /* An open question lifts onto a white card that reaches past the rules on
-   both sides, so its words stay in line with the closed questions. */
+   both sides, so its words stay in line with the closed questions. The reach
+   is the band's side gutter less 24px, from 12px to 26px: a fixed 26px ran
+   the card to the screen's edge at 768, where the gutter is 27px, and to
+   within 10px of it at 1024 (as on /contact). */
 .fe-faq__item[open] {
-  margin: 10px -26px;
-  padding: 4px 26px 0;
+  --fe-faq-reach: clamp(12px, calc(var(--be-band-gutter) - 24px), 26px);
+  margin: 10px calc(-1 * var(--fe-faq-reach));
+  padding: 4px var(--fe-faq-reach) 0;
   border-top-color: transparent;
   border-radius: 30px;
   background: var(--be-paper);
@@ -1378,8 +1395,11 @@
     max-width: none;
   }
 
+  /* Here the drawing stands in the flow above the words, so no room is held
+     for it. */
   .fe-guide-lead {
     min-height: 0;
+    padding-top: clamp(26px, 2.6vw, 40px);
   }
   .fe-guide-lead__peek {
     position: static;

@@ -67,10 +67,9 @@
   line-height: 1.4;
   color: var(--be-ink);
 }
+/* The name runs as plain text, its last word and the mark held together
+   (SourceText in page.tsx); the mark is not underlined. */
 .hh-stat__source {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--be-muted);
@@ -88,8 +87,13 @@
   outline-offset: 3px;
   border-radius: 4px;
 }
+.hh-stat__tail {
+  white-space: nowrap;
+}
 .hh-stat__out {
-  flex: 0 0 auto;
+  display: inline;
+  margin-left: 6px;
+  vertical-align: baseline;
   position: relative;
   top: 1px;
 }
@@ -101,25 +105,29 @@
   padding: 0;
   list-style: none;
 }
-/* The dotted line the stones stand on. */
-.hh-route::before {
-  content: "";
-  position: absolute;
-  top: 54px;
-  bottom: 54px;
-  left: 31px;
-  width: 10px;
-  background-image: radial-gradient(circle, rgba(184, 24, 95, 0.45) 1.6px, transparent 2px);
-  background-size: 10px 12px;
-  background-repeat: repeat-y;
-}
 .hh-step {
+  --hh-step-pad: clamp(18px, 1.8vw, 26px);
   position: relative;
   display: grid;
   grid-template-columns: 72px minmax(0, 0.9fr) minmax(0, 1.5fr);
   align-items: start;
   gap: 8px clamp(22px, 3vw, 56px);
-  padding: clamp(18px, 1.8vw, 26px) 0;
+  padding: var(--hh-step-pad) 0;
+}
+/* The dotted line the stones stand on. Each step draws the piece from the
+   middle of its stone to the middle of the next one, so the line ends at the
+   last stone: drawn down the whole list, it ran on below stone 7 beside the
+   last step's words. The joins sit under the stones. */
+.hh-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--hh-step-pad) + 36px);
+  bottom: calc(-1 * (var(--hh-step-pad) + 36px));
+  left: 31px;
+  width: 10px;
+  background-image: radial-gradient(circle, rgba(184, 24, 95, 0.45) 1.6px, transparent 2px);
+  background-size: 10px 12px;
+  background-repeat: repeat-y;
 }
 .hh-step__stone {
   position: relative;
@@ -318,18 +326,22 @@
 
 /* ═══ 6. Timeline ═══ */
 .hh-line {
+  --hh-line-gap: clamp(24px, 3.4vw, 60px);
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px clamp(24px, 3.4vw, 60px);
+  gap: 28px var(--hh-line-gap);
 }
-/* One dotted line through the three marks. */
-.hh-line::before {
+/* One dotted line through the three marks. Each point draws the piece from
+   the middle of its mark to the middle of the next one, so the line ends at
+   the last mark: drawn across the whole row it ran on past the third mark to
+   the edge, and on tablets below it beside its words. */
+.hh-line__point:not(:last-child)::before {
   content: "";
   position: absolute;
   top: 36px;
   left: 40px;
-  right: 0;
+  width: calc(100% + var(--hh-line-gap));
   height: 8px;
   background-image: radial-gradient(circle, rgba(35, 112, 78, 0.55) 1.6px, transparent 2px);
   background-size: 12px 8px;
@@ -424,11 +436,12 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
-  .hh-line::before {
+  /* Down from a mark's middle, across the 32px gap, to the next mark's
+     middle (40px down its point). */
+  .hh-line__point:not(:last-child)::before {
     top: 40px;
-    bottom: 40px;
+    bottom: calc(-1 * (32px + 40px));
     left: 36px;
-    right: auto;
     width: 8px;
     height: auto;
     background-size: 8px 12px;
@@ -461,9 +474,9 @@
   .hh-stat--lead .hh-stat__figure {
     font-size: 58px;
   }
-  .hh-route::before {
-    top: 40px;
-    bottom: 40px;
+  .hh-step:not(:last-child)::before {
+    top: calc(var(--hh-step-pad) + 26px);
+    bottom: calc(-1 * (var(--hh-step-pad) + 26px));
     left: 21px;
   }
   .hh-step {
@@ -483,9 +496,9 @@
   .hh-salary__actions .rs-btn {
     width: 100%;
   }
-  .hh-line::before {
+  .hh-line__point:not(:last-child)::before {
     top: 30px;
-    bottom: 30px;
+    bottom: calc(-1 * (32px + 30px));
     left: 26px;
   }
   .hh-line__point {

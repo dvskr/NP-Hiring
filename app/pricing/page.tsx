@@ -399,7 +399,11 @@ function LadderSection({ copy, ladder }: { copy: PricingPageCopy; ladder: readon
     );
 }
 
-/** A comparison cell: a tick, "Partial", or a cross, each with its words for a screen reader. */
+/**
+ * A comparison cell: a tick, "Limited", or a cross, each with its words for a
+ * screen reader. "Limited" is the word /for-employers prints and defines for
+ * the same rows (lib/employer-comparison.ts: limited or paid).
+ */
 function ComparisonCell({ value, isUs }: { value: ComparisonRow['us']; isUs: boolean }) {
     if (value === true) return (
         <>
@@ -407,7 +411,7 @@ function ComparisonCell({ value, isUs }: { value: ComparisonRow['us']; isUs: boo
             <span className="sr-only">Included</span>
         </>
     );
-    if (value === 'partial') return <span className="pr-partial">Partial</span>;
+    if (value === 'partial') return <span className="pr-limited">Limited</span>;
     return (
         <>
             <X size={16} aria-hidden="true" className="pr-no" />

@@ -217,6 +217,25 @@ const FAQS = [
 const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
+/**
+ * A source's name with its outbound mark. The last word and the mark share
+ * a span that never wraps, so the mark always follows a word: when the link
+ * laid them side by side as two boxes, a name that wrapped left the mark
+ * apart at the far end of its first line.
+ */
+function SourceText({ text }: { text: string }) {
+  const lastSpace = text.lastIndexOf(' ');
+  return (
+    <>
+      {text.slice(0, lastSpace + 1)}
+      <span className="hh-stat__tail">
+        {text.slice(lastSpace + 1)}
+        <ExternalLink size={13} className="hh-stat__out" aria-hidden="true" />
+      </span>
+    </>
+  );
+}
+
 export default function HowToHireGuidePage() {
   // Decided per render, never at module load (lib/pricing-copy.ts).
   const promoActive = config.isPromoActive(new Date());
@@ -316,7 +335,7 @@ export default function HowToHireGuidePage() {
                   rel="noopener noreferrer"
                   className="hh-stat__source"
                 >
-                  {stat.source} <ExternalLink size={13} className="hh-stat__out" aria-hidden="true" />
+                  <SourceText text={stat.source} />
                 </a>
               </div>
             ))}

@@ -198,6 +198,16 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The page you are on keeps its whole name when its line has room: the
+   shared trail caps it at 140px on phones, which cut "Job Description
+   Guide" short on a line of its own. A name wider than the line still ends
+   in an ellipsis, as the item may now shrink to the line. */
+.rs-crumbs li:last-child {
+  min-width: 0;
+}
+.rs-crumbs li:last-child > span {
+  max-width: none;
+}
 .rs-hero__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -543,8 +553,10 @@
   .rs-hero__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Under the words the wall stands in the middle, as the /for-employers and
+     /pricing walls do; at the start it left an empty half beside it. */
   .rs-wall {
-    justify-self: start;
+    justify-self: center;
     max-width: 460px;
   }
   .rs-qa__item {

@@ -621,10 +621,12 @@
   border-top: 1px solid var(--be-hairline);
 }
 /* A rung: its drawing, its name over its line, its price, its terms and its
-   button, on one ruled row. */
+   button, on one ruled row. The price column holds the lead rung's pack
+   price at its smallest size (56px, about 165px wide at 1024); at 0.9fr it
+   was 144px there, and the price ran into its terms. */
 .pr-rung {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.6fr) minmax(170px, auto);
+  grid-template-columns: 96px minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(170px, auto);
   grid-template-areas:
     "icon name price note cta"
     "icon blurb price note cta";
@@ -824,7 +826,7 @@
   vertical-align: middle;
   color: var(--be-muted);
 }
-.pr-partial {
+.pr-limited {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 999px;
@@ -935,10 +937,14 @@
   border-top: 1px solid var(--be-hairline);
 }
 /* An open question lifts onto a white card that reaches past the rules on
-   both sides, so its words stay in line with the closed questions. */
+   both sides, so its words stay in line with the closed questions. The reach
+   is the band's side gutter less 24px, from 12px to 26px: a fixed 26px ran
+   the card to the screen's edge at 768, where the gutter is 27px, and to
+   within 10px of it at 1024 (as on /contact). */
 .pr-faq__item[open] {
-  margin: 10px -26px;
-  padding: 4px 26px 0;
+  --pr-faq-reach: clamp(12px, calc(var(--be-band-gutter) - 24px), 26px);
+  margin: 10px calc(-1 * var(--pr-faq-reach));
+  padding: 4px var(--pr-faq-reach) 0;
   border-top-color: transparent;
   border-radius: 30px;
   background: var(--be-paper);
@@ -1035,6 +1041,11 @@
     justify-self: center;
   }
 
+  /* A wider stub, so its button keeps "Post a Job: Free" on one line (at
+     0.85fr it wrapped at 768). */
+  .pr-promo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  }
   .pr-package .bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
