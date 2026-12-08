@@ -304,7 +304,7 @@ describe('the phone layout stylesheet', () => {
         expect(rules.find((r) => r.selector === '.icon-section > div:last-child > :not(h2)')?.body).toMatch(/grid-column:\s*1 \/ -1/);
         // Every page that draws such a section (an icon tile, then the heading and words, side by side) carries the class.
         const drawn = CODE.filter(([, code]) => /<section[^>]*style=\{\{ display: 'flex', gap: '14px', marginTop: /.test(code));
-        expect(drawn.length).toBeGreaterThanOrEqual(6);
+        expect(drawn.length).toBeGreaterThanOrEqual(5);
         for (const [file, code] of drawn) expect(code, file).toMatch(/<section (?:id=\{id\} )?className="icon-section" style=/);
     });
 

@@ -29,6 +29,10 @@
  *     every cited figure with its source and date in the phone-stacked
  *     table, the correction and press addresses, the related policy links in
  *     their order, and a large icon (no picture) leading the hero.
+ *  7. /ai-apps, rendered: one H1 and its headings at their levels, every
+ *     section id links point at, the connector URL in both connect steps,
+ *     every permission, prompt and tool (with its sign-in answer), the
+ *     settings, privacy and support links, and two jumps that land.
  * Every page paints each band on a ground of its own beside its neighbours,
  * with one berry band at most, and its last band runs under the footer.
  */
@@ -62,6 +66,9 @@ import { ALL_REPORTS } from '@/lib/reports/editions';
 import { NP_PAY_CSV_PATH } from '@/lib/reports/np-pay-model';
 import { logger } from '@/lib/logger';
 import EditorialPolicyPage from '@/app/editorial-policy/page';
+import AiAppsPage from '@/app/ai-apps/page';
+import { SCOPE_PERMISSIONS, resourceUrl } from '@/lib/mcp/oauth/config';
+import { CANDIDATE_ENDPOINT } from '@/lib/mcp/endpoints/candidate';
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
 
@@ -81,6 +88,7 @@ const STYLED_FILES = [
     'app/testimonials/page.tsx',
     'app/press/page.tsx',
     'app/editorial-policy/page.tsx',
+    'app/ai-apps/page.tsx',
 ] as const;
 
 /** The trust pages that lead with TrustHero, by route. */
@@ -89,6 +97,7 @@ const HERO_PAGES: [route: string, file: string][] = [
     ['/testimonials', 'app/testimonials/page.tsx'],
     ['/press', 'app/press/page.tsx'],
     ['/editorial-policy', 'app/editorial-policy/page.tsx'],
+    ['/ai-apps', 'app/ai-apps/page.tsx'],
 ];
 
 const decode = (s: string) =>
@@ -542,5 +551,79 @@ describe('/editorial-policy', () => {
 
     it('paints each band on a ground of its own, one berry band, the last under the footer', () => {
         expectBands(html);
+    });
+});
+
+describe('/ai-apps', () => {
+    const html = renderToStaticMarkup(createElement(AiAppsPage) as ReactElement);
+
+    it('keeps one H1, its headings at their levels and every section id', () => {
+        expect(headings(html, 1)).toEqual([`${brand.name} in Claude and ChatGPT`]);
+        expect(headings(html, 2)).toEqual([
+            'What it does',
+            'Connect in Claude',
+            'Connect in ChatGPT',
+            'Signing in',
+            'Applying',
+            'Example prompts',
+            'Tools',
+            'Privacy',
+            'Support',
+        ]);
+        expect(headings(html, 3)).toEqual([]);
+        for (const id of ['what-it-does', 'connect-claude', 'connect-chatgpt', 'sign-in', 'applying', 'examples', 'tools', 'privacy', 'support']) {
+            expect(html.split(`<section id="${id}"`).length - 1, id).toBe(1);
+        }
+    });
+
+    it('jumps only to places on the page', () => {
+        const jumps = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+        expect(jumps).toEqual(['connect-claude', 'connect-chatgpt']);
+        for (const id of jumps) expect(html).toContain(`id="${id}"`);
+    });
+
+    it('gives the connector URL in both connect steps', () => {
+        const urls = [...html.matchAll(/<code class="ai-url">([\s\S]*?)<\/code>/g)].map((m) => decode(m[1]));
+        expect(urls).toEqual([resourceUrl('candidate'), resourceUrl('candidate')]);
+        const claude = /<section id="connect-claude"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+        const chatgpt = /<section id="connect-chatgpt"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+        expect(text(claude)).toContain('a custom connector in Claude with this URL:');
+        expect(text(chatgpt)).toContain('ChatGPT plans that allow custom MCP servers can');
+    });
+
+    it('lists every permission, prompt and tool, each tool with its sign-in answer', () => {
+        const ticks = /<ul class="ai-ticks">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+        expect([...ticks.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1]))).toEqual(SCOPE_PERMISSIONS.candidate.map((line) => `${line}.`));
+        const prompts = /<ul class="ai-prompts">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+        expect([...prompts.matchAll(/<li\b/g)].length).toBe(5);
+        const table = /<table class="phone-stack ai-table">([\s\S]*?)<\/table>/.exec(html)?.[1] ?? '';
+        const rows = [...table.matchAll(/<tr><td class="ai-tool">([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><td data-label="Sign-in">([\s\S]*?)<\/td><\/tr>/g)].map((m) => [
+            text(m[1]),
+            text(m[2]),
+            text(m[3]),
+        ]);
+        expect(rows).toEqual(CANDIDATE_ENDPOINT.tools.map((tool) => [tool.name, tool.title, tool.auth === 'required' ? 'Yes' : 'No']));
+    });
+
+    it('keeps the settings, privacy and support links', () => {
+        expect(html).toContain('href="/settings?tab=account"');
+        expect(html).toContain('href="/privacy#ai-apps"');
+        const support = /<section id="support"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+        for (const address of [brand.email.support, brand.email.privacy, brand.email.security]) {
+            expect(support).toContain(`href="mailto:${address}"`);
+        }
+    });
+
+    it('leads with the apply drawing in a pulled hero', () => {
+        expect(html).toContain('<section class="trh trh--pulled" aria-labelledby="ai-apps-heading">');
+        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(wall).toContain('src="/images/berry/steps/seeker-step3-v2.webp"');
+        expect(wall).toContain('data-priority="yes"');
+    });
+
+    it('paints each band on a ground of its own, one berry band, the last under the footer', () => {
+        expectBands(html);
+        const list = bands(html);
+        expect(list[list.length - 1]).toContain('tr-g-berry');
     });
 });
