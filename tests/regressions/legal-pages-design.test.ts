@@ -28,6 +28,7 @@ const PAGES = [
     'app/security/page.tsx',
     'app/sub-processors/page.tsx',
     'app/do-not-sell/page.tsx',
+    'app/data-request/page.tsx',
 ] as const;
 
 const kit = read('components/legal/LegalKit.tsx');
@@ -150,7 +151,15 @@ describe('legal pages: one reading style', () => {
         expect(css).toMatch(/@media print \{[^@]*animation: none/);
     });
 
-    it('restyles the opt-out without touching what it does', () => {
+    it('restyles the two forms without touching what they do or send', () => {
+        const request = read('app/data-request/page.tsx');
+        expect(request).toContain('<form onSubmit={onSubmit} className="lg-form">');
+        expect(request).toContain("fetch('/api/data-request', {");
+        for (const name of ['email', 'fullName', 'type', 'jurisdiction', 'description']) {
+            expect(request, name).toContain(`name="${name}"`);
+        }
+        expect(request).toContain('readOnly={!!authEmail}');
+        expect(request).toContain('disabled={submitting}');
         const optOut = read('app/do-not-sell/page.tsx');
         expect(optOut).toContain('onClick={handleOptOut}');
         expect(optOut).toMatch(/denyAllConsent\(\);\s*updateConsentByCategories\(ALL_DENIED\);\s*await setConsentCategories\(ALL_DENIED\);\s*setOptedOut\(true\);/);
