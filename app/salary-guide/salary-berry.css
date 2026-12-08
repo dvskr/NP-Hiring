@@ -416,6 +416,41 @@ a:focus-visible > .slr-go { background: #B8185F; color: #FFFFFF; transform: rota
 }
 .slr-mat .bi { width: 66%; height: 66%; }
 
+/* ── Entrances (berry-reveal.tsx): only on a screen, with scripts on, for
+   those who allow motion; anywhere else every part is at rest. Until its
+   group scrolls into view a part waits at its start (words a few pixels low
+   and clear, a bar at no length); then the group's direct parts play in
+   turn, 0.08s apart (page-stagger), a part inside a plain wrapper one step
+   after the one before it, and a bar takes its row's turn (cards-bars). The
+   fill runs backwards only, so a part's own hover still moves it after. ── */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-reveal-group]:not([data-shown]) [data-reveal='rise'] { opacity: 0; transform: translateY(16px); }
+    [data-reveal-group]:not([data-shown]) [data-reveal='grow'] { transform: scaleX(0); }
+    [data-reveal-group][data-shown] [data-reveal] {
+        animation: slr-reveal-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        animation-delay: calc(0.04s + (var(--reveal-i, 0) + var(--reveal-j, 0)) * 0.08s);
+    }
+    [data-reveal-group][data-shown] [data-reveal='grow'] { animation-name: slr-reveal-grow; animation-duration: 0.8s; }
+    [data-reveal-group] > :nth-child(2) { --reveal-i: 1; }
+    [data-reveal-group] > :nth-child(3) { --reveal-i: 2; }
+    [data-reveal-group] > :nth-child(4) { --reveal-i: 3; }
+    [data-reveal-group] > :nth-child(5) { --reveal-i: 4; }
+    [data-reveal-group] > :nth-child(6) { --reveal-i: 5; }
+    [data-reveal-group] > :nth-child(7) { --reveal-i: 6; }
+    [data-reveal-group] > :nth-child(8) { --reveal-i: 7; }
+    [data-reveal-group] > :nth-child(9) { --reveal-i: 8; }
+    [data-reveal-group] > :nth-child(10) { --reveal-i: 9; }
+    [data-reveal-group] > :nth-child(n + 11) { --reveal-i: 10; }
+    [data-reveal-group] > :not([data-reveal]) > :nth-child(2) { --reveal-j: 1; }
+    [data-reveal-group] > :not([data-reveal]) > :nth-child(n + 3) { --reveal-j: 2; }
+}
+@keyframes slr-reveal-rise {
+    from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes slr-reveal-grow {
+    from { transform: scaleX(0); }
+}
+
 /* ── Phone ── */
 @media (max-width: 760px) {
     .slr-faq-item summary { min-height: 62px; gap: 14px; padding: 12px 0; font-size: 18px; }
