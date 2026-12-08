@@ -12,6 +12,25 @@
   margin: 0 auto;
 }
 
+/* The page is as tall as the main column's own minimum on the alert routes
+   (min-h-screen, components/MainContent.tsx), and the blush list band takes
+   what the title band leaves, so no cream is left between the list and the
+   footer. The band runs on under the footer's rounded corners, as the home
+   page's last band does (--site-footer-pull, components/Footer.tsx): the
+   footer rises 48px, the band pads by as much. */
+.jm-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.jm-page > .ja-band {
+  flex: 1 0 auto;
+  padding-bottom: calc(var(--be-band-pad-y) + 48px);
+}
+:root:has(.jm-page) {
+  --site-footer-pull: -48px;
+}
+
 /* ── The title band: the H1 and a small true arch holding the bell ── */
 .jm-head {
   background: var(--be-cream);
@@ -301,7 +320,8 @@
   outline-offset: 3px;
 }
 
-/* ── No alerts yet: the clay bell as it is, on a white card ── */
+/* ── No alerts yet, and signed out: a white card, centred. The empty one
+   holds the clay bell as it is ── */
 .jm-empty {
   display: grid;
   justify-items: center;
@@ -322,6 +342,29 @@
   font-size: clamp(30px, 3vw, 44px);
   line-height: 1.05;
   letter-spacing: -0.02em;
+  color: var(--be-ink);
+}
+/* Signed out, the bell stands on a blush disc, as on each alert card, and
+   the page's sentence is the card's heading, in plum ink on the white card,
+   a step smaller than "No alerts yet" because it is a whole sentence. */
+.jm-signin__mat {
+  --bi-wash: #FFFFFF;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--be-blush);
+}
+.jm-signin__title {
+  max-width: 16em;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
   color: var(--be-ink);
 }
 

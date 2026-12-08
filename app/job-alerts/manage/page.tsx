@@ -5,7 +5,7 @@ import { brand } from '@/config/brand';
 import { alertResultCopy } from '@/lib/job-alerts/alert-result-copy';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Bell, Plus, Trash2, Pause, Play, Clock, Calendar, X, Loader2, CheckCircle, AlertCircle, ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
+import { Bell, Plus, Trash2, Pause, Play, Clock, Calendar, X, Loader2, CheckCircle, AlertCircle, ArrowLeft, ArrowUpRight, Check, LogIn } from 'lucide-react';
 import BerryIconSvg from '@/components/berry/BerryIconSvg';
 import { bell } from '@/components/berry/icons/core';
 import { SALARY_FILTER_BUCKETS } from '@/config/niche/stats';
@@ -54,6 +54,8 @@ const US_STATES = [
 ];
 const WORK_MODES = ['Remote', 'Hybrid', 'In-Person'];
 const JOB_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Per Diem'];
+/** The login page reads ?redirectTo= (components/auth/LoginContent.tsx) and returns here after sign in. */
+const SIGN_IN_HREF = '/login?redirectTo=/job-alerts/manage';
 
 /* ═══════════════════════════════════════════
    HELPERS
@@ -95,6 +97,9 @@ function ManageAlertsContent() {
   const [alerts, setAlerts] = useState<JobAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // No link token, no address and no session: the page asks the reader to
+  // sign in, in a card of its own, rather than showing an empty list.
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [userEmail, setUserEmail] = useState<string>('');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -126,6 +131,7 @@ function ManageAlertsContent() {
     try {
       if (!options?.silent) setLoading(true);
       setError(null);
+      setNeedsSignIn(false);
 
       let response;
       let resolvedEmail = emailParam || '';
@@ -150,7 +156,7 @@ function ManageAlertsContent() {
           // Not logged in
         }
         if (!response) {
-          setError('Please sign in to manage your alerts.');
+          setNeedsSignIn(true);
           setLoading(false);
           return;
         }
@@ -290,22 +296,26 @@ function ManageAlertsContent() {
     <div className="ja-band ja-band--blush">
       <div className="ja-wrap">
         <div className="jm-col">
-          {/* ═══ The count, and the button that opens the form ═══ */}
-          <div className="jm-bar">
-            <p className="jm-bar__count">
-              {activeCount} active alert{activeCount !== 1 ? 's' : ''}
-              {userEmail && <span> · {userEmail}</span>}
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowCreate(!showCreate)}
-              aria-expanded={showCreate}
-              className={showCreate ? 'clay-create-btn ja-btn ja-btn--quiet' : 'clay-create-btn ja-btn ja-btn--berry'}
-            >
-              {showCreate ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
-              {showCreate ? 'Cancel' : 'New Alert'}
-            </button>
-          </div>
+          {/* ═══ The count, and the button that opens the form. Signed out
+              there is nothing to count, and a new alert needs the address
+              signing in gives, so the sign in card stands alone. ═══ */}
+          {!needsSignIn && (
+            <div className="jm-bar">
+              <p className="jm-bar__count">
+                {activeCount} active alert{activeCount !== 1 ? 's' : ''}
+                {userEmail && <span> · {userEmail}</span>}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowCreate(!showCreate)}
+                aria-expanded={showCreate}
+                className={showCreate ? 'clay-create-btn ja-btn ja-btn--quiet' : 'clay-create-btn ja-btn ja-btn--berry'}
+              >
+                {showCreate ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                {showCreate ? 'Cancel' : 'New Alert'}
+              </button>
+            </div>
+          )}
 
           {/* ═══ Create Form (collapsible) ═══ */}
           {showCreate && (
@@ -339,7 +349,7 @@ function ManageAlertsContent() {
                     onChange={e => setNewKeyword(e.target.value)}
                     maxLength={100}
                     placeholder={`Any ${brand.niche.short} role`}
-                    className="ja-input"
+                    className="ja-input be-input"
                   />
                   <datalist id="new-alert-specialty-options">
                     {ALERT_KEYWORD_SUGGESTIONS.map(suggestion => (
@@ -353,7 +363,7 @@ function ManageAlertsContent() {
                   <label htmlFor="new-alert-location" className="ja-label">
                     Location
                   </label>
-                  <select id="new-alert-location" value={newLocation} onChange={e => setNewLocation(e.target.value)} className="ja-input ja-select">
+                  <select id="new-alert-location" value={newLocation} onChange={e => setNewLocation(e.target.value)} className="ja-input ja-select be-input">
                     <option value="">Any Location</option>
                     <optgroup label="Work Arrangement">
                       <option value="Remote">Remote Only</option>
@@ -369,7 +379,7 @@ function ManageAlertsContent() {
                   <label htmlFor="new-alert-mode" className="ja-label">
                     Work Mode
                   </label>
-                  <select id="new-alert-mode" value={newMode} onChange={e => setNewMode(e.target.value)} className="ja-input ja-select">
+                  <select id="new-alert-mode" value={newMode} onChange={e => setNewMode(e.target.value)} className="ja-input ja-select be-input">
                     <option value="">Any Mode</option>
                     {WORK_MODES.map(m => <option key={m} value={m}>{m}</option>)}
                   </select>
@@ -380,7 +390,7 @@ function ManageAlertsContent() {
                   <label htmlFor="new-alert-job-type" className="ja-label">
                     Job Type
                   </label>
-                  <select id="new-alert-job-type" value={newJobType} onChange={e => setNewJobType(e.target.value)} className="ja-input ja-select">
+                  <select id="new-alert-job-type" value={newJobType} onChange={e => setNewJobType(e.target.value)} className="ja-input ja-select be-input">
                     <option value="">Any Type</option>
                     {JOB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
@@ -401,7 +411,7 @@ function ManageAlertsContent() {
                     id="new-alert-min-salary"
                     value={newMinSalary}
                     onChange={e => setNewMinSalary(e.target.value)}
-                    className="ja-input ja-select"
+                    className="ja-input ja-select be-input"
                   >
                     <option value="">Any Salary</option>
                     {SALARY_FILTER_BUCKETS.map(bucket => (
@@ -421,7 +431,7 @@ function ManageAlertsContent() {
                     id="new-alert-min-years"
                     value={newMinYears}
                     onChange={e => setNewMinYears(e.target.value)}
-                    className="ja-input ja-select"
+                    className="ja-input ja-select be-input"
                   >
                     <option value="">Any experience level</option>
                     {EXPERIENCE_FILTER_BUCKETS.map(years => (
@@ -507,8 +517,24 @@ function ManageAlertsContent() {
           {/* ═══ Loading: still blocks, no shimmer ═══ */}
           {loading && <SkeletonList />}
 
+          {/* ═══ Signed out: the empty state's white card, the bell on a
+              blush disc as the alert cards carry it, the page's own sentence
+              as the card's heading (no new words), and the way in, which
+              returns here ═══ */}
+          {!loading && needsSignIn && (
+            <section className="ja-card jm-empty" aria-labelledby="jm-signin-title">
+              <span className="jm-signin__mat" aria-hidden="true">
+                <BerryIconSvg size={56}>{bell}</BerryIconSvg>
+              </span>
+              <h2 id="jm-signin-title" className="jm-signin__title">Please sign in to manage your alerts.</h2>
+              <Link href={SIGN_IN_HREF} className="ja-btn ja-btn--berry">
+                <LogIn size={18} aria-hidden="true" /> Sign in
+              </Link>
+            </section>
+          )}
+
           {/* ═══ Empty State ═══ */}
-          {!loading && alerts.length === 0 && !error && (
+          {!loading && alerts.length === 0 && !error && !needsSignIn && (
             <div className="ja-card jm-empty">
               {/* The clay bell is placed as it is (owner rule: clay stays) and
                   served raw until its srcSet ladder is wired (PENDING_WIRING
@@ -717,7 +743,7 @@ function LoadingFallback() {
 
 export default function ManageAlertsPage() {
   return (
-    <div className="ja-page">
+    <div className="ja-page jm-page">
       <ManageHeader />
       <Suspense fallback={<LoadingFallback />}>
         <ManageAlertsContent />

@@ -271,7 +271,7 @@ function JobAlertsContent() {
                 placeholder="you@example.com"
                 aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? 'alert-email-error' : undefined}
-                className="ja-input"
+                className="ja-input be-input"
               />
               {emailError && (
                 <p id="alert-email-error" role="alert" className="ja-field__error">
@@ -305,7 +305,7 @@ function JobAlertsContent() {
                 onChange={(e) => setKeyword(e.target.value)}
                 maxLength={100}
                 placeholder={ALERT_KEYWORD_PLACEHOLDER}
-                className="ja-input"
+                className="ja-input be-input"
               />
               <datalist id="alert-specialty-options">
                 {ALERT_KEYWORD_SUGGESTIONS.map((suggestion) => (
@@ -323,7 +323,7 @@ function JobAlertsContent() {
                 id="alert-location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="ja-input ja-select"
+                className="ja-input ja-select be-input"
               >
                 <option value="">Any Location</option>
                 {/* City-level pages link here with `?location=Sacramento, CA`,
@@ -357,7 +357,7 @@ function JobAlertsContent() {
                 id="alert-mode"
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
-                className="ja-input ja-select"
+                className="ja-input ja-select be-input"
               >
                 <option value="">Any Work Mode</option>
                 {WORK_MODES.map((workMode) => (
@@ -375,7 +375,7 @@ function JobAlertsContent() {
                 id="alert-job-type"
                 value={jobType}
                 onChange={(e) => setJobType(e.target.value)}
-                className="ja-input ja-select"
+                className="ja-input ja-select be-input"
               >
                 <option value="">Any Job Type</option>
                 {JOB_TYPES.map((type) => (
@@ -416,7 +416,7 @@ function JobAlertsContent() {
                 id="alert-min-years"
                 value={minYears}
                 onChange={(e) => setMinYears(e.target.value)}
-                className="ja-input ja-select"
+                className="ja-input ja-select be-input"
               >
                 <option value="">Any experience level</option>
                 {EXPERIENCE_FILTER_BUCKETS.map((years) => (
@@ -442,7 +442,7 @@ function JobAlertsContent() {
                 id="alert-min-salary"
                 value={minSalary}
                 onChange={(e) => setMinSalary(e.target.value)}
-                className="ja-input ja-select"
+                className="ja-input ja-select be-input"
               >
                 <option value="">Any Salary</option>
                 {SALARY_FILTER_BUCKETS.map((bucket) => (

@@ -44,10 +44,12 @@ export const metadata: Metadata = {
  * The colours a comparison cell carries in its own style attribute, so the
  * rendered table can be checked for AA contrast without its stylesheet
  * (tests/regressions/seeker-comparison-table.test.ts). The competitor
- * headings sit on the cream table head; "Limited" sits on a white row.
+ * headings sit on the cream table head. "Limited" is the muted plum on an
+ * apricot pill (.sk-limited), as /for-employers prints it: the amber it used
+ * to wear is not a Berry colour.
  */
 const COMPETITOR_HEAD_COLOUR = '#6B4655';
-const LIMITED_COLOUR = '#B45309';
+const LIMITED_COLOUR = '#6B4655';
 
 /**
  * One comparison mark, as the audited /for-employers table renders it. D25
@@ -244,7 +246,7 @@ export default async function ForJobSeekersPage() {
                   name="q"
                   aria-label="Job title, specialty or keyword"
                   placeholder="Job title, specialty or keyword"
-                  className="sk-search__input"
+                  className="sk-search__input be-input"
                 />
               </div>
               <div className="sk-search__field sk-search__field--place">
@@ -254,7 +256,7 @@ export default async function ForJobSeekersPage() {
                   name="location"
                   aria-label="City or state"
                   placeholder="City or state"
-                  className="sk-search__input"
+                  className="sk-search__input be-input"
                 />
               </div>
               <button type="submit" className="sk-search__go">
@@ -333,7 +335,11 @@ export default async function ForJobSeekersPage() {
 
             <WaveCell className="sk-cell sk-cell--salary" step={1}>
               <div className="sk-card sk-tile sk-tile--side sk-tile--leaf">
-                <BerryIcon name="pay-transparency" size={96} />
+                {/* The banknote and the bell are wider than their wash, so on
+                    a tinted tile they sit on a white disc, as the gift does. */}
+                <span className="sk-tile__disc">
+                  <BerryIcon name="pay-transparency" size={72} />
+                </span>
                 <div className="sk-tile__words">
                   <h3 className="sk-tile__title">Salary Transparency</h3>
                   <p className="sk-tile__text">
@@ -351,7 +357,9 @@ export default async function ForJobSeekersPage() {
 
             <WaveCell className="sk-cell sk-cell--alerts" step={2}>
               <div className="sk-card sk-tile sk-tile--side sk-tile--apricot">
-                <BerryIcon name="bell" size={72} />
+                <span className="sk-tile__disc">
+                  <BerryIcon name="bell" size={72} />
+                </span>
                 <div className="sk-tile__words">
                   <h3 className="sk-tile__title">Daily Job Alerts</h3>
                   <p className="sk-tile__text">New jobs matching your criteria, delivered to your inbox daily.</p>

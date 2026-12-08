@@ -390,16 +390,19 @@
   min-width: 0;
   padding: 0 8px 0 16px;
 }
+/* A third of the room: "City or state" is about half as long as the query's
+   placeholder, so both fit once the bar is about 610px wide. */
 .sk-search__field--place {
-  flex-grow: 0.45;
+  flex-grow: 0.5;
   border-left: 1px solid var(--be-hairline);
 }
 .sk-search__icon {
   flex-shrink: 0;
   color: var(--be-berry);
 }
-/* Three classes: outranks the site-wide text input rule in globals.css, which
-   would paint its own grey-green box inside the bar. */
+/* The inputs carry .be-input, so the site-wide field rule in globals.css
+   (INPUT STANDARDIZATION: a grey-green box, its own focus ring and
+   placeholder colour) leaves them to these rules. */
 .sk-search .sk-search__field .sk-search__input {
   flex: 1 1 auto;
   min-width: 0;
@@ -537,9 +540,12 @@
   justify-content: space-between;
   gap: clamp(26px, 2.6vw, 44px);
 }
+/* flex: none: in a row (the lead tile under 1024px) the mat would otherwise
+   shrink below its icon, and the map would spill past it. */
 .sk-tile__mat {
   display: grid;
   place-items: center;
+  flex: none;
   width: clamp(150px, 13vw, 210px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -582,7 +588,11 @@
   align-items: center;
   gap: clamp(18px, 2.6vw, 44px);
 }
-.sk-free__mat {
+/* The white disc an icon sits on in a tinted tile: the gift here, and the
+   banknote and the bell (.sk-tile__disc), whose drawings are wider than
+   their own wash. */
+.sk-free__mat,
+.sk-tile__disc {
   display: grid;
   place-items: center;
   flex: none;
@@ -671,7 +681,8 @@
     height: 52px;
   }
   .sk-tile__mat,
-  .sk-free__mat {
+  .sk-free__mat,
+  .sk-tile__disc {
     width: 72px;
   }
   .sk-free {
@@ -682,21 +693,28 @@
     width: 100%;
   }
 }
-@media (max-width: 639px) {
+/* Where the words column is narrower than about 610px (a small tablet, and
+   1024 to 1299px, where the column shares the row with the wall), one line
+   would clip both placeholders: the button takes a row of its own under the
+   two fields, as the home page's bar does under 960px. On a phone the two
+   fields stack too. */
+@media (max-width: 679px), (min-width: 1024px) and (max-width: 1299px) {
   .sk-search {
     flex-wrap: wrap;
     border-radius: 28px;
     padding: 8px;
   }
+  .sk-search__go {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 639px) {
   .sk-search__field {
     flex: 1 1 100%;
   }
   .sk-search__field--place {
     border-left: none;
     border-top: 1px solid var(--be-hairline);
-  }
-  .sk-search__go {
-    flex: 1 1 100%;
   }
 }
 

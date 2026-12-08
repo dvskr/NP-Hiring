@@ -1591,7 +1591,7 @@ test.describe('email retention: unsubscribe tokens and preferences', () => {
 
     await page.goto('/unsubscribe');
     await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
-    await expect(page.getByText('No unsubscribe token was provided.')).toBeVisible();
+    await expect(page.getByText('This unsubscribe link is incomplete. Please use the link in your email.')).toBeVisible();
     await page.goto('/unsubscribe?token=bogus-token');
     await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
     expect((await db.getEmailLead(seekerEmail))?.isSubscribed, 'bogus token touches nothing').toBe(true);

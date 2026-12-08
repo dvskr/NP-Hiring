@@ -246,7 +246,14 @@
 .sk-no {
   color: #A3818F;
 }
+/* "Limited" as /for-employers prints it: muted plum on an apricot pill. The
+   colour is also in the cell's style attribute (page.tsx), where the
+   comparison test reads it. */
 .sk-limited {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--be-apricot);
   font-size: 12.5px;
   font-weight: 700;
 }

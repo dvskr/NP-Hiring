@@ -387,6 +387,15 @@
   outline: 3px solid var(--be-berry);
   outline-offset: 3px;
 }
+/* Two to a row, the check stands beside a 50px select, and its words take
+   two lines there. Tighter lines keep it as tall as the select instead of
+   12px taller. On a phone the form is one column, so it keeps its room. */
+@media (min-width: 761px) {
+  .ja-check {
+    padding-block: 4px;
+    line-height: 1.25;
+  }
+}
 
 /* The digest choice: two pills, the chosen one berry with a white tick. */
 .ja-digest {

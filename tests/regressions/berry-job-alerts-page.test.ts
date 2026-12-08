@@ -193,6 +193,12 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
         expect(contrast(edge, '#FFFFFF'), edge).toBeGreaterThanOrEqual(3);
         const placeholder = rule(css, '.ja-input::placeholder').get('color') ?? '';
         expect(contrast(placeholder, '#FFFFFF'), placeholder).toBeGreaterThanOrEqual(4.5);
+        // Every field carries be-input, so the site-wide field rules in
+        // app/globals.css (a grey-green box, a slate text colour) leave it to
+        // alerts.css, which sets its own ink (fix pass, 2026-12-08).
+        expect(tsx.match(/className="ja-input( ja-select)? be-input"/g)).toHaveLength(7);
+        expect(tsx).not.toMatch(/className="ja-input( ja-select)?"/);
+        expect(rule(css, '.ja-input').get('color')).toBe('var(--be-ink)');
     });
 
     it('stops its motion when reduced motion is asked for, and in print', () => {
@@ -272,6 +278,40 @@ describe('/job-alerts/manage in Berry Editorial (enhancement pass)', () => {
         expect(tsx).toContain('className="alerts-digest ja-digest"');
     });
 
+    it('asks a signed out reader to sign in, in a card of its own that returns here', () => {
+        // The sentence the journey reads stays word for word, now the heading
+        // of a white card (no new words), with a way to the login page that
+        // brings the reader back (fix pass, 2026-12-08).
+        expect(tsx).toContain("const SIGN_IN_HREF = '/login?redirectTo=/job-alerts/manage';");
+        const card = tsx.slice(tsx.indexOf('{!loading && needsSignIn && ('), tsx.indexOf('{!loading && alerts.length === 0'));
+        expect(card).toContain('<section className="ja-card jm-empty" aria-labelledby="jm-signin-title">');
+        expect(card).toContain('<h2 id="jm-signin-title" className="jm-signin__title">Please sign in to manage your alerts.</h2>');
+        expect(card.match(/<h2\b/g)).toHaveLength(1);
+        expect(card).toMatch(/<Link href=\{SIGN_IN_HREF\} className="ja-btn ja-btn--berry">/);
+        // Signed out there is nothing to count, a new alert needs the address
+        // signing in gives, and the list is not empty but unknown.
+        expect(tsx).toMatch(/\{!needsSignIn && \(\s*<div className="jm-bar">/);
+        expect(tsx).toContain('{!loading && alerts.length === 0 && !error && !needsSignIn && (');
+        expect(tsx).not.toContain("setError('Please sign in to manage your alerts.')");
+        const text = hex(rule(css, '.jm-signin__title').get('color'));
+        expect(contrast(text, hex('var(--be-paper)'))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('runs its blush band down to the footer', () => {
+        // The page is as tall as the main column's minimum (min-h-screen on
+        // the alert routes), the band takes what the title leaves, and the
+        // footer rises over its foot as it does on the home page.
+        expect(tsx).toContain('<div className="ja-page jm-page">');
+        const page = rule(css, '.jm-page');
+        expect(page.get('display')).toBe('flex');
+        expect(page.get('flex-direction')).toBe('column');
+        expect(page.get('min-height')).toBe('100vh');
+        const band = rule(css, '.jm-page > .ja-band');
+        expect(band.get('flex')).toBe('1 0 auto');
+        expect(band.get('padding-bottom')).toBe('calc(var(--be-band-pad-y) + 48px)');
+        expect(rule(css, ':root:has(.jm-page)').get('--site-footer-pull')).toBe('-48px');
+    });
+
     it('sets a paused alert aside without fading its words', () => {
         expect(tsx).toContain("data-paused={isWithdrawn ? '' : undefined}");
         expect(tsx).not.toMatch(/opacity:\s*isWithdrawn/);
@@ -292,8 +332,10 @@ describe('/job-alerts/manage in Berry Editorial (enhancement pass)', () => {
             .map(([s]) => s)
             .join(',');
         for (const name of ['.jm-freq__opt:focus-visible', '.jm-act:focus-visible']) expect(ringed, name).toContain(name);
-        // Its fields are the shared ones, ringed in alerts.css.
-        expect(tsx.match(/className="ja-input( ja-select)?"/g)).toHaveLength(6);
+        // Its fields are the shared ones, ringed in alerts.css, and each
+        // carries be-input so the site-wide field rules leave it alone.
+        expect(tsx.match(/className="ja-input( ja-select)? be-input"/g)).toHaveLength(6);
+        expect(tsx).not.toMatch(/className="ja-input( ja-select)?"/);
         expect(tsx).toMatch(/<label htmlFor="new-alert-new-grad" className="ja-check">\s*<input\s+id="new-alert-new-grad"\s+type="checkbox"/);
     });
 
@@ -369,12 +411,33 @@ describe('the alert and email pages\' letter in Berry Editorial (enhancement pas
         expect(tsx).toContain("import './alerts.css';");
         expect(tsx).toContain("import './letter.css';");
         expect(tsx).not.toMatch(/'use client'|use(?:State|Effect|SearchParams|Router)\b/);
-        expect(tsx).toContain('<div className="ja-page jl-band">');
+        expect(tsx).toContain("<div className={pulled ? 'ja-page jl-band jl-band--pulled' : 'ja-page jl-band'}>");
         expect(tsx).toMatch(/`ja-card jl-letter \$\{className\}` : 'ja-card jl-letter'/);
         const band = rule(css, '.jl-band');
         expect(band.get('background')).toBe('var(--be-blush)');
         expect(band.get('padding')).toBe('var(--be-band-pad-y) var(--be-band-gutter)');
         expect(rule(base, '.ja-card').get('background')).toBe('var(--be-paper)');
+    });
+
+    it('runs its band from under the header down to the footer', () => {
+        // As tall as the main column's minimum, so no cream is left above the
+        // footer, and the footer rises over its foot as on the home page
+        // (fix pass, 2026-12-08).
+        const band = rule(css, '.jl-band');
+        expect(band.get('min-height')).toBe('100vh');
+        expect(band.get('padding-bottom')).toBe('calc(var(--be-band-pad-y) + 48px)');
+        expect(rule(css, ':root:has(.jl-band)').get('--site-footer-pull')).toBe('-48px');
+        // A route with the main column's default 64px top padding pulls the
+        // band up by it; the alert routes have none, so they do not.
+        expect(rule(css, '.jl-band--pulled').get('margin-top')).toBe('-64px');
+        expect(readCode('components/MainContent.tsx')).toContain("let className = 'pt-16 pb-20 md:pb-0';");
+        for (const path of [EMAIL_PREFS, UNSUB]) {
+            const page = readCode(path);
+            const letters = page.match(/<Letter\b/g) ?? [];
+            expect(letters.length, path).toBeGreaterThan(0);
+            expect(page.match(/<Letter\s+pulled\s/g), path).toHaveLength(letters.length);
+        }
+        for (const path of [ALERT_UNSUB, ALERT_CONFIRMED]) expect(readCode(path), path).not.toMatch(/<Letter\s+pulled\b/);
     });
 
     it('stands the state\'s drawing in a true arch beside the heading, as decoration', () => {

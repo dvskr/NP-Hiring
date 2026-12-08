@@ -179,6 +179,13 @@ async function renderPage(): Promise<string> {
 
 const MARK_BY_TEXT: Readonly<Record<string, Mark>> = { Included: true, 'Not offered': false, Limited: 'partial' };
 
+/**
+ * "Limited" in the muted plum on an apricot pill, as /for-employers prints it
+ * (Berry Editorial fix pass, 2026-12-08). It wore amber #B45309 before, which
+ * is not a Berry colour.
+ */
+const LIMITED_INK = '#6B4655';
+
 interface RenderedTable {
     count: number;
     html: string;
@@ -347,7 +354,7 @@ describe('D25: /for-job-seekers renders the rows with the audited markup', () =>
         expect(table.cellHtml).toHaveLength(SEEKER_COMPARISON_ROWS.length * 3);
         for (const cell of table.cellHtml) {
             if (textOf(cell) === 'Limited') {
-                expect(cell).toContain('color:#B45309');
+                expect(cell).toContain(`color:${LIMITED_INK}`);
                 continue;
             }
             // The icon is decorative; the meaning is in the sr-only text.
@@ -372,6 +379,13 @@ describe('D25: /for-job-seekers renders the rows with the audited markup', () =>
         expect(headRule).toMatch(/background:\s*var\(--be-cream\);/);
         expect(contrast(HEAD_INK, cream)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(HEAD_INK, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+        // "Limited" sits on the apricot pill its stylesheet rule draws.
+        const apricot = read('app/globals.css').match(/--be-apricot:\s*(#[0-9A-Fa-f]{6})/)?.[1] ?? '';
+        expect(apricot).toMatch(/^#[0-9A-Fa-f]{6}$/);
+        const limitedRule = read('app/for-job-seekers/seeker-sections.css').match(/\.sk-limited \{([^}]*)\}/)?.[1] ?? '';
+        expect(limitedRule).toMatch(/background:\s*var\(--be-apricot\);/);
+        expect(contrast(LIMITED_INK, apricot)).toBeGreaterThanOrEqual(4.5);
+        expect(table.html).not.toMatch(/#B45309/i);
         expect(table.html.match(/<th scope="row"/g) ?? []).toHaveLength(SEEKER_COMPARISON_ROWS.length);
         expect(html).toContain('<div style="overflow-x:auto"><table');
         // The old markup printed "Partial" in #F59E0B and greys in #94A3B8.

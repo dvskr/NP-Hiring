@@ -25,7 +25,9 @@ function UnsubscribeContent() {
             // If no token, show error immediately
             if (!token) {
                 setLoading(false);
-                setError('No unsubscribe token was provided.');
+                // Plain words, as /job-alerts/unsubscribe says it: a reader
+                // has no idea what a token is.
+                setError('This unsubscribe link is incomplete. Please use the link in your email.');
                 return;
             }
 
@@ -98,6 +100,7 @@ function UnsubscribeContent() {
     // each state is the H2 under it.
     return (
         <Letter
+            pulled
             tone={tone}
             art={<BerryIconSvg size={72}>{drawing}</BerryIconSvg>}
             heading={<h1 className="jl-letterhead">{brand.name}</h1>}
@@ -195,6 +198,7 @@ function UnsubscribeContent() {
 function WaitLetter() {
     return (
         <Letter
+            pulled
             tone="blush"
             art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
             heading={<h1 className="jl-letterhead">{brand.name}</h1>}

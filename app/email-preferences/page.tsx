@@ -180,6 +180,7 @@ function EmailPreferencesContent() {
   if (error && !preferences) {
     return (
       <Letter
+        pulled
         tone="apricot"
         art={<BerryIconSvg size={72}>{question}</BerryIconSvg>}
         heading={<h1 className="jl-h1">Invalid Link</h1>}
@@ -202,6 +203,7 @@ function EmailPreferencesContent() {
   // Main content
   return (
     <Letter
+      pulled
       tone="blush"
       art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
       heading={
@@ -330,6 +332,7 @@ function PrefRow({ id, name, on, disabled, onToggle }: PrefRowProps) {
 function WaitLetter() {
   return (
     <Letter
+      pulled
       tone="blush"
       art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
       heading={

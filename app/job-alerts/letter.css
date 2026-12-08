@@ -8,12 +8,28 @@
    white 8.0 and on cream 7.6, berry on white 6.3, berry hover on white 8.0,
    leaf on cream 5.7. */
 
+/* The band is at least as tall as the screen, the main column's own minimum
+   on the alert routes (min-h-screen, components/MainContent.tsx), so no
+   cream is left between the letter and the footer, and it runs on under the
+   footer's rounded corners, as the home page's last band does
+   (--site-footer-pull, components/Footer.tsx): the footer rises 48px, the
+   band pads by as much. */
 .jl-band {
   display: grid;
   align-content: center;
-  min-height: min(78vh, 900px);
+  min-height: 100vh;
   padding: var(--be-band-pad-y) var(--be-band-gutter);
+  padding-bottom: calc(var(--be-band-pad-y) + 48px);
   background: var(--be-blush);
+}
+:root:has(.jl-band) {
+  --site-footer-pull: -48px;
+}
+/* /email-preferences and /unsubscribe get the main column's 64px top
+   padding (the default route padding); the band pulls up by it, so the
+   blush starts right under the header there too. */
+.jl-band--pulled {
+  margin-top: -64px;
 }
 .jl-letter {
   box-sizing: border-box;
@@ -277,11 +293,10 @@
   font-size: 15px;
 }
 
-/* ── Phone: the arch a little smaller beside the heading ── */
+/* ── Phone: the arch a little smaller beside the heading. The heading stays
+   centred on it (.jl-head), so a one line heading does not sit at the arch's
+   top edge. ── */
 @media (max-width: 760px) {
-  .jl-head {
-    align-items: flex-start;
-  }
   .jl-arch {
     width: 64px;
   }
