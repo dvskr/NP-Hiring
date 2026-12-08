@@ -1,0 +1,391 @@
+/* /job-alerts/manage in Berry Editorial (2026-12-08). The shared pieces (the
+   band box, the headings, the pills, the fields, the digest pills and the
+   notices) come from ../alerts.css; this sheet holds the title band, the
+   count bar, the create card and the alert cards. Text pairs keep 4.5:1:
+   ink on white and cream, muted plum on white 8.0, on cream 7.6 and on blush
+   6.6, leaf on leaf tint 5.0, on white 6.0 and on cream 5.7, berry hover on
+   white 8.0, white on berry 6.3, on berry hover 8.0 and on the keycap 10.4. */
+
+/* Everything sits in one column a reader can follow, the title above it. */
+.jm-col {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* ── The title band: the H1 and a small true arch holding the bell ── */
+.jm-head {
+  background: var(--be-cream);
+  padding: clamp(24px, 3vw, 52px) var(--be-band-gutter) clamp(28px, 3.4vw, 56px);
+}
+.jm-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(20px, 3vw, 48px);
+}
+.jm-head .jm-h1 {
+  min-width: 0;
+  font-size: clamp(40px, 4.6vw, 72px);
+}
+/* A true arch, 4:5: 50 x width / height = 40% (SHARED rule 4). */
+.jm-head__arch {
+  --bi-wash: #FFFFFF;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 9vw, 128px);
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px;
+  background: var(--be-blush);
+}
+.jm-head__bell {
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 14%;
+}
+.jm-head__bell .bi {
+  width: clamp(56px, 5.4vw, 76px);
+  height: auto;
+}
+/* Motion Library cards-bell (keyframes ja-bell-ring in ../alerts.css): the
+   bell swings once as the page opens, only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .jm-head__bell {
+    animation: ja-bell-ring 1100ms ease-in-out 500ms 1 both;
+  }
+}
+
+/* ── The count, and the button that opens the form ── */
+.jm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: clamp(22px, 2.6vw, 34px);
+}
+.jm-bar__count {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(17px, 1.3vw, 19px);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--be-ink);
+  overflow-wrap: anywhere;
+}
+.jm-bar__count span {
+  font-weight: 400;
+  color: var(--be-muted);
+}
+
+/* ── The create card ── */
+.jm-create {
+  margin-bottom: clamp(22px, 2.6vw, 34px);
+  padding: clamp(22px, 2.8vw, 40px);
+}
+.jm-create .ja-h3 {
+  margin-bottom: 8px;
+}
+.jm-create__note {
+  max-width: 40em;
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+
+/* ── The list: one card to an alert ── */
+.jm-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jm-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: clamp(20px, 2.4vw, 30px);
+}
+/* A paused alert is set aside: cream, a hairline in place of the lift, and
+   its bell dimmed. Its words keep full strength. */
+.jm-card[data-paused] {
+  background: var(--be-cream);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+}
+.jm-card__mat {
+  --bi-wash: #FFFFFF;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--be-blush);
+}
+.jm-card[data-paused] .jm-card__mat {
+  background: var(--be-paper);
+  opacity: 0.55;
+}
+.jm-card__body {
+  min-width: 0;
+}
+.jm-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.jm-card__what {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.jm-card__name {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(22px, 1.9vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+  overflow-wrap: anywhere;
+}
+.jm-card__criteria {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--be-ink);
+  overflow-wrap: anywhere;
+}
+.jm-status {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.jm-status--on {
+  background: var(--be-leaf-tint);
+  color: var(--be-leaf);
+}
+.jm-status--off {
+  background: var(--be-paper);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+  color: var(--be-muted);
+}
+.jm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+}
+.jm-meta__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--be-muted);
+}
+.jm-meta__tag--sent {
+  font-weight: 600;
+  color: var(--be-leaf);
+}
+
+/* The actions sit under a neutral rule: the cadence on the left, pause and
+   delete on the right. */
+.jm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(58, 22, 38, 0.12);
+}
+.jm-actions__end,
+.jm-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The cadence: two choices in one cream pill, the chosen one berry. */
+.jm-freq {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--be-cream);
+  box-shadow: inset 0 0 0 1px var(--be-hairline);
+}
+.jm-card[data-paused] .jm-freq {
+  background: var(--be-paper);
+}
+.jm-freq__opt {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--be-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.jm-freq__opt[aria-pressed="true"] {
+  background: var(--be-berry);
+  color: #FFFFFF;
+}
+
+/* Pause and delete are quiet pills; yes is the one solid, berry hover. */
+.jm-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--be-hairline);
+  border-radius: 999px;
+  background: var(--be-paper);
+  color: var(--be-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+.jm-act--delete {
+  color: var(--be-berry-hover);
+}
+.jm-act--yes {
+  border-color: var(--be-berry-hover);
+  background: var(--be-berry-hover);
+  color: #FFFFFF;
+}
+@media (hover: hover) {
+  .jm-freq__opt:hover:not(:disabled):not([aria-pressed="true"]) {
+    color: var(--be-berry);
+  }
+  .jm-act:hover:not(:disabled) {
+    border-color: var(--be-berry);
+    color: var(--be-berry);
+    transform: translateY(-2px);
+  }
+  .jm-act--yes:hover:not(:disabled) {
+    border-color: var(--be-keycap);
+    background: var(--be-keycap);
+    color: #FFFFFF;
+  }
+}
+.jm-freq__opt:disabled,
+.jm-act:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.jm-freq__opt:focus-visible,
+.jm-act:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+
+/* ── No alerts yet: the clay bell as it is, on a white card ── */
+.jm-empty {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(36px, 4.4vw, 64px) clamp(22px, 3vw, 48px);
+  text-align: center;
+}
+.jm-empty__art {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+.jm-empty__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--be-ink);
+}
+
+/* ── While the list loads: still blocks, no shimmer ── */
+.jm-skel-card {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 2.4vw, 30px);
+}
+.jm-skel-card .ja-skel {
+  display: block;
+}
+.jm-skel--title {
+  width: min(320px, 60%);
+  height: 22px;
+}
+.jm-skel--line {
+  width: min(480px, 85%);
+  height: 16px;
+}
+.jm-skel--chips {
+  width: min(260px, 50%);
+  height: 30px;
+  border-radius: 999px;
+}
+
+/* ── The way back, and on to the jobs ── */
+.jm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: clamp(28px, 3.2vw, 44px);
+}
+
+/* ── Phone: one column, the arch and the card bells left out
+   (data-phone-hide), the button under the count, full width ── */
+@media (max-width: 760px) {
+  .jm-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jm-bar > .ja-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ── Reduced motion: nothing moves ── */
+@media (prefers-reduced-motion: reduce) {
+  .jm-freq__opt,
+  .jm-act {
+    transition: none;
+  }
+  .jm-act:hover:not(:disabled) {
+    transform: none;
+  }
+  .jm-head__bell {
+    animation: none;
+  }
+}
+
+/* ── Print: everything at rest ── */
+@media print {
+  .jm-head__bell {
+    animation: none;
+  }
+}

@@ -15,12 +15,30 @@
  *   4. none of the old look survives, and the field edges and placeholders
  *      keep their contrast;
  *   5. motion stops under prefers-reduced-motion and in print.
+ *
+ * /job-alerts/manage had the same old look (a teal-grey ground, clay inset
+ * shadows, a shimmer, red and amber pills, a paused card faded to 60%). It
+ * now has a title band and a blush list band, styled from alerts.css and its
+ * own manage.css; the second describe block pins it the same way.
  */
 import { describe, expect, it } from 'vitest';
 import { readCode } from '../helpers/source';
 
 const PAGE = 'app/job-alerts/page.tsx';
 const SHEET = 'app/job-alerts/alerts.css';
+const MANAGE = 'app/job-alerts/manage/page.tsx';
+const MANAGE_SHEET = 'app/job-alerts/manage/manage.css';
+
+/** The palette's hex values, read from the tokens in app/globals.css. */
+const TOKENS = new Map(
+    [...readCode('app/globals.css').matchAll(/--(be-[a-z-]+):\s*(#[0-9A-Fa-f]{6})\b/g)].map((m) => [`var(--${m[1]})`, m[2]]),
+);
+/** A colour as #RRGGBB: a palette token resolved, or a hex kept as it is. */
+function hex(value: string | undefined): string {
+    const resolved = value && (TOKENS.get(value) ?? value);
+    expect(resolved ?? '', `${value} is a palette token or a #RRGGBB colour`).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    return resolved!;
+}
 
 /** Every rule as [selector, declarations], whitespace in values collapsed. */
 const rules = (sheet: string): Array<[string, Map<string, string>]> =>
@@ -165,5 +183,123 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
         // The bell only ever swings where motion is welcome, and prints still.
         expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.ja-wall__bell \{\s*animation: ja-bell-ring/);
         expect(css.slice(css.indexOf('@media print'))).toMatch(/\.ja-wall__bell \{\s*animation: none;/);
+    });
+});
+
+describe('/job-alerts/manage in Berry Editorial (enhancement pass)', () => {
+    const tsx = readCode(MANAGE);
+    const css = readCode(MANAGE_SHEET);
+    const base = readCode(SHEET);
+
+    it('opens with its own H1 in Young Serif 400, drawn outside the list\'s Suspense boundary', () => {
+        expect(tsx).toContain("import '../alerts.css';");
+        expect(tsx).toContain("import './manage.css';");
+        expect(tsx.match(/<h1 /g)).toHaveLength(1);
+        const head = tsx.slice(tsx.indexOf('function ManageHeader'), tsx.indexOf('function SkeletonList'));
+        expect(head).toContain('<section className="jm-head"');
+        expect(head).toMatch(/<h1 id="jm-heading" className="ja-h1 jm-h1">Manage Job <em>Alerts<\/em><\/h1>/);
+        expect(head.slice(head.indexOf('<section'), head.indexOf('<h1 '))).not.toMatch(/eyebrow|badge|<p[ >]|<img|<Image/i);
+        expect(head).not.toMatch(/useSearchParams|useState|useEffect/);
+        const page = tsx.slice(tsx.indexOf('export default function ManageAlertsPage'));
+        expect(page.indexOf('<ManageHeader />')).toBeGreaterThan(-1);
+        expect(page.indexOf('<ManageHeader />')).toBeLessThan(page.indexOf('<Suspense'));
+        expect(rule(base, '.ja-h1').get('font-family')).toBe('var(--font-heading)');
+    });
+
+    it('stands the bell in a true arch, as decoration a phone leaves out', () => {
+        expect(tsx).toMatch(/className="jm-head__arch" aria-hidden="true" data-phone-hide=""/);
+        const arch = rule(css, '.jm-head__arch');
+        const [w, h] = (arch.get('aspect-ratio') ?? '').split('/').map((n) => Number(n.trim()));
+        const v = Math.round((50 * w / h) * 10) / 10;
+        expect(arch.get('border-radius')).toBe(`50% 50% 24px 24px / ${v}% ${v}% 24px 24px`);
+        expect(tsx).toMatch(/className="jm-card__mat" aria-hidden="true" data-phone-hide=""/);
+    });
+
+    it('keeps every card, cadence, status and count the journeys read', () => {
+        // tests/e2e/journeys/messaging-alerts.spec.ts finds these by class,
+        // role and text; the restyle keeps each of them.
+        expect(tsx).toMatch(/<li\s+key=\{alert\.id\}\s+className="alert-card ja-card jm-card"/);
+        expect(tsx).toContain("{alert.isActive ? '● Active' : '⏸ Paused'}");
+        expect(tsx).toMatch(/\{activeCount\} active alert\{activeCount !== 1 \? 's' : ''\}\s*\{userEmail && <span> · \{userEmail\}<\/span>\}/);
+        expect(tsx).toMatch(/role="group" aria-labelledby="new-alert-frequency-label"/);
+        expect(tsx).toMatch(/<span id="new-alert-frequency-label" className="ja-label">\s*Frequency\s*<\/span>/);
+        // The card's cadence says which one is chosen, not only by colour.
+        expect(tsx).toMatch(/aria-pressed=\{alert\.frequency === f\}\s+className="jm-freq__opt"/);
+        // The phone layout's hooks stay where they were (app/phone-layout.css).
+        expect(tsx).toContain('className="ja-form form-cols"');
+        expect(tsx.match(/clay-create-btn/g)).toHaveLength(4);
+        expect(tsx).toContain('className="alerts-digest ja-digest"');
+    });
+
+    it('sets a paused alert aside without fading its words', () => {
+        expect(tsx).toContain("data-paused={isWithdrawn ? '' : undefined}");
+        expect(tsx).not.toMatch(/opacity:\s*isWithdrawn/);
+        for (const [selector, decls] of rules(css)) {
+            if (selector.includes('[data-paused]') && !selector.includes('__mat')) {
+                expect(decls.has('opacity'), selector).toBe(false);
+            }
+        }
+    });
+
+    it('rounds its cards and pills and keeps a berry focus ring on each control it adds', () => {
+        expect(rule(base, '.ja-card').get('border-radius')).toBe('var(--be-radius-card)');
+        expect(rule(css, '.jm-freq').get('border-radius')).toBe('999px');
+        expect(rule(css, '.jm-freq__opt').get('border-radius')).toBe('999px');
+        expect(rule(css, '.jm-act').get('border-radius')).toBe('999px');
+        const ringed = rules(css)
+            .filter(([s, d]) => s.includes(':focus-visible') && d.get('outline') === '3px solid var(--be-berry)')
+            .map(([s]) => s)
+            .join(',');
+        for (const name of ['.jm-freq__opt:focus-visible', '.jm-act:focus-visible']) expect(ringed, name).toContain(name);
+        // Its fields are the shared ones, ringed in alerts.css.
+        expect(tsx.match(/className="ja-input( ja-select)?"/g)).toHaveLength(6);
+        expect(tsx).toMatch(/<label htmlFor="new-alert-new-grad" className="ja-check">\s*<input\s+id="new-alert-new-grad"\s+type="checkbox"/);
+    });
+
+    it('drops the old look and keeps every word on its ground readable', () => {
+        expect(tsx).not.toMatch(/style=\{\{/);
+        expect(tsx).not.toMatch(/<style[ >]/);
+        expect(tsx).not.toMatch(/cardBase|cardRecessed|clayInput|skel-shimmer|alert-action-btn/);
+        expect(`${tsx}\n${css}`).not.toMatch(/uppercase|#F0F5F2|#1A2E35|#6B7F8A|#8A9BA6|#DC2626|#059669|#D97706|#EDF5F0|#D5E8E0|linear-gradient/i);
+        expect(tsx).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+        for (const [selector, decls] of rules(css)) {
+            expect(decls.get('box-shadow') ?? '', selector).not.toMatch(/\b[1-9]\d*px\s+[1-9]\d*px\s+0\b/);
+        }
+        const pairs: Array<[string, string, string]> = [
+            ['.jm-status--on', 'color', 'var(--be-leaf-tint)'],
+            ['.jm-status--off', 'color', 'var(--be-paper)'],
+            ['.jm-meta__tag', 'color', 'var(--be-paper)'],
+            ['.jm-meta__tag', 'color', 'var(--be-cream)'],
+            ['.jm-meta__tag--sent', 'color', 'var(--be-paper)'],
+            ['.jm-meta__tag--sent', 'color', 'var(--be-cream)'],
+            ['.jm-act--delete', 'color', 'var(--be-paper)'],
+            ['.jm-act--yes', 'color', 'var(--be-berry-hover)'],
+            ['.jm-freq__opt[aria-pressed="true"]', 'color', 'var(--be-berry)'],
+            ['.jm-bar__count span', 'color', 'var(--be-blush)'],
+            ['.jm-create__note', 'color', 'var(--be-paper)'],
+        ];
+        for (const [selector, prop, ground] of pairs) {
+            const ratio = contrast(hex(rule(css, selector).get(prop)), hex(ground));
+            expect(ratio, `${selector} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
+    it('stops its motion when reduced motion is asked for, and in print', () => {
+        const at = css.indexOf('@media (prefers-reduced-motion: reduce)');
+        expect(at).toBeGreaterThan(-1);
+        const reduced = css.slice(at, css.indexOf('@media print'));
+        const moving = rules(css.slice(0, at)).filter(([, d]) => /transform|rotate|translate/.test(d.get('transition') ?? ''));
+        expect(moving.length).toBeGreaterThan(0);
+        for (const [selector] of moving) {
+            for (const one of selector.split(',').map((s) => s.trim())) expect(reduced, one).toContain(one);
+        }
+        for (const [selector, decls] of rules(css.slice(0, at))) {
+            if (decls.get('transform') && /:hover/.test(selector)) expect(reduced, selector).toContain(selector);
+            if (!decls.get('animation')) continue;
+            for (const one of selector.split(',').map((s) => s.trim())) expect(reduced, one).toContain(one);
+        }
+        expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.jm-head__bell \{\s*animation: ja-bell-ring/);
+        expect(base).toContain('@keyframes ja-bell-ring');
+        expect(css.slice(css.indexOf('@media print'))).toMatch(/\.jm-head__bell \{\s*animation: none;/);
     });
 });
