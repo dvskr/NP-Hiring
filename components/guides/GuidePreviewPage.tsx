@@ -15,6 +15,7 @@ import GuideToc from '@/components/guides/GuideToc';
 import { BundleUpsell, productPromises } from '@/components/guides/ProductBlocks';
 import { GUIDE_PREVIEW_CSS } from '@/components/guides/preview-styles';
 import { GUIDES_CSS } from '@/components/guides/styles';
+import { GUIDES_EDITORIAL_CSS } from '@/components/guides/editorial-css';
 import { stickerFill } from '@/lib/design/sticker-css';
 import { GUIDES, OWN_GUIDE_SLUGS, type Guide } from '@/lib/guides/catalog';
 import { parseExcerpt } from '@/lib/guides/excerpt';
@@ -250,6 +251,7 @@ export default function GuidePreviewPage(props: GuidePreviewPageProps) {
         <>
             <StickerStyles />
             <style>{`${GUIDES_CSS}${GUIDE_PREVIEW_CSS}`}</style>
+            <style>{GUIDES_EDITORIAL_CSS}</style>
             <GuideSchema data={previewProductJsonLd(guide, preview, phase)} />
             <GuideSchema data={previewFaqJsonLd(guide, preview)} />
 
