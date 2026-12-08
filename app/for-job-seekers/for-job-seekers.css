@@ -1,32 +1,36 @@
 /*
- * /for-job-seekers in Berry Editorial (owner's pick, 2026-12-07): a cream
- * hero split (the heading in Young Serif, the lede, the search bar with its
- * berry pill, the jump for joy picture in a 32px frame), then sections on
- * rotating grounds, each with its own layout: the free bento on blush, the
- * work settings on leaf tint, then the comparison, the guides and the career
- * tools (seeker-sections.css). Colours are the --be-* tokens in
- * app/globals.css. Phones: app/phone-layout.css stacks the grids by their
- * shared class names (seeker-bento, seeker-types-grid, seeker-resource-grid,
- * seeker-compare-table), and globals.css leaves the hero picture out.
+ * /for-job-seekers in Berry Editorial (enhancement pass, 2026-12-08). The
+ * hero is the home page's split with its wall mirrored: words left, a wall
+ * of palette shapes right whose tall blush arch holds the remote scene,
+ * lifted off its ground. Then sections on rotating grounds, each with its
+ * own layout: the free bento on blush (this file), the work settings stage
+ * on leaf tint, the comparison on cream with the page's one berry band, the
+ * guides on apricot and the career tools on white (seeker-sections.css).
+ * Every band uses the one band box (--be-band-pad-y, --be-band-gutter,
+ * --be-band-max) and the --be-* colours in app/globals.css. Phones:
+ * app/phone-layout.css stacks the blocks by their shared class names
+ * (seeker-bento, seeker-types-grid, seeker-resource-grid,
+ * seeker-compare-table), and data-phone-hide leaves the decorations out.
+ * Entrances are framer (seeker-motion.tsx), each wrapper marked sk-in.
  */
 
 /* ── Shared pieces ── */
-.sk-col {
+.sk-wrap {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--be-band-max);
   margin: 0 auto;
-}
-.sk-col--narrow {
-  max-width: 1080px;
 }
 .sk-band {
   box-sizing: border-box;
-  padding: clamp(52px, 4.6vw, 66px) clamp(20px, 5vw, 96px);
+  padding: var(--be-band-pad-y) var(--be-band-gutter);
   color: var(--be-ink);
 }
 .sk-band--cream {
   background: var(--be-cream);
+}
+.sk-band--white {
+  background: var(--be-paper);
 }
 .sk-band--blush {
   background: var(--be-blush);
@@ -37,35 +41,31 @@
 .sk-band--apricot {
   background: var(--be-apricot);
 }
+.sk-band--berry {
+  background: var(--be-berry);
+  color: var(--be-cream);
+}
 .sk-head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: clamp(28px, 2.8vw, 40px);
-}
-.sk-head--center {
-  align-items: center;
-  text-align: center;
-}
-.sk-eyebrow {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--be-berry);
-}
-.sk-eyebrow--leaf {
-  color: var(--be-leaf);
+  margin-bottom: clamp(30px, 3vw, 52px);
 }
 .sk-h2 {
   margin: 0;
+  max-width: 16em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(34px, 3.4vw, 48px);
-  line-height: 1.06;
-  letter-spacing: -0.015em;
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: var(--be-ink);
   text-wrap: balance;
+}
+/* Young Serif has no italic, so an emphasised word changes colour only. */
+.sk-h2 em {
+  font-style: normal;
+  color: var(--be-berry);
+}
+.sk-band--leaf .sk-h2 em {
+  color: var(--be-leaf);
 }
 .sk-link {
   color: var(--be-berry);
@@ -73,24 +73,32 @@
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
+  transition: color 0.16s ease;
 }
 .sk-link:hover {
   color: var(--be-berry-hover);
   text-decoration-thickness: 2px;
 }
-.sk-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 14.5px;
-  font-weight: 700;
+/* The arrow in a circle at the end of a row link: it turns berry and points
+   the way (45 degrees) while its row is under the pointer or focused. */
+.sk-arrow-circle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--be-hairline);
+  background: var(--be-paper);
   color: var(--be-berry);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, rotate 0.25s ease;
 }
 
-/* ── Pills: berry (main action) and quiet ── */
+/* ── Pills: berry (the main action), cream (on the berry band) and the
+   outline that fills with cream (Motion Library buttons-fill-sweep) ── */
 .sk-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -104,23 +112,34 @@
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
-  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .sk-btn--berry {
   background: var(--be-berry);
   color: #FFFFFF;
   box-shadow: var(--be-shadow-button);
 }
-.sk-btn--quiet {
-  background: var(--be-paper);
-  border: 1px solid #EFC3D4;
+.sk-btn--cream {
+  background: var(--be-cream);
   color: var(--be-ink);
-  box-shadow: 0 10px 22px rgba(184, 24, 95, 0.10);
+  box-shadow: var(--be-shadow-button);
 }
-.sk-btn--small {
-  min-height: 46px;
-  padding: 0 22px;
-  font-size: 15px;
+.sk-btn--sweep {
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid var(--be-cream);
+  background: transparent;
+  color: var(--be-cream);
+}
+.sk-btn--sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--be-cream);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.3s ease;
 }
 @media (hover: hover) {
   .sk-btn:hover {
@@ -129,17 +148,23 @@
   .sk-btn--berry:hover {
     background: var(--be-berry-hover);
   }
-  .sk-btn--quiet:hover {
-    background: var(--be-blush);
+  .sk-btn--cream:hover {
+    background: #FFFFFF;
+  }
+  .sk-btn--sweep:hover {
+    color: var(--be-berry);
+  }
+  .sk-btn--sweep:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
   }
 }
-.sk-btn--berry:active {
+.sk-btn--berry:active,
+.sk-btn--cream:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--be-keycap), 0 4px 10px rgba(184, 24, 95, 0.14);
 }
-.sk-btn:focus-visible,
-.sk-card--link:focus-visible,
-.sk-guide:focus-visible {
+.sk-btn:focus-visible {
   outline: 3px solid var(--be-berry);
   outline-offset: 3px;
 }
@@ -149,32 +174,95 @@
   border-radius: 4px;
   box-shadow: none;
 }
+/* On the berry band a berry ring would vanish, so it is cream there. */
+.sk-band--berry .sk-btn:focus-visible {
+  outline-color: var(--be-cream);
+}
+.sk-btn--sweep:focus-visible {
+  color: var(--be-berry);
+}
+.sk-btn--sweep:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* ── Paper cards ── */
+.sk-card {
+  box-sizing: border-box;
+  background: var(--be-paper);
+  border: 1px solid var(--be-hairline);
+  border-radius: var(--be-radius-card);
+  box-shadow: var(--be-shadow-card);
+  color: var(--be-ink);
+}
 
 /* ── Hero ── */
 .sk-hero {
   box-sizing: border-box;
   background: var(--be-cream);
   color: var(--be-ink);
-  padding: clamp(20px, 2.4vw, 40px) clamp(20px, 5vw, 96px) clamp(52px, 4.6vw, 66px);
+  padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) var(--be-band-pad-y);
+  overflow-x: clip;
 }
-.sk-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+.sk-hero__split {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(32px, 4vw, 72px);
+  gap: 40px 56px;
+}
+.sk-hero__copy {
+  flex: 1.25 1 480px;
+  min-width: 0;
 }
 .sk-hero__h1 {
-  margin: 0 0 22px;
+  margin: 0;
+  max-width: 10em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(40px, 4.6vw, 72px);
-  line-height: 1.03;
+  font-size: clamp(42px, 4.8vw, 84px);
+  line-height: 1;
   letter-spacing: -0.02em;
   color: var(--be-ink);
   text-wrap: balance;
 }
+.sk-hero__em {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--be-berry);
+}
+/* Motion Library hero-squiggle-draw: a loose pen line under "Role" that
+   draws itself once, start to end, after the page paints. */
+.sk-squiggle {
+  position: absolute;
+  left: -3%;
+  top: 88%;
+  width: 106%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.sk-squiggle path {
+  fill: none;
+  stroke: var(--be-leaf);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sk-squiggle path {
+    stroke-dasharray: 1 2;
+    animation: sk-draw 0.72s ease-in-out 0.42s both;
+  }
+}
+@keyframes sk-draw {
+  from {
+    stroke-dashoffset: 1.04;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 .sk-hero__lede {
-  margin: 0 0 28px;
+  margin: clamp(22px, 2vw, 32px) 0 0;
   max-width: 34em;
   font-size: clamp(16px, 1.15vw, 18.5px);
   line-height: 1.6;
@@ -182,30 +270,93 @@
 }
 .sk-hero__more {
   margin: 0;
-  font-size: 15px;
+  font-size: 15.5px;
   line-height: 1.6;
   color: var(--be-muted);
 }
-/* The picture is 280 pixels square: it sits at its own size, centred on a
-   frame of its own sage ground, so the frame can grow and the picture never
-   stretches. */
-.sk-hero__frame {
-  box-sizing: border-box;
-  justify-self: end;
+
+/* The wall: a three by three grid of palette shapes, the home page's
+   mirrored. The arch is two columns wide and the whole wall tall, so half
+   its width is a third of its height (a true arch: 32.9% = 50 x 0.658). */
+.sk-wall {
+  flex: 1 1 400px;
+  min-width: 0;
+  max-width: 640px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 16px);
+}
+.sk-wall__t {
+  position: relative;
+  overflow: hidden;
+}
+.sk-wall__round {
+  grid-area: 1 / 1 / 2 / 2;
   display: grid;
   place-items: center;
-  width: 100%;
-  max-width: 420px;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--be-radius-frame);
+  border-radius: 50%;
+  background: var(--be-apricot);
+  --bi-wash: #FFFFFF;
+}
+.sk-wall__round .bi {
+  width: 54%;
+  height: 54%;
+}
+.sk-wall__dot {
+  grid-area: 2 / 1 / 3 / 2;
+  border-radius: 50%;
+  background: var(--be-berry);
+}
+.sk-wall__petal {
+  grid-area: 3 / 1 / 4 / 2;
+  border-radius: 30px 100% 30px 30px;
+  background: var(--be-leaf);
+}
+/* The three small shapes pop in after the words; the arch holds the LCP
+   picture, so it never waits for an entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .sk-wall__t {
+    animation: sk-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+  .sk-wall__round {
+    animation-delay: 0.18s;
+  }
+  .sk-wall__dot {
+    animation-delay: 0.3s;
+  }
+  .sk-wall__petal {
+    animation-delay: 0.42s;
+  }
+}
+@keyframes sk-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* The painted figure stands on the arch's foot: the scene is drawn at 130%
+   of the arch's width, centred on the figure, its transparent margin below
+   the arch's edge, so the dome above stays an open blush window. */
+.sk-hero__frame {
+  position: relative;
+  grid-area: 1 / 2 / 4 / 4;
+  border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
   overflow: hidden;
-  background: #C9D9C6;
-  box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12);
+  background: var(--be-blush);
 }
 .sk-hero__img {
+  position: absolute;
+  left: -16.8%;
+  bottom: -12.7%;
   display: block;
-  width: 100%;
-  max-width: 280px;
+  width: 130%;
+  max-width: none;
   height: auto;
 }
 
@@ -216,19 +367,20 @@
   align-items: center;
   gap: 6px;
   max-width: 660px;
-  margin: 0 0 18px;
+  margin: clamp(26px, 2.6vw, 40px) 0 18px;
   padding: 6px;
   border-radius: 999px;
   background: var(--be-paper);
   border: 1px solid var(--be-hairline);
   box-shadow: 0 0 34px rgba(184, 24, 95, 0.08), 0 16px 38px rgba(58, 22, 38, 0.08);
-  transition: border-color 0.16s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-/* A search field draws no focus ring (owner's rule); the bar's edge turns
-   berry while a field has focus. The transparent outline is what Windows
-   high contrast mode paints. */
+/* The fields draw no ring of their own; the bar answers for them, as the
+   home page's does. The transparent outline is what Windows high contrast
+   mode paints. */
 .sk-search:focus-within {
   border-color: var(--be-berry);
+  box-shadow: 0 0 0 3px rgba(184, 24, 95, 0.22), 0 0 46px rgba(184, 24, 95, 0.24), 0 18px 40px rgba(58, 22, 38, 0.10);
 }
 .sk-search__field {
   display: flex;
@@ -282,7 +434,7 @@
   flex-shrink: 0;
   min-height: 52px;
   margin: 0;
-  padding: 0 22px;
+  padding: 0 24px;
   border: none;
   border-radius: 999px;
   background: var(--be-berry);
@@ -297,7 +449,7 @@
 @media (hover: hover) {
   .sk-search__go:hover {
     background: var(--be-berry-hover);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 }
 .sk-search__go:active {
@@ -309,277 +461,275 @@
   outline-offset: 3px;
 }
 
-/* ── Paper cards ── */
-.sk-card {
-  box-sizing: border-box;
-  background: var(--be-paper);
-  border: 1px solid var(--be-hairline);
-  border-radius: var(--be-radius-card);
-  box-shadow: var(--be-shadow-card);
-  color: var(--be-ink);
-}
-.sk-card--link {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-@media (hover: hover) {
-  .sk-card--link:hover {
-    transform: translateY(-4px);
-    border-color: #EFC3D4;
-    box-shadow: 0 24px 46px rgba(58, 22, 38, 0.13);
-  }
-  .sk-card--link:hover .sk-go {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 3px;
-  }
-}
-.sk-h3 {
-  margin: 0 0 6px;
-  font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--be-ink);
-}
-.sk-h3--lg,
-.sk-h3--serif {
-  margin-bottom: 8px;
-  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-}
-.sk-h3--lg {
-  font-size: 25px;
-  line-height: 1.15;
-}
-.sk-h3--serif {
-  font-size: 22px;
-  line-height: 1.2;
-}
-.sk-card__text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--be-ink-2);
-}
-.sk-card__text--small {
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--be-muted);
-}
-.sk-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--be-leaf-tint);
-  color: var(--be-leaf);
-}
-.sk-tile--paper {
-  margin-bottom: 0;
-  background: var(--be-paper);
-  color: var(--be-berry);
-}
-
-/* ── The free bento ── */
+/* ── Your job search, free: a bento on blush. Tiles of different spans and
+   grounds, each led by an icon of the site's family; a tinted tile gives
+   its icon a white wash. ── */
 .sk-bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(12px, 1.2vw, 18px);
+}
+.sk-cell {
+  display: flex;
+  min-width: 0;
+}
+.sk-cell > .sk-tile {
+  flex: 1 1 auto;
+}
+.sk-cell--lead {
+  grid-column: 1 / 8;
+  grid-row: 1 / 3;
+}
+.sk-cell--salary {
+  grid-column: 8 / 13;
+  grid-row: 1;
+}
+.sk-cell--alerts {
+  grid-column: 8 / 13;
+  grid-row: 2;
+}
+.sk-cell--tracking {
+  grid-column: 1 / 5;
+  grid-row: 3;
+}
+.sk-cell--parser {
+  grid-column: 5 / 9;
+  grid-row: 3;
+}
+.sk-cell--saved {
+  grid-column: 9 / 13;
+  grid-row: 3;
+}
+.sk-cell--free {
+  grid-column: 1 / 13;
+  grid-row: 4;
+}
+.sk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 18px;
+  min-width: 0;
+  padding: clamp(22px, 2vw, 34px);
 }
-.sk-span-12 {
-  grid-column: span 12;
+.sk-tile--leaf,
+.sk-tile--apricot,
+.sk-tile--cream {
+  border-color: transparent;
+  box-shadow: none;
+  --bi-wash: #FFFFFF;
 }
-.sk-span-8 {
-  grid-column: span 8;
-}
-.sk-span-4 {
-  grid-column: span 4;
-}
-.sk-span-3 {
-  grid-column: span 3;
-}
-.sk-card--split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
-  overflow: hidden;
-}
-.sk-card--stack {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.sk-card--mini {
-  padding: 24px 20px;
-}
-.sk-card__body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 30px 28px;
-}
-.sk-card__body--tight {
-  flex: 1;
-  justify-content: flex-start;
-  padding: 20px 22px 24px;
-}
-/* A mat on the picture's own sage ground, so the picture's edge disappears. */
-.sk-mat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 12px;
-  padding: 12px;
-  border-radius: 18px;
-}
-.sk-mat--guides {
-  background: #C2D5C1;
-}
-.sk-mat--salary {
-  background: #BBD3BC;
-}
-.sk-mat--top {
-  margin-bottom: 0;
-}
-.sk-mat__img {
-  display: block;
-  width: 100%;
-  max-width: 280px;
-  height: auto;
-}
-.sk-mat__img--small {
-  max-width: 200px;
-}
-.sk-free {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-  padding: 24px 28px;
+.sk-tile--leaf {
   background: var(--be-leaf-tint);
-  border-color: #C4E0CE;
+}
+.sk-tile--apricot {
+  background: var(--be-apricot);
+}
+.sk-tile--cream {
+  background: var(--be-cream);
+}
+.sk-tile--side {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(16px, 1.6vw, 26px);
+}
+.sk-tile--lead {
+  justify-content: space-between;
+  gap: clamp(26px, 2.6vw, 44px);
+}
+.sk-tile__mat {
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 13vw, 210px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--be-leaf-tint);
+  --bi-wash: #FFFFFF;
+}
+.sk-tile__words {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sk-tile__title {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 1.7vw, 27px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+}
+.sk-tile__title--lg {
+  font-size: clamp(30px, 2.7vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.sk-tile__text {
+  margin: 0;
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--be-muted);
+}
+.sk-tile--lead .sk-tile__text {
+  font-size: clamp(16px, 1.2vw, 18.5px);
+}
+/* The free promise: one wide tile, its two lines each opening on "No"
+   (after mymind's manifesto list). */
+.sk-free {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 44px);
+}
+.sk-free__mat {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(104px, 8vw, 132px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--be-paper);
+  --bi-wash: var(--be-blush);
 }
 .sk-free__words {
-  flex: 1 1 260px;
-}
-.sk-free .sk-h3--serif {
-  margin-bottom: 4px;
-}
-
-/* ── The work settings ── */
-.sk-types {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
-.sk-type__pic {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  margin: 10px 10px 0;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #C1D5C2;
-}
-.sk-type__words {
+.sk-free__no {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 18px 20px 20px;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.5;
+  color: var(--be-ink);
+}
+.sk-free__no b {
+  color: var(--be-leaf);
+}
+.sk-free .sk-btn {
+  flex: none;
 }
 
-/* ── Tablets ── */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .sk-bento {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .sk-bento > .sk-span-8,
-  .sk-bento > .sk-span-4,
-  .sk-bento > .sk-span-12 {
-    grid-column: span 6;
-  }
-  .sk-bento > .sk-span-3 {
-    grid-column: span 3;
-  }
-}
-/* Where the hero's word column is narrow, the keyword field takes a row of
-   its own, so its placeholder is read whole. */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .sk-search {
-    flex-wrap: wrap;
-    border-radius: var(--be-radius-card);
-  }
-  .sk-search__field:first-child {
-    flex-basis: 100%;
-    border-bottom: 1px solid var(--be-hairline);
-  }
-  .sk-search__field--place {
-    border-left: none;
-  }
-}
+/* ── Smaller screens ── */
 @media (max-width: 1023px) {
-  .sk-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
+  .sk-wall {
+    flex-basis: 100%;
+    max-width: 560px;
+    margin: 0 auto;
   }
-  .sk-hero__frame {
-    justify-self: start;
-    max-width: 340px;
-  }
-  .sk-types {
+  .sk-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .sk-cell--lead,
+  .sk-cell--free {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .sk-cell--salary,
+  .sk-cell--tracking {
+    grid-column: 1 / 2;
+    grid-row: auto;
+  }
+  .sk-cell--alerts,
+  .sk-cell--parser {
+    grid-column: 2 / 3;
+    grid-row: auto;
+  }
+  .sk-cell--saved {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .sk-tile--side {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sk-cell--saved .sk-tile {
+    flex-direction: row;
+    align-items: center;
+  }
+  .sk-tile--lead {
+    flex-direction: row;
+    align-items: center;
+  }
 }
-
-/* ── Phones (app/phone-layout.css adds its own rules under 761 pixels) ── */
-@media (max-width: 768px) {
-  .sk-bento {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 760px) {
   .sk-bento > * {
-    grid-column: span 1;
+    grid-column: 1 / -1;
   }
-  .sk-card--split {
-    grid-template-columns: minmax(0, 1fr);
+  .sk-tile,
+  .sk-tile--lead,
+  .sk-cell--saved .sk-tile {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .sk-tile .bi {
+    width: 52px;
+    height: 52px;
+  }
+  .sk-tile__mat,
+  .sk-free__mat {
+    width: 72px;
+  }
+  .sk-free {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sk-free .sk-btn {
+    width: 100%;
   }
 }
 @media (max-width: 639px) {
   .sk-search {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 6px;
-    border-radius: var(--be-radius-card);
+    flex-wrap: wrap;
+    border-radius: 28px;
+    padding: 8px;
   }
   .sk-search__field {
-    padding: 0 12px;
+    flex: 1 1 100%;
   }
   .sk-search__field--place {
     border-left: none;
     border-top: 1px solid var(--be-hairline);
   }
   .sk-search__go {
-    margin-top: 6px;
+    flex: 1 1 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-btn,
-  .sk-search__go,
-  .sk-card--link {
+  .sk-btn--sweep::before,
+  .sk-link,
+  .sk-arrow-circle,
+  .sk-search,
+  .sk-search__go {
     transition: none;
   }
   .sk-btn:hover,
-  .sk-btn:active,
+  .sk-btn--berry:active,
+  .sk-btn--cream:active,
   .sk-search__go:hover,
-  .sk-search__go:active,
-  .sk-card--link:hover {
+  .sk-search__go:active {
+    transform: none;
+  }
+  .sk-squiggle path,
+  .sk-wall__t {
+    animation: none;
+  }
+}
+
+/* Print: every entrance at rest, the pen line drawn, the shapes in place. */
+@media print {
+  .sk-in {
+    opacity: 1 !important;
     transform: none !important;
+  }
+  .sk-squiggle path,
+  .sk-wall__t {
+    animation: none;
   }
 }
