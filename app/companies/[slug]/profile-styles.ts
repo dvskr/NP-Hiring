@@ -241,6 +241,13 @@ a.cpf-meta__pill:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px
 .cpf-where__cities { padding: clamp(24px, 2.8vw, 40px); border-radius: 34px; background: #FFFFFF; }
 .cpf-where__cities .cpf-h2 { font-size: clamp(28px, 2.6vw, 40px); }
 .cpf-where__cities .cpf-chips { margin-top: 22px; }
+/* The cities sit in equal columns, as many as fit at 188px each (one in
+   the narrow panel beside the chips), so they line up instead of running
+   one, two, two, one to a row. Each chip fills its column, the name at the
+   start and the count at the end; the radius is half the chip's height,
+   so a name that must wrap gives a soft block, not a tall capsule. */
+.cpf-where__cities .cpf-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 188px), 1fr)); }
+.cpf-where__cities .ce-chip, .cpf-where__cities .cpf-plain { justify-content: space-between; border-radius: 23px; }
 
 /* Practice rules: leaf tint, the heading and an icon stage beside a white sheet of states. */
 .cpf-rules { background: #DCEFE3; padding: var(--be-band-pad-y) var(--be-band-gutter); }

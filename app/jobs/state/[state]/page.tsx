@@ -908,7 +908,9 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
           pay and practice cards were ROW 1 of the overview bento below. */}
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 100%)', padding: '48px 0' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
-          <p style={eyebrow}>Pay, practice and demand in {stateName}</p>
+          {/* The band's own title in the band-title type (it was a berry
+              eyebrow with no title under it). */}
+          <h2 className="font-lora" style={bandTitle}>Pay, practice and demand in {stateName}</h2>
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
             {/* ROW 1: pay (8col, the picture beside the answer) + HUB-S7
                 posted pay (4col): the gated median with its middle half, or

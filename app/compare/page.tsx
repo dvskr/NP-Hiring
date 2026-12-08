@@ -111,6 +111,15 @@ const HUB_CSS = `
 .cmh-jump a:hover { background: #FBE3EC; border-color: #F3C6D7; color: #9C134F; transform: translateY(-2px); }
 .cmh-jump a:active { transform: translateY(1px); }
 .cmh-jump a:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+/* The jump pills sit in one row (about 484px for the three). Where the
+   text column is narrower they stack as one column of pills as wide as
+   the widest, so the last is never left alone under two. The text column
+   is the query container, so the switch follows its width. */
+.cmh-hero__text { container: cmh-hero-text / inline-size; }
+@container cmh-hero-text (max-width: 499.98px) {
+    .cmh-jump { display: grid; grid-template-columns: fit-content(100%); }
+    .cmh-jump a { display: flex; }
+}
 
 /* The picture: a shape wall of the site's own drawings. */
 .cmh-wall {
@@ -411,7 +420,7 @@ export default function CompareHubPage() {
             {/* Hero: cream, the heading beside a wall of drawings */}
             <section className="cmh-hero">
                 <div className="cmh-hero__in">
-                    <div>
+                    <div className="cmh-hero__text">
                         <h1 className="cmh-h1">
                             {brand.name} <em>vs</em> other {brand.niche.short} job boards
                         </h1>

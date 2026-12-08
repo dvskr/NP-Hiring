@@ -154,6 +154,15 @@ const toneOf = (authority: PracticeAuthority): CSSProperties => ({
 /** The place of an item in its row, for the staggered entrances. */
 const order = (index: number): CSSProperties => ({ '--i': index }) as CSSProperties;
 
+/**
+ * A name split before its last word, so the last word and the link icon
+ * after it stay on one line (SC-N1). Joined, the two parts are the name.
+ */
+function splitLastWord(text: string): { head: string; tail: string } {
+    const cut = text.lastIndexOf(' ');
+    return cut === -1 ? { head: '', tail: text } : { head: text.slice(0, cut + 1), tail: text.slice(cut + 1) };
+}
+
 export default function ScopeOfPracticePage() {
     // One array for the visible FAQ and the FAQPage JSON-LD. The full practice
     // states entry leads, built from the same answer as the quick answer box.
@@ -207,7 +216,7 @@ export default function ScopeOfPracticePage() {
             {/* Hero: cream, the answer first, the map on a blush round */}
             <section className="sop-hero">
                 <div className="sop-in sop-hero__in">
-                    <div>
+                    <div className="sop-hero__text">
                         <h1 className="sop-h1">
                             {brand.niche.short} Scope of Practice by State
                         </h1>
@@ -238,7 +247,7 @@ export default function ScopeOfPracticePage() {
                         <ul className="sop-counts">
                             <li style={{ ...toneOf('full'), ...order(0) }}>
                                 <b>{SOP_COUNTS.full}</b>
-                                <span>Full Practice states (+ DC)</span>
+                                <span>Full Practice states (+&nbsp;DC)</span>
                             </li>
                             <li style={{ ...toneOf('reduced'), ...order(1) }}>
                                 <b>{SOP_COUNTS.reduced}</b>
@@ -468,6 +477,7 @@ export default function ScopeOfPracticePage() {
                     <div className="sop-atlas__list">
                         {SOP_STATE_ROWS.map((row) => {
                             const island = stateIslandSrc(row.stateSlug);
+                            const board = splitLastWord(row.boardName);
                             return (
                                 <section
                                     key={row.stateSlug}
@@ -496,8 +506,11 @@ export default function ScopeOfPracticePage() {
                                         </p>
                                         <p className="sop-state__links">
                                             <a href={row.boardUrl} target="_blank" rel="noopener noreferrer">
-                                                {row.boardName}
-                                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                                {board.head}
+                                                <span className="sop-state__tail">
+                                                    {board.tail}
+                                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                                </span>
                                             </a>
                                             {row.licenseGuideHref && (
                                                 <Link href={row.licenseGuideHref}>

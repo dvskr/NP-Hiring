@@ -79,13 +79,21 @@ export const SOP_CSS = `
 .sop-meta .bi { flex: none; }
 .sop-meta p { margin: 0; font-size: 15px; line-height: 1.5; color: #4E3440; }
 .sop-byline > p { color: #6B4655 !important; font-size: 14px !important; }
+/* The three tier counts never run two over one: three equal columns
+   where the text column has room for them (a label may take two lines),
+   else one column of pills as wide as the widest. The text column is the
+   query container, so the switch follows its width, not the window's. */
+.sop-hero__text { container: sop-hero-text / inline-size; }
 .sop-counts {
     list-style: none;
     margin: clamp(24px, 2.6vw, 36px) 0 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: fit-content(100%);
     gap: 12px;
+}
+@container sop-hero-text (min-width: 620px) {
+    .sop-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .sop-counts li {
     display: flex;
@@ -107,7 +115,7 @@ export const SOP_CSS = `
     font-size: 28px;
     line-height: 1;
 }
-.sop-counts span { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.sop-counts span { font-size: 15px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .sop-stage {
     justify-self: end;
     width: min(100%, 580px);
@@ -319,21 +327,27 @@ export const SOP_CSS = `
 }
 .sop-state__details { margin: 10px 0 12px; font-size: 15.5px; line-height: 1.6; color: #4E3440; }
 .sop-state__links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+/* Each link is as wide as its words, with the icon right after them. A
+   board name too long for one line wraps inside a block: the radius is
+   half the one-line height, so a one-line link stays a pill and a wrapped
+   one keeps soft square corners. The last word and the icon never part. */
 .sop-state__links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    display: block;
     min-height: 34px;
-    padding: 0 13px;
-    border-radius: 999px;
+    padding: 6px 13px;
+    border-radius: 17px;
     background: #FFF8F2;
     border: 1px solid #EADBD3;
     color: #9C134F;
     font-size: 13.5px;
     font-weight: 700;
+    line-height: 20px;
     text-decoration: none;
+    text-wrap: pretty;
     transition: background-color 0.18s ease, border-color 0.18s ease;
 }
+.sop-state__tail { white-space: nowrap; }
+.sop-state__tail svg { display: inline-block; margin-left: 4px; vertical-align: -1px; }
 .sop-state__links a:hover { background: #FBE3EC; border-color: #F3C6D7; }
 .sop-state__links a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
 
