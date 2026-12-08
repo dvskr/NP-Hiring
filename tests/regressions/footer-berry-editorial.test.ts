@@ -5,8 +5,9 @@
  * bar with NP's logo mark. Pins, static source guards plus maths:
  *   1. The band is plum #3A1626 with rounded top corners, and its muted text
  *      and its focus ring clear WCAG on it.
- *   2. The giant wordmark shows whole at every width from 390 to 1900 pixels
- *      (owner rule): its width at its CSS size fits the band's content box.
+ *   2. The giant wordmark shows whole at every width from 320 to 1900 pixels
+ *      (owner rule, from 390 at first): its width at its CSS size fits the
+ *      band's content box.
  *   3. Hover and focus live in a static stylesheet, never in mouse handlers,
  *      except on the clay social icons, which keep their markup and style.
  *   4. The bottom bar shows the logo mark on a cream circle.
@@ -114,10 +115,16 @@ describe('the giant wordmark', () => {
         expect(rule).not.toMatch(/overflow|text-overflow/);
     });
 
-    it('shows whole at every width from 390 to 1900 pixels', () => {
-        const size = cssRule(FOOTER_CSS, '.footer-wordmark').match(/font-size: clamp\((\d+)px, ([\d.]+)vw, (\d+)px\);/);
+    /**
+     * Its smallest size is 60px or 17vw, whichever is less: at 60px the word
+     * is 297px wide, wider than the band's 280px content box on a 320px
+     * phone, where its last letter was cut off. From 353px up it is 60px as
+     * before (tests/e2e/footer-narrow.spec.ts checks it in a browser).
+     */
+    it('shows whole at every width from 320 to 1900 pixels', () => {
+        const size = cssRule(FOOTER_CSS, '.footer-wordmark').match(/font-size: clamp\(min\((\d+)px, ([\d.]+)vw\), ([\d.]+)vw, (\d+)px\);/);
         expect(size, 'font-size clamp').not.toBeNull();
-        const [fMin, fVw, fMax] = size!.slice(1).map(Number);
+        const [floorPx, floorVw, fVw, fMax] = size!.slice(1).map(Number);
         const side = SRC.match(/paddingLeft: 'clamp\((\d+)px, ([\d.]+)vw, (\d+)px\)',\n\s*paddingRight: 'clamp\(\1px, \2vw, \3px\)',/);
         expect(side, 'the band sides').not.toBeNull();
         const [sMin, sVw, sMax] = side!.slice(1, 4).map(Number);
@@ -125,11 +132,20 @@ describe('the giant wordmark', () => {
         expect(column, 'the inner column').not.toBeNull();
         const maxColumn = Number(column![1]);
 
-        for (let width = 390; width <= 1900; width += 1) {
+        for (let width = 320; width <= 1900; width += 1) {
             const content = Math.min(maxColumn, width - 2 * clampPx(sMin, sVw, sMax, width));
-            const word = WORDMARK_EM * clampPx(fMin, fVw, fMax, width);
+            const floor = Math.min(floorPx, (floorVw / 100) * width);
+            const word = WORDMARK_EM * clampPx(floor, fVw, fMax, width);
             expect(word, `at ${width}px: ${word.toFixed(0)} in ${content.toFixed(0)}`).toBeLessThanOrEqual(content);
         }
+    });
+
+    it('keeps its 60px size on every phone from 353 pixels up', () => {
+        const size = cssRule(FOOTER_CSS, '.footer-wordmark').match(/font-size: clamp\(min\((\d+)px, ([\d.]+)vw\), ([\d.]+)vw, (\d+)px\);/);
+        expect(size, 'font-size clamp').not.toBeNull();
+        const [floorPx, floorVw] = size!.slice(1, 3).map(Number);
+        expect(floorPx).toBe(60);
+        expect((floorVw / 100) * 353).toBeGreaterThanOrEqual(60);
     });
 });
 
@@ -176,5 +192,27 @@ describe('the bottom bar', () => {
         expect(brandLink).toContain('logo-mark.png');
         expect(brandLink).toContain('NP Hiring');
         expect(SRC).toMatch(/width: 42,\s*height: 42,\s*borderRadius: '50%',\s*backgroundColor: '#FFF8F2',/);
+    });
+
+    /**
+     * The legal line wraps on a narrow phone. The separator and the address
+     * once sat in the markup with nothing between them, so "LLC", the dot and
+     * the whole address were one unbreakable run, 317px wide: on a 320px
+     * phone the ZIP code was cut off, and a screen reader (the dot is hidden
+     * from it) read "LLC30". tests/e2e/footer-narrow.spec.ts checks the line
+     * in a browser.
+     */
+    it('the legal line can break after the dot and after the street, and reads its words apart', () => {
+        const html = renderToStaticMarkup(createElement(Footer));
+        const line = /<div class="footer-bar-right"[^>]*><p[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+        const { entityName, addressLine, addressCity, addressRegion, addressPostalCode } = brand.legal;
+        expect(line).toMatch(/<span class="footer-address-sep" aria-hidden="true"[^>]*>·<\/span>\s+<span/);
+        expect(line).toContain(`<span style="white-space:nowrap">${addressLine},</span> <span style="white-space:nowrap">${addressCity}, ${addressRegion} ${addressPostalCode}</span>`);
+        const spoken = line
+            .replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '')
+            .replace(/<[^>]+>/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        expect(spoken).toContain(`operated by ${entityName} ${addressLine}, ${addressCity}, ${addressRegion} ${addressPostalCode}`);
     });
 });

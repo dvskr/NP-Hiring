@@ -147,12 +147,14 @@ export const FOOTER_LEGAL_TEXT = '#E7CFD9';
  *
  * The wordmark is the artboard's size, and it shows whole at every width
  * (owner rule: a giant footer wordmark must show whole). "NP Hiring" in Young
- * Serif at -0.025em is 4.94em wide. Below 632 pixels it holds at 60 pixels,
- * 297 wide (at 390 the band's sides are 20 pixels, leaving 350); up to 1432
- * it is 9.5vw, so the word takes 47 percent of the window, well inside the
- * 90 percent the band's 5vw sides leave; above that it holds at 136 pixels,
- * 673 wide, inside the 1200 pixel column. Pinned for every width from 390
- * to 1900 by tests/regressions/footer-berry-editorial.test.ts.
+ * Serif at -0.025em is 4.94em wide. From 353 to 631 pixels it holds at 60
+ * pixels, 297 wide (at 390 the band's sides are 20 pixels, leaving 350);
+ * below 353 it is 17vw, so on a 320 pixel phone it is 54 pixels, 269 wide in
+ * the 280 the sides leave (at 60 pixels its last letter was cut off there);
+ * up to 1432 it is 9.5vw, so the word takes 47 percent of the window, well
+ * inside the 90 percent the band's 5vw sides leave; above that it holds at
+ * 136 pixels, 673 wide, inside the 1200 pixel column. Pinned for every width
+ * from 320 to 1900 by tests/regressions/footer-berry-editorial.test.ts.
  *
  * The ring is a 3px outline in #F6C9DA (10.8:1 on plum): the site's berry
  * ring does not show on plum. It clears box-shadow, so the global berry
@@ -163,7 +165,7 @@ const FOOTER_CSS = `
   margin: 0;
   font-family: var(--font-lora), Georgia, serif;
   font-weight: 400;
-  font-size: clamp(60px, 9.5vw, 136px);
+  font-size: clamp(min(60px, 17vw), 9.5vw, 136px);
   line-height: 1.14;
   letter-spacing: -0.025em;
   color: #F6C9DA;
@@ -569,12 +571,18 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
             {/* Last: Copyright + legal address, on its own line.
                 SEO Fix M15: surface the legal mailing address as a trust
                 signal for E-E-A-T (a real LLC operates this site, with a
-                real registered address). */}
+                real registered address).
+                The line may break after the dot and after the street: each
+                part keeps itself whole, and the spaces between them are real,
+                so on a 320 pixel phone the ZIP code is not cut off and a
+                screen reader (the dot is hidden from it) reads the entity
+                and the street apart. */}
             <div className="footer-bar-right" style={{ display: 'flex', alignItems: 'center', flex: '1 1 100%' }}>
               <p style={{ fontSize: '13.5px', color: FOOTER_LEGAL_TEXT, margin: 0, lineHeight: 1.6 }}>
                 © {new Date().getFullYear()} {brand.name} · operated by {brand.legal.entityName}
-                <span className="footer-address-sep" aria-hidden="true" style={{ margin: '0 8px' }}>·</span>
-                <span style={{ whiteSpace: 'nowrap' }}>{brand.legal.addressLine}, {brand.legal.addressCity}, {brand.legal.addressRegion} {brand.legal.addressPostalCode}</span>
+                <span className="footer-address-sep" aria-hidden="true" style={{ margin: '0 4px 0 8px' }}>·</span>{' '}
+                <span style={{ whiteSpace: 'nowrap' }}>{brand.legal.addressLine},</span>{' '}
+                <span style={{ whiteSpace: 'nowrap' }}>{brand.legal.addressCity}, {brand.legal.addressRegion} {brand.legal.addressPostalCode}</span>
               </p>
             </div>
           </div>
