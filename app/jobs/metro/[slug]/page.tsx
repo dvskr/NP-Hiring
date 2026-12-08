@@ -88,6 +88,8 @@ const MUTED = '#7A6A62';
 const ACCENT = '#BE185D';
 /** Headings on the band grounds take the Berry plum ink; the clay cards keep INK. */
 const HEAD_INK = 'var(--be-ink)';
+/** Eyebrows on the band grounds are berry: the orange was about 3.1:1 on the cream. */
+const EYEBROW = 'var(--be-berry)';
 const RULE = '1px solid rgba(0,0,0,0.06)';
 
 /** Decorative glyphs for the bento bullet tiles, in a fixed order. */
@@ -351,7 +353,7 @@ function buildLicensureText(metro: MetroCity, licensureNote: string): string {
 }
 
 const bentoEyebrow: CSSProperties = {
-  fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px',
+  fontSize: '13px', fontWeight: 600, color: EYEBROW, textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px',
 };
 const bentoTitle: CSSProperties = { fontSize: '20px', fontWeight: 800, color: INK, margin: '0 0 8px' };
 const bentoBody: CSSProperties = { fontSize: '14px', color: BODY, margin: 0, lineHeight: 1.6 };
@@ -637,7 +639,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
       {/* ═══ BENTO GRID: Why Choose This Metro ═══ */}
       <div style={{ background: '#FDF2F8' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={{ ...bentoEyebrow, color: '#E86C2C' }}>
+          <p style={bentoEyebrow}>
             Why This Market
           </p>
           {/* No subtitle: the authority tier is the first card's title and the
@@ -722,7 +724,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
       {/* ═══ MARKET STRUCTURE: care demand + sub-markets + live snapshot ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FFFFFF 45%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px 48px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: ACCENT, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: EYEBROW, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
             Inside the metro
           </p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: HEAD_INK, margin: '0 0 32px', maxWidth: '18ch', lineHeight: 1.15 }}>
@@ -835,7 +837,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           tint; it was an aqua, off the palette. */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, var(--be-leaf-tint) 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ ...bentoEyebrow, color: ACCENT }}>
+          <p style={bentoEyebrow}>
             Before You Apply
           </p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: HEAD_INK, textAlign: 'center', marginBottom: '40px' }}>
@@ -851,7 +853,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
       {/* ═══ EXPLORE MORE ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FFF8F0 0%, #FFF3E8 50%, #FFF8F0 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ ...bentoEyebrow, color: '#E86C2C' }}>
+          <p style={bentoEyebrow}>
             Keep Exploring
           </p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: HEAD_INK, textAlign: 'center', marginBottom: '40px' }}>

@@ -61,6 +61,7 @@ import {
   MarketSnapshot,
   PostedPay,
   clayDesc,
+  clayEyebrow,
   clayLink,
   clayList,
   clayMeta,
@@ -201,10 +202,12 @@ function Band({ id, eyebrow, title, background, children }: BandProps) {
   return (
     <div style={{ background }}>
       <section aria-labelledby={id} style={{ maxWidth: '1140px', margin: '0 auto', padding: '48px 24px 32px' }}>
-        {/* The band title sits on the page ground, so it takes the Berry plum
-            ink like the page's other headings; ClayHead keeps its slate for
-            the clay pages that share it. */}
-        <ClayHead eyebrow={eyebrow} title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
+        {/* The band head sits on the page ground: the eyebrow is berry (the
+            orange was about 3.1:1 on the cream) and the title plum ink, like
+            the page's other band heads. ClayHead keeps its orange and slate
+            for the clay pages that share it. */}
+        <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>{eyebrow}</p>
+        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
         {children}
       </section>
     </div>
@@ -488,10 +491,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
           set up, and how current the listings are. */}
       {snapshotRenders && (
         <Band id="snapshot-community-health" eyebrow="Market Snapshot" title={`What current ${NOUN} listings show`} background="#FDFBF7">
-          {/* ch-snapshot-grid: at tablet width the clay grid sets three cards
-              two to a row, so the third (recency) sat alone on its row; the
-              style rule at the foot of the page lets it span the row. */}
-          <MarketSnapshot slug={SLUG} label={MID} scope="nationwide" facts={facts} className="ch-snapshot-grid" />
+          <MarketSnapshot slug={SLUG} label={MID} scope="nationwide" facts={facts} />
         </Band>
       )}
 
@@ -510,7 +510,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       {/* BENTO: Why Choose Community Health */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Community Health</p>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Community Health</p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px' }}>Built for Underserved Communities</h2>
 
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
@@ -584,14 +584,14 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       {/* BEFORE YOU APPLY */}
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>What You Need to Know</h2>
-          {/* Four cards set four, two or one to a row (ch-know-grid rules at
-              the foot of the page). The auto-fit grid it had set three at
-              768 and left the fourth alone on a row. The step numbers are
-              berry (6.3:1 on white): the pale blush they had (#FCE7F3) was
-              all but invisible on the white card. */}
-          <div className="ch-know-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '20px' }}>
+          {/* Four cards set four, two or one to a row (pseo-clay-steps in the
+              clay stylesheet). The auto-fit grid it had set three at 768 and
+              left the fourth alone on a row. The step numbers are berry
+              (6.3:1 on white): the pale blush they had (#FCE7F3) was all but
+              invisible on the white card. */}
+          <div className="pseo-clay-grid pseo-clay-steps">
               <div key="01" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
                 <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>01</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>NP Certification</h3>
@@ -620,7 +620,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
           carrying its live canonical count. */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>More Ways to Find Your Next Role</h2>
           <div className="cat-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
             {EXPLORE_CARDS.map(c => {
@@ -649,7 +649,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       {/* FAQ */}
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>FAQ</p>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>FAQ</p>
           <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>Community Health {brand.niche.short} Questions</h2>
           {/* Questions in the Berry plum ink and answers in its muted plum,
               as on the state hub's FAQ; they were slate and a neutral grey. */}
@@ -688,17 +688,6 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
           .cat-bento-hero-1, .cat-bento-hero-3 { grid-column: span 6 !important; }
           .cat-bento-hero-2, .cat-bento-cta { grid-column: span 6 !important; }
           .cat-bento-grid > div:not(.cat-bento-hero-1):not(.cat-bento-hero-2):not(.cat-bento-hero-3):not(.cat-bento-cta) { grid-column: span 3 !important; }
-          /* The clay grid sets the snapshot's three cards two to a row here,
-             so the third spans the row instead of sitting beside a gap. */
-          .ch-snapshot-grid.pseo-clay-cols-3 > :last-child { grid-column: 1 / -1; }
-        }
-        /* "What You Need to Know": four cards to a row, then two, then one,
-           so no card is left alone on a row. */
-        @media (max-width: 900px) {
-          .ch-know-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-        }
-        @media (max-width: 520px) {
-          .ch-know-grid { grid-template-columns: minmax(0, 1fr) !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           .cat-cta-primary, .cat-bento-card, .cat-stat-pill { transition: none; }

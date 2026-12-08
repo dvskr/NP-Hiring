@@ -47,10 +47,11 @@ const bandStyle: CSSProperties = { background: '#FDFBF7' };
 
 const sectionStyle: CSSProperties = { maxWidth: '1000px', margin: '0 auto', padding: '56px 20px' };
 
+/** The band head sits on the cream ground: a berry eyebrow and a plum ink heading (Berry tokens). */
 const eyebrowStyle: CSSProperties = {
     fontSize: '13px',
     fontWeight: 600,
-    color: '#BE185D',
+    color: 'var(--be-berry)',
     textTransform: 'uppercase',
     letterSpacing: '0.15em',
     textAlign: 'center',
@@ -60,7 +61,7 @@ const eyebrowStyle: CSSProperties = {
 const headingStyle: CSSProperties = {
     fontSize: 'clamp(24px, 3.2vw, 34px)',
     fontWeight: 700,
-    color: '#1A2E35',
+    color: 'var(--be-ink)',
     textAlign: 'center',
     marginBottom: '40px',
 };

@@ -61,6 +61,7 @@ import {
   MarketSnapshot,
   PostedPay,
   clayDesc,
+  clayEyebrow,
   clayLink,
   clayList,
   clayMeta,
@@ -76,8 +77,12 @@ const clayCard: React.CSSProperties = {
   boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
 };
 
-/** Band grounds for the data bands; adjacent bands never share one. */
-const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
+/**
+ * Band grounds for the data bands; adjacent bands never share one. The
+ * leaf stage is the Berry leaf tint: the aqua it had (#E6FFFA) is not in
+ * the palette.
+ */
+const LEAF_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, var(--be-leaf-tint) 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
 
 export const revalidate = 900;
@@ -194,7 +199,12 @@ function Band({ id, eyebrow, title, background, children }: BandProps) {
   return (
     <div style={{ background }}>
       <section aria-labelledby={id} style={{ maxWidth: '1140px', margin: '0 auto', padding: '48px 24px 32px' }}>
-        <ClayHead eyebrow={eyebrow} title={title} id={id} />
+        {/* The band head sits on the page ground: the eyebrow is berry (the
+            orange was about 3.1:1 on the cream) and the title plum ink, like
+            the page's other band heads. ClayHead keeps its orange and slate
+            for the clay pages that share it. */}
+        <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>{eyebrow}</p>
+        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
         {children}
       </section>
     </div>
@@ -382,7 +392,7 @@ export default async function SeniorPage({ searchParams }: PageProps) {
       <div id="listings" style={{ maxWidth: '1440px', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
         <div className="grid lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3">
-            <h2 className="font-lora mb-6" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>Senior Positions ({facts.total})</h2>
+            <h2 className="font-lora mb-6" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>Senior Positions ({facts.total})</h2>
             {jobs.length > 0 && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                 {jobs.map((job: Job, i: number) => (<JobCard key={job.id} job={job} listName={LIST_NAME} listIndex={skip + i} />))}
@@ -420,9 +430,11 @@ export default async function SeniorPage({ searchParams }: PageProps) {
 
       {/* LAND-L2 WHERE THE LISTINGS ARE + LAND-L3 PRACTICE ENVIRONMENT. */}
       {locationCards > 0 && (
-        <Band id="locations-senior" eyebrow="Locations" title={`Where ${NOUN} listings are`} background={MINT_STAGE}>
+        <Band id="locations-senior" eyebrow="Locations" title={`Where ${NOUN} listings are`} background={LEAF_STAGE}>
           <div className={locationCards > 1 ? 'pseo-clay-grid pseo-clay-cols-2' : 'pseo-clay-grid'}>
-            <LocationSpread variant={{ kind: 'landing' }} places={places} title="States with current listings" index={1} />
+            {/* index 0: the pink chip fill. Index 1 (the default) is the
+                aqua #E6FFFA, which is not in the Berry palette. */}
+            <LocationSpread variant={{ kind: 'landing' }} places={places} title="States with current listings" index={0} />
             {practiceSentence && <PracticeEnvironmentCard sentence={practiceSentence} />}
           </div>
         </Band>
@@ -431,8 +443,8 @@ export default async function SeniorPage({ searchParams }: PageProps) {
       {/* --- BENTO: Why Choose Senior --- */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Senior</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '48px' }}>Built for Leaders</h2>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Senior</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px' }}>Built for Leaders</h2>
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
             {/* ROW 1 */}
             <div className="cat-bento-card cat-bento-hero-1" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
@@ -500,9 +512,14 @@ export default async function SeniorPage({ searchParams }: PageProps) {
       {/* --- BEFORE YOU APPLY --- */}
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>What You Need</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>What You Need</h2>
+          {/* Four cards set four, two or one to a row (pseo-clay-steps in the
+              clay stylesheet): the auto-fit grid set three at 768 and left the
+              fourth alone on a row. The step numbers are berry (6.3:1 on white):
+              the pale blush they had (#FCE7F3) was all but invisible on the white
+              card. */}
+          <div className="pseo-clay-grid pseo-clay-steps">
             {[
               { num: '01', title: `${brand.niche.short} Certification`, desc: 'Active national certification in your specialty.' },
               { num: '02', title: 'State License', desc: 'APRN licensure with prescriptive authority and DEA registration.' },
@@ -510,7 +527,7 @@ export default async function SeniorPage({ searchParams }: PageProps) {
               { num: '04', title: 'Specialty Depth', desc: 'Expertise in a focused area: acute care, oncology, cardiology, or geriatrics.' },
             ].map(item => (
               <div key={item.num} className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3' }}>{item.num}</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)' }}>{item.num}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginTop: '12px', marginBottom: '8px' }}>{item.title}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>
               </div>
@@ -523,8 +540,8 @@ export default async function SeniorPage({ searchParams }: PageProps) {
           carrying its live canonical count. --- */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>More Categories</h2>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>More Categories</h2>
           <div className="cat-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
             {EXPLORE_CARDS.map(c => {
               const slug = exploreSlug(c.href);
@@ -551,15 +568,17 @@ export default async function SeniorPage({ searchParams }: PageProps) {
       {/* --- FAQ --- */}
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>FAQ</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>Senior {brand.niche.short} Questions</h2>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>FAQ</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>Senior {brand.niche.short} Questions</h2>
+          {/* Questions in the Berry plum ink and answers in its muted plum, as
+              on the state hub's FAQ; they were slate and a neutral grey. */}
           <div style={{ display: 'grid', gap: '16px' }}>
             {seniorFaqs.map((faq, idx) => (
               <details key={idx} open data-phone-fold="" className="cat-bento-card cat-faq-card" style={{ ...clayCard, padding: '28px' }}>
                 <summary className="cat-faq-q">
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>{faq.question}</h3>
+                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--be-ink)', margin: '0 0 10px' }}>{faq.question}</h3>
                 </summary>
-                <p className="faq-answer" style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>{faq.answer}</p>
+                <p className="faq-answer" style={{ fontSize: '14px', color: 'var(--be-muted)', lineHeight: 1.7, margin: 0 }}>{faq.answer}</p>
               </details>
             ))}
           </div>

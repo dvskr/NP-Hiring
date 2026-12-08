@@ -213,12 +213,17 @@ export function cx(...names: Array<string | null | undefined | false>): string {
  * The one stylesheet: column grids and bento spans (with their tablet and
  * phone collapse), the hover lift (transform only, links only, gated for
  * reduced motion) and the native accordion marker. Static, no interpolation.
+ * At tablet width a three-column grid sets two to a row, so an odd last card
+ * spans its row instead of sitting beside a gap. pseo-clay-steps is the
+ * four-step grid: four to a row, two from 900 pixels down, one from 520
+ * down, so no step card is left alone on a row.
  */
 export const PSEO_CLAY_CSS = `
 .pseo-clay-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 .pseo-clay-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pseo-clay-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pseo-clay-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pseo-clay-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pseo-clay-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
 .pseo-clay-span-3 { grid-column: span 3; }
 .pseo-clay-span-4 { grid-column: span 4; }
@@ -234,6 +239,7 @@ export const PSEO_CLAY_CSS = `
 .pseo-clay-faq details[open] .pseo-clay-chevron svg { transform: rotate(180deg); }
 @media (min-width: 769px) and (max-width: 1024px) {
   .pseo-clay-cols-3, .pseo-clay-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pseo-clay-cols-3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pseo-clay-bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pseo-clay-span-4, .pseo-clay-span-6, .pseo-clay-span-8, .pseo-clay-span-12 { grid-column: span 6; }
 }
@@ -242,6 +248,12 @@ export const PSEO_CLAY_CSS = `
   .pseo-clay-bento { grid-template-columns: minmax(0, 1fr); }
   .pseo-clay-span-3, .pseo-clay-span-4, .pseo-clay-span-6, .pseo-clay-span-8, .pseo-clay-span-12 { grid-column: span 1; }
   .pseo-clay-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .pseo-clay-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .pseo-clay-steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pseo-clay-lift { transition: none; }

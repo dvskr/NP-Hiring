@@ -190,9 +190,10 @@ export default function CategoryHero({
   secondaryCtaLabel,
   secondaryCtaHref,
 }: CategoryHeroProps) {
-  // Asymmetric coloring: cream bg, category color on photo + decorative circle
-  const ink       = '#1f1a17';
-  const inkSoft   = '#3d342d';
+  // Asymmetric coloring: cream bg, category color on photo + decorative circle.
+  // The ink and its soft tone are the Berry plum ink and muted plum.
+  const ink       = '#3A1626';
+  const inkSoft   = '#6B4655';
   const rule      = 'rgba(31,26,23,.16)';
   const teal      = '#BE185D';
   const tealDeep  = '#9D174D';
@@ -333,7 +334,7 @@ export default function CategoryHero({
             {secondaryCtaLabel && secondaryCtaHref && (
               <Link href={secondaryCtaHref} rel={isPrefilledJobAlertHref(secondaryCtaHref) ? JOB_ALERT_LINK_REL : undefined} className="cat-cta-primary" style={{
                 padding: '14px 28px', borderRadius: '999px', fontWeight: 700, fontSize: '14px',
-                background: 'rgba(255,255,255,0.8)', color: '#1A2E35', textDecoration: 'none',
+                background: 'rgba(255,255,255,0.8)', color: ink, textDecoration: 'none',
                 display: 'inline-flex', alignItems: 'center', gap: '8px',
                 border: '1px solid rgba(0,0,0,0.08)',
                 boxShadow: '4px 4px 12px rgba(0,0,0,0.06)',
@@ -381,7 +382,7 @@ export default function CategoryHero({
           right: -100px; bottom: -140px;
           width: 380px; height: 380px;
           border-radius: 50%;
-          background: #d8ebe4;
+          background: #DCEFE3; /* the Berry leaf tint */
           opacity: 0.35;
         }
 
@@ -528,7 +529,7 @@ export default function CategoryHero({
           padding: 10px 14px;
           border-radius: 10px;
           font: 500 12px/1.35 'Inter', var(--font-inter), sans-serif;
-          color: #1f1a17;
+          color: var(--ink);
           max-width: 220px;
           box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
@@ -589,6 +590,8 @@ export default function CategoryHero({
           justify-content: center;
           align-self: center;
         }
+        /* A button label never breaks in two, at any width. */
+        .cath5-ctas > a { white-space: nowrap; }
         .cat-cta-primary {
           transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease, background 0.25s ease;
         }
@@ -605,6 +608,15 @@ export default function CategoryHero({
         }
 
         /* ── Responsive ── */
+        /* Under 1200 pixels the footer stacks, the buttons under the numbers
+           and the description: beside them, the buttons' column was too
+           narrow for the two labels. */
+        @media (max-width: 1199px) {
+          .cath5-footer {
+            grid-template-columns: 1fr;
+            gap: 20px;
+          }
+        }
         @media (max-width: 900px) {
           .cath5 { padding: 32px 24px 0 !important; }
           .cath5-row1 { gap: 10px 12px; }
@@ -614,10 +626,6 @@ export default function CategoryHero({
           .cath5-h1.cath5-h1--long { font-size: clamp(40px, 8vw, 64px); }
           .cath5-h1-sub { font-size: clamp(28px, 7vw, 44px); }
           .cath5-photo { height: 240px; }
-          .cath5-footer {
-            grid-template-columns: 1fr;
-            gap: 20px;
-          }
           .cath5-stats { flex-wrap: wrap; gap: 20px; }
           .cath5-deck { justify-self: start; }
         }

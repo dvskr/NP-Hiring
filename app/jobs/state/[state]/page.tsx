@@ -671,8 +671,10 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
     border: '1px solid rgba(255,255,255,0.5)',
     boxShadow: '3px 3px 8px rgba(0,0,0,0.05), -2px -2px 6px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
   };
+  /* Eyebrows on the page ground are berry: the orange was about 3.1:1 on
+     the cream, under the 4.5:1 that 13px text needs. */
   const eyebrow: React.CSSProperties = {
-    fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px',
+    fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px',
   };
   /* Headings on the page ground (band titles, the listings heading) are in
      the Berry plum ink; headings inside the clay cards keep the clay slate. */
@@ -1222,7 +1224,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
       {stateFaqs.length > 0 && (
         <div style={{ background: 'var(--be-blush)' }}>
           <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-            <p style={{ ...eyebrow, color: 'var(--be-berry)' }}>FAQ</p>
+            <p style={eyebrow}>FAQ</p>
             <h2 className="font-lora" style={bandTitle}>{NP} Jobs in {stateName}</h2>
             <div style={{ display: 'grid', gap: '12px' }}>
               {stateFaqs.map((faq, idx) => (

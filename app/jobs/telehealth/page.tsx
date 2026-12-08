@@ -40,6 +40,7 @@ import {
     MarketSnapshot,
     PostedPay,
     clayDesc,
+    clayEyebrow,
     clayLink,
     clayList,
     clayMeta,
@@ -81,8 +82,12 @@ const clayCard: React.CSSProperties = {
   boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
 };
 
-/** Band grounds for the data bands; adjacent bands never share one. */
-const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
+/**
+ * Band grounds for the data bands; adjacent bands never share one. The
+ * leaf stage is the Berry leaf tint: the aqua it had (#E6FFFA) is not in
+ * the palette.
+ */
+const LEAF_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, var(--be-leaf-tint) 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
 /** The at-a-glance band sits between the listings and the cream snapshot band. */
 const BLUSH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FDF2F8 50%, #FDFBF7 100%)';
@@ -197,7 +202,12 @@ function Band({ id, eyebrow, title, background, children }: {
     return (
         <div style={{ background }}>
             <section aria-labelledby={id} style={{ maxWidth: '1140px', margin: '0 auto', padding: '48px 24px 32px' }}>
-                <ClayHead eyebrow={eyebrow} title={title} id={id} />
+                {/* The band head sits on the page ground: the eyebrow is berry (the
+                    orange was about 3.1:1 on the cream) and the title plum ink, like
+                    the page's other band heads. ClayHead keeps its orange and slate
+                    for the clay pages that share it. */}
+                <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>{eyebrow}</p>
+                <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
                 {children}
             </section>
         </div>
@@ -365,7 +375,7 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
         <div className="grid lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>Telehealth Positions ({facts.total})</h2>
+              <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>Telehealth Positions ({facts.total})</h2>
               <Link href="/jobs" className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: 'var(--color-primary)' }}>View All Jobs →</Link>
             </div>
             {jobs.length > 0 && (
@@ -441,7 +451,9 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
       {locationCards > 0 && (
         <Band id={`locations-${SLUG}`} eyebrow="Locations" title={`Where ${NOUN} listings are`} background={PEACH_STAGE}>
           <div className={locationCards > 1 ? 'pseo-clay-grid pseo-clay-cols-2' : 'pseo-clay-grid'}>
-            <LocationSpread variant={{ kind: 'landing' }} places={places} title="States with current listings" index={1} />
+            {/* index 0: the pink chip fill. Index 1 (the default) is the
+                aqua #E6FFFA, which is not in the Berry palette. */}
+            <LocationSpread variant={{ kind: 'landing' }} places={places} title="States with current listings" index={0} />
             {practiceSentence && (
               <ClayCard chip="Practice authority" index={2} icon={ShieldCheck} title="Practice environment of current listings" desc={practiceSentence}>
                 <ul className="pseo-clay-list" style={clayList}>
@@ -462,8 +474,8 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
             {/* ═══ BENTO: Why Choose Telehealth ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Telehealth</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>{COPY.overview.question}</h2>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Telehealth</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px' }}>{COPY.overview.question}</h2>
           <p style={{ ...directAnswerStyle, marginBottom: '40px' }}>{COPY.overview.answer}</p>
 
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
@@ -526,7 +538,7 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
 
       {/* LAND-L5 HOW TO USE THIS PAGE: the paragraph for this taxonomy axis. */}
       {axisGuide && (
-        <Band id={`guide-${SLUG}`} eyebrow="Using This Page" title="How to use this page" background={MINT_STAGE}>
+        <Band id={`guide-${SLUG}`} eyebrow="Using This Page" title="How to use this page" background={LEAF_STAGE}>
           <div
             className="pseo-clay-card pseo-guide-card"
             style={{ ...clayCard, padding: '28px', display: 'flex', gap: '20px', alignItems: 'flex-start', maxWidth: '860px', margin: '0 auto' }}
@@ -540,8 +552,8 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
       {/* ═══ BEFORE YOU APPLY ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>{COPY.howTo.question}</h2>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px' }}>{COPY.howTo.question}</h2>
           <p style={{ ...directAnswerStyle, marginBottom: '12px' }}>{COPY.howTo.answer}</p>
           {/* The site's own licensure tools: APRN licenses are issued state
               by state, which the checker lays out side by side. */}
@@ -550,24 +562,29 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
             {' · '}
             <Link href="/scope-of-practice" style={clayLink}>Scope of practice by state</Link>
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+          {/* Four cards set four, two or one to a row (pseo-clay-steps in the
+              clay stylesheet): the auto-fit grid set three at 768 and left the
+              fourth alone on a row. The step numbers are berry (6.3:1 on white):
+              the pale blush they had (#FCE7F3) was all but invisible on the white
+              card. */}
+          <div className="pseo-clay-grid pseo-clay-steps">
               <div key="01" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>01</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>01</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>Tech Setup</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Set up a HIPAA-compliant workspace with a professional background, a second screen, and a backup connection.</p>
               </div>
               <div key="02" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>02</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>02</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>State Licenses</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Plan for an active license in every state where your patients are located, and confirm the requirement with each state board.</p>
               </div>
               <div key="03" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>03</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>03</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>E-Prescribing</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Listings name the EHR and e-prescribing platform the employer runs, so ask how controlled substances are handled.</p>
               </div>
               <div key="04" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>04</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>04</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>Telehealth Training</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Ask about training on webside manner, virtual assessment, and escalation protocols before you start.</p>
               </div>
@@ -586,8 +603,8 @@ export default async function TelehealthJobsPage({ searchParams }: PageProps) {
       {/* ═══ EXPLORE MORE (LAND-L6): the same cards, now with live counts ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>More Ways to Find Your Next Role</h2>
+          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>More Ways to Find Your Next Role</h2>
           <div className="cat-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
             {EXPLORE_CARDS.map(c => {
               const slug = cardSlug(c.href);
