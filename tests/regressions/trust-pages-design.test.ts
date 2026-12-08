@@ -17,6 +17,9 @@
  *     the FAQPage block, the form's four fields and its button, the support
  *     address and the quick links in their order, and two in-page jumps that
  *     land on real ids.
+ *  4. /testimonials, rendered: every approved quote in order with its
+ *     consented name, the newest across the band, a rating only where one was
+ *     given; the collection rules; no review markup.
  * Every page paints each band on a ground of its own beside its neighbours,
  * with one berry band at most, and its last band runs under the footer.
  */
@@ -41,7 +44,16 @@ vi.mock('next/image', () => ({
 import TrustHero from '@/components/trust/TrustHero';
 import { TRUST_BASE_CSS } from '@/components/trust/trust-styles';
 import ContactPage from '@/app/contact/page';
+import TestimonialsPage from '@/app/testimonials/page';
+import { formatAttribution } from '@/components/FeaturedTestimonials';
+import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
+
+/** The global Prisma mock predates the testimonial table; /testimonials reads it. */
+const prismaMock = prisma as unknown as Record<string, unknown> & {
+    employerTestimonial: { findMany: ReturnType<typeof vi.fn> };
+};
+prismaMock.employerTestimonial = { findMany: vi.fn() };
 
 /** The files of the trust pages that hold style blocks. */
 const STYLED_FILES = [
@@ -50,11 +62,13 @@ const STYLED_FILES = [
     'app/contact/page.tsx',
     'app/contact/ContactFAQ.tsx',
     'app/contact/ContactForm.tsx',
+    'app/testimonials/page.tsx',
 ] as const;
 
 /** The trust pages that lead with TrustHero, by route. */
 const HERO_PAGES: [route: string, file: string][] = [
     ['/contact', 'app/contact/page.tsx'],
+    ['/testimonials', 'app/testimonials/page.tsx'],
 ];
 
 const decode = (s: string) =>
@@ -281,5 +295,53 @@ describe('/contact', () => {
 
     it('paints each band on a ground of its own, the last under the footer', () => {
         expectBands(html);
+    });
+});
+
+describe('/testimonials', () => {
+    const rows = [
+        { id: 't1', employerName: 'Jane Doe', content: 'First words.', rating: 5, displayAs: 'initial', featuredAt: new Date('2026-10-01T00:00:00.000Z') },
+        { id: 't2', employerName: 'Clinic Co', content: 'Second words.', rating: null, displayAs: 'anonymous', featuredAt: new Date('2026-09-01T00:00:00.000Z') },
+        { id: 't3', employerName: 'Sam Roe', content: 'Third words.', rating: 4, displayAs: 'full', featuredAt: new Date('2026-08-01T00:00:00.000Z') },
+    ];
+    const render = async () => {
+        prismaMock.employerTestimonial.findMany.mockResolvedValue(rows);
+        return renderToStaticMarkup((await TestimonialsPage()) as ReactElement);
+    };
+
+    it('shows every approved quote in order, the newest across the band, each with its consented name', async () => {
+        const html = await render();
+        const figures = [...html.matchAll(/<figure class="([^"]+)">([\s\S]*?)<\/figure>/g)];
+        expect(figures.map((m) => text(/<blockquote>([\s\S]*?)<\/blockquote>/.exec(m[2])?.[1] ?? ''))).toEqual(
+            rows.map((r) => `“${r.content}”`),
+        );
+        expect(figures.map((m) => m[1].split(' ').includes('tt-quote--lead'))).toEqual([true, false, false]);
+        figures.forEach((m, index) => {
+            expect(text(/<span class="tt-who">([\s\S]*?)<\/span>/.exec(m[2])?.[1] ?? '')).toBe(
+                formatAttribution(rows[index].employerName, rows[index].displayAs),
+            );
+        });
+        // A rating shows only where the employer gave one.
+        expect(figures.map((m) => m[2].includes('aria-label="Rated '))).toEqual([true, false, true]);
+    });
+
+    it('keeps one H1, the collection rules under their heading, and no review markup', async () => {
+        const html = await render();
+        expect(headings(html, 1)).toEqual(['What Hiring Teams Say']);
+        expect(headings(html, 2)).toEqual(['How these are collected']);
+        const rules = /<ul class="tt-rules">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+        expect([...rules.matchAll(/<li\b/g)].length).toBe(5);
+        expect(jsonLd(html).map((block) => block['@type'])).toEqual(['BreadcrumbList']);
+    });
+
+    it('leads with the outpatient scene in a pulled hero', async () => {
+        const html = await render();
+        expect(html).toContain('<section class="trh trh--pulled" aria-labelledby="testimonials-heading">');
+        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(wall).toContain('src="/images/berry/scenes/outpatient.webp"');
+    });
+
+    it('paints each band on a ground of its own, the last under the footer', async () => {
+        expectBands(await render());
     });
 });
