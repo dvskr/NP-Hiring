@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect, useId } from 'react';
-import { BadgeCheck, Building2, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { building } from '@/components/berry/icons/core';
 import { hasLikelyAuthCookie } from '@/lib/auth-cookie';
 
 /**
@@ -31,6 +33,11 @@ import { hasLikelyAuthCookie } from '@/lib/auth-cookie';
  * text itself arrives as a prop so the wording lives in the one copy module
  * the copy lint covers (lib/pseo/listing-narrative.ts COMPANY_CLAIM_CTA)
  * rather than in a client bundle that cannot import it.
+ *
+ * ITS LOOK. The step renders only on the profile, so its classes (cpf-claim__*)
+ * are styled by the profile's own sheet, ./profile-styles.ts: a building in a
+ * white arch beside the prompt, the berry button and a white form panel, on
+ * the page's apricot band.
  */
 
 interface ClaimProfileCtaProps {
@@ -47,23 +54,12 @@ type Phase = 'idle' | 'form' | 'submitting' | 'success' | 'error';
 const MAX_NOTE = 1000;
 const MAX_ROLE = 120;
 
-const cardStyle: React.CSSProperties = {
-    borderRadius: '16px',
-    padding: '20px 22px',
-    backgroundColor: 'var(--bg-secondary)',
-    border: '1px dashed var(--border-color)',
-};
-
-const fieldStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '9px 12px',
-    borderRadius: '10px',
-    fontSize: '14px',
-    backgroundColor: 'var(--bg-primary)',
-    border: '1px solid var(--border-color)',
-    color: 'var(--text-primary)',
-    outline: 'none',
-};
+/** The building in its arch, beside every state of the step. */
+const ARCH = (
+    <span className="cpf-claim__arch" aria-hidden="true" data-phone-hide="">
+        <BerryIconSvg size={120}>{building}</BerryIconSvg>
+    </span>
+);
 
 export default function ClaimProfileCta({ companyId, companyName, intro, profilePath }: ClaimProfileCtaProps) {
     const [phase, setPhase] = useState<Phase>('idle');
@@ -136,128 +132,117 @@ export default function ClaimProfileCta({ companyId, companyName, intro, profile
 
     if (phase === 'success') {
         return (
-            <section aria-labelledby={`${fieldId}-claim-heading`} style={cardStyle}>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <CheckCircle2 size={18} style={{ color: '#16A34A', flexShrink: 0, marginTop: 2 }} />
-                    <div>
-                        <h2 id={`${fieldId}-claim-heading`} className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                            Claim submitted
-                        </h2>
-                        <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                            Your claim is pending review. Once it is approved, a &ldquo;Claimed by
-                            employer&rdquo; badge appears on this page. Listings and pay figures still
-                            come from live job postings.
-                        </p>
-                    </div>
+            <section aria-labelledby={`${fieldId}-claim-heading`} className="cpf-claim__card">
+                {ARCH}
+                <div className="cpf-claim__body">
+                    <h2 id={`${fieldId}-claim-heading`} className="cpf-claim__title">
+                        <CheckCircle2 className="cpf-claim__check" aria-hidden="true" />
+                        Claim submitted
+                    </h2>
+                    <p className="cpf-claim__intro">
+                        Your claim is pending review. Once it is approved, a &ldquo;Claimed by
+                        employer&rdquo; badge appears on this page. Listings and pay figures still
+                        come from live job postings.
+                    </p>
                 </div>
             </section>
         );
     }
 
     return (
-        <section aria-labelledby={`${fieldId}-claim-heading`} style={cardStyle}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                <Building2 size={18} style={{ color: '#BE185D', flexShrink: 0, marginTop: 3 }} />
-                <div className="flex-1 min-w-0">
-                    <h2 id={`${fieldId}-claim-heading`} className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        Work at {companyName}?
-                    </h2>
-                    <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                        {intro}
-                    </p>
+        <section aria-labelledby={`${fieldId}-claim-heading`} className="cpf-claim__card">
+            {ARCH}
+            <div className="cpf-claim__body">
+                <h2 id={`${fieldId}-claim-heading`} className="cpf-claim__title">
+                    Work at {companyName}?
+                </h2>
+                <p className="cpf-claim__intro">
+                    {intro}
+                </p>
 
-                    {signedIn === false && (
-                        <a
-                            href={`/login?redirectTo=${encodeURIComponent(profilePath)}`}
-                            className="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-lg text-sm font-semibold"
-                            style={{ backgroundColor: '#BE185D', color: '#fff', textDecoration: 'none' }}
-                        >
-                            <BadgeCheck size={15} />
-                            Sign in to claim this profile
-                        </a>
-                    )}
+                {signedIn === false && (
+                    <a
+                        href={`/login?redirectTo=${encodeURIComponent(profilePath)}`}
+                        className="cpf-claim__go"
+                    >
+                        Sign in to claim this profile
+                        <span className="cpf-go__arrow" aria-hidden="true"><ArrowRight size={18} /></span>
+                    </a>
+                )}
 
-                    {signedIn === true && phase === 'idle' && (
-                        <button
-                            type="button"
-                            onClick={() => setPhase('form')}
-                            className="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-lg text-sm font-semibold"
-                            style={{ backgroundColor: '#BE185D', color: '#fff', border: 'none', cursor: 'pointer' }}
-                        >
-                            <BadgeCheck size={15} />
-                            Claim this profile
-                        </button>
-                    )}
+                {signedIn === true && phase === 'idle' && (
+                    <button
+                        type="button"
+                        onClick={() => setPhase('form')}
+                        className="cpf-claim__go"
+                    >
+                        Claim this profile
+                        <span className="cpf-go__arrow" aria-hidden="true"><ArrowRight size={18} /></span>
+                    </button>
+                )}
 
-                    {signedIn === true && (phase === 'form' || phase === 'submitting' || phase === 'error') && (
-                        <div className="mt-4 space-y-3">
-                            <div>
-                                <label htmlFor={`${fieldId}-role`} className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }}>
-                                    Your role at {companyName} <span style={{ fontWeight: 400 }}>(optional)</span>
-                                </label>
-                                <input
-                                    id={`${fieldId}-role`}
-                                    type="text"
-                                    value={role}
-                                    maxLength={MAX_ROLE}
-                                    onChange={(e) => setRole(e.target.value)}
-                                    placeholder="Talent Acquisition Manager"
-                                    disabled={phase === 'submitting'}
-                                    style={fieldStyle}
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor={`${fieldId}-note`} className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }}>
-                                    Anything that helps us verify you <span style={{ fontWeight: 400 }}>(optional)</span>
-                                </label>
-                                <textarea
-                                    id={`${fieldId}-note`}
-                                    value={note}
-                                    maxLength={MAX_NOTE}
-                                    rows={3}
-                                    onChange={(e) => setNote(e.target.value)}
-                                    placeholder="A careers page, your team page, or the address we should email."
-                                    disabled={phase === 'submitting'}
-                                    style={{ ...fieldStyle, resize: 'vertical' }}
-                                />
-                            </div>
-
-                            {phase === 'error' && errorMsg && (
-                                <p role="alert" className="text-sm flex items-start gap-1.5" style={{ color: '#DC2626' }}>
-                                    <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 2 }} />
-                                    <span>{errorMsg}</span>
-                                </p>
-                            )}
-
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => void submit()}
-                                    disabled={phase === 'submitting'}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold"
-                                    style={{
-                                        backgroundColor: '#BE185D', color: '#fff', border: 'none',
-                                        cursor: phase === 'submitting' ? 'wait' : 'pointer',
-                                        opacity: phase === 'submitting' ? 0.6 : 1,
-                                    }}
-                                >
-                                    {phase === 'submitting'
-                                        ? <><Loader2 size={15} className="animate-spin" /> Submitting…</>
-                                        : <><BadgeCheck size={15} /> Submit claim</>}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => { setPhase('idle'); setErrorMsg(''); }}
-                                    disabled={phase === 'submitting'}
-                                    className="px-3 py-2 rounded-lg text-sm font-medium"
-                                    style={{ background: 'none', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer' }}
-                                >
-                                    Cancel
-                                </button>
-                            </div>
+                {signedIn === true && (phase === 'form' || phase === 'submitting' || phase === 'error') && (
+                    <div className="cpf-claim__form">
+                        <div>
+                            <label htmlFor={`${fieldId}-role`}>
+                                Your role at {companyName} <span>(optional)</span>
+                            </label>
+                            <input
+                                id={`${fieldId}-role`}
+                                type="text"
+                                value={role}
+                                maxLength={MAX_ROLE}
+                                onChange={(e) => setRole(e.target.value)}
+                                placeholder="Talent Acquisition Manager"
+                                disabled={phase === 'submitting'}
+                                className="cpf-claim__field"
+                            />
                         </div>
-                    )}
-                </div>
+                        <div>
+                            <label htmlFor={`${fieldId}-note`}>
+                                Anything that helps us verify you <span>(optional)</span>
+                            </label>
+                            <textarea
+                                id={`${fieldId}-note`}
+                                value={note}
+                                maxLength={MAX_NOTE}
+                                rows={3}
+                                onChange={(e) => setNote(e.target.value)}
+                                placeholder="A careers page, your team page, or the address we should email."
+                                disabled={phase === 'submitting'}
+                                className="cpf-claim__field cpf-claim__field--note"
+                            />
+                        </div>
+
+                        {phase === 'error' && errorMsg && (
+                            <p role="alert" className="cpf-claim__error">
+                                <AlertCircle size={16} aria-hidden="true" />
+                                <span>{errorMsg}</span>
+                            </p>
+                        )}
+
+                        <div className="cpf-claim__row">
+                            <button
+                                type="button"
+                                onClick={() => void submit()}
+                                disabled={phase === 'submitting'}
+                                className="cpf-claim__go cpf-claim__go--plain"
+                            >
+                                {phase === 'submitting'
+                                    ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Submitting…</>
+                                    : <><BadgeCheck size={18} aria-hidden="true" /> Submit claim</>}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => { setPhase('idle'); setErrorMsg(''); }}
+                                disabled={phase === 'submitting'}
+                                className="cpf-claim__quiet"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
         </section>
     );

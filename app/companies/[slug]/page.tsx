@@ -3,8 +3,14 @@ import { prisma } from '@/lib/prisma';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
+import { ArrowRight } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon from '@/components/berry/BerryIcon';
+import InViewClass from '@/components/InViewClass';
+import { stateIslandSrc } from '@/components/state-islands';
+import { SOP_TIER_TONES } from '@/components/ScopeOfPracticeTones';
 import PhoneRowLimit from '@/components/PhoneRowLimit';
 import JobCard from '@/components/JobCard';
 import { JobListViewTracker } from '@/components/analytics/ViewTrackers';
@@ -38,6 +44,7 @@ import {
     type FaqEntry,
 } from '@/lib/pseo/listing-narrative';
 import ClaimProfileCta from './ClaimProfileCta';
+import { PROFILE_CSS } from './profile-styles';
 import { loadLiveCompanies, loadLiveCompaniesAfterMiss } from './live-companies';
 import {
     selectSimilarEmployers,
@@ -479,17 +486,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-/** Shared section chrome: the profile's own white card on the page ground. */
-const sectionCard: React.CSSProperties = {
-    backgroundColor: 'var(--bg-secondary)',
-    border: '1px solid var(--border-color)',
-};
+/** A part's place in its row, for the staggered entrances in profile-styles.ts. */
+const order = (index: number): React.CSSProperties => ({ '--i': index }) as React.CSSProperties;
 
-/** Recessed row used by the practice-rules and cities lists. */
-const innerTile: React.CSSProperties = {
-    backgroundColor: 'var(--bg-primary)',
-    border: '1px solid var(--border-color)',
-};
+/** A pay bar's height as a share of the highest posted maximum, never so short it vanishes. */
+const payBarHeight = (value: number, top: number): React.CSSProperties =>
+    ({ '--h': Math.max(8, Math.round((value / top) * 100)) }) as React.CSSProperties;
 
 export default async function CompanyPage({ params }: Props) {
     const { slug } = await params;
@@ -649,6 +651,11 @@ export default async function CompanyPage({ params }: Props) {
         }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
         : null;
 
+    // The facts band lays its tiles out by how many sit beside the pay tile,
+    // and the hiring areas band shows when either of its sections has rows.
+    const factSides = (footprint ? 1 : 0) + (arrangementLines.length > 0 ? 1 : 0);
+    const hasWhereBand = categoryTally.length > 0 || stateTally.length > 0 || facts.cities.length > 0;
+
     return (
         <>
             <BreadcrumbSchema items={[
@@ -657,522 +664,571 @@ export default async function CompanyPage({ params }: Props) {
                 { name: company.name, url: `${brand.baseUrl}/companies/${slug}` },
             ]} />
 
-            <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: 'var(--bg-primary)' }}>
-                <div className="max-w-5xl mx-auto">
+            <style>{PROFILE_CSS}</style>
 
-                    {/* Company Header */}
-                    <div
-                        className="rounded-2xl p-8 mb-8"
-                        style={{
-                            ...sectionCard,
-                            boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                        }}
-                    >
-                        <div className="flex flex-col sm:flex-row items-start gap-6">
+            <div className="cpf" style={{ backgroundColor: 'var(--be-cream)' }}>
+                {/* Hero: cream, the employer's mark, name and trust marks left,
+                    the hospital scene in a blush arch beside two palette
+                    shapes. */}
+                <section className="cpf-hero">
+                    <div className="cpf-in cpf-hero__in">
+                        <div>
                             {/* Logo */}
                             <div
-                                className="flex-shrink-0 w-20 h-20 rounded-xl flex items-center justify-center text-3xl font-bold"
-                                style={{
-                                    background: company.logoUrl
-                                        ? `url(${company.logoUrl}) center/cover no-repeat`
-                                        : 'linear-gradient(135deg, #F472B6, #BE185D)',
-                                    color: '#fff',
-                                }}
+                                className={company.logoUrl ? 'cpf-mark cpf-mark--logo' : 'cpf-mark'}
+                                style={company.logoUrl ? { backgroundImage: `url(${company.logoUrl})` } : undefined}
+                                aria-hidden="true"
                             >
                                 {!company.logoUrl && company.name.charAt(0).toUpperCase()}
                             </div>
 
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-3 mb-2 flex-wrap">
-                                    <h1 className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                                        {companyName}
-                                    </h1>
-                                    {company.isVerified && (
-                                        <span
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700"
-                                            title="This name matches a known employer. Profiles the employer has claimed also show a Claimed badge."
-                                        >
-                                            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                            </svg>
-                                            Verified
-                                        </span>
-                                    )}
+                            <div className="cpf-name">
+                                <h1 className="cpf-h1">
+                                    {companyName}
+                                </h1>
+                                {company.isVerified && (
+                                    <span
+                                        className="cpf-badge cpf-badge--seal"
+                                        title="This name matches a known employer. Profiles the employer has claimed also show a Claimed badge."
+                                    >
+                                        <BerryIcon name="shield" size={40} />
+                                        Verified
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* Employer claim (brief #7). DELIBERATELY NOT the
+                                `isVerified` badge above and deliberately not
+                                adjacent to it: `isVerified` is an ingest-pipeline
+                                signal written at row creation by
+                                lib/company-normalizer.ts ("the scraped name matched
+                                the known-employer map"), while `claimVerifiedAt` is
+                                an admin approving a specific employer's request to
+                                own this profile. Two claims, two columns, two
+                                labels, two colours, and its own row with its own
+                                sentence — if they sat side by side as matching
+                                pills the schema-level separation would just be
+                                re-conflated in the UI. */}
+                            {/* Employer type (teardown A6) — the THIRD member
+                                of the Company-trust family, and like its two
+                                siblings it gets its own row, own label, and
+                                own sentence rather than a matching pill next
+                                to them: `isVerified` = the scraper recognised
+                                the name, `claimVerifiedAt` = an employer
+                                claimed the profile, `recruitmentType` = a
+                                human on our team classified WHAT KIND of
+                                hiring organization this is. Renders nothing
+                                for the unclassified majority (null). The label
+                                stands alone, with no explanatory sentence
+                                (owner call, 2026-10-12). */}
+                            {company.recruitmentType && (
+                                <div className="cpf-trust">
+                                    <span className="cpf-badge cpf-badge--type">
+                                        <BerryIcon name="people" size={40} />
+                                        {RECRUITMENT_TYPE_LABELS[company.recruitmentType]}
+                                    </span>
                                 </div>
+                            )}
 
-                                {/* Employer claim (brief #7). DELIBERATELY NOT the
-                                    `isVerified` badge above and deliberately not
-                                    adjacent to it: `isVerified` is an ingest-pipeline
-                                    signal written at row creation by
-                                    lib/company-normalizer.ts ("the scraped name matched
-                                    the known-employer map"), while `claimVerifiedAt` is
-                                    an admin approving a specific employer's request to
-                                    own this profile. Two claims, two columns, two
-                                    labels, two colours, and its own row with its own
-                                    sentence — if they sat side by side as matching
-                                    pills the schema-level separation would just be
-                                    re-conflated in the UI. */}
-                                {/* Employer type (teardown A6) — the THIRD member
-                                    of the Company-trust family, and like its two
-                                    siblings it gets its own row, own label, and
-                                    own sentence rather than a matching pill next
-                                    to them: `isVerified` = the scraper recognised
-                                    the name, `claimVerifiedAt` = an employer
-                                    claimed the profile, `recruitmentType` = a
-                                    human on our team classified WHAT KIND of
-                                    hiring organization this is. Renders nothing
-                                    for the unclassified majority (null). The label
-                                    stands alone, with no explanatory sentence
-                                    (owner call, 2026-10-12). */}
-                                {company.recruitmentType && (
-                                    <div className="mb-3">
-                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-200 text-slate-700">
-                                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" strokeWidth={2} stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
-                                            </svg>
-                                            {RECRUITMENT_TYPE_LABELS[company.recruitmentType]}
-                                        </span>
-                                    </div>
-                                )}
+                            {company.claimVerifiedAt && (
+                                <div className="cpf-trust">
+                                    <span className="cpf-badge cpf-badge--claimed">
+                                        <BerryIcon name="key" size={40} />
+                                        Claimed by employer
+                                    </span>
+                                    <p>
+                                        {companyName}&apos;s claim to this profile was approved on{' '}
+                                        {formatApprovalDate(company.claimVerifiedAt)}. Listings and pay figures
+                                        below still come from its live job postings.
+                                    </p>
+                                </div>
+                            )}
 
-                                {company.claimVerifiedAt && (
-                                    <div className="mb-3">
-                                        <span
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800"
-                                        >
-                                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" strokeWidth={2.2} stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                                            </svg>
-                                            Claimed by employer
-                                        </span>
-                                        <p className="text-xs mt-1.5" style={{ color: 'var(--text-tertiary)' }}>
-                                            {companyName}&apos;s claim to this profile was approved on{' '}
-                                            {formatApprovalDate(company.claimVerifiedAt)}. Listings and pay figures
-                                            below still come from its live job postings.
-                                        </p>
-                                    </div>
-                                )}
-
-                                {/* Meta row */}
-                                <div className="flex flex-wrap items-center gap-4 text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                    {company.website && (
+                            {/* Meta row */}
+                            <ul className="cpf-meta">
+                                {company.website && (
+                                    <li style={order(0)}>
                                         <a
                                             href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center gap-1 hover:text-pink-700 transition-colors"
+                                            className="cpf-meta__pill"
                                         >
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
-                                            </svg>
+                                            <BerryIcon name="globe" size={40} />
                                             Website
                                         </a>
-                                    )}
-                                    <span className="flex items-center gap-1">
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z" />
-                                        </svg>
+                                    </li>
+                                )}
+                                <li style={order(1)}>
+                                    <span className="cpf-meta__pill">
+                                        <BerryIcon name="briefcase" size={40} />
                                         {activeJobCount} active {activeJobCount === 1 ? 'position' : 'positions'}
                                     </span>
-                                    <span className="flex items-center gap-1">
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                                        </svg>
+                                </li>
+                                <li style={order(2)}>
+                                    <span className="cpf-meta__pill">
+                                        <BerryIcon name="calendar" size={40} />
                                         {company.jobCount} total jobs posted
                                     </span>
-                                </div>
+                                </li>
+                            </ul>
 
-                                {/* Description */}
-                                {company.description && (
-                                    <p className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                                        {company.description}
-                                    </p>
-                                )}
+                            {/* Description */}
+                            {company.description && (
+                                <p className="cpf-lede">
+                                    {company.description}
+                                </p>
+                            )}
+                        </div>
+                        <div className="cpf-wall" aria-hidden="true" data-phone-hide="">
+                            <div className="cpf-wall__mat">
+                                <div className="cpf-wall__arch">
+                                    <Image
+                                        src="/images/berry/scenes/hospital.webp"
+                                        alt=""
+                                        fill
+                                        priority
+                                        sizes="(max-width: 760px) 1px, (max-width: 1023px) 32vw, 420px"
+                                    />
+                                </div>
+                            </div>
+                            <div className="cpf-wall__side">
+                                <span className="cpf-wall__leaf"><BerryIcon name="briefcase" size={64} /></span>
+                                <span className="cpf-wall__apricot"><BerryIcon name="pin" size={64} /></span>
+                                <span className="cpf-wall__dot" />
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    {/* CO-C1 — hiring footprint, built from this company's own
-                        active rows. Absolute UTC date: the page is ISR-cached,
-                        so a relative label would bake in and drift. */}
-                    {footprint && (
-                        <section
-                            aria-labelledby="hiring-footprint-heading"
-                            className="rounded-2xl p-6 mb-8"
-                            style={sectionCard}
-                        >
-                            <h2 id="hiring-footprint-heading" className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                                Hiring Footprint
-                            </h2>
-                            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                                {footprint}
-                            </p>
-                        </section>
-                    )}
-
-                    {/* P1 #12 — Posted pay. Aggregated live from this company's
-                        active postings that disclose an annualized pay range.
-                        CO-C2: below the sample floor the block keeps the count
-                        sentence and drops every figure. */}
-                    <section
-                        aria-labelledby="salary-snapshot-heading"
-                        className="rounded-2xl p-6 mb-8"
-                        style={sectionCard}
-                    >
-                        <h2 id="salary-snapshot-heading" className="text-xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-                            Posted Pay at {companyName}
-                        </h2>
-                        {salarySnapshot && (
-                            <>
-                                <p className="text-sm mb-4" style={{ color: 'var(--text-tertiary)' }}>
-                                    Annualized from the {salarySnapshot.sampleSize === activeJobCount
-                                        ? `${activeJobCount} active postings`
-                                        : `${salarySnapshot.sampleSize} of ${activeJobCount} active postings`} that
-                                    disclose a pay range. Figures are employer-posted.
+                {/* Facts: white, a bento of three tinted tiles. The pay tile
+                    leads, and the footprint and arrangement tiles sit beside
+                    it when they render. */}
+                <div className="cpf-facts-band">
+                    <InViewClass className={`cpf-in cpf-facts cpf-facts--${factSides}`}>
+                        {/* CO-C1 — hiring footprint, built from this company's own
+                            active rows. Absolute UTC date: the page is ISR-cached,
+                            so a relative label would bake in and drift. */}
+                        {footprint && (
+                            <section
+                                aria-labelledby="hiring-footprint-heading"
+                                className="cpf-fact cpf-fact--where cpf-fact--side"
+                                style={order(0)}
+                            >
+                                <span className="cpf-fact__icon" aria-hidden="true"><BerryIcon name="map" size={54} /></span>
+                                <h2 id="hiring-footprint-heading">
+                                    Hiring Footprint
+                                </h2>
+                                <p className="cpf-fact__text">
+                                    {footprint}
                                 </p>
-                                {/* 3-up collapses to a single column under 640px —
-                                    three "$132k" tiles + their labels wrap to 3-4
-                                    lines each inside a ~100px column on a 360px
-                                    phone. */}
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    {[
-                                        { label: 'Lowest posted minimum', value: salarySnapshot.min },
-                                        { label: 'Median (range midpoint)', value: salarySnapshot.median },
-                                        { label: 'Highest posted maximum', value: salarySnapshot.max },
-                                    ].map((stat) => (
-                                        <div
-                                            key={stat.label}
-                                            className="rounded-xl p-4 text-center"
-                                            style={innerTile}
-                                        >
-                                            <div className="text-2xl font-bold" style={{ color: '#BE185D' }}>
-                                                {formatAnnualUsd(stat.value)}
+                            </section>
+                        )}
+
+                        {/* P1 #12 — Posted pay. Aggregated live from this company's
+                            active postings that disclose an annualized pay range.
+                            CO-C2: below the sample floor the block keeps the count
+                            sentence and drops every figure. */}
+                        <section
+                            aria-labelledby="salary-snapshot-heading"
+                            className="cpf-fact cpf-fact--pay"
+                            style={order(1)}
+                        >
+                            <span className="cpf-fact__icon" aria-hidden="true"><BerryIcon name="money" size={54} /></span>
+                            <h2 id="salary-snapshot-heading">
+                                Posted Pay at {companyName}
+                            </h2>
+                            {salarySnapshot && (
+                                <>
+                                    <p className="cpf-fact__note">
+                                        Annualized from the {salarySnapshot.sampleSize === activeJobCount
+                                            ? `${activeJobCount} active postings`
+                                            : `${salarySnapshot.sampleSize} of ${activeJobCount} active postings`} that
+                                        disclose a pay range. Figures are employer-posted.
+                                    </p>
+                                    {/* 3-up collapses to a single column under 640px —
+                                        three "$132k" tiles + their labels wrap to 3-4
+                                        lines each inside a ~100px column on a 360px
+                                        phone. Each tile's bar is its figure as a share
+                                        of the highest maximum. */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        {[
+                                            { label: 'Lowest posted minimum', value: salarySnapshot.min },
+                                            { label: 'Median (range midpoint)', value: salarySnapshot.median },
+                                            { label: 'Highest posted maximum', value: salarySnapshot.max },
+                                        ].map((stat, index) => (
+                                            <div key={stat.label} className="cpf-stat" style={order(index)}>
+                                                <div className="cpf-stat__bar" aria-hidden="true">
+                                                    <i style={payBarHeight(stat.value, salarySnapshot.max)} />
+                                                </div>
+                                                <div className="cpf-stat__value">
+                                                    {formatAnnualUsd(stat.value)}
+                                                </div>
+                                                <div className="cpf-stat__label">
+                                                    {stat.label}
+                                                </div>
                                             </div>
-                                            <div className="text-xs mt-1 font-medium" style={{ color: 'var(--text-tertiary)' }}>
-                                                {stat.label}
-                                            </div>
-                                        </div>
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+                            {!salarySnapshot && (
+                                <p className="cpf-fact__text">
+                                    {payCountSentence}{' '}
+                                    {facts.disclosedPay >= 1
+                                        ? `Each posted range is on its own listing below. A median appears once ${SALARY_SNAPSHOT_MIN_SAMPLE} or more postings list pay.`
+                                        : (
+                                            <>
+                                                How often employers state pay is tracked in our{' '}
+                                                <Link href="/reports/pay-transparency" className="cpf-inline-link">
+                                                    pay transparency report
+                                                </Link>
+                                                .
+                                            </>
+                                        )}
+                                </p>
+                            )}
+                        </section>
+
+                        {/* CO-C4 — how the roles are set up. Renders from two active
+                            postings up; each clause omits itself when its count is
+                            zero rather than printing "0 hybrid". */}
+                        {arrangementLines.length > 0 && (
+                            <section
+                                aria-labelledby="work-arrangement-heading"
+                                className="cpf-fact cpf-fact--how cpf-fact--side"
+                                style={order(2)}
+                            >
+                                <span className="cpf-fact__icon" aria-hidden="true"><BerryIcon name="clock" size={54} /></span>
+                                <h2 id="work-arrangement-heading">
+                                    Work Arrangement and Experience
+                                </h2>
+                                <div className="cpf-steps">
+                                    {arrangementLines.map((line, index) => (
+                                        <p key={line} style={order(index)}><span>{line}</span></p>
                                     ))}
                                 </div>
-                            </>
+                            </section>
                         )}
-                        {!salarySnapshot && (
-                            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                                {payCountSentence}{' '}
-                                {facts.disclosedPay >= 1
-                                    ? `Each posted range is on its own listing below. A median appears once ${SALARY_SNAPSHOT_MIN_SAMPLE} or more postings list pay.`
-                                    : (
-                                        <>
-                                            How often employers state pay is tracked in our{' '}
-                                            <Link href="/reports/pay-transparency" style={{ color: '#BE185D' }}>
-                                                pay transparency report
-                                            </Link>
-                                            .
-                                        </>
+                    </InViewClass>
+                </div>
+
+                {/* Hiring areas: blush, the specialty and state chips beside a
+                    white panel of cities. */}
+                {hasWhereBand && (
+                    <div className="cpf-where">
+                        <InViewClass className="cpf-in cpf-where__in">
+                            {/* P1 #12 — Category / state breakdown chips, linking into
+                                the matching taxonomy and state hub pages. Hidden when
+                                no active job carries a registry tag / resolvable state.
+                                */}
+                            {(categoryTally.length > 0 || stateTally.length > 0) && (
+                                <section aria-labelledby="hiring-focus-heading">
+                                    <h2 id="hiring-focus-heading" className="cpf-h2">
+                                        <em>Where</em> {companyName} Is Hiring
+                                    </h2>
+                                    {/* The badge is a count of THIS employer's active
+                                        postings, not of the page each chip links to.
+                                        Those pages apply their own filters — 23 of the
+                                        45 category slugs gate on title keywords rather
+                                        than the categoryTags column tallied here
+                                        (lib/filters.ts CATEGORY_FILTERS via
+                                        lib/pseo/category-landing-template.tsx
+                                        categoryWhere), so the destination total can
+                                        legitimately differ. Say what the number counts
+                                        instead of letting adjacency imply otherwise. */}
+                                    <p className="cpf-sub">
+                                        Counts are {companyName}&apos;s active postings in each area.
+                                    </p>
+                                    {categoryTally.length > 0 && (
+                                        <div className="cpf-where__group">
+                                            <h3 className="cpf-h3">
+                                                <BerryIcon name="stethoscope" size={44} />
+                                                Specialties &amp; settings
+                                            </h3>
+                                            <div className="cpf-chips">
+                                                {categoryTally.map(({ value, count }, index) => (
+                                                    <Link
+                                                        key={value}
+                                                        href={`/jobs/${value}`}
+                                                        className="ce-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+                                                        style={order(index)}
+                                                    >
+                                                        {categorySlugLabel(value)}
+                                                        <span className="cpf-count">{count}</span>
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </div>
                                     )}
-                            </p>
-                        )}
-                    </section>
+                                    {stateTally.length > 0 && (
+                                        <div className="cpf-where__group">
+                                            <h3 className="cpf-h3">
+                                                <BerryIcon name="pin" size={44} />
+                                                By state
+                                            </h3>
+                                            <div className="cpf-chips">
+                                                {stateTally.map(({ value, count }, index) => (
+                                                    <Link
+                                                        key={value}
+                                                        href={`/jobs/state/${stateToSlug(value)}`}
+                                                        className="ce-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+                                                        style={order(index)}
+                                                    >
+                                                        {value}
+                                                        <span className="cpf-count">{count}</span>
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </section>
+                            )}
 
-                    {/* CO-C4 — how the roles are set up. Renders from two active
-                        postings up; each clause omits itself when its count is
-                        zero rather than printing "0 hybrid". */}
-                    {arrangementLines.length > 0 && (
-                        <section
-                            aria-labelledby="work-arrangement-heading"
-                            className="rounded-2xl p-6 mb-8"
-                            style={sectionCard}
-                        >
-                            <h2 id="work-arrangement-heading" className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                                Work Arrangement and Experience
-                            </h2>
-                            <div className="text-sm leading-relaxed space-y-1.5" style={{ color: 'var(--text-secondary)' }}>
-                                {arrangementLines.map((line) => (
-                                    <p key={line}>{line}</p>
-                                ))}
+                            {/* CO-C5 — the cities this employer posts in. A city is a
+                                link only when the lossy slug round-trips back to the
+                                same name AND this company alone already has enough
+                                roles there to clear the city page's own render floor,
+                                which is a lower bound on that page's total. Smaller
+                                markets are named, never linked. */}
+                            {facts.cities.length > 0 && (
+                                <section aria-labelledby="hiring-cities-heading" className="cpf-where__cities">
+                                    <h2 id="hiring-cities-heading" className="cpf-h2">
+                                        <em>Cities</em> With Open Roles
+                                    </h2>
+                                    <div className="cpf-chips">
+                                        {facts.cities.map((city, index) => {
+                                            const label = city.stateCode ? `${city.name}, ${city.stateCode}` : city.name;
+                                            const badge = (
+                                                <span className="cpf-count">{city.count}</span>
+                                            );
+                                            const key = `${city.name}|${city.stateCode ?? ''}`;
+                                            return city.slug ? (
+                                                <Link
+                                                    key={key}
+                                                    // L-05: a curated metro (Chicago, Boston, Dallas) is
+                                                    // linked at /jobs/metro/{slug}; its /jobs/city twin
+                                                    // only 308s there.
+                                                    href={localJobsPath(city.slug)}
+                                                    className="ce-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+                                                    style={order(index)}
+                                                >
+                                                    {label}
+                                                    {badge}
+                                                </Link>
+                                            ) : (
+                                                <span
+                                                    key={key}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium cpf-plain"
+                                                    style={order(index)}
+                                                >
+                                                    {label}
+                                                    {badge}
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                </section>
+                            )}
+                        </InViewClass>
+                    </div>
+                )}
+
+                {/* CO-C3 — the regulatory picture a candidate needs before
+                    applying out of state. Every line is the AANP authority
+                    row plus the NCSBN compact status for that state
+                    (lib/state-practice-authority.ts, lib/blog-license-guides.ts
+                    through lib/pseo/practice-environment.ts). Each state wears
+                    its island on a mat in its tier's tone (the /scope-of-practice
+                    tones), or a map where no island is drawn yet. */}
+                {practiceStates.length > 0 && (
+                    <section aria-labelledby="practice-rules-heading" className="cpf-rules">
+                        <InViewClass className="cpf-in cpf-rules__in">
+                            <div>
+                                <h2 id="practice-rules-heading" className="cpf-h2">
+                                    <em>Practice</em> Rules Where {companyName} Hires
+                                </h2>
+                                <p className="cpf-sub">
+                                    Practice authority is the AANP classification for each state. Compact status is
+                                    verified against the NCSBN roster.
+                                </p>
+                                <div className="cpf-rules__stage" aria-hidden="true" data-phone-hide="">
+                                    <span className="cpf-rules__round"><BerryIcon name="license-by-state" size={120} /></span>
+                                    <span className="cpf-rules__blush"><BerryIcon name="pin" size={64} /></span>
+                                    <span className="cpf-rules__dot" />
+                                </div>
                             </div>
-                        </section>
-                    )}
-
-                    {/* P1 #12 — Category / state breakdown chips, linking into
-                        the matching taxonomy and state hub pages. Hidden when
-                        no active job carries a registry tag / resolvable state.
-                        */}
-                    {(categoryTally.length > 0 || stateTally.length > 0) && (
-                        <section
-                            aria-labelledby="hiring-focus-heading"
-                            className="rounded-2xl p-6 mb-8"
-                            style={sectionCard}
-                        >
-                            <h2 id="hiring-focus-heading" className="text-xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-                                Where {companyName} Is Hiring
-                            </h2>
-                            {/* The badge is a count of THIS employer's active
-                                postings, not of the page each chip links to.
-                                Those pages apply their own filters — 23 of the
-                                45 category slugs gate on title keywords rather
-                                than the categoryTags column tallied here
-                                (lib/filters.ts CATEGORY_FILTERS via
-                                lib/pseo/category-landing-template.tsx
-                                categoryWhere), so the destination total can
-                                legitimately differ. Say what the number counts
-                                instead of letting adjacency imply otherwise. */}
-                            <p className="text-sm mb-4" style={{ color: 'var(--text-tertiary)' }}>
-                                Counts are {companyName}&apos;s active postings in each area.
-                            </p>
-                            {categoryTally.length > 0 && (
-                                <div className="mb-4">
-                                    <h3 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--text-tertiary)' }}>
-                                        Specialties &amp; settings
-                                    </h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {categoryTally.map(({ value, count }) => (
-                                            <Link
-                                                key={value}
-                                                href={`/jobs/${value}`}
-                                                className="ce-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-                                                style={{
-                                                    backgroundColor: 'var(--bg-primary)',
-                                                    border: '1px solid var(--border-color)',
-                                                    textDecoration: 'none',
-                                                }}
+                            <ul className="cpf-sheet">
+                                {practiceStates.map(({ state, env }, index) => {
+                                    const island = stateIslandSrc(env.stateSlug);
+                                    return (
+                                        <li key={env.stateName} className="cpf-rule" style={order(index)}>
+                                            <span
+                                                className="cpf-rule__mat"
+                                                aria-hidden="true"
+                                                style={{ backgroundColor: SOP_TIER_TONES[env.authority].ground }}
                                             >
-                                                {categorySlugLabel(value)}
-                                                <span className="text-xs font-semibold" style={{ color: '#BE185D' }}>{count}</span>
-                                            </Link>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                            {stateTally.length > 0 && (
-                                <div>
-                                    <h3 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--text-tertiary)' }}>
-                                        By state
-                                    </h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {stateTally.map(({ value, count }) => (
-                                            <Link
-                                                key={value}
-                                                href={`/jobs/state/${stateToSlug(value)}`}
-                                                className="ce-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-                                                style={{
-                                                    backgroundColor: 'var(--bg-primary)',
-                                                    border: '1px solid var(--border-color)',
-                                                    textDecoration: 'none',
-                                                }}
-                                            >
-                                                {value}
-                                                <span className="text-xs font-semibold" style={{ color: '#BE185D' }}>{count}</span>
-                                            </Link>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </section>
-                    )}
-
-                    {/* CO-C5 — the cities this employer posts in. A city is a
-                        link only when the lossy slug round-trips back to the
-                        same name AND this company alone already has enough
-                        roles there to clear the city page's own render floor,
-                        which is a lower bound on that page's total. Smaller
-                        markets are named, never linked. */}
-                    {facts.cities.length > 0 && (
-                        <section
-                            aria-labelledby="hiring-cities-heading"
-                            className="rounded-2xl p-6 mb-8"
-                            style={sectionCard}
-                        >
-                            <h2 id="hiring-cities-heading" className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                Cities With Open Roles
-                            </h2>
-                            <div className="flex flex-wrap gap-2">
-                                {facts.cities.map((city) => {
-                                    const label = city.stateCode ? `${city.name}, ${city.stateCode}` : city.name;
-                                    const badge = (
-                                        <span className="text-xs font-semibold" style={{ color: '#BE185D' }}>{city.count}</span>
-                                    );
-                                    const key = `${city.name}|${city.stateCode ?? ''}`;
-                                    return city.slug ? (
-                                        <Link
-                                            key={key}
-                                            // L-05: a curated metro (Chicago, Boston, Dallas) is
-                                            // linked at /jobs/metro/{slug}; its /jobs/city twin
-                                            // only 308s there.
-                                            href={localJobsPath(city.slug)}
-                                            className="ce-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-                                            style={{
-                                                backgroundColor: 'var(--bg-primary)',
-                                                border: '1px solid var(--border-color)',
-                                                textDecoration: 'none',
-                                            }}
-                                        >
-                                            {label}
-                                            {badge}
-                                        </Link>
-                                    ) : (
-                                        <span
-                                            key={key}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium"
-                                            style={{
-                                                backgroundColor: 'var(--bg-primary)',
-                                                border: '1px solid var(--border-color)',
-                                                color: 'var(--text-secondary)',
-                                            }}
-                                        >
-                                            {label}
-                                            {badge}
-                                        </span>
+                                                {island ? (
+                                                    <Image src={island} alt="" fill loading="lazy" sizes="64px" />
+                                                ) : (
+                                                    <BerryIcon name="map" size={44} />
+                                                )}
+                                            </span>
+                                            <div>
+                                                <p className="cpf-rule__line">
+                                                    {buildCompanyStatePracticeLine(env)}
+                                                </p>
+                                                <p className="cpf-rule__links">
+                                                    <Link href={`/blog/${env.licenseGuideSlug}`}>
+                                                        {env.stateName} license guide
+                                                    </Link>
+                                                    <Link href={`/jobs/state/${stateToSlug(env.stateName)}`}>
+                                                        All {env.stateName} roles ({state.count} here)
+                                                    </Link>
+                                                </p>
+                                            </div>
+                                        </li>
                                     );
                                 })}
-                            </div>
-                        </section>
-                    )}
+                            </ul>
+                        </InViewClass>
+                    </section>
+                )}
 
-                    {/* CO-C3 — the regulatory picture a candidate needs before
-                        applying out of state. Every line is the AANP authority
-                        row plus the NCSBN compact status for that state
-                        (lib/state-practice-authority.ts, lib/blog-license-guides.ts
-                        through lib/pseo/practice-environment.ts). */}
-                    {practiceStates.length > 0 && (
-                        <section
-                            aria-labelledby="practice-rules-heading"
-                            className="rounded-2xl p-6 mb-8"
-                            style={sectionCard}
-                        >
-                            <h2 id="practice-rules-heading" className="text-xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-                                Practice Rules Where {companyName} Hires
+                {/* Active Positions: cream, the heading, an icon stage and the
+                    button to every job beside the list. */}
+                <section aria-labelledby="open-positions-heading" className="cpf-pos">
+                    <div className="cpf-in cpf-pos__in">
+                        <InViewClass className="cpf-pos__head">
+                            <h2 id="open-positions-heading" className="cpf-h2">
+                                <em>Open</em> Positions ({activeJobCount})
                             </h2>
-                            <p className="text-sm mb-4" style={{ color: 'var(--text-tertiary)' }}>
-                                Practice authority is the AANP classification for each state. Compact status is
-                                verified against the NCSBN roster.
-                            </p>
-                            <div className="space-y-3">
-                                {practiceStates.map(({ state, env }) => (
-                                    <div key={env.stateName} className="rounded-xl p-4" style={innerTile}>
-                                        <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                                            {buildCompanyStatePracticeLine(env)}
-                                        </p>
-                                        <div className="flex flex-wrap items-center gap-3 mt-2 text-xs font-medium">
-                                            <Link href={`/blog/${env.licenseGuideSlug}`} style={{ color: '#BE185D' }}>
-                                                {env.stateName} license guide
-                                            </Link>
-                                            <Link href={`/jobs/state/${stateToSlug(env.stateName)}`} style={{ color: '#BE185D' }}>
-                                                All {env.stateName} roles ({state.count} here)
-                                            </Link>
-                                        </div>
+                            <div className="cpf-pos__stage" aria-hidden="true" data-phone-hide="">
+                                <span className="cpf-pos__round"><BerryIcon name="briefcase" size={120} /></span>
+                                <span className="cpf-pos__apricot"><BerryIcon name="stethoscope" size={64} /></span>
+                                <span className="cpf-pos__dot" />
+                            </div>
+                        </InViewClass>
+
+                        <div className="cpf-pos__list">
+                            {/* The positions are the clay job card the /jobs board
+                                draws, in its list layout: the same title, Featured
+                                chip, save, Apply and posted date (read from the
+                                posting's own date, after hydration, so the hour this
+                                page is cached never bakes a relative date in). A
+                                phone shows the first ten and a Show all button, since
+                                a large employer's list runs for many screens; every
+                                link stays in the page. */}
+                            <JobListViewTracker
+                                jobs={cardJobs.map((job) => ({ id: job.id, title: job.title, employer: job.employer }))}
+                                listName={COMPANY_JOBS_LIST_NAME}
+                            />
+                            <PhoneRowLimit total={activeJobCount} noun="positions">
+                            <div className="phone-rows-list" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                {/* One unpaginated list, so the map index is the position. */}
+                                {cardJobs.map((job, index) => (
+                                    <div key={job.id}>
+                                        <JobCard job={job} viewMode="list" listName={COMPANY_JOBS_LIST_NAME} listIndex={index} />
                                     </div>
                                 ))}
                             </div>
-                        </section>
-                    )}
+                            </PhoneRowLimit>
+                        </div>
 
-                    {/* Active Positions */}
-                    <div className="mb-4">
-                        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                            Open Positions ({activeJobCount})
-                        </h2>
+                        {/* Back Link: a berry button under the heading on a wide
+                            screen, after the list on a phone. */}
+                        <div className="cpf-pos__more">
+                            <Link href="/jobs" className="cpf-go">
+                                Browse all {brand.niche.short} jobs
+                                <span className="cpf-go__arrow" aria-hidden="true">
+                                    <ArrowRight className="h-5 w-5" />
+                                </span>
+                            </Link>
+                        </div>
                     </div>
+                </section>
 
-                    {/* The positions are the clay job card the /jobs board
-                        draws, in its list layout: the same title, Featured
-                        chip, save, Apply and posted date (read from the
-                        posting's own date, after hydration, so the hour this
-                        page is cached never bakes a relative date in). A
-                        phone shows the first ten and a Show all button, since
-                        a large employer's list runs for many screens; every
-                        link stays in the page. */}
-                    <JobListViewTracker
-                        jobs={cardJobs.map((job) => ({ id: job.id, title: job.title, employer: job.employer }))}
-                        listName={COMPANY_JOBS_LIST_NAME}
-                    />
-                    <PhoneRowLimit total={activeJobCount} noun="positions">
-                    <div className="phone-rows-list" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {/* One unpaginated list, so the map index is the position. */}
-                        {cardJobs.map((job, index) => (
-                            <div key={job.id}>
-                                <JobCard job={job} viewMode="list" listName={COMPANY_JOBS_LIST_NAME} listIndex={index} />
-                            </div>
-                        ))}
-                    </div>
-                    </PhoneRowLimit>
-
-                    {/* P1 #12 — Similar employers, matched on this company's
-                        dominant category/state. Hidden when no match exists. */}
-                    {similarEmployers.length > 0 && (
-                        <section aria-labelledby="similar-employers-heading" className="mt-10">
-                            <h2 id="similar-employers-heading" className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                Similar Employers
+                {/* P1 #12 — Similar employers, matched on this company's
+                    dominant category/state. Hidden when no match exists. A
+                    white band: the heading beside a strip of employers, where
+                    the one under the pointer lifts and the rest step back. */}
+                {similarEmployers.length > 0 && (
+                    <section aria-labelledby="similar-employers-heading" className="cpf-sim">
+                        <div className="cpf-in cpf-sim__in">
+                            <h2 id="similar-employers-heading" className="cpf-h2">
+                                <em>Similar</em> Employers
                             </h2>
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                {similarEmployers.map((employer) => (
-                                    <Link
-                                        key={employer.normalizedName}
-                                        // L-01: the display-name slug the resolver above treats
-                                        // as canonical. The old normalizedName form still
-                                        // resolves, but only through a 308, and an internal
-                                        // link must point at the destination.
-                                        href={companyProfilePath(employer)}
-                                        className="flex items-center gap-3 rounded-lg p-4 transition-all hover:shadow-md group"
-                                        style={{
-                                            backgroundColor: 'var(--bg-secondary)',
-                                            border: '1px solid var(--border-color)',
-                                            textDecoration: 'none',
-                                        }}
-                                    >
-                                        <div
-                                            className="flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center text-lg font-bold"
-                                            style={{
-                                                background: employer.logoUrl
-                                                    ? `url(${employer.logoUrl}) center/cover no-repeat`
-                                                    : 'linear-gradient(135deg, #F472B6, #BE185D)',
-                                                color: '#fff',
-                                            }}
+                            <InViewClass as="ul" className="cpf-strip">
+                                {similarEmployers.map((employer, index) => (
+                                    <li key={employer.normalizedName} style={order(index)}>
+                                        <Link
+                                            // L-01: the display-name slug the resolver above treats
+                                            // as canonical. The old normalizedName form still
+                                            // resolves, but only through a 308, and an internal
+                                            // link must point at the destination.
+                                            href={companyProfilePath(employer)}
+                                            className="cpf-strip__link group"
                                         >
-                                            {!employer.logoUrl && employer.name.charAt(0).toUpperCase()}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="ce-hover-title font-semibold text-sm truncate transition-colors">
+                                            <span
+                                                className={employer.logoUrl ? 'cpf-sim__mark cpf-sim__mark--logo' : 'cpf-sim__mark'}
+                                                style={employer.logoUrl ? { backgroundImage: `url(${employer.logoUrl})` } : undefined}
+                                                aria-hidden="true"
+                                            >
+                                                {!employer.logoUrl && employer.name.charAt(0).toUpperCase()}
+                                            </span>
+                                            <span className="ce-hover-title font-semibold text-sm truncate transition-colors">
                                                 {normalizeDisplayText(employer.name)}
-                                            </div>
-                                            <div className="text-xs font-medium" style={{ color: '#BE185D' }}>
+                                            </span>
+                                            <span className="cpf-sim__count">
                                                 {employer.activeJobs} open {employer.activeJobs === 1 ? 'position' : 'positions'}
-                                            </div>
-                                        </div>
-                                    </Link>
+                                            </span>
+                                        </Link>
+                                    </li>
                                 ))}
+                            </InViewClass>
+                        </div>
+                    </section>
+                )}
+
+                {/* CO-C6 — the visible FAQ. Server-rendered <details>, so
+                    every answer is in the HTML that backs the FAQPage
+                    schema below; an entry that fails its render condition
+                    leaves the accordion and the schema together. */}
+                {faqs.length > 0 && (
+                    <section aria-labelledby="company-faq-heading" className="cpf-faq">
+                        <div className="cpf-in cpf-faq__in">
+                            <InViewClass className="cpf-faq__head">
+                                <h2 id="company-faq-heading" className="cpf-h2">
+                                    {companyName} Hiring <em>Questions</em>
+                                </h2>
+                                <span className="cpf-faq__bubble" aria-hidden="true" data-phone-hide="">
+                                    <BerryIcon name="question" size={120} />
+                                </span>
+                            </InViewClass>
+                            <div className="cpf-faq__list">
+                                <CategoryFAQAccordion faqs={faqs} />
                             </div>
-                        </section>
-                    )}
+                        </div>
+                    </section>
+                )}
 
-                    {/* CO-C6 — the visible FAQ. Server-rendered <details>, so
-                        every answer is in the HTML that backs the FAQPage
-                        schema below; an entry that fails its render condition
-                        leaves the accordion and the schema together. */}
-                    {faqs.length > 0 && (
-                        <section aria-labelledby="company-faq-heading" className="mt-10">
-                            <h2 id="company-faq-heading" className="text-xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                {companyName} Hiring Questions
-                            </h2>
-                            <CategoryFAQAccordion faqs={faqs} />
-                        </section>
-                    )}
+                {/* Claim step (brief #7). Rendered only while the profile is
+                    unclaimed — once claimVerifiedAt is set the header badge
+                    above is the surface, and re-offering "claim this" under
+                    it would read as though the badge meant nothing.
 
-                    {/* Claim step (brief #7). Rendered only while the profile is
-                        unclaimed — once claimVerifiedAt is set the header badge
-                        above is the surface, and re-offering "claim this" under
-                        it would read as though the badge meant nothing.
-
-                        The component is a client island on purpose: this route
-                        is ISR-cached (`revalidate` at the top of this file) and
-                        that cache is shared with Googlebot, so the viewer's
-                        session is resolved in the browser rather than baked into
-                        the HTML. It posts the resolved company.id — not the URL
-                        slug — so a claim can never bind to the wrong row through
-                        the kebab-vs-legacy-space fallback in
-                        resolveCompanyNormalizedName above. */}
-                    {!company.claimVerifiedAt && (
-                        <div className="mt-10">
+                    The component is a client island on purpose: this route
+                    is ISR-cached (`revalidate` at the top of this file) and
+                    that cache is shared with Googlebot, so the viewer's
+                    session is resolved in the browser rather than baked into
+                    the HTML. It posts the resolved company.id — not the URL
+                    slug — so a claim can never bind to the wrong row through
+                    the kebab-vs-legacy-space fallback in
+                    resolveCompanyNormalizedName above. Its band is apricot;
+                    its look lives in profile-styles.ts. */}
+                {!company.claimVerifiedAt && (
+                    <div className="cpf-claim">
+                        <div className="cpf-in">
                             <ClaimProfileCta
                                 companyId={company.id}
                                 companyName={companyName}
@@ -1180,18 +1236,8 @@ export default async function CompanyPage({ params }: Props) {
                                 profilePath={`/companies/${slug}`}
                             />
                         </div>
-                    )}
-
-                    {/* Back Link */}
-                    <div className="mt-8 text-center">
-                        <Link
-                            href="/jobs"
-                            className="text-pink-700 hover:text-pink-900 font-medium text-sm hover:underline"
-                        >
-                            Browse all {brand.niche.short} jobs
-                        </Link>
                     </div>
-                </div>
+                )}
             </div>
 
             {/* Hover/idle colors live here, NOT in inline `style`. An inline
@@ -1203,11 +1249,11 @@ export default async function CompanyPage({ params }: Props) {
                 matches the sibling hub (app/companies/page.tsx) and carries no
                 `${}` interpolation, which deadlocks Turbopack in styled-jsx. */}
             <style>{`
-                .ce-chip { color: var(--text-secondary); }
-                .ce-chip:hover, .ce-chip:focus-visible { color: #BE185D; }
-                .ce-hover-title { color: var(--text-primary); }
+                .ce-chip { color: #3A1626; }
+                .ce-chip:hover, .ce-chip:focus-visible { color: #9C134F; }
+                .ce-hover-title { color: #3A1626; }
                 .group:hover .ce-hover-title,
-                .group:focus-visible .ce-hover-title { color: #BE185D; }
+                .group:focus-visible .ce-hover-title { color: #9C134F; }
             `}</style>
 
             {/* JSON-LD Organization Structured Data.

@@ -9,6 +9,7 @@ import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import InViewClass from '@/components/InViewClass';
 import ScopeOfPracticeExplorer from '@/components/ScopeOfPracticeExplorer';
 import { SOP_TIER_TONES, sopTierStyle } from '@/components/ScopeOfPracticeTones';
+import { stateIslandSrc } from '@/components/state-islands';
 import {
     AANP_STATE_PRACTICE_URL,
     NLC_LIVE_ROSTER_URL,
@@ -143,23 +144,6 @@ const TIER_LEGEND: ReadonlyArray<{ authority: PracticeAuthority; icon: BerryIcon
         body: `${getAanpTierDefinition('restricted')} States in this category still differ: some limit the arrangement to certain elements of practice, and some offer a route out of it after a set amount of experience.`,
     },
 ];
-
-/**
- * The states drawn so far as islands (the home page's Top states stage
- * set, less Puerto Rico, which is not one of the 51). A state without one
- * shows the map drawing instead.
- */
-const STATE_ISLANDS: ReadonlySet<string> = new Set([
-    'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware',
-    'district-of-columbia', 'florida', 'georgia', 'illinois', 'iowa', 'kansas', 'kentucky', 'maryland',
-    'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska',
-    'new-hampshire', 'new-mexico', 'new-york', 'north-carolina', 'north-dakota', 'ohio', 'oklahoma',
-    'oregon', 'pennsylvania', 'rhode-island', 'south-carolina', 'tennessee', 'texas', 'utah', 'vermont',
-    'virginia', 'washington', 'west-virginia', 'wisconsin', 'wyoming',
-]);
-
-const islandFor = (stateSlug: string): string | null =>
-    STATE_ISLANDS.has(stateSlug) ? `/images/berry/islands/${stateSlug}.webp` : null;
 
 /** A tier's ground and words, from the one tone source. */
 const toneOf = (authority: PracticeAuthority): CSSProperties => ({
@@ -483,7 +467,7 @@ export default function ScopeOfPracticePage() {
                     </div>
                     <div className="sop-atlas__list">
                         {SOP_STATE_ROWS.map((row) => {
-                            const island = islandFor(row.stateSlug);
+                            const island = stateIslandSrc(row.stateSlug);
                             return (
                                 <section
                                     key={row.stateSlug}
