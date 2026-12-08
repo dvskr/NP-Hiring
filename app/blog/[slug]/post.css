@@ -134,6 +134,24 @@
 }
 .bp-post .ed-hero-photo::after { display: none; }
 .bp-post .bp-photo-mat { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; --bi-wash: #FFFFFF; }
+/* Square category art in an arch, this one or Read Next's first (page.tsx,
+   ArchArt): shown whole at the arch's height on the art's own ground, its
+   sides fading into that ground, as on the blog index's lead (.bl-pic-art).
+   Cropped to the arch's width instead, it lost a twelfth at top and bottom,
+   and the round top then took its upper corners. The :is() outranks the
+   cover rule of Read Next's pictures below. */
+.bp-post .bp-pic-art {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    aspect-ratio: 1 / 1;
+    max-width: 100%;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.bp-post :is(.ed-hero-photo, .ed-next-card-img) .bp-pic-art img { object-fit: contain; }
 .bp-post .ed-hero-photo-caption {
     position: static;
     flex-direction: row;

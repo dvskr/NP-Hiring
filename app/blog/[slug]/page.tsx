@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { cache } from 'react';
+import { cache, type ReactNode } from 'react';
 import { prisma } from '@/lib/prisma';
 import {
     getPostBySlug,
@@ -20,6 +20,7 @@ import { autoLinkCategories } from '@/lib/autoLink';
 import { labelBlogTableCells } from '@/lib/blog-table-labels';
 import { loadEmptyLandingSlugs } from '@/lib/pseo/landing-verdicts';
 import { mayLinkLanding, unlinkClosedLandings } from '@/lib/pseo/live-landing-links';
+import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import { buildLicenseGuideHowTo, getLicenseGuideState, isLicenseGuideStateIndexable } from '@/lib/blog-license-guides';
 import {
     buildLicenseGuideDescription,
@@ -318,6 +319,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
 }
 
+/**
+ * A cover in an arch: the lead picture's, and Read Next's first. Square
+ * category art, a picture lib/pseo/category-art-ground.ts knows the ground
+ * of, stands whole at the arch's height on that ground, its sides fading
+ * into it (post.css, .bp-pic-art), as on the blog index's lead. The arch
+ * takes the ground as its background. Any other picture keeps its crop.
+ */
+function ArchArt({ ground, children }: { ground: string | undefined; children: ReactNode }) {
+    return ground ? <span className="bp-pic-art">{children}</span> : <>{children}</>;
+}
+
 export default async function BlogPostPage({ params }: Props) {
     const { slug } = await params;
     const post = await getPostBySlug(slug);
@@ -455,6 +467,8 @@ export default async function BlogPostPage({ params }: Props) {
     // Category label lookup
     const categoryLabel =
         BLOG_CATEGORIES.find((c) => c.id === post.category)?.label || post.category;
+    // Set only for square category art, which the lead arch shows whole (ArchArt).
+    const heroGround = post.image_url ? ART_GROUND[post.image_url] : undefined;
 
     const formatDate = (dateStr: string | null) => {
         if (!dateStr) return '';
@@ -673,21 +687,25 @@ export default async function BlogPostPage({ params }: Props) {
                             blush mat. On a phone (760 pixels and narrower) the
                             arch is left out (data-phone-hide) and the 1 pixel
                             size hint sends the smallest copy; the video
-                            button stays. */}
+                            button stays. Square category art stands whole
+                            on its own ground (ArchArt); a photo keeps its
+                            cover crop. */}
                         <div className="bp-hero-pic" data-phone-hide="">
                             <div
                                 className={`ed-hero-photo${post.image_url ? ' ed-hero-photo--has-image' : ''}`}
-                                style={{ position: 'relative' }}
+                                style={{ position: 'relative', background: heroGround }}
                             >
                                 {post.image_url ? (
-                                    <Image
-                                        src={post.image_url}
-                                        alt={post.title}
-                                        fill
-                                        priority
-                                        sizes="(max-width: 760px) 1px, (max-width: 1023px) 300px, 440px"
-                                        style={{ objectFit: 'cover', objectPosition: 'center' }}
-                                    quality={90} />
+                                    <ArchArt ground={heroGround}>
+                                        <Image
+                                            src={post.image_url}
+                                            alt={post.title}
+                                            fill
+                                            priority
+                                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 300px, 440px"
+                                            style={heroGround ? undefined : { objectFit: 'cover', objectPosition: 'center' }}
+                                        quality={90} />
+                                    </ArchArt>
                                 ) : (
                                     <span className="bp-photo-mat" aria-hidden="true">
                                         <BerryIcon name="newspaper" size={112} />
@@ -816,17 +834,23 @@ export default async function BlogPostPage({ params }: Props) {
                     <div className="ed-read-next-grid">
                         {relatedPosts.slice(0, 3).map((relPost, idx) => {
                             const relLabel = BLOG_CATEGORIES.find((c) => c.id === relPost.category)?.label || relPost.category;
+                            // Only the lead's cover is an arch (ArchArt). The
+                            // round covers are square, as the art is, so
+                            // their cover crop takes nothing from it.
+                            const relGround = idx === 0 && relPost.image_url ? ART_GROUND[relPost.image_url] : undefined;
                             return (
                                 <Link key={relPost.slug} href={`/blog/${relPost.slug}`} className={`ed-next-card ${idx === 0 ? 'ed-next-card-featured' : ''}`}>
-                                    <div className="ed-next-card-img">
+                                    <div className="ed-next-card-img" style={relGround ? { background: relGround } : undefined}>
                                         {relPost.image_url ? (
-                                            <Image
-                                                src={relPost.image_url}
-                                                alt=""
-                                                fill
-                                                loading="lazy"
-                                                sizes={idx === 0 ? '(max-width: 760px) 92vw, (max-width: 1023px) 46vw, 600px' : '(max-width: 760px) 72px, 96px'}
-                                            />
+                                            <ArchArt ground={relGround}>
+                                                <Image
+                                                    src={relPost.image_url}
+                                                    alt=""
+                                                    fill
+                                                    loading="lazy"
+                                                    sizes={idx === 0 ? '(max-width: 760px) 92vw, (max-width: 1023px) 46vw, 600px' : '(max-width: 760px) 72px, 96px'}
+                                                />
+                                            </ArchArt>
                                         ) : (
                                             <span className="bp-next-mat" aria-hidden="true">
                                                 <BerryIcon name="newspaper" size={idx === 0 ? 96 : 44} />

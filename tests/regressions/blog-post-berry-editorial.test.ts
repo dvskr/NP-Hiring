@@ -94,6 +94,34 @@ describe('/blog/[slug] in Berry Editorial', () => {
         expect(ruleBody(css, '.bp-post .ed-video-play-btn')).toContain('position: static;');
     });
 
+    it('shows square category art whole in both arches, on its own ground, and leaves a photo cropped', () => {
+        // The ground is the sampled one, looked up for the lead picture and
+        // for Read Next's first post only (the round covers are square).
+        expect(page).toContain("import { ART_GROUND } from '@/lib/pseo/category-art-ground';");
+        expect(page).toMatch(/const heroGround = post\.image_url \? ART_GROUND\[post\.image_url\] : undefined;/);
+        expect(page).toMatch(/const relGround = idx === 0 && relPost\.image_url \? ART_GROUND\[relPost\.image_url\] : undefined;/);
+        // The art wrapper is drawn only for a picture with a ground.
+        expect(page).toContain('return ground ? <span className="bp-pic-art">{children}</span> : <>{children}</>;');
+
+        // Each arch takes the ground as its background and wraps its picture.
+        const hero = page.slice(page.indexOf('<div className="bp-hero-pic"'), page.indexOf('className="ed-hero-photo-caption"'));
+        expect(hero).toContain("style={{ position: 'relative', background: heroGround }}");
+        expect(hero).toMatch(/<ArchArt ground=\{heroGround\}>\s*<Image\b/);
+        // A photo keeps the cover crop it had.
+        expect(hero).toContain("style={heroGround ? undefined : { objectFit: 'cover', objectPosition: 'center' }}");
+        const next = page.slice(page.indexOf('<div className="ed-read-next-grid">'), page.indexOf('className="ed-next-card-meta"'));
+        expect(next).toContain('<div className="ed-next-card-img" style={relGround ? { background: relGround } : undefined}>');
+        expect(next).toMatch(/<ArchArt ground=\{relGround\}>\s*<Image\b/);
+        expect(ruleBody(css, '.bp-post .ed-next-card-img img')).toContain('object-fit: cover;');
+
+        // The art: a square of the arch's height, centred, contained, its sides fading.
+        const art = ruleBody(css, '.bp-post .bp-pic-art');
+        for (const decl of ['top: 0;', 'bottom: 0;', 'left: 50%;', 'aspect-ratio: 1 / 1;', 'transform: translateX(-50%);', ' mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);']) {
+            expect(art, decl).toContain(decl);
+        }
+        expect(ruleBody(css, '.bp-post :is(.ed-hero-photo, .ed-next-card-img) .bp-pic-art img')).toContain('object-fit: contain;');
+    });
+
     it('marks the section in view in the contents list with a blush tint, never a coloured edge', () => {
         const active = ruleBody(css, '.bp-post .ed-toc-item.ed-toc-active');
         expect(active).toContain('background: #FBE3EC;');
