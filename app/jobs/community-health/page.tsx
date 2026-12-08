@@ -78,8 +78,12 @@ const clayCard: React.CSSProperties = {
   boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
 };
 
-/** Band grounds for the data bands; adjacent bands never share one. */
-const MINT_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #E6FFFA 50%, #FDFBF7 100%)';
+/**
+ * Band grounds for the data bands; adjacent bands never share one. The
+ * locations band takes the Berry leaf tint: the aqua it had (#E6FFFA) is
+ * not in the palette.
+ */
+const LEAF_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, var(--be-leaf-tint) 50%, #FDFBF7 100%)';
 const PEACH_STAGE = 'linear-gradient(180deg, #FDFBF7 0%, #FFF3E8 50%, #FDFBF7 100%)';
 
 export const revalidate = 900;
@@ -197,7 +201,10 @@ function Band({ id, eyebrow, title, background, children }: BandProps) {
   return (
     <div style={{ background }}>
       <section aria-labelledby={id} style={{ maxWidth: '1140px', margin: '0 auto', padding: '48px 24px 32px' }}>
-        <ClayHead eyebrow={eyebrow} title={title} id={id} />
+        {/* The band title sits on the page ground, so it takes the Berry plum
+            ink like the page's other headings; ClayHead keeps its slate for
+            the clay pages that share it. */}
+        <ClayHead eyebrow={eyebrow} title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
         {children}
       </section>
     </div>
@@ -410,9 +417,14 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       )}
       <JobListViewTracker jobs={jobs.map((j: Job) => ({ id: j.id, title: j.title, employer: j.employer }))} listName={LIST_NAME} indexOffset={skip} />
 
-      {/* HERO */}
+      {/* HERO. bgColor paints the swatch circle behind the headline: the
+          rose the state and metro heroes take from their art (California's
+          #E0A4A1), so the circle reads blush like theirs, not the grey-sage
+          the art's own backdrop (#5b7455) gave it. The art is square and,
+          with its stretched edges, covers the photo panel, so this colour
+          shows there only until the picture loads. */}
       <CategoryHero
-        bgColor="#5b7455"
+        bgColor="#E0A4A1"
         heroImage="/images/categories/heroes/community-health.webp"
         heroAlt={`Community health ${brand.niche.short} integrated care`}
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
@@ -438,7 +450,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
         <div className="grid lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>Community Health Positions ({facts.total})</h2>
+              <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>Community Health Positions ({facts.total})</h2>
               <Link href="/jobs" className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: 'var(--color-primary)' }}>View All Jobs</Link>
             </div>
             {jobs.length > 0 && (
@@ -476,15 +488,20 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
           set up, and how current the listings are. */}
       {snapshotRenders && (
         <Band id="snapshot-community-health" eyebrow="Market Snapshot" title={`What current ${NOUN} listings show`} background="#FDFBF7">
-          <MarketSnapshot slug={SLUG} label={MID} scope="nationwide" facts={facts} />
+          {/* ch-snapshot-grid: at tablet width the clay grid sets three cards
+              two to a row, so the third (recency) sat alone on its row; the
+              style rule at the foot of the page lets it span the row. */}
+          <MarketSnapshot slug={SLUG} label={MID} scope="nationwide" facts={facts} className="ch-snapshot-grid" />
         </Band>
       )}
 
       {/* LAND-L2 WHERE THE LISTINGS ARE + LAND-L3 PRACTICE ENVIRONMENT. */}
       {locationCards > 0 && (
-        <Band id="locations-community-health" eyebrow="Locations" title={`Where ${NOUN} listings are`} background={MINT_STAGE}>
+        <Band id="locations-community-health" eyebrow="Locations" title={`Where ${NOUN} listings are`} background={LEAF_STAGE}>
           <div className={locationCards > 1 ? 'pseo-clay-grid pseo-clay-cols-2' : 'pseo-clay-grid'}>
-            <LocationSpread variant={{ kind: 'landing' }} places={places} title="States with current listings" index={1} />
+            {/* index 0: the pink chip fill. Index 1 (the default) is the
+                aqua #E6FFFA, which is not in the Berry palette. */}
+            <LocationSpread variant={{ kind: 'landing' }} places={places} title="States with current listings" index={0} />
             {practiceSentence && <PracticeEnvironmentCard sentence={practiceSentence} />}
           </div>
         </Band>
@@ -494,7 +511,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Community Health</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '48px' }}>Built for Underserved Communities</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px' }}>Built for Underserved Communities</h2>
 
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
             {/* ROW 1: FQHC Settings (8) + Community Impact (4) */}
@@ -568,25 +585,30 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>What You Need to Know</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>What You Need to Know</h2>
+          {/* Four cards set four, two or one to a row (ch-know-grid rules at
+              the foot of the page). The auto-fit grid it had set three at
+              768 and left the fourth alone on a row. The step numbers are
+              berry (6.3:1 on white): the pale blush they had (#FCE7F3) was
+              all but invisible on the white card. */}
+          <div className="ch-know-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '20px' }}>
               <div key="01" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>01</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>01</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>NP Certification</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>An active APRN license and national NP certification.</p>
               </div>
               <div key="02" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>02</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>02</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>Cultural Competency</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Experience with diverse patient populations, and any second language a listing names.</p>
               </div>
               <div key="03" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>03</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>03</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>DEA Registration</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Listings state whether DEA registration to prescribe controlled substances is required.</p>
               </div>
               <div key="04" className="cat-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: '#FCE7F3', display: 'block', marginBottom: '12px' }}>04</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>04</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>Loan Programs</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>Check whether the employer site takes part in a federal loan repayment program.</p>
               </div>
@@ -599,7 +621,7 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>More Ways to Find Your Next Role</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>More Ways to Find Your Next Role</h2>
           <div className="cat-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
             {EXPLORE_CARDS.map(c => {
               const slug = exploreSlug(c.href);
@@ -628,14 +650,16 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: '#BE185D', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>FAQ</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px' }}>Community Health {brand.niche.short} Questions</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>Community Health {brand.niche.short} Questions</h2>
+          {/* Questions in the Berry plum ink and answers in its muted plum,
+              as on the state hub's FAQ; they were slate and a neutral grey. */}
           <div style={{ display: 'grid', gap: '16px' }}>
             {communityHealthFaqs.map((faq, idx) => (
               <details key={idx} open data-phone-fold="" className="cat-bento-card cat-faq-card" style={{ ...clayCard, padding: '28px 28px' }}>
                 <summary className="cat-faq-q">
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>{faq.question}</h3>
+                  <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--be-ink)', margin: '0 0 10px' }}>{faq.question}</h3>
                 </summary>
-                <p className="faq-answer" style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>{faq.answer}</p>
+                <p className="faq-answer" style={{ fontSize: '14px', color: 'var(--be-muted)', lineHeight: 1.7, margin: 0 }}>{faq.answer}</p>
               </details>
             ))}
           </div>
@@ -664,6 +688,17 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
           .cat-bento-hero-1, .cat-bento-hero-3 { grid-column: span 6 !important; }
           .cat-bento-hero-2, .cat-bento-cta { grid-column: span 6 !important; }
           .cat-bento-grid > div:not(.cat-bento-hero-1):not(.cat-bento-hero-2):not(.cat-bento-hero-3):not(.cat-bento-cta) { grid-column: span 3 !important; }
+          /* The clay grid sets the snapshot's three cards two to a row here,
+             so the third spans the row instead of sitting beside a gap. */
+          .ch-snapshot-grid.pseo-clay-cols-3 > :last-child { grid-column: 1 / -1; }
+        }
+        /* "What You Need to Know": four cards to a row, then two, then one,
+           so no card is left alone on a row. */
+        @media (max-width: 900px) {
+          .ch-know-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+        @media (max-width: 520px) {
+          .ch-know-grid { grid-template-columns: minmax(0, 1fr) !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           .cat-cta-primary, .cat-bento-card, .cat-stat-pill { transition: none; }

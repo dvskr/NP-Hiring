@@ -674,8 +674,10 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
   const eyebrow: React.CSSProperties = {
     fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px',
   };
+  /* Headings on the page ground (band titles, the listings heading) are in
+     the Berry plum ink; headings inside the clay cards keep the clay slate. */
   const bandTitle: React.CSSProperties = {
-    fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '40px',
+    fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px',
   };
   const cardTitle: React.CSSProperties = { fontSize: '17px', fontWeight: 800, color: '#1A2E35', margin: 0 };
   const cardHead: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' };
@@ -753,7 +755,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
         <div className="grid lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-6">
-              <h2 id="listings" className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35' }}>
+              <h2 id="listings" className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>
                 Positions in {stateName} ({stats.totalJobs})
               </h2>
               <Link href="/jobs" className="list-view-all text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: '#BE185D' }}>View All Jobs →</Link>
@@ -852,11 +854,14 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
             <p style={eyebrow}>Live inventory</p>
             <h2 className="font-lora" style={bandTitle}>Where the {NP} roles in {stateName} are</h2>
             <div className={`pseo-clay-grid${citiesSentences && categoriesSentence ? ' pseo-clay-cols-2' : ''}`}>
+              {/* index 0: the card's label chip takes the clay pink fill; the
+                  default fill was aqua, off the palette. */}
               <LocationSpread
                 variant={{ kind: 'hub', minLinkJobs: MIN_CITY_JOBS_FOR_LINK }}
                 places={cityPlaces}
                 directory={directoryLink}
                 title={`Where in ${stateName} the roles are`}
+                index={0}
                 className="cat-bento-card"
               />
               {categoriesSentence && (
@@ -966,7 +971,7 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
       <div style={{ background: 'linear-gradient(180deg, #FFF8F0 0%, #FDFBF7 100%)', padding: '48px 0' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
           <p style={eyebrow}>{stateName} Overview</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '20px' }}>Working as {indefiniteArticle(NP)} {NP} in {stateName}</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px' }}>Working as {indefiniteArticle(NP)} {NP} in {stateName}</h2>
 
           {/* P1 #11: per-state narrative block, deterministic prose built from
               practice authority data, the gated median, live category and
@@ -1014,9 +1019,12 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
             )}
 
             {/* ROW 2: HUB-S5 clinical settings (4col) + HUB-S6 recency (8col,
-                replaces the Growth card and the second alert card) */}
+                replaces the Growth card and the second alert card). The
+                settings card is wide on a tablet: the recency card takes a
+                row of its own there, so half a row left the settings card
+                alone in the left half. */}
             {settingsSentence && (
-              <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 4', padding: '24px 22px' }}>
+              <div className="cat-bento-wide cat-bento-card" style={{ ...clayCard, gridColumn: recencySentence ? 'span 4' : 'span 12', padding: '24px 22px' }}>
                 <div style={cardHead}>
                   <span aria-hidden="true" style={iconChip}>
                     <Stethoscope size={22} style={{ color: '#BE185D' }} />
@@ -1079,7 +1087,9 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
             ) : (
               <h2 className="font-lora" style={bandTitle}>Practicing in {stateName}</h2>
             )}
-            <div className={`pseo-clay-grid${licenseState && nearbyWithJobs.length > 0 ? ' pseo-clay-cols-2' : ''}`}>
+            {/* hub-license-grid: two columns only where the nearby table's
+                four columns fit beside the licensure card (style block). */}
+            <div className={`pseo-clay-grid hub-license-grid${licenseState && nearbyWithJobs.length > 0 ? ' pseo-clay-cols-2' : ''}`}>
               {licenseState && (
                 <div className="cat-bento-card" style={{ ...clayCard, padding: '28px' }}>
                   <div style={cardHead}>
@@ -1092,7 +1102,9 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
                       published (the guide carries the step text and the
                       procedure schema); the full text renders here only
                       when the guide is not live. */}
-                  <ol style={{ margin: 0, padding: '0 0 0 20px', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, display: 'grid', gap: '8px' }}>
+                  {/* listStyle: the reset stylesheet strips list markers, so
+                      the ordered steps lost their numbers. */}
+                  <ol style={{ margin: 0, padding: '0 0 0 20px', listStyle: 'decimal', fontSize: '14px', color: '#5A4A42', lineHeight: 1.65, display: 'grid', gap: '8px' }}>
                     {licenseSteps.map((step) => (
                       <li key={step.name}>
                         <span style={{ fontWeight: 700, color: '#1A2E35' }}>{step.name}</span>
@@ -1203,23 +1215,26 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
         </div>
       </div>
 
-      {/* FAQ (HUB-S10) */}
+      {/* FAQ (HUB-S10). The band, the questions, the answers and the
+          chevron are in the Berry tokens (blush ground, plum ink, muted plum,
+          berry), as CategoryFAQAccordion is; the cards keep their soft
+          shadows. */}
       {stateFaqs.length > 0 && (
-        <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
+        <div style={{ background: 'var(--be-blush)' }}>
           <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
-            <p style={{ ...eyebrow, color: '#BE185D' }}>FAQ</p>
+            <p style={{ ...eyebrow, color: 'var(--be-berry)' }}>FAQ</p>
             <h2 className="font-lora" style={bandTitle}>{NP} Jobs in {stateName}</h2>
             <div style={{ display: 'grid', gap: '12px' }}>
               {stateFaqs.map((faq, idx) => (
                 // The first question opens on a wide screen; on a phone every
                 // question starts closed (components/PhoneFold.tsx).
                 <details key={faq.question} className="faq-accordion" style={{ ...clayCard, overflow: 'hidden' }} open={idx === 0} data-phone-fold="">
-                  <summary style={{ padding: '20px 28px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', listStyle: 'none', fontSize: '16px', fontWeight: 700, color: '#1A2E35', lineHeight: 1.4 }}>
+                  <summary style={{ padding: '20px 28px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', listStyle: 'none', fontSize: '16px', fontWeight: 700, color: 'var(--be-ink)', lineHeight: 1.4 }}>
                     <span>{faq.question}</span>
-                    <span className="faq-chevron" style={{ flexShrink: 0, width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', background: '#FDF2F8', color: '#BE185D', fontSize: '18px', fontWeight: 700 }}>+</span>
+                    <span className="faq-chevron" style={{ flexShrink: 0, width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', background: 'var(--be-blush)', color: 'var(--be-berry)', fontSize: '18px', fontWeight: 700 }}>+</span>
                   </summary>
                   <div style={{ padding: '0 28px 20px' }}>
-                    <p className="faq-answer" style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>{faq.answer}</p>
+                    <p className="faq-answer" style={{ fontSize: '14px', color: 'var(--be-muted)', lineHeight: 1.7, margin: 0 }}>{faq.answer}</p>
                   </div>
                 </details>
               ))}
@@ -1249,8 +1264,14 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
         .faq-accordion:hover { box-shadow: 8px 8px 24px rgba(0,0,0,0.08), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important; }
         .faq-accordion summary::-webkit-details-marker { display: none; }
         .faq-accordion summary::marker { display: none; content: ''; }
-        .faq-accordion[open] .faq-chevron { transform: rotate(45deg); background: #BE185D; color: #fff; }
+        .faq-accordion[open] .faq-chevron { transform: rotate(45deg); background: var(--be-berry); color: var(--be-paper); }
+        .faq-accordion summary:focus-visible { outline: 3px solid var(--be-berry); outline-offset: -3px; border-radius: 20px; }
         .faq-chevron { transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease; }
+        /* The licensure card and the nearby states table sit side by side
+           only while each column is wide enough for the table's four
+           columns (about 545px); below that they stack, so the table never
+           cuts off its last column (it did at 1024). */
+        .pseo-clay-grid.hub-license-grid.pseo-clay-cols-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 545px), 1fr)); }
         @media (prefers-reduced-motion: reduce) {
           .cat-cta-primary, .cat-bento-card, .pseo-pill, .pseo-resource, .faq-accordion, .faq-chevron { transition: none; }
           .cat-cta-primary:hover, .cat-bento-card:hover, .pseo-pill:hover, .pseo-resource:hover { transform: none; }

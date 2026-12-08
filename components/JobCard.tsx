@@ -634,11 +634,14 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
                 clip the rightmost ~30px under the bookmark icon but
                 that's preferred over starving every row of 50px. */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-              <p style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-secondary)', margin: 0, whiteSpace: 'nowrap', flexShrink: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'clip' }}>
+              <p style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-secondary)', margin: 0, whiteSpace: 'nowrap', flexShrink: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {/* Short names render in full; a long name is cut to its
                     first two words only when those stand as a name on
                     their own, never "University of" (CQ-16,
-                    lib/employer-display.ts). */}
+                    lib/employer-display.ts). A name that still does not fit
+                    beside the location (a narrow card, at 390 or 1024
+                    pixels) ends in an ellipsis instead of being cut
+                    mid-letter ("Summit Family Heal"). */}
                 {shortEmployerLabel(displayEmployer)}
               </p>
               {shortLocation && (
@@ -739,18 +742,21 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
 
 
 
-        {/* Row 6: Footer: Date + CTA Button. On a phone (app/phone-layout.css,
-            .jc-foot) a button label never breaks in two: the buttons wrap
-            under the posted date, kept right, when one row does not fit. */}
+        {/* Row 6: Footer: Date + CTA Button. A label never breaks in two
+            ("Posted / yesterday" and "View / Job" did in the two-column
+            grid at 1024 pixels): each label keeps to one line, and when
+            one row does not fit, the buttons wrap under the posted date,
+            kept right. app/phone-layout.css (.jc-foot) sets the same rules
+            on a phone. */}
         <div className="jc-foot" style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between', alignItems: 'center',
           marginTop: 'auto', paddingTop: '12px',
           borderTop: '1px solid rgba(0,0,0,0.05)',
         }}>
-          <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-tertiary)', margin: 0 }}>
+          <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-tertiary)', margin: 0, whiteSpace: 'nowrap' }}>
             {freshness}
           </p>
-          <div className="jc-foot-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="jc-foot-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
             <span
               className="jc-cta"
               style={{
@@ -761,6 +767,7 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
                 boxShadow: '4px 4px 10px rgba(0,0,0,0.06), -2px -2px 6px rgba(255,255,255,0.8), inset 2px 2px 4px rgba(255,255,255,0.7), inset -1px -1px 2px rgba(0,0,0,0.03)',
                 padding: '7px 16px', borderRadius: '14px',
                 display: 'inline-flex', alignItems: 'center', gap: '6px',
+                whiteSpace: 'nowrap',
                 transition: 'all 0.2s ease',
               }}
             >
@@ -776,6 +783,7 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
                   background: 'linear-gradient(135deg, #F472B6, #BE185D)',
                   padding: '7px 16px', borderRadius: '14px',
                   display: 'inline-flex', alignItems: 'center', gap: '5px',
+                  whiteSpace: 'nowrap',
                   border: '1px solid rgba(255,255,255,0.3)',
                   boxShadow: '4px 4px 10px rgba(190,24,93,0.25), -2px -2px 6px rgba(255,255,255,0.3), inset 2px 2px 4px rgba(255,255,255,0.25), inset -1px -1px 2px rgba(0,0,0,0.08)',
                   cursor: 'pointer', transition: 'all 0.2s ease',
@@ -796,6 +804,7 @@ function JobCard({ job, viewMode = 'grid', listName, listIndex }: JobCardProps) 
                   backgroundColor: '#BE185D',
                   padding: '7px 16px', borderRadius: '14px',
                   display: 'inline-flex', alignItems: 'center', gap: '4px',
+                  whiteSpace: 'nowrap',
                   border: '1px solid rgba(255,255,255,0.3)',
                   boxShadow: '4px 4px 10px rgba(190,24,93,0.20), -2px -2px 6px rgba(255,255,255,0.2), inset 2px 2px 4px rgba(255,255,255,0.2), inset -1px -1px 2px rgba(0,0,0,0.06)',
                   cursor: 'pointer', transition: 'all 0.2s ease',

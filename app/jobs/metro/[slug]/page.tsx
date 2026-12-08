@@ -5,7 +5,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import ImmersiveImage from '@/components/ImmersiveImage';
-import { MapPin, Building2, Shield, Users, Briefcase, ArrowRight, Bell, DollarSign, Video, Stethoscope, Activity } from 'lucide-react';
+import { MapPin, Building2, Shield, Users, Briefcase, ArrowRight, Bell, DollarSign, Video, Stethoscope, Activity, Laptop } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { PUBLISHED_LISTING_WHERE } from '@/lib/pseo/listing-where';
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
@@ -14,6 +14,7 @@ import { canonicalBucketWhere, COUNT_DISPLAY_FLOOR } from '@/lib/canonical-count
 import { pluralize, truncateOnWord } from '@/lib/display-text';
 import { DESCRIPTION_MAX } from '@/lib/pseo/category-metadata';
 import { getListingFacts, metroScopeWhere, MIX_MIN_POSTINGS_HUB, type ListingFacts } from '@/lib/pseo/listing-facts';
+import { formatReviewedDate } from '@/lib/pseo/answer-first';
 import {
   buildHubRecencySentence,
   buildHubSettingsSentence,
@@ -85,6 +86,8 @@ const INK = '#1A2E35';
 const BODY = '#5A4A42';
 const MUTED = '#7A6A62';
 const ACCENT = '#BE185D';
+/** Headings on the band grounds take the Berry plum ink; the clay cards keep INK. */
+const HEAD_INK = 'var(--be-ink)';
 const RULE = '1px solid rgba(0,0,0,0.06)';
 
 /** Decorative glyphs for the bento bullet tiles, in a fixed order. */
@@ -105,8 +108,6 @@ const LISTING_TAKE = 60;
  * this surface; the page path already says which metro it was.
  */
 const METRO_GUIDE_LIST_NAME = 'Metro Guide Jobs';
-/** Teaser length of the licensure note in the practice card. */
-const LICENSURE_TEASER_MAX = 165;
 
 export const revalidate = 3600;
 
@@ -502,7 +503,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           {/* Main Content */}
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: INK }}>
+              <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: HEAD_INK }}>
                 {nearbyCities.length > 0 ? `${metro.city}-area positions` : `${metro.city} positions`}
                 {facts.total >= 1 ? ` (${facts.total})` : ''}
               </h2>
@@ -517,9 +518,10 @@ export default async function MetroLandingPage({ params }: PageProps) {
             {/* Truth note: the count folds in the metro's adjacent cities, so
                 say so rather than letting the number read as city-limits only.
                 METRO-M1: the caption explains an inventory, so it is gated on
-                one, and a metro with nothing open makes no freshness claim. */}
+                one, and a metro with nothing open makes no freshness claim.
+                Muted plum: the old #A09080 read at 2.7:1 on the cream. */}
             {facts.total >= 1 && (
-              <p style={{ fontSize: '12px', color: '#A09080', margin: '0 0 20px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: '12px', color: 'var(--be-muted)', margin: '0 0 20px', lineHeight: 1.5 }}>
                 {nearbyCities.length > 0
                   ? `This count includes ${metro.city} plus nearby ${nearbyCities.slice(0, 4).join(', ')}.`
                   : `Live ${metro.city} listings, refreshed twice a day.`}
@@ -606,19 +608,23 @@ export default async function MetroLandingPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Quick Links */}
+            {/* Quick Links. Each link leads with a small line glyph in the
+                link's own berry, as the state hub's Explore More row does;
+                the emoji that stood here broke the no-emoji rule. The
+                glyphs are decorative: the label names the destination. */}
             <div className="metro-card" style={{ ...clayCard, padding: '24px', marginBottom: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 800, color: INK, margin: '0 0 16px' }}>Explore More</h3>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {[
-                  { href: `/jobs/state/${metro.stateSlug}`, icon: '📍', label: stateHubLabel, renders: stateLinksRender },
-                  { href: `/salary-guide/${metro.stateSlug}`, icon: '💰', label: `${metro.state} Salary Guide`, renders: stateLinksRender },
-                  { href: '/jobs/remote', icon: '🏠', label: `Remote ${brand.niche.short} Jobs`, renders: true },
-                  { href: '/jobs/telehealth', icon: '💻', label: 'Telehealth Positions', renders: true },
-                ].filter((link) => link.renders).map(link => (
-                  <li key={link.href} style={{ padding: '6px 0' }}>
-                    <Link href={link.href} style={sidebarLink}>
-                      {link.icon} {link.label}
+                  { href: `/jobs/state/${metro.stateSlug}`, Icon: MapPin, label: stateHubLabel, renders: stateLinksRender },
+                  { href: `/salary-guide/${metro.stateSlug}`, Icon: DollarSign, label: `${metro.state} Salary Guide`, renders: stateLinksRender },
+                  { href: '/jobs/remote', Icon: Laptop, label: `Remote ${brand.niche.short} Jobs`, renders: true },
+                  { href: '/jobs/telehealth', Icon: Video, label: 'Telehealth Positions', renders: true },
+                ].filter((link) => link.renders).map(({ href, Icon, label }) => (
+                  <li key={href} style={{ padding: '6px 0' }}>
+                    <Link href={href} style={{ ...sidebarLink, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <Icon size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
+                      {label}
                     </Link>
                   </li>
                 ))}
@@ -636,7 +642,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           </p>
           {/* No subtitle: the authority tier is the first card's title and the
               count is in the hero and the listings heading (owner call, 2026-10-12). */}
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: INK, textAlign: 'center', marginBottom: '48px' }}>Why {brand.niche.short}s Choose {metro.city}
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: HEAD_INK, textAlign: 'center', marginBottom: '48px' }}>Why {brand.niche.short}s Choose {metro.city}
           </h2>
 
           <div className="metro-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
@@ -644,9 +650,12 @@ export default async function MetroLandingPage({ params }: PageProps) {
             <div className="metro-bento-wide metro-card" style={{ ...clayCard, gridColumn: recencySentence ? 'span 8' : 'span 12', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
               <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <h3 style={bentoTitle}>{metro.practiceAuthority} Practice Authority</h3>
+                {/* The whole reviewed note: a fixed 165 character teaser
+                    stopped it mid-sentence ("...written practice agreement
+                    and written practice..."). */}
                 {licensureNote && (
                   <p style={bentoBody}>
-                    {truncateOnWord(licensureNote, LICENSURE_TEASER_MAX, '…')}
+                    {licensureNote}
                   </p>
                 )}
               </div>
@@ -716,7 +725,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           <p style={{ fontSize: '13px', fontWeight: 600, color: ACCENT, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
             Inside the metro
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: INK, margin: '0 0 32px', maxWidth: '18ch', lineHeight: 1.15 }}>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: HEAD_INK, margin: '0 0 32px', maxWidth: '18ch', lineHeight: 1.15 }}>
             How the {metro.city} market is put together
           </h2>
 
@@ -727,7 +736,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <Users size={18} style={{ color: '#E86C2C' }} />
-                    <h3 style={{ fontSize: '15px', fontWeight: 800, color: INK, margin: 0 }}>Who you will be caring for</h3>
+                    <h3 style={{ fontSize: '15px', fontWeight: 800, color: HEAD_INK, margin: 0 }}>Who you will be caring for</h3>
                   </div>
                   <p style={{ fontSize: '15px', color: BODY, lineHeight: 1.75, margin: '0 0 24px' }}>
                     {careDemand}
@@ -771,7 +780,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
                   {settingsSentence && (
                     <p style={{ fontSize: '13px', color: BODY, margin: '10px 0 0', lineHeight: 1.6 }}>{settingsSentence}</p>
                   )}
-                  <p style={{ fontSize: '11px', color: '#A09080', margin: '18px 0 0', lineHeight: 1.6 }}>
+                  <p style={{ fontSize: '11px', color: MUTED, margin: '18px 0 0', lineHeight: 1.6 }}>
                     Counted from live listings on this board and refreshed twice a day.
                     {facts.benchmark ? ' Pay figures use only listings that post an annual salary.' : ''}
                   </p>
@@ -784,7 +793,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
               {subMarkets.length > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
                   <MapPin size={18} style={{ color: ACCENT }} />
-                  <h3 style={{ fontSize: '15px', fontWeight: 800, color: INK, margin: 0 }}>Where the jobs are</h3>
+                  <h3 style={{ fontSize: '15px', fontWeight: 800, color: HEAD_INK, margin: 0 }}>Where the jobs are</h3>
                 </div>
               )}
               {/* role="list" keeps list semantics in Safari, which drops them
@@ -797,7 +806,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
                       borderRadius: '50%', background: '#FFFFFF', border: `2px solid ${ACCENT}`,
                       display: 'block',
                     }} />
-                    <h4 style={{ fontSize: '15px', fontWeight: 700, color: INK, margin: '0 0 5px' }}>
+                    <h4 style={{ fontSize: '15px', fontWeight: 700, color: HEAD_INK, margin: '0 0 5px' }}>
                       <span style={{ color: ACCENT, fontFamily: 'var(--font-mono)', fontSize: '12px', marginRight: '8px' }}>
                         {String(i + 1).padStart(2, '0')}
                       </span>
@@ -813,7 +822,8 @@ export default async function MetroLandingPage({ params }: PageProps) {
                 <p style={{ fontSize: '12px', color: MUTED, margin: 0, lineHeight: 1.6 }}>
                   Practice authority is set by the state. {metro.state} is a{' '}
                   {metro.practiceAuthority === 'Full' ? 'full' : metro.practiceAuthority.toLowerCase()}-practice
-                  {' '}jurisdiction on the AANP State Practice Environment map. Editorial content for this metro was last reviewed {METRO_DATA_LAST_REVIEWED}.
+                  {' '}jurisdiction on the AANP State Practice Environment map. Editorial content for this metro was last reviewed{' '}
+                  <time dateTime={METRO_DATA_LAST_REVIEWED}>{formatReviewedDate(METRO_DATA_LAST_REVIEWED)}</time>.
                 </p>
               </div>
             </div>
@@ -821,13 +831,14 @@ export default async function MetroLandingPage({ params }: PageProps) {
         </section>
       </div>
 
-      {/* ═══ GETTING STARTED ═══ */}
-      <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #E6FFFA 50%, #FDF2F8 100%)' }}>
+      {/* ═══ GETTING STARTED ═══ The middle of the band is the Berry leaf
+          tint; it was an aqua, off the palette. */}
+      <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, var(--be-leaf-tint) 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ ...bentoEyebrow, color: ACCENT }}>
             Before You Apply
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: INK, textAlign: 'center', marginBottom: '40px' }}>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: HEAD_INK, textAlign: 'center', marginBottom: '40px' }}>
             Getting Started in {metro.city}
           </h2>
           <div className="metro-card" style={{ ...clayCard, padding: '28px 24px', maxWidth: '640px', margin: '0 auto' }}>
@@ -843,7 +854,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           <p style={{ ...bentoEyebrow, color: '#E86C2C' }}>
             Keep Exploring
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: INK, textAlign: 'center', marginBottom: '40px' }}>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: HEAD_INK, textAlign: 'center', marginBottom: '40px' }}>
             More Ways to Find Your Next Role
           </h2>
           <div className="metro-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>

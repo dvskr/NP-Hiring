@@ -40,7 +40,10 @@ export default function StateHubGlance({ heading, stateName, rows, sources, date
   return (
     <section aria-labelledby="at-a-glance" style={{ padding: '8px 0 48px' }}>
       <div style={{ maxWidth: '960px', margin: '0 auto', padding: '0 20px' }}>
-        <ClayHead eyebrow="Key facts" title={heading} id="at-a-glance" />
+        {/* The heading sits on the page ground, so it takes the Berry plum
+            ink like the hub's other band titles; ClayHead keeps its slate
+            for the clay pages that share it. */}
+        <ClayHead eyebrow="Key facts" title={<span style={{ color: 'var(--be-ink)' }}>{heading}</span>} id="at-a-glance" />
         <ClayTable
           caption="Each figure beside its source: live counts from active postings, wages from BLS, practice data from AANP and NCSBN."
           columns={['Fact', stateName, 'Source']}
