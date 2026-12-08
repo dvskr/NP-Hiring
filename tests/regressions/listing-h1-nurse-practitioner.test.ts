@@ -160,7 +160,9 @@ describe('every listing hero names the role in full', () => {
 
     it('the state salary page H1 reads "{Role} Salary in {State}"', () => {
         const page = readCode('app/salary-guide/[state]/page.tsx');
-        expect(page).toMatch(/\{brand\.niche\.long\} Salary in \{stateName\}\s*<\/h1>/);
+        // Berry Editorial (2026-12-08): the state is the H1's emphasised word,
+        // so it sits in an <em>; the heading reads the same.
+        expect(page).toMatch(/\{brand\.niche\.long\} Salary in <em>\{stateName\}<\/em>\s*<\/h1>/);
         expect(page).not.toMatch(/\{brand\.niche\.short\} Salary in \{stateName\}/);
     });
 });

@@ -327,8 +327,11 @@ describe('big decorative pictures are left out on a phone', () => {
         const hero = readCode('components/CategoryHero.tsx');
         expect(hero).toContain("const HERO_ART_SIZES = '(max-width: 760px) 1px, ");
         expect(hero).toContain('<div className="cath5-photo" data-phone-hide="">');
+        // Berry Editorial (2026-12-08): the state salary hero's picture is the
+        // state's island on the wall beside the words; the whole wall is left
+        // out on a phone, and the island it loads at once keeps the 1 pixel hint.
         const stateSalary = readCode('app/salary-guide/[state]/page.tsx');
-        expect(stateSalary).toContain('<div className="sg-hero-art" data-phone-hide="">');
+        expect(stateSalary).toContain('<div className="ssx-wall" aria-hidden="true" data-phone-hide="">');
         expect(stateSalary).toContain('sizes="(max-width: 760px) 1px, ');
     });
 

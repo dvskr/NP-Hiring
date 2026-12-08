@@ -1,0 +1,372 @@
+/* /salary-guide/<state> in Berry Editorial (2026-12-08), one stylesheet for
+   the 51 state pages. The hero is the salary family's (the specialty pages'
+   wall, specialty-berry.css): the words at the left, and at the right a wall
+   of palette shapes with the state's island in an apricot circle. Below it
+   every band takes the ground the page computes (a tinted band, then cream,
+   the tints taking turns; the close on apricot), a Berry eyebrow and a serif
+   heading in ink. The clay pieces that hold the pay data keep their clay
+   look: this sheet only places them. The parts every salary page shares
+   (band box, grounds, headings, buttons, row arrow) are in
+   ../salary-berry.css. Static CSS only.
+
+   Contrast (measured): eyebrow berry #B8185F on cream 6.0, #9C134F on blush
+   6.6 and on apricot 6.2, leaf #23704E on leaf tint 5.0; the muted plum
+   #6B4655 on cream 7.6, on blush 6.6, on leaf tint 6.6, on white 8.0; the
+   hero lead #4E3440 on cream 10.6; the tag #9C134F on blush 6.6. */
+
+.ssx-page { background: #FFF8F2; }
+
+/* ── The hero: words left, a wall of palette shapes right. The island
+   settles from a slight zoom while its circle holds still (Motion Library
+   page-image-settle); the small shapes pop in after it. ── */
+.ssx-hero {
+    box-sizing: border-box;
+    background: #FFF8F2;
+    padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    overflow-x: clip;
+}
+.ssx-hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px clamp(32px, 4.4vw, 80px);
+}
+.ssx-hero-words {
+    flex: 1.3 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+/* The H1 names the full role and the state, so it runs a size below the
+   guide's own H1, as a specialty guide's does. */
+.slr-h1.ssx-h1 {
+    max-width: 12em;
+    font-size: clamp(40px, 4.4vw, 74px);
+    line-height: 1.02;
+}
+/* The page's own label, under the H1 (never above it). */
+.ssx-tag {
+    margin: clamp(18px, 1.8vw, 26px) 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #FBE3EC;
+    color: #9C134F;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.ssx-lead {
+    margin: clamp(16px, 1.6vw, 22px) 0 0;
+    max-width: 38em;
+    font-size: clamp(16.5px, 1.2vw, 19px);
+    line-height: 1.62;
+    color: #4E3440;
+}
+
+/* The wall: three cells by three. The apricot circle takes two by two at
+   the top left and holds the island 7% in from its edge, as the round
+   island windows elsewhere do (an island reaches close to the edge of its
+   square, so the inset keeps every one inside the round). A state without
+   an island shows the map drawing in the same circle. */
+.ssx-wall {
+    flex: 1 1 360px;
+    min-width: 0;
+    max-width: 580px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 16px);
+}
+.ssx-wall > * { position: relative; overflow: hidden; }
+.ssx-disc {
+    grid-area: 1 / 1 / 3 / 3;
+    border-radius: 50%;
+    background: #FFDCC6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FFFFFF;
+}
+.ssx-disc img { object-fit: contain; box-sizing: border-box; padding: 7%; }
+.ssx-disc .bi { width: 46%; height: 46%; }
+.ssx-round {
+    grid-area: 1 / 3 / 2 / 4;
+    border-radius: 50%;
+    background: #FBE3EC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FFFFFF;
+}
+.ssx-round .bi { width: 64%; height: 64%; }
+.ssx-dot {
+    grid-area: 2 / 3 / 3 / 4;
+    margin: 18%;
+    border-radius: 50%;
+    background: #B8185F;
+}
+/* The bottom row: a leaf tint pill under the circle, and the leaf. */
+.ssx-pill {
+    grid-area: 3 / 1 / 4 / 3;
+    margin: 14% 0;
+    border-radius: 9999px;
+    background: #DCEFE3;
+}
+/* The big corner and its neighbours add up to the side exactly, so the
+   browser never shrinks the corners. */
+.ssx-leaf {
+    grid-area: 3 / 3 / 4 / 4;
+    border-radius: calc(100% - 30px) 30px 30px 30px;
+    background: #23704E;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ssx-disc img { animation: ssx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ssx-round, .ssx-dot, .ssx-pill, .ssx-leaf { animation: ssx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .ssx-round { animation-delay: 0.18s; }
+    .ssx-dot { animation-delay: 0.3s; }
+    .ssx-pill, .ssx-leaf { animation-delay: 0.42s; }
+}
+@keyframes ssx-settle {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
+}
+@keyframes ssx-pop {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* The headline figures: the clay stat cards as they were, on the hero's
+   cream under the words. */
+.ssx-figs { margin-top: clamp(36px, 4vw, 60px); }
+.sg-stats {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ── A band's head: a Berry eyebrow, a serif heading in ink, a muted lede.
+   The headings here are sentences that name the state, so they run a size
+   below the shared band heading. ── */
+.slr-head.ssx-head { gap: 12px; }
+.ssx-eyebrow {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #B8185F;
+}
+.slr-on-blush .ssx-eyebrow,
+.slr-on-apricot .ssx-eyebrow { color: #9C134F; }
+.slr-on-leaf .ssx-eyebrow { color: #23704E; }
+.slr-h2.ssx-h2 {
+    max-width: 21em;
+    font-size: clamp(32px, 3.2vw, 50px);
+    line-height: 1.06;
+}
+.ssx-sub {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 16.5px;
+    line-height: 1.62;
+    color: #6B4655;
+}
+.ssx-body { min-width: 0; }
+.ssx-note {
+    margin: 16px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #6B4655;
+}
+/* A band that holds one card sets its heading beside the card on a wide
+   screen; a band of a pair or a wide table keeps the heading above. */
+@media (min-width: 1200px) {
+    .ssx-split {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        column-gap: clamp(48px, 5vw, 96px);
+        align-items: start;
+    }
+    .ssx-split > .slr-head.ssx-head { margin-bottom: 0; }
+}
+/* Employers beside cities, as the clay grid had them. */
+.ssx-pair {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 720px) {
+    .ssx-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── The guide and the next pages: the guide card, then two white paper
+   cards with a drawing on a blush mat and the row arrow that turns berry. ── */
+/* The guide card's chip (the card kit's chip, drawn here for this page). */
+.ssx-promo .stk-chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(58, 22, 38, 0.06);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3A1626;
+}
+.ssx-links {
+    display: grid;
+    gap: clamp(16px, 1.6vw, 24px);
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: clamp(20px, 2vw, 28px);
+}
+@media (min-width: 720px) {
+    .ssx-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ssx-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: clamp(22px, 2.2vw, 32px);
+    border-radius: 24px;
+    border: 1px solid #EADBD3;
+    background: #FFFFFF;
+    box-shadow: var(--be-shadow-card);
+    color: #3A1626;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ssx-card:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgba(184, 24, 95, 0.12); }
+.ssx-card:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+.ssx-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 4px;
+}
+.ssx-card-mat {
+    width: 64px;
+    height: 64px;
+    --bi-wash: #FFFFFF;
+}
+.ssx-card-chip {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #EADBD3;
+    background: #FFF8F2;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3A1626;
+}
+.ssx-card-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(23px, 2vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #3A1626;
+    text-wrap: balance;
+}
+.ssx-card-desc {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: #6B4655;
+}
+.ssx-card-action {
+    margin-top: auto;
+    padding-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #B8185F;
+}
+.ssx-card:hover .slr-go,
+.ssx-card:focus-visible .slr-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
+
+/* ── The close on apricot: the alert words and buttons, the bell on a
+   cream round. The footer (components/Footer.tsx reads the pull) rises 48px
+   over the band, which carries the same 48px as extra padding, so its
+   rounded corners sit on apricot and nothing of the band is covered. ── */
+.ssx-close {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px clamp(40px, 6vw, 120px);
+}
+.ssx-close-words {
+    flex: 1 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+.ssx-close-text {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 17px;
+    line-height: 1.62;
+    color: #4E3440;
+}
+.ssx-close-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: clamp(10px, 1.2vw, 18px);
+}
+.ssx-close-mat {
+    flex: 0 0 auto;
+    width: clamp(200px, 20vw, 300px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #FFF8F2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --bi-wash: #FBE3EC;
+}
+.ssx-close-mat .bi { width: 46%; height: 46%; }
+:root:has(.ssx-last) { --site-footer-pull: -48px; }
+.slr-band.ssx-last { padding-bottom: calc(var(--be-band-pad-y) + 48px); }
+
+/* ── Tablet and phone. On a phone (760px and narrower) the hero wall and
+   the bell are left out (data-phone-hide, app/globals.css), so the words
+   lead and the figures follow them. ── */
+@media (max-width: 1023px) {
+    .ssx-wall { max-width: 480px; margin: 0 auto; }
+}
+@media (max-width: 860px) {
+    .sg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .ssx-hero-words { flex-basis: 100%; }
+    .ssx-wall { flex-basis: 100%; max-width: 400px; }
+    .ssx-close-words { flex-basis: 100%; }
+    .ssx-card { border-radius: 22px; }
+}
+
+/* ── Quiet motion: off for those who ask ── */
+@media (prefers-reduced-motion: reduce) {
+    .ssx-card, .ssx-card .slr-go { transition: none; }
+    .ssx-card:hover, .ssx-card:hover .slr-go, .ssx-card:focus-visible .slr-go { transform: none; }
+}
+
+/* ── Print: the pictures and shapes at rest ── */
+@media print {
+    .ssx-disc img, .ssx-round, .ssx-dot, .ssx-pill, .ssx-leaf { animation: none; }
+}

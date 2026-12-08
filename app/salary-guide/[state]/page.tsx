@@ -29,49 +29,49 @@
  *   5. No editorial review date and no Article date keys: this page
  *      regenerates from live postings and has no human review event.
  *
- * STYLE: clay (owner decision 2026-09-20). The page ground is CLAY_GROUND,
- * cards are the shared clayCard token, sections come from
- * components/seo/pseo, and the one stylesheet is a static string with no
- * interpolation (a template interpolation inside a style block deadlocks
- * the route compile under Turbopack).
+ * STYLE: Berry Editorial (2026-12-08). The hero is the salary family's: the
+ * words at the left, and at the right a wall of palette shapes with the
+ * state's island in an apricot circle (the map drawing for a state without
+ * an island). Below it each band takes a Berry ground (a tinted band, then
+ * cream, the tints taking turns; the close on apricot), a Berry eyebrow and
+ * a serif heading in ink. The clay pieces that hold the pay data (the stat
+ * cards, the tables, the practice, pay, employer and listing cards, the
+ * question cards) keep their clay look from components/seo/pseo; only their
+ * frame changed. The styles are static stylesheets, ../salary-berry.css
+ * (shared by the salary pages) and ./state-salary-berry.css, with no inline
+ * style block (a template interpolation inside one deadlocks the route
+ * compile under Turbopack).
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import { cache, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import SalaryProvenance from '@/components/SalaryProvenance';
 import CategoryFAQAccordion from '@/components/CategoryFAQAccordion';
 import GuidePromo from '@/components/guides/GuidePromo';
-import StateImage, { hasStateDiorama } from '@/components/StateImage';
+import BerryIcon from '@/components/berry/BerryIcon';
+import { stateIslandSrc } from '@/components/state-islands';
 import {
     BENCHMARK_MIN_EMPLOYERS,
     type BenchmarkRow,
 } from '@/components/tools/benchmark-model';
 import {
     ClayCard,
-    ClayHead,
     ClayStyles,
     ClayTable,
     EmployerRoster,
     NearbyStatesTable,
     PracticeCard,
     CLAY_ACCENT,
-    CLAY_BODY,
-    CLAY_GROUND,
     CLAY_INK,
     CLAY_MUTED,
     CLAY_TRACK,
-    clayButton,
-    clayCard,
-    clayChip,
-    clayCta,
     clayDesc,
-    clayEyebrow,
-    clayFill,
     clayLink,
     clayList,
     clayMeta,
@@ -147,14 +147,15 @@ import { buildCitySlug, cityLinkResolves, MIN_CITY_JOBS_FOR_LINK } from '@/app/j
 import { localJobsPath } from '@/lib/city-link-path';
 import {
     ArrowRight,
+    ArrowUpRight,
     Banknote,
-    BarChart3,
-    Briefcase,
     Building2,
     Layers,
     MapPin,
     ShieldCheck,
 } from 'lucide-react';
+import '../salary-berry.css';
+import './state-salary-berry.css';
 
 // P0 OG sweep: per-state OG and schema image rendered by the board's own
 // /api/og edge route. The previous shared Supabase page screenshot lived in
@@ -436,22 +437,57 @@ function StatTiles({ tiles }: { tiles: StatTile[] }) {
     );
 }
 
-/** One section band: eyebrow, Lora heading and the band's clay cards. */
+/** The bands under the hero, in page order; the close is not one of them. */
+type BandKey = 'bls' | 'practice' | 'pay' | 'where' | 'hiring' | 'nearby' | 'faq' | 'more';
+
+/** A band's ground, a class from ../salary-berry.css. */
+type BandGround = 'slr-on-cream' | 'slr-on-blush' | 'slr-on-leaf';
+
+/**
+ * The Berry rhythm over the bands a state renders: after the cream hero a
+ * tinted band and a cream band take turns, the tints alternating blush and
+ * leaf tint (the close is apricot). Read from the bands actually present,
+ * so no two neighbours share a ground whichever sections drop out.
+ */
+function bandGrounds(present: readonly BandKey[]): (key: BandKey) => BandGround {
+    return (key) => {
+        const position = present.indexOf(key);
+        if (position % 2 === 1) return 'slr-on-cream';
+        return position % 4 === 0 ? 'slr-on-blush' : 'slr-on-leaf';
+    };
+}
+
+/**
+ * One section band: a Berry eyebrow, a serif heading in ink and an optional
+ * lede, then the band's clay pieces as they are. A band that holds one card
+ * sets its heading beside the card on a wide screen ("split"); a band of a
+ * pair or a wide table keeps the heading above it ("stack").
+ */
 function Band({
     eyebrow,
     title,
     lede,
+    ground,
+    layout = 'split',
     children,
 }: {
     eyebrow: string;
     title: string;
     lede?: string;
+    ground: BandGround;
+    layout?: 'split' | 'stack';
     children: ReactNode;
 }) {
     return (
-        <section className="sg-band">
-            <ClayHead eyebrow={eyebrow} title={title} lede={lede} />
-            {children}
+        <section className={`slr-band ${ground}`}>
+            <div className={layout === 'split' ? 'slr-inner ssx-split' : 'slr-inner'}>
+                <div className="slr-head ssx-head">
+                    <p className="ssx-eyebrow">{eyebrow}</p>
+                    <h2 className="slr-h2 ssx-h2">{title}</h2>
+                    {lede && <p className="ssx-sub">{lede}</p>}
+                </div>
+                <div className="ssx-body">{children}</div>
+            </div>
         </section>
     );
 }
@@ -631,7 +667,9 @@ export default async function StateSalaryPage({ params }: PageProps) {
             : []),
     ];
 
-    const showHeroDiorama = hasStateDiorama(stateSlug);
+    // The hero's picture: the state's island, or null for a state without one
+    // (components/state-islands.ts), whose circle shows the map drawing.
+    const island = stateIslandSrc(stateSlug);
     const heroSummary = buildSalaryStateSummary({ stateName, benchmark, bls });
 
     const statTiles: StatTile[] = [
@@ -689,46 +727,23 @@ export default async function StateSalaryPage({ params }: PageProps) {
             },
     ];
 
+    // ── Band grounds, from the bands this state renders. Each condition is
+    //    the one its band renders on below. ─────────────────────────────
+    const showWhere = facts.distinctEmployers >= 2 || cityRows.length > 0;
+    const presentBands: Array<BandKey | null> = [
+        blsMedian ? 'bls' : null,
+        env ? 'practice' : null,
+        payRows.length >= 2 ? 'pay' : null,
+        showWhere ? 'where' : null,
+        hiringFor ? 'hiring' : null,
+        nearbyRows.length >= 2 ? 'nearby' : null,
+        stateFaqs.length > 0 ? 'faq' : null,
+        'more',
+    ];
+    const groundOf = bandGrounds(presentBands.filter((key): key is BandKey => key !== null));
+
     return (
-        <div style={{ backgroundColor: CLAY_GROUND, minHeight: '100vh' }}>
-            {/* Hero and band layout. Deliberately a static block: a template
-                interpolation inside a style block deadlocks the route
-                compile under Turbopack, so every value here is literal. */}
-            <style>{`
-                .sg-hero-inner { max-width: 820px; margin: 0 auto; text-align: center; }
-                .sg-hero-inner p { margin-left: auto; margin-right: auto; }
-                .sg-hero-inner--art { max-width: 1000px; }
-                .sg-hero-art {
-                    position: relative;
-                    width: 200px;
-                    aspect-ratio: 1 / 1;
-                    overflow: hidden;
-                    margin: 32px auto 0;
-                    flex: 0 0 auto;
-                }
-                .sg-hero-art-img { object-fit: cover; }
-                .sg-band { max-width: 980px; margin: 0 auto; padding: 0 16px 56px; }
-                .sg-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
-                .sg-stats { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-                .sg-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-                @media (min-width: 720px) {
-                    .sg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-                }
-                @media (max-width: 860px) {
-                    .sg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-                }
-                @media (min-width: 860px) {
-                    .sg-hero-inner--art {
-                        display: flex;
-                        align-items: center;
-                        gap: 48px;
-                        text-align: left;
-                    }
-                    .sg-hero-inner--art .sg-hero-copy { flex: 1 1 auto; min-width: 0; }
-                    .sg-hero-inner--art p { margin-left: 0; margin-right: 0; }
-                    .sg-hero-inner--art .sg-hero-art { width: 272px; margin: 0; }
-                }
-            `}</style>
+        <div className="ssx-page">
             <ClayStyles />
             <BreadcrumbSchema
                 items={[
@@ -787,82 +802,72 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 }) }}
             />
 
-            {/* Hero. Pairs the copy with this state's own diorama
-                (public/images/states/<slug>.png). Every slug this route can
-                reach ships one; a jurisdiction without artwork falls back to
-                the text-only hero rather than a placeholder or a dead URL.
-                The art fills a fixed aspect-ratio box edge to edge, with no
-                frame, radius or inset shadow, so its space is reserved
-                before it decodes and there is no colour seam. */}
-            <section style={{ padding: '72px 16px 40px' }}>
-                <div className={showHeroDiorama ? 'sg-hero-inner sg-hero-inner--art' : 'sg-hero-inner'}>
-                    <div className="sg-hero-copy">
-                        <span style={{ ...clayChip, background: clayFill(0), gap: '6px' }}>
-                            <MapPin size={13} /> {stateCode} pay data
-                        </span>
+            {/* Hero (Berry Editorial): the words at the left; at the right a
+                wall of palette shapes, the state's island in an apricot
+                circle (the map drawing for a state without one), a blush
+                round with the salary drawing, a berry dot, a leaf tint pill
+                and a leaf. The page's label sits under the H1, never above
+                it. The wall's square reserves the circle's box, so nothing
+                shifts while the island decodes. The wall is decoration
+                beside a heading that names the state: on a phone (760px and
+                narrower) it is left out, and the 1 pixel size hint sends a
+                phone the smallest copy, since the island loads at once. */}
+            <section className="ssx-hero">
+                <div className="slr-inner">
+                    <div className="ssx-hero-grid">
+                        <div className="ssx-hero-words">
+                            <h1 className="slr-h1 ssx-h1">
+                                {/* Rank audit 2026-12-04 B3: the searched phrase,
+                                    "Nurse Practitioner Salary in Texas". */}
+                                {brand.niche.long} Salary in <em>{stateName}</em>
+                            </h1>
 
-                        <h1
-                            className="font-lora"
-                            style={{
-                                fontSize: 'clamp(1.9rem, 4.5vw, 2.9rem)',
-                                fontWeight: 700,
-                                color: CLAY_INK,
-                                lineHeight: 1.15,
-                                margin: '16px 0 14px',
-                            }}
-                        >
-                            {/* Rank audit 2026-12-04 B3: the searched phrase,
-                                "Nurse Practitioner Salary in Texas". */}
-                            {brand.niche.long} Salary in {stateName}
-                        </h1>
+                            <p className="ssx-tag">
+                                <MapPin size={15} aria-hidden="true" /> {stateCode} pay data
+                            </p>
 
-                        <p
-                            id="state-salary-summary"
-                            data-speakable="true"
-                            style={{
-                                fontSize: '16px',
-                                color: CLAY_BODY,
-                                maxWidth: '620px',
-                                lineHeight: 1.65,
-                                margin: 0,
-                            }}
-                        >
-                            {heroSummary}
-                        </p>
+                            <p id="state-salary-summary" data-speakable="true" className="ssx-lead">
+                                {heroSummary}
+                            </p>
+                        </div>
+
+                        <div className="ssx-wall" aria-hidden="true" data-phone-hide="">
+                            <div className="ssx-disc">
+                                {island ? (
+                                    <Image
+                                        src={island}
+                                        alt=""
+                                        fill
+                                        priority
+                                        sizes="(max-width: 760px) 1px, (max-width: 1023px) 320px, 390px"
+                                    />
+                                ) : (
+                                    <BerryIcon name="map" size={120} />
+                                )}
+                            </div>
+                            <span className="ssx-round"><BerryIcon name="salary-benchmark" size={96} /></span>
+                            <span className="ssx-dot" />
+                            <span className="ssx-pill" />
+                            <span className="ssx-leaf" />
+                        </div>
                     </div>
 
-                    {/* The state's own picture beside the heading. Decorative on
-                        a phone (760px and narrower): not shown there, and the 1
-                        pixel size hint sends a phone the smallest copy, since it
-                        loads at once. */}
-                    {showHeroDiorama && (
-                        <div className="sg-hero-art" data-phone-hide="">
-                            <StateImage
-                                slug={stateSlug}
-                                alt={`Illustrated diorama representing ${stateName}`}
-                                fill
-                                className="sg-hero-art-img"
-                                sizes="(max-width: 760px) 1px, (max-width: 859px) 200px, 272px"
-                                priority
-                            />
-                        </div>
-                    )}
+                    {/* Headline figures: the clay stat cards as they were, on
+                        the hero's cream under the words. */}
+                    <div className="ssx-figs">
+                        <StatTiles tiles={statTiles} />
+                        {/* B7: the provenance line states the query's own basis and
+                            renders ONLY when the gate that publishes the figure
+                            passed. Below it there is no figure to attribute, so the
+                            sentence is omitted rather than fabricated. This page has
+                            no editorial review date (B54; its Article schema omits
+                            dates for the same reason). */}
+                        <SalaryProvenance
+                            live={salaryData.gatePassed ? { count: salaryData.employers, minimum: BENCHMARK_MIN_EMPLOYERS, noun: 'employers that disclose pay in live postings' } : undefined}
+                            style={{ margin: '16px 0 0', fontSize: '13px', color: '#6B4655' }}
+                        />
+                    </div>
                 </div>
-            </section>
-
-            {/* Headline figures */}
-            <section className="sg-band">
-                <StatTiles tiles={statTiles} />
-                {/* B7: the provenance line states the query's own basis and
-                    renders ONLY when the gate that publishes the figure
-                    passed. Below it there is no figure to attribute, so the
-                    sentence is omitted rather than fabricated. This page has
-                    no editorial review date (B54; its Article schema omits
-                    dates for the same reason). */}
-                <SalaryProvenance
-                    live={salaryData.gatePassed ? { count: salaryData.employers, minimum: BENCHMARK_MIN_EMPLOYERS, noun: 'employers that disclose pay in live postings' } : undefined}
-                    style={{ margin: '16px 0 0' }}
-                />
             </section>
 
             {/* BLS state wages: this state's own survey figures beside the
@@ -872,6 +877,7 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 BLS label, never a number. */}
             {blsMedian && (
                 <Band
+                    ground={groundOf('bls')}
                     eyebrow="Wage estimates"
                     title={`BLS wages for ${brand.niche.descriptor}s in ${stateName}`}
                     lede={`Survey estimates of wages paid to ${brand.niche.descriptor}s in ${stateName}, from the BLS Occupational Employment and Wage Statistics program (${BLS_OEWS_REFERENCE_PERIOD}). They measure pay in jobs people hold, which is not the same as the pay employers post for open roles.`}
@@ -889,20 +895,20 @@ export default async function StateSalaryPage({ params }: PageProps) {
                             [`${brand.niche.long}s employed`, formatBlsCount(blsMedian.employment), formatBlsCount(BLS_NATIONAL.np.employment)],
                         ]}
                     />
-                    <p style={{ ...clayDesc, margin: '14px 0 0', fontSize: '13px' }}>
+                    <p className="ssx-note">
                         {blsComparison ? `${stateName}'s median is ${blsComparison}. ` : null}
                         Source:{' '}
-                        <a href={BLS_STATE_SOURCE_URL} style={clayLink} rel="noopener noreferrer">
+                        <a href={BLS_STATE_SOURCE_URL} className="slr-link" rel="noopener noreferrer">
                             BLS OEWS {BLS_OEWS_REFERENCE_PERIOD} state estimates
                         </a>
-                        . <Link href="/salary-guide#salary-by-state" style={clayLink}>Compare every state</Link>.
+                        . <Link href="/salary-guide#salary-by-state" className="slr-link">Compare every state</Link>.
                     </p>
                 </Band>
             )}
 
             {/* SAL-S1 practice environment */}
             {env && (
-                <Band eyebrow="Licensure" title={`Practicing in ${stateName}`}>
+                <Band ground={groundOf('practice')} eyebrow="Licensure" title={`Practicing in ${stateName}`}>
                     <PracticeCard
                         env={env}
                         variant={{ kind: 'salary' }}
@@ -918,6 +924,7 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 is the floor: a single row is the state median again. */}
             {payRows.length >= 2 && (
                 <Band
+                    ground={groundOf('pay')}
                     eyebrow="Pay breakdown"
                     title="Pay by work arrangement and employment type"
                     lede={`Each row is the median posted pay across the employers that disclose annual pay in ${stateName} postings of that kind, each employer counted once, published only where at least ${BENCHMARK_MIN_EMPLOYERS} employers do. Rows overlap, because a posting can be both remote and full time.`}
@@ -960,10 +967,15 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 </Band>
             )}
 
-            {/* SAL-S3 employers and cities */}
-            {(facts.distinctEmployers >= 2 || cityRows.length > 0) && (
-                <Band eyebrow="Where the roles are" title={`Employers and cities hiring in ${stateName}`}>
-                    <div className="sg-grid">
+            {/* SAL-S3 employers and cities: a pair, so its heading stays above */}
+            {showWhere && (
+                <Band
+                    ground={groundOf('where')}
+                    layout="stack"
+                    eyebrow="Where the roles are"
+                    title={`Employers and cities hiring in ${stateName}`}
+                >
+                    <div className="ssx-pair">
                         <EmployerRoster
                             variant={{ kind: 'hub', stateName }}
                             facts={facts}
@@ -990,7 +1002,7 @@ export default async function StateSalaryPage({ params }: PageProps) {
 
             {/* SAL-S4 what employers are hiring for */}
             {hiringFor && (
-                <Band eyebrow="Open roles" title={`What employers are hiring for in ${stateName}`}>
+                <Band ground={groundOf('hiring')} eyebrow="Open roles" title={`What employers are hiring for in ${stateName}`}>
                     <ClayCard chip="Inventory" index={2} icon={Layers} title={`${stateName} listing mix`} desc={hiringFor} headingLevel={3}>
                         {categoryRows.length > 0 && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '16px' }}>
@@ -1020,9 +1032,10 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 </Band>
             )}
 
-            {/* SAL-S5 nearby states compared */}
+            {/* SAL-S5 nearby states compared: a wide table, so its heading
+                stays above */}
             {nearbyRows.length >= 2 && (
-                <Band eyebrow="Nearby" title={`States near ${stateName}`}>
+                <Band ground={groundOf('nearby')} layout="stack" eyebrow="Nearby" title={`States near ${stateName}`}>
                     <NearbyStatesTable rows={nearbyRows} variant="salary" />
                 </Band>
             )}
@@ -1031,68 +1044,86 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 FAQPage JSON-LD above, so every answer is in the server HTML
                 for the Speakable selector and for crawlers. */}
             {stateFaqs.length > 0 && (
-                <Band eyebrow="Questions" title={`${brand.niche.short} salary in ${stateName}: FAQ`}>
+                <Band ground={groundOf('faq')} eyebrow="Questions" title={`${brand.niche.short} salary in ${stateName}: FAQ`}>
                     <CategoryFAQAccordion
                         faqs={stateFaqs.map((faq) => ({ question: faq.question, answer: faq.answer }))}
                     />
                 </Band>
             )}
 
-            {/* The compensation report: every state in one table */}
-            <section className="sg-band">
-                <GuidePromo
-                    slug="compensation-report"
-                    heading={`See how ${stateName} compares with every other state`}
-                    pitch="A state by state pay table for all 50 states and DC, pay by specialty and setting, W-2 vs. 1099 math and a negotiation method built on the data."
-                />
-            </section>
+            {/* The compensation report (the card kit's guide card), then the
+                state board and the guide across every state on white paper
+                cards, each with a drawing on a blush mat. */}
+            <section className={`slr-band ${groundOf('more')}`}>
+                <div className="slr-inner">
+                    <div className="ssx-promo">
+                        <GuidePromo
+                            slug="compensation-report"
+                            heading={`See how ${stateName} compares with every other state`}
+                            pitch="A state by state pay table for all 50 states and DC, pay by specialty and setting, W-2 vs. 1099 math and a negotiation method built on the data."
+                            variant="sticker"
+                        />
+                    </div>
 
-            {/* Cross-links */}
-            <section className="sg-band">
-                <div className="sg-grid">
-                    <ClayCard
-                        href={`/jobs/state/${stateSlug}`}
-                        chip="Browse"
-                        index={1}
-                        icon={Briefcase}
-                        title={`Every ${brand.niche.short} job in ${stateName}`}
-                        desc={`${formatCount(activeJobs, 'open position')} across the state, with filters for setting, schedule and work arrangement.`}
-                        action="Open the state board"
-                        headingLevel={3}
-                    />
-                    <ClayCard
-                        href="/salary-guide"
-                        chip="Compare"
-                        index={2}
-                        icon={BarChart3}
-                        title="Pay across every state"
-                        desc="The BLS median annual wage for all 50 states and DC, the highest and lowest paying states, and live posted medians."
-                        action="Open the salary guide"
-                        headingLevel={3}
-                    />
+                    {/* Cross-links */}
+                    <div className="ssx-links">
+                        <Link href={`/jobs/state/${stateSlug}`} className="ssx-card">
+                            <span className="ssx-card-top">
+                                <span className="slr-mat ssx-card-mat" aria-hidden="true">
+                                    <BerryIcon name="briefcase" size={64} />
+                                </span>
+                                <span className="ssx-card-chip">Browse</span>
+                            </span>
+                            <h3 className="ssx-card-title">Every {brand.niche.short} job in {stateName}</h3>
+                            <p className="ssx-card-desc">
+                                {formatCount(activeJobs, 'open position')} across the state, with filters for setting, schedule and work arrangement.
+                            </p>
+                            <span className="ssx-card-action">
+                                Open the state board
+                                <span className="slr-go" aria-hidden="true"><ArrowUpRight size={16} /></span>
+                            </span>
+                        </Link>
+                        <Link href="/salary-guide" className="ssx-card">
+                            <span className="ssx-card-top">
+                                <span className="slr-mat ssx-card-mat" aria-hidden="true">
+                                    <BerryIcon name="chart" size={64} />
+                                </span>
+                                <span className="ssx-card-chip">Compare</span>
+                            </span>
+                            <h3 className="ssx-card-title">Pay across every state</h3>
+                            <p className="ssx-card-desc">
+                                The BLS median annual wage for all 50 states and DC, the highest and lowest paying states, and live posted medians.
+                            </p>
+                            <span className="ssx-card-action">
+                                Open the salary guide
+                                <span className="slr-go" aria-hidden="true"><ArrowUpRight size={16} /></span>
+                            </span>
+                        </Link>
+                    </div>
                 </div>
             </section>
 
-            {/* One alert CTA per page */}
-            <section className="sg-band" style={{ paddingBottom: '72px' }}>
-                <div style={{ ...clayCta, textAlign: 'center', padding: '40px 24px' }}>
-                    <p style={{ ...clayEyebrow, marginBottom: '10px' }}>Job alerts</p>
-                    <h2 className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: CLAY_INK, margin: '0 0 10px' }}>
-                        New {stateName} roles, by email
-                    </h2>
-                    <p style={{ fontSize: '15px', color: CLAY_BODY, margin: '0 auto 24px', maxWidth: '520px', lineHeight: 1.6 }}>
-                        Browse the {formatCount(activeJobs, 'position')} open now, or have the next ones sent to you.
-                    </p>
-                    <div className="sg-cta-actions">
-                        <Link href={`/jobs/state/${stateSlug}`} style={clayButton}>
-                            Browse {stateCode} jobs <ArrowRight size={16} />
-                        </Link>
-                        <Link
-                            href="/job-alerts"
-                            style={{ ...clayCard, ...clayButton, background: '#FFFFFF', color: CLAY_INK }}
-                        >
-                            Create a job alert
-                        </Link>
+            {/* One alert CTA per page: the close, on apricot. The footer rises
+                over the band's foot (.ssx-last in state-salary-berry.css). */}
+            <section className="slr-band slr-on-apricot ssx-last">
+                <div className="slr-inner ssx-close">
+                    <div className="ssx-close-words">
+                        <p className="ssx-eyebrow">Job alerts</p>
+                        <h2 className="slr-h2 ssx-h2">New {stateName} roles, by email</h2>
+                        <p className="ssx-close-text">
+                            Browse the {formatCount(activeJobs, 'position')} open now, or have the next ones sent to you.
+                        </p>
+                        <div className="ssx-close-actions">
+                            <Link href={`/jobs/state/${stateSlug}`} className="slr-btn">
+                                Browse {stateCode} jobs <span className="slr-btn-arrow"><ArrowRight size={17} aria-hidden="true" /></span>
+                            </Link>
+                            <Link href="/job-alerts" className="slr-quiet">
+                                Create a job alert
+                            </Link>
+                        </div>
+                    </div>
+                    <div className="ssx-close-mat" aria-hidden="true" data-phone-hide="">
+                        <BerryIcon name="bell" size={120} />
                     </div>
                 </div>
             </section>

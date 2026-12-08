@@ -43,6 +43,7 @@ const DIORAMA_DIR = path.join(ROOT, 'public/images/states');
 
 const STATE_PAGE = fs.readFileSync(path.join(ROOT, 'app/jobs/state/[state]/page.tsx'), 'utf8');
 const SALARY_PAGE = fs.readFileSync(path.join(ROOT, 'app/salary-guide/[state]/page.tsx'), 'utf8');
+const SALARY_CSS = fs.readFileSync(path.join(ROOT, 'app/salary-guide/[state]/state-salary-berry.css'), 'utf8');
 const STATE_IMAGE_SRC = fs.readFileSync(path.join(ROOT, 'components/StateImage.tsx'), 'utf8');
 
 const onDiskSlugs = (): string[] =>
@@ -261,27 +262,36 @@ describe('P2 #1: /jobs/state/<state> hero renders the state diorama', () => {
   });
 });
 
-describe('P2 #1: /salary-guide/<state> hero renders the state diorama', () => {
-  it('renders StateImage with reserved space, explicit sizes and priority', () => {
-    expect(SALARY_PAGE).toContain("import StateImage, { hasStateDiorama } from '@/components/StateImage'");
-    const hero = SALARY_PAGE.slice(SALARY_PAGE.indexOf('<StateImage'), SALARY_PAGE.indexOf('</section>', SALARY_PAGE.indexOf('<StateImage')));
-    expect(hero, '<StateImage> missing from the salary-guide hero').toBeTruthy();
-    expect(hero).toContain('slug={stateSlug}');
-    expect(hero).toContain('fill');
-    expect(hero).toMatch(/sizes="[^"]+"/);
+// Berry Editorial (2026-12-08): the salary hero's picture is now the state's
+// island (components/state-islands.ts) in a circle on a wall of palette
+// shapes, as the other Berry heroes set their pictures; the diorama is no
+// longer drawn there. The pins keep the same guarantees: reserved space, an
+// explicit size hint, priority, a graceful no-picture state, the speakable id
+// and styles that cannot interpolate.
+describe('P2 #1: /salary-guide/<state> hero renders the state island', () => {
+  const discStart = SALARY_PAGE.indexOf('<div className="ssx-disc">');
+  const disc = SALARY_PAGE.slice(discStart, SALARY_PAGE.indexOf('</div>', discStart));
+
+  it('renders the island with reserved space, explicit sizes and priority', () => {
+    expect(SALARY_PAGE).toContain("import { stateIslandSrc } from '@/components/state-islands'");
+    expect(discStart, 'the island circle is missing from the salary-guide hero').toBeGreaterThan(-1);
+    expect(disc).toContain('src={island}');
+    expect(disc).toContain('fill');
+    expect(disc).toMatch(/sizes="[^"]+"/);
     // Above-fold hero art: preloaded, never lazy.
-    expect(hero).toContain('priority');
-    expect(hero).not.toContain("loading='lazy'");
+    expect(disc).toContain('priority');
+    expect(disc).not.toMatch(/loading=["']lazy/);
   });
 
   it('reserves the art box so the image cannot shift layout', () => {
-    expect(SALARY_PAGE).toMatch(/\.sg-hero-art\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
-    expect(SALARY_PAGE).toMatch(/\.sg-hero-art\s*\{[^}]*position:\s*relative/);
+    expect(SALARY_CSS).toMatch(/\.ssx-wall\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
+    expect(SALARY_CSS).toMatch(/\.ssx-wall > \*\s*\{[^}]*position:\s*relative/);
   });
 
-  it('guards on hasStateDiorama so a slug without art keeps the text hero', () => {
-    expect(SALARY_PAGE).toMatch(/const showHeroDiorama = hasStateDiorama\(stateSlug\)/);
-    expect(SALARY_PAGE).toMatch(/\{showHeroDiorama && \(/);
+  it('a state without an island keeps the wall, with the map drawing in the circle', () => {
+    expect(SALARY_PAGE).toMatch(/const island = stateIslandSrc\(stateSlug\)/);
+    expect(disc).toMatch(/\{island \? \(/);
+    expect(disc).toContain('<BerryIcon name="map"');
   });
 
   it('keeps the speakable summary id the WebPage schema points at', () => {
@@ -290,9 +300,10 @@ describe('P2 #1: /salary-guide/<state> hero renders the state diorama', () => {
     expect(SALARY_PAGE).toContain("'#state-salary-summary'");
   });
 
-  it('uses a static style block (interpolation deadlocks the route compile)', () => {
-    const block = SALARY_PAGE.slice(SALARY_PAGE.indexOf('<style>{`'), SALARY_PAGE.indexOf('`}</style>'));
-    expect(block).toBeTruthy();
-    expect(block).not.toContain('${');
+  it('styles live in static stylesheets (interpolation deadlocks the route compile)', () => {
+    expect(SALARY_PAGE).not.toContain('<style>{`');
+    expect(SALARY_PAGE).not.toContain('<style jsx');
+    expect(SALARY_PAGE).toContain("import './state-salary-berry.css';");
+    expect(SALARY_CSS).not.toContain('${');
   });
 });
