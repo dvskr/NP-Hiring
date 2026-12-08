@@ -5,7 +5,7 @@
  *   - app/api/cron/enrich-jobs/route.ts (batched post-publish enrichment)
  *   - lib/ingestion-service.ts (inline borderline-completeness rescue)
  *
- * Returns parsed structured fields when GPT-5-mini can find them, null
+ * Returns parsed structured fields when the model can find them, null
  * otherwise. Callers decide what to do with the result (merge into
  * existing record, etc.) — this module just does the extraction.
  */
@@ -61,8 +61,23 @@ function getOpenAI(): OpenAI | null {
     return _openai;
 }
 
+// Measured on the sister board 2026-11-11 with this prompt (its lib/ai/tasks.ts,
+// jd_enrichment): at the model's default reasoning effort a call takes 14 to
+// 24 seconds, at 'low' 5 to 10, at 'minimal' 3 to 5. 'low' agrees with the
+// default on what a posting states; 'minimal' fills in "Full-Time" and
+// "Mid Level" for postings that say neither, which the prompt forbids.
+const REASONING_EFFORT = 'low' as const;
+
+// Hard wall on one call. It was 8 seconds, written for a model that answered
+// in 1 to 2: on the sister board that wall aborted every gpt-5-mini call on 2026-11-11.
+// Here gpt-6.1-terra at its default effort finished each batch in about 6 to
+// 8 seconds on 2026-12-04, just under it. 25 seconds is over twice the slowest
+// call measured at 'low', and under the 30 seconds the ingest loop keeps free
+// before each inline call (lib/ingestion-service.ts).
+export const DEFAULT_ENRICHMENT_TIMEOUT_MS = 25_000;
+
 export interface ExtractWithLLMOptions {
-    /** Per-call timeout (ms). Default 8s — caller should always set this for inline use. */
+    /** Per-call timeout (ms). Default DEFAULT_ENRICHMENT_TIMEOUT_MS. */
     timeoutMs?: number;
 }
 
@@ -80,7 +95,7 @@ export async function extractWithLLM(
         // don't stamp jobs as "enriched" without any extraction having run.
         return { result: null, inputTokens: 0, outputTokens: 0, elapsedMs: 0, failed: true };
     }
-    const { timeoutMs = 8000 } = options;
+    const { timeoutMs = DEFAULT_ENRICHMENT_TIMEOUT_MS } = options;
     try {
         const truncated = description.substring(0, 2500);
 
@@ -95,11 +110,16 @@ export async function extractWithLLM(
                 },
             ],
             max_completion_tokens: 4096,
+            reasoning_effort: REASONING_EFFORT,
         }, {
             // Hard wall on per-call latency. Without this, a hung OpenAI
             // request can starve the orchestrator's 240s ingest budget.
-            // 8s is generous — typical gpt-5-mini calls return in 1-2s.
             timeout: timeoutMs,
+            // The SDK's timeout is per attempt and it retries twice by
+            // default, so one hung call could hold a slot for three walls.
+            // A failed call is already retried by the next cron run (it stays
+            // unstamped, audit B92), so no in-call retry is needed.
+            maxRetries: 0,
         });
 
         const inputTokens = response.usage?.prompt_tokens || 0;
