@@ -432,6 +432,20 @@
   box-shadow: none;
 }
 
+/* ── Narrow two-column screens: the words column is about 457 pixels at
+   1024, which left the field some 8 pixels short of its whole hint ("or
+   city" cut mid-letter). A slimmer button and gaps give the field 24 pixels
+   back. ── */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nb-404__bar {
+    gap: 6px;
+    padding-left: 16px;
+  }
+  .nb-404__go {
+    padding: 0 18px;
+  }
+}
+
 /* ── Phones and tablets: one column, no picture ── */
 @media (max-width: 1023px) {
   .nb-404__hero {

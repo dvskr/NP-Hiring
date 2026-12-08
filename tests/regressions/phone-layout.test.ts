@@ -410,13 +410,16 @@ describe('the question cards on the job type pages', () => {
         const pages: string[] = [];
         for (const [file, code] of CODE) {
             if (!file.startsWith('app/jobs/') || !file.endsWith('/page.tsx')) continue;
-            // Every question a page writes as a heading...
-            const questions = code.match(/<h3\b[^>]*>\{faq\.(?:q|question)\}<\/h3>/g) ?? [];
+            // Every question a page writes as a heading (kept whole at its
+            // hyphens, 2026-12-08 night, C1-N4)...
+            const questions = code.match(/<h3\b[^>]*>\{keepHyphenatedWordsWhole\(faq\.(?:q|question)\)\}<\/h3>/g) ?? [];
+            // ...and none printed raw, where "part-time" could break at its hyphen...
+            expect(code, file).not.toMatch(/<h3\b[^>]*>\{faq\.(?:q|question)\}<\/h3>/);
             if (questions.length === 0) continue;
             pages.push(file);
             // ...is the summary of a fold served open, followed by its answer.
             const folds = code.match(
-                /<details key=\{idx\} open data-phone-fold="" className="cat-bento-card cat-faq-card"[^>]*>\s*<summary className="cat-faq-q">\s*<h3\b[^>]*>\{faq\.(?:q|question)\}<\/h3>\s*<\/summary>\s*<p\b[^>]*>\{faq\.(?:a|answer)\}<\/p>\s*<\/details>/g,
+                /<details key=\{idx\} open data-phone-fold="" className="cat-bento-card cat-faq-card"[^>]*>\s*<summary className="cat-faq-q">\s*<h3\b[^>]*>\{keepHyphenatedWordsWhole\(faq\.(?:q|question)\)\}<\/h3>\s*<\/summary>\s*<p\b[^>]*>\{faq\.(?:a|answer)\}<\/p>\s*<\/details>/g,
             ) ?? [];
             expect(folds.length, file).toBe(questions.length);
         }

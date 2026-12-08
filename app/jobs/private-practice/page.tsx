@@ -1,5 +1,6 @@
 import { getCachedListingRows } from '@/lib/pseo/listing-rows';
 import { brand } from '@/config/brand';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -197,9 +198,10 @@ function Band({ id, eyebrow, title, background, children }: BandProps) {
         {/* The band head sits on the page ground: the eyebrow is berry (the
             orange was about 3.1:1 on the cream) and the title plum ink, like
             the page's other band heads. ClayHead keeps its orange and slate
-            for the clay pages that share it. */}
+            for the clay pages that share it. The title is a block, so its
+            lines balance, and a hyphenated word never breaks at its hyphen. */}
         <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>{eyebrow}</p>
-        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
+        <ClayHead title={<span style={{ color: 'var(--be-ink)', display: 'block', textWrap: 'balance' }}>{keepHyphenatedWordsWhole(title)}</span>} id={id} />
         {children}
       </section>
     </div>
@@ -369,7 +371,7 @@ export default async function PrivatePracticePage({ searchParams }: PageProps) {
       <div id="listings" style={{ maxWidth: '1440px', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
         <div className="grid lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3">
-            <h2 className="font-lora mb-6" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>Private Practice Positions ({facts.total})</h2>
+            <h2 className="font-lora mb-6" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>Private Practice Positions&nbsp;({facts.total})</h2>
             {jobs.length > 0 && (<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">{jobs.map((job: Job, i: number) => (<JobCard key={job.id} job={job} listName={LIST_NAME} listIndex={skip + i} />))}</div>)}
             {isLowInventory && (<LowInventoryBlock total={facts.total} counts={exploreCounts} />)}
             {page < totalPages && (<div style={{ textAlign: 'center', marginTop: '32px' }}><Link href={listingPagePath('/jobs/private-practice', page + 1)} className="cat-cta-primary" style={{ padding: '14px 32px', borderRadius: '14px', fontWeight: 700, fontSize: '14px', background: '#BE185D', color: '#fff', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '4px 4px 12px rgba(190,24,93,0.2)' }}>More Private Practice Jobs <ArrowRight size={16} /></Link></div>)}
@@ -408,7 +410,7 @@ export default async function PrivatePracticePage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose Private Practice</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px' }}>Build Your Own Practice</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px', textWrap: 'balance' }}>Build Your Own Practice</h2>
           <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
             <div className="cat-bento-hero-1" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
               <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}><h3 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: '#1A2E35', margin: '0 0 10px' }}>Your Own Practice</h3><p style={{ fontSize: '14px', color: '#5A4A42', lineHeight: 1.7, margin: 0 }}>Set your own schedule, clinical approach, and rates. Build lasting relationships with a patient panel you choose.</p></div>
@@ -456,7 +458,7 @@ export default async function PrivatePracticePage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Before You Apply</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>What You Need</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px', textWrap: 'balance' }}>What You Need</h2>
           {/* Four cards set four, two or one to a row (pseo-clay-steps in the
               clay stylesheet): the auto-fit grid set three at 768 and left the
               fourth alone on a row. The step numbers are berry (6.3:1 on white):
@@ -475,7 +477,7 @@ export default async function PrivatePracticePage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Keep Exploring</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>More Categories</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px', textWrap: 'balance' }}>More Categories</h2>
           <div className="cat-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
             {EXPLORE_CARDS.map(c => {
               const slug = exploreSlug(c.href);
@@ -503,10 +505,10 @@ export default async function PrivatePracticePage({ searchParams }: PageProps) {
       <div style={{ background: 'linear-gradient(180deg, #FDFBF7 0%, #FFF8F0 50%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>FAQ</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>Private Practice {brand.niche.short} Questions</h2>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px', textWrap: 'balance' }}>Private Practice {brand.niche.short} Questions</h2>
           {/* Questions in the Berry plum ink and answers in its muted plum, as
               on the state hub's FAQ; they were slate and a neutral grey. */}
-          <div style={{ display: 'grid', gap: '16px' }}>{faqs.map((faq, idx) => (<details key={idx} open data-phone-fold="" className="cat-bento-card cat-faq-card" style={{ ...clayCard, padding: '28px' }}><summary className="cat-faq-q"><h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--be-ink)', margin: '0 0 10px' }}>{faq.q}</h3></summary><p className="faq-answer" style={{ fontSize: '14px', color: 'var(--be-muted)', lineHeight: 1.7, margin: 0 }}>{faq.a}</p></details>))}</div>
+          <div style={{ display: 'grid', gap: '16px' }}>{faqs.map((faq, idx) => (<details key={idx} open data-phone-fold="" className="cat-bento-card cat-faq-card" style={{ ...clayCard, padding: '28px' }}><summary className="cat-faq-q"><h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--be-ink)', margin: '0 0 10px' }}>{keepHyphenatedWordsWhole(faq.q)}</h3></summary><p className="faq-answer" style={{ fontSize: '14px', color: 'var(--be-muted)', lineHeight: 1.7, margin: 0 }}>{faq.a}</p></details>))}</div>
           {faqs.length >= 2 && (
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
           )}

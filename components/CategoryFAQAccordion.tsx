@@ -22,6 +22,7 @@
  */
 import { ChevronDown } from 'lucide-react';
 import type { FAQItem } from '@/lib/pseo/category-faq-data';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
 
 interface CategoryFAQAccordionProps {
     faqs: FAQItem[];
@@ -87,8 +88,10 @@ export default function CategoryFAQAccordion({ faqs }: CategoryFAQAccordionProps
                 // The first question opens on a wide screen; on a phone every
                 // question starts closed (components/PhoneFold.tsx).
                 <details key={index} className="cfaq-item" open={index === 0} data-phone-fold="">
+                    {/* A hyphenated word in the question ("multi-state",
+                        "part-time") never breaks at its hyphen. */}
                     <summary className="cfaq-q">
-                        <span>{faq.question}</span>
+                        <span>{keepHyphenatedWordsWhole(faq.question)}</span>
                         <span className="cfaq-chevron" aria-hidden="true">
                             <ChevronDown size={16} />
                         </span>

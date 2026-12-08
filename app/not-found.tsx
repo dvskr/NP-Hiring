@@ -121,8 +121,11 @@ const POPULAR_PAGES: ReadonlyArray<{ href: string; label: string }> = [
 ];
 
 /* The search field's base look is inline, so it beats the site wide input
-   rules in globals.css. A search field draws no focus ring (owner's rule);
-   its focus shows on the pill around it, whose edge turns berry. */
+   rules in globals.css, and it carries .be-input, so their placeholder rule
+   (which outweighs .nb-404__input::placeholder) leaves its hint the muted
+   plum of not-found.css, not the site's blue-grey. A search field draws no
+   focus ring (owner's rule); its focus shows on the pill around it, whose
+   edge turns berry. */
 const searchInputStyle: React.CSSProperties = {
     // Basis auto: the field keeps its height when the bar stacks on a phone.
     flex: '1 1 auto',
@@ -162,7 +165,7 @@ export default function NotFound() {
                                 name="q"
                                 placeholder="Job title, specialty, employer, or city"
                                 autoComplete="off"
-                                className="nb-404__input"
+                                className="nb-404__input be-input"
                                 style={searchInputStyle}
                             />
                             <button type="submit" className="nb-404__go">

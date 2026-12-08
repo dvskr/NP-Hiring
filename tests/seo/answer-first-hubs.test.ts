@@ -229,7 +229,10 @@ describe.each(ANSWER_HUB_SLUGS)('%s: the page renders answer-first order', (slug
     });
 
     it('titles its bands with the questions and prints each direct answer', () => {
-        for (const expr of ['{COPY.overview.question}', '{COPY.overview.answer}', '{COPY.howTo.question}', '{COPY.howTo.answer}', 'title={COPY.payQuestion}', '{payAnswer}']) {
+        // The question heads keep a hyphenated word ("part-time") whole at its
+        // hyphen (2026-12-08 night, C1-N4); the pay question titles a Band,
+        // which does the same for every title.
+        for (const expr of ['{keepHyphenatedWordsWhole(COPY.overview.question)}', '{COPY.overview.answer}', '{keepHyphenatedWordsWhole(COPY.howTo.question)}', '{COPY.howTo.answer}', 'title={COPY.payQuestion}', '{payAnswer}']) {
             expect(code).toContain(expr);
         }
     });

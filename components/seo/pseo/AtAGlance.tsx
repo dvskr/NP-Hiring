@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
 import { sourcesFromRows, type GlanceRow, type SourceLink } from '@/lib/pseo/answer-first';
 import { CLAY_MUTED, clayEyebrow, clayLink } from './clay';
 import ClayHead from './ClayHead';
@@ -51,9 +52,14 @@ export default function AtAGlance({ id, title, rows, background }: AtAGlanceProp
       <section aria-labelledby={id} className="pseo-at-a-glance" style={{ maxWidth: '1000px', margin: '0 auto', padding: '40px 24px 24px' }}>
         {/* The band sits on a category page's ground (part-time, remote and
             telehealth), so its head takes their band head colours: a berry
-            eyebrow and a plum ink title. */}
+            eyebrow and a plum ink title. The title is a block, so its lines
+            balance ("glance" never sits alone on a phone), and a hyphenated
+            word never breaks at its hyphen. */}
         <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>At a Glance</p>
-        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
+        <ClayHead
+          title={<span style={{ color: 'var(--be-ink)', display: 'block', textWrap: 'balance' }}>{keepHyphenatedWordsWhole(title)}</span>}
+          id={id}
+        />
         <ClayTable
           caption="Each row names its source. Counts and posted pay come from current listings and are omitted below their publishing floors."
           columns={['Fact', 'Detail', 'Source']}

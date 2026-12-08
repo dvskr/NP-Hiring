@@ -27,6 +27,7 @@ import { prisma } from '@/lib/prisma';
 import { getCityBySlug } from '@/lib/pseo/city-data/cities';
 import { CODE_TO_STATE } from '@/lib/pseo/setting-state-config';
 import { brand } from '@/config/brand';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
 
 interface CategoryLocationsExploreProps {
     /** The category slug, matching pseoStats.categorySlug (e.g. 'full-time'). */
@@ -118,6 +119,11 @@ export default async function CategoryLocationsExplore({
     // render nothing rather than an empty section title.
     if (stateLinks.length === 0 && cityLinks.length === 0) return null;
 
+    // The band head sits on the page ground like the category pages' other
+    // band heads: a berry eyebrow and plum ink for the title, the TOP STATES
+    // and TOP CITIES labels and the place names in the pills. The title
+    // balances its lines and keeps "Part-Time" whole, so a phone never leaves
+    // "Location" alone on the last line.
     return (
         <section
             style={{
@@ -129,7 +135,7 @@ export default async function CategoryLocationsExplore({
                     style={{
                         fontSize: '13px',
                         fontWeight: 600,
-                        color: '#BE185D',
+                        color: 'var(--be-berry)',
                         textTransform: 'uppercase',
                         letterSpacing: '0.15em',
                         textAlign: 'center',
@@ -143,12 +149,13 @@ export default async function CategoryLocationsExplore({
                     style={{
                         fontSize: 'clamp(24px, 3.2vw, 34px)',
                         fontWeight: 700,
-                        color: '#1A2E35',
+                        color: 'var(--be-ink)',
                         textAlign: 'center',
                         marginBottom: '40px',
+                        textWrap: 'balance',
                     }}
                 >
-                    {categoryLabel} {brand.niche.short} Jobs by Location
+                    {keepHyphenatedWordsWhole(`${categoryLabel} ${brand.niche.short} Jobs by Location`)}
                 </h2>
 
                 {stateLinks.length > 0 && (
@@ -157,7 +164,7 @@ export default async function CategoryLocationsExplore({
                             style={{
                                 fontSize: '15px',
                                 fontWeight: 700,
-                                color: '#1A2E35',
+                                color: 'var(--be-ink)',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
                                 marginBottom: '16px',
@@ -166,10 +173,13 @@ export default async function CategoryLocationsExplore({
                         >
                             Top States
                         </h3>
+                        {/* auto-fill keeps the empty tracks, so a short list
+                            keeps the pill width instead of one pill
+                            stretching across the row. */}
                         <div
                             style={{
                                 display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                                gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
                                 gap: '10px',
                             }}
                         >
@@ -191,7 +201,7 @@ export default async function CategoryLocationsExplore({
                                         style={{
                                             fontSize: '14px',
                                             fontWeight: 600,
-                                            color: '#1A2E35',
+                                            color: 'var(--be-ink)',
                                         }}
                                     >
                                         {link.label}
@@ -217,7 +227,7 @@ export default async function CategoryLocationsExplore({
                             style={{
                                 fontSize: '15px',
                                 fontWeight: 700,
-                                color: '#1A2E35',
+                                color: 'var(--be-ink)',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.08em',
                                 marginBottom: '16px',
@@ -229,7 +239,7 @@ export default async function CategoryLocationsExplore({
                         <div
                             style={{
                                 display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                                gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
                                 gap: '10px',
                             }}
                         >
@@ -251,7 +261,7 @@ export default async function CategoryLocationsExplore({
                                         style={{
                                             fontSize: '14px',
                                             fontWeight: 600,
-                                            color: '#1A2E35',
+                                            color: 'var(--be-ink)',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             whiteSpace: 'nowrap',

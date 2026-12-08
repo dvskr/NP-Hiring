@@ -1,5 +1,7 @@
 import { getCachedListingRows } from '@/lib/pseo/listing-rows';
 import { brand } from '@/config/brand';
+import { keepHyphenatedWordsWhole } from '@/components/keep-codes';
+import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
@@ -208,9 +210,10 @@ function Band({ id, eyebrow, title, background, children }: {
         {/* The band head sits on the page ground: the eyebrow is berry (the
             orange was about 3.1:1 on the cream) and the title plum ink, like
             the page's other band heads. ClayHead keeps its orange and slate
-            for the clay pages that share it. */}
+            for the clay pages that share it. The title is a block, so its
+            lines balance, and a hyphenated word never breaks at its hyphen. */}
         <p style={{ ...clayEyebrow, textAlign: 'center', color: 'var(--be-berry)' }}>{eyebrow}</p>
-        <ClayHead title={<span style={{ color: 'var(--be-ink)' }}>{title}</span>} id={id} />
+        <ClayHead title={<span style={{ color: 'var(--be-ink)', display: 'block', textWrap: 'balance' }}>{keepHyphenatedWordsWhole(title)}</span>} id={id} />
         {children}
       </section>
     </div>
@@ -382,7 +385,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
             <div className="lg:col-span-3">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-lora" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--be-ink)' }}>
-                  Remote Positions ({facts.total})
+                  Remote Positions&nbsp;({facts.total})
                 </h2>
                 <Link
                   href="/jobs"
@@ -515,8 +518,8 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
             Why Go Remote
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px' }}>
-            {COPY.overview.question}
+          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px', textWrap: 'balance' }}>
+            {keepHyphenatedWordsWhole(COPY.overview.question)}
           </h2>
           <p style={{ ...directAnswerStyle, marginBottom: '40px' }}>{COPY.overview.answer}</p>
 
@@ -604,8 +607,8 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
             Before You Apply
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px' }}>
-            {COPY.howTo.question}
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '20px', textWrap: 'balance' }}>
+            {keepHyphenatedWordsWhole(COPY.howTo.question)}
           </h2>
           <p style={{ ...directAnswerStyle, marginBottom: '12px' }}>{COPY.howTo.answer}</p>
           {/* The site's own licensure tools: APRN licenses are issued state
@@ -628,7 +631,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
               { step: '04', title: 'Workspace', text: 'A quiet, well-lit room with a neutral background and a door you can close while you see patients.' },
             ].map(r => (
               <div key={r.step} className="remote-bento-card" style={{ ...clayCard, padding: '28px 24px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px', fontFamily: 'var(--font-mono)' }}>{r.step}</span>
+                <span style={{ fontSize: '28px', fontWeight: 800, color: 'var(--be-berry)', display: 'block', marginBottom: '12px' }}>{r.step}</span>
                 <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', marginBottom: '8px' }}>{r.title}</h3>
                 <p style={{ fontSize: '13px', color: '#5A4A42', lineHeight: 1.6, margin: 0 }}>{r.text}</p>
               </div>
@@ -649,7 +652,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
             Keep Exploring
           </p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px' }}>
+          <h2 className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '40px', textWrap: 'balance' }}>
             More Ways to Find Your Next Role
           </h2>
           <div className="remote-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
@@ -660,7 +663,9 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
               if (count === 0) return null;
               return (
                 <Link key={c.href} href={c.href} className="remote-bento-card" style={{ ...clayCard, padding: '24px 20px', textDecoration: 'none', display: 'block', textAlign: 'center' }}>
-                  <Image src={c.icon} alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 12px', display: 'block' }} quality={90} />
+                  {/* The well is painted the icon's sampled ground, so the picture's own ground never
+                      shows as a square on the white card. */}
+                  <IconWell icon={{ src: c.icon, bg: ART_GROUND[c.icon] ?? '#FFFFFF' }} size="lg" style={{ display: 'flex', margin: '0 auto 12px' }} />
                   <span style={{ fontSize: '15px', fontWeight: 700, color: '#1A2E35', display: 'block', marginBottom: '4px' }}>{c.label}</span>
                   <span style={{ fontSize: '12px', color: '#7A6A62', display: 'block' }}>{c.sub}</span>
                   {count !== undefined && count >= 1 && (
