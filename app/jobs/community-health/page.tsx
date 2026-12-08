@@ -422,12 +422,12 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
 
       {/* HERO. bgColor paints the swatch circle behind the headline: the
           rose the state and metro heroes take from their art (California's
-          #E0A4A1), so the circle reads blush like theirs, not the grey-sage
+          #E8AFAB), so the circle reads blush like theirs, not the grey-sage
           the art's own backdrop (#5b7455) gave it. The art is square and,
           with its stretched edges, covers the photo panel, so this colour
           shows there only until the picture loads. */}
       <CategoryHero
-        bgColor="#E0A4A1"
+        bgColor="#E8AFAB"
         heroImage="/images/categories/heroes/community-health.webp"
         heroAlt={`Community health ${brand.niche.short} integrated care`}
         badgeText={facts.total > 0 ? buildLiveRolesBadge(facts.total) : `${brand.niche.long} Careers`}
