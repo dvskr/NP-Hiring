@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { cache, type CSSProperties } from 'react';
+import { cache } from 'react';
 import { prisma } from '@/lib/prisma';
 import {
     getPostBySlug,
@@ -42,7 +42,7 @@ import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { titleMetadataWithinBudget } from '@/lib/pseo/category-metadata';
 import { formatCount } from '@/lib/display-text';
 import { LicenseGuideBands, type LicenseGuideNearbyRow } from '@/components/blog/LicenseGuideMarketSnapshot';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import EditorialByline, { editorialSchemaFields } from '@/components/EditorialByline';
 import EditorialTOC from '@/components/blog/EditorialTOC';
 import EditorialToolbar from '@/components/blog/EditorialToolbar';
@@ -52,6 +52,10 @@ import VideoLightbox from '@/components/blog/VideoLightbox';
 import GuideMention from '@/components/guides/GuideMention';
 import { guideMentionForPost } from '@/lib/guides/blog-guide';
 import '@/app/editorial.css';
+import BerryIcon from '@/components/berry/BerryIcon';
+// Berry Editorial for the post page, scoped to .bp-post and loaded after
+// editorial.css so it wins (the admin preview keeps editorial.css alone).
+import './post.css';
 
 // ISR: blog post bodies change infrequently; 1-hour revalidate is appropriate.
 // Previously force-dynamic bypassed all caching, so every crawl plus every
@@ -240,10 +244,6 @@ function careerPostCta(post: BlogPost, emptyLandings: ReadonlySet<string> | null
     };
 }
 
-const CTA_LINK_STYLE: CSSProperties = { padding: '6px 14px', borderRadius: '10px', textDecoration: 'none', fontSize: '13px', fontWeight: 600 };
-const CTA_PRIMARY_STYLE: CSSProperties = { ...CTA_LINK_STYLE, background: '#BE185D', color: '#fff' };
-const CTA_SECONDARY_STYLE: CSSProperties = { ...CTA_LINK_STYLE, background: '#FDF2F8', border: '1px solid rgba(190,24,93,0.15)', color: '#BE185D' };
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const post = await getPostBySlug(slug);
@@ -384,8 +384,10 @@ export default async function BlogPostPage({ params }: Props) {
 
     if (qaParaMatch) {
         const inner = qaParaMatch[1].trim();
+        // Berry Editorial: the label stands alone (the emoji mark is gone);
+        // post.css draws the box.
         quickAnswerHtml = `<div class="ed-quick-answer">`
-            + `<div class="ed-qa-header"><span class="ed-qa-icon">💡</span><span class="ed-qa-label">Quick Answer</span></div>`
+            + `<div class="ed-qa-header"><span class="ed-qa-label">Quick Answer</span></div>`
             + `<div class="ed-qa-body"><p>${inner}</p></div>`
             + `</div>`;
         // Strip the original Quick Answer fragment AND any immediately-trailing
@@ -401,7 +403,7 @@ export default async function BlogPostPage({ params }: Props) {
         const innerMatch = qaHeadingMatch[1].match(/^<(?:div|p)[^>]*>([\s\S]*)<\/(?:div|p)>$/);
         const innerBody = innerMatch ? innerMatch[1] : qaHeadingMatch[1];
         quickAnswerHtml = `<div class="ed-quick-answer">`
-            + `<div class="ed-qa-header"><span class="ed-qa-icon">💡</span><span class="ed-qa-label">Quick Answer</span></div>`
+            + `<div class="ed-qa-header"><span class="ed-qa-label">Quick Answer</span></div>`
             + `<div class="ed-qa-body">${innerBody}</div>`
             + `</div>`;
         contentHtml = contentHtml.replace(qaHeadingMatch[0], '');
@@ -420,7 +422,7 @@ export default async function BlogPostPage({ params }: Props) {
                 .map(h => `<li><a href="#${h.id}">${h.text}</a></li>`)
                 .join('');
             const ktHtml = `<div class="ed-key-takeaways">`
-                + `<div class="ed-kt-header"><span class="ed-kt-icon">💡</span><span class="ed-kt-label">Key Takeaways</span></div>`
+                + `<div class="ed-kt-header"><span class="ed-kt-label">Key Takeaways</span></div>`
                 + `<ul class="ed-kt-list">${ktItems}</ul>`
                 + `</div>`;
             const injection = (quickAnswerHtml ?? '') + ktHtml;
@@ -584,7 +586,7 @@ export default async function BlogPostPage({ params }: Props) {
     } : null;
 
     return (
-        <div className="ed-page">
+        <div className="ed-page bp-post">
             <EditorialStickyFix />
             <script
                 type="application/ld+json"
@@ -662,40 +664,49 @@ export default async function BlogPostPage({ params }: Props) {
                             srcset, fetchpriority="high") and emits a preload
                             link in the <head>. Previous CSS background-image
                             approach shipped the source bytes verbatim with no
-                            preload — measurably worse LCP on mobile. The
-                            decorative-pattern CSS fallback (.ed-hero-photo
-                            ::after gradient) still applies when image_url is
-                            null because the wrapper retains the class. */}
-                        <div
-                            className={`ed-hero-photo${post.image_url ? ' ed-hero-photo--has-image' : ''}`}
-                            style={{ position: 'relative' }}
-                        >
-                            {post.image_url && (
-                                <Image
-                                    src={post.image_url}
-                                    alt={post.title}
-                                    fill
-                                    priority
-                                    sizes="(max-width: 900px) 100vw, 45vw"
-                                    style={{ objectFit: 'cover', objectPosition: 'center' }}
-                                quality={90} />
-                            )}
+                            preload — measurably worse LCP on mobile.
+                            Berry Editorial (2026-12-08): the picture stands in
+                            an arch with its caption under it, never on it; a
+                            post without a picture shows its icon on the arch's
+                            blush mat. On a phone (760 pixels and narrower) the
+                            arch is left out (data-phone-hide) and the 1 pixel
+                            size hint sends the smallest copy; the video
+                            button stays. */}
+                        <div className="bp-hero-pic" data-phone-hide="">
+                            <div
+                                className={`ed-hero-photo${post.image_url ? ' ed-hero-photo--has-image' : ''}`}
+                                style={{ position: 'relative' }}
+                            >
+                                {post.image_url ? (
+                                    <Image
+                                        src={post.image_url}
+                                        alt={post.title}
+                                        fill
+                                        priority
+                                        sizes="(max-width: 760px) 1px, (max-width: 1023px) 300px, 440px"
+                                        style={{ objectFit: 'cover', objectPosition: 'center' }}
+                                    quality={90} />
+                                ) : (
+                                    <span className="bp-photo-mat" aria-hidden="true">
+                                        <BerryIcon name="newspaper" size={112} />
+                                    </span>
+                                )}
+                            </div>
                             <div className="ed-hero-photo-caption">
                                 <strong>{categoryLabel}</strong>
                                 <span>{formatDate(post.publish_date || post.created_at)}</span>
                             </div>
-                            {post.video_url && (
-                                <VideoLightbox videoUrl={post.video_url} title={post.title} />
-                            )}
                         </div>
-
-
+                        {post.video_url && (
+                            <VideoLightbox videoUrl={post.video_url} title={post.title} />
+                        )}
                     </div>
                 </div>
             </header>
 
 
-            {/* -- THREE-COLUMN LAYOUT -- */}
+            {/* -- THREE-COLUMN LAYOUT (on the white reading band) -- */}
+            <div className="bp-reading">
             <div className="ed-layout">
                 {/* Left rail - Sticky TOC */}
                 <aside className="ed-col-left">
@@ -764,18 +775,9 @@ export default async function BlogPostPage({ params }: Props) {
                     <aside
                         role="note"
                         aria-label="Editorial disclaimer"
-                        style={{
-                            marginTop: '32px',
-                            padding: '16px 20px',
-                            background: 'rgba(232,108,44,0.06)',
-                            border: '1px solid rgba(232,108,44,0.18)',
-                            borderRadius: '6px',
-                            fontSize: '13px',
-                            lineHeight: 1.6,
-                            color: '#5A4A42',
-                        }}
+                        className="bp-note"
                     >
-                        <strong style={{ display: 'block', marginBottom: '4px', color: '#1A2E35' }}>Editorial note</strong>
+                        <strong className="bp-note-title">Editorial note</strong>
                         This article is for informational purposes only and is not medical, clinical, legal, or financial advice. Always consult a licensed clinician, your state board of nursing, or a qualified professional for individual care, licensure, or career decisions. {brand.name} is a job board operated by {brand.legal.entityName} and is not a medical, regulatory, or licensing authority.
                     </aside>
                 </div>
@@ -784,6 +786,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <aside className="ed-col-right">
                     <EditorialToolbar slug={slug} title={post.title} url={currentUrl} />
                 </aside>
+            </div>
             </div>
 
             {/* -- LICENSE GUIDE: nearby states (LIC-L2) and market snapshot (LIC-L3),
@@ -798,8 +801,11 @@ export default async function BlogPostPage({ params }: Props) {
                 />
             )}
 
-            {/* -- READ NEXT -- */}
+            {/* -- READ NEXT (blush): the first related post as a lead with
+                its picture in an arch, the others as ruled rows with round
+                covers and round arrows -- */}
             {relatedPosts.length > 0 && (
+                <div className="bp-band bp-next-band">
                 <section className="ed-read-next">
                     <div className="ed-read-next-header">
                         <h2 className="ed-read-next-title">Read <em>Next</em></h2>
@@ -810,10 +816,21 @@ export default async function BlogPostPage({ params }: Props) {
                             const relLabel = BLOG_CATEGORIES.find((c) => c.id === relPost.category)?.label || relPost.category;
                             return (
                                 <Link key={relPost.slug} href={`/blog/${relPost.slug}`} className={`ed-next-card ${idx === 0 ? 'ed-next-card-featured' : ''}`}>
-                                    <div
-                                        className="ed-next-card-img"
-                                        style={relPost.image_url ? { backgroundImage: `url(${relPost.image_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
-                                    />
+                                    <div className="ed-next-card-img">
+                                        {relPost.image_url ? (
+                                            <Image
+                                                src={relPost.image_url}
+                                                alt=""
+                                                fill
+                                                loading="lazy"
+                                                sizes={idx === 0 ? '(max-width: 760px) 92vw, (max-width: 1023px) 46vw, 600px' : '(max-width: 760px) 72px, 96px'}
+                                            />
+                                        ) : (
+                                            <span className="bp-next-mat" aria-hidden="true">
+                                                <BerryIcon name="newspaper" size={idx === 0 ? 96 : 44} />
+                                            </span>
+                                        )}
+                                    </div>
                                     <div className="ed-next-card-meta">
                                         <span className="ed-next-card-cat">{relLabel}</span>
                                     </div>
@@ -821,25 +838,35 @@ export default async function BlogPostPage({ params }: Props) {
                                     {idx === 0 && relPost.meta_description && (
                                         <p className="ed-next-card-desc">{relPost.meta_description}</p>
                                     )}
+                                    {idx > 0 && (
+                                        <span className="bp-next-go" aria-hidden="true">
+                                            <ArrowUpRight size={18} />
+                                        </span>
+                                    )}
                                 </Link>
                             );
                         })}
                     </div>
                 </section>
+                </div>
             )}
 
             {/* ══ CONTEXTUAL pSEO LINKS (Phase 7.5) ══
                 License guides link only pages that render or index (spec4 B2);
-                career posts get category links matched on their copy. */}
-            <div className="ed-jobs-cta" style={{ textAlign: 'center' }}>
-                <p className="ed-jobs-cta-text" style={{ marginBottom: '12px' }}>{jobsCta.intro}</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
+                career posts get category links matched on their copy.
+                Berry Editorial: the page's one berry band, the first link a
+                cream key and the rest quiet outline pills (post.css). */}
+            <div className="bp-band bp-jobs-band">
+            <div className="ed-jobs-cta">
+                <p className="ed-jobs-cta-text">{jobsCta.intro}</p>
+                <div className="bp-jobs-links">
                     {jobsCta.links.map((l) => (
-                        <Link key={l.href} href={l.href} className="ed-jobs-cta-link" style={l.primary ? CTA_PRIMARY_STYLE : CTA_SECONDARY_STYLE}>
+                        <Link key={l.href} href={l.href} className={l.primary ? 'ed-jobs-cta-link bp-jobs-key' : 'ed-jobs-cta-link bp-jobs-pill'}>
                             {l.label} →
                         </Link>
                     ))}
                 </div>
+            </div>
             </div>
         </div>
     );

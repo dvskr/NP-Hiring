@@ -70,6 +70,7 @@ const KEPT: readonly Kept[] = [
     { file: 'components/HomepageHero.tsx', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'components/phone-menu.ts', snippet: '0 3px 0 #7E0F40', count: 2, why: 'berry pill button: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
     { file: 'app/faq/faq.css', snippet: '0 3px 0 #7E0F40', count: 1, why: 'cream pill button on the berry band: the keycap depth edge on a key (owner 2026-12-03: keep the keycap edges on buttons)' },
+    { file: 'app/blog/[slug]/post.css', snippet: '0 3px 0 #7E0F40', count: 3, why: 'post page: the keycap depth edge on the berry video and subscribe keys and on the cream key on the berry band (owner 2026-12-03: keep the keycap edges on buttons)' },
     // Step progress.
     { file: 'app/post-job/page.tsx', snippet: "flex: 1, height: '2px'", count: 1, why: 'post a job stepper: the line between two steps turns green once the step is done' },
     { file: 'app/jobs/edit/[token]/page.tsx', snippet: "flex: 1, height: '2px'", count: 1, why: 'edit a job stepper: the line between two steps turns green once the step is done' },
