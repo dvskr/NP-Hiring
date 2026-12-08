@@ -38,6 +38,7 @@ const MANAGE_SHEET = 'app/job-alerts/manage/manage.css';
 const LETTER = 'app/job-alerts/Letter.tsx';
 const LETTER_SHEET = 'app/job-alerts/letter.css';
 const ALERT_UNSUB = 'app/job-alerts/unsubscribe/page.tsx';
+const ALERT_CONFIRMED = 'app/job-alerts/confirmed/page.tsx';
 
 /** The palette's hex values, read from the tokens in app/globals.css. */
 const TOKENS = new Map(
@@ -451,5 +452,28 @@ describe('/job-alerts/unsubscribe in Berry Editorial (enhancement pass)', () => 
     it('drops the old grey card', () => {
         expectOldCardGone(tsx);
         expect(tsx).not.toMatch(/AlertTriangle|CheckCircle/);
+    });
+});
+
+describe('/job-alerts/confirmed in Berry Editorial (enhancement pass)', () => {
+    const tsx = readCode(ALERT_CONFIRMED);
+
+    it('answers with the letter: the bell on leaf tint when set, the question on apricot when the link fails', () => {
+        expect(tsx).not.toMatch(/'use client'/);
+        expect(tsx).toContain("import BerryIcon from '@/components/berry/BerryIcon';");
+        expect(tsx).toContain("import Letter from '../Letter';");
+        expect(tsx).toContain("tone={ok ? 'leaf' : 'apricot'}");
+        expect(tsx).toContain("art={<BerryIcon name={ok ? 'bell' : 'question'} size={72} />}");
+        expect(tsx.match(/<h1 /g)).toHaveLength(1);
+        expect(tsx).toContain('heading={<h1 className="jl-h1">{headline}</h1>}');
+        // The phone layout's hook for the card's padding (app/phone-layout.css).
+        expect(tsx).toContain('className="page-card"');
+        expect(tsx).toMatch(/<Link href="\/jobs" className="ja-btn ja-btn--berry">\s*Browse \{brand\.niche\.short\} jobs\s*<\/Link>/);
+        expect(tsx).toContain('robots: { index: false, follow: false }');
+    });
+
+    it('drops the clay card', () => {
+        expectOldCardGone(tsx);
+        expect(tsx).not.toMatch(/clayCard|linear-gradient|#1A2E35|#4A5568|font-lora|CheckCircle2|AlertCircle/);
     });
 });

@@ -311,8 +311,11 @@ describe('the phone layout stylesheet', () => {
     it('gives the words of a policy, report or form page card back the width its side padding took', () => {
         expect(innerRules(css).find((r) => r.selector === '.page-card')?.body).toMatch(/padding:\s*28px 20px 32px !important/);
         const cards = CODE.filter(([, code]) => /<article[^>]*style=\{\{ \.\.\.clayCard, maxWidth: '\d+px', margin: '0 auto', padding: '4[48]px (?:36|40)px'/.test(code));
-        expect(cards.length).toBeGreaterThanOrEqual(13);
+        expect(cards.length).toBeGreaterThanOrEqual(12);
         for (const [file, code] of cards) expect(code, file).toContain('<article className="page-card" style=');
+        // /job-alerts/confirmed now draws the alert pages' letter (Berry
+        // Editorial, 2026-12-08) in place of its clay card; the card keeps the class.
+        expect(readCode('app/job-alerts/confirmed/page.tsx')).toMatch(/<Letter\b[\s\S]*?\sclassName="page-card"\s*>/);
     });
 
     it('stacks the employer and program hero, the widget builder and the state hub links', () => {
