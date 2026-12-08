@@ -288,9 +288,15 @@ describe('accessibility + interaction contract of the explorer', () => {
         expect(pageSrc).toContain('id={row.anchorId}');
     });
 
-    it('tier colors come from the board-wide getAuthorityColor helper in both surfaces', () => {
-        expect(explorerSrc).toMatch(/getAuthorityColor/);
-        expect(pageSrc).toMatch(/getAuthorityColor/);
+    it('tier colors come from one tone source in both surfaces', () => {
+        // Berry Editorial (2026-12-08): the page and the explorer both read
+        // components/ScopeOfPracticeTones.ts, so their pills can never drift,
+        // and neither falls back to the old Tailwind tier colours.
+        expect(explorerSrc).toMatch(/sopTierStyle\(row\.authority\)/);
+        expect(pageSrc).toMatch(/sopTierStyle\(row\.authority\)/);
+        for (const src of [explorerSrc, pageSrc]) {
+            expect(code(src)).not.toMatch(/\b(?:bg|text|border)-(?:green|yellow|orange)-\d/);
+        }
     });
 });
 

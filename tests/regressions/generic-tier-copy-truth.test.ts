@@ -102,7 +102,10 @@ describe('generic tier copy: the replacement says what AANP means and that state
         expect(src).not.toContain('{info.details}');
         expect(src).toContain("const SCOPE_EXPLORER_PATH = '/scope-of-practice';");
         const scope = read('app/scope-of-practice/page.tsx');
-        expect(scope).toMatch(/<p className="text-sm mb-3"[^>]*>\s*\{row\.details\}/);
+        expect(scope).toMatch(/<p className="sop-state__details"[^>]*>\s*\{row\.details\}/);
+        // The page's stylesheet never hides that paragraph at any width.
+        const scopeCss = read('app/scope-of-practice/scope-styles.ts');
+        expect(scopeCss).not.toMatch(/\.sop-state__details[^{]*\{[^}]*display:\s*none/);
     });
 
     it('the category practice-authority answer cites AANP and warns that states differ', () => {

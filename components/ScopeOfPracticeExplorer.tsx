@@ -4,7 +4,7 @@
  * Interactive 51-jurisdiction scope-of-practice explorer (P5 sop-hub).
  *
  * Sortable + filterable table over the rows assembled in
- * ScopeOfPracticeData.ts — no external table/map libraries. Accessibility
+ * ScopeOfPracticeData.ts, with no external table/map libraries. Accessibility
  * contract (pinned by tests/regressions/p5-sop-hub-scope-of-practice.test.ts):
  *   - the search input has a visible <label> wired via htmlFor
  *   - tier filters are toggle buttons with aria-pressed
@@ -12,33 +12,38 @@
  *     <button> elements (keyboard-native)
  *   - the result count announces changes via aria-live="polite"
  *
- * Tier colors come from getAuthorityColor in lib/state-practice-authority.ts
- * — the same helper /resources/fpa-guide renders — so the hub can never
- * drift from the board-wide full/reduced/restricted color semantics.
+ * Tier colours come from sopTierStyle in components/ScopeOfPracticeTones.ts,
+ * the same source the page's per-state pills and legend read, so the two
+ * surfaces can never drift apart.
  *
  * The Compact (NLC) column renders the tri-state status carried on each
  * row (member / enacted, implementation pending / not a member) with the
- * shared NLC_STATUS_LABELS — enacted-pending states are never collapsed
+ * shared NLC_STATUS_LABELS: enacted-pending states are never collapsed
  * into a member/non-member boolean, and the page's compact section cites
  * the NCSBN roster verification date for the whole column.
+ *
+ * Design (Berry Editorial, 2026-12-08): a pill search field, the tier
+ * filters as pills whose pressed state is berry, and a ruled table on
+ * white. Every state lives in the static CSS below, keyed on the
+ * attributes the markup already carries (aria-pressed), never on mouse
+ * handlers.
  */
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-    getAuthorityColor,
-    type PracticeAuthority,
-} from '@/lib/state-practice-authority';
+import { Search } from 'lucide-react';
+import type { PracticeAuthority } from '@/lib/state-practice-authority';
 import {
     NLC_STATUS_LABELS,
     type NlcStatus,
     type SopStateRow,
 } from './ScopeOfPracticeData';
+import { sopTierStyle } from './ScopeOfPracticeTones';
 
 type TierFilter = 'all' | PracticeAuthority;
 type SortKey = 'state' | 'authority';
 type SortDir = 'asc' | 'desc';
 
-/** Sort rank for the authority column: most→least autonomous. */
+/** Sort rank for the authority column: most to least autonomous. */
 const AUTHORITY_RANK: Record<PracticeAuthority, number> = {
     full: 0,
     reduced: 1,
@@ -53,15 +58,145 @@ const TIER_FILTERS: { value: TierFilter; label: string }[] = [
 ];
 
 /**
- * Badge classes for the Compact (NLC) column — same badge shape as the
- * authority tiers; amber deliberately marks the in-between
+ * Badge classes for the Compact (NLC) column: the same pill shape as the
+ * authority tiers; apricot deliberately marks the in-between
  * enacted-pending status so it can't be misread as membership.
  */
 const NLC_BADGE_CLASSES: Record<NlcStatus, string> = {
-    'member': 'bg-green-50 text-green-800 border-green-200',
-    'pending': 'bg-yellow-50 text-yellow-800 border-yellow-200',
-    'non-member': 'bg-gray-50 text-gray-600 border-gray-200',
+    'member': 'sopx-nlc sopx-nlc--member',
+    'pending': 'sopx-nlc sopx-nlc--pending',
+    'non-member': 'sopx-nlc sopx-nlc--non-member',
 };
+
+const EXPLORER_CSS = `
+.sopx-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 22px;
+    margin-bottom: 18px;
+}
+.sopx-search { flex: 1 1 320px; min-width: 0; }
+.sopx-search label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #3A1626;
+}
+.sopx-field { position: relative; }
+.sopx-field svg {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6B4655;
+    pointer-events: none;
+}
+.sopx-field input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 20px 0 48px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #EADBD3;
+    color: #3A1626;
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.sopx-field input::placeholder { color: #6B4655; opacity: 1; }
+.sopx-field input:focus { outline: none; border-color: #B8185F; box-shadow: 0 0 0 3px rgba(184, 24, 95, 0.22); }
+.sopx-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.sopx-filter {
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid #EADBD3;
+    background: #FFFFFF;
+    color: #3A1626;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.sopx-filter:hover { background: #FBE3EC; border-color: #F3C6D7; transform: translateY(-1px); }
+.sopx-filter[aria-pressed="true"] { background: #B8185F; border-color: #B8185F; color: #FFFFFF; }
+.sopx-filter[aria-pressed="true"]:hover { background: #9C134F; border-color: #9C134F; }
+.sopx-filter:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+.sopx-count { margin: 0 0 10px; font-size: 15px; color: #4E3440; }
+.sopx-scroll { overflow-x: auto; }
+.sopx-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.sopx-table thead th {
+    padding: 14px 16px;
+    text-align: left;
+    vertical-align: bottom;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #6B4655;
+    border-bottom: 1px solid #EADBD3;
+}
+.sopx-table thead th:last-child { text-align: right; }
+.sopx-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -6px -10px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: #3A1626;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+.sopx-sort:hover { background: #FBE3EC; color: #9C134F; }
+.sopx-sort:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; }
+.sopx-table tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    color: #4E3440;
+    border-bottom: 1px solid #EADBD3;
+}
+.sopx-table tbody tr:hover td { background: #FFF8F2; }
+.sopx-empty { text-align: center; padding: 28px 16px; }
+.sopx-state { font-weight: 700; color: #3A1626; text-decoration: none; }
+.sopx-state:hover { color: #B8185F; text-decoration: underline; text-underline-offset: 3px; }
+.sopx-code { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: #6B4655; }
+.sopx-pill, .sopx-nlc {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.sopx-nlc--member { background: #DCEFE3; color: #23704E; border: 1px solid #B6DBC4; }
+.sopx-nlc--pending { background: #FFDCC6; color: #3A1626; border: 1px solid #F2BFA0; }
+.sopx-nlc--non-member { background: #FFFFFF; color: #6B4655; border: 1px solid #EADBD3; }
+.sopx-details { font-size: 13.5px; line-height: 1.55; }
+.sopx-go-cell { text-align: right; white-space: nowrap; }
+.sopx-go { display: inline-flex; gap: 14px; font-size: 14px; font-weight: 700; }
+.sopx-go a { color: #B8185F; text-decoration: none; }
+.sopx-go a:hover { color: #9C134F; text-decoration: underline; text-underline-offset: 3px; }
+.sopx-table a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+    .sopx-field input, .sopx-filter, .sopx-sort { transition: none; }
+}
+@media (max-width: 760px) {
+    .sopx-filters { width: 100%; }
+    .sopx-filter { flex: 1 1 auto; padding: 0 14px; }
+    .sopx-table tbody td { border-bottom: 0; }
+    .sopx-table tbody tr { border-bottom: 1px solid #EADBD3; }
+    .sopx-table tbody tr:hover td { background: none; }
+}
+`;
 
 interface ScopeOfPracticeExplorerProps {
     rows: ReadonlyArray<SopStateRow>;
@@ -123,122 +258,80 @@ export default function ScopeOfPracticeExplorer({ rows }: ScopeOfPracticeExplore
 
     return (
         <div>
+            <style>{EXPLORER_CSS}</style>
             {/* Controls */}
-            <div className="flex flex-col md:flex-row md:items-end gap-4 mb-4">
-                <div className="flex-1">
-                    <label
-                        htmlFor="sop-state-search"
-                        className="block text-sm font-semibold mb-1"
-                        style={{ color: 'var(--text-primary)' }}
-                    >
+            <div className="sopx-controls">
+                <div className="sopx-search">
+                    <label htmlFor="sop-state-search">
                         Search by state name or postal code
                     </label>
-                    <input
-                        id="sop-state-search"
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="e.g., Texas or TX"
-                        autoComplete="off"
-                        className="w-full rounded-lg px-3 py-2 text-sm"
-                        style={{
-                            backgroundColor: 'var(--bg-primary)',
-                            border: '1px solid var(--border-color)',
-                            color: 'var(--text-primary)',
-                        }}
-                    />
+                    <div className="sopx-field">
+                        <Search className="h-5 w-5" aria-hidden="true" />
+                        <input
+                            id="sop-state-search"
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="e.g., Texas or TX"
+                            autoComplete="off"
+                        />
+                    </div>
                 </div>
                 <div
                     role="group"
                     aria-label="Filter by practice authority tier"
-                    className="flex flex-wrap gap-2"
+                    className="sopx-filters"
                 >
-                    {TIER_FILTERS.map((f) => {
-                        const isActive = tier === f.value;
-                        return (
-                            <button
-                                key={f.value}
-                                type="button"
-                                aria-pressed={isActive}
-                                onClick={() => setTier(f.value)}
-                                className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
-                                    isActive
-                                        ? 'bg-pink-700 border-pink-700 text-white'
-                                        : 'bg-transparent hover:bg-pink-50'
-                                }`}
-                                style={
-                                    isActive
-                                        ? undefined
-                                        : {
-                                              border: '1px solid var(--border-color)',
-                                              color: 'var(--text-primary)',
-                                          }
-                                }
-                            >
-                                {f.label} ({tierCounts[f.value]})
-                            </button>
-                        );
-                    })}
+                    {TIER_FILTERS.map((f) => (
+                        <button
+                            key={f.value}
+                            type="button"
+                            aria-pressed={tier === f.value}
+                            onClick={() => setTier(f.value)}
+                            className="sopx-filter"
+                        >
+                            {f.label} ({tierCounts[f.value]})
+                        </button>
+                    ))}
                 </div>
             </div>
 
-            {/* Result count — announced to screen readers as filters change */}
-            <p
-                aria-live="polite"
-                className="text-sm mb-3"
-                style={{ color: 'var(--text-secondary)' }}
-            >
+            {/* Result count: announced to screen readers as filters change */}
+            <p aria-live="polite" className="sopx-count">
                 Showing {visibleRows.length} of {rows.length} jurisdictions
             </p>
 
             {/* Table */}
-            <div className="overflow-x-auto">
-                <table className="scope-table w-full text-sm">
+            <div className="sopx-scroll">
+                <table className="scope-table sopx-table">
                     <thead>
-                        <tr style={{ borderBottom: '2px solid var(--border-color)' }}>
-                            <th
-                                aria-sort={ariaSortFor('state')}
-                                className="text-left py-3 pr-4"
-                            >
+                        <tr>
+                            <th aria-sort={ariaSortFor('state')}>
                                 <button
                                     type="button"
                                     onClick={() => toggleSort('state')}
-                                    className="font-semibold hover:underline"
-                                    style={{ color: 'var(--text-primary)' }}
+                                    className="sopx-sort"
                                 >
                                     State <span aria-hidden="true">{sortArrow('state')}</span>
                                 </button>
                             </th>
-                            <th
-                                aria-sort={ariaSortFor('authority')}
-                                className="text-left py-3 px-4"
-                            >
+                            <th aria-sort={ariaSortFor('authority')}>
                                 <button
                                     type="button"
                                     onClick={() => toggleSort('authority')}
-                                    className="font-semibold hover:underline"
-                                    style={{ color: 'var(--text-primary)' }}
+                                    className="sopx-sort"
                                 >
                                     Practice authority{' '}
                                     <span aria-hidden="true">{sortArrow('authority')}</span>
                                 </button>
                             </th>
-                            <th
-                                className="text-left py-3 px-4 font-semibold hidden md:table-cell"
-                                style={{ color: 'var(--text-primary)' }}
-                            >
+                            <th className="hidden md:table-cell">
                                 Compact (NLC)
                             </th>
-                            <th
-                                className="text-left py-3 pl-4 font-semibold hidden lg:table-cell"
-                                style={{ color: 'var(--text-primary)' }}
-                            >
+                            <th className="hidden lg:table-cell">
                                 What that means here
                             </th>
-                            <th
-                                className="text-right py-3 pl-4 font-semibold"
-                                style={{ color: 'var(--text-primary)' }}
-                            >
+                            <th>
                                 Go to
                             </th>
                         </tr>
@@ -246,90 +339,52 @@ export default function ScopeOfPracticeExplorer({ rows }: ScopeOfPracticeExplore
                     <tbody>
                         {visibleRows.length === 0 && (
                             <tr>
-                                <td
-                                    colSpan={5}
-                                    className="py-6 text-center"
-                                    style={{ color: 'var(--text-secondary)' }}
-                                >
+                                <td colSpan={5} className="sopx-empty">
                                     No jurisdictions match. Clear the search or choose a
                                     different tier.
                                 </td>
                             </tr>
                         )}
-                        {visibleRows.map((row) => {
-                            const colors = getAuthorityColor(row.authority);
-                            return (
-                                <tr
-                                    key={row.stateSlug}
-                                    style={{ borderBottom: '1px solid var(--border-color)' }}
-                                >
-                                    <td className="py-3 pr-4">
-                                        {/* Deep anchor into the per-state detail
-                                            section further down this page */}
-                                        <a
-                                            href={`#${row.anchorId}`}
-                                            className="font-medium hover:underline"
-                                            style={{ color: 'var(--color-primary)' }}
-                                        >
-                                            {row.name}
-                                        </a>
-                                        <span
-                                            className="ml-1 text-xs"
-                                            style={{ color: 'var(--text-secondary)' }}
-                                        >
-                                            {row.code}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 px-4">
-                                        <span
-                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${colors.bg} ${colors.text} ${colors.border} border`}
-                                        >
-                                            {row.authorityLabel}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 px-4 hidden md:table-cell">
-                                        <span
-                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${NLC_BADGE_CLASSES[row.nlcStatus]}`}
-                                        >
-                                            {NLC_STATUS_LABELS[row.nlcStatus]}
-                                        </span>
-                                    </td>
-                                    <td
-                                        className="py-3 pl-4 hidden lg:table-cell text-xs"
-                                        style={{ color: 'var(--text-secondary)' }}
-                                    >
-                                        {row.details}
-                                    </td>
-                                    <td className="py-3 pl-4 text-right whitespace-nowrap">
-                                        <span className="inline-flex gap-3 text-xs font-medium">
-                                            {row.licenseGuideHref && (
-                                                <Link
-                                                    href={row.licenseGuideHref}
-                                                    className="hover:underline"
-                                                    style={{ color: 'var(--color-primary)' }}
-                                                >
-                                                    Licensure
-                                                </Link>
-                                            )}
-                                            <Link
-                                                href={row.salaryHref}
-                                                className="hover:underline"
-                                                style={{ color: 'var(--color-primary)' }}
-                                            >
-                                                Salary
+                        {visibleRows.map((row) => (
+                            <tr key={row.stateSlug}>
+                                <td>
+                                    {/* Deep anchor into the per-state detail
+                                        section further down this page */}
+                                    <a href={`#${row.anchorId}`} className="sopx-state">
+                                        {row.name}
+                                    </a>
+                                    <span className="sopx-code">{row.code}</span>
+                                </td>
+                                <td>
+                                    <span className="sopx-pill" style={sopTierStyle(row.authority)}>
+                                        {row.authorityLabel}
+                                    </span>
+                                </td>
+                                <td className="hidden md:table-cell">
+                                    <span className={NLC_BADGE_CLASSES[row.nlcStatus]}>
+                                        {NLC_STATUS_LABELS[row.nlcStatus]}
+                                    </span>
+                                </td>
+                                <td className="hidden lg:table-cell sopx-details">
+                                    {row.details}
+                                </td>
+                                <td className="sopx-go-cell">
+                                    <span className="sopx-go">
+                                        {row.licenseGuideHref && (
+                                            <Link href={row.licenseGuideHref}>
+                                                Licensure
                                             </Link>
-                                            <Link
-                                                href={row.jobsHref}
-                                                className="hover:underline"
-                                                style={{ color: 'var(--color-primary)' }}
-                                            >
-                                                Jobs
-                                            </Link>
-                                        </span>
-                                    </td>
-                                </tr>
-                            );
-                        })}
+                                        )}
+                                        <Link href={row.salaryHref}>
+                                            Salary
+                                        </Link>
+                                        <Link href={row.jobsHref}>
+                                            Jobs
+                                        </Link>
+                                    </span>
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>

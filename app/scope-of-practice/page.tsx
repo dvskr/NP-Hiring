@@ -1,11 +1,14 @@
+import type { CSSProperties } from 'react';
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import {
-    AlertTriangle, CheckCircle, ExternalLink, Shield, XCircle,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
+import InViewClass from '@/components/InViewClass';
 import ScopeOfPracticeExplorer from '@/components/ScopeOfPracticeExplorer';
+import { SOP_TIER_TONES, sopTierStyle } from '@/components/ScopeOfPracticeTones';
 import {
     AANP_STATE_PRACTICE_URL,
     NLC_LIVE_ROSTER_URL,
@@ -19,27 +22,33 @@ import {
     buildSopGlanceRows,
     buildSopOpening,
 } from '@/components/ScopeOfPracticeData';
-import { getAanpTierDefinition, getAuthorityColor, getAuthorityLabel } from '@/lib/state-practice-authority';
+import { getAanpTierDefinition, getAuthorityLabel, type PracticeAuthority } from '@/lib/state-practice-authority';
 import { buildFullPracticeAnswer, buildFullPracticeFaq } from '@/lib/full-practice-states';
 // Audit CQ-12: visible byline and Article schema authorship both derive from
 // brand.editorial.author and .reviewer (config/brand.ts), the same wiring as
 // app/blog/[slug]/page.tsx and the /resources guides.
 import EditorialByline, { editorialSchemaFields } from '@/components/EditorialByline';
+import { SOP_CSS } from './scope-styles';
 
 /**
- * /scope-of-practice — the interactive 51-jurisdiction scope-of-practice
+ * /scope-of-practice: the interactive 51-jurisdiction scope-of-practice
  * hub (P5 sop-hub).
  *
  * Everything factual on this page comes from components/ScopeOfPracticeData.ts
  * (which itself renders lib/state-practice-authority.ts and the verified
  * NCSBN board directory + corrected NLC status sets in
  * lib/blog-license-guides.ts verbatim). Dimensions the repo does not
- * store — prescribing schedules, agreement contents, fees, renewal rules
- * — are LINKED to their authorities (state board, AANP, live NCSBN
+ * store (prescribing schedules, agreement contents, fees, renewal rules)
+ * are LINKED to their authorities (state board, AANP, live NCSBN
  * roster), never asserted. Compact status renders as the tri-state
  * member / enacted-pending / non-member value with its NCSBN
  * verification date; no implementation dates are asserted for pending
  * states. See the data module's header for the full truth rules.
+ *
+ * Design (Berry Editorial, 2026-12-08): each band its own ground and
+ * layout, described with the motion at the top of ./scope-styles.ts. The
+ * tier colours come from components/ScopeOfPracticeTones.ts, the one
+ * source the explorer reads too.
  */
 
 /**
@@ -114,38 +123,52 @@ export const metadata: Metadata = {
  * contradicted the per-state details printed below them for the transition
  * states, Alabama, Wisconsin, Virginia, South Carolina and Michigan.
  */
-const TIER_LEGEND = [
+const TIER_LEGEND: ReadonlyArray<{ authority: PracticeAuthority; icon: BerryIconName; heading: string; body: string }> = [
     {
         authority: 'full' as const,
-        icon: CheckCircle,
+        icon: 'key',
         heading: getAuthorityLabel('full'),
         body: getAanpTierDefinition('full'),
-        iconClass: 'text-green-600',
-        headingClass: 'text-green-800',
-        bodyClass: 'text-green-700',
-        cardClass: 'bg-green-50 border-green-200',
     },
     {
         authority: 'reduced' as const,
-        icon: AlertTriangle,
+        icon: 'handshake',
         heading: getAuthorityLabel('reduced'),
         body: `${getAanpTierDefinition('reduced')} States in this category still differ, and several offer a route out of the agreement after a set amount of experience.`,
-        iconClass: 'text-yellow-600',
-        headingClass: 'text-yellow-800',
-        bodyClass: 'text-yellow-700',
-        cardClass: 'bg-yellow-50 border-yellow-200',
     },
     {
         authority: 'restricted' as const,
-        icon: XCircle,
+        icon: 'eye',
         heading: getAuthorityLabel('restricted'),
         body: `${getAanpTierDefinition('restricted')} States in this category still differ: some limit the arrangement to certain elements of practice, and some offer a route out of it after a set amount of experience.`,
-        iconClass: 'text-orange-600',
-        headingClass: 'text-orange-800',
-        bodyClass: 'text-orange-700',
-        cardClass: 'bg-orange-50 border-orange-200',
     },
 ];
+
+/**
+ * The states drawn so far as islands (the home page's Top states stage
+ * set, less Puerto Rico, which is not one of the 51). A state without one
+ * shows the map drawing instead.
+ */
+const STATE_ISLANDS: ReadonlySet<string> = new Set([
+    'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware',
+    'district-of-columbia', 'florida', 'georgia', 'illinois', 'iowa', 'kansas', 'kentucky', 'maryland',
+    'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska',
+    'new-hampshire', 'new-mexico', 'new-york', 'north-carolina', 'north-dakota', 'ohio', 'oklahoma',
+    'oregon', 'pennsylvania', 'rhode-island', 'south-carolina', 'tennessee', 'texas', 'utah', 'vermont',
+    'virginia', 'washington', 'west-virginia', 'wisconsin', 'wyoming',
+]);
+
+const islandFor = (stateSlug: string): string | null =>
+    STATE_ISLANDS.has(stateSlug) ? `/images/berry/islands/${stateSlug}.webp` : null;
+
+/** A tier's ground and words, from the one tone source. */
+const toneOf = (authority: PracticeAuthority): CSSProperties => ({
+    backgroundColor: SOP_TIER_TONES[authority].ground,
+    color: SOP_TIER_TONES[authority].ink,
+});
+
+/** The place of an item in its row, for the staggered entrances. */
+const order = (index: number): CSSProperties => ({ '--i': index }) as CSSProperties;
 
 export default function ScopeOfPracticePage() {
     // One array for the visible FAQ and the FAQPage JSON-LD. The full practice
@@ -153,12 +176,12 @@ export default function ScopeOfPracticePage() {
     const sopFaqs = [buildFullPracticeFaq(), ...buildSopFaqs()];
 
     return (
-        <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-primary)' }}>
+        <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
             <BreadcrumbSchema items={[
                 { name: 'Home', url: brand.baseUrl },
                 { name: 'Scope of Practice by State', url: `${brand.baseUrl}/scope-of-practice` },
             ]} />
-            {/* FAQPage JSON-LD — derived from the SAME sopFaqs array rendered
+            {/* FAQPage JSON-LD: derived from the SAME sopFaqs array rendered
                 in the visible FAQ section below, so schema and page content
                 can never diverge. */}
             <script
@@ -195,306 +218,413 @@ export default function ScopeOfPracticePage() {
                     }),
                 }}
             />
+            <style>{SOP_CSS}</style>
 
-            {/* Hero */}
-            <section className="bg-gradient-to-r from-pink-700 to-pink-800 text-white py-12 md:py-16">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto text-center">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 mb-6">
-                            <Shield className="w-8 h-8" aria-hidden="true" />
-                        </div>
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
+            {/* Hero: cream, the answer first, the map on a blush round */}
+            <section className="sop-hero">
+                <div className="sop-in sop-hero__in">
+                    <div>
+                        <h1 className="sop-h1">
                             {brand.niche.short} Scope of Practice by State
                         </h1>
                         {/* Answer first: the direct answer is the first text
                             under the H1, counted from the dataset. */}
-                        <p data-answer-first="scope-of-practice" className="text-base md:text-lg text-pink-50 max-w-3xl mx-auto mb-5 leading-relaxed">
+                        <p data-answer-first="scope-of-practice" className="sop-lede">
                             {SOP_OPENING}
                         </p>
-                        {/* Real editorial literal (audit B54 pattern): the same
-                            constant feeds Article.dateModified — freshness is
-                            never fabricated at render time. */}
-                        <p className="text-sm text-pink-200 mb-1">
-                            Last reviewed: {new Date(`${SOP_LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
-                        </p>
-                        <p className="text-sm text-pink-200">
-                            Source: {SOP_SOURCE_LINE}
-                        </p>
-                        <div className="flex flex-wrap justify-center gap-6 md:gap-8 mt-8">
-                            <div className="text-center">
-                                <div className="text-3xl font-bold">{SOP_COUNTS.full}</div>
-                                <div className="text-sm text-pink-100">Full Practice states (+ DC)</div>
+                        <div className="sop-meta">
+                            <BerryIcon name="calendar" size={44} />
+                            <div>
+                                {/* Real editorial literal (audit B54 pattern): the same
+                                    constant feeds Article.dateModified, so freshness is
+                                    never fabricated at render time. */}
+                                <p>
+                                    Last reviewed: {new Date(`${SOP_LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+                                </p>
+                                <p>
+                                    Source: {SOP_SOURCE_LINE}
+                                </p>
                             </div>
-                            <div className="text-center">
-                                <div className="text-3xl font-bold">{SOP_COUNTS.reduced}</div>
-                                <div className="text-sm text-pink-100">Reduced Practice</div>
+                        </div>
+                        {/* Visible byline: the editorial team while the config is
+                            null, the named author and reviewer once filled. */}
+                        <div className="sop-byline">
+                            <EditorialByline variant="hero" />
+                        </div>
+                        <ul className="sop-counts">
+                            <li style={{ ...toneOf('full'), ...order(0) }}>
+                                <b>{SOP_COUNTS.full}</b>
+                                <span>Full Practice states (+ DC)</span>
+                            </li>
+                            <li style={{ ...toneOf('reduced'), ...order(1) }}>
+                                <b>{SOP_COUNTS.reduced}</b>
+                                <span>Reduced Practice</span>
+                            </li>
+                            <li style={{ ...toneOf('restricted'), ...order(2) }}>
+                                <b>{SOP_COUNTS.restricted}</b>
+                                <span>Restricted Practice</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div className="sop-stage" aria-hidden="true" data-phone-hide="">
+                        <div className="sop-stage__round">
+                            <div className="sop-stage__frame">
+                                <Image
+                                    src="/images/berry/scenes/us-map.webp"
+                                    alt=""
+                                    fill
+                                    priority
+                                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 34vw, 470px"
+                                />
                             </div>
-                            <div className="text-center">
-                                <div className="text-3xl font-bold">{SOP_COUNTS.restricted}</div>
-                                <div className="text-sm text-pink-100">Restricted Practice</div>
-                            </div>
+                        </div>
+                        <div className="sop-stage__side">
+                            <span className="sop-stage__leaf"><BerryIcon name="license-by-state" size={64} /></span>
+                            <span className="sop-stage__apricot"><BerryIcon name="pin" size={64} /></span>
+                            <span className="sop-stage__dot" />
                         </div>
                     </div>
                 </div>
             </section>
 
-            <div className="container mx-auto px-4 py-8 md:py-12">
-                <div className="max-w-5xl mx-auto">
-
-                    {/* Visible byline: the editorial team while the config is
-                        null, the named author and reviewer once filled. */}
-                    <div className="mb-8">
-                        <EditorialByline variant="hero" />
-                    </div>
-
-                    {/* Quick answer: the count and every full practice
-                        jurisdiction by name, derived from the dataset and
-                        attributed to AANP with the map's vintage. The FAQ
-                        entry below (and so FAQPage) carries the same text. */}
-                    <section aria-labelledby="full-practice-states-heading" className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8 bg-green-50 border border-green-200">
-                            <h2 id="full-practice-states-heading" className="text-2xl font-bold mb-4 text-green-900">
-                                Which states have full practice authority?
-                            </h2>
-                            <p className="mb-4 text-green-900">
-                                {FULL_PRACTICE_ANSWER.summary}
-                            </p>
-                            <p className="mb-4 text-sm text-green-800">
-                                {FULL_PRACTICE_ANSWER.attribution}{' '}
-                                <a href={FULL_PRACTICE_ANSWER.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline">
-                                    Open the AANP map
-                                    <ExternalLink className="inline h-3.5 w-3.5 ml-1" aria-hidden="true" />
-                                </a>
-                            </p>
-                            <p className="mb-6 text-sm text-green-800">
-                                {FULL_PRACTICE_ANSWER.caveat}
-                            </p>
-                            {/* At a glance: jurisdictions per tier and per
-                                compact status, counted from the same rows. */}
-                            <table className="phone-fit w-full text-sm text-left text-green-900 bg-white/70 rounded-lg overflow-hidden">
-                                <caption className="text-left font-semibold mb-2 text-green-900">
-                                    {brand.niche.short} practice authority at a glance
-                                </caption>
-                                <thead>
-                                    <tr className="border-b border-green-200">
-                                        <th scope="col" className="px-3 py-2 font-semibold">Classification</th>
-                                        <th scope="col" className="px-3 py-2 font-semibold">Jurisdictions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {SOP_GLANCE_ROWS.map((row) => (
-                                        <tr key={row.label} className="border-b border-green-100 last:border-0">
-                                            <th scope="row" className="px-3 py-2 font-medium">{row.label}</th>
-                                            <td className="px-3 py-2">{row.value}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                            <p className="mt-3 text-xs text-green-800">
-                                Sources: {FULL_PRACTICE_ANSWER.source} map, updated {FULL_PRACTICE_ANSWER.vintage}; {NLC_SOURCE_LINE}.
-                            </p>
-                        </div>
-                    </section>
-
-                    {/* Tier legend */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                What do full, reduced and restricted practice mean?
-                            </h2>
-                            <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                The AANP classifies each state&apos;s regulatory environment
-                                for {brand.niche.descriptor}s into one of three tiers. The
-                                tier tells you the legal structure around practice. Each state
-                                board of nursing sets prescribing schedules, agreement
-                                contents, fees, and renewal rules, so every state below links
-                                its board directly.
-                            </p>
-                            <div className="grid md:grid-cols-3 gap-4 mt-6">
-                                {TIER_LEGEND.map((tierInfo) => (
-                                    <div key={tierInfo.authority} className={`p-4 rounded-lg border ${tierInfo.cardClass}`}>
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <tierInfo.icon className={`h-5 w-5 ${tierInfo.iconClass}`} aria-hidden="true" />
-                                            <h3 className={`font-semibold ${tierInfo.headingClass}`}>{tierInfo.heading}</h3>
-                                        </div>
-                                        <p className={`text-sm ${tierInfo.bodyClass}`}>{tierInfo.body}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Interactive explorer */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                What is the {brand.niche.short} scope of practice in each state?
-                            </h2>
-                            <p className="mb-6" style={{ color: 'var(--text-secondary)' }}>
-                                Each state&apos;s own rule decides it. The table lists all 50
-                                states and DC with AANP&apos;s classification and compact
-                                status, and the state sections below quote each rule.
-                            </p>
-                            <ScopeOfPracticeExplorer rows={[...SOP_STATE_ROWS]} />
-                        </div>
-                    </div>
-
-                    {/* NLC note — the status column above comes from the
-                        corrected canonical sets in lib/blog-license-guides.ts;
-                        this section cites the verification date and hands the
-                        reader the live roster for anything newer. */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                                Can an {brand.niche.short} practice or prescribe in another state?
-                            </h2>
-                            <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                Only with that state&apos;s own APRN license: APRN licensure,
-                                and with it prescriptive authority, is issued state by state.
-                                For controlled substances, the{' '}
-                                <Link href="/tools/prescriptive-authority-checker" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                    Prescriptive Authority Lookup
-                                </Link>{' '}
-                                covers DEA and state registrations for every state.
-                            </p>
-                            <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                The Nurse Licensure Compact does not change that. It covers the <strong>RN license</strong> that
-                                underpins your APRN credential. A multistate RN license is
-                                recognized across member states. It does not change your
-                                scope of practice: APRN licensure is issued state by state,
-                                and the practice environment above is what governs how you
-                                work there.
-                            </p>
-                            <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
-                                The Compact (NLC) column in the table above marks each
-                                jurisdiction as a member, not a member, or, in the
-                                in-between case, <strong>enacted, implementation
-                                pending</strong>: the state has passed compact legislation
-                                but its board has not completed implementation, so
-                                multistate licenses are neither issued nor honored there
-                                yet and no implementation date is set. Verify the current
-                                status of a pending state with its board of nursing.
-                            </p>
-                            <p style={{ color: 'var(--text-secondary)' }}>
-                                Source: {NLC_SOURCE_LINE}. Membership shifts as
-                                legislatures act, so check each state you plan to cover
-                                against the{' '}
-                                <a href={NLC_LIVE_ROSTER_URL} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                    live NCSBN compact roster
-                                    <ExternalLink className="inline h-3.5 w-3.5 ml-1" aria-hidden="true" />
-                                </a>
-                                .
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Per-state detail sections (deep-anchor targets) */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-                                What does each state require of {brand.niche.short}s?
-                            </h2>
-                            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-                                Each state shows its AANP classification and its own
-                                practice rule, which can differ from other states in the
-                                same tier. For prescribing schedules, agreement contents,
-                                fees, and renewal rules, use the state&apos;s board of
-                                nursing link. The{' '}
-                                <a href={AANP_STATE_PRACTICE_URL} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                    AANP State Practice Environment page
-                                    <ExternalLink className="inline h-3.5 w-3.5 ml-1" aria-hidden="true" />
-                                </a>{' '}
-                                tracks classification changes as legislatures act.
-                            </p>
-                            <div className="space-y-4">
-                                {SOP_STATE_ROWS.map((row) => {
-                                    const colors = getAuthorityColor(row.authority);
-                                    return (
-                                        <section
-                                            key={row.stateSlug}
-                                            id={row.anchorId}
-                                            aria-label={`${row.name} scope of practice`}
-                                            className="rounded-lg p-4"
-                                            style={{ border: '1px solid var(--border-color)', scrollMarginTop: '96px' }}
-                                        >
-                                            <div className="flex flex-wrap items-center gap-2 mb-2">
-                                                <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                                                    {row.name} <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>({row.code})</span>
-                                                </h3>
-                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${colors.bg} ${colors.text} ${colors.border} border`}>
-                                                    {row.authorityLabel}
-                                                </span>
-                                            </div>
-                                            <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>
-                                                {row.details}
-                                            </p>
-                                            <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium">
-                                                <a href={row.boardUrl} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                                    {row.boardName}
-                                                    <ExternalLink className="inline h-3 w-3 ml-1" aria-hidden="true" />
-                                                </a>
-                                                {row.licenseGuideHref && (
-                                                    <Link href={row.licenseGuideHref} className="hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                                        Licensure guide
-                                                    </Link>
-                                                )}
-                                                <Link href={row.salaryHref} className="hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                                    Salary data
-                                                </Link>
-                                                <Link href={row.jobsHref} className="hover:underline" style={{ color: 'var(--color-primary)' }}>
-                                                    Open jobs
-                                                </Link>
-                                            </p>
-                                        </section>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* FAQ — rendered from the SAME array as the FAQPage JSON-LD */}
-                    <div className="mb-8 md:mb-12">
-                        <div className="rounded-xl p-6 md:p-8" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                                Frequently asked questions
-                            </h2>
-                            {sopFaqs.map((faq) => (
-                                <div key={faq.question} className="mb-6 last:mb-0">
-                                    <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{faq.question}</h3>
-                                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{faq.answer}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Related resources */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                        <Link href="/resources/fpa-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Full Practice Authority guide</h3>
-                            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>What practice authority changes about how you can work and earn.</p>
-                        </Link>
-                        <Link href="/tools/licensure-checker" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>Licensure checker &amp; multi-state planner</h3>
-                            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Line up the states you&apos;re considering side by side.</p>
-                        </Link>
-                        <Link href="/salary-guide" className="block p-4 rounded-lg hover:shadow-sm transition-all" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                            <h3 className="font-semibold" style={{ color: 'var(--color-primary)' }}>{brand.niche.short} salary guide</h3>
-                            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>State-by-state pay computed from live postings.</p>
-                        </Link>
-                    </div>
-
-                    {/* CTA */}
-                    <div className="text-center py-8">
-                        <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-                            Find {brand.niche.short} jobs where you want to practice
+            {/* Quick answer: the count and every full practice
+                jurisdiction by name, derived from the dataset and
+                attributed to AANP with the map's vintage. The FAQ
+                entry below (and so FAQPage) carries the same text. */}
+            <section aria-labelledby="full-practice-states-heading" className="sop-answer">
+                <div className="sop-in sop-answer__in">
+                    <div>
+                        <h2 id="full-practice-states-heading" className="sop-h2">
+                            Which states have <em>full</em> practice authority?
                         </h2>
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            <Link href="/jobs" className="inline-block bg-pink-700 text-white px-8 py-3 rounded-lg font-medium hover:bg-pink-800 transition-colors">Browse All Jobs</Link>
-                            <Link href="/salary-guide" className="inline-block bg-white px-8 py-3 rounded-lg font-medium border border-pink-200 hover:bg-pink-50 transition-colors" style={{ color: 'var(--color-primary)' }}>View Salary Guide</Link>
-                        </div>
+                        <p className="sop-answer__summary">
+                            {FULL_PRACTICE_ANSWER.summary}
+                        </p>
+                        <p className="sop-answer__note">
+                            {FULL_PRACTICE_ANSWER.attribution}{' '}
+                            <a href={FULL_PRACTICE_ANSWER.sourceUrl} target="_blank" rel="noopener noreferrer">
+                                Open the AANP map
+                                <ExternalLink className="sop-ext" aria-hidden="true" />
+                            </a>
+                        </p>
+                        <p className="sop-answer__note">
+                            {FULL_PRACTICE_ANSWER.caveat}
+                        </p>
+                    </div>
+                    {/* At a glance: jurisdictions per tier and per
+                        compact status, counted from the same rows. */}
+                    <InViewClass className="sop-glance">
+                        <table className="phone-fit">
+                            <caption>
+                                {brand.niche.short} practice authority at a glance
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Classification</th>
+                                    <th scope="col">Jurisdictions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {SOP_GLANCE_ROWS.map((row) => (
+                                    <tr key={row.label}>
+                                        <th scope="row">{row.label}</th>
+                                        <td>{row.value}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        <p className="sop-glance__src">
+                            Sources: {FULL_PRACTICE_ANSWER.source} map, updated {FULL_PRACTICE_ANSWER.vintage}; {NLC_SOURCE_LINE}.
+                        </p>
+                    </InViewClass>
+                </div>
+            </section>
+
+            {/* Tier legend */}
+            <section aria-labelledby="sop-tiers-heading" className="sop-tiers">
+                <div className="sop-in">
+                    <div className="sop-head">
+                        <h2 id="sop-tiers-heading" className="sop-h2">
+                            What do full, reduced and restricted practice <em>mean</em>?
+                        </h2>
+                        <p>
+                            The AANP classifies each state&apos;s regulatory environment
+                            for {brand.niche.descriptor}s into one of three tiers. The
+                            tier tells you the legal structure around practice. Each state
+                            board of nursing sets prescribing schedules, agreement
+                            contents, fees, and renewal rules, so every state below links
+                            its board directly.
+                        </p>
+                    </div>
+                    <InViewClass as="ul" className="sop-tiers__list">
+                        {TIER_LEGEND.map((tierInfo, idx) => (
+                            <li
+                                key={tierInfo.authority}
+                                className="sop-tier"
+                                style={{
+                                    backgroundColor: SOP_TIER_TONES[tierInfo.authority].ground,
+                                    ...({ '--bi-wash': SOP_TIER_TONES[tierInfo.authority].ground } as CSSProperties),
+                                    ...order(idx),
+                                }}
+                            >
+                                <span className="sop-tier__mat" aria-hidden="true">
+                                    <BerryIcon name={tierInfo.icon} size={idx === 0 ? 104 : 56} />
+                                </span>
+                                <div>
+                                    <h3 style={{ color: SOP_TIER_TONES[tierInfo.authority].ink }}>{tierInfo.heading}</h3>
+                                    <p>{tierInfo.body}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </InViewClass>
+                </div>
+            </section>
+
+            {/* Interactive explorer */}
+            <section aria-labelledby="sop-explore-heading" className="sop-explore">
+                <div className="sop-in">
+                    <div className="sop-head">
+                        <h2 id="sop-explore-heading" className="sop-h2">
+                            What is the {brand.niche.short} scope of practice in each <em>state</em>?
+                        </h2>
+                        <p>
+                            Each state&apos;s own rule decides it. The table lists all 50
+                            states and DC with AANP&apos;s classification and compact
+                            status, and the state sections below quote each rule.
+                        </p>
+                    </div>
+                    <div className="sop-sheet">
+                        <ScopeOfPracticeExplorer rows={[...SOP_STATE_ROWS]} />
                     </div>
                 </div>
-            </div>
+            </section>
+
+            {/* NLC note: the status column above comes from the
+                corrected canonical sets in lib/blog-license-guides.ts;
+                this section cites the verification date and hands the
+                reader the live roster for anything newer. */}
+            <section aria-labelledby="sop-nlc-heading" className="sop-nlc">
+                <InViewClass className="sop-in sop-nlc__in">
+                    <div className="sop-nlc__arch" aria-hidden="true" data-phone-hide="">
+                        <div className="sop-nlc__frame">
+                            <Image
+                                src="/images/berry/scenes/travel.webp"
+                                alt=""
+                                fill
+                                loading="lazy"
+                                sizes="(max-width: 760px) 1px, (max-width: 1023px) 30vw, 430px"
+                            />
+                        </div>
+                    </div>
+                    <div className="sop-nlc__text">
+                        <h2 id="sop-nlc-heading" className="sop-h2">
+                            Can an {brand.niche.short} practice or prescribe in <em>another</em> state?
+                        </h2>
+                        <p>
+                            Only with that state&apos;s own APRN license: APRN licensure,
+                            and with it prescriptive authority, is issued state by state.
+                            For controlled substances, the{' '}
+                            <Link href="/tools/prescriptive-authority-checker">
+                                Prescriptive Authority Lookup
+                            </Link>{' '}
+                            covers DEA and state registrations for every state.
+                        </p>
+                        <p>
+                            The Nurse Licensure Compact does not change that. It covers the <strong>RN license</strong> that
+                            underpins your APRN credential. A multistate RN license is
+                            recognized across member states. It does not change your
+                            scope of practice: APRN licensure is issued state by state,
+                            and the practice environment above is what governs how you
+                            work there.
+                        </p>
+                        <p>
+                            The Compact (NLC) column in the table above marks each
+                            jurisdiction as a member, not a member, or, in the
+                            in-between case, <strong>enacted, implementation
+                            pending</strong>: the state has passed compact legislation
+                            but its board has not completed implementation, so
+                            multistate licenses are neither issued nor honored there
+                            yet and no implementation date is set. Verify the current
+                            status of a pending state with its board of nursing.
+                        </p>
+                        <p>
+                            Source: {NLC_SOURCE_LINE}. Membership shifts as
+                            legislatures act, so check each state you plan to cover
+                            against the{' '}
+                            <a href={NLC_LIVE_ROSTER_URL} target="_blank" rel="noopener noreferrer">
+                                live NCSBN compact roster
+                                <ExternalLink className="sop-ext" aria-hidden="true" />
+                            </a>
+                            .
+                        </p>
+                    </div>
+                </InViewClass>
+            </section>
+
+            {/* Per-state detail sections (deep-anchor targets) */}
+            <section aria-labelledby="sop-atlas-heading" className="sop-atlas">
+                <div className="sop-in">
+                    <div className="sop-head">
+                        <h2 id="sop-atlas-heading" className="sop-h2">
+                            What does each state <em>require</em> of {brand.niche.short}s?
+                        </h2>
+                        <p>
+                            Each state shows its AANP classification and its own
+                            practice rule, which can differ from other states in the
+                            same tier. For prescribing schedules, agreement contents,
+                            fees, and renewal rules, use the state&apos;s board of
+                            nursing link. The{' '}
+                            <a href={AANP_STATE_PRACTICE_URL} target="_blank" rel="noopener noreferrer">
+                                AANP State Practice Environment page
+                                <ExternalLink className="sop-ext" aria-hidden="true" />
+                            </a>{' '}
+                            tracks classification changes as legislatures act.
+                        </p>
+                    </div>
+                    <div className="sop-atlas__list">
+                        {SOP_STATE_ROWS.map((row) => {
+                            const island = islandFor(row.stateSlug);
+                            return (
+                                <section
+                                    key={row.stateSlug}
+                                    id={row.anchorId}
+                                    aria-label={`${row.name} scope of practice`}
+                                    className="sop-state"
+                                >
+                                    <span className="sop-state__mat" aria-hidden="true">
+                                        {island ? (
+                                            <Image src={island} alt="" fill loading="lazy" sizes="64px" />
+                                        ) : (
+                                            <BerryIcon name="map" size={44} />
+                                        )}
+                                    </span>
+                                    <div>
+                                        <div className="sop-state__top">
+                                            <h3 className="sop-state__name">
+                                                {row.name} <span className="sop-state__code">({row.code})</span>
+                                            </h3>
+                                            <span className="sop-pill" style={sopTierStyle(row.authority)}>
+                                                {row.authorityLabel}
+                                            </span>
+                                        </div>
+                                        <p className="sop-state__details">
+                                            {row.details}
+                                        </p>
+                                        <p className="sop-state__links">
+                                            <a href={row.boardUrl} target="_blank" rel="noopener noreferrer">
+                                                {row.boardName}
+                                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                            </a>
+                                            {row.licenseGuideHref && (
+                                                <Link href={row.licenseGuideHref}>
+                                                    Licensure guide
+                                                </Link>
+                                            )}
+                                            <Link href={row.salaryHref}>
+                                                Salary data
+                                            </Link>
+                                            <Link href={row.jobsHref}>
+                                                Open jobs
+                                            </Link>
+                                        </p>
+                                    </div>
+                                </section>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* FAQ: rendered from the SAME array as the FAQPage JSON-LD */}
+            <section aria-labelledby="sop-faq-heading" className="sop-faq">
+                <div className="sop-in sop-faq__in">
+                    <div className="sop-faq__head">
+                        <h2 id="sop-faq-heading" className="sop-h2">
+                            Frequently asked <em>questions</em>
+                        </h2>
+                        <span className="sop-faq__bubble" aria-hidden="true">
+                            <BerryIcon name="question" size={96} />
+                        </span>
+                    </div>
+                    <InViewClass className="sop-faq__list">
+                        {sopFaqs.map((faq) => (
+                            <div key={faq.question} className="sop-faq__item">
+                                <h3>{faq.question}</h3>
+                                <p>{faq.answer}</p>
+                            </div>
+                        ))}
+                    </InViewClass>
+                </div>
+            </section>
+
+            {/* Related resources */}
+            <section className="sop-related">
+                <div className="sop-in">
+                    <ul className="sop-bento">
+                        <li>
+                            <Link href="/resources/fpa-guide" className="sop-tile sop-tile--leaf">
+                                <BerryIcon name="practice-authority" size={96} />
+                                <div className="sop-tile__text">
+                                    <h3>Full Practice Authority guide</h3>
+                                    <p>What practice authority changes about how you can work and earn.</p>
+                                </div>
+                                <span className="sop-tile__circle" aria-hidden="true">
+                                    <ArrowUpRight className="h-5 w-5" />
+                                </span>
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/tools/licensure-checker" className="sop-tile sop-tile--apricot">
+                                <BerryIcon name="license-by-state" size={64} />
+                                <div className="sop-tile__text">
+                                    <h3>Licensure checker &amp; multi-state planner</h3>
+                                    <p>Line up the states you&apos;re considering side by side.</p>
+                                </div>
+                                <span className="sop-tile__circle" aria-hidden="true">
+                                    <ArrowUpRight className="h-5 w-5" />
+                                </span>
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/salary-guide" className="sop-tile sop-tile--blush">
+                                <BerryIcon name="salary-benchmark" size={64} />
+                                <div className="sop-tile__text">
+                                    <h3>{brand.niche.short} salary guide</h3>
+                                    <p>State-by-state pay computed from live postings.</p>
+                                </div>
+                                <span className="sop-tile__circle" aria-hidden="true">
+                                    <ArrowUpRight className="h-5 w-5" />
+                                </span>
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            {/* CTA: the page's one berry band */}
+            <section aria-labelledby="sop-cta-heading" className="sop-cta">
+                <div className="sop-in sop-cta__in">
+                    <div>
+                        <h2 id="sop-cta-heading" className="sop-h2">
+                            Find {brand.niche.short} jobs where you want to <em>practice</em>
+                        </h2>
+                        <div className="sop-cta__row">
+                            <Link href="/jobs" className="sop-cta__go">
+                                Browse All Jobs
+                                <span className="sop-cta__arrow" aria-hidden="true">
+                                    <ArrowRight className="h-5 w-5" />
+                                </span>
+                            </Link>
+                            <Link href="/salary-guide" className="sop-cta__quiet">View Salary Guide</Link>
+                        </div>
+                    </div>
+                    <div className="sop-cta__art" aria-hidden="true" data-phone-hide="">
+                        <span className="sop-cta__big"><BerryIcon name="briefcase" size={110} /></span>
+                        <span className="sop-cta__small"><BerryIcon name="map" size={64} /></span>
+                        <span className="sop-cta__dot" />
+                    </div>
+                </div>
+            </section>
         </div>
     );
 }
