@@ -175,7 +175,9 @@ export default function EditorialByline({
                 margin: isHero ? '14px 0 0 0' : '10px 0 0 0',
                 fontSize: '13px',
                 lineHeight: 1.6,
-                color: '#6B7F8A',
+                // Berry muted plum: 8.0:1 on white, 7.5 on cream, 6.6 on blush. The
+                // slate #6B7F8A it replaces read 3.7:1 on the cream heroes.
+                color: '#6B4655',
             }}
         >
             <BadgeCheck size={14} aria-hidden="true" style={{ color: '#BE185D', flexShrink: 0 }} />
