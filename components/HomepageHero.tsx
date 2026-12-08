@@ -9,12 +9,14 @@ import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { getHeroVariants } from '@/components/header-nav-motion';
 import { brand } from '@/config/brand';
 
-/* Berry Editorial hero (2026-12-07): a split. The words, the search and the
-   clay quick filters on the left, a wall of palette shapes on the right (one
-   tall arch that fades through four clinical scenes, a round window, a berry
-   circle and a leaf petal), and a quiet row of specialty links under both.
-   Nothing sits over a picture, and nothing floats or tilts: the wall is a
-   tidy three by three grid. */
+/* Berry Editorial hero (2026-12-07, eased 2026-12-09): a split. The words,
+   the search and the clay quick filters on the left, one tall arch on the
+   right that fades through four clinical scenes, and a quiet row of
+   specialty links under both. The round window, the berry dot and the leaf
+   petal that stood beside the arch are gone (owner, 2026-12-09: they crowded
+   the words), so the words get the room. The words keep the bands' left
+   edge (--be-hero-inset); only the arch reaches out on a wide screen.
+   Nothing sits over the picture, and nothing floats or tilts. */
 
 /* The clay quick filters keep their own ink. */
 const OXBLOOD = '#7A1C2B';
@@ -126,8 +128,12 @@ const HERO_SCENES = [
     { src: '/images/berry/scenes/travel.webp', alt: '' },
     { src: '/images/berry/scenes/part-time.webp', alt: '' },
 ] as const;
-const HERO_ROUND_SRC = '/images/berry/scenes/neonatal.webp';
-const HERO_SCENE_SIZES = '(max-width: 760px) 92vw, (max-width: 1023px) 560px, (max-width: 1700px) 40vw, 700px';
+/* A square painting covers the four by five arch, so it is drawn at the
+   arch's HEIGHT: 1.25 times --be-arch-w (300 to 480 pixels wide). Each hint
+   is at or a little above that height, so the browser never fetches a copy
+   smaller than it paints; quality 90 keeps the washes and pen lines crisp. */
+const HERO_SCENE_SIZES = '(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
+const HERO_SCENE_QUALITY = 90;
 
 /* How long after first paint the other scenes are asked for. The first fade
    comes seven seconds into the loop, so they have time to arrive. */
@@ -141,49 +147,49 @@ const HERO_CSS = `
     margin: -80px 0 0;
     background: var(--be-cream, #FFF8F2);
     color: var(--be-ink, #3A1626);
-    padding: clamp(28px, 2.8vw, 48px) 0 clamp(30px, 2.8vw, 48px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(36px, 3.4vw, 56px);
     overflow-x: clip;
 }
 .bh-col {
     box-sizing: border-box;
-    max-width: 1608px;
+    max-width: var(--be-hero-max);
     margin: 0 auto;
-    padding: 0 24px;
 }
 .bh-split {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 40px 56px;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
 .bh-copy {
-    flex: 1.25 1 520px;
+    flex: 1 1 560px;
     min-width: 0;
     box-sizing: border-box;
-    padding-left: clamp(0px, 1.8vw, 30px);
+    padding-left: var(--be-hero-inset);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
 }
 .ns-h1 {
     margin: 0;
-    max-width: 6.4em;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(50px, 6.2vw, 108px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .bh-role {
-    margin: clamp(14px, 1.4vw, 24px) 0 0;
+    margin: clamp(14px, 1.3vw, 20px) 0 0;
     display: flex;
     align-items: center;
     gap: 0.26em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(30px, 3vw, 54px);
+    font-size: clamp(24px, 2.1vw, 34px);
     line-height: 1.12;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -225,10 +231,10 @@ const HERO_CSS = `
 }
 .bh-search {
     position: relative;
-    margin: clamp(26px, 2.6vw, 40px) 0 0;
+    margin: clamp(30px, 2.8vw, 44px) 0 0;
     box-sizing: border-box;
     width: 100%;
-    max-width: clamp(540px, 44vw, 760px);
+    max-width: 720px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -298,31 +304,27 @@ const HERO_CSS = `
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: 24px;
 }
 .ns-intro {
-    margin: 22px 0 0;
-    max-width: 610px;
-    font-size: clamp(16px, 1.15vw, 18.5px);
-    line-height: 1.6;
+    margin: 28px 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #6B4655;
 }
-/* ── The wall: a three by three grid of palette shapes ── */
-.hw {
-    flex: 1 1 400px;
-    min-width: 0;
-    aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1vw, 16px);
-}
-.hw-t { position: relative; overflow: hidden; }
-/* A half circle on top, small corners below. The arch is two columns wide
-   and the whole wall tall, so half its width is a third of its height. */
+/* ── The arch: the hero's one picture ──
+   Four by five, a half circle on top and small corners below: half its
+   width is two fifths of its height. */
 .hw-arch {
-    grid-area: 1 / 1 / 4 / 3;
-    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FFDCC6;
 }
 /* A square painting in a tall arch: it fills the height and loses its sides. */
@@ -343,39 +345,10 @@ const HERO_CSS = `
     29.3%, 95.7% { opacity: 0; }
     100% { opacity: 1; }
 }
-.hw-round {
-    grid-area: 1 / 3 / 2 / 4;
-    border-radius: 50%;
-    background: #FBE3EC;
-}
-.hw-round-in { position: absolute; inset: 5%; }
-.hw-round-in img { object-fit: contain; }
-.hw-dot {
-    grid-area: 2 / 3 / 3 / 4;
-    border-radius: 50%;
-    background: #B8185F;
-}
-.hw-leaf {
-    grid-area: 3 / 3 / 4 / 4;
-    border-radius: 100% 30px 30px 30px;
-    background: #23704E;
-}
-/* The three small shapes pop in after the words; the arch holds the LCP
-   picture, so it never waits for an entrance. */
-@media (prefers-reduced-motion: no-preference) {
-    .hw-round, .hw-dot, .hw-leaf { animation: hw-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .hw-round { animation-delay: 0.18s; }
-    .hw-dot { animation-delay: 0.3s; }
-    .hw-leaf { animation-delay: 0.42s; }
-}
-@keyframes hw-pop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
-}
 .bh-spec {
-    margin-top: clamp(24px, 2.3vw, 40px);
+    margin-top: clamp(28px, 2.6vw, 44px);
     box-sizing: border-box;
-    padding: 0 clamp(0px, 1.8vw, 30px);
+    padding-left: var(--be-hero-inset);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -393,7 +366,7 @@ const HERO_CSS = `
     transition: color 0.15s ease;
 }
 .bh-spec a svg { flex: 0 0 auto; color: #23704E; }
-.bh-spec a:hover { color: #B8185F; text-decoration: underline; text-underline-offset: 4px; }
+.bh-spec a:hover { color: #B8185F; }
 .bh-spec a:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; border-radius: 6px; box-shadow: none; }
 @media (max-width: 960px) {
     .bh-search { border-radius: 30px; padding-left: 16px; }
@@ -401,15 +374,13 @@ const HERO_CSS = `
     .bh-go { flex: 1 1 100%; }
 }
 @media (max-width: 1023px) {
-    .hw { max-width: 560px; margin: 0 auto; }
+    .hw-arch { margin: 0 auto; }
 }
 @media (max-width: 760px) {
     .bh-hero { padding-top: 24px; }
-    .bh-col { padding: 0 20px; }
     .bh-split { gap: 32px; }
-    .bh-copy { flex-basis: 100%; padding-left: 0; }
-    .hw { flex-basis: 100%; }
-    .bh-spec { padding: 0; }
+    .bh-copy { flex-basis: 100%; }
+    .hw-arch { width: min(100%, 340px); }
 }
 @media (max-width: 560px) {
     .bh-field, .bh-field + .bh-sep + .bh-field { flex: 1 1 100%; padding-left: 0; }
@@ -589,28 +560,20 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
 
                     {/* The LCP picture (the arch's first scene) is not part of
                         the entrance fade, so it paints as soon as it loads. */}
-                    <div className="hw">
-                        <div className={isCycling ? 'hw-t hw-arch is-cycling' : 'hw-t hw-arch'}>
-                            {scenes.map((scene, index) => (
-                                <Image
-                                    key={scene.src}
-                                    src={scene.src}
-                                    alt={scene.alt}
-                                    aria-hidden={index === 0 ? undefined : true}
-                                    fill
-                                    priority={index === 0}
-                                    sizes={HERO_SCENE_SIZES}
-                                    className="hw-scene"
-                                />
-                            ))}
-                        </div>
-                        <div className="hw-t hw-round" aria-hidden="true">
-                            <div className="hw-round-in">
-                                <Image src={HERO_ROUND_SRC} alt="" fill sizes="(max-width: 760px) 30vw, 230px" />
-                            </div>
-                        </div>
-                        <div className="hw-t hw-dot" aria-hidden="true" />
-                        <div className="hw-t hw-leaf" aria-hidden="true" />
+                    <div className={isCycling ? 'hw-arch is-cycling' : 'hw-arch'}>
+                        {scenes.map((scene, index) => (
+                            <Image
+                                key={scene.src}
+                                src={scene.src}
+                                alt={scene.alt}
+                                aria-hidden={index === 0 ? undefined : true}
+                                fill
+                                priority={index === 0}
+                                sizes={HERO_SCENE_SIZES}
+                                quality={HERO_SCENE_QUALITY}
+                                className="hw-scene"
+                            />
+                        ))}
                     </div>
                 </m.div>
 

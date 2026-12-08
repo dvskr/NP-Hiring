@@ -17,8 +17,8 @@
  * Berry #B8185F is 6.0 on cream, 6.3 on white, 5.2 on blush, 5.3 on leaf
  * tint and 4.9 on apricot, and its hover #9C134F is 6.6 on blush. On the
  * berry band, cream #FFF8F2 is 6.0:1 and apricot #FFDCC6 (the coloured word
- * of a heading there) 4.9:1. Leaf #23704E, the coloured word on leaf tint,
- * is 5.0:1.
+ * of a heading there, and a link) 4.9:1. Leaf #23704E, the coloured word on
+ * leaf tint, is 5.0:1.
  *
  * Motion: entrances only, and only in CSS. A band's words rise and its
  * pictures fade (opacity only on a picture's ancestors) as they scroll into
@@ -56,20 +56,21 @@ export const TRUST_BASE_CSS = `
 .tr-g-berry { background: #B8185F; color: #FFF8F2; }
 .tr-g-leaf { background: #23704E; color: #FFF8F2; }
 
-/* ── Section headings ── */
+/* ── Section headings: the site's one section size (--be-h2), then a card
+   title a step below it (2026-12-09: the headings were too big) ── */
 .tr-h2 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .tr-h2 em { font-style: normal; color: #B8185F; }
 /* Two sections that share one band each take a step down in size. */
-.tr-h2--pair { font-size: clamp(32px, 3.1vw, 48px); line-height: 1.05; }
+.tr-h2--pair { font-size: clamp(25px, 2.1vw, 34px); line-height: 1.12; }
 .tr-g-leaftint .tr-h2 em { color: #23704E; }
 .tr-g-berry .tr-h2 { color: #FFF8F2; }
 .tr-g-berry .tr-h2 em { color: #FFDCC6; }
@@ -77,8 +78,8 @@ export const TRUST_BASE_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(23px, 2vw, 30px);
-    line-height: 1.15;
+    font-size: clamp(20px, 1.6vw, 25px);
+    line-height: 1.2;
     letter-spacing: -0.01em;
     color: #3A1626;
     text-wrap: balance;
@@ -88,7 +89,7 @@ export const TRUST_BASE_CSS = `
 .tr-lede {
     margin: 0;
     max-width: 60ch;
-    font-size: clamp(16.5px, 1.2vw, 19px);
+    font-size: clamp(16px, 1.1vw, 18px);
     line-height: 1.6;
     color: #4E3440;
 }
@@ -105,17 +106,18 @@ export const TRUST_BASE_CSS = `
 .tr-g-berry .tr-prose { color: #FFF8F2; }
 .tr-g-berry .tr-prose strong { color: #FFFFFF; }
 
-/* ── Links in running words ── */
+/* ── Links in running words: never underlined (owner, 2026-12-09). The link
+   colour and a heavier weight tell a link from the words around it; on the
+   berry band the link takes the apricot of the heading's coloured word. ── */
 .tr-link {
     color: #B8185F;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
+    font-weight: 600;
+    text-decoration: none;
     transition: color 0.15s ease;
 }
-.tr-link:hover { color: #9C134F; text-decoration-thickness: 2px; }
+.tr-link:hover { color: #9C134F; }
 .tr-link:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
-.tr-g-berry .tr-link { color: #FFF8F2; }
+.tr-g-berry .tr-link { color: #FFDCC6; }
 .tr-g-berry .tr-link:hover { color: #FFFFFF; }
 .tr-g-berry .tr-link:focus-visible { outline-color: #FFF8F2; }
 
@@ -211,7 +213,9 @@ export const TRUST_BASE_CSS = `
 .tr-g-blush .tr-go, .tr-g-leaftint .tr-go, .tr-g-apricot .tr-go { background: #FFFFFF; }
 a:hover .tr-go, a:focus-visible .tr-go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
 
-/* ── Mats: a drawing of the icon family on a palette colour, in a shape ── */
+/* ── Mats: a drawing of the icon family on a palette colour, in a shape.
+   A page sizes its mats at 112 pixels wide or less, so the drawing, a
+   little over half the mat, stays at 65 pixels or less. ── */
 .tr-mat {
     position: relative;
     flex: 0 0 auto;
@@ -220,7 +224,7 @@ a:hover .tr-go, a:focus-visible .tr-go { background: #B8185F; color: #FFFFFF; tr
     justify-content: center;
     border-radius: 50%;
 }
-.tr-mat svg { width: 62%; height: auto; aspect-ratio: 1 / 1; }
+.tr-mat svg { width: 58%; height: auto; aspect-ratio: 1 / 1; }
 /* A speech bubble: a circle with one corner left nearly square. */
 .tr-mat--bubble { border-radius: 50% 50% 50% 12%; }
 /* A true arch on a 4:5 box: the dome is half the width tall (V = 40%). */

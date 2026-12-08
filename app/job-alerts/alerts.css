@@ -37,13 +37,16 @@
 }
 
 /* ── Headings: Young Serif 400, one word coloured ── */
+/* The H1 takes the site's hero size; its second line (.ja-h1__sub) is about
+   half of it. */
 .ja-h1 {
   margin: 0;
+  max-width: 13em;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(42px, 4.8vw, 84px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--be-ink);
 }
@@ -55,7 +58,7 @@
 .ja-h1__sub {
   display: block;
   margin-top: clamp(10px, 1.2vw, 16px);
-  font-size: clamp(24px, 2.3vw, 36px);
+  font-size: 0.5em;
   line-height: 1.1;
   letter-spacing: -0.01em;
   color: var(--be-muted);
@@ -64,9 +67,9 @@
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--be-ink);
 }
@@ -133,12 +136,10 @@
   cursor: not-allowed;
 }
 
-/* ── Links ── */
+/* ── Links: berry and semibold, with no underline ── */
 .ja-link {
   color: var(--be-berry);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .ja-row-link {
   display: inline-flex;
@@ -174,10 +175,6 @@
 @media (hover: hover) {
   .ja-link:hover {
     color: var(--be-berry-hover);
-  }
-  .ja-row-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   .ja-row-link:hover .ja-arrow {
     background: var(--be-berry);
@@ -618,7 +615,7 @@
 }
 .ja-skel--head {
   width: min(560px, 80%);
-  height: clamp(40px, 4.3vw, 66px);
+  height: clamp(32px, 2.9vw, 46px);
   border-radius: 16px;
   background: #F6D2E0;
 }
@@ -649,7 +646,7 @@
       "browse";
   }
 }
-/* On a phone the form is one column and the wall is left out
+/* On a phone the form is one column and the hero's arch is left out
    (data-phone-hide). The two digest choices share their row and keep their
    labels on one line (one to a row on the narrowest phones). */
 @media (max-width: 760px) {

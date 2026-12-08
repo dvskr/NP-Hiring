@@ -36,7 +36,10 @@ html:has(.ed-page) body {
   --serif: var(--font-newsreader), "Newsreader", ui-serif, Georgia, serif;
   --mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
   --body-size: 19px;
-  --max-w: 1400px;
+  /* The section boxes (hero, video, article grid, Read Next): the site's
+     1200px band box inside their 40px sides. (2026-12-09: 1400px ran the
+     sections too wide to read.) */
+  --max-w: calc(var(--be-band-max) + 80px);
 }
 
 /* ── Page wrapper ── */
@@ -86,10 +89,12 @@ html:has(.ed-page) body {
   align-items: center;
   gap: 12px;
 }
+/* A crumb that links is set semibold, the page's own crumb is not; no line
+   under either. */
 .ed-breadcrumb a {
   color: var(--ink-muted);
+  font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px dotted currentColor;
 }
 .ed-breadcrumb a:hover {
   color: var(--ink);
@@ -118,15 +123,17 @@ html:has(.ed-page) body {
   }
 }
 
+/* The site's hero title and lede sizes (2026-12-09: the title ran to 76px). */
 .ed-title {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(42px, 5.2vw, 76px);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  max-width: 13em;
   color: var(--ink);
   margin: 0 0 24px 0;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .ed-title em {
   font-style: italic;
@@ -135,11 +142,11 @@ html:has(.ed-page) body {
 
 .ed-deck {
   font-family: var(--serif);
-  font-size: 22px;
-  line-height: 1.4;
+  font-size: var(--be-hero-lede);
+  line-height: 1.65;
   color: var(--ink-2);
   font-weight: 300;
-  max-width: 60ch;
+  max-width: 600px;
   margin: 0 0 32px 0;
   font-style: italic;
 }
@@ -303,21 +310,18 @@ html:has(.ed-page) body {
 /* ════════════════════════════════════
    THREE-COLUMN ARTICLE LAYOUT
    ════════════════════════════════════ */
+/* The contents rail, the article and the tools rail in the band box. The
+   rails are 220px, so the article column keeps the prose's 680px measure.
+   (2026-12-09: the box narrowed from 1400px, so the 260px rails, and the
+   240px rails it took at 1440px and under, gave way.) */
 .ed-layout {
   max-width: var(--max-w);
   margin: 0 auto;
   padding: 48px 40px 80px;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 260px;
-  gap: 60px;
+  grid-template-columns: 220px minmax(0, 1fr) 220px;
+  gap: 40px;
   position: relative;
-}
-@media (max-width: 1440px) {
-  .ed-layout {
-    padding: 48px 32px 80px;
-    grid-template-columns: 240px minmax(0, 1fr) 240px;
-    gap: 48px;
-  }
 }
 @media (max-width: 1200px) {
   .ed-layout {
@@ -694,17 +698,16 @@ html:has(.ed-page) body {
   font-style: italic;
 }
 
-/* Links */
+/* Links: no underline; the accent at semibold sets a link apart from the
+   words around it, and it turns to ink as it is pointed at. (2026-12-09:
+   the accent underline was dropped, nothing on the site is underlined.) */
 .editorial-prose a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  color: var(--accent);
+  font-weight: 600;
   transition: all 0.15s;
 }
 .editorial-prose a:hover {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* ── Headings ── */
@@ -971,9 +974,10 @@ html:has(.ed-page) body {
   background: var(--paper);
   padding: 22px 20px;
 }
+/* 2026-12-09: a third smaller (was 48px). */
 .editorial-prose .stat-num {
   font-family: var(--serif);
-  font-size: 48px;
+  font-size: 32px;
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1521,15 +1525,16 @@ html:has(.ed-page) body {
   color: var(--accent);
   font-weight: 600;
 }
+/* Each entry is a link and nothing else, so no line under it: semibold,
+   the accent as it is pointed at. */
 .ed-kt-list li a {
   color: var(--ink-2);
+  font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px dotted var(--rule);
   transition: all 0.15s;
 }
 .ed-kt-list li a:hover {
   color: var(--accent);
-  border-bottom-color: var(--accent);
 }
 
 /* ════════════════════════════════════
@@ -1591,9 +1596,11 @@ html:has(.ed-page) body {
   align-items: baseline;
   margin-bottom: 32px;
 }
+/* The site's band heading size (2026-12-09: was 42px at every width). */
 .ed-read-next-title {
   font-family: var(--serif);
-  font-size: 42px;
+  font-size: var(--be-h2);
+  line-height: 1.1;
   font-weight: 400;
   letter-spacing: -0.02em;
   margin: 0;
@@ -1727,16 +1734,14 @@ html:has(.ed-page) body {
   color: var(--ink-muted);
   margin: 0;
 }
+/* A link in the line: the accent at semibold, no underline; ink as it is
+   pointed at. */
 .ed-jobs-cta-link {
-  color: var(--ink);
+  color: var(--accent);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 .ed-jobs-cta-link:hover {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* ════════════════════════════════════

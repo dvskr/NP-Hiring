@@ -793,8 +793,9 @@ export default async function CategoryLandingPage({ slug, page }: CategoryLandin
             {answer && <AnswerFirst answer={answer} facts={facts} reviewedLabel="Role overview reviewed" />}
 
             {/* JOB LISTINGS: the grid, the LAND-L7 block below the index floor,
-                and a sidebar holding the page's one alert CTA. */}
-            <div id="listings" style={{ maxWidth: '1440px', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
+                and a sidebar holding the page's one alert CTA, in the site's
+                band width (2026-12-09: sections keep a reading width). */}
+            <div id="listings" style={{ maxWidth: 'var(--be-band-max)', margin: '0 auto', padding: '32px 24px', scrollMarginTop: '80px' }}>
                 <div className="grid lg:grid-cols-4 gap-8">
                     <div className="lg:col-span-3">
                         {/* The psych editions of the guides store (owner

@@ -78,8 +78,10 @@ export const labelStyle: CSSProperties = {
 };
 
 /**
- * Rules for the widgets themselves: control focus ring, source-link hover, and
- * the two-column control grid's mobile collapse.
+ * Rules for the widgets themselves: the control focus ring and the
+ * two-column control grid's mobile collapse. A source link (.tool-link) is
+ * never underlined, at rest or under the pointer (owner, 2026-12-09): each
+ * one is set in its link colour at a weight of 600 or more.
  *
  * OWNED BY THE COMPONENTS, NOT THE PAGE. Every tool widget renders
  * <ToolStyles /> so this travels with it.
@@ -98,14 +100,6 @@ export const TOOL_CONTROL_CSS = `
   .tool-control:focus {
     border-color: #BE185D !important;
     background-color: #FFFFFF !important;
-  }
-  .tool-link {
-    text-decoration: underline;
-    text-decoration-color: rgba(157, 23, 77, 0.35);
-    text-underline-offset: 3px;
-  }
-  .tool-link:hover {
-    text-decoration-color: #BE185D;
   }
   @media (max-width: 860px) {
     .tool-two-col { grid-template-columns: 1fr !important; }

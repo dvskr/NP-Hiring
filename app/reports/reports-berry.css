@@ -3,11 +3,10 @@
    The parts they share with the salary pages (the band box, the grounds,
    the headings, the figure row, the method list, the links and buttons)
    are in ../salary-guide/salary-berry.css. This file holds what the reports
-   add: the hero and its wall of palette shapes (a lifted picture or the
-   page's own icon, beside a bar chart drawn in shapes, the reports' mark),
+   add: the hero and its one arch (a lifted picture or the page's own icon),
    the lead story beside a ruled column, the report sheet and its sections,
-   the ruled tables, the bar lists, the rings and the quotes. Static CSS
-   only.
+   the ruled tables, the bar lists, the rings and the quotes, and the sizes
+   the reports give the shared headings and figures. Static CSS only.
 
    Contrast (measured): #4E3440 on white 11.1, on blush 9.2, on leaf tint
    9.3, on apricot 8.6; #6B4655 on white 8.0, on cream 7.6, on blush 6.6, on
@@ -16,154 +15,109 @@
 
 .rpx-page { background: #FFF8F2; }
 
-/* ── The hero: the crumbs, the words at the left, a wall of palette shapes
-   at the right. A picture settles from a slight zoom while its frame holds
-   still (Motion Library page-image-settle); the shapes pop in after it and
-   the wall's bars grow from their foot (cards-bars). The main column
-   already clears the fixed header, so the hero starts close under it. ── */
+/* ── The hero: the crumbs, then the words at the left and one arch at the
+   right, a lifted picture or the page's own icon on a palette ground. The
+   row may run to the hero width; the crumbs and the words keep the bands'
+   left edge (--be-hero-inset). A picture settles from a slight zoom while
+   its frame holds still (Motion Library page-image-settle). The main
+   column already clears the fixed header, so the hero starts close under
+   it. (2026-12-09: the round, the pill and the bar mark beside the arch
+   were dropped so the words get the room.) ── */
 .rpx-hero {
     box-sizing: border-box;
     background: #FFF8F2;
-    padding: clamp(4px, 0.8vw, 14px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    padding: clamp(4px, 0.8vw, 14px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
     overflow-x: clip;
 }
 /* The shared crumbs read their colours from two theme variables. */
 .rpx-crumbs {
     --text-tertiary: #6B4655;
     --text-primary: #3A1626;
-    margin-bottom: clamp(18px, 2.6vw, 38px);
+    box-sizing: border-box;
+    max-width: var(--be-band-max);
+    margin: 0 auto clamp(18px, 2.6vw, 38px);
 }
 .rpx-hero-grid {
+    max-width: var(--be-hero-max);
+    margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 40px clamp(32px, 4.4vw, 80px);
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
 .rpx-hero-words {
-    flex: 1.3 1 520px;
+    flex: 1 1 560px;
     min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
 }
-/* A report whose H1 is its full title runs a size below the hub's. */
-.rpx-h1-long {
-    max-width: 15em;
-    font-size: clamp(38px, 4.1vw, 68px);
+.rpx-hero .slr-h1 {
+    max-width: 13em;
+    font-size: var(--be-hero-h1);
     line-height: 1.04;
+    letter-spacing: -0.015em;
+}
+/* A report whose H1 is its full title runs a step below the hub's. */
+.rpx-hero .rpx-h1-long {
+    max-width: 15em;
+    font-size: calc(var(--be-hero-h1) * 0.86);
 }
 .rpx-lead {
-    margin: 26px 0 0;
-    max-width: 40em;
-    font-size: clamp(16.5px, 1.2vw, 19px);
-    line-height: 1.62;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 .rpx-dateline {
-    margin: 22px 0 0;
+    margin: clamp(18px, 1.6vw, 24px) 0 0;
     max-width: 46em;
     font-size: 14.5px;
     line-height: 1.6;
     color: #6B4655;
 }
-/* The key figures under the hero's words: hairline columns that rise in
-   turn as the page opens (page-stagger). */
-.rpx-hero .rpx-figs { margin-top: clamp(44px, 4.6vw, 72px); }
+/* The key figures under the hero's row (the NP Pay Report), in the band
+   box: hairline columns that rise in turn as the page opens
+   (page-stagger). */
+.rpx-hero .rpx-figs {
+    box-sizing: border-box;
+    max-width: var(--be-band-max);
+    margin: clamp(40px, 4vw, 64px) auto 0;
+}
 .rpx-fig-sub {
     font-size: 13.5px;
     line-height: 1.5;
     color: #6B4655;
 }
-/* A report's figures run a size below the salary guide's, each named in plum. */
-.rpx-figs .slr-fig-value { font-size: clamp(36px, 3.6vw, 60px); }
+/* A report's figures run well below the salary guide's, under the band
+   headings' size; in the hero each is named in plum. */
+.rpx-page .slr-fig-value { font-size: clamp(28px, 2.6vw, 40px); }
 .rpx-figs .slr-fig-label { font-weight: 600; color: #3A1626; }
 
-.rpx-wall {
-    flex: 1 1 360px;
-    min-width: 0;
-    max-width: 540px;
-    aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1vw, 16px);
-}
-.rpx-wall > * { position: relative; overflow: hidden; }
-/* Two columns wide and the whole wall tall: half its width is a third of
-   its height, so the vertical radius is 32.9% (the gaps included). */
+/* The hero's one picture frame: four by five with a half circle on top, on
+   its own palette ground. A painting covers it; a drawn icon stands in the
+   site's emblem (.be-arch-emblem, app/globals.css), centred on two white
+   rings, which sizes and places it. (2026-12-09: an icon alone near the
+   arch's foot read as an empty panel.) */
 .rpx-arch {
-    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    display: block;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
 }
 .rpx-arch img { object-fit: cover; object-position: center bottom; }
-.rpx-arch > .bi { width: 60%; height: auto; }
-.rpx-disc {
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.rpx-disc > .bi { width: 58%; height: 58%; }
-.rpx-round {
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.rpx-round > .bi { width: 62%; height: 62%; }
-.rpx-pill { margin: 15% 0; border-radius: 9999px; }
-/* The reports' mark: a bar chart of three palette bars on a white tile. */
-.rpx-bars {
-    box-sizing: border-box;
-    border-radius: 30px;
-    background: #FFFFFF;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 10%;
-    padding: 26% 16% 16%;
-}
-.rpx-bars > span {
-    flex: 1 1 0;
-    min-width: 0;
-    border-radius: 9999px;
-    transform-origin: 50% 100%;
-}
-.rpx-bars > span:nth-child(1) { height: 46%; background: #FFDCC6; }
-.rpx-bars > span:nth-child(2) { height: 100%; background: #B8185F; }
-.rpx-bars > span:nth-child(3) { height: 70%; background: #23704E; }
 .rpx-mat-apricot { background: #FFDCC6; --bi-wash: #FFFFFF; }
 .rpx-mat-blush { background: #FBE3EC; --bi-wash: #FFFFFF; }
 .rpx-mat-leaf { background: #DCEFE3; --bi-wash: #FFFFFF; }
 
-/* A: the picture's arch at the left; a round and the bars at the right. */
-.rpx-wall-a > .rpx-arch { grid-area: 1 / 1 / 4 / 3; }
-.rpx-wall-a > .rpx-round { grid-area: 1 / 3 / 2 / 4; }
-.rpx-wall-a > .rpx-bars { grid-area: 2 / 3 / 4 / 4; }
-/* B: the bars and a round at the left; the arch at the right. */
-.rpx-wall-b > .rpx-bars { grid-area: 1 / 1 / 3 / 2; }
-.rpx-wall-b > .rpx-round { grid-area: 3 / 1 / 4 / 2; }
-.rpx-wall-b > .rpx-arch { grid-area: 1 / 2 / 4 / 4; }
-/* C: the page's icon in a disc, the bars, a pill and a round. */
-.rpx-wall-c > .rpx-disc { grid-area: 1 / 1 / 3 / 3; }
-.rpx-wall-c > .rpx-bars { grid-area: 1 / 3 / 3 / 4; }
-.rpx-wall-c > .rpx-pill { grid-area: 3 / 1 / 4 / 3; }
-.rpx-wall-c > .rpx-round { grid-area: 3 / 3 / 4 / 4; }
-/* D: the arch at the left; the bars and a round at the right. */
-.rpx-wall-d > .rpx-arch { grid-area: 1 / 1 / 4 / 3; }
-.rpx-wall-d > .rpx-bars { grid-area: 1 / 3 / 3 / 4; }
-.rpx-wall-d > .rpx-round { grid-area: 3 / 3 / 4 / 4; }
-
 @media (prefers-reduced-motion: no-preference) {
-    .rpx-arch img,
-    .rpx-arch > .bi,
-    .rpx-disc > .bi { animation: rpx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .rpx-round, .rpx-pill { animation: rpx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .rpx-round { animation-delay: 0.18s; }
-    .rpx-pill { animation-delay: 0.3s; }
-    .rpx-bars > span { animation: rpx-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .rpx-bars > span:nth-child(1) { animation-delay: 0.3s; }
-    .rpx-bars > span:nth-child(2) { animation-delay: 0.42s; }
-    .rpx-bars > span:nth-child(3) { animation-delay: 0.54s; }
+    .rpx-arch img { animation: rpx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .rpx-figs > .slr-fig { animation: rpx-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .rpx-figs > .slr-fig:nth-child(2) { animation-delay: 0.08s; }
     .rpx-figs > .slr-fig:nth-child(3) { animation-delay: 0.16s; }
@@ -177,33 +131,28 @@
     from { transform: scale(1.07); }
     to { transform: scale(1); }
 }
-@keyframes rpx-pop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
-}
-@keyframes rpx-grow {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-}
 
 /* ── The reports (hub), after a magazine front page: the current edition as
-   the lead story at the left, the other reports in a ruled column at the
-   right. They rise in turn as the band arrives (page-stagger); the lead
-   story lifts and its icon grows a little under the pointer
-   (tiles-lift-zoom). ── */
+   the lead story across the top, the other reports in ruled rows under it.
+   They rise in turn as the band arrives (page-stagger); the lead story
+   lifts and its icon grows a little under the pointer (tiles-lift-zoom). ── */
 .rpx-shelf {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(32px, 5vw, 96px);
 }
 .rpx-shelf > li { min-width: 0; }
-/* The lead story stands beside the two reports of the column. */
-.rpx-shelf > li:first-child { grid-column: 1; grid-row: 1 / span 2; }
-.rpx-shelf > li:not(:first-child) { grid-column: 2; border-top: 1px solid #EADBD3; }
-.rpx-shelf > li:last-child:not(:first-child) { border-bottom: 1px solid #EADBD3; }
+/* The lead story runs one row across the top (2026-12-09): standing two rows
+   tall beside the column it left a pink panel empty between its icon and
+   its words. */
+.rpx-shelf > li:first-child { grid-column: 1 / -1; margin-bottom: clamp(20px, 2.4vw, 36px); }
+/* Every row is ruled on top and only the last row underneath, so a fourth or
+   fifth report never stacks two rules into one thick line. */
+.rpx-shelf > li:not(:first-child) { border-top: 1px solid #EADBD3; }
+.rpx-shelf > li:not(:first-child):nth-last-child(-n+2) { border-bottom: 1px solid #EADBD3; }
 
 .rpx-story {
     box-sizing: border-box;
@@ -221,11 +170,13 @@
 }
 .rpx-story:hover { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(184, 24, 95, 0.14); }
 .rpx-story:focus-visible { outline: 3px solid #B8185F; outline-offset: 4px; }
+/* The lead story's icon on a white round (2026-12-09: a size down, its
+   icon at most 64px). */
 .rpx-story-mat {
     flex: 0 0 auto;
-    width: clamp(96px, 9vw, 132px);
-    height: clamp(96px, 9vw, 132px);
-    margin-bottom: clamp(18px, 3vw, 56px);
+    width: clamp(80px, 6vw, 96px);
+    height: clamp(80px, 6vw, 96px);
+    margin-bottom: clamp(16px, 2vw, 32px);
     border-radius: 50%;
     background: #FFFFFF;
     display: flex;
@@ -239,8 +190,8 @@
     margin: auto 0 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(34px, 3.4vw, 56px);
-    line-height: 1.04;
+    font-size: clamp(26px, 2.3vw, 38px);
+    line-height: 1.08;
     letter-spacing: -0.02em;
     color: #3A1626;
     text-wrap: balance;
@@ -253,6 +204,22 @@
     color: #4E3440;
 }
 .rpx-story-go { margin-top: 8px; }
+/* From 1024px the lead story reads in one row: its icon, its words, its button. */
+@media (min-width: 1024px) {
+    .rpx-story {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "mat title go"
+            "mat desc go";
+        align-items: center;
+        gap: 10px clamp(24px, 3vw, 48px);
+    }
+    .rpx-story-mat { grid-area: mat; margin-bottom: 0; }
+    .rpx-story-title { grid-area: title; margin: 0; align-self: end; }
+    .rpx-story-desc { grid-area: desc; align-self: start; }
+    .rpx-story-go { grid-area: go; margin-top: 0; }
+}
 .rpx-story:hover .rpx-story-go { background: #9C134F; }
 .rpx-story:hover .slr-btn-arrow { transform: translate(2px, -2px); }
 
@@ -305,15 +272,19 @@
     font-weight: 700;
     color: #B8185F;
 }
-/* From 1024 to 1279px the column beside the lead story is narrow (about
-   375px at 1024), and an icon and an arrow beside the words left them about
-   210px. There a report's icon sits above its words, as the lead story's
-   does, and the arrow steps out as it does on a phone: the "Read the report"
-   line still says where the row leads. */
+/* From 1024 to 1279px each of the two reports under the lead story is
+   narrow (about 440px at 1024), and an icon and an arrow beside the words
+   left them too little. There a report's icon sits above its words and the
+   arrow steps out as it does on a phone: the "Read the report" line still
+   says where the row leads. */
 @media (min-width: 1024px) and (max-width: 1279px) {
     .rpx-row { grid-template-columns: minmax(0, 1fr); }
     .rpx-row > .slr-go { display: none; }
 }
+
+/* A band heading on a report page takes the shared H2 size (2026-12-09:
+   the salary guide's band heading read too big here). */
+.rpx-page .slr-h2 { font-size: var(--be-h2); line-height: 1.1; }
 
 /* ── A split band: its heading and icon at the left, its words at the
    right (the hub's small-sample method). ── */
@@ -334,10 +305,10 @@
 }
 .rpx-prose > p:last-child { margin-bottom: 0; }
 .rpx-prose > .rpx-snapshot {
-    margin: 26px 0;
+    margin: 24px 0;
     font-family: var(--font-heading);
-    font-size: clamp(22px, 1.9vw, 28px);
-    line-height: 1.3;
+    font-size: clamp(19px, 1.5vw, 23px);
+    line-height: 1.35;
     color: #3A1626;
 }
 .rpx-prose > .rpx-small { font-size: 14.5px; color: #6B4655; }
@@ -376,8 +347,8 @@
     margin: 8px 0 18px;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(28px, 2.6vw, 42px);
-    line-height: 1.08;
+    font-size: var(--be-h2);
+    line-height: 1.1;
     letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
@@ -393,14 +364,11 @@
 .rpx-sec-body > .rpx-note:first-child { margin-top: 0; }
 .rpx-sec-body > :last-child { margin-bottom: 0; }
 .rpx-sec-body strong { color: #3A1626; }
-/* A section that leads its own band: a band-size heading and a larger mat. */
-.rpx-loose .rpx-sec-mat { width: 80px; height: 80px; margin-right: 14px; }
-.rpx-loose .rpx-sec-h2 {
-    margin: 6px 0 22px;
-    font-size: clamp(34px, 3.8vw, 58px);
-    line-height: 1.03;
-    letter-spacing: -0.02em;
-}
+/* A section that leads its own band: a little more room round its heading
+   and a step larger mat; the heading keeps the shared H2 size (2026-12-09:
+   it ran larger than every other band heading). */
+.rpx-loose .rpx-sec-mat { width: 72px; height: 72px; margin-right: 14px; }
+.rpx-loose .rpx-sec-h2 { margin: 6px 0 22px; }
 .rpx-loose .rpx-sec-body { font-size: 17px; }
 .rpx-loose .rpx-sec-body > p { max-width: 68ch; }
 /* A band-wide section: its heading in a left column, its words at the right
@@ -525,15 +493,22 @@
     color: #6B4655;
 }
 .rpx-table .rpx-row-lead th { color: #B8185F; }
+/* A link in a table reads in berry at weight 600, with no underline
+   (2026-12-09). A scope's name is set in the serif, which has one weight,
+   so a linked name also carries a small arrow, kept out of what a screen
+   reader says: a name with a page of its own is told apart from one
+   without by more than its colour. */
 .rpx-table a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: #E2A9C1;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    color: #B8185F;
+    font-weight: 600;
+    transition: color 0.15s ease;
 }
-.rpx-table a:hover { color: #B8185F; text-decoration-color: currentColor; }
+.rpx-table a:hover { color: #9C134F; }
+.rpx-table tbody th a::after {
+    content: '\2009\2197' / '';
+    font-family: var(--font-geist-sans);
+    font-size: 0.8em;
+}
 .rpx-table a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 
 /* ── Bar lists: a count per row and its bar, which grows from its start as
@@ -635,20 +610,22 @@
 .rpx-ring-label { font-size: 15.5px; font-weight: 700; color: #3A1626; }
 .rpx-ring-sub { font-size: 13.5px; color: #6B4655; }
 
-/* ── A share stated in a sentence, its figure set large at the start ── */
+/* ── A share stated in a sentence, its figure set large at the start (a
+   third smaller since 2026-12-09) ── */
 .rpx-dropcap { display: flow-root; }
 .rpx-dropcap .rpx-dropnum {
     float: left;
-    margin: 4px 16px 0 0;
+    margin: 4px 14px 0 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(54px, 6vw, 84px);
+    font-size: clamp(40px, 4vw, 56px);
     line-height: 0.84;
     letter-spacing: -0.03em;
     color: #B8185F;
 }
 
-/* ── The live rate: its figure in berry, its sentence beside it ── */
+/* ── The live rate: its figure in berry, its sentence beside it (the
+   figure a third smaller since 2026-12-09) ── */
 .rpx-rate {
     display: flex;
     flex-wrap: wrap;
@@ -660,7 +637,7 @@
 }
 .rpx-rate-value {
     font-family: var(--font-heading);
-    font-size: clamp(64px, 8vw, 120px);
+    font-size: clamp(44px, 5.2vw, 80px);
     line-height: 0.9;
     letter-spacing: -0.03em;
     color: #B8185F;
@@ -695,7 +672,7 @@
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(21px, 1.8vw, 27px);
+    font-size: clamp(18px, 1.4vw, 21px);
     line-height: 1.32;
     color: #3A1626;
 }
@@ -721,7 +698,9 @@
 }
 .rpx-list strong { color: #3A1626; }
 
-/* ── Related pages: ruled rows, each page's name in the serif ── */
+/* ── Related pages: ruled rows, each page's name in the serif and in
+   berry, its note after it in the smaller sans (no underline,
+   2026-12-09) ── */
 .rpx-related {
     list-style: none;
     margin: 0;
@@ -739,14 +718,10 @@
     font-family: var(--font-heading);
     font-size: 19px;
     line-height: 1.3;
-    color: #3A1626;
-    text-decoration: underline;
-    text-decoration-color: #E2A9C1;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    color: #B8185F;
+    transition: color 0.15s ease;
 }
-.rpx-related a:hover { color: #B8185F; text-decoration-color: currentColor; }
+.rpx-related a:hover { color: #9C134F; }
 .rpx-related a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 
 /* ── The citation card: the copy box on leaf tint ── */
@@ -769,10 +744,10 @@
 
 /* ── Narrower screens ── */
 @media (max-width: 1023px) {
-    .rpx-wall { max-width: 460px; margin: 0 auto; }
+    .rpx-arch { margin: 0 auto; }
     .rpx-shelf { grid-template-columns: minmax(0, 1fr); }
-    .rpx-shelf > li:first-child { grid-row: auto; margin-bottom: 28px; }
-    .rpx-shelf > li:not(:first-child) { grid-column: 1; }
+    .rpx-shelf > li:first-child { margin-bottom: 28px; }
+    .rpx-shelf > li:not(:first-child):not(:last-child) { border-bottom: 0; }
     .rpx-split,
     .rpx-pair,
     .rpx-close { grid-template-columns: minmax(0, 1fr); }
@@ -784,7 +759,7 @@
 }
 @media (max-width: 760px) {
     .rpx-hero-words { flex-basis: 100%; }
-    .rpx-wall { flex-basis: 100%; max-width: 340px; }
+    .rpx-arch { width: min(100%, 340px); }
     .rpx-story { border-radius: 30px; }
     .rpx-row { grid-template-columns: auto minmax(0, 1fr); }
     .rpx-row > .slr-go { display: none; }
@@ -793,7 +768,6 @@
     .rpx-sec-mat,
     .rpx-loose .rpx-sec-mat { width: 52px; height: 52px; margin-right: 0; }
     .rpx-sec-h2 { font-size: 26px; }
-    .rpx-loose .rpx-sec-h2 { font-size: 30px; }
     .rpx-boxed { padding: 4px 16px 2px; border-radius: 22px; }
     .rpx-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
     .rpx-bar-track { grid-column: 1 / -1; grid-row: 2; }
@@ -843,6 +817,5 @@
 
 /* ── Print: every part at rest ── */
 @media print {
-    .rpx-arch img, .rpx-arch > .bi, .rpx-disc > .bi,
-    .rpx-round, .rpx-pill, .rpx-bars > span, .rpx-figs > .slr-fig { animation: none; }
+    .rpx-arch img, .rpx-figs > .slr-fig { animation: none; }
 }

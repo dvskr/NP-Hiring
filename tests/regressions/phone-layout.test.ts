@@ -350,11 +350,20 @@ describe('style attribute selectors', () => {
 });
 
 describe('the category hero, the job card and the PDF form on a phone', () => {
-    it('stacks the hero numbers over the description and gives each button its own row', () => {
-        const phone = phoneBlockAfter(readCode('components/CategoryHero.tsx'), '.cath5-deck { justify-self: start; }');
-        expect(phone).toMatch(/\.cath5-footer-left \{ grid-template-columns: minmax\(0, 1fr\);/);
+    it('runs the hero description the full width under the headline and gives each button its own row', () => {
+        const hero = readCode('components/CategoryHero.tsx');
+        const phone = phoneBlockAfter(hero, '.cath5-deck {');
+        expect(phone).toMatch(/\.cath5-copy \{ flex-basis: 100%; \}/);
+        expect(phone).toMatch(/\.cath5-deck \{ max-width: none;/);
         expect(phone).toMatch(/\.cath5-ctas \{ flex-direction: column;/);
         expect(phone).toMatch(/\.cath5-ctas > a \{[^}]*white-space: nowrap;/);
+        // At every width the description comes first under the H1, then the
+        // buttons, then the numbers (2026-12-09: the numbers no longer sit
+        // beside the description).
+        const order = ['<h1 className=', '<p className="cath5-deck">', '<div className="cath5-ctas">', '<div className="cath5-stats">']
+            .map((tag) => hero.indexOf(tag));
+        expect(order.every((at) => at > -1), 'every part renders').toBe(true);
+        expect([...order].sort((a, b) => a - b)).toEqual(order);
     });
 
     it('never breaks a job card button label in two: the buttons wrap under the date', () => {

@@ -8,35 +8,43 @@
    parts every salary and report page shares are in salary-berry.css.
    Static CSS only. */
 
-/* ── 1. Hero: words left, a wall of palette shapes right (the home wall,
-   mirrored: the arch holds the picture, the small shapes stand before it).
-   The arch picture settles from a slight zoom while its frame holds still
-   (Motion Library page-image-settle); it is the LCP picture, so it is never
-   hidden. ── */
+/* ── 1. Hero: the words at the left and one tall arch at the right that
+   holds the page's scene, as on the trust pages (components/trust/
+   TrustHero.tsx). The words keep the bands' left edge (--be-hero-inset);
+   only the arch reaches out, to --be-hero-max. The scene settles from a
+   slight zoom while its frame holds still (Motion Library
+   page-image-settle); it is the LCP picture, so it is never hidden.
+   (2026-12-09: the round window, dot and leaf petal beside the arch were
+   dropped so the words get the room.) ── */
 .sgx-hero {
     box-sizing: border-box;
     background: #FFF8F2;
-    padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) clamp(52px, 5vw, 84px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
     overflow-x: clip;
 }
 .sgx-hero-grid {
+    max-width: var(--be-hero-max);
+    margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 40px clamp(32px, 4.4vw, 80px);
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
 .sgx-hero-words {
-    flex: 1.25 1 520px;
+    flex: 1 1 560px;
     min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
 }
 .sgx-lead {
-    margin: 26px 0 0;
-    max-width: 37em;
-    font-size: clamp(16.5px, 1.2vw, 19px);
-    line-height: 1.62;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 .sgx-reviewed {
@@ -48,65 +56,34 @@
 /* The shared byline sets a grey that reads 3.97 to 1 on cream; on this
    page it takes the muted plum (7.6 to 1). */
 .sgx-byline > p { color: #6B4655 !important; }
-.sgx-wall {
-    flex: 1 1 380px;
-    min-width: 0;
-    max-width: 620px;
-    aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1vw, 16px);
-}
-.sgx-wall > * { position: relative; overflow: hidden; }
-/* Two columns wide and the whole wall tall: half its width is a third of
-   its height, so the vertical radius is 32.9% (the gaps included). */
+/* The arch: four by five, a half circle on top and small corners below
+   (half its width is two fifths of its height). */
 .sgx-arch {
-    grid-area: 1 / 2 / 4 / 4;
-    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FFDCC6;
 }
 .sgx-arch img { object-fit: cover; object-position: center bottom; }
-.sgx-round {
-    grid-area: 1 / 1 / 2 / 2;
-    border-radius: 50%;
-    background: #FBE3EC;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    --bi-wash: #FFFFFF;
-}
-.sgx-round .bi { width: 64%; height: 64%; }
-.sgx-dot {
-    grid-area: 2 / 1 / 3 / 2;
-    border-radius: 50%;
-    background: #B8185F;
-}
-.sgx-leaf {
-    grid-area: 3 / 1 / 4 / 2;
-    border-radius: 30px 100% 30px 30px;
-    background: #23704E;
-}
 @media (prefers-reduced-motion: no-preference) {
     .sgx-arch img { animation: sgx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .sgx-round, .sgx-dot, .sgx-leaf { animation: sgx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .sgx-round { animation-delay: 0.18s; }
-    .sgx-dot { animation-delay: 0.3s; }
-    .sgx-leaf { animation-delay: 0.42s; }
 }
 @keyframes sgx-settle {
     from { transform: scale(1.07); }
     to { transform: scale(1); }
 }
-@keyframes sgx-pop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
-}
-/* The headline figures: big numerals on hairline columns under the hero
-   (the stats row of the hexa reference). */
+/* The headline figures: serif numerals on hairline columns under the hero
+   (the stats row of the hexa reference), in the bands' reading box. */
 .sgx-figs {
-    margin-top: clamp(40px, 4.4vw, 68px);
-    padding-top: clamp(24px, 2.4vw, 36px);
+    box-sizing: border-box;
+    max-width: var(--be-band-max);
+    margin: clamp(40px, 4vw, 60px) auto 0;
+    padding-top: clamp(22px, 2.2vw, 32px);
     border-top: 1px solid #EADBD3;
 }
 /* Four figures: where a row cannot hold all four (up to 860px) they sit two
@@ -169,7 +146,7 @@
 }
 .sgx-key-value {
     font-family: var(--font-heading);
-    font-size: clamp(30px, 2.6vw, 40px);
+    font-size: clamp(24px, 2vw, 30px);
     line-height: 1.04;
     color: #3A1626;
 }
@@ -194,12 +171,13 @@
     background: #FFFFFF;
     --bi-wash: #FBE3EC;
 }
+/* A card's heading: a step under the band headings (--be-h2). */
 .sgx-card-h2 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(28px, 2.6vw, 40px);
-    line-height: 1.08;
+    font-size: clamp(23px, 1.9vw, 30px);
+    line-height: 1.12;
     letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
@@ -299,7 +277,7 @@
 .sgx-stage {
     flex: 0 0 auto;
     position: relative;
-    width: clamp(220px, 21vw, 330px);
+    width: clamp(200px, 17vw, 260px);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: #FBE3EC;
@@ -340,8 +318,8 @@
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(30px, 3vw, 46px);
-    line-height: 1.06;
+    font-size: var(--be-h2);
+    line-height: 1.1;
     letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
@@ -354,7 +332,7 @@
 }
 .sgx-rank-list > li {
     display: grid;
-    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr);
     column-gap: 14px;
     row-gap: 10px;
     padding: 16px 0 18px;
@@ -363,7 +341,7 @@
 .sgx-rank-num {
     grid-row: 1 / 3;
     font-family: var(--font-heading);
-    font-size: 32px;
+    font-size: 24px;
     line-height: 1;
     color: #9C134F;
 }
@@ -481,12 +459,14 @@
     gap: 40px clamp(36px, 5vw, 96px);
     align-items: start;
 }
+/* The two column headings carry the band, so they take the band heading
+   size (--be-h2). */
 .sgx-spec-h3 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(30px, 3vw, 46px);
-    line-height: 1.06;
+    font-size: var(--be-h2);
+    line-height: 1.1;
     letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
@@ -611,18 +591,19 @@
 }
 .sgx-demand-words { flex: 1 1 560px; min-width: 0; }
 .sgx-demand-answer {
-    margin: 26px 0 0;
-    max-width: 30em;
+    margin: 22px 0 0;
+    max-width: 34em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(22px, 2.1vw, 32px);
-    line-height: 1.36;
+    font-size: clamp(19px, 1.5vw, 22px);
+    line-height: 1.45;
     color: #FFF8F2;
 }
 .sgx-demand-answer strong { font-weight: 400; color: #FFDCC6; }
+/* A 108 pixel mat: the trend drawing (66%, slr-mat) stays under 72 pixels. */
 .sgx-demand-mat {
-    width: clamp(180px, 17vw, 260px);
-    height: clamp(180px, 17vw, 260px);
+    width: 108px;
+    height: 108px;
     background: #FFF8F2;
     --bi-wash: #FFDCC6;
 }
@@ -681,7 +662,7 @@
     color: #3A1626;
     text-wrap: balance;
 }
-.sgx-factor-cell:nth-child(1) .sgx-factor-title { font-size: clamp(28px, 2.6vw, 40px); }
+.sgx-factor-cell:nth-child(1) .sgx-factor-title { font-size: clamp(24px, 2vw, 30px); }
 .sgx-factor-desc {
     margin: 0;
     font-size: 15px;
@@ -709,7 +690,7 @@
 }
 .sgx-bubble {
     position: relative;
-    width: min(100%, 340px);
+    width: min(100%, 260px);
     aspect-ratio: 1 / 1;
     border-radius: 50% 50% 50% 12%;
     background: #FFFFFF;
@@ -743,9 +724,10 @@
     line-height: 1.62;
     color: #6B4655;
 }
-/* Underlined, so the links do not rely on colour alone inside the sentence. */
-.sgx-sources a { color: #4E3440; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.sgx-sources a:hover { color: #B8185F; }
+/* No underline: the links stand apart from the sentence by weight and
+   colour together (600 and berry), never by colour alone. */
+.sgx-sources a { color: #B8185F; font-weight: 600; }
+.sgx-sources a:hover { color: #9C134F; }
 .sgx-related {
     margin: 12px 0 0;
     font-size: 15px;
@@ -805,7 +787,7 @@
 
 /* ── Tablet and phone ── */
 @media (max-width: 1023px) {
-    .sgx-wall { max-width: 520px; margin: 0 auto; }
+    .sgx-arch { margin: 0 auto; }
     .sgx-answer-grid,
     .sgx-calc-grid,
     .sgx-pay-cols,
@@ -822,7 +804,7 @@
     .sgx-factor-cell:nth-child(n+4) { grid-column: span 4; }
     .sgx-factor-cell:nth-child(2) .sgx-factor,
     .sgx-factor-cell:nth-child(3) .sgx-factor { display: flex; }
-    .sgx-bubble { width: min(100%, 260px); }
+    .sgx-bubble { width: min(100%, 220px); }
 }
 /* A tablet (761 to 1023px): each picture sits beside its words, as the
    sister board band sets its picture at this width. The words asked for
@@ -841,11 +823,13 @@
     .sgx-bubble { flex: 0 0 auto; }
 }
 @media (max-width: 760px) {
+    .sgx-hero { padding-top: 24px; }
+    .sgx-hero-grid { gap: 28px; }
     .sgx-hero-words { flex-basis: 100%; }
-    .sgx-wall { flex-basis: 100%; max-width: 420px; }
+    .sgx-arch { width: min(100%, 340px); }
     .sgx-rank-grid { grid-template-columns: minmax(0, 1fr); }
-    .sgx-rank-list > li { grid-template-columns: 34px minmax(0, 1fr); }
-    .sgx-rank-num { font-size: 26px; }
+    .sgx-rank-list > li { grid-template-columns: 30px minmax(0, 1fr); }
+    .sgx-rank-num { font-size: 22px; }
     .sgx-spec-list { columns: 1; }
     .sgx-tiers { grid-template-columns: minmax(0, 1fr); }
     .sgx-factor-cell:nth-child(n) { grid-column: 1 / 13; }
@@ -860,7 +844,7 @@
     .sgx-factor:hover, .sgx-factor:hover .bi { transform: none; }
 }
 
-/* ── Print: pictures and shapes at rest ── */
+/* ── Print: the hero picture at rest ── */
 @media print {
-    .sgx-arch img, .sgx-round, .sgx-dot, .sgx-leaf { animation: none; }
+    .sgx-arch img { animation: none; }
 }

@@ -5,9 +5,10 @@
  * These pins hold the new look:
  *   1. the hero opens with the page's own H1 in Young Serif 400, and no
  *      eyebrow sits above it (owner's rule);
- *   2. the hero picture sits in its frame with nothing laid over it: the
- *      32px frame, or (the employer page, 2026-12-08) a true arch, whose
- *      top corners are half the width tall for the frame's own proportions;
+ *   2. the hero picture sits in its frame with nothing laid over it, and is
+ *      the hero's only picture: the 32px frame, or (the employer page,
+ *      2026-12-08) a true arch, whose top corners are half the width tall
+ *      for the frame's own proportions;
  *   3. every section heading is Young Serif 400, cards and pills are round,
  *      and every link and button the page draws keeps a berry focus ring;
  *   4. none of the sticker look survives: no oxblood, no hard offset shadow,
@@ -82,10 +83,19 @@ describe.each(PAGES)('$page in Berry Editorial', ({ page, sheets, p, frame: shap
             expect(radius).toBe('var(--be-radius-frame)');
         }
         expect(frame.get('overflow')).toBe('hidden');
-        const open = `<div className="${p}-hero__frame">`;
-        expect(tsx.split(open)).toHaveLength(2);
+        // One frame, which may carry attributes (data-phone-hide), holding
+        // one element: the picture.
+        const opens = tsx.match(new RegExp(`<div className="${p}-hero__frame"[^>]*>`, 'g')) ?? [];
+        expect(opens).toHaveLength(1);
+        const open = opens[0] ?? '';
         const inner = tsx.slice(tsx.indexOf(open) + open.length);
         expect(inner.slice(0, inner.indexOf('</div>')).match(/<[A-Za-z]/g)).toHaveLength(1);
+        // That picture is the hero's only one (2026-12-09: the round window
+        // and the petal beside the arch were dropped so the words get the room).
+        const heroAt = tsx.indexOf(`<section className="${p}-hero"`);
+        const hero = tsx.slice(heroAt, tsx.indexOf('</section>', heroAt));
+        expect(hero.match(/<Image\b/g)).toHaveLength(1);
+        expect(hero).not.toMatch(/<BerryIcon\b/);
     });
 
     it('sets its section headings in Young Serif 400 and rounds its cards and pills', () => {

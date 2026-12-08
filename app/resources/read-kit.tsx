@@ -18,64 +18,59 @@ interface SceneArt {
     readonly kind: 'scene';
     readonly src: string;
     readonly alt: string;
-    /** The drawing in the round window beside the arch. */
-    readonly round: BerryIconName;
 }
 
-/** The page's own drawing, large, on a palette mat in the arch. */
+/** The page's own drawing, centred on two white rings in the arch. */
 interface IconArt {
     readonly kind: 'icon';
     readonly icon: BerryIconName;
-    readonly round: BerryIconName;
 }
 
-/** Three state islands in round windows. Decoration beside the words, so no alt text. */
+/** A state island in the arch. Decoration beside the words, so no alt text. */
 interface IslandArt {
-    readonly kind: 'islands';
-    readonly islands: readonly [string, string, string];
+    readonly kind: 'island';
+    readonly src: string;
 }
 
-export type WallArt = SceneArt | IconArt | IslandArt;
+export type HeroArt = SceneArt | IconArt | IslandArt;
 
 /** The arch's ground. */
-export type WallTone = 'apricot' | 'blush' | 'leaf';
+export type ArchTone = 'apricot' | 'blush' | 'leaf';
 
-const ARCH_SIZES = '(max-width: 760px) 200px, (max-width: 1023px) 270px, 360px';
-const ISLAND_SIZES = ['(max-width: 760px) 190px, (max-width: 1023px) 260px, 350px', '(max-width: 760px) 140px, (max-width: 1023px) 190px, 250px', '(max-width: 760px) 100px, (max-width: 1023px) 130px, 180px'] as const;
+/* A square picture is shown whole in the four by five arch, so it is drawn at
+   nearly the arch's width (--be-arch-w, 300 to 480 pixels; 340 at most on a
+   phone). Each hint is above that width, so the browser never fetches a copy
+   smaller than it paints; quality 90 keeps the washes and pen lines crisp. */
+const ARCH_SIZES = '(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
+const ARCH_QUALITY = 90;
 
-const ARCH_TONE: Record<WallTone, string> = { apricot: 'rl-arch', blush: 'rl-arch is-blush', leaf: 'rl-arch is-leaf' };
-const ROUND_TONE: Record<WallTone, string> = { apricot: 'rl-round rl-mat', blush: 'rl-round rl-mat is-apricot', leaf: 'rl-round rl-mat is-apricot' };
+const ARCH_TONE: Record<ArchTone, string> = { apricot: 'rl-arch', blush: 'rl-arch is-blush', leaf: 'rl-arch is-leaf' };
 
-/** The shape wall beside the hero's words: an arch, a round window, a berry dot and a leaf petal. */
-export function HeroWall({ art, tone = 'apricot' }: { art: WallArt; tone?: WallTone }) {
-    if (art.kind === 'islands') {
-        const [a, b, c] = art.islands;
+/**
+ * The hero's one picture beside the words: an arch holding the page's scene,
+ * its drawing on two white rings, or a state island. (2026-12-09: the round
+ * window, dot, leaf petal and two smaller islands that stood beside it were
+ * dropped, so the words get the room.)
+ */
+export function HeroArch({ art, tone = 'apricot' }: { art: HeroArt; tone?: ArchTone }) {
+    if (art.kind === 'icon') {
         return (
-            <div className="rl-wall" aria-hidden="true">
-                <div className="rl-isle rl-isle-a"><Image src={a} alt="" fill priority sizes={ISLAND_SIZES[0]} /></div>
-                <div className="rl-isle rl-isle-b"><Image src={b} alt="" fill sizes={ISLAND_SIZES[1]} /></div>
-                <div className="rl-isle rl-isle-c"><Image src={c} alt="" fill sizes={ISLAND_SIZES[2]} /></div>
-                <div className="rl-isle-dot" />
+            <div className={ARCH_TONE[tone]} aria-hidden="true">
+                {/* The site's one icon hero look (app/globals.css): the drawing at its own size on two white rings. */}
+                <span className="be-arch-emblem"><BerryIcon name={art.icon} size={120} /></span>
+            </div>
+        );
+    }
+    if (art.kind === 'island') {
+        return (
+            <div className={ARCH_TONE[tone]} aria-hidden="true">
+                <Image src={art.src} alt="" fill priority sizes={ARCH_SIZES} quality={ARCH_QUALITY} />
             </div>
         );
     }
     return (
-        <div className="rl-wall">
-            {art.kind === 'scene' ? (
-                <div className={ARCH_TONE[tone]}>
-                    <Image src={art.src} alt={art.alt} fill priority sizes={ARCH_SIZES} />
-                </div>
-            ) : (
-                <div className={`${ARCH_TONE[tone]} rl-mat`} aria-hidden="true">
-                    {/* The drawings are made for 40 to 120px, so the arch holds a white plate and the drawing at its own size. */}
-                    <span className="rl-plate"><BerryIcon name={art.icon} size={120} /></span>
-                </div>
-            )}
-            <div className={ROUND_TONE[tone]} aria-hidden="true">
-                <BerryIcon name={art.round} size={104} />
-            </div>
-            <div className="rl-dot" aria-hidden="true" />
-            <div className="rl-leaf" aria-hidden="true" />
+        <div className={ARCH_TONE[tone]}>
+            <Image src={art.src} alt={art.alt} fill priority sizes={ARCH_SIZES} quality={ARCH_QUALITY} />
         </div>
     );
 }

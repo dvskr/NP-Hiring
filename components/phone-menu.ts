@@ -187,7 +187,6 @@ export const PHONE_MENU_CSS = `
 }
 .phone-menu-small-link:hover {
   color: #B8185F;
-  text-decoration: underline;
 }
 .phone-menu-button:focus-visible,
 .phone-menu-card a:focus-visible,

@@ -161,9 +161,11 @@ const specialtyOgImage = (page: SpecialtySalaryPage): string =>
 
 // ─── Hero picture ───────────────────────────────────────────────────────────
 // The arch holds the specialty's own lifted scene where the site has one,
-// and otherwise a large icon of the site's family on the arch's mat. Each
-// path is written out whole: tests/regressions/berry-pictures.test.ts reads
-// the pictures a page can ask for from its source.
+// and otherwise an icon of the site's family on the shared emblem rings
+// (globals.css .be-arch-emblem) over the arch's leaf tint ground. Each path
+// is written out whole:
+// tests/regressions/berry-pictures.test.ts reads the pictures a page can ask
+// for from its source.
 const SPECIALTY_SCENES: Partial<Record<string, { src: string; alt: string }>> = {
     emergency: {
         src: '/images/berry/scenes/emergency.webp',
@@ -557,12 +559,11 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                 }) }}
             />
 
-            {/* Hero (Berry Editorial): words left; at the right an arch on a
-                leaf tint mat with the specialty's own scene (or its icon),
-                a blush round with the salary icon, a berry dot and a leaf.
+            {/* Hero (Berry Editorial): words left; at the right one tall
+                leaf tint arch with the specialty's own scene (or its icon).
                 No eyebrow above the H1. */}
             <section className="spx-hero">
-                <div className="slr-inner spx-hero-grid">
+                <div className="spx-hero-grid">
                     <div className="spx-hero-words">
                         <h1 className="slr-h1 spx-h1-role">
                             {specialtyHeadingRole(page)} Salary
@@ -582,26 +583,25 @@ export default async function SpecialtySalaryGuidePage({ params }: PageProps) {
                             )}
                         </p>
                     </div>
-                    <div className="spx-wall">
-                        <div className="spx-arch">
-                            {heroScene ? (
-                                // A square scene covering the tall arch is drawn as
-                                // wide as the wall is tall, so it asks for the
-                                // wall's width (specialty-berry.css), not the arch's.
-                                <Image
-                                    src={heroScene.src}
-                                    alt={heroScene.alt}
-                                    fill
-                                    priority
-                                    sizes="(max-width: 440px) calc(100vw - 32px), (max-width: 760px) 400px, (max-width: 1023px) 480px, 400px"
-                                />
-                            ) : (
+                    <div className="spx-arch">
+                        {heroScene ? (
+                            // A square scene covering the four by five arch is
+                            // drawn at the arch's height (1.25 times --be-arch-w,
+                            // or its 340 pixel phone width), so each size hint is
+                            // at or about that height; quality 90 keeps it crisp.
+                            <Image
+                                src={heroScene.src}
+                                alt={heroScene.alt}
+                                fill
+                                priority
+                                sizes="(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                                quality={90}
+                            />
+                        ) : (
+                            <span className="be-arch-emblem" aria-hidden="true">
                                 <BerryIcon name={heroIcon} size={120} />
-                            )}
-                        </div>
-                        <span className="spx-round"><BerryIcon name="salary-benchmark" size={96} /></span>
-                        <span className="spx-dot" />
-                        <span className="spx-leaf" />
+                            </span>
+                        )}
                     </div>
                 </div>
             </section>

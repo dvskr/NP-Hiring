@@ -199,7 +199,7 @@ interface FreeTool {
   chip: string;
 }
 
-/* The order is the layout: the first tool takes the large tile, the last one
+/* The order is the layout: the first tool takes the wide tile, the last one
    the strip across the foot (see the bento rules below). */
 const FREE_TOOLS: readonly FreeTool[] = [
   {
@@ -248,10 +248,13 @@ const FREE_TOOLS: readonly FreeTool[] = [
 
 /* ── Berry Editorial tools band (2026-12-07): a bento on apricot ──
  * Six tiles of different sizes and grounds, each with its own drawing from
- * the site's icon family: one large white tile (the salary calculator), four
- * smaller ones (white, blush, leaf tint, white) and a leaf green strip
- * across the foot (job alerts). A tile lifts on hover, its icon's wash
- * swells and its arrow turns berry.
+ * the site's icon family: a wide white tile (the salary calculator) beside
+ * two small ones (white, blush), two halves under them (leaf tint, white)
+ * and a leaf green strip across the foot (job alerts). A tile lifts on
+ * hover, its icon's wash swells and its arrow turns berry. Drawings are
+ * 64px, the heading is the shared section size (2026-12-09: smaller
+ * drawings and heading; the wide tile is one row tall, as two rows left it
+ * an empty white panel once its drawing shrank).
  *
  * Contrast: #3A1626 and #6B4655 on white, blush and leaf tint are all above
  * 6:1; on the leaf strip cream #FFF8F2 is 5.7:1 and leaf tint #DCEFE3 5.0:1;
@@ -284,9 +287,9 @@ const FREE_TOOLS_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
   }
@@ -329,11 +332,11 @@ const FREE_TOOLS_CSS = `
     gap: clamp(12px, 1.25vw, 18px);
   }
   .ftools-cell { display: flex; min-width: 0; }
-  .ftools-cell:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
-  .ftools-cell:nth-child(2) { grid-column: 6 / 10; }
+  .ftools-cell:nth-child(1) { grid-column: 1 / 7; }
+  .ftools-cell:nth-child(2) { grid-column: 7 / 10; }
   .ftools-cell:nth-child(3) { grid-column: 10 / 13; }
-  .ftools-cell:nth-child(4) { grid-column: 6 / 9; }
-  .ftools-cell:nth-child(5) { grid-column: 9 / 13; }
+  .ftools-cell:nth-child(4) { grid-column: 1 / 7; }
+  .ftools-cell:nth-child(5) { grid-column: 7 / 13; }
   .ftools-cell:nth-child(6) { grid-column: 1 / 13; }
 
   .tool-tile {
@@ -356,7 +359,7 @@ const FREE_TOOLS_CSS = `
   .tool-tile:hover { transform: translateY(-5px); box-shadow: 0 26px 48px rgba(122, 62, 28, 0.17); }
   .tool-tile:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
   .tool-tile__icon { position: relative; display: flex; }
-  .tool-tile__icon svg { width: 96px; height: 96px; }
+  .tool-tile__icon svg { width: 64px; height: 64px; }
   .tool-tile__icon .bi-w {
     transform-box: fill-box;
     transform-origin: center;
@@ -413,14 +416,14 @@ const FREE_TOOLS_CSS = `
   }
   .tool-tile:hover .tool-tile__go { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
 
-  /* 1. The large tile: the drawing sits in a blush circle that runs off the
-     top right corner, the title in display size at the foot. */
+  /* 1. The wide tile: the drawing sits in a 112px blush circle in the top
+     right corner, the chip at the top left, the title at the foot. */
   .ftools-cell:nth-child(1) .tool-tile { padding: clamp(26px, 2.6vw, 40px); }
   .ftools-cell:nth-child(1) .tool-tile__icon {
     position: absolute;
-    top: -38px;
-    right: -30px;
-    width: min(62%, 330px);
+    top: clamp(26px, 2.6vw, 40px);
+    right: clamp(26px, 2.6vw, 40px);
+    width: 112px;
     aspect-ratio: 1 / 1;
     align-items: center;
     justify-content: center;
@@ -428,13 +431,13 @@ const FREE_TOOLS_CSS = `
     background: #FBE3EC;
     --bi-wash: #FFDCC6;
   }
-  .ftools-cell:nth-child(1) .tool-tile__icon svg { width: 60%; height: auto; aspect-ratio: 1 / 1; }
+  .ftools-cell:nth-child(1) .tool-tile__icon svg { width: 64px; height: 64px; }
   .ftools-cell:nth-child(1) .tool-tile__chip {
     top: clamp(26px, 2.6vw, 40px);
     right: auto;
     left: clamp(26px, 2.6vw, 40px);
   }
-  .ftools-cell:nth-child(1) .tool-tile__title { font-size: clamp(32px, 3.3vw, 48px); line-height: 1.04; letter-spacing: -0.015em; }
+  .ftools-cell:nth-child(1) .tool-tile__title { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.1; letter-spacing: -0.01em; }
   .ftools-cell:nth-child(1) .tool-tile__desc { max-width: 30ch; font-size: 17px; }
   .ftools-cell:nth-child(1) .tool-tile__words { padding-right: 64px; gap: 10px; }
   .ftools-cell:nth-child(1) .tool-tile__go { width: 54px; height: 54px; }
@@ -485,7 +488,7 @@ const FREE_TOOLS_CSS = `
     .ftools-more:hover, .ftools-more:active, .ftools-more:hover .ftools-arrow { transform: none; }
   }
 
-  /* Two columns: the large tile and the strip span both. */
+  /* Two columns: the wide tile and the strip span both. */
   @media (max-width: 1023px) {
     .ftools-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; }
     .ftools-cell:nth-child(n) { grid-column: auto; grid-row: auto; }

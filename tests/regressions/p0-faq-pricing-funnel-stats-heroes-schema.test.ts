@@ -90,12 +90,14 @@ describe('P0 #8 — /faq hero and /pricing CTA serve local ladder assets', () =>
     // Berry Editorial (2026-12-08): the /faq hero left the painted ladder for
     // a lifted, transparent picture that next/image sizes from its single
     // source, so the pin is now that picture, its size hint and its priority.
-    it('/faq hero is the lifted speech bubble picture with LCP priority', () => {
+    it('/faq hero is the lifted picture in the hero arch with LCP priority', () => {
         expect(faqSrc).toContain("const HERO_PICTURE_SRC = '/images/berry/scenes/women-health.webp';");
-        // 460 CSS pixels on a wide screen; a phone shows no hero (the phone
-        // restructure, tests/regressions/phone-restructure.test.ts), so the 1
-        // pixel hint sends it the smallest copy.
-        expect(faqSrc).toContain('<Image src={HERO_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, 460px" />');
+        // 2026-12-09: the picture stands in the hero's one arch, 300 to 480
+        // CSS pixels wide, and each wide hint is at or above that width, at
+        // quality 90; a phone shows no hero (the phone restructure,
+        // tests/regressions/phone-restructure.test.ts), so the 1 pixel hint
+        // sends it the smallest copy.
+        expect(faqSrc).toContain('<Image src={HERO_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px" quality={90} />');
     });
 
     it('the /faq hero picture exists on disk', () => {

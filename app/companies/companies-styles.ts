@@ -7,16 +7,20 @@
  * leaf tint spotlight (page 1) and the blush A to Z index, so no two
  * neighbouring bands share a ground on page 1 or on a paged view.
  *
+ * Widths: every band's content sits in the reading box (--be-band-max). Only
+ * the hero runs wider (--be-hero-max), and only its arch reaches out: the
+ * hero's words keep the bands' left edge (--be-hero-inset).
+ *
  * The clay CompanyCard keeps its own inline look and its hover rule in
  * page.tsx; this sheet only places it (each card sits in a list item).
  *
- * Motion (the owner's Motion Library, ported): the hero chips and shapes pop
- * in on load (hero-chips-row); the intro rises in (page-rise-in); the
- * spotlight cards arrive in turn (jobs-rows-arrive); the letter stones pop
- * along the row (steps-stones-pop); each letter and its cards rise as the
- * group comes into view (page-stagger); the button's arrow leans forward
- * (buttons-arrow-nudge). Screen only, never for reduced motion, and a
- * waiting state only with script. The hero picture never animates.
+ * Motion (the owner's Motion Library, ported): the hero chips pop in on load
+ * (hero-chips-row); the intro rises in (page-rise-in); the spotlight cards
+ * arrive in turn (jobs-rows-arrive); the letter stones pop along the row
+ * (steps-stones-pop); each letter and its cards rise as the group comes into
+ * view (page-stagger); the button's arrow leans forward (buttons-arrow-nudge).
+ * Screen only, never for reduced motion, and a waiting state only with
+ * script. The hero picture never animates.
  */
 export const COMPANIES_CSS = `
 .cdx-in { max-width: var(--be-band-max); margin: 0 auto; }
@@ -24,45 +28,57 @@ export const COMPANIES_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
+    font-size: var(--be-h2);
+    line-height: 1.1;
     letter-spacing: -0.02em;
     color: #3A1626;
     text-wrap: balance;
 }
 .cdx-h2 em { font-style: normal; color: #B8185F; }
 
-/* Hero: cream, the words left, the hospital scene in a leaf tint arch. */
+/* Hero: cream, the words on the left and one leaf tint arch on the right
+   that holds the hospital scene (2026-12-09: the round, the petal and the
+   dot beside the arch were dropped so the words get the room). */
 .cdx-hero {
     background: #FFF8F2;
-    padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) clamp(52px, 5.6vw, 96px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
 }
 .cdx-hero__in {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(28px, 4vw, 72px);
+    max-width: var(--be-hero-max);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
+}
+.cdx-hero__copy {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
 }
 .cdx-h1 {
     margin: 0;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(46px, 6vw, 104px);
-    line-height: 0.96;
-    letter-spacing: -0.025em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .cdx-lede {
-    margin: clamp(20px, 2.2vw, 30px) 0 0;
-    max-width: 620px;
-    font-size: clamp(18px, 1.4vw, 21px);
-    line-height: 1.6;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 .cdx-chips ul {
     list-style: none;
-    margin: clamp(26px, 2.8vw, 40px) 0 0;
+    margin: clamp(28px, 2.6vw, 40px) 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -87,49 +103,42 @@ export const COMPANIES_CSS = `
 .cdx-chip .bi { width: 40px; height: 40px; }
 .cdx-chip:hover { color: #9C134F; box-shadow: inset 0 0 0 1px #B8185F; }
 .cdx-chip:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
-.cdx-wall {
-    justify-self: end;
-    width: min(100%, 560px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(70px, 8vw, 116px);
-    gap: clamp(10px, 1.2vw, 16px);
-    align-items: end;
-}
-.cdx-wall__mat {
+/* The arch: the hero's one picture. Four by five, a half circle on top and
+   small corners below: half its width is two fifths of its height. The scene
+   is shown whole on the arch's leaf tint, standing at its foot. */
+.cdx-arch {
     position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: 50% 50% 34px 34px / 40% 40% 34px 34px;
-    background: #DCEFE3;
     overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
+    background: #DCEFE3;
 }
-.cdx-wall__arch { position: absolute; inset: 8% 4% 2%; }
-.cdx-wall__arch img { object-fit: contain; object-position: center bottom; }
-.cdx-wall__side { display: grid; gap: clamp(10px, 1.2vw, 16px); }
-.cdx-wall__side > span { display: grid; place-items: center; aspect-ratio: 1; --bi-wash: #FFFFFF; }
-.cdx-wall__side .bi { width: 66%; height: auto; }
-.cdx-wall__apricot { border-radius: 50%; background: #FFDCC6; }
-.cdx-wall__blush { border-radius: 26px 100% 26px 26px; background: #FBE3EC; }
-.cdx-wall__dot { width: 52%; justify-self: center; border-radius: 50%; background: #B8185F; }
+.cdx-arch__pic { position: absolute; inset: 8% 4% 2%; }
+.cdx-arch__pic img { object-fit: contain; object-position: center bottom; }
 
-/* Intro: white, an icon arch beside an editorial column with a drop cap. */
+/* Intro: white, a small icon arch beside an editorial column with a drop cap.
+   The arch column is as wide as the arch, so the words start close beside it. */
 .cdx-intro { background: #FFFFFF; padding: var(--be-band-pad-y) var(--be-band-gutter); }
 .cdx-intro__in {
     display: grid;
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 96px);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 64px);
     align-items: start;
 }
 .cdx-intro__mat {
     display: grid;
     place-items: center;
-    width: 100%;
-    max-width: 320px;
+    width: 144px;
     aspect-ratio: 4 / 5;
-    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
+    border-radius: 50% 50% 16px 16px / 40% 40% 16px 16px;
     background: #FBE3EC;
     --bi-wash: #FFFFFF;
 }
-.cdx-intro__mat .bi { width: 50%; height: auto; }
+.cdx-intro__mat .bi { width: 72px; height: 72px; }
 .cdx-intro__text { max-width: 760px; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.75; color: #3A1626; }
 .cdx-intro__text p { margin: 0 0 18px; }
 .cdx-intro__text p:last-child { margin-bottom: 0; }
@@ -144,7 +153,9 @@ export const COMPANIES_CSS = `
     color: #B8185F;
 }
 
-/* Spotlight: leaf tint, the heading and an icon stage beside the cards. */
+/* Spotlight: leaf tint, the heading and a small icon stage beside the cards.
+   The stage is 210 pixels wide: a 144 pixel round with its 72 pixel icon, a
+   petal and a dot (2026-12-09: it was twice the size). */
 .cdx-spot { background: #DCEFE3; padding: var(--be-band-pad-y) var(--be-band-gutter); }
 .cdx-spot .cdx-h2 em { color: #23704E; }
 .cdx-spot__in {
@@ -154,11 +165,11 @@ export const COMPANIES_CSS = `
     align-items: start;
 }
 .cdx-spot__stage {
-    margin-top: clamp(28px, 3vw, 48px);
-    max-width: 420px;
+    margin-top: clamp(24px, 2.4vw, 36px);
+    max-width: 210px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(70px, 8vw, 110px);
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 56px;
+    gap: 10px;
     align-items: end;
 }
 .cdx-spot__round {
@@ -174,7 +185,7 @@ export const COMPANIES_CSS = `
     display: grid;
     place-items: center;
     aspect-ratio: 1;
-    border-radius: 100% 26px 26px 26px;
+    border-radius: 100% 14px 14px 14px;
     background: #FFDCC6;
     --bi-wash: #FFFFFF;
 }
@@ -228,9 +239,11 @@ export const COMPANIES_CSS = `
 .cdx-letters .letter-jump:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
 .cdx-letters__off { color: rgba(58, 22, 38, 0.4); }
 .cdx-groups { margin-top: clamp(36px, 4vw, 60px); }
+/* Each letter beside its cards, at two thirds of its old size (2026-12-09:
+   the 120 pixel letters outweighed the headings). */
 .cdx-group {
     display: grid;
-    grid-template-columns: clamp(88px, 9vw, 140px) minmax(0, 1fr);
+    grid-template-columns: clamp(84px, 7vw, 112px) minmax(0, 1fr);
     gap: clamp(18px, 3vw, 48px);
     padding: clamp(26px, 2.8vw, 40px) 0;
     border-top: 1px solid rgba(58, 22, 38, 0.14);
@@ -241,11 +254,11 @@ export const COMPANIES_CSS = `
     scroll-margin-top: 120px;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(64px, 7vw, 120px);
+    font-size: clamp(44px, 4.7vw, 80px);
     line-height: 0.9;
     color: #B8185F;
 }
-.cdx-letter--word { font-size: clamp(30px, 2.8vw, 44px); line-height: 1; }
+.cdx-letter--word { font-size: clamp(24px, 2vw, 30px); line-height: 1; }
 .cdx-letter span {
     display: block;
     margin-top: 12px;
@@ -325,11 +338,10 @@ export const COMPANIES_CSS = `
 
 /* Motion: screen only, never for reduced motion, and a waiting state only with script. */
 @media screen and (prefers-reduced-motion: no-preference) {
-    .cdx-wall__side > span, .cdx-chips li { animation: cdx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .cdx-wall__apricot { animation-delay: 0.15s; }
-    .cdx-wall__blush { animation-delay: 0.27s; }
-    .cdx-wall__dot { animation-delay: 0.39s; }
-    .cdx-chips li { animation-delay: calc(0.3s + var(--i, 0) * 90ms); }
+    .cdx-chips li {
+        animation: cdx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+        animation-delay: calc(0.3s + var(--i, 0) * 90ms);
+    }
 }
 @keyframes cdx-pop {
     from { opacity: 0; transform: translateY(12px) scale(0.6); }
@@ -377,15 +389,15 @@ export const COMPANIES_CSS = `
     .cdx-spot__stage { display: none; }
     .cdx-cards--spot { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
 }
-/* Below 1024 px each big letter sits over its cards, its count beside it,
-   so the cards take the full width (768 cut their names beside it). */
+/* Below 1024 px the hero's arch, once it drops under the words, stands in
+   the middle; each letter sits over its cards, its count beside it, so the
+   cards take the full width (768 cut their names beside it). */
 @media (max-width: 1023px) {
-    .cdx-hero__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
-    .cdx-intro__in { grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr); }
+    .cdx-arch { margin: 0 auto; }
     .cdx-az__head { grid-template-columns: minmax(0, 1fr); }
     .cdx-group { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .cdx-letter { display: flex; align-items: baseline; gap: 14px; font-size: 56px; }
-    .cdx-letter--word { font-size: 34px; }
+    .cdx-letter { display: flex; align-items: baseline; gap: 14px; font-size: 40px; }
+    .cdx-letter--word { font-size: 24px; }
     .cdx-letter span { margin-top: 0; }
 }
 /* From 761 to 1023 px the 27 stones fit two rows with a 6 px gap; at 8 px,
@@ -394,7 +406,8 @@ export const COMPANIES_CSS = `
     .cdx-letters { gap: 6px; }
 }
 @media (max-width: 760px) {
-    .cdx-hero__in, .cdx-intro__in { grid-template-columns: minmax(0, 1fr); }
+    .cdx-hero__copy { flex-basis: 100%; }
+    .cdx-intro__in { grid-template-columns: minmax(0, 1fr); }
     .cdx-chips li, .cdx-chip { width: 100%; }
     .cdx-close { flex-direction: column; align-items: stretch; border-radius: 26px; }
     .cdx-pager { justify-content: space-between; }

@@ -3,14 +3,15 @@
  * ../../resources.css (the hero and its arch reveal, the call to action,
  * the pills and the row links live there).
  *
- *   1. The hero's headline, a size down from the shared one: template names
- *      run long.
+ *   1. The hero's headline, a size down from the shared one (--be-hero-h1):
+ *      template names run long.
  *   2. The template, blush: how to use it beside the light bulb drawing,
  *      then the skeleton on one sheet of white paper laid on the blush
  *      band. Every [bracketed] prompt is marked on apricot, the way the
  *      note marks its own "[square brackets]", so the parts to replace
  *      stand out. The skeleton's typography moved here from the page's
- *      inline style block.
+ *      inline style block. The note's link carries no underline: berry at
+ *      weight 700.
  *   4. Back to the library: a text link after the related rows, its arrow
  *      on a blush round.
  *
@@ -20,8 +21,7 @@
 
 /* ═══ 1. The hero's headline ═══ */
 .rs-h1.td-h1 {
-  max-width: 13em;
-  font-size: clamp(42px, 4.6vw, 76px);
+  font-size: clamp(33px, 3.4vw, 54px);
 }
 
 /* ═══ 2. The template ═══ */
@@ -58,13 +58,10 @@
 .td-link {
   font-weight: 700;
   color: var(--be-berry);
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 24, 95, 0.4);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 .td-link:hover {
   color: var(--be-berry-hover);
-  text-decoration-color: currentColor;
 }
 .td-link:focus-visible {
   outline: 3px solid var(--be-berry);
@@ -169,9 +166,6 @@
 
 /* ═══ Phones ═══ */
 @media (max-width: 760px) {
-  .rs-h1.td-h1 {
-    font-size: clamp(36px, 9.6vw, 46px);
-  }
   .td-note__mat {
     width: 56px;
     height: 56px;

@@ -13,14 +13,13 @@
  * STYLE: clay (owner decision 2026-09-20), matching the rest of the pSEO
  * family: the CLAY_GROUND page, clay cards, pink eyebrows and Lora
  * headings. Berry Editorial (2026-12-08) gives the page its hero only: the
- * H1 and the median sentence beside the lifted cardiology scene in a wall
- * of palette shapes (specialty-berry.css). Every clay part below it is
- * kept as it is.
+ * H1 and the median sentence beside the lifted cardiology scene in one tall
+ * apricot arch (specialty-berry.css). Every clay part below it is kept as
+ * it is.
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
 import Image from 'next/image';
-import BerryIcon from '@/components/berry/BerryIcon';
 import { prisma } from '@/lib/prisma';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import SalaryProvenance, { formatStatVintage } from '@/components/SalaryProvenance';
@@ -36,6 +35,7 @@ import {
     CLAY_GROUND,
     CLAY_INK,
     CLAY_MUTED,
+    clayLink,
     clayMeta,
 } from '@/components/seo/pseo';
 import { SALARY_SPECIALTY_PAGES } from './specialty-config';
@@ -113,12 +113,11 @@ export default async function SalarySpecialtyIndexPage() {
                 ]}
             />
 
-            {/* Hero (Berry Editorial): words left; at the right the lifted
-                cardiology scene in an apricot circle, a blush round with
-                the stethoscope icon, a berry dot and two leaf shapes. No
-                eyebrow above the H1. */}
+            {/* Hero (Berry Editorial): words left; at the right one tall
+                apricot arch holding the lifted cardiology scene. No eyebrow
+                above the H1. */}
             <section className="spx-hero spx-hero-index">
-                <div className="slr-inner spx-hero-grid">
+                <div className="spx-hero-grid">
                     <div className="spx-hero-words">
                         <h1 className="slr-h1">
                             {brand.niche.short} Salary by <em>Specialty</em>
@@ -135,20 +134,19 @@ export default async function SalarySpecialtyIndexPage() {
                             their own basis inline. */}
                         <SalaryProvenance cited={[median]} style={{ marginTop: '18px', fontSize: '13px', color: '#6B4655' }} />
                     </div>
-                    <div className="spx-wall">
-                        <div className="spx-disc">
-                            <Image
-                                src="/images/berry/scenes/cardiology.webp"
-                                alt="Watercolour of a nurse practitioner talking with an older patient beside a heart monitor and a model heart"
-                                fill
-                                priority
-                                sizes="(max-width: 760px) 62vw, (max-width: 1023px) 320px, 270px"
-                            />
-                        </div>
-                        <span className="spx-round"><BerryIcon name="stethoscope" size={96} /></span>
-                        <span className="spx-dot" />
-                        <span className="spx-pill" />
-                        <span className="spx-leaf" />
+                    {/* A square scene covers the four by five arch, so it is
+                        drawn at the arch's height (1.25 times --be-arch-w, or
+                        its 340 pixel phone width): each size hint is at or
+                        about that height, and quality 90 keeps it crisp. */}
+                    <div className="spx-arch">
+                        <Image
+                            src="/images/berry/scenes/cardiology.webp"
+                            alt="Watercolour of a nurse practitioner talking with an older patient beside a heart monitor and a model heart"
+                            fill
+                            priority
+                            sizes="(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                            quality={90}
+                        />
                     </div>
                 </div>
             </section>
@@ -213,7 +211,7 @@ export default async function SalarySpecialtyIndexPage() {
                     <p style={{ margin: '0 0 24px' }}>
                         The Bureau of Labor Statistics reports nurse anesthetists, nurse midwives and nurse practitioners as three
                         separate occupations, each with its own median wage (
-                        <a href="https://www.bls.gov/ooh/healthcare/nurse-anesthetists-nurse-midwives-and-nurse-practitioners.htm" rel="noopener noreferrer">
+                        <a href="https://www.bls.gov/ooh/healthcare/nurse-anesthetists-nurse-midwives-and-nurse-practitioners.htm" rel="noopener noreferrer" style={clayLink}>
                             BLS Occupational Outlook Handbook
                         </a>
                         ). The {median.formatted} median above covers nurse practitioners only ({median.source}). A figure that blends

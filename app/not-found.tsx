@@ -200,15 +200,16 @@ export default function NotFound() {
                 </div>
 
                 {/* The watercolour map: decoration beside the words, in a
-                    32px frame on its own ground, nothing laid over it. */}
+                    32px frame on its own ground, nothing laid over it. The
+                    frame is --be-arch-w wide: 30vw, then 480px from 1600. */}
                 <div className="nb-404__frame">
                     <Image
                         src="/images/categories/heroes/us-map.webp"
                         alt=""
                         width={1024}
                         height={1024}
-                        sizes="(max-width: 1023px) 1px, 560px"
-                        quality={85}
+                        sizes="(max-width: 1023px) 1px, (max-width: 1599px) 30vw, 480px"
+                        quality={90}
                         loading="eager"
                     />
                 </div>

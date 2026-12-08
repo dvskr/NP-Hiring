@@ -24,8 +24,7 @@
  *     the legal dimension links to the authority instead.
  *
  * STYLE: Berry Editorial (2026-12-08; ../reports-berry.css). A cream hero,
- * the H1 beside a wall of palette shapes (the pay transparency icon in a
- * blush disc, the reports' bar mark, the eye icon in an apricot round);
+ * the H1 beside the pay transparency icon in one blush arch;
  * the live rate and the trend on one white sheet on blush, the trend's
  * bars growing in as it arrives; why it matters and how we apply it side
  * by side on white; the dated quotes on apricot; the method on leaf tint.
@@ -194,47 +193,36 @@ export default async function PayTransparencyReportPage() {
                 }}
             />
 
-            {/* 1. HERO (cream): the crumbs, the H1 and its dateline at the
-                left; at the right the pay transparency icon in a blush disc,
-                the reports' bar mark, a leaf pill and the eye icon in an
-                apricot round. No eyebrow above the H1. */}
+            {/* 1. HERO (cream): the crumbs, then the H1 and its dateline at
+                the left and the pay transparency icon on the site's emblem
+                rings in one blush arch at the right. No eyebrow above the
+                H1. */}
             <section className="rpx-hero">
-                <div className="slr-inner">
-                    <div className="rpx-crumbs">
-                        <Breadcrumbs
-                            items={[
-                                { label: 'Home', href: '/' },
-                                { label: 'Data Reports', href: REPORTS_HUB_PATH },
-                                { label: 'Pay Transparency' },
-                            ]}
-                        />
-                    </div>
-                    <div className="rpx-hero-grid">
-                        <header className="rpx-hero-words">
-                            <h1 className="slr-h1">
-                                Pay transparency, <em>measured</em>
-                            </h1>
-                            <p className="rpx-dateline">
-                                First published {formatDay(PAY_TRANSPARENCY_REPORT.datePublished)}
-                                {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Recomputed
-                                from current listings on every refresh
-                            </p>
-                        </header>
-                        <div className="rpx-wall rpx-wall-c">
-                            <span className="rpx-disc rpx-mat-blush">
-                                <BerryIcon name="pay-transparency" size={200} />
-                            </span>
-                            <span className="rpx-bars" aria-hidden="true">
-                                <span />
-                                <span />
-                                <span />
-                            </span>
-                            <span className="rpx-pill rpx-mat-leaf" aria-hidden="true" />
-                            <span className="rpx-round rpx-mat-apricot">
-                                <BerryIcon name="eye" size={96} />
-                            </span>
-                        </div>
-                    </div>
+                <div className="rpx-crumbs">
+                    <Breadcrumbs
+                        items={[
+                            { label: 'Home', href: '/' },
+                            { label: 'Data Reports', href: REPORTS_HUB_PATH },
+                            { label: 'Pay Transparency' },
+                        ]}
+                    />
+                </div>
+                <div className="rpx-hero-grid">
+                    <header className="rpx-hero-words">
+                        <h1 className="slr-h1">
+                            Pay transparency, <em>measured</em>
+                        </h1>
+                        <p className="rpx-dateline">
+                            First published {formatDay(PAY_TRANSPARENCY_REPORT.datePublished)}
+                            {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Recomputed
+                            from current listings on every refresh
+                        </p>
+                    </header>
+                    <span className="rpx-arch rpx-mat-blush">
+                        <span className="be-arch-emblem" aria-hidden="true">
+                            <BerryIcon name="pay-transparency" size={120} />
+                        </span>
+                    </span>
                 </div>
             </section>
 

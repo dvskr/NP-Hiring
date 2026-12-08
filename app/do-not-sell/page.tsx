@@ -47,7 +47,7 @@ export default function DoNotSellPage() {
 
     return (
         <>
-            <LegalHero icon={<BerryIconSvg size={120}>{consent}</BerryIconSvg>} mat="rose" shape="arch">
+            <LegalHero icon={<BerryIconSvg size={72}>{consent}</BerryIconSvg>} mat="rose" shape="arch">
                 <h1 className="lg-h1 lg-h1--long">
                     Do Not Sell or Share My Personal <em>Information</em>
                 </h1>
@@ -119,7 +119,7 @@ export default function DoNotSellPage() {
             </div>
 
             {/* The other rights and where to use them, on their own ground */}
-            <LegalEnd ground="apricot" icon={<BerryIconSvg size={80}>{scale}</BerryIconSvg>} titleId="other-rights" title={<>Other <em>rights</em></>}>
+            <LegalEnd ground="apricot" icon={<BerryIconSvg size={56}>{scale}</BerryIconSvg>} titleId="other-rights" title={<>Other <em>rights</em></>}>
                 <p>
                     For requests to access, delete, correct, or limit the use of your sensitive personal
                     information, use our <Link href="/data-request">Data Request form</Link> or

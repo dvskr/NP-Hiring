@@ -112,9 +112,9 @@ const css = `
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: clamp(38px, 4.3vw, 66px);
-        line-height: 1.02;
-        letter-spacing: -0.02em;
+        font-size: var(--be-h2);
+        line-height: 1.1;
+        letter-spacing: -0.015em;
         color: #3A1626;
     }
     .lo-h2 em { font-style: normal; color: #B8185F; }
@@ -297,9 +297,9 @@ const css = `
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: clamp(38px, 4.3vw, 66px);
-        line-height: 1.02;
-        letter-spacing: -0.02em;
+        font-size: var(--be-h2);
+        line-height: 1.1;
+        letter-spacing: -0.015em;
         color: #FFF8F2;
     }
     .hs-h2 em { font-style: normal; color: #FFDCC6; }
@@ -346,7 +346,7 @@ const css = `
     .hs-num {
         margin: 0;
         font-family: var(--font-heading);
-        font-size: clamp(38px, 3.5vw, 54px);
+        font-size: clamp(26px, 2.4vw, 36px);
         line-height: 1;
         color: #FFDCC6;
     }
@@ -426,9 +426,7 @@ const css = `
         font-size: 16px;
         font-weight: 700;
         color: #FFF8F2;
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 5px;
+        text-decoration: none;
     }
     .hs-more:hover { color: #FFDCC6; }
     .hs-join:focus-visible, .hs-more:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
@@ -555,7 +553,7 @@ export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsPro
                         </m.div>
                         {/* Decoration beside the list: left out on a phone and on a narrow screen. */}
                         <m.div variants={fadeIn} className="lo-arch" data-phone-hide="">
-                            <Image src={SIDE_PICTURE} alt="" fill sizes="(max-width: 980px) 1px, 290px" loading="lazy" />
+                            <Image src={SIDE_PICTURE} alt="" fill sizes="(max-width: 980px) 1px, 370px" quality={90} loading="lazy" />
                         </m.div>
                     </m.div>
 

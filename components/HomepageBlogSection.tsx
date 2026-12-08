@@ -7,9 +7,9 @@ import { HOMEPAGE_FEATURED_POSTS, type FeaturedBlogPost } from '@/config/niche/c
 /* ── Blog band, Berry Editorial (2026-12-07) ──
  * A blush band with a static editorial layout. On the left the heading sits
  * over the first post, which stands free: its watercolour in a white arch
- * beside a large title. On the right the rest run the full height of the
- * band on hairline rules, each with a round arrow. No marquee and no
- * client JS.
+ * beside its title. On the right the rest run the full height of the band
+ * on hairline rules, each with a round arrow. No marquee and no client JS.
+ * (2026-12-09: a smaller arch gives the lead title room to read.)
  *
  * EMPTY-BLOG FALLBACK: HOMEPAGE_FEATURED_POSTS is empty until NP posts
  * are authored (see config/niche/content-map.ts). Instead of vanishing,
@@ -65,9 +65,9 @@ const css = `
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: clamp(38px, 4.3vw, 66px);
-        line-height: 1.02;
-        letter-spacing: -0.02em;
+        font-size: var(--be-h2);
+        line-height: 1.1;
+        letter-spacing: -0.015em;
         color: #3A1626;
         text-wrap: balance;
     }
@@ -110,7 +110,7 @@ const css = `
         flex: 1 1 auto;
         min-width: 0;
         display: grid;
-        grid-template-columns: clamp(220px, 23vw, 330px) minmax(0, 1fr);
+        grid-template-columns: clamp(180px, 16vw, 250px) minmax(0, 1fr);
         align-items: center;
         gap: 22px clamp(22px, 2.6vw, 40px);
         border-radius: 28px;
@@ -155,9 +155,9 @@ const css = `
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: clamp(27px, 2.55vw, 40px);
-        line-height: 1.1;
-        letter-spacing: -0.015em;
+        font-size: clamp(23px, 2vw, 30px);
+        line-height: 1.12;
+        letter-spacing: -0.01em;
         color: #3A1626;
         text-wrap: balance;
         transition: color 0.18s ease;

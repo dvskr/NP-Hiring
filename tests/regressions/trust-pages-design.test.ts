@@ -4,11 +4,12 @@
  *
  * Pins:
  *  1. The shared parts (components/trust): one band box, the section heading
- *     size, static style blocks only, and motion with its off switches
+ *     size, links told apart by colour and weight with no underline, static
+ *     style blocks only, and motion with its off switches
  *     (prefers-reduced-motion and print). No framer island: the site keeps
  *     framer-motion to the four home sections its accessibility statement
  *     counts.
- *  2. The page hero (TrustHero): the shape wall is left out on a phone, and
+ *  2. The page hero (TrustHero): its one arch is left out on a phone, and
  *     its picture loads at once with a 1 pixel size hint, so a phone fetches
  *     the smallest copy. (This replaces the /contact row of the hero table in
  *     phone-restructure.test.ts, which pinned the old hero frame.)
@@ -183,14 +184,30 @@ describe('the trust pages: shared parts', () => {
         expect(ruleBody(TRUST_BASE_CSS, '.tr-in')).toMatch(/max-width:\s*var\(--be-band-max\);\s*margin:\s*0 auto/);
         const hero = readCode('components/trust/TrustHero.tsx');
         expect(ruleBody(hero, '.trh')).toMatch(/padding:[^;]*var\(--be-band-gutter\)/);
-        expect(ruleBody(hero, '.trh-in')).toMatch(/max-width:\s*var\(--be-band-max\)/);
+        // The hero's row runs wider (--be-hero-max) only for its arch; the
+        // words are inset back to the band box's left edge.
+        expect(ruleBody(hero, '.trh-in')).toMatch(/max-width:\s*var\(--be-hero-max\)/);
+        expect(ruleBody(hero, '.trh-copy')).toMatch(/padding-left:\s*var\(--be-hero-inset\)/);
+        expect(readCode('app/globals.css')).toMatch(/--be-hero-inset:\s*max\(0px, calc\(\(100% - var\(--be-band-max\)\) \/ 2\)\);/);
     });
 
-    it('sets a section heading in the home page size', () => {
+    it("sets a section heading in the site's one section size", () => {
         const h2 = ruleBody(TRUST_BASE_CSS, '.tr-h2') ?? '';
         expect(h2).toContain('font-family: var(--font-heading)');
-        expect(h2).toContain('font-size: clamp(38px, 4.3vw, 66px)');
+        expect(h2).toContain('font-size: var(--be-h2)');
         expect(ruleBody(TRUST_BASE_CSS, '.tr-h2 em')).toMatch(/font-style:\s*normal/);
+    });
+
+    it('marks a link in running words by colour and weight, never an underline', () => {
+        // Owner, 2026-12-09: nothing is underlined. Colour alone is not enough
+        // (WCAG 1.4.1), so the link is heavier than the words around it.
+        const link = ruleBody(TRUST_BASE_CSS, '.tr-link') ?? '';
+        expect(link).toContain('color: #B8185F');
+        expect(link).toMatch(/font-weight:\s*600/);
+        expect(link).toMatch(/text-decoration:\s*none/);
+        expect(TRUST_BASE_CSS).not.toMatch(/text-decoration(?:-line)?:\s*underline|text-underline-offset|text-decoration-thickness/);
+        // On the berry band the link takes the apricot of a heading's coloured word.
+        expect(ruleBody(TRUST_BASE_CSS, '.tr-g-berry .tr-link')).toContain('color: #FFDCC6');
     });
 
     it('moves nothing for a reader who asked for less motion, or on paper', () => {
@@ -226,15 +243,12 @@ describe('the trust page hero', () => {
                 heading: 'Probe',
                 art,
                 arch: 'blush',
-                round: { ground: 'apricot', icon: null },
-                dot: 'leaf',
-                petal: 'berry',
             }) as ReactElement,
         );
 
-    it('leaves its picture wall out on a phone and sends a phone the smallest copy', () => {
+    it('leaves its one arch out on a phone and sends a phone the smallest copy', () => {
         const html = hero({ kind: 'scene', src: '/images/berry/scenes/telehealth.webp', alt: 'A scene' });
-        expect(html).toContain('<div class="trh-wall" data-phone-hide="">');
+        expect(html).toContain('<div class="trh-arch tr-g-blush" data-phone-hide="">');
         const img = /<img [^>]*>/.exec(html)?.[0] ?? '';
         expect(img).toContain('data-priority="yes"');
         expect(img).toMatch(/sizes="\(max-width: 760px\) 1px, /);
@@ -242,10 +256,15 @@ describe('the trust page hero', () => {
         expect(html).toContain('aria-labelledby="probe-heading"');
     });
 
-    it('draws a large icon instead of a picture when it has none, and hides it from a screen reader', () => {
+    it('centres an icon on the shared rings when it has no picture, and hides it from a screen reader', () => {
         const html = hero({ kind: 'icon', icon: createElement('svg', { 'data-probe': 'icon' }) });
         expect(html).not.toContain('<img');
-        expect(html).toMatch(/<div class="trh-bigicon" aria-hidden="true"><svg data-probe="icon"><\/svg><\/div>/);
+        expect(html).toMatch(/<span class="be-arch-emblem" aria-hidden="true"><svg data-probe="icon"><\/svg><\/span>/);
+        // The shared rule (2026-12-09): two white rings, the drawing 120 pixels at most.
+        const globals = readCode('app/globals.css');
+        expect(globals).toMatch(/\.be-arch-emblem::before \{ width: 64%; opacity: 0\.9; \}/);
+        expect(globals).toMatch(/\.be-arch-emblem::after \{ width: 92%; opacity: 0\.55; \}/);
+        expect(globals).toMatch(/\.be-arch-emblem \.bi \{ width: clamp\(72px, 8vw, 120px\); height: auto; \}/);
     });
 
     it('rises into the main column\'s top padding exactly where the route has it', () => {
@@ -317,9 +336,9 @@ describe('/contact', () => {
     });
 
     it('leads with the telehealth scene in the hero, left out on a phone', () => {
-        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
-        expect(wall).toContain('src="/images/berry/scenes/telehealth.webp"');
-        expect(wall).toContain('data-priority="yes"');
+        const arch = /<div class="trh-arch tr-g-blush" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(arch).toContain('src="/images/berry/scenes/telehealth.webp"');
+        expect(arch).toContain('data-priority="yes"');
     });
 
     it('paints each band on a ground of its own, the last under the footer', () => {
@@ -366,8 +385,8 @@ describe('/testimonials', () => {
     it('leads with the outpatient scene in a pulled hero', async () => {
         const html = await render();
         expect(html).toContain('<section class="trh trh--pulled" aria-labelledby="testimonials-heading">');
-        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
-        expect(wall).toContain('src="/images/berry/scenes/outpatient.webp"');
+        const arch = /<div class="trh-arch tr-g-leaftint" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(arch).toContain('src="/images/berry/scenes/outpatient.webp"');
     });
 
     it('paints each band on a ground of its own, the last under the footer', async () => {
@@ -485,9 +504,9 @@ describe('/press', () => {
     it('leads with the employer track drawing in a pulled hero', async () => {
         const html = await render(true);
         expect(html).toContain('<section class="trh trh--pulled" aria-labelledby="press-heading">');
-        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
-        expect(wall).toContain('src="/images/berry/steps/step-employer-track.webp"');
-        expect(wall).toContain('data-priority="yes"');
+        const arch = /<div class="trh-arch tr-g-apricot" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(arch).toContain('src="/images/berry/steps/step-employer-track.webp"');
+        expect(arch).toContain('data-priority="yes"');
     });
 
     it('paints each band on a ground of its own, one berry band, the last under the footer', async () => {
@@ -542,11 +561,13 @@ describe('/editorial-policy', () => {
         expect([...standards.matchAll(/<li\b/g)].length).toBe(4);
     });
 
-    it('leads with a large icon on its mat, not a picture, in a pulled hero', () => {
+    it('leads with its icon on the shared rings, not a picture, in a pulled hero', () => {
         const hero = /<section class="trh trh--pulled" aria-labelledby="editorial-policy-heading">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
-        expect(hero).toContain('<div class="trh-bigicon" aria-hidden="true"><svg');
+        expect(hero).toContain('<span class="be-arch-emblem" aria-hidden="true"><svg');
         expect(hero).not.toContain('<img');
-        expect(hero).toContain('<div class="trh-wall trh-wall--flip" data-phone-hide="">');
+        // Flipped: the arch on the left, the words on the right.
+        expect(hero).toContain('<div class="trh-in trh-in--flip">');
+        expect(hero).toContain('<div class="trh-arch tr-g-blush" data-phone-hide="">');
     });
 
     it('paints each band on a ground of its own, one berry band, the last under the footer', () => {
@@ -616,9 +637,9 @@ describe('/ai-apps', () => {
 
     it('leads with the apply drawing in a pulled hero', () => {
         expect(html).toContain('<section class="trh trh--pulled" aria-labelledby="ai-apps-heading">');
-        const wall = /<div class="trh-wall" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
-        expect(wall).toContain('src="/images/berry/steps/seeker-step3-v2.webp"');
-        expect(wall).toContain('data-priority="yes"');
+        const arch = /<div class="trh-arch tr-g-leaftint" data-phone-hide="">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+        expect(arch).toContain('src="/images/berry/steps/seeker-step3-v2.webp"');
+        expect(arch).toContain('data-priority="yes"');
     });
 
     it('paints each band on a ground of its own, one berry band, the last under the footer', () => {

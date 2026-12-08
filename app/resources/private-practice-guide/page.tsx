@@ -4,7 +4,7 @@ import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import GuidePromo from '@/components/guides/GuidePromo';
 import BerryIcon from '@/components/berry/BerryIcon';
-import { FaqMark, HeroWall, RelatedBand, RelatedRow, Tick, type WallArt } from '@/app/resources/read-kit';
+import { FaqMark, HeroArch, RelatedBand, RelatedRow, Tick, type HeroArt } from '@/app/resources/read-kit';
 import { READ_CSS } from '@/app/resources/read-kit-css';
 import { getStatesByAuthority } from '@/lib/state-practice-authority';
 import { STAT_SOURCES } from '@/lib/stats-sources';
@@ -27,11 +27,10 @@ const PRIVATE_PRACTICE_JOBS = '/jobs/private-practice';
  * (app/resources/read-kit-css.ts). The hero arch holds the private practice
  * scene, the page's LCP picture, so it says what it shows.
  */
-const HERO_ART: WallArt = {
+const HERO_ART: HeroArt = {
   kind: 'scene',
   src: '/images/berry/scenes/private-practice.webp',
   alt: 'Watercolour of a clinician writing notes at a wooden desk in a quiet office, an armchair and a potted plant beside her',
-  round: 'startup-checklist',
 };
 
 // Editorial review constants — bump LAST_REVIEWED on each pass so Article
@@ -179,8 +178,9 @@ function figureText(text: string): string {
  * The hero figures are long and whole (figureText), so a third of the shared
  * 620px row could not hold them. From 761px the row is wider and the ramp's
  * column a little wider than the others; from 1024px, where the words share
- * the hero with the wall, the figures are a little smaller. On a phone the
- * pay range takes the first row and the other two share the second.
+ * the hero with the arch, the figures are a little smaller than the kit's.
+ * On a phone the pay range takes the first row and the other two share the
+ * second.
  */
 const PP_CSS = `
 @media (min-width: 761px) {
@@ -188,7 +188,7 @@ const PP_CSS = `
 }
 @media (min-width: 1024px) {
     .pp-figs { max-width: 760px; }
-    .pp-figs .rl-fig-v { font-size: clamp(34px, 3.2vw, 46px); }
+    .pp-figs .rl-fig-v { font-size: clamp(26px, 2vw, 32px); }
 }
 @media (max-width: 760px) {
     .pp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
@@ -432,7 +432,7 @@ export default async function PrivatePracticeGuidePage() {
               <EditorialByline variant="hero" />
             </div>
           </div>
-          <HeroWall art={HERO_ART} tone="leaf" />
+          <HeroArch art={HERO_ART} tone="leaf" />
         </div>
       </section>
 
@@ -480,7 +480,7 @@ export default async function PrivatePracticeGuidePage() {
       <section id="revenue-model" aria-labelledby="revenue-model-heading" className="rl-band rl-sec rl-g-blush">
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
-            <span className="rl-ico"><BerryIcon name="practice-revenue" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="practice-revenue" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="revenue-model-heading" className="rl-h2">Revenue <em>Model</em></h2>
@@ -541,7 +541,7 @@ export default async function PrivatePracticeGuidePage() {
           <div className="rl-faq-side">
             <h2 id="faq-heading" className="rl-h2">Private Practice <em>FAQs</em></h2>
             <div className="rl-bubble" aria-hidden="true">
-              <BerryIcon name="question" size={120} />
+              <BerryIcon name="question" size={64} />
             </div>
           </div>
           <div className="rl-faq-list">

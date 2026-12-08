@@ -1382,11 +1382,13 @@ function PictureFrame({ src, alt, minHeight, className }: { src: string; alt: st
 
 /** Static stylesheet: responsive collapse, hover lifts (reduced motion gated) and the accordion marker. */
 const CATEGORY_CITY_CSS = `
-  .pseo-crumb-band { background: #faf6ef; padding: 24px 56px 0; }
-  .pseo-crumb-band nav { margin-bottom: 0; }
+  /* The trail starts where the hero's words start: the band gutter, then
+     the centred reading width (2026-12-09: the hero keeps a reading width). */
+  .pseo-crumb-band { background: #faf6ef; padding: 24px var(--be-band-gutter) 0; }
+  .pseo-crumb-band nav { max-width: var(--be-band-max); margin: 0 auto; }
   .pseo-crumb-band nav ol li:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 900px) {
-    .pseo-crumb-band { padding: 16px 24px 0; }
+    .pseo-crumb-band { padding: 16px var(--be-band-gutter) 0; }
   }
   .pseo-cta-primary { transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease; }
   .pseo-cta-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(190,24,93,0.35) !important; filter: brightness(1.05); }

@@ -84,17 +84,17 @@ const MUTED_TEXT = '#74505F';
 
 /* Berry Editorial (2026-12-08). The data room reads like a magazine: each
    band its own ground and layout.
-     hero              cream      words left, the shape wall right, the
-                                  employer track drawing in an apricot arch
-     the figures       white      the table as the lead story; practice
-                                  authority in a ruled side column, its three
-                                  counts on tiles of three grounds
-     our own listings  leaf tint  three large figures in a row (only when the
-                                  live count is available)
+     hero              cream      words left, one apricot arch right that
+                                  holds the employer track drawing
+     the figures       white      the table beside practice authority in a
+                                  ruled side column, its three counts on
+                                  tiles of three grounds
+     our own listings  leaf tint  three figures in a row (only when the live
+                                  count is available)
      data reports      blush      the heading and a book on the left, the
                                   reports on hairlines with arrows on the right
-     methodology       cream      the five rules as large serif lines, each led
-                                  by a mark of its own
+     methodology       cream      the five rules as serif lines, each led by a
+                                  mark of its own
      how to cite us    apricot    the heading beside its lede, then the
                                   citation and its note on one wide white card
      brand assets and  white      the files as download cards that show what
@@ -107,7 +107,8 @@ const MUTED_TEXT = '#74505F';
    Contrast: a figure's value is berry on white (6.3:1); a table cell
    #4E3440 on white (11.1:1); the tiles' counts are berry on blush (5.2:1),
    leaf #23704E on leaf tint (5.0:1) and ink on apricot (12.3:1); on the berry
-   band the words are cream #FFF8F2 (6.0:1). */
+   band the words are cream #FFF8F2 (6.0:1) and the links apricot #FFDCC6
+   (4.9:1). */
 const PRESS_CSS = `
 .pr-anchor { scroll-margin-top: 112px; }
 .pr-head {
@@ -119,12 +120,14 @@ const PRESS_CSS = `
     margin-bottom: clamp(28px, 3vw, 48px);
 }
 .pr-head-words { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
-.pr-mat { width: clamp(96px, 9vw, 132px); aspect-ratio: 1 / 1; }
+.pr-mat { width: clamp(80px, 6vw, 100px); aspect-ratio: 1 / 1; }
 
-/* ── The figures: the table leads, practice authority in a ruled column ── */
+/* ── The figures: the table and practice authority in a ruled column, half
+   the box each, so the two count tiles side by side keep 240 pixels or more
+   in the 1200 pixel box ── */
 .pr-figures {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 40px clamp(32px, 4vw, 72px);
     align-items: start;
 }
@@ -186,7 +189,7 @@ const PRESS_CSS = `
 .pr-tile-n {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: clamp(40px, 3.6vw, 56px);
+    font-size: clamp(30px, 2.5vw, 38px);
     line-height: 1;
     color: #3A1626;
 }
@@ -196,7 +199,7 @@ const PRESS_CSS = `
 .pr-tile-hint { margin: 0; font-size: 14px; line-height: 1.55; }
 .pr-note { font-size: 14.5px; }
 
-/* ── Our own listings: three large figures ── */
+/* ── Our own listings: three figures, a third smaller since 2026-12-09 ── */
 .pr-big {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -207,7 +210,7 @@ const PRESS_CSS = `
 .pr-big-n {
     margin: 14px 0 0;
     font-family: var(--font-heading);
-    font-size: clamp(48px, 5.6vw, 92px);
+    font-size: clamp(36px, 3.8vw, 60px);
     line-height: 1;
     letter-spacing: -0.02em;
     color: #3A1626;
@@ -224,7 +227,7 @@ const PRESS_CSS = `
 .pr-split-side .pr-mat { margin-top: auto; }
 .pr-csv { margin: 24px 0 0; max-width: 68ch; font-size: 15.5px; line-height: 1.7; color: #4E3440; }
 
-/* ── Methodology: the rules as large serif lines ── */
+/* ── Methodology: the rules as serif lines, each mark level with its line ── */
 .pr-rules { list-style: none; margin: clamp(24px, 2.6vw, 40px) 0 0; padding: 0; }
 .pr-rules > li {
     position: relative;
@@ -242,7 +245,7 @@ const PRESS_CSS = `
     content: '';
     position: absolute;
     left: 0;
-    top: 32px;
+    top: 28px;
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -255,7 +258,7 @@ const PRESS_CSS = `
 .pr-rules strong {
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(21px, 1.8vw, 27px);
+    font-size: clamp(18px, 1.4vw, 21px);
     line-height: 1.22;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -302,8 +305,8 @@ const PRESS_CSS = `
 /* ── Brand assets and company facts ── */
 .pr-pair {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 48px clamp(40px, 5vw, 96px);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 48px clamp(40px, 4vw, 64px);
     align-items: start;
 }
 .pr-pair > section { min-width: 0; }
@@ -366,13 +369,13 @@ const PRESS_CSS = `
     gap: 32px clamp(32px, 5vw, 96px);
     align-items: start;
 }
-.pr-contact-mat { width: clamp(110px, 11vw, 168px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
+.pr-contact-mat { width: clamp(88px, 7vw, 112px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
 .pr-contact .tr-prose { margin-top: 20px; font-size: 16.5px; }
 
-/* Three brand files need 598px to stand in a row (three of 190px and two
-   gaps), and beside the company facts their column only reaches that at
-   about 1180px. Below 1200px the two stack, as they do below 1024, so the
-   files never fall two and one. */
+/* Beside the company facts the three brand files take two thirds of the box,
+   so in the 1200 pixel box each file card keeps 240 pixels or more. Below a
+   1200 pixel window the two stack, as they do below 1024, so the files never
+   fall two and one. */
 @media (max-width: 1199px) {
     .pr-pair { grid-template-columns: minmax(0, 1fr); }
 }
@@ -394,7 +397,7 @@ const PRESS_CSS = `
     .phone-stack.pr-table { display: flex; flex-direction: column; }
     .pr-table caption { order: 1; }
     .pr-rules > li { padding-left: 38px; }
-    .pr-rules > li::before { width: 18px; height: 18px; top: 32px; }
+    .pr-rules > li::before { width: 18px; height: 18px; top: 30px; }
     .pr-contact { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -543,9 +546,6 @@ export default async function PressPage() {
                     alt: 'Drawing of a woman presenting a board of rising charts while a colleague takes notes on a clipboard',
                 }}
                 arch="apricot"
-                round={{ ground: 'leaftint', icon: <BerryIcon name="newspaper" size={120} /> }}
-                dot="berry"
-                petal="blush"
             >
                 <p className="trh-meta">
                     Source data last verified: {STATS_LAST_REVIEWED} · Media contact:{' '}
@@ -577,7 +577,7 @@ export default async function PressPage() {
                         </div>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-g-blush pr-mat tr-fade" data-phone-hide="">
-                            <BerryIcon name="chart" size={96} />
+                            <BerryIcon name="chart" size={64} />
                         </div>
                     </div>
 
@@ -726,7 +726,7 @@ export default async function PressPage() {
                         </p>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--bubble tr-g-white pr-mat tr-fade" data-phone-hide="">
-                            <BerryIcon name="book" size={96} />
+                            <BerryIcon name="book" size={64} />
                         </div>
                     </div>
                     <div className="tr-rise">
@@ -888,7 +888,7 @@ export default async function PressPage() {
                 <div className="tr-in pr-contact">
                     {/* Decorative: left out on a phone (760 pixels and narrower). */}
                     <div className="tr-mat pr-contact-mat" data-phone-hide="">
-                        <BerryIcon name="mail" size={120} />
+                        <BerryIcon name="mail" size={72} />
                     </div>
                     <div>
                         <h2 id="media-contact-heading" className="tr-h2 tr-rise">

@@ -152,7 +152,7 @@ export default async function FeaturedTestimonials({ variant = 'section' }: Feat
                 <p style={{ fontSize: '11.5px', color: MUTED_TEXT, margin: '10px 0 0', lineHeight: 1.5 }}>
                     Posted by real employers on this board and published with their permission.{' '}
                     {approvedTotal > shown.length && (
-                        <Link href="/testimonials" style={{ color: '#BE185D', textDecoration: 'underline' }}>
+                        <Link href="/testimonials" style={{ color: '#BE185D', fontWeight: 700 }}>
                             Read all {approvedTotal}
                         </Link>
                     )}
@@ -192,7 +192,7 @@ export default async function FeaturedTestimonials({ variant = 'section' }: Feat
                     <p style={{ textAlign: 'center', marginTop: '28px' }}>
                         <Link
                             href="/testimonials"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: '#BE185D', textDecoration: 'underline' }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: '#BE185D' }}
                         >
                             Read all {approvedTotal} employer testimonials <ArrowRight size={14} aria-hidden="true" />
                         </Link>

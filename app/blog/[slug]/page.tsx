@@ -679,14 +679,21 @@ export default async function BlogPostPage({ params }: Props) {
                             approach shipped the source bytes verbatim with no
                             preload — measurably worse LCP on mobile.
                             Berry Editorial (2026-12-08): the picture stands in
-                            an arch with its caption under it, never on it; a
+                            the hero's one arch (--be-arch-w wide, 300 to 480
+                            pixels) with its caption under it, never on it; a
                             post without a picture shows its icon on the arch's
-                            blush mat. On a phone (760 pixels and narrower) the
-                            arch is left out (data-phone-hide) and the 1 pixel
-                            size hint sends the smallest copy; the video
+                            blush ground, centred on two white rings (the shared
+                            be-arch-emblem, app/globals.css). On a phone (760
+                            pixels and narrower) the arch is left out
+                            (data-phone-hide) and the 1 pixel size hint sends
+                            the smallest copy; the video
                             button stays. Square category art stands whole
-                            on its own ground (ArchArt); a photo keeps its
-                            cover crop. */}
+                            on its own ground (ArchArt), drawn at the arch's
+                            width; a square photo keeps its cover crop, drawn
+                            at the arch's height. Each size hint is at or
+                            above that, so the browser never fetches a copy
+                            smaller than it paints, and quality 90 keeps the
+                            picture crisp. */}
                         <div className="bp-hero-pic" data-phone-hide="">
                             <div
                                 className={`ed-hero-photo${post.image_url ? ' ed-hero-photo--has-image' : ''}`}
@@ -699,13 +706,13 @@ export default async function BlogPostPage({ params }: Props) {
                                             alt={post.title}
                                             fill
                                             priority
-                                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 300px, 440px"
+                                            sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
                                             style={heroGround ? undefined : { objectFit: 'cover', objectPosition: 'center' }}
                                         quality={90} />
                                     </ArchArt>
                                 ) : (
-                                    <span className="bp-photo-mat" aria-hidden="true">
-                                        <BerryIcon name="newspaper" size={112} />
+                                    <span className="be-arch-emblem" aria-hidden="true">
+                                        <BerryIcon name="newspaper" size={120} />
                                     </span>
                                 )}
                             </div>
@@ -850,7 +857,7 @@ export default async function BlogPostPage({ params }: Props) {
                                             </ArchArt>
                                         ) : (
                                             <span className="bp-next-mat" aria-hidden="true">
-                                                <BerryIcon name="newspaper" size={idx === 0 ? 96 : 44} />
+                                                <BerryIcon name="newspaper" size={idx === 0 ? 64 : 44} />
                                             </span>
                                         )}
                                     </div>

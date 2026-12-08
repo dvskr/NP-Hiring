@@ -90,12 +90,17 @@ function Pills({ pills }: { readonly pills: readonly GuidesPill[] }) {
 
 type PriceCopies = Readonly<Record<ProductSlug, GuidePriceCopy>>;
 
+/**
+ * The library's offer card, the hero's one picture: its covers drawn at 92px
+ * so the stack fits the card at the arch's width (2026-12-09: 120px, in a
+ * card half the hero wide).
+ */
 function LibraryHero({ copy }: { readonly copy: GuidePriceCopy }) {
     return (
         <article className="gd-hero" aria-labelledby="library-heading">
             <div className="gd-hero-art">
                 <div className="gd-stack-lg">
-                    <CoverStack guides={LIBRARY.guides} width={120} />
+                    <CoverStack guides={LIBRARY.guides} width={92} />
                 </div>
             </div>
             <div className="gd-hero-copy">
@@ -285,10 +290,10 @@ export default function GuidesStorePage() {
                 <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Career Guides' }]} />
             </div>
 
-            {/* The hero: the words and the facts beside the library's offer card. */}
+            {/* The hero: the words and the facts at the left, the library's offer card at the right. */}
             <StickerStage variant="grid" className="gx-hero" aria-labelledby="guides-heading">
                 <div className="gx-hero-in">
-                    <div>
+                    <div className="gx-hero-words">
                         {/* No eyebrow above the page's H1 (owner rule, Berry Editorial). */}
                         <StickerHead
                             title={<>Practical guides for every stage of an {brand.niche.short} <em>career</em></>}

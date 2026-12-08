@@ -221,7 +221,7 @@ export default function AccessibilityPage() {
                     { name: 'Accessibility', url: `${brand.baseUrl}/accessibility` },
                 ]}
             />
-            <LegalHero icon={<BerryIcon name="eye" size={120} />} mat="blush" shape="circle">
+            <LegalHero icon={<BerryIcon name="eye" size={72} />} mat="blush" shape="circle">
                 <h1 className="lg-h1">
                     Accessibility <em>Statement</em>
                 </h1>
@@ -314,7 +314,7 @@ export default function AccessibilityPage() {
             </div>
 
             {/* The way to reach us, on its own ground, then the standard and the sibling policies, in the statement's order */}
-            <LegalEnd ground="blush" icon={<BerryIcon name="mail" size={80} />} titleId="report-a-barrier" title={<>Report a <em>barrier</em></>}>
+            <LegalEnd ground="blush" icon={<BerryIcon name="mail" size={56} />} titleId="report-a-barrier" title={<>Report a <em>barrier</em></>}>
                 <p>
                     If any part of {brand.name} stops you from finding a job, applying, or posting a role, email{' '}
                     <a href={`mailto:${brand.email.contact}`}>

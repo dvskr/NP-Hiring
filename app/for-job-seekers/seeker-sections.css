@@ -158,10 +158,11 @@
   justify-items: start;
   gap: clamp(24px, 2.6vw, 40px);
 }
+/* The bubble holds a 64px scale icon. */
 .sk-bubble {
   display: grid;
   place-items: center;
-  width: clamp(150px, 13vw, 210px);
+  width: clamp(96px, 7vw, 112px);
   aspect-ratio: 1 / 1;
   border-radius: 50% 50% 50% 12%;
   background: var(--be-blush);
@@ -308,9 +309,9 @@
   max-width: 14em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--be-cream);
   text-wrap: balance;
 }
@@ -330,14 +331,15 @@
   gap: 14px;
   margin-top: clamp(24px, 2.4vw, 36px);
 }
-/* Three palette shapes beside the words: a cream round holding the star,
-   an apricot petal and a blush dot. */
+/* Three small palette shapes beside the words: a cream round holding the
+   star (at most 122px, so the star is at most 71px), an apricot petal and a
+   blush dot. */
 .sk-cta__shapes {
-  --sk-cell: clamp(64px, 6.6vw, 104px);
+  --sk-cell: clamp(40px, 3.6vw, 56px);
   display: grid;
   grid-template-columns: repeat(3, var(--sk-cell));
   grid-template-rows: repeat(2, var(--sk-cell));
-  gap: 12px;
+  gap: 10px;
 }
 .sk-cta__round {
   grid-area: 1 / 1 / 3 / 3;
@@ -586,7 +588,7 @@
     width: 100%;
   }
   .sk-bubble {
-    width: 132px;
+    width: 96px;
   }
   .sk-tools__round {
     max-width: 340px;

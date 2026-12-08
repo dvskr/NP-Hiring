@@ -60,9 +60,9 @@ export const metadata: Metadata = {
 };
 
 /* Berry Editorial (2026-12-08). Each band its own ground and layout:
-     hero                     cream      words left, the shape wall right
-                                         (flipped), a large document drawing
-                                         in a blush arch
+     hero                     cream      flipped: one blush arch left that
+                                         holds the document drawing on two
+                                         white rings, the words right
      how pages are produced   white      the heading beside a mat; the first
                                          paragraph as a serif lede, the next
                                          two side by side
@@ -81,10 +81,10 @@ export const metadata: Metadata = {
    Contrast: the table's figures are berry on white (6.3:1), its head and
    the hero's date line the muted plum #74505F (6.9:1 on white, 6.5:1 on
    cream); words on blush and leaf tint are #4E3440 (9.2:1 or more); on the
-   berry band the words are cream (6.0:1); the links on apricot are berry
-   (4.9:1, set at 20px and up). */
+   berry band the words are cream (6.0:1) and the links apricot (4.9:1); the
+   links on apricot are berry (4.9:1, set at 20px and up). */
 const EDITORIAL_CSS = `
-.ep-mat { width: clamp(96px, 9vw, 132px); aspect-ratio: 1 / 1; }
+.ep-mat { width: clamp(80px, 6vw, 100px); aspect-ratio: 1 / 1; }
 
 /* ── How our pages are produced ── */
 .ep-head {
@@ -100,7 +100,7 @@ const EDITORIAL_CSS = `
 .ep-produced > p {
     max-width: 34em;
     font-family: var(--font-heading);
-    font-size: clamp(21px, 1.9vw, 28px);
+    font-size: clamp(18px, 1.4vw, 21px);
     line-height: 1.4;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -160,7 +160,7 @@ const EDITORIAL_CSS = `
     gap: 40px clamp(40px, 6vw, 112px);
 }
 .ep-split-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
-.ep-arch { width: clamp(150px, 15vw, 220px); }
+.ep-arch { width: clamp(88px, 7vw, 112px); }
 .ep-split .tr-prose { font-size: 16.5px; }
 
 /* ── Content standards: serif lines, each led by a mark ── */
@@ -170,7 +170,7 @@ const EDITORIAL_CSS = `
     padding: 22px 0 22px 48px;
     border-top: 1px solid #EADBD3;
     font-family: var(--font-heading);
-    font-size: clamp(20px, 1.8vw, 26px);
+    font-size: clamp(18px, 1.4vw, 21px);
     line-height: 1.38;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -180,7 +180,7 @@ const EDITORIAL_CSS = `
     content: '';
     position: absolute;
     left: 0;
-    top: 30px;
+    top: 26px;
     width: 22px;
     height: 22px;
     border-radius: 7px;
@@ -197,7 +197,7 @@ const EDITORIAL_CSS = `
     gap: 32px clamp(32px, 5vw, 96px);
     align-items: start;
 }
-.ep-contact-mat { width: clamp(110px, 11vw, 168px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
+.ep-contact-mat { width: clamp(88px, 7vw, 112px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
 .ep-contact .tr-prose { margin-top: 20px; font-size: 17px; }
 
 /* ── Related policies: three links in a row ── */
@@ -223,7 +223,7 @@ const EDITORIAL_CSS = `
 }
 @media (max-width: 760px) {
     .ep-standards > li { padding-left: 38px; }
-    .ep-standards > li::before { width: 18px; height: 18px; top: 28px; }
+    .ep-standards > li::before { width: 18px; height: 18px; top: 26px; }
     .ep-contact { grid-template-columns: minmax(0, 1fr); }
 }
 `;
@@ -265,11 +265,8 @@ export default function EditorialPolicyPage() {
                 pulled
                 flip
                 heading={<>Editorial <em>Policy</em></>}
-                art={{ kind: 'icon', icon: <BerryIcon name="document" size={240} /> }}
+                art={{ kind: 'icon', icon: <BerryIcon name="document" size={120} /> }}
                 arch="blush"
-                round={{ ground: 'leaftint', icon: <BerryIcon name="book" size={120} /> }}
-                dot="berry"
-                petal="apricot"
             >
                 <p className="trh-meta">
                     Data sources last verified: {STATS_LAST_REVIEWED}
@@ -288,7 +285,7 @@ export default function EditorialPolicyPage() {
                         </h2>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--bubble tr-g-apricot ep-mat tr-fade" data-phone-hide="">
-                            <BerryIcon name="chart" size={96} />
+                            <BerryIcon name="chart" size={64} />
                         </div>
                     </div>
                     <div className="ep-produced">
@@ -435,7 +432,7 @@ export default function EditorialPolicyPage() {
                         </h2>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--arch tr-g-white ep-arch tr-fade" data-phone-hide="">
-                            <BerryIcon name="heart-pulse" size={120} />
+                            <BerryIcon name="heart-pulse" size={72} />
                         </div>
                     </div>
                     <div className="tr-prose tr-rise">
@@ -526,7 +523,7 @@ export default function EditorialPolicyPage() {
                 <div className="tr-in ep-contact">
                     {/* Decorative: left out on a phone (760 pixels and narrower). */}
                     <div className="tr-mat ep-contact-mat" data-phone-hide="">
-                        <BerryIcon name="inbox" size={120} />
+                        <BerryIcon name="inbox" size={72} />
                     </div>
                     <div>
                         <h2 id="corrections-heading" className="tr-h2 tr-rise">

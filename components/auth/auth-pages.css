@@ -102,10 +102,12 @@
   outline-offset: 3px;
   box-shadow: none;
 }
+/* The page's box is as wide as the site's heroes (--be-hero-max), so the
+   words, the picture and the form stay together on a wide screen. */
 .nb-auth__main {
   flex: 1;
   width: 100%;
-  max-width: 1560px;
+  max-width: var(--be-hero-max);
   margin: 0 auto;
   box-sizing: border-box;
   padding: clamp(20px, 2.4vw, 40px) clamp(24px, 5vw, 96px) 48px;
@@ -123,18 +125,21 @@
   gap: 22px;
   min-width: 0;
 }
+/* The heading in the site's hero size; a step smaller beside the wide
+   sign up card (2026-12-09: smaller headings). */
 .nb-auth__h1 {
   margin: 0;
+  max-width: 13em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(44px, 4.8vw, 84px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
 .nb-auth--wide .nb-auth__h1 {
-  font-size: clamp(42px, 4.4vw, 76px);
+  font-size: clamp(36px, 3.5vw, 56px);
 }
 /* The heading's accent words: berry on a soft blush highlight, upright, as
    the home page's role word. */
@@ -147,14 +152,18 @@
 }
 .nb-auth__line {
   margin: 0;
-  max-width: 34em;
-  font-size: 18px;
-  line-height: 1.55;
+  max-width: 600px;
+  font-size: var(--be-hero-lede);
+  line-height: 1.65;
   font-weight: 400;
   color: var(--be-muted);
   text-wrap: pretty;
 }
-/* The picture: a 32px frame on a pale mat, nothing laid over it. */
+/* The picture: a 32px frame on a pale mat, nothing laid over it. It fills
+   the frame (cover), so a frame much taller than the picture's own shape
+   paints it wider than the frame; at 460 pixels tall the wide sign in
+   picture paints under 780 wide, inside the 820 pixel copy AuthLayout asks
+   for, and stays crisp. */
 .nb-auth__mat {
   box-sizing: border-box;
   padding: clamp(12px, 1.3vw, 20px);
@@ -162,13 +171,13 @@
 }
 .nb-auth__picture {
   box-sizing: border-box;
-  height: clamp(300px, 44vh, 540px);
+  height: clamp(300px, 44vh, 460px);
   border-radius: var(--be-radius-frame);
   overflow: hidden;
   box-shadow: 0 22px 44px rgba(58, 22, 38, 0.10);
 }
 .nb-auth--wide .nb-auth__picture {
-  height: clamp(280px, 42vh, 520px);
+  height: clamp(280px, 42vh, 440px);
 }
 .nb-auth__picture img {
   display: block;
@@ -250,31 +259,21 @@
   cursor: not-allowed;
 }
 
-/* ── Links and text buttons ── */
+/* ── Links and text buttons: berry and bold, darker berry on hover;
+   nothing is underlined (owner, 2026-12-09). ── */
 .nb-link {
   color: var(--be-berry);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-.nb-link--strong {
-  text-decoration-thickness: 1.5px;
+  text-decoration: none;
 }
 .nb-link:hover {
   color: var(--be-berry-hover);
-  text-decoration-thickness: 2px;
 }
 .nb-link--quiet {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font-size: 14.5px;
-  text-decoration: none;
-}
-.nb-link--quiet:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
 }
 .nb-text-btn {
   display: inline-flex;
@@ -291,9 +290,6 @@
 }
 .nb-text-btn:hover:not(:disabled) {
   color: var(--be-berry-hover);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 .nb-text-btn:disabled {
   color: var(--be-muted);
@@ -576,7 +572,8 @@
   }
   .nb-auth__h1,
   .nb-auth--wide .nb-auth__h1 {
-    font-size: 40px;
+    max-width: none;
+    font-size: 36px;
     text-align: center;
   }
   .nb-auth__line {

@@ -16,11 +16,15 @@
  * read per render; the page re-renders hourly so it switches to the paid
  * ladder without a deploy when the promo ends.
  *
- * Berry Editorial (2026-12-08): a cream hero beside a wall of drawings on
- * palette mats, the three resources as a lead card beside two rows on
- * white, the template library as a ruled index on leaf tint, and the
- * post-a-job call to action as the page's one berry band. Styles:
- * ./resources.css (shared with the guides and the library) and ./hub.css.
+ * Berry Editorial (2026-12-08): a cream hero beside one arch holding the
+ * book drawing on two white rings, the three resources as a lead card
+ * across the top and two under it on white, the template library as a
+ * ruled index on leaf tint, and the post-a-job call to action as the page's
+ * one berry band.
+ * Styles: ./resources.css (shared with the guides and the library) and
+ * ./hub.css.
+ * (2026-12-09: the round and half round beside the arch and the apricot
+ * bar behind "Resources" were dropped so the words get the room.)
  */
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
@@ -103,7 +107,7 @@ function GuideCard({ resource, lead }: { resource: HubResource; lead: boolean })
       <span className="rs-guide__tab">{resource.tag}</span>
       <div className="rs-guide__face">
         <div className="rs-guide__mat" aria-hidden="true">
-          <BerryIcon name={resource.icon} size={lead ? 96 : 64} />
+          <BerryIcon name={resource.icon} size={64} />
         </div>
         <div className="rs-guide__words">
           <h2 className="rs-guide__title">{resource.title}</h2>
@@ -147,41 +151,36 @@ export default function EmployerResourcesHubPage() {
         }}
       />
 
-      {/* 1. Hero, cream: the words beside a wall of drawings on mats. */}
+      {/* 1. Hero, cream: the trail, then the words beside one arch. */}
       <section className="rs-hero" aria-labelledby="rs-hub-heading">
-        <div className="rs-col">
-          <div className="rs-crumbs">
-            <Breadcrumbs
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'For Employers', href: '/for-employers' },
-                { label: 'Resources' },
-              ]}
-            />
+        <div className="rs-col rs-crumbs">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'For Employers', href: '/for-employers' },
+              { label: 'Resources' },
+            ]}
+          />
+        </div>
+        <div className="rs-hero__in">
+          <div className="rs-hero__words">
+            <h1 id="rs-hub-heading" className="rs-h1">
+              Employer Hiring <em>Resources</em>
+            </h1>
+            <p className="rs-hero__lede">
+              Everything your team needs to recruit {brand.niche.descriptor}s: hiring guides, salary benchmarking pointers, and {JD_TEMPLATES.length} job-description templates.
+            </p>
           </div>
-          <div className="rs-hero__grid">
-            <div className="rs-hero__words">
-              <h1 id="rs-hub-heading" className="rs-h1">
-                Employer Hiring <em className="rs-mark">Resources</em>
-              </h1>
-              <p className="rs-hero__lede">
-                Everything your team needs to recruit {brand.niche.descriptor}s: hiring guides, salary benchmarking pointers, and {JD_TEMPLATES.length} job-description templates.
-              </p>
-            </div>
-            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
-              <div className="rs-wall__round rs-mat--leaf">
-                <BerryIcon name="job-description" size={96} />
-              </div>
-              <div className="rs-wall__half rs-mat--apricot" />
-              <div className="rs-wall__arch rs-mat--blush">
-                <BerryIcon name="book" size={120} />
-              </div>
-            </div>
+          <div className="rs-arch rs-mat--blush" data-phone-hide="" aria-hidden="true">
+            <span className="be-arch-emblem" aria-hidden="true">
+              <BerryIcon name="book" size={120} />
+            </span>
           </div>
         </div>
       </section>
 
-      {/* 2. The guides and the library, white: a lead card beside two rows. */}
+      {/* 2. The guides and the library, white: a lead card across the top,
+          two cards under it. */}
       <section className="rs-band rs-band--white">
         <div className="rs-col rs-guides">
           {HUB_RESOURCES.map((r, i) => (
@@ -245,7 +244,7 @@ export default function EmployerResourcesHubPage() {
             </div>
           </div>
           <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
-            <BerryIcon name="megaphone" size={120} />
+            <BerryIcon name="megaphone" size={72} />
           </div>
         </div>
       </section>

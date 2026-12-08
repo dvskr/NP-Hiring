@@ -2,13 +2,15 @@
  * /for-job-seekers after the Berry Editorial enhancement pass (2026-12-08).
  * tests/regressions/berry-landing-pages.test.ts held this page to the first
  * Berry look, whose hero picture sat in a 32px frame; the hero now follows
- * the home page's: words left, a wall of palette shapes right whose true
- * arch holds the lifted remote scene. These pins hold the new look with the
- * same strength, and add the motion the pass brought:
- *   1. the hero opens with the page's own H1 in Young Serif 400, and no
- *      eyebrow sits above it (owner's rule);
- *   2. the hero picture stands alone in a true arch, and no shape of the
- *      wall shares the arch's cells, so nothing is laid over the picture;
+ * the home page's: words left, and one true arch right holding the lifted
+ * remote scene. These pins hold the new look with the same strength, and add
+ * the motion the pass brought:
+ *   1. the hero opens with the page's own H1 in Young Serif 400 at the site's
+ *      hero size, and no eyebrow sits above it (owner's rule);
+ *   2. the hero's one picture stands alone in a true 4:5 arch, the home
+ *      page's, asked for at its painted width and at quality 90, with no
+ *      shape beside it and no pen line under the H1 (2026-12-09: the wall's
+ *      round, dot and petal were dropped so the words get the room);
  *   3. every section heading is Young Serif 400, cards and pills are round,
  *      and every link and button the page draws keeps a berry focus ring;
  *   4. none of the sticker look survives: no oxblood, no hard offset shadow,
@@ -47,12 +49,6 @@ function rule(sheet: string, selector: string): Map<string, string> {
     return found[0][1];
 }
 
-/** A grid-area as [rowStart, colStart, rowEnd, colEnd]. */
-function area(value: string | undefined): number[] {
-    expect(value, 'a grid-area of four lines').toMatch(/^\d+ \/ \d+ \/ \d+ \/ \d+$/);
-    return value!.split('/').map((n) => Number(n.trim()));
-}
-
 describe('/for-job-seekers in Berry Editorial (enhancement pass)', () => {
     const tsx = readCode(PAGE);
     const main = readCode(MAIN);
@@ -69,26 +65,37 @@ describe('/for-job-seekers in Berry Editorial (enhancement pass)', () => {
         const decls = rule(main, '.sk-hero__h1');
         expect(decls.get('font-family')).toMatch(/^var\(--font-lora\)/);
         expect(decls.get('font-weight')).toBe('400');
+        expect(decls.get('font-size')).toBe('var(--be-hero-h1)');
     });
 
-    it('stands its hero picture alone in a true arch, with no shape of the wall over it', () => {
+    it('stands its one hero picture alone in a true arch, with no shape beside it', () => {
         const frame = rule(main, '.sk-hero__frame');
-        // Two of the wall's three columns wide and all three rows tall:
-        // 50 x width / height = 32.9% (SHARED rule 4).
-        expect(frame.get('border-radius')).toBe('50% 50% 30px 30px / 32.9% 32.9% 30px 30px');
+        // A true arch, 4:5: 50 x width / height = 40% (SHARED rule 4), as wide
+        // as the home page's (.hw-arch).
+        const [w, h] = (frame.get('aspect-ratio') ?? '').split('/').map((n) => Number(n.trim()));
+        expect([w, h]).toEqual([4, 5]);
+        expect(frame.get('border-radius')).toBe('50% 50% 30px 30px / 40% 40% 30px 30px');
         expect(frame.get('overflow')).toBe('hidden');
-        const open = '<div className="sk-hero__frame">';
+        expect(frame.get('width')).toBe('var(--be-arch-w)');
+        expect(frame.get('max-width')).toBe('100%');
+        // The arch holds the one picture, and a phone leaves it out.
+        const open = '<div className="sk-hero__frame" data-phone-hide="">';
         expect(tsx.split(open)).toHaveLength(2);
         const inner = tsx.slice(tsx.indexOf(open) + open.length);
-        expect(inner.slice(0, inner.indexOf('</div>')).match(/<[A-Za-z]/g)).toHaveLength(1);
-        expect(inner.slice(0, inner.indexOf('</div>'))).toContain('priority');
-        // The wall is a grid: the shapes beside the arch take cells of their own.
-        const [r1, c1, r2, c2] = area(frame.get('grid-area'));
-        for (const shape of ['.sk-wall__round', '.sk-wall__dot', '.sk-wall__petal']) {
-            const [s1, d1, s2, d2] = area(rule(main, shape).get('grid-area'));
-            const overlaps = s1 < r2 && r1 < s2 && d1 < c2 && c1 < d2;
-            expect(overlaps, `${shape} shares the arch's cells`).toBe(false);
-        }
+        const picture = inner.slice(0, inner.indexOf('</div>'));
+        expect(picture.match(/<[A-Za-z]/g)).toHaveLength(1);
+        expect(picture).toContain('priority');
+        expect(picture).toContain('quality={HERO_SCENE_QUALITY}');
+        expect(tsx).toContain('const HERO_SCENE_QUALITY = 90;');
+        // The scene is drawn at 130% of the arch, so it is asked for at up to
+        // 40vw (640px at most); a phone, which never shows it, asks for 1px.
+        expect(tsx).toContain("const HERO_SCENE_SIZES = '(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';");
+        // Nothing else is drawn beside the words: one picture, no icon, no pen line.
+        const start = tsx.indexOf('<section className="sk-hero"');
+        const hero = tsx.slice(start, tsx.indexOf('</section>', start));
+        expect(hero.match(/<Image\b/g)).toHaveLength(1);
+        expect(hero).not.toMatch(/<BerryIcon\b|<svg\b/);
+        for (const source of [tsx, css]) expect(source).not.toMatch(/sk-wall|sk-squiggle|sk-pop\b|sk-draw\b/);
     });
 
     it('sets its section headings in Young Serif 400 and rounds its cards and pills', () => {
@@ -206,7 +213,7 @@ describe('/for-job-seekers in Berry Editorial (enhancement pass)', () => {
             expect(tsx, hook).toMatch(new RegExp(`className="[^"]*\\b${hook}\\b`));
         }
         expect(readCode(STAGE)).toMatch(/className="[^"]*\bseeker-types-grid\b/);
-        for (const decoration of ['sk-wall', 'sk-bubble', 'sk-cta__shapes', 'sk-tools__spot']) {
+        for (const decoration of ['sk-hero__frame', 'sk-bubble', 'sk-cta__shapes', 'sk-tools__spot']) {
             expect(tsx, decoration).toMatch(new RegExp(`className="${decoration}"[^>]*data-phone-hide=""`));
         }
         expect(readCode(STAGE)).toMatch(/className="sk-in sk-set__stage-col"\s+data-phone-hide=""/);

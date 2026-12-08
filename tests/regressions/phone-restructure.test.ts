@@ -328,10 +328,10 @@ describe('big decorative pictures are left out on a phone', () => {
         expect(hero).toContain("const HERO_ART_SIZES = '(max-width: 760px) 1px, ");
         expect(hero).toContain('<div className="cath5-photo" data-phone-hide="">');
         // Berry Editorial (2026-12-08): the state salary hero's picture is the
-        // state's island on the wall beside the words; the whole wall is left
+        // state's island in the arch beside the words; the whole arch is left
         // out on a phone, and the island it loads at once keeps the 1 pixel hint.
         const stateSalary = readCode('app/salary-guide/[state]/page.tsx');
-        expect(stateSalary).toContain('<div className="ssx-wall" aria-hidden="true" data-phone-hide="">');
+        expect(stateSalary).toContain('<div className="ssx-arch" aria-hidden="true" data-phone-hide="">');
         expect(stateSalary).toContain('sizes="(max-width: 760px) 1px, ');
     });
 
@@ -342,11 +342,15 @@ describe('big decorative pictures are left out on a phone', () => {
     // hero, whose wall and picture tests/regressions/trust-pages-design.test.ts
     // pins the same way; /privacy and /terms now lead with an icon on a mat and
     // carry no hero picture, tests/regressions/legal-pages-design.test.ts.)
+    // 2026-12-09: the /faq and /about pictures each stand in the hero's one
+    // arch, which is the frame now, and their wide hints follow the arch's
+    // width.
     it.each([
-        ['app/faq/page.tsx', '460px'],
-    ])('%s: the hero picture is left out on a phone and sends it the smallest copy', (rel, wide) => {
+        ['app/faq/page.tsx', '<div className="fq-hero-arch" data-phone-hide="">', '(max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px'],
+        ['app/about/AboutClient.tsx', '<div className="ab-hero-arch" data-phone-hide="">', '(max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px'],
+    ])('%s: the hero picture is left out on a phone and sends it the smallest copy', (rel, marker, wide) => {
         const code = readCode(rel);
-        const frameAt = code.indexOf(`<div data-phone-hide="" style={{ display: 'flex', justifyContent: 'center' }}>`);
+        const frameAt = code.indexOf(marker);
         expect(frameAt, 'the hero frame carries data-phone-hide').toBeGreaterThan(-1);
         const frame = code.slice(frameAt, code.indexOf('</div>', frameAt));
         expect(frame).toMatch(/\bpriority\b|fetchPriority="high"/);
@@ -354,7 +358,7 @@ describe('big decorative pictures are left out on a phone', () => {
     });
 
     // The legal pages' hero (2026-12-08: the legal reading style, an icon on
-    // a mat instead of a picture) leaves its icon wall out at the
+    // a mat instead of a picture) leaves its icon mat out at the
     // data-phone-hide width and lets its words take the whole row there:
     // pinned in tests/regressions/legal-pages-design.test.ts.
 });

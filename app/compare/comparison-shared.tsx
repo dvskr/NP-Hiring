@@ -11,9 +11,10 @@
  * Competitor names appear as text only (nominative use): no logos, no
  * competitor imagery. External competitor links carry rel="nofollow".
  *
- * Design (Berry Editorial, 2026-12-08). Each band has its own ground and
- * its own layout: a cream hero beside a wall of the site's own drawings
- * (the arch's drawing rises into place, hero-arch-reveal), the intro as one
+ * Design (Berry Editorial, 2026-12-08, eased 2026-12-09). Each band has its
+ * own ground and its own layout: a cream hero whose words keep the bands'
+ * left edge beside one arch that holds the site's own drawing on two white
+ * rings (the drawing rises into place, hero-arch-reveal), the intro as one
  * editorial column under a drop cap (page-rise-in), the competitor's
  * strengths as ticks that draw one by one on leaf tint (band-checklist),
  * the side by side table as a ruled sheet whose rows arrive in turn
@@ -21,8 +22,10 @@
  * band (steps-stones-pop), the two "better choice" lists as a staggered
  * pair on apricot (page-stagger), the method note with its pages as rows
  * a blush wipe crosses (jobs-row-wipe), and the closing call on blush
- * (buttons-arrow-nudge). Motion is static CSS, screen only, and off for
- * reduced motion; a waiting state needs script, so nothing hides without it.
+ * (buttons-arrow-nudge). Every band after the hero keeps its words in the
+ * reading box (--be-band-max), and no link is underlined. Motion is static
+ * CSS, screen only, and off for reduced motion; a waiting state needs
+ * script, so nothing hides without it.
  */
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
@@ -121,10 +124,11 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
             />
             <style>{COMPARE_CSS}</style>
 
-            {/* Hero */}
+            {/* Hero: the words, and one arch that holds the drawing on two
+                white rings (left out on a phone) */}
             <section className="cmp-hero">
-                <div className="cmp-in cmp-hero__in">
-                    <div>
+                <div className="cmp-hero__in">
+                    <div className="cmp-hero__copy">
                         <h1 className="cmp-h1">
                             <TitleWithVs title={profile.title} />
                         </h1>
@@ -135,11 +139,10 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                             </span>
                         </p>
                     </div>
-                    <div className="cmp-wall" aria-hidden="true" data-phone-hide="">
-                        <span className="cmp-wall__arch"><BerryIcon name="scale" size={120} /></span>
-                        <span className="cmp-wall__round"><BerryIcon name="eye" size={72} /></span>
-                        <span className="cmp-wall__leaf"><BerryIcon name="document" size={64} /></span>
-                        <span className="cmp-wall__dot" />
+                    <div className="cmp-arch" aria-hidden="true" data-phone-hide="">
+                        <span className="be-arch-emblem" aria-hidden="true">
+                            <BerryIcon name="scale" size={120} />
+                        </span>
                     </div>
                 </div>
             </section>
@@ -148,7 +151,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
             <section className="cmp-intro">
                 <InViewClass className="cmp-in cmp-intro__in">
                     <span className="cmp-intro__mat" aria-hidden="true">
-                        <BerryIcon name="lightbulb" size={96} />
+                        <BerryIcon name="lightbulb" size={64} />
                     </span>
                     <div className="cmp-intro__text">
                         {profile.intro.map((paragraph, idx) => (
@@ -166,7 +169,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                             What {profile.competitorName} does <em>well</em>
                         </h2>
                         <span className="cmp-well__mat" aria-hidden="true">
-                            <BerryIcon name="award" size={88} />
+                            <BerryIcon name="award" size={64} />
                         </span>
                     </div>
                     <InViewClass as="ul" className="cmp-checks">
@@ -335,7 +338,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                             &ldquo;not found&rdquo; cell covers only these pages on that date.
                         </p>
                         <span className="cmp-method__mat" aria-hidden="true">
-                            <BerryIcon name="search" size={80} />
+                            <BerryIcon name="search" size={56} />
                         </span>
                     </div>
                     <div>
@@ -391,7 +394,7 @@ export default function ComparisonPageBody({ profile }: ComparisonPageBodyProps)
                         </div>
                     </div>
                     <div className="cmp-cta__art" aria-hidden="true" data-phone-hide="">
-                        <span className="cmp-cta__arch"><BerryIcon name="briefcase" size={110} /></span>
+                        <span className="cmp-cta__arch"><BerryIcon name="briefcase" size={72} /></span>
                         <span className="cmp-cta__round"><BerryIcon name="search" size={64} /></span>
                         <span className="cmp-cta__leaf"><BerryIcon name="bell" size={56} /></span>
                     </div>

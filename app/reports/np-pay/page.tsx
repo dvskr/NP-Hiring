@@ -13,10 +13,10 @@
  * Revalidates daily (Vercel usage policy), like the CSV route beside it.
  *
  * STYLE: Berry Editorial (2026-12-08; ../reports-berry.css). A cream hero,
- * the H1 beside the lifted infusion-suite scene in an arch, a round with the
- * money icon and the reports' bar mark, the key figures in a hairline row
- * under both; the four breakdowns as ruled tables on one white sheet on
- * blush; the method, the download and the related pages on white.
+ * the H1 beside the lifted infusion-suite scene in one arch, the key
+ * figures in a hairline row under both; the four breakdowns as ruled tables
+ * on one white sheet on blush; the method, the download and the related
+ * pages on white.
  */
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -76,8 +76,13 @@ const clayCard: React.CSSProperties = {
     boxShadow: '0 30px 60px rgba(58, 22, 38, 0.07)',
 };
 
-/** The hero picture's box: the arch is as tall as the wall is wide. */
-const HERO_SCENE_SIZES = '(max-width: 760px) 340px, (max-width: 1023px) 460px, 540px';
+/**
+ * The hero picture's widths. The square painting covers the 4:5 arch, so it
+ * is drawn as wide as the arch is tall (1.25 times --be-arch-w; 425px in
+ * the 340px arch on a phone), at quality 90 so the brush marks stay crisp.
+ */
+const HERO_SCENE_SIZES = '(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
+const HERO_SCENE_QUALITY = 90;
 
 /** "November 25, 2026" in UTC, formatted on the server. */
 const longDay = (iso: string): string =>
@@ -179,78 +184,67 @@ export default async function NpPayReportPage() {
                 ]}
             />
 
-            {/* 1. HERO (cream): the crumbs, the H1 and its lead at the left; at
-                the right the reports' bar mark, a blush round with the money
-                icon and the lifted infusion-suite scene in a leaf arch. The
-                key figures run under both in a hairline row. */}
+            {/* 1. HERO (cream): the crumbs, then the H1 and its lead at the
+                left and the lifted infusion-suite scene in one leaf arch at
+                the right. The key figures run under both in a hairline row,
+                in the band box. */}
             <section className="rpx-hero">
-                <div className="slr-inner">
-                    <div className="rpx-crumbs">
-                        <Breadcrumbs
-                            items={[
-                                { label: 'Home', href: '/' },
-                                { label: 'Data Reports', href: REPORTS_HUB_PATH },
-                                { label: NP_PAY_REPORT.title },
-                            ]}
-                        />
-                    </div>
-                    <div className="rpx-hero-grid">
-                        <div className="rpx-hero-words">
-                            <h1 className="slr-h1 rpx-h1-long">{H1}</h1>
-                            <p className="rpx-lead">
-                                {national && national.postings !== null && national.employers !== null && asOfLabel
-                                    ? `Advertised pay on ${national.postings.toLocaleString('en-US')} live postings that state an annual pay range, from ${national.employers.toLocaleString('en-US')} employers, as of ${asOfLabel}. Each employer counts once.`
-                                    : `Advertised pay on live nurse practitioner postings, beside the BLS ${BLS_OEWS_REFERENCE_PERIOD} wages for every state. The live figures load from current postings and are recomputed daily.`}
-                            </p>
-                        </div>
-                        <div className="rpx-wall rpx-wall-b">
-                            <span className="rpx-bars" aria-hidden="true">
-                                <span />
-                                <span />
-                                <span />
-                            </span>
-                            <span className="rpx-round rpx-mat-blush">
-                                <BerryIcon name="money" size={96} />
-                            </span>
-                            <div className="rpx-arch rpx-mat-leaf">
-                                <Image
-                                    src="/images/berry/scenes/oncology.webp"
-                                    alt="Watercolour of a nurse practitioner in a white coat talking with a smiling older woman in an infusion chair, an IV pole beside her"
-                                    fill
-                                    priority
-                                    sizes={HERO_SCENE_SIZES}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Key numbers */}
-                    <ul className="slr-figs rpx-figs">
-                        {national && (
-                            <KeyFigure
-                                label="Median advertised pay, all live NP postings"
-                                value={national.median !== null ? usd(national.median) : 'Not published'}
-                                sub={national.median !== null && national.employers !== null
-                                    ? `${national.employers} employers disclosing pay${national.p25 !== null && national.p75 !== null ? `; middle half ${usd(national.p25)} to ${usd(national.p75)}` : ''}`
-                                    : `Fewer than ${BENCHMARK_MIN_EMPLOYERS} employers disclose pay`}
-                            />
-                        )}
-                        {snapshot && (
-                            <KeyFigure
-                                label="Live postings that disclose pay"
-                                value={share ? `${share.pct}%` : 'Not published'}
-                                sub={share
-                                    ? `${share.numerator.toLocaleString('en-US')} of ${share.denominator.toLocaleString('en-US')} live postings state a pay range`
-                                    : `Published once there are at least ${REPORT_MIN_SHARE_SAMPLE} live postings`}
-                            />
-                        )}
-                        <KeyFigure
-                            label={`BLS median annual wage, ${BLS_OEWS_REFERENCE_PERIOD}`}
-                            value={formatBlsDollars(BLS_NATIONAL.np.annualMedian)}
-                            sub="BLS OEWS, Nurse Practitioners (29-1171), national estimate"
-                        />
-                    </ul>
+                <div className="rpx-crumbs">
+                    <Breadcrumbs
+                        items={[
+                            { label: 'Home', href: '/' },
+                            { label: 'Data Reports', href: REPORTS_HUB_PATH },
+                            { label: NP_PAY_REPORT.title },
+                        ]}
+                    />
                 </div>
+                <div className="rpx-hero-grid">
+                    <div className="rpx-hero-words">
+                        <h1 className="slr-h1 rpx-h1-long">{H1}</h1>
+                        <p className="rpx-lead">
+                            {national && national.postings !== null && national.employers !== null && asOfLabel
+                                ? `Advertised pay on ${national.postings.toLocaleString('en-US')} live postings that state an annual pay range, from ${national.employers.toLocaleString('en-US')} employers, as of ${asOfLabel}. Each employer counts once.`
+                                : `Advertised pay on live nurse practitioner postings, beside the BLS ${BLS_OEWS_REFERENCE_PERIOD} wages for every state. The live figures load from current postings and are recomputed daily.`}
+                        </p>
+                    </div>
+                    <div className="rpx-arch rpx-mat-leaf">
+                        <Image
+                            src="/images/berry/scenes/oncology.webp"
+                            alt="Watercolour of a nurse practitioner in a white coat talking with a smiling older woman in an infusion chair, an IV pole beside her"
+                            fill
+                            priority
+                            quality={HERO_SCENE_QUALITY}
+                            sizes={HERO_SCENE_SIZES}
+                        />
+                    </div>
+                </div>
+
+                {/* Key numbers */}
+                <ul className="slr-figs rpx-figs">
+                    {national && (
+                        <KeyFigure
+                            label="Median advertised pay, all live NP postings"
+                            value={national.median !== null ? usd(national.median) : 'Not published'}
+                            sub={national.median !== null && national.employers !== null
+                                ? `${national.employers} employers disclosing pay${national.p25 !== null && national.p75 !== null ? `; middle half ${usd(national.p25)} to ${usd(national.p75)}` : ''}`
+                                : `Fewer than ${BENCHMARK_MIN_EMPLOYERS} employers disclose pay`}
+                        />
+                    )}
+                    {snapshot && (
+                        <KeyFigure
+                            label="Live postings that disclose pay"
+                            value={share ? `${share.pct}%` : 'Not published'}
+                            sub={share
+                                ? `${share.numerator.toLocaleString('en-US')} of ${share.denominator.toLocaleString('en-US')} live postings state a pay range`
+                                : `Published once there are at least ${REPORT_MIN_SHARE_SAMPLE} live postings`}
+                        />
+                    )}
+                    <KeyFigure
+                        label={`BLS median annual wage, ${BLS_OEWS_REFERENCE_PERIOD}`}
+                        value={formatBlsDollars(BLS_NATIONAL.np.annualMedian)}
+                        sub="BLS OEWS, Nurse Practitioners (29-1171), national estimate"
+                    />
+                </ul>
             </section>
 
             {/* 2. THE BREAKDOWNS (blush): the state table and the specialty,

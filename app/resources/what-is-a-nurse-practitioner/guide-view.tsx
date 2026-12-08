@@ -9,8 +9,8 @@
  * answer engines lift.
  *
  * Berry Editorial (2026-12-08), a long read in bands (app/resources/
- * read-kit-css.ts): a cream hero with the page's own picture or drawing on a
- * wall of palette shapes; a white band with the ruled "On this page" index;
+ * read-kit-css.ts): a cream hero with the page's own picture or drawing in
+ * one arch beside the words; a white band with the ruled "On this page" index;
  * each section on its own ground (blush, white, leaf tint, white, apricot,
  * white, in turn) with its number and drawing in a side rail; the questions
  * on cream, opening onto a white card; the sources on white; related guides
@@ -22,7 +22,7 @@ import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import EditorialByline from '@/components/EditorialByline';
 import PhoneRowLimit from '@/components/PhoneRowLimit';
 import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
-import { BerryCta, Crumbs, FaqMark, Go, HeroWall, LastWord, RelatedBand, Tick, type WallArt, type WallTone } from '@/app/resources/read-kit';
+import { BerryCta, Crumbs, FaqMark, Go, HeroArch, LastWord, RelatedBand, Tick, type ArchTone, type HeroArt } from '@/app/resources/read-kit';
 import { READ_CSS } from '@/app/resources/read-kit-css';
 import {
     articleJsonLd,
@@ -56,16 +56,15 @@ const SECTION_ICONS: Record<SectionIcon, BerryIconName> = {
 
 /**
  * Each page's hero picture, by path, so no two guides share one. Two lifted
- * scenes, the state islands for the license table, and the page's own
+ * scenes, a state island on blush for the license table, and the page's own
  * drawing for the rest. A guide not listed shows its hero icon's drawing.
  */
-const HERO_ART: Readonly<Record<string, { art: WallArt; tone: WallTone }>> = {
+const HERO_ART: Readonly<Record<string, { art: HeroArt; tone: ArchTone }>> = {
     '/resources/what-is-a-nurse-practitioner': {
         art: {
             kind: 'scene',
             src: '/images/berry/scenes/pain-management.webp',
             alt: 'Watercolour of a nurse practitioner in scrubs with a stethoscope talking with a patient across a clinic table',
-            round: 'practitioner',
         },
         tone: 'apricot',
     },
@@ -74,26 +73,19 @@ const HERO_ART: Readonly<Record<string, { art: WallArt; tone: WallTone }>> = {
             kind: 'scene',
             src: '/images/berry/scenes/anesthesia.webp',
             alt: 'Watercolour of a nurse in teal scrubs and a surgical cap smiling beside a monitor cart',
-            round: 'np-vs-rn',
         },
         tone: 'blush',
     },
-    '/resources/np-vs-pa': { art: { kind: 'icon', icon: 'np-vs-pa', round: 'stethoscope' }, tone: 'blush' },
-    '/resources/np-vs-doctor': { art: { kind: 'icon', icon: 'np-vs-doctor', round: 'hospital' }, tone: 'leaf' },
-    '/resources/dnp-vs-np': { art: { kind: 'icon', icon: 'dnp-vs-np', round: 'graduation' }, tone: 'apricot' },
-    '/resources/np-certification-renewal': { art: { kind: 'icon', icon: 'cert-renewal', round: 'calendar' }, tone: 'leaf' },
-    '/resources/np-license-by-state': {
-        art: {
-            kind: 'islands',
-            islands: ['/images/berry/islands/new-york.webp', '/images/berry/islands/new-mexico.webp', '/images/berry/islands/north-carolina.webp'],
-        },
-        tone: 'apricot',
-    },
+    '/resources/np-vs-pa': { art: { kind: 'icon', icon: 'np-vs-pa' }, tone: 'blush' },
+    '/resources/np-vs-doctor': { art: { kind: 'icon', icon: 'np-vs-doctor' }, tone: 'leaf' },
+    '/resources/dnp-vs-np': { art: { kind: 'icon', icon: 'dnp-vs-np' }, tone: 'apricot' },
+    '/resources/np-certification-renewal': { art: { kind: 'icon', icon: 'cert-renewal' }, tone: 'leaf' },
+    '/resources/np-license-by-state': { art: { kind: 'island', src: '/images/berry/islands/new-york.webp' }, tone: 'blush' },
 };
 
-function heroArtOf(guide: GuideContent): { art: WallArt; tone: WallTone } {
+function heroArtOf(guide: GuideContent): { art: HeroArt; tone: ArchTone } {
     const icon = SECTION_ICONS[guide.heroIcon];
-    return HERO_ART[guide.path] ?? { art: { kind: 'icon', icon, round: 'book' }, tone: guide.heroTone === 'pink' ? 'blush' : 'apricot' };
+    return HERO_ART[guide.path] ?? { art: { kind: 'icon', icon }, tone: guide.heroTone === 'pink' ? 'blush' : 'apricot' };
 }
 
 /** The sections' grounds, in turn: a tint, then white, so no two neighbours match. */
@@ -321,7 +313,7 @@ function Hero({ guide }: { guide: GuideContent }) {
                         <EditorialByline variant="hero" />
                     </div>
                 </div>
-                <HeroWall art={art} tone={tone} />
+                <HeroArch art={art} tone={tone} />
             </div>
         </section>
     );
@@ -355,7 +347,7 @@ function ContentSection({ section, ground }: { section: GuideSection; ground: st
             <div className="rl-in rl-sec-in">
                 <div className="rl-rail" aria-hidden="true">
                     <span className="rl-num" />
-                    <span className="rl-ico"><BerryIcon name={SECTION_ICONS[section.icon]} size={96} /></span>
+                    <span className="rl-ico"><BerryIcon name={SECTION_ICONS[section.icon]} size={64} /></span>
                 </div>
                 <div className="rl-main">
                     <h2 id={`${section.id}-heading`} className="rl-h2"><LastWord text={section.heading} /></h2>
@@ -375,7 +367,7 @@ function FaqSection({ guide }: { guide: GuideContent }) {
                 <div className="rl-faq-side">
                     <h2 id="faq-heading" className="rl-h2"><LastWord text={guide.faqHeading} /></h2>
                     <div className="rl-bubble" aria-hidden="true">
-                        <BerryIcon name="question" size={120} />
+                        <BerryIcon name="question" size={64} />
                     </div>
                 </div>
                 {/* Native details, so every answer is in the page's HTML: the

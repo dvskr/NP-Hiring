@@ -30,11 +30,11 @@
  *      regenerates from live postings and has no human review event.
  *
  * STYLE: Berry Editorial (2026-12-08). The hero is the salary family's: the
- * words at the left, and at the right a wall of palette shapes with the
- * state's island in an apricot circle (the map drawing for a state without
- * an island). Below it each band takes a Berry ground (a tinted band, then
- * cream, the tints taking turns; the close on apricot), a Berry eyebrow and
- * a serif heading in ink. The clay pieces that hold the pay data (the stat
+ * words at the left, and at the right one tall apricot arch with the
+ * state's island (the map drawing for a state without an island). Below it
+ * each band takes a Berry ground (a tinted band, then cream, the tints
+ * taking turns; the close on apricot), a Berry eyebrow and a serif heading
+ * in ink. The clay pieces that hold the pay data (the stat
  * cards, the tables, the practice, pay, employer and listing cards, the
  * question cards) keep their clay look from components/seo/pseo; only their
  * frame changed. The styles are static stylesheets, ../salary-berry.css
@@ -802,71 +802,68 @@ export default async function StateSalaryPage({ params }: PageProps) {
                 }) }}
             />
 
-            {/* Hero (Berry Editorial): the words at the left; at the right a
-                wall of palette shapes, the state's island in an apricot
-                circle (the map drawing for a state without one), a blush
-                round with the salary drawing, a berry dot, a leaf tint pill
-                and a leaf. The page's label sits under the H1, never above
-                it. The wall's square reserves the circle's box, so nothing
-                shifts while the island decodes. The wall is decoration
-                beside a heading that names the state: on a phone (760px and
-                narrower) it is left out, and the 1 pixel size hint sends a
-                phone the smallest copy, since the island loads at once. */}
+            {/* Hero (Berry Editorial): the words at the left; at the right
+                one tall apricot arch holding the state's island (for a state
+                without one, the map drawing on the shared emblem rings,
+                globals.css .be-arch-emblem). The page's label sits
+                under the H1, never above it. The arch's four by five box is
+                reserved, so nothing shifts while the island decodes. The
+                arch is decoration beside a heading that names the state: on
+                a phone (760px and narrower) it is left out, and the 1 pixel
+                size hint sends a phone the smallest copy, since the island
+                loads at once. (2026-12-09: the round, dot, pill and leaf
+                beside it were dropped so the words get the room.) */}
             <section className="ssx-hero">
-                <div className="slr-inner">
-                    <div className="ssx-hero-grid">
-                        <div className="ssx-hero-words">
-                            <h1 className="slr-h1 ssx-h1">
-                                {/* Rank audit 2026-12-04 B3: the searched phrase,
-                                    "Nurse Practitioner Salary in Texas". */}
-                                {brand.niche.long} Salary in <em>{stateName}</em>
-                            </h1>
+                <div className="ssx-hero-grid">
+                    <div className="ssx-hero-words">
+                        <h1 className="slr-h1">
+                            {/* Rank audit 2026-12-04 B3: the searched phrase,
+                                "Nurse Practitioner Salary in Texas". */}
+                            {brand.niche.long} Salary in <em>{stateName}</em>
+                        </h1>
 
-                            <p className="ssx-tag">
-                                <MapPin size={15} aria-hidden="true" /> {stateCode} pay data
-                            </p>
+                        <p className="ssx-tag">
+                            <MapPin size={15} aria-hidden="true" /> {stateCode} pay data
+                        </p>
 
-                            <p id="state-salary-summary" data-speakable="true" className="ssx-lead">
-                                {heroSummary}
-                            </p>
-                        </div>
-
-                        <div className="ssx-wall" aria-hidden="true" data-phone-hide="">
-                            <div className="ssx-disc">
-                                {island ? (
-                                    <Image
-                                        src={island}
-                                        alt=""
-                                        fill
-                                        priority
-                                        sizes="(max-width: 760px) 1px, (max-width: 1023px) 320px, 390px"
-                                    />
-                                ) : (
-                                    <BerryIcon name="map" size={120} />
-                                )}
-                            </div>
-                            <span className="ssx-round"><BerryIcon name="salary-benchmark" size={96} /></span>
-                            <span className="ssx-dot" />
-                            <span className="ssx-pill" />
-                            <span className="ssx-leaf" />
-                        </div>
+                        <p id="state-salary-summary" data-speakable="true" className="ssx-lead">
+                            {heroSummary}
+                        </p>
                     </div>
 
-                    {/* Headline figures: the clay stat cards as they were, on
-                        the hero's cream under the words. */}
-                    <div className="ssx-figs">
-                        <StatTiles tiles={statTiles} />
-                        {/* B7: the provenance line states the query's own basis and
-                            renders ONLY when the gate that publishes the figure
-                            passed. Below it there is no figure to attribute, so the
-                            sentence is omitted rather than fabricated. This page has
-                            no editorial review date (B54; its Article schema omits
-                            dates for the same reason). */}
-                        <SalaryProvenance
-                            live={salaryData.gatePassed ? { count: salaryData.employers, minimum: BENCHMARK_MIN_EMPLOYERS, noun: 'employers that disclose pay in live postings' } : undefined}
-                            style={{ margin: '16px 0 0', fontSize: '13px', color: '#6B4655' }}
-                        />
+                    <div className="ssx-arch" aria-hidden="true" data-phone-hide="">
+                        {island ? (
+                            <Image
+                                src={island}
+                                alt=""
+                                fill
+                                priority
+                                sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                                quality={90}
+                            />
+                        ) : (
+                            <span className="be-arch-emblem" aria-hidden="true">
+                                <BerryIcon name="map" size={120} />
+                            </span>
+                        )}
                     </div>
+                </div>
+
+                {/* Headline figures: the clay stat cards as they were, on
+                    the hero's cream under the words, in the bands' reading
+                    box. */}
+                <div className="ssx-figs">
+                    <StatTiles tiles={statTiles} />
+                    {/* B7: the provenance line states the query's own basis and
+                        renders ONLY when the gate that publishes the figure
+                        passed. Below it there is no figure to attribute, so the
+                        sentence is omitted rather than fabricated. This page has
+                        no editorial review date (B54; its Article schema omits
+                        dates for the same reason). */}
+                    <SalaryProvenance
+                        live={salaryData.gatePassed ? { count: salaryData.employers, minimum: BENCHMARK_MIN_EMPLOYERS, noun: 'employers that disclose pay in live postings' } : undefined}
+                        style={{ margin: '16px 0 0', fontSize: '13px', color: '#6B4655' }}
+                    />
                 </div>
             </section>
 
@@ -1123,7 +1120,7 @@ export default async function StateSalaryPage({ params }: PageProps) {
                         </div>
                     </div>
                     <div className="ssx-close-mat" aria-hidden="true" data-phone-hide="">
-                        <BerryIcon name="bell" size={120} />
+                        <BerryIcon name="bell" size={72} />
                     </div>
                 </div>
             </section>

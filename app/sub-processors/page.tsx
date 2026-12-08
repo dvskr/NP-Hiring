@@ -132,7 +132,7 @@ export default function SubProcessorsPage() {
                 { name: 'Home', url: brand.baseUrl },
                 { name: 'Sub-processors', url: `${brand.baseUrl}/sub-processors` },
             ]} />
-            <LegalHero icon={<BerryIcon name="handshake" size={120} />} mat="sun" shape="circle">
+            <LegalHero icon={<BerryIcon name="handshake" size={72} />} mat="sun" shape="circle">
                 <h1 className="lg-h1">
                     Sub-<em>processors</em>
                 </h1>
@@ -227,7 +227,7 @@ export default function SubProcessorsPage() {
             </div>
 
             {/* Questions and DPA requests, on their own ground */}
-            <LegalEnd ground="blush" icon={<BerryIcon name="message" size={80} />} titleId="questions-or-dpa-requests" title={<>Questions or DPA <em>requests</em></>}>
+            <LegalEnd ground="blush" icon={<BerryIcon name="message" size={56} />} titleId="questions-or-dpa-requests" title={<>Questions or DPA <em>requests</em></>}>
                 <p>
                     If you are an employer customer and need a counter-signed Data Processing Addendum, or if you have
                     any questions about this list, contact{' '}

@@ -406,15 +406,15 @@ const PAGE_CSS = `
   .pseo-pill { transition: transform 0.25s ease, box-shadow 0.25s ease; cursor: pointer; }
   .pseo-pill:hover { transform: translateY(-3px) !important; box-shadow: 6px 6px 16px rgba(0,0,0,0.1), -3px -3px 10px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important; }
   .pseo-pill:active { transform: translateY(-1px) !important; }
-  /* Breadcrumb band: horizontal padding tracks CategoryHero's own
-     (48px 56px 0, dropping to 32px 24px 0 under 900px). */
-  .pseo-crumb-band { background: #faf6ef; padding: 24px 56px 0; }
-  .pseo-crumb-band nav { margin-bottom: 0; }
+  /* Breadcrumb band: the trail starts where CategoryHero's words start, the
+     band gutter and then the centred reading width (2026-12-09). */
+  .pseo-crumb-band { background: #faf6ef; padding: 24px var(--be-band-gutter) 0; }
+  .pseo-crumb-band nav { max-width: var(--be-band-max); margin: 0 auto; }
   /* The current page is the H1 directly below, so its crumb is kept for
      assistive technology but not drawn (owner request, 2026-09-16). */
   .pseo-crumb-band nav ol li:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 900px) {
-    .pseo-crumb-band { padding: 16px 24px 0; }
+    .pseo-crumb-band { padding: 16px var(--be-band-gutter) 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pseo-pill { transition: none; }

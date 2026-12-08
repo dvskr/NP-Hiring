@@ -63,7 +63,7 @@ export default function SecurityPage() {
                     { name: 'Security', url: `${brand.baseUrl}/security` },
                 ]}
             />
-            <LegalHero icon={<BerryIcon name="shield" size={120} />} mat="white" shape="arch">
+            <LegalHero icon={<BerryIcon name="shield" size={72} />} mat="white" shape="arch">
                 <h1 className="lg-h1">
                     Security & <em>Trust</em>
                 </h1>
@@ -238,7 +238,7 @@ export default function SecurityPage() {
                 address is support@ (config/brand.ts), so the band names it once,
                 in its first sentence; a list that gave it again for privacy
                 questions and for security reports printed one address three times. */}
-            <LegalEnd ground="leaf-tint" icon={<BerryIcon name="bug" size={80} />} titleId="reporting-a-vulnerability" title={<>Reporting a <em>vulnerability</em></>}>
+            <LegalEnd ground="leaf-tint" icon={<BerryIcon name="bug" size={56} />} titleId="reporting-a-vulnerability" title={<>Reporting a <em>vulnerability</em></>}>
                 <p>
                     If you believe you have found a security vulnerability, please email{' '}
                     <a href={`mailto:${brand.email.security}`}>

@@ -276,7 +276,7 @@ export const STICKER_CSS = `
     padding: 3px 11px;
   }
 
-  /* Inline text link: berry, underlined, the line thickens on hover */
+  /* Inline text link: berry and bold, no underline */
   .stk-link {
     display: inline-flex;
     align-items: center;
@@ -286,11 +286,8 @@ export const STICKER_CSS = `
     letter-spacing: 0;
     text-transform: none;
     color: var(--be-berry);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
   }
-  .stk-link:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+  .stk-link:hover { color: var(--be-berry-hover); }
   .stk-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
 
   /* Closing call to action: one plum card with the berry button */
@@ -442,7 +439,7 @@ export const STICKER_CSS = `
   .stk-list > li:first-child { border-top: 0; }
   .stk-list-meta { flex: none; font-size: 13.5px; font-weight: 600; color: var(--be-muted); white-space: nowrap; }
   .stk-list a { color: inherit; text-decoration: none; }
-  .stk-list a:hover { color: var(--be-berry); text-decoration: underline; }
+  .stk-list a:hover { color: var(--be-berry); }
   .stk-list a:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 
   /* Job listings: the clay JobCard (components/JobCard.tsx) is placed as it
@@ -484,7 +481,7 @@ export const STICKER_CSS = `
   .stk-table tbody tr:first-child td, .stk-table tbody tr:first-child th { border-top: 0; }
   .stk-table .stk-num { text-align: right; font-variant-numeric: tabular-nums; }
   .stk-table a { color: var(--be-berry); font-weight: 700; text-decoration: none; }
-  .stk-table a:hover { color: var(--be-berry-hover); text-decoration: underline; }
+  .stk-table a:hover { color: var(--be-berry-hover); }
   .stk-table a:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 
   /* Bento: 12 columns, two columns under 1024px, one column under 768px */
@@ -509,7 +506,7 @@ export const STICKER_CSS = `
   .pseo-crumb-band nav { margin-bottom: 0; }
   .pseo-crumb-band nav ol { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
   .pseo-crumb-band .bc-link { color: var(--be-berry) !important; }
-  .pseo-crumb-band .bc-link:hover { color: var(--be-berry-hover) !important; text-decoration: underline; text-underline-offset: 4px; }
+  .pseo-crumb-band .bc-link:hover { color: var(--be-berry-hover) !important; }
   .pseo-crumb-band .bc-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
   /* The current page is the H1 directly below, so its crumb is kept for
      assistive technology but not drawn (owner request, 2026-09-16). */

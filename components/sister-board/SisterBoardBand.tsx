@@ -84,9 +84,9 @@ export const SISTER_BOARD_BAND_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(34px, 3.7vw, 56px);
-    line-height: 1.04;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
   }

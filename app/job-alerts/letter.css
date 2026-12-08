@@ -180,7 +180,7 @@
 .ja-btn.jl-btn--danger {
   color: var(--be-berry-hover);
 }
-/* A quiet way out: muted words that underline and turn berry. */
+/* A quiet way out: muted semibold words that turn berry on hover. */
 .jl-text-link {
   display: inline-flex;
   align-items: center;
@@ -196,15 +196,11 @@
   font-size: 15px;
   font-weight: 600;
   text-align: center;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 4px;
   cursor: pointer;
-  transition: color 160ms ease, text-decoration-color 160ms ease;
+  transition: color 160ms ease;
 }
 .jl-text-link--berry {
   color: var(--be-berry);
-  text-decoration-color: currentColor;
 }
 .jl-text-link[aria-disabled="true"],
 .jl-text-link:disabled {
@@ -217,7 +213,6 @@
 @media (hover: hover) {
   .jl-text-link:hover:not(:disabled) {
     color: var(--be-berry-hover);
-    text-decoration-color: currentColor;
   }
 }
 .jl-text-link:focus-visible {
@@ -236,8 +231,6 @@
 .jl-foot a {
   color: var(--be-berry);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .jl-foot a:focus-visible {
   border-radius: 3px;

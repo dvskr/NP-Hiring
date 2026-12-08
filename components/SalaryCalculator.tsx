@@ -58,9 +58,10 @@ const SPECIALTY_OPTIONS = SALARY_CALC_SPECIALTY_OPTIONS;
  * Berry Editorial (2026-12-08), the salary guide's calculator band: a white
  * instrument on the leaf ground. The questions at the left, on white
  * selects with a hairline; the answer at the right on a blush panel, the
- * estimate in the serif. A factor that adds pay reads berry and one that
- * takes pay away reads muted plum (#6B4655, 6.6 to 1 on blush), where a
- * red that failed AA stood. Static CSS: no interpolation.
+ * estimate in the serif. The title takes the site's H2 size (--be-h2) and
+ * the estimate is never larger than it. A factor that adds pay reads berry
+ * and one that takes pay away reads muted plum (#6B4655, 6.6 to 1 on
+ * blush), where a red that failed AA stood. Static CSS: no interpolation.
  */
 const CALC_CSS = `
 .sgx-calc {
@@ -92,8 +93,8 @@ const CALC_CSS = `
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(28px, 2.6vw, 40px);
-  line-height: 1.08;
+  font-size: var(--be-h2);
+  line-height: 1.1;
   letter-spacing: -0.015em;
   color: #3A1626;
   text-wrap: balance;
@@ -160,7 +161,7 @@ const CALC_CSS = `
 .sgx-calc-figure {
   margin-bottom: 6px;
   font-family: var(--font-heading);
-  font-size: clamp(44px, 4.4vw, 64px);
+  font-size: clamp(28px, 2.5vw, 40px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: #3A1626;

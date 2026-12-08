@@ -4,14 +4,15 @@
  * /privacy, /terms, /accessibility, /security, /sub-processors, /do-not-sell
  * and /data-request left their clay card and painted hero picture for
  * components/legal/LegalKit.tsx: a hero with the page's own icon on its own
- * mat, a white reading band with an index beside a column of about 70
+ * mat (its one picture; 2026-12-09: the three small shapes beside it were
+ * dropped), a white reading band with an index beside a column of about 70
  * characters, and an end band on a tint.
  *
  * These pins take over from the ones that held the old look:
  *   - tests/regressions/phone-layout.test.ts: the card's phone padding (the
  *     column now sits in the band box, which has no card padding to give back);
  *   - tests/regressions/phone-restructure.test.ts: the hero grid's one column
- *     where its picture is left out (the wall is left out at the same width,
+ *     where its picture is left out (the mat is left out at the same width,
  *     and the words grow into the whole row).
  */
 import { createElement, type ReactElement } from 'react';
@@ -133,12 +134,44 @@ describe('legal pages: one reading style', () => {
         expect(new Set(heroes.map((h) => h.mat)).size).toBe(PAGES.length);
     });
 
-    it('leaves the icon wall out on a phone, where the words then take the whole row', () => {
+    it('leaves the icon mat out on a phone, where the words then take the whole row', () => {
         const globals = read('app/globals.css');
         expect(/@media \(max-width: (\d+)px\) \{\s*\[data-phone-hide\]/.exec(globals)?.[1]).toBe('760');
-        expect(kit).toContain('<div className="lg-wall" data-mat={mat} data-phone-hide="" aria-hidden="true">');
+        expect(kit).toContain('<div className={MAT_CLASS[shape]} data-mat={mat} data-phone-hide="" aria-hidden="true">');
         expect(rule('.lg-hero-inner')).toMatch(/flex-wrap:\s*wrap/);
         expect(rule('.lg-hero-copy')).toMatch(/flex:\s*1 1 \d+px/);
+    });
+
+    it('draws one picture beside the hero words, and keeps every icon at 72 pixels or less', () => {
+        // Owner, 2026-12-09: the round, dot and leaf that stood beside the mat
+        // crowded the words, and the icons were too big.
+        expect(kit).not.toMatch(/lg-(?:wall|round|dot|leaf)\b/);
+        const heroJsx = kit.slice(kit.indexOf('export function LegalHero'), kit.indexOf('export function IndexLabel'));
+        expect([...heroJsx.matchAll(/aria-hidden="true"/g)].length).toBe(1);
+        // The mat is at most its clamp's top width, the drawing a share of it.
+        const matMax = Number(/\n\s*width:\s*clamp\(\d+px, [\d.]+vw, (\d+)px\);/.exec(rule('.lg-mat'))?.[1]);
+        const share = Number(/width:\s*(\d+)%/.exec(rule('.lg-mat .bi'))?.[1]);
+        expect(matMax).toBeGreaterThan(0);
+        expect(share).toBeGreaterThan(0);
+        expect((matMax * share) / 100).toBeLessThanOrEqual(72);
+        expect(rule('.lg-end-mat .bi')).toMatch(/width:\s*56px;\s*height:\s*56px;/);
+        for (const rel of PAGES) {
+            const src = read(rel);
+            for (const tag of ['<LegalHero ', '<LegalEnd ']) {
+                const at = src.indexOf(tag);
+                if (at < 0) continue;
+                expect(src.slice(at, src.indexOf('\n', at)), `${rel} ${tag}`).toMatch(tag === '<LegalHero ' ? /size=\{72\}/ : /size=\{56\}/);
+            }
+        }
+    });
+
+    it('marks a link in running words by colour and weight, never an underline', () => {
+        // Colour alone does not tell a link from its words (WCAG 1.4.1).
+        const link = rule('.lg-summary a:not([class]), .lg-prose a:not([class]), .lg-end-body a:not([class])');
+        expect(link).toContain('color: #B8185F;');
+        expect(link).toMatch(/font-weight:\s*600;/);
+        expect(link).toMatch(/text-decoration:\s*none;/);
+        expect(css).not.toMatch(/text-decoration(?:-line)?:\s*underline|text-underline-offset|text-decoration-thickness/);
     });
 
     it('sets every band in the band box and the reading column at about 70 characters', () => {

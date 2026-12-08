@@ -73,7 +73,7 @@ export default function TermsPage() {
         { name: 'Home', url: brand.baseUrl },
         { name: 'Terms of Service', url: `${brand.baseUrl}/terms` },
       ]} />
-      <LegalHero icon={<BerryIcon name="document" size={120} />} mat="apricot" shape="arch">
+      <LegalHero icon={<BerryIcon name="document" size={72} />} mat="apricot" shape="arch">
         <h1 className="lg-h1">Terms of <em>Service</em></h1>
         <p className="lg-date">Last updated: October 26, 2026</p>
       </LegalHero>
@@ -280,7 +280,7 @@ export default function TermsPage() {
         </div>
       </div>
 
-      <LegalEnd ground="apricot" icon={<BerryIcon name="bookmark" size={80} />} titleId="terms-related-heading" title={<>Related <em>pages</em></>} landmark="nav">
+      <LegalEnd ground="apricot" icon={<BerryIcon name="bookmark" size={56} />} titleId="terms-related-heading" title={<>Related <em>pages</em></>} landmark="nav">
         <ul className="lg-rows">
           {[
             { label: 'Privacy Policy', href: '/privacy' },

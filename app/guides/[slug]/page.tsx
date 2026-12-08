@@ -219,7 +219,7 @@ export default async function GuideProductPage({ params }: PageProps) {
                 ]} />
             </div>
 
-            <StickerStage variant="grid" aria-labelledby="product-heading" maxWidth={1000}>
+            <StickerStage variant="grid" aria-labelledby="product-heading" maxWidth={1000} className="gd-product-stage">
                 <div className="gd-product-hero">
                     <div className="gd-product-art">
                         {isGuide

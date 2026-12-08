@@ -97,7 +97,9 @@ export function editorialSchemaFields(
     };
 }
 
-const LINK_STYLE = { color: '#BE185D', textDecoration: 'underline' } as const;
+/** A link in the byline: never underlined (owner, 2026-12-09); the colour
+    and a heavier weight tell it from the words around it. */
+const LINK_STYLE = { color: '#BE185D', fontWeight: 600 } as const;
 
 /** A profile link: next/link for a path on this site, a plain anchor otherwise. */
 function ProfileLink({ href, children }: { href: string; children: ReactNode }) {
@@ -116,13 +118,23 @@ function PolicyLink({ label }: { label: string }) {
     );
 }
 
-/** "Written by {author}" or the editorial-team line. */
+/**
+ * "Written by {author}" or the editorial-team line. A linked name takes the
+ * link's colour, so the colour and the weight mark it as a link; a name with
+ * no link keeps the ink.
+ */
 function AuthorLine({ author }: { author: EditorialAuthor | null }) {
     if (!author) return <>Written and maintained by the {brand.name} editorial team</>;
-    const name = <strong style={{ color: '#1A2E35' }}>{authorDisplayName(author)}</strong>;
+    const name = author.profileUrl ? (
+        <ProfileLink href={author.profileUrl}>
+            <strong>{authorDisplayName(author)}</strong>
+        </ProfileLink>
+    ) : (
+        <strong style={{ color: '#1A2E35' }}>{authorDisplayName(author)}</strong>
+    );
     return (
         <>
-            Written by {author.profileUrl ? <ProfileLink href={author.profileUrl}>{name}</ProfileLink> : name}
+            Written by {name}
             {author.title ? <>, {author.title}</> : null}
         </>
     );

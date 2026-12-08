@@ -5,11 +5,12 @@ import type { BlogGuideMention } from '@/lib/guides/blog-guide';
  * The one-sentence pointer to a guide's preview page that a blog post
  * carries after its article (lib/guides/blog-guide.ts). A single text link on
  * descriptive words, inside the post's own column, on a soft blush note
- * with rounded corners (Berry Editorial). No hooks, so it renders anywhere.
+ * with rounded corners (Berry Editorial). The link reads in berry at weight
+ * 700, with no underline (2026-12-09). No hooks, so it renders anywhere.
  */
 const MENTION_CSS = `
-.gd-mention .gd-inline-link { color: var(--be-berry); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.gd-mention .gd-inline-link:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+.gd-mention .gd-inline-link { color: var(--be-berry); font-weight: 700; }
+.gd-mention .gd-inline-link:hover { color: var(--be-berry-hover); }
 .gd-mention .gd-inline-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 `;
 

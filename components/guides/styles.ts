@@ -241,9 +241,13 @@ export const GUIDES_CSS = `
     .gd-product-hero { grid-template-columns: 1fr; gap: 28px; }
     .gd-hero-copy { padding: 28px 20px; }
   }
+  /* The store hero's 92px stack is 251px wide: under 360px it is drawn a
+     size smaller so it stays inside the library card. */
   @media (max-width: 420px) {
-    .gd-stack-lg { transform: scale(0.78); margin: -24px 0; }
     .gd-price-lg .gd-price-now { font-size: 42px; }
+  }
+  @media (max-width: 360px) {
+    .gd-stack-lg { transform: scale(0.84); margin: -11px 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .gd-btn, .gd-jump-link { transition: none; }

@@ -7,14 +7,18 @@
  * legend, cream explorer, apricot compact note, white state atlas, blush
  * questions, cream related links and the one berry band to close.
  *
- * Motion (the owner's Motion Library, ported): the stage's small shapes
- * and the count pills pop in on load (hero-chips-row); the glance sheet,
- * the compact note and the questions rise or arrive in turn (page-rise-in,
- * page-stagger); the tier tiles land as a diagonal wave
- * (tiles-diagonal-wave); a ring grows round a related tile under the
- * pointer (tiles-ring-grow); the closing arrow leans forward
- * (buttons-arrow-nudge). Screen only, never for reduced motion, and a
- * waiting state only with script. Pictures fade with opacity only.
+ * Widths (2026-12-09): every band after the hero keeps its words in the
+ * reading box (--be-band-max). The hero's words keep that box's left edge
+ * (--be-hero-inset); only the map reaches out on a wide screen. No link is
+ * underlined: each is told apart by its colour and its weight.
+ *
+ * Motion (the owner's Motion Library, ported): the count pills pop in on
+ * load (hero-chips-row); the glance sheet, the compact note and the
+ * questions rise or arrive in turn (page-rise-in, page-stagger); the tier
+ * tiles land as a diagonal wave (tiles-diagonal-wave); a ring grows round a
+ * related tile under the pointer (tiles-ring-grow); the closing arrow leans
+ * forward (buttons-arrow-nudge). Screen only, never for reduced motion, and
+ * a waiting state only with script. Pictures fade with opacity only.
  */
 export const SOP_CSS = `
 .sop-in { max-width: var(--be-band-max); margin: 0 auto; }
@@ -22,9 +26,9 @@ export const SOP_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -39,54 +43,64 @@ export const SOP_CSS = `
 .sop-head a {
     color: #B8185F;
     font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
 }
-.sop-head a:hover { color: #9C134F; text-decoration-thickness: 2px; }
+.sop-head a:hover { color: #9C134F; }
 .sop-head a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 .sop-ext { display: inline; width: 14px; height: 14px; margin-left: 3px; vertical-align: -1px; }
 
-/* Hero: cream, the answer first, the map on a blush round. */
+/* Hero: cream, the answer first, the map on a blush round, its one
+   picture. (2026-12-09: the leaf, the apricot round and the dot beside the
+   map were dropped so the words get the room.) */
 .sop-hero {
     background: #FFF8F2;
-    padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) clamp(52px, 5.6vw, 96px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
+    overflow-x: clip;
 }
 .sop-hero__in {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: clamp(28px, 4vw, 72px);
+    max-width: var(--be-hero-max);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
 .sop-h1 {
     margin: 0;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(44px, 5.4vw, 92px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .sop-lede {
-    margin: clamp(20px, 2.2vw, 30px) 0 0;
-    max-width: 720px;
-    font-size: clamp(18px, 1.4vw, 21px);
-    line-height: 1.6;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #3A1626;
 }
-.sop-meta { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+.sop-meta { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
 .sop-meta .bi { flex: none; }
 .sop-meta p { margin: 0; font-size: 15px; line-height: 1.5; color: #4E3440; }
 .sop-byline > p { color: #6B4655 !important; font-size: 14px !important; }
-/* The three tier counts never run two over one: three equal columns
-   where the text column has room for them (a label may take two lines),
-   else one column of pills as wide as the widest. The text column is the
-   query container, so the switch follows its width, not the window's. */
-.sop-hero__text { container: sop-hero-text / inline-size; }
+/* The words column. The three tier counts never run two over one: three
+   equal columns where the column has room for them (a label may take two
+   lines), else one column of pills as wide as the widest. The column is
+   the query container, so the switch follows its width, not the window's. */
+.sop-hero__text {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
+    container: sop-hero-text / inline-size;
+}
 .sop-counts {
     list-style: none;
-    margin: clamp(24px, 2.6vw, 36px) 0 0;
+    margin: clamp(28px, 2.6vw, 40px) 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: fit-content(100%);
@@ -116,29 +130,21 @@ export const SOP_CSS = `
     line-height: 1;
 }
 .sop-counts span { font-size: 15px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+/* The map's own frame, a blush round as wide as the other heroes' arch
+   (--be-arch-w, 300 to 480 pixels). The map is drawn whole inside it. */
 .sop-stage {
-    justify-self: end;
-    width: min(100%, 580px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(70px, 8vw, 118px);
-    gap: clamp(10px, 1.2vw, 16px);
-    align-items: center;
-}
-.sop-stage__round {
     position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
     aspect-ratio: 1;
     border-radius: 50%;
     background: #FBE3EC;
-    overflow: hidden;
 }
 .sop-stage__frame { position: absolute; inset: 7%; }
 .sop-stage__frame img { object-fit: contain; }
-.sop-stage__side { display: grid; gap: clamp(10px, 1.2vw, 16px); }
-.sop-stage__side > span { display: grid; place-items: center; aspect-ratio: 1; --bi-wash: #FFFFFF; }
-.sop-stage__side .bi { width: 66%; height: auto; }
-.sop-stage__leaf { border-radius: 100% 26px 26px 26px; background: #DCEFE3; }
-.sop-stage__apricot { border-radius: 50%; background: #FFDCC6; }
-.sop-stage__dot { width: 52%; justify-self: center; border-radius: 50%; background: #B8185F; }
 
 /* Quick answer: leaf tint, the answer beside the glance sheet. */
 .sop-answer { background: #DCEFE3; padding: var(--be-band-pad-y) var(--be-band-gutter); }
@@ -159,10 +165,8 @@ export const SOP_CSS = `
 .sop-answer__note a {
     color: #9C134F;
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
-.sop-answer__note a:hover { text-decoration-thickness: 2px; }
+.sop-answer__note a:hover { color: #B8185F; }
 .sop-answer__note a:focus-visible { outline: 3px solid #9C134F; outline-offset: 2px; border-radius: 4px; }
 .sop-glance {
     padding: clamp(22px, 2.6vw, 38px);
@@ -195,7 +199,9 @@ export const SOP_CSS = `
 .sop-glance tbody tr + tr > * { border-top: 1px solid #EADBD3; }
 .sop-glance__src { margin: 16px 0 0; font-size: 13.5px; line-height: 1.55; color: #6B4655; }
 
-/* Tier legend: white, a lead tile beside two, in the tier tones. */
+/* Tier legend: white, a lead tile across the top and two under it, in the
+   tier tones. The lead tile runs one row (2026-12-09): two rows tall beside
+   the other two it left a green panel empty between its key and its words. */
 .sop-tiers { background: #FFFFFF; padding: var(--be-band-pad-y) var(--be-band-gutter); }
 .sop-tiers__list {
     list-style: none;
@@ -207,18 +213,19 @@ export const SOP_CSS = `
 }
 .sop-tier { padding: clamp(24px, 2.6vw, 40px); border-radius: 34px; }
 .sop-tier:nth-child(1) {
-    grid-column: 1 / 6;
-    grid-row: 1 / 3;
+    grid-column: 1 / -1;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 28px;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(22px, 2.6vw, 40px);
 }
-.sop-tier:nth-child(2) { grid-column: 6 / 13; grid-row: 1; }
-.sop-tier:nth-child(3) { grid-column: 6 / 13; grid-row: 2; }
+.sop-tier:nth-child(1) p { max-width: 68ch; }
+.sop-tier:nth-child(2) { grid-column: 1 / 7; }
+.sop-tier:nth-child(3) { grid-column: 7 / 13; }
 .sop-tier:nth-child(n + 2) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 22px; align-items: start; }
-/* flex: none, so the lead tile's row layout (below 1024 px) never squeezes
-   the round mat into a sliver beside its paragraph. */
+/* flex: none, so the lead tile's row layout never squeezes the round mat
+   into a sliver beside its paragraph. The lead tile's mat is
+   104 pixels, its drawing about 66 (2026-12-09, were 160 and 102). */
 .sop-tier__mat {
     flex: none;
     display: grid;
@@ -228,7 +235,7 @@ export const SOP_CSS = `
     border-radius: 50%;
     background: #FFFFFF;
 }
-.sop-tier:nth-child(1) .sop-tier__mat { width: clamp(120px, 11vw, 160px); height: clamp(120px, 11vw, 160px); }
+.sop-tier:nth-child(1) .sop-tier__mat { width: 104px; height: 104px; }
 .sop-tier__mat .bi { width: 64%; height: auto; }
 .sop-tier h3 {
     margin: 4px 0 10px;
@@ -237,7 +244,8 @@ export const SOP_CSS = `
     font-size: clamp(26px, 2.3vw, 36px);
     line-height: 1.1;
 }
-.sop-tier:nth-child(1) h3 { font-size: clamp(32px, 3.2vw, 50px); }
+/* A step above the other two tiles, and always under the section's H2. */
+.sop-tier:nth-child(1) h3 { font-size: clamp(27px, 2.4vw, 38px); }
 .sop-tier p { margin: 0; font-size: 16.5px; line-height: 1.6; color: #3A1626; }
 
 /* Explorer: cream, the table on a white sheet. */
@@ -275,10 +283,8 @@ export const SOP_CSS = `
 .sop-nlc__text a {
     color: #9C134F;
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
-.sop-nlc__text a:hover { text-decoration-thickness: 2px; }
+.sop-nlc__text a:hover { color: #B8185F; }
 .sop-nlc__text a:focus-visible { outline: 3px solid #9C134F; outline-offset: 2px; border-radius: 4px; }
 
 /* State atlas: white, a ruled index in two columns, each state beside its island. */
@@ -359,17 +365,19 @@ export const SOP_CSS = `
     gap: clamp(28px, 4.6vw, 88px);
     align-items: start;
 }
+/* The bubble and its drawing are kept small (2026-12-09): the icon is 64
+   pixels on a 112 pixel bubble. */
 .sop-faq__bubble {
     display: grid;
     place-items: center;
     margin-top: clamp(24px, 3vw, 40px);
-    width: clamp(140px, 13vw, 200px);
+    width: 112px;
     aspect-ratio: 1;
     border-radius: 50% 50% 50% 12%;
     background: #FFFFFF;
     --bi-wash: #FFDCC6;
 }
-.sop-faq__bubble .bi { width: 58%; height: auto; }
+.sop-faq__bubble .bi { width: 57%; height: auto; }
 .sop-faq__item { padding: clamp(20px, 2vw, 28px) 0; border-top: 1px solid rgba(58, 22, 38, 0.14); }
 .sop-faq__item:last-child { border-bottom: 1px solid rgba(58, 22, 38, 0.14); }
 .sop-faq__item h3 {
@@ -430,7 +438,8 @@ export const SOP_CSS = `
     color: #3A1626;
 }
 .sop-bento > li:nth-child(1) .sop-tile__text { margin-top: auto; padding-top: 28px; }
-.sop-bento > li:nth-child(1) .sop-tile h3 { font-size: clamp(30px, 3vw, 46px); }
+/* The lead tile's title: a step above the other two, under any H2. */
+.sop-bento > li:nth-child(1) .sop-tile h3 { font-size: clamp(26px, 2.4vw, 36px); }
 .sop-tile p { margin: 0; font-size: 16.5px; line-height: 1.6; color: #3A1626; }
 .sop-bento > li:nth-child(n + 2) .sop-tile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 22px; align-items: center; }
 .sop-bento > li:nth-child(n + 2) .sop-tile h3 { margin: 0 0 6px; }
@@ -496,29 +505,27 @@ export const SOP_CSS = `
 }
 .sop-cta__quiet:hover { background: rgba(255, 248, 242, 0.12); border-color: #FFF8F2; transform: translateY(-2px); }
 .sop-cta__quiet:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
+/* The small wall is 240 pixels wide (2026-12-09, was 320), and each
+   drawing shows at its own size: 72 on the round, 56 on the leaf. */
 .sop-cta__art {
     justify-self: end;
-    width: min(100%, 320px);
+    width: min(100%, 240px);
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: 14px;
+    gap: 12px;
     align-items: center;
 }
 .sop-cta__art > span { display: grid; place-items: center; aspect-ratio: 1; }
-.sop-cta__art .bi { height: auto; }
 .sop-cta__big { grid-row: 1 / 3; border-radius: 50%; background: #FFF8F2; --bi-wash: #FFDCC6; }
-.sop-cta__big .bi { width: 62%; }
-.sop-cta__small { border-radius: 100% 26px 26px 26px; background: #FFDCC6; --bi-wash: #FFFFFF; }
-.sop-cta__small .bi { width: 64%; }
+.sop-cta__small { border-radius: 100% 22px 22px 22px; background: #FFDCC6; --bi-wash: #FFFFFF; }
 .sop-cta__dot { width: 46%; justify-self: center; border-radius: 50%; background: #FFF8F2; }
 
 /* Motion: screen only, never for reduced motion, and a waiting state only with script. */
 @media screen and (prefers-reduced-motion: no-preference) {
-    .sop-stage__side > span, .sop-counts li { animation: sop-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .sop-stage__leaf { animation-delay: 0.15s; }
-    .sop-stage__apricot { animation-delay: 0.27s; }
-    .sop-stage__dot { animation-delay: 0.39s; }
-    .sop-counts li { animation-delay: calc(0.25s + var(--i, 0) * 75ms); }
+    .sop-counts li {
+        animation: sop-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+        animation-delay: calc(0.25s + var(--i, 0) * 75ms);
+    }
 }
 @keyframes sop-pop {
     from { opacity: 0; transform: translateY(12px) scale(0.6); }
@@ -562,26 +569,26 @@ export const SOP_CSS = `
 }
 
 @media (max-width: 1023px) {
-    .sop-hero__in, .sop-cta__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+    /* Under the words, the map stands centred. */
+    .sop-stage { margin: 0 auto; }
+    .sop-cta__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
     .sop-head, .sop-answer__in, .sop-faq__in { grid-template-columns: minmax(0, 1fr); }
     .sop-tiers__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sop-tier:nth-child(1) { grid-column: 1 / -1; grid-row: auto; flex-direction: row; align-items: center; }
-    .sop-tier:nth-child(2), .sop-tier:nth-child(3) { grid-column: auto; grid-row: auto; display: block; }
+    .sop-tier:nth-child(2), .sop-tier:nth-child(3) { grid-column: auto; display: block; }
     .sop-tier:nth-child(n + 2) .sop-tier__mat { margin-bottom: 16px; }
     .sop-nlc__in { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
     .sop-atlas__list { columns: 1; }
     .sop-faq__head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .sop-faq__bubble { margin-top: 0; width: 120px; }
+    .sop-faq__bubble { flex: none; margin-top: 0; width: 96px; }
     .sop-bento > li:nth-child(1) { grid-column: 1 / -1; grid-row: auto; }
     .sop-bento > li:nth-child(2), .sop-bento > li:nth-child(3) { grid-column: 1 / -1; }
     .sop-bento > li:nth-child(1) .sop-tile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 22px; align-items: center; }
-    .sop-bento > li:nth-child(1) .sop-tile > .bi { width: 64px; height: 64px; }
     .sop-bento > li:nth-child(1) .sop-tile__text { margin-top: 0; padding-top: 0; }
-    .sop-bento > li:nth-child(1) .sop-tile h3 { margin: 0 0 6px; font-size: clamp(26px, 3vw, 34px); }
+    .sop-bento > li:nth-child(1) .sop-tile h3 { margin: 0 0 6px; font-size: clamp(24px, 2.6vw, 27px); }
     .sop-bento > li:nth-child(1) .sop-tile__circle { margin-top: 0; }
 }
 @media (max-width: 760px) {
-    .sop-hero__in, .sop-cta__in, .sop-nlc__in { grid-template-columns: minmax(0, 1fr); }
+    .sop-cta__in, .sop-nlc__in { grid-template-columns: minmax(0, 1fr); }
     .sop-counts li { padding-right: 16px; }
     .sop-tiers__list { grid-template-columns: minmax(0, 1fr); }
     .sop-tier:nth-child(1) { flex-direction: column; align-items: flex-start; }
@@ -591,7 +598,7 @@ export const SOP_CSS = `
     .sop-state { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; }
     .sop-state__mat { width: 52px; height: 52px; }
     .sop-state__name { font-size: 21px; }
-    .sop-faq__bubble { width: 84px; }
+    .sop-faq__bubble { width: 80px; }
     .sop-bento > li:nth-child(n) .sop-tile { grid-template-columns: minmax(0, 1fr) auto; }
     .sop-bento .sop-tile > .bi { display: none; }
     .sop-cta__go, .sop-cta__quiet { width: 100%; }

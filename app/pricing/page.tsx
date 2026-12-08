@@ -198,16 +198,17 @@ export default function PricingPage() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   1. HERO, on cream: the words beside a shape wall (a leaf tint circle with
-   the wallet drawing and a leaf green half circle, then the urgent care
-   scene in a true arch). While the promo runs the promo card below holds
-   the page's first button; once it is gone the hero carries one, or the
-   first button would sit below the whole feature grid.
+   1. HERO, on cream: the words beside one tall arch that holds the urgent
+   care scene (nothing laid over it). A phone leaves the arch out. While the
+   promo runs the promo card below holds the page's first button; once it is
+   gone the hero carries one, or the first button would sit below the whole
+   feature grid. (2026-12-09: the wallet circle and the leaf half circle
+   beside the arch were dropped so the words get the room.)
    ═══════════════════════════════════════════════════════════════════════ */
 function HeroSection({ copy }: { copy: PricingPageCopy }) {
     return (
         <section className="pr-hero" aria-labelledby="pr-hero-heading">
-            <div className="pr-col pr-hero__grid">
+            <div className="pr-hero__grid">
                 <div className="pr-hero__words">
                     <h1 id="pr-hero-heading" className="pr-hero__h1">{copy.headline}</h1>
                     <p className="pr-tag">{copy.eyebrow}</p>
@@ -221,23 +222,20 @@ function HeroSection({ copy }: { copy: PricingPageCopy }) {
                     )}
                 </div>
 
-                {/* The shape wall, left out on a phone. Nothing is laid over
-                    the picture. */}
-                <div className="pr-wall" data-phone-hide="">
-                    <div className="pr-hero__frame">
-                        <Image
-                            src="/images/berry/scenes/urgent-care.webp"
-                            alt="Watercolour of a clinician in teal scrubs, clipboard in hand, talking with a patient seated on an exam table"
-                            fill
-                            priority
-                            sizes="(max-width: 760px) 1px, (max-width: 1023px) 400px, (max-width: 1560px) 30vw, 460px"
-                            className="pr-hero__scene"
-                        />
-                    </div>
-                    <div className="pr-wall__round" aria-hidden="true">
-                        <BerryIcon name="wallet" size={120} />
-                    </div>
-                    <div className="pr-wall__half" aria-hidden="true" />
+                {/* The hero's one picture: the scene in its arch. Left out on
+                    a phone. A square scene covers the four by five arch, so
+                    it is drawn at the arch's height, 1.25 times --be-arch-w;
+                    each size hint is at or a little above that. */}
+                <div className="pr-hero__frame" data-phone-hide="">
+                    <Image
+                        src="/images/berry/scenes/urgent-care.webp"
+                        alt="Watercolour of a clinician in teal scrubs, clipboard in hand, talking with a patient seated on an exam table"
+                        fill
+                        priority
+                        sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                        quality={90}
+                        className="pr-hero__scene"
+                    />
                 </div>
             </div>
         </section>
@@ -312,8 +310,8 @@ function Feature({ className, icon, title, children }: { className: string; icon
    2. THE FULL PACKAGE, on blush. While the promo runs the promo card leads
    the grid and holds its heading and the page's first button; afterwards
    the grid gets a heading of its own, so the page never runs from its H1
-   straight into H3s. The listing card stands beside a ruled sheet of the
-   other six features.
+   straight into H3s. The listing card runs across the top of a ruled sheet
+   of the other six features.
    ═══════════════════════════════════════════════════════════════════════ */
 function PackageSection({ copy }: { copy: PricingPageCopy }) {
     return (
@@ -466,7 +464,7 @@ function CompareSection({ copy, comparisonRows }: { copy: PricingPageCopy; compa
                     </div>
 
                     <div className="pr-cta">
-                        <span className="pr-cta__mark" aria-hidden="true"><BerryIcon name="practitioner" size={76} /></span>
+                        <span className="pr-cta__mark" aria-hidden="true"><BerryIcon name="practitioner" size={64} /></span>
                         <h3 className="pr-cta__title">
                             Ready to Hire Your{' '}
                             <span className="pr-cta__accent">Next {brand.niche.short}</span>?
@@ -502,7 +500,7 @@ function FaqSection({ faqs }: { faqs: readonly PricingFaq[] }) {
                 <div className="pr-faq__side">
                     <h2 id="pr-faq-heading" className="pr-h2">Frequently Asked Questions</h2>
                     <div className="pr-faq__bubble" aria-hidden="true">
-                        <BerryIcon name="question" size={120} />
+                        <BerryIcon name="question" size={72} />
                     </div>
                 </div>
                 <div className="pr-faq__list">

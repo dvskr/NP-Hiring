@@ -1,11 +1,12 @@
 /*
  * /for-employers/resources/job-description-guide, beside ../resources.css
- * (the hero and its pen line, the call to action, the questions and the
- * row links live there).
+ * (the hero, the call to action, the questions and the row links live
+ * there).
  *
  *   2. The duties, white: the heading and BLS's lead-in beside the twelve
  *      duties in a ruled list of two columns; the scope note and the
  *      source stand under the heading, after the list in reading order.
+ *      Their links carry no underline: weight and colour tell them apart.
  *   3. The anatomy, blush: the nine sections as one numbered sheet of
  *      paper, each section's name beside its advice.
  *   4. The title formula, white: the formula's parts on apricot chips,
@@ -95,17 +96,17 @@
   line-height: 1.6;
   color: var(--be-muted);
 }
+/* A link in running text: berry at weight 700, no underline. The quiet one
+   (the source) keeps the line's muted ink at weight 600, so its weight
+   sets it apart from the plain words around it. */
 .jg-link {
   font-weight: 700;
   color: var(--be-berry);
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 24, 95, 0.35);
-  text-underline-offset: 3px;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 .jg-link:hover {
   color: var(--be-berry-hover);
-  text-decoration-color: currentColor;
 }
 .jg-link:focus-visible {
   outline: 3px solid var(--be-berry);
@@ -115,7 +116,6 @@
 .jg-link--quiet {
   font-weight: 600;
   color: var(--be-muted);
-  text-decoration-color: rgba(107, 70, 85, 0.4);
 }
 
 /* ═══ 3. The anatomy: one numbered sheet ═══ */
@@ -202,7 +202,7 @@
 }
 .jg-split__side {
   min-width: 0;
-  padding: clamp(28px, 3.2vw, 52px);
+  padding: clamp(24px, 2.8vw, 44px);
 }
 .jg-split__side--in {
   background: var(--be-leaf-tint);
@@ -210,11 +210,12 @@
 .jg-split__side--out {
   background: var(--be-blush);
 }
+/* Card titles stay a step under the section heading (--be-h2). */
 .jg-split__title {
   margin: 0 0 clamp(18px, 2vw, 26px);
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(26px, 2.3vw, 34px);
+  font-size: clamp(22px, 1.9vw, 28px);
   line-height: 1.1;
 }
 .jg-split__side--in .jg-split__title {
@@ -257,14 +258,16 @@
   color: var(--be-berry);
 }
 
-/* ═══ 5. The mistakes: the lead card beside four ruled rows ═══ */
+/* ═══ 5. The mistakes: the lead card across the top, four ruled rows two by two ═══
+   The lead card runs one row across the top (2026-12-09): standing four rows
+   tall beside the list it left a white panel empty between its numeral and
+   its words. */
 .jg-mistakes {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  grid-template-rows: repeat(4, auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(28px, 4vw, 72px);
 }
 .jg-mistake {
@@ -276,20 +279,18 @@
   padding: clamp(18px, 1.8vw, 24px) 0;
   border-bottom: 1px solid var(--be-hairline);
 }
-.jg-mistake:nth-child(2) {
+.jg-mistake:nth-child(2),
+.jg-mistake:nth-child(3) {
   border-top: 1px solid var(--be-hairline);
 }
 .jg-mistake--lead {
-  grid-column: 1;
-  grid-row: 1 / 5;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    "num mat"
-    "words words";
-  align-items: start;
-  gap: clamp(18px, 2vw, 28px) 18px;
-  padding: clamp(28px, 3.2vw, 52px);
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "num words mat";
+  align-items: center;
+  gap: clamp(18px, 2vw, 28px) clamp(20px, 2.4vw, 36px);
+  margin-bottom: clamp(18px, 2vw, 28px);
+  padding: clamp(24px, 2.4vw, 36px) clamp(26px, 2.8vw, 44px);
   border: 0;
   border-radius: var(--be-radius-card);
   background: var(--be-paper);
@@ -301,14 +302,16 @@
   line-height: 1;
   color: var(--be-berry);
 }
+/* The lead card's numeral, its drawing and its title, a third smaller than
+   before (2026-12-09). */
 .jg-mistake--lead .jg-mistake__num {
   grid-area: num;
-  font-size: clamp(64px, 6vw, 96px);
+  font-size: clamp(44px, 4vw, 64px);
 }
 .jg-mistake__mat {
   grid-area: mat;
-  width: 112px;
-  height: 112px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -317,15 +320,14 @@
   --bi-wash: #FFFFFF;
 }
 .jg-mistake__mat svg {
-  width: 80px;
-  height: 80px;
+  width: 56px;
+  height: 56px;
 }
 .jg-mistake__words {
   min-width: 0;
 }
 .jg-mistake--lead .jg-mistake__words {
   grid-area: words;
-  align-self: end;
 }
 .jg-mistake__title {
   margin: 0 0 6px;
@@ -338,7 +340,7 @@
   margin-bottom: 14px;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(28px, 2.6vw, 40px);
+  font-size: clamp(22px, 1.9vw, 28px);
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -384,11 +386,11 @@
   }
   .jg-mistakes {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
+  }
+  .jg-mistake:nth-child(3) {
+    border-top: 0;
   }
   .jg-mistake--lead {
-    grid-column: auto;
-    grid-row: auto;
     margin-bottom: 16px;
   }
 }
@@ -420,18 +422,19 @@
   }
   .jg-mistake--lead {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num mat"
+      "words words";
+    align-items: start;
     padding: 26px 22px;
   }
-  .jg-mistake--lead .jg-mistake__num {
-    font-size: 64px;
-  }
   .jg-mistake__mat {
-    width: 88px;
-    height: 88px;
+    width: 72px;
+    height: 72px;
   }
   .jg-mistake__mat svg {
-    width: 60px;
-    height: 60px;
+    width: 48px;
+    height: 48px;
   }
 }
 

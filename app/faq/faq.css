@@ -1,7 +1,7 @@
 /* /faq, Berry Editorial (2026-12-08).
  *
- * A cream hero with the heading over an index of the six groups, beside a
- * speech bubble. Then each group on its own ground: job seekers on white,
+ * A cream hero with the heading over an index of the six groups, beside an
+ * arch. Then each group on its own ground: job seekers on white,
  * employers on leaf tint, four more groups as one bento of tinted panels on
  * cream, and the page's one berry band to close.
  *
@@ -16,10 +16,10 @@
  * on blush (used there only at heading size); leaf #23704E is 5.0:1 on leaf
  * tint; cream on berry is 6.0:1.
  *
- * Motion (Motion Library, ported to static CSS): hero-bar-wipe on the
- * heading's last word, faq-rise on an answer as it opens, page-rise-in on the
- * bento panels where the browser has scroll-driven animations. Each has a
- * reduced-motion off switch and a print rule.
+ * Motion (Motion Library, ported to static CSS): faq-rise on an answer as it
+ * opens, page-rise-in on the bento panels where the browser has
+ * scroll-driven animations. Each has a reduced-motion off switch and a print
+ * rule.
  */
 
 .fq-page { background: #FFF8F2; color: #3A1626; }
@@ -34,9 +34,9 @@
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -44,96 +44,60 @@
 .fq-count { margin: 0; font-size: 15px; font-weight: 600; color: #6B4655; }
 
 /* ── Hero (cream) ─────────────────────────────────────────────────────── */
+/* The site's hero pattern: a row as wide as --be-hero-max, the words held in
+   from its left edge by --be-hero-inset (so they line up with the bands
+   below), the arch at the right edge. When the row runs out of room the arch
+   drops under the words, and the words keep the whole width. */
 .fq-hero {
     background: #FFF8F2;
-    padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) var(--be-band-pad-y);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
 }
 .fq-hero-inner {
-    max-width: var(--be-band-max);
+    box-sizing: border-box;
+    max-width: var(--be-hero-max);
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    grid-template-areas: "title wall" "index wall";
-    grid-template-rows: auto 1fr;
-    gap: clamp(26px, 3vw, 44px) clamp(32px, 5vw, 80px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
+}
+.fq-hero-copy {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
 }
 .fq-h1 {
-    grid-area: title;
     margin: 0;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(46px, 5.4vw, 88px);
-    line-height: 0.98;
-    letter-spacing: -0.025em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
-/* hero-bar-wipe: a blush block wipes in behind the last word. */
-.fq-h1 em {
-    position: relative;
-    z-index: 0;
-    display: inline-block;
-    padding: 0 0.12em;
-    font-style: normal;
-    color: #B8185F;
-}
-.fq-h1 em::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0.14em 0 0.02em;
-    border-radius: 0.22em;
-    background: #FBE3EC;
-}
-@media (prefers-reduced-motion: no-preference) {
-    .fq-h1 em::before { animation: fq-bar-wipe 600ms cubic-bezier(0.65, 0, 0.35, 1) 380ms both; }
-}
-@keyframes fq-bar-wipe {
-    from { clip-path: inset(0 100% 0 0 round 0.22em); }
-    to { clip-path: inset(0 0 0 0 round 0.22em); }
-}
+.fq-h1 em { font-style: normal; color: #B8185F; }
 
-/* The picture wall: the speech bubble, and a column of small shapes beside it. */
-.fq-hero-inner > div[data-phone-hide] { grid-area: wall; align-self: center; }
-.fq-wall {
-    flex: 0 1 auto;
-    width: min(100%, 580px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(76px, 7.6vw, 116px);
-    gap: clamp(12px, 1.2vw, 18px);
-}
-.fq-bubble {
+/* The arch: the hero's one picture, four by five, a half circle on top and
+   small corners below. The lifted scene stands whole on its floor. */
+.fq-hero-arch {
     position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 50% 50% 50% 12%;
     overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FFDCC6;
-    box-shadow: 0 26px 52px rgba(184, 24, 95, 0.12);
 }
-.fq-bubble img { object-fit: contain; transform: scale(1.14); }
-.fq-wall-side {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4% 0 10%;
-}
-.fq-round {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #FBE3EC;
-    --bi-wash: #FFFFFF;
-}
-.fq-round .bi { width: 60%; height: 60%; }
-.fq-dot { width: 30%; aspect-ratio: 1 / 1; border-radius: 50%; background: #B8185F; }
-.fq-leaf { width: 100%; aspect-ratio: 1 / 1; border-radius: 100% 24px 24px 24px; background: #23704E; }
+.fq-hero-arch img { object-fit: contain; object-position: 50% 100%; }
 
 /* The index: the six groups in two ruled columns. */
-.fq-index { grid-area: index; align-self: start; }
+.fq-index { margin-top: clamp(28px, 2.6vw, 40px); }
 .fq-index ul {
     list-style: none;
     margin: 0;
@@ -203,8 +167,9 @@
 .fq-split > .fq-side { grid-area: side; }
 .fq-split > .fq-qa { grid-area: qa; }
 .fq-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+/* The mat beside the heading: at most 96 pixels, its icon about 60. */
 .fq-side-mat {
-    width: clamp(100px, 9vw, 128px);
+    width: clamp(80px, 6vw, 96px);
     aspect-ratio: 1 / 1;
     margin-bottom: 6px;
     border-radius: 50%;
@@ -282,8 +247,8 @@
 .fq-panel-head { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
 .fq-panel-mat {
     flex: 0 0 auto;
-    width: 88px;
-    height: 88px;
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -292,7 +257,7 @@
 }
 .fq-panel--career .fq-panel-mat { background: #FBE3EC; --bi-wash: #FFFFFF; }
 .fq-panel-titles { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.fq-h2--panel { font-size: clamp(30px, 2.6vw, 42px); line-height: 1.05; }
+.fq-h2--panel { font-size: clamp(24px, 2vw, 32px); line-height: 1.1; }
 
 /* page-rise-in: a panel comes up a short way as it enters the screen. */
 @supports (animation-timeline: view()) {
@@ -382,8 +347,9 @@
     align-items: center;
     gap: clamp(28px, 4.4vw, 72px);
 }
+/* The bubble beside the heading: at most 112 pixels, its icon 64. */
 .fq-ask-mat {
-    width: clamp(150px, 14vw, 210px);
+    width: clamp(96px, 7vw, 112px);
     aspect-ratio: 1 / 1;
     border-radius: 50% 50% 50% 12%;
     display: flex;
@@ -391,7 +357,7 @@
     justify-content: center;
     background: #FFF8F2;
 }
-.fq-ask-mat .bi { width: 54%; height: 54%; }
+.fq-ask-mat .bi { width: 57%; height: 57%; }
 .fq-ask .fq-h2 { color: #FFF8F2; }
 .fq-ask .fq-h2 em { color: #FFDCC6; }
 .fq-ask-lede { margin: 16px 0 0; max-width: 40em; font-size: 17.5px; line-height: 1.6; color: #FBE3EC; }
@@ -425,19 +391,15 @@
 .fq-ask-contact:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
 
 /* ── Narrower screens ─────────────────────────────────────────────────── */
-/* Beside the bubble from 1024 to 1199 pixels, two columns of groups left
-   each name about 110 pixels: "Compensation" ran under its arrow and the
-   "&" of "NP Career & Education" sat alone. One column there. */
+/* Beside the arch from 1024 to 1199 pixels, two columns of groups would give
+   each name about 150 to 190 pixels, and the longest ("Scope of Practice &
+   Credentials") would break over three lines. One column there. */
 @media (min-width: 1024px) and (max-width: 1199px) {
     .fq-index ul { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1023px) {
-    .fq-hero-inner {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "title" "wall" "index";
-        grid-template-rows: auto;
-    }
-    .fq-wall { width: min(100%, 500px); }
+    /* The arch drops under the words when the row runs out of room: centred. */
+    .fq-hero-arch { margin: 0 auto; }
     .fq-split, .fq-split--flip { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "qa"; }
     .fq-employers .fq-side {
         display: grid;
@@ -454,12 +416,14 @@
 }
 /* Phone: one column, the pictures left out (data-phone-hide). */
 @media (max-width: 760px) {
+    .fq-hero-inner { gap: 28px; }
+    .fq-hero-copy { flex-basis: 100%; }
     .fq-index ul { grid-template-columns: minmax(0, 1fr); }
     .fq-index-link { min-height: 72px; padding: 10px 6px; }
     /* Back to a column, and to the start: the grid above sets align-items:
        end, which in a column pushed the heading to the right edge. */
     .fq-employers .fq-side { display: flex; align-items: flex-start; }
-    .fq-side-mat { width: 88px; }
+    .fq-side-mat { width: 72px; }
     .fq-qa { --fq-lift: 14px; }
     .fq-qa [id^="faq-answer-"] > div { padding-right: 0; }
     .fq-panel { padding: 22px 18px; border-radius: 26px; }
@@ -467,7 +431,7 @@
     .fq-panel-mat { width: 64px; height: 64px; }
     .fq-panel-mat .bi { width: 44px; height: 44px; }
     .fq-ask-inner { grid-template-columns: minmax(0, 1fr); justify-items: start; }
-    .fq-ask-mat { width: 112px; }
+    .fq-ask-mat { width: 88px; }
     .fq-ask-actions { width: 100%; }
     .fq-ask-email, .fq-ask-contact { flex: 1 1 100%; }
 }
@@ -481,9 +445,9 @@
     .fq-ask-email:hover, .fq-ask-email:active, .fq-ask-contact:hover { transform: none; }
 }
 @media print {
-    .fq-h1 em::before, .fq-qa [id^="faq-answer-"] > div { animation: none; }
+    .fq-qa [id^="faq-answer-"] > div { animation: none; }
     .fq-panel { animation: none; opacity: 1; transform: none; box-shadow: none; }
-    .fq-hero-inner > div[data-phone-hide], .fq-arch, .fq-ask-mat { display: none; }
+    .fq-hero-arch, .fq-arch, .fq-ask-mat { display: none; }
     .fq-ask { background: #FFFFFF; color: #3A1626; }
     .fq-ask .fq-h2, .fq-ask .fq-h2 em, .fq-ask-lede { color: #3A1626; }
 }

@@ -18,13 +18,14 @@
  * without a deploy when the promo ends.
  *
  * Berry Editorial (2026-12-08): the hero on cream with the setting's
- * drawing in an arch that rises into place (hero-arch-reveal); the
- * skeleton on a sheet of white paper laid on a blush band, each
- * [bracketed] prompt marked on apricot; the call to action as the page's
- * one berry band; the other templates of the setting as arrow rows on
- * white. Shared parts in ../../resources.css, the page's own in
- * ./template.css (the skeleton's typography moved there from an inline
- * style block).
+ * drawing on two white rings in one arch that rises into place
+ * (hero-arch-reveal); the skeleton on a sheet of white paper laid on a
+ * blush band, each [bracketed] prompt marked on apricot; the call to
+ * action as the page's one berry band; the other templates of the setting
+ * as arrow rows on white. Shared parts in ../../resources.css, the page's
+ * own in ./template.css (the skeleton's typography moved there from an
+ * inline style block). (2026-12-09: the round and half round beside the
+ * arch were dropped so the words get the room.)
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
@@ -153,40 +154,35 @@ export default async function JdTemplateDetailPage({ params }: Props) {
         }}
       />
 
-      {/* 1. Hero, cream: the template's name, its setting and population on
-          the tag under it, beside the setting's drawing in an arch. */}
+      {/* 1. Hero, cream: the trail, then the template's name, its setting
+          and population on the tag under it, beside the setting's drawing
+          in one arch. */}
       <section className="rs-hero" aria-labelledby="td-heading">
-        <div className="rs-col">
-          <div className="rs-crumbs">
-            <Breadcrumbs
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'For Employers', href: '/for-employers' },
-                { label: 'Resources', href: '/for-employers/resources' },
-                { label: 'Templates', href: LIBRARY_PATH },
-                { label: template.label },
-              ]}
-            />
+        <div className="rs-col rs-crumbs">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'For Employers', href: '/for-employers' },
+              { label: 'Resources', href: '/for-employers/resources' },
+              { label: 'Templates', href: LIBRARY_PATH },
+              { label: template.label },
+            ]}
+          />
+        </div>
+        <div className="rs-hero__in">
+          <div className="rs-hero__words">
+            <h1 id="td-heading" className="rs-h1 td-h1">
+              {keepSlash(headline.lead)}<em>{keepSlash(headline.accent)}</em>
+            </h1>
+            <p className="rs-tag">
+              {category} · {template.population}
+            </p>
+            <p className="rs-hero__lede">{template.summary}</p>
           </div>
-          <div className="rs-hero__grid">
-            <div className="rs-hero__words">
-              <h1 id="td-heading" className="rs-h1 td-h1">
-                {keepSlash(headline.lead)}<em>{keepSlash(headline.accent)}</em>
-              </h1>
-              <p className="rs-tag">
-                {category} · {template.population}
-              </p>
-              <p className="rs-hero__lede">{template.summary}</p>
-            </div>
-            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
-              <div className="rs-wall__round rs-mat--leaf">
-                <BerryIcon name="document" size={96} />
-              </div>
-              <div className="rs-wall__half rs-mat--apricot" />
-              <div className="rs-wall__arch rs-wall__arch--reveal rs-mat--blush">
-                <BerryIcon name={CATEGORY_ICONS[template.category]} size={120} />
-              </div>
-            </div>
+          <div className="rs-arch rs-arch--reveal rs-mat--blush" data-phone-hide="" aria-hidden="true">
+            <span className="be-arch-emblem" aria-hidden="true">
+              <BerryIcon name={CATEGORY_ICONS[template.category]} size={120} />
+            </span>
           </div>
         </div>
       </section>
@@ -226,7 +222,7 @@ export default async function JdTemplateDetailPage({ params }: Props) {
             </div>
           </div>
           <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
-            <BerryIcon name="send" size={120} />
+            <BerryIcon name="send" size={72} />
           </div>
         </div>
       </section>

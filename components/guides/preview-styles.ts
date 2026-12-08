@@ -16,8 +16,9 @@ export const GUIDE_PREVIEW_CSS = `
   .gd-section-head .stk-h2 { text-align: left; }
   .gd-section-note { margin: 12px 0 0; font-size: 16px; color: var(--be-muted); line-height: 1.6; }
 
-  .gd-inline-link { color: var(--be-berry); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .gd-inline-link:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+  /* A link in running text: berry at weight 700, never underlined (2026-12-09). */
+  .gd-inline-link { color: var(--be-berry); font-weight: 700; }
+  .gd-inline-link:hover { color: var(--be-berry-hover); }
   .gd-inline-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 
   .gd-excerpt-card {
@@ -84,8 +85,8 @@ export const GUIDE_PREVIEW_CSS = `
     color: var(--be-ink-2);
   }
   .guide-bridge { margin: 24px 0 0; font-size: 16px; line-height: 1.65; color: var(--be-ink); }
-  .guide-bridge a { color: var(--be-berry); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
-  .guide-bridge a:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+  .guide-bridge a { color: var(--be-berry); font-weight: 700; white-space: nowrap; }
+  .guide-bridge a:hover { color: var(--be-berry-hover); }
   .guide-bridge a:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 2px; }
 
   .guide-toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); text-align: left; }
@@ -132,7 +133,8 @@ export const GUIDE_PREVIEW_CSS = `
   }
   .guide-figure-wide { flex: 2 1 420px; }
   .guide-figure h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--be-leaf); }
-  .guide-figure-number { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.4rem); font-weight: 400; letter-spacing: -0.015em; color: var(--be-ink); line-height: 1.1; }
+  /* A figure about a third smaller than before 2026-12-09, under the band heading's size. */
+  .guide-figure-number { margin: 0; font-size: clamp(1.45rem, 2.2vw, 1.7rem); font-weight: 400; letter-spacing: -0.015em; color: var(--be-ink); line-height: 1.15; }
   .guide-figure-text { margin: 0; font-size: 15px; color: var(--be-muted); line-height: 1.6; }
   .guide-figure tbody th { font-weight: 700; color: var(--be-ink); }
   .guide-figure td { font-variant-numeric: tabular-nums; color: var(--be-ink-2); }

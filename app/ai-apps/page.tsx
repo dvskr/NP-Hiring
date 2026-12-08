@@ -24,10 +24,10 @@ export const metadata: Metadata = {
 };
 
 /* Berry Editorial (2026-12-08). Each band its own ground and layout:
-     hero               cream      words and two jumps left, the shape wall
-                                   right, the apply drawing in a leaf arch
-     what it does       white      the first line large across, the other
-                                   four on hairlines two to a row
+     hero               cream      words and two jumps left, one leaf arch
+                                   right that holds the apply drawing
+     what it does       white      the first line as a serif lede across, the
+                                   other four on hairlines two to a row
      connect            leaf tint  the two connect steps as a pair of cards,
                                    the connector URL on an ink line in each
      signing in         apricot    the heading and a key arch on the left,
@@ -43,10 +43,10 @@ export const metadata: Metadata = {
    Contrast: the connector URL is cream on ink (15.1:1); the ticks are leaf on
    white (5.6:1); a berry prompt bubble's words are white (6.3:1); a "Yes" in
    the tools table is #9C134F on blush (6.6:1); on the berry band the words
-   are cream (6.0:1). */
+   are cream (6.0:1) and the links apricot (4.9:1). */
 const AI_APPS_CSS = `
 .ai-anchor { scroll-margin-top: 112px; }
-.ai-mat { width: clamp(96px, 9vw, 132px); aspect-ratio: 1 / 1; }
+.ai-mat { width: clamp(80px, 6vw, 100px); aspect-ratio: 1 / 1; }
 .ai-head {
     display: flex;
     flex-wrap: wrap;
@@ -78,7 +78,7 @@ const AI_APPS_CSS = `
     border-top: 0;
     max-width: 30em;
     font-family: var(--font-heading);
-    font-size: clamp(22px, 2.1vw, 32px);
+    font-size: clamp(18px, 1.5vw, 22px);
     line-height: 1.32;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -130,7 +130,7 @@ const AI_APPS_CSS = `
     gap: 40px clamp(40px, 6vw, 112px);
 }
 .ai-split-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
-.ai-arch { width: clamp(150px, 15vw, 220px); }
+.ai-arch { width: clamp(88px, 7vw, 112px); }
 .ai-split .tr-prose { font-size: 16.5px; }
 .ai-ticks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .ai-ticks > li { display: flex; align-items: flex-start; gap: 12px; color: #3A1626; }
@@ -147,12 +147,12 @@ const AI_APPS_CSS = `
     justify-content: center;
 }
 
-/* ── Applying: one centred statement ── */
-.ai-statement { max-width: 860px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+/* ── Applying: one centred statement, its lines kept to about 66 letters ── */
+.ai-statement { max-width: 700px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .ai-statement > p {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: clamp(20px, 1.8vw, 26px);
+    font-size: clamp(18px, 1.4vw, 21px);
     line-height: 1.45;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -219,7 +219,7 @@ const AI_APPS_CSS = `
     gap: 32px clamp(32px, 4vw, 72px);
     align-items: start;
 }
-.ai-close-mat { width: clamp(110px, 10vw, 156px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
+.ai-close-mat { width: clamp(88px, 7vw, 112px); aspect-ratio: 1 / 1; background: #FFF8F2; --bi-wash: #FBE3EC; }
 .ai-close section { min-width: 0; }
 .ai-close .tr-prose { margin-top: 18px; font-size: 16.5px; }
 
@@ -274,9 +274,6 @@ export default function AiAppsPage() {
                     alt: 'Drawing of a woman tapping a button on a large phone screen as a paper plane flies to an office building',
                 }}
                 arch="leaftint"
-                round={{ ground: 'apricot', icon: <BerryIcon name="sparkle" size={120} /> }}
-                dot="blush"
-                petal="berry"
             >
                 <p className="trh-lede">
                     Search {brand.niche.short} and APRN jobs, apply with Easy Apply and follow your applications without
@@ -301,7 +298,7 @@ export default function AiAppsPage() {
                         </h2>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--bubble tr-g-blush ai-mat tr-fade" data-phone-hide="">
-                            <BerryIcon name="checklist" size={96} />
+                            <BerryIcon name="checklist" size={64} />
                         </div>
                     </div>
                     <ul className="ai-does">
@@ -367,7 +364,7 @@ export default function AiAppsPage() {
                         </h2>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--arch tr-g-white ai-arch tr-fade" data-phone-hide="">
-                            <BerryIcon name="key" size={120} />
+                            <BerryIcon name="key" size={72} />
                         </div>
                     </div>
                     <div className="tr-prose tr-rise">
@@ -395,7 +392,7 @@ export default function AiAppsPage() {
                 <div className="tr-in ai-statement">
                     {/* Decorative: left out on a phone (760 pixels and narrower). */}
                     <div className="tr-mat tr-g-leaftint ai-mat tr-fade" data-phone-hide="">
-                        <BerryIcon name="send" size={96} />
+                        <BerryIcon name="send" size={64} />
                     </div>
                     <h2 id="applying-heading" className="tr-h2 tr-rise">
                         <em>Applying</em>
@@ -457,7 +454,7 @@ export default function AiAppsPage() {
                 <div className="tr-in ai-close">
                     {/* Decorative: left out on a phone (760 pixels and narrower). */}
                     <div className="tr-mat ai-close-mat" aria-hidden="true" data-phone-hide="">
-                        <BerryIcon name="shield" size={120} />
+                        <BerryIcon name="shield" size={72} />
                     </div>
                     <section id="privacy" className="ai-anchor" aria-labelledby="privacy-heading">
                         <h2 id="privacy-heading" className="tr-h2 tr-h2--pair tr-rise">

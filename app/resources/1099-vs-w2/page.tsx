@@ -4,7 +4,7 @@ import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import GuidePromo from '@/components/guides/GuidePromo';
 import BerryIcon from '@/components/berry/BerryIcon';
-import { FaqMark, Go, HeroWall, RelatedBand, RelatedRow, Tick, Warn, type WallArt } from '@/app/resources/read-kit';
+import { FaqMark, Go, HeroArch, RelatedBand, RelatedRow, Tick, Warn, type HeroArt } from '@/app/resources/read-kit';
 import { READ_CSS } from '@/app/resources/read-kit-css';
 import { SALARY_BANDS } from '@/lib/stats-sources';
 // P6 #10: this guide carried Article JSON-LD + a review stamp but no
@@ -186,11 +186,10 @@ const VS_CSS = `
 `;
 
 // The hero's watercolour: contract work at a home desk, in an apricot arch.
-const HERO_ART: WallArt = {
+const HERO_ART: HeroArt = {
   kind: 'scene',
   src: '/images/berry/scenes/1099.webp',
   alt: 'Watercolour of a clinician working at a laptop at a home desk, with a stethoscope, a notebook and a calculator beside her',
-  round: 'tax-forms',
 };
 
 export const metadata: Metadata = {
@@ -305,7 +304,7 @@ export default function CompensationGuidePage() {
               <EditorialByline variant="hero" />
             </div>
           </div>
-          <HeroWall art={HERO_ART} tone="apricot" />
+          <HeroArch art={HERO_ART} tone="apricot" />
         </div>
       </section>
 
@@ -378,7 +377,7 @@ export default function CompensationGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="percent" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="percent" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="self-employment-tax-heading" className="rl-h2">How Self-Employment Tax Actually <em>Works</em></h2>
@@ -407,7 +406,7 @@ export default function CompensationGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="calculator" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="calculator" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="worked-comparison-heading" className="rl-h2">
@@ -533,7 +532,7 @@ export default function CompensationGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="wallet" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="wallet" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="tax-optimization-heading" className="rl-h2">Tax <em>Optimization</em> for 1099 {brand.niche.short}s</h2>
@@ -583,7 +582,7 @@ export default function CompensationGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="scale" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="scale" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="when-to-choose-heading" className="rl-h2">When to <em>Choose</em> 1099 vs W2</h2>
@@ -625,7 +624,7 @@ export default function CompensationGuidePage() {
           <div className="rl-faq-side">
             <h2 id="faq-heading" className="rl-h2">1099 vs W2 <em>FAQs</em></h2>
             <div className="rl-bubble" aria-hidden="true">
-              <BerryIcon name="question" size={120} />
+              <BerryIcon name="question" size={64} />
             </div>
           </div>
           <div className="rl-faq-list">

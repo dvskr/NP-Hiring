@@ -36,8 +36,8 @@ import { hasLikelyAuthCookie } from '@/lib/auth-cookie';
  *
  * ITS LOOK. The step renders only on the profile, so its classes (cpf-claim__*)
  * are styled by the profile's own sheet, ./profile-styles.ts: a building in a
- * white arch beside the prompt, the berry button and a white form panel, on
- * the page's apricot band. The two fields also carry be-input, so the
+ * small white arch beside the prompt, the berry button and a white form panel,
+ * on the page's apricot band. The two fields also carry be-input, so the
  * site-wide INPUT STANDARDIZATION and INPUT COLORS in globals.css leave them
  * to that sheet (cream ground, ink text) instead of overriding it.
  */
@@ -59,7 +59,7 @@ const MAX_ROLE = 120;
 /** The building in its arch, beside every state of the step. */
 const ARCH = (
     <span className="cpf-claim__arch" aria-hidden="true" data-phone-hide="">
-        <BerryIconSvg size={120}>{building}</BerryIconSvg>
+        <BerryIconSvg size={72}>{building}</BerryIconSvg>
     </span>
 );
 

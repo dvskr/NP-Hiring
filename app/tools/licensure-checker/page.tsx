@@ -262,17 +262,21 @@ export default async function LicensureCheckerToolPage() {
         }}
       />
 
-      {/* ─── Hero. Berry Editorial (2026-12-08, R-N3): the shell's bands,
-          grounds and headings come from ./licensure-page.css; the words are
-          as they were. ─── */}
+      {/* ─── Hero. Berry Editorial (2026-12-08, R-N3; eased 2026-12-09):
+          the breadcrumbs, then the words beside one arch that holds the
+          tool's drawing on two white rings (left out on a phone). The
+          shell's bands, grounds and headings come from ./licensure-page.css;
+          the words are as they were. ─── */}
       <section className="lcx-band lcx-g-cream lcx-hero">
-        <div className="lcx-in">
-          <Breadcrumbs items={[
-            { label: 'Home', href: '/' },
-            { label: 'Tools', href: '/tools' },
-            { label: 'Licensure Checker' },
-          ]} />
-          <div className="lcx-hero__grid">
+        <div className="lcx-hero__in">
+          <div className="lcx-hero__crumbs">
+            <Breadcrumbs items={[
+              { label: 'Home', href: '/' },
+              { label: 'Tools', href: '/tools' },
+              { label: 'Licensure Checker' },
+            ]} />
+          </div>
+          <div className="lcx-hero__row">
             <div className="lcx-hero__words">
               <h1 className="lcx-h1">
                 {brand.niche.short} licensure <em>checker</em>
@@ -284,8 +288,10 @@ export default async function LicensureCheckerToolPage() {
               </p>
               <p className="lcx-chip">Free Tool</p>
             </div>
-            <div className="lcx-hero__mat" data-phone-hide="">
-              <BerryIcon name="license-by-state" size={120} />
+            <div className="lcx-hero__arch" data-phone-hide="">
+              <span className="be-arch-emblem" aria-hidden="true">
+                <BerryIcon name="license-by-state" size={120} />
+              </span>
             </div>
           </div>
         </div>
@@ -361,7 +367,7 @@ export default async function LicensureCheckerToolPage() {
               Licensure <em>questions</em>
             </h2>
             <span className="lcx-faq__mat" data-phone-hide="">
-              <BerryIcon name="question" size={120} />
+              <BerryIcon name="question" size={64} />
             </span>
           </div>
           <div className="lcx-faq__list">

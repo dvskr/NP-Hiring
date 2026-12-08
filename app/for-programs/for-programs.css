@@ -3,8 +3,8 @@
  * band box (--be-band-* in app/globals.css), so its words start where the
  * hero heading starts. Grounds, top to bottom, each with its own layout:
  *
- *   hero          cream      words beside a shape wall (the new graduate in
- *                            a leaf tint arch), a white figures strip
+ *   hero          cream      words beside one leaf tint arch holding the new
+ *                            graduate, a white figures strip under them
  *   Two tools     blush      heading row, the report drawing in an apricot
  *                            arch beside the bento
  *   Live preview  berry      a heading row above a cream panel holding the
@@ -50,9 +50,9 @@
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
@@ -96,72 +96,65 @@
   box-shadow: 0 0 0 4px rgba(255, 220, 198, 0.28);
 }
 
-/* ═══ Hero: cream, words beside a shape wall ═══ */
+/* ═══ Hero: cream, the words beside one arch ═══
+   The words keep the bands' left edge (--be-hero-inset, the reading box
+   --be-band-max); only the arch reaches out, to --be-hero-max. (2026-12-09:
+   the round window, dot and petal beside the arch were dropped so the words
+   get the room.) */
 .fp-hero {
   box-sizing: border-box;
   background: var(--be-cream);
   color: var(--be-ink);
-  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) clamp(44px, 4.4vw, 72px);
+  padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
   overflow-x: clip;
 }
+.fp-hero__in {
+  max-width: var(--be-hero-max);
+  margin: 0 auto;
+}
 .fp-hero__split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 40px clamp(36px, 4.4vw, 76px);
+  justify-content: space-between;
+  gap: 40px clamp(40px, 5vw, 88px);
 }
 .fp-hero__words {
+  flex: 1 1 560px;
   min-width: 0;
+  box-sizing: border-box;
+  padding-left: var(--be-hero-inset);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 .fp-h1 {
   margin: 0;
-  max-width: 10.5em;
+  max-width: 13em;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(46px, 5.4vw, 92px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
-/* The key words keep together, with a pen line under them. */
+/* The key words keep together. */
 .fp-h1 em {
-  position: relative;
-  display: inline-block;
   font-style: normal;
   color: var(--be-berry);
   white-space: nowrap;
 }
-.fp-squiggle {
-  position: absolute;
-  left: -3%;
-  top: 86%;
-  width: 106%;
-  height: 0.3em;
-  overflow: visible;
-  pointer-events: none;
-}
-.fp-squiggle path {
-  fill: none;
-  stroke: #F6C9DA;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: 0;
-}
 .fp-lede {
-  margin: clamp(20px, 1.8vw, 30px) 0 0;
-  max-width: 33em;
-  font-size: clamp(17px, 1.2vw, 19.5px);
+  margin: clamp(20px, 1.8vw, 28px) 0 0;
+  max-width: 600px;
+  font-size: var(--be-hero-lede);
   line-height: 1.65;
   color: var(--be-muted);
 }
 /* The two tools, each named in a small paper box inside the sentence. A box
    never breaks across lines (it moves to the next line whole): broken, it
-   read as two half boxes. The longest, at the phone's 17px, is about 240px. */
+   read as two half boxes. The longest, at the phone's 16px, is about 230px. */
 .fp-boxed {
   padding: 0.04em 0.34em 0.1em;
   border: 1px solid #E8CBD7;
@@ -171,7 +164,7 @@
   white-space: nowrap;
 }
 .fp-actions {
-  margin: clamp(24px, 2.2vw, 34px) 0 0;
+  margin: clamp(28px, 2.6vw, 40px) 0 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -193,54 +186,30 @@
 }
 .fp-audience svg { flex: 0 0 auto; color: var(--be-leaf); }
 
-/* The wall: four columns by three rows. The arch takes three by three, so
-   it is square and its top is a half circle (V = 50%); the last column holds
-   a blush circle with the diploma drawing, a berry dot and an apricot petal.
-   Nothing sits over the picture and nothing tilts. */
-.fp-wall {
-  min-width: 0;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1vw, 16px);
-}
-.fp-wall__t { position: relative; overflow: hidden; }
-.fp-wall__arch {
-  grid-area: 1 / 1 / 4 / 4;
-  border-radius: 50% 50% 30px 30px / 50% 50% 30px 30px;
+/* The arch, the hero's one picture: four by five, a half circle on top and
+   small corners below (half its width is two fifths of its height). Nothing
+   sits over the picture and nothing tilts. */
+.fp-hero__arch {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--be-arch-w);
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
   background: var(--be-leaf-tint);
 }
-.fp-wall__arch img { object-fit: cover; object-position: center bottom; }
-.fp-wall__round {
-  grid-area: 1 / 4 / 2 / 5;
-  border-radius: 50%;
-  background: var(--be-blush);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  --bi-wash: #FFFFFF;
-}
-.fp-wall__round svg { width: 66%; height: 66%; }
-.fp-wall__dot {
-  grid-area: 2 / 4 / 3 / 5;
-  border-radius: 50%;
-  background: var(--be-berry);
-}
-.fp-wall__petal {
-  grid-area: 3 / 4 / 4 / 5;
-  border-radius: 30px 100% 30px 30px;
-  background: var(--be-apricot);
-}
+.fp-hero__arch img { object-fit: cover; object-position: center bottom; }
 
-/* The figures: one white strip of up to three cells, under the split. */
+/* The figures: one white strip of up to three cells, under the split,
+   starting at the bands' left edge with the words. */
 .fp-stats {
   list-style: none;
   box-sizing: border-box;
   width: fit-content;
-  max-width: 100%;
-  margin: clamp(36px, 3.4vw, 56px) 0 0;
+  max-width: calc(100% - var(--be-hero-inset));
+  margin: clamp(36px, 3.4vw, 56px) 0 0 var(--be-hero-inset);
   padding: 0;
   display: grid;
   grid-auto-flow: column;
@@ -261,7 +230,7 @@
 .fp-stat__words { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .fp-stat__value {
   font-family: var(--font-heading);
-  font-size: clamp(32px, 2.8vw, 44px);
+  font-size: clamp(24px, 2vw, 30px);
   line-height: 1;
   color: var(--be-ink);
 }
@@ -272,26 +241,13 @@
   color: var(--be-muted);
 }
 
-/* Load: the pen line draws, the small shapes pop in, the words under the
-   heading rise. The heading and the arch (the first paint) never wait. */
+/* Load: the words under the heading rise. The heading and the arch (the
+   first paint) never wait. */
 @media (prefers-reduced-motion: no-preference) {
-  .fp-squiggle path { animation: fp-pen 0.72s ease-in-out 0.42s both; }
-  .fp-wall__round, .fp-wall__dot, .fp-wall__petal { animation: fp-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-  .fp-wall__round { animation-delay: 0.18s; }
-  .fp-wall__dot { animation-delay: 0.3s; }
-  .fp-wall__petal { animation-delay: 0.42s; }
   .fp-lede, .fp-actions, .fp-audience { animation: fp-rise 0.5s ease-out both; }
   .fp-lede { animation-delay: 0.08s; }
   .fp-actions { animation-delay: 0.16s; }
   .fp-audience { animation-delay: 0.24s; }
-}
-@keyframes fp-pen {
-  from { stroke-dashoffset: 1.04; }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes fp-pop {
-  from { opacity: 0; transform: scale(0.72); }
-  to { opacity: 1; transform: scale(1); }
 }
 @keyframes fp-rise {
   from { opacity: 0; transform: translateY(16px); }
@@ -356,7 +312,7 @@
 .fp-demo__mark {
   grid-column: 2;
   grid-row: 1 / span 2;
-  width: clamp(150px, 14vw, 220px);
+  width: clamp(96px, 8vw, 112px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--be-cream);
@@ -400,7 +356,7 @@
 .fp-install__stage {
   position: relative;
   justify-self: center;
-  width: min(100%, 540px);
+  width: min(100%, 440px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--be-blush);
@@ -413,7 +369,7 @@
    Every measure is a share of the row's width (the gap, the stone, the
    wave), so the route drawn over them, an SVG in the same units (1000 by
    180), lands on the stones at any width: a column is 31.33% of the row, a
-   stone 40% of its column (12.53%), the middle step sits 15% of its column
+   stone 28% of its column (8.77%), the middle step sits 15% of its column
    lower (4.7%). */
 .fp-how__head { display: flex; flex-direction: column; gap: 14px; }
 /* The route's box: the line is drawn in it, from stone to stone. */
@@ -439,7 +395,7 @@
 /* A percentage margin on a grid item reads its column's width. */
 .fp-route__step:nth-child(2) { margin-top: 15%; }
 .fp-route__stone {
-  width: 40%;
+  width: 28%;
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   border-radius: 50%;
@@ -493,9 +449,10 @@
   align-items: flex-start;
   gap: clamp(26px, 2.8vw, 40px);
 }
-/* A speech bubble: a circle with one corner left nearly square. */
+/* A speech bubble: a circle with one corner left nearly square, under the
+   heading. */
 .fp-faq__bubble {
-  width: min(100%, 260px);
+  width: 104px;
   aspect-ratio: 1 / 1;
   border-radius: 50% 50% 50% 12%;
   background: var(--be-paper);
@@ -503,7 +460,7 @@
   align-items: center;
   justify-content: center;
 }
-.fp-faq__bubble svg { width: 56%; height: 56%; }
+.fp-faq__bubble svg { width: 60px; height: 60px; }
 .fp-faq__list { min-width: 0; align-self: start; }
 /* Each question (a clay card) ends in a plus that turns to a minus once
    open, as the questions on /for-employers do. The card is white, so the
@@ -555,7 +512,7 @@
 .fp-cta__pic {
   position: relative;
   justify-self: center;
-  width: min(100%, 420px);
+  width: min(100%, 340px);
   aspect-ratio: 1 / 1;
 }
 .fp-cta__pic::before {
@@ -594,13 +551,12 @@
   .fp-demo__mark { display: none; }
 }
 @media (max-width: 1023px) {
-  .fp-hero__split { grid-template-columns: minmax(0, 1fr); }
-  .fp-wall { max-width: 600px; }
+  .fp-hero__arch { margin: 0 auto; }
   .fp-install__body { grid-template-columns: minmax(0, 1fr); }
   .fp-install__stage { display: none; }
   .fp-faq { grid-template-columns: minmax(0, 1fr); }
   .fp-faq__side { flex-direction: row; align-items: center; justify-content: space-between; }
-  .fp-faq__bubble { flex: 0 0 auto; width: clamp(130px, 20vw, 190px); }
+  .fp-faq__bubble { flex: 0 0 auto; }
   .fp-cta { grid-template-columns: minmax(0, 1fr); }
   .fp-cta__pic { justify-self: start; width: min(64%, 320px); }
 }
@@ -613,8 +569,10 @@
 
 /* ── Phone (760px and narrower): one column, the words first ── */
 @media (max-width: 760px) {
-  .fp-hero { padding-top: 20px; }
-  .fp-hero__split { gap: 30px; }
+  .fp-hero { padding-top: 24px; }
+  .fp-hero__split { gap: 28px; }
+  .fp-hero__words { flex-basis: 100%; }
+  .fp-hero__arch { width: min(100%, 340px); }
   .fp-stats { width: 100%; grid-auto-flow: row; }
   .fp-stat { padding: 14px 18px; }
   .fp-stat + .fp-stat { border-left: 0; border-top: 1px solid var(--be-hairline); }
@@ -625,7 +583,6 @@
 
 /* ── Hover and focus in CSS only; motion off when asked ── */
 @media (prefers-reduced-motion: reduce) {
-  .fp-squiggle path, .fp-wall__round, .fp-wall__dot, .fp-wall__petal,
   .fp-lede, .fp-actions, .fp-audience, .fp-route__line { animation: none; }
   /* The entrances (FpReveal.tsx) rest from the first paint: the server draws
      each part at the start of its entrance, inline, and only !important
@@ -637,7 +594,6 @@
 /* ── Print: every part as it rests ── */
 @media print {
   .fp-reveal { opacity: 1 !important; transform: none !important; }
-  .fp-squiggle path, .fp-wall__round, .fp-wall__dot, .fp-wall__petal,
   .fp-lede, .fp-actions, .fp-audience { animation: none !important; }
   .fp-route__line { animation: none !important; clip-path: none !important; }
 }

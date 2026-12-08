@@ -263,35 +263,40 @@ describe('P2 #1: /jobs/state/<state> hero renders the state diorama', () => {
 });
 
 // Berry Editorial (2026-12-08): the salary hero's picture is now the state's
-// island (components/state-islands.ts) in a circle on a wall of palette
-// shapes, as the other Berry heroes set their pictures; the diorama is no
-// longer drawn there. The pins keep the same guarantees: reserved space, an
-// explicit size hint, priority, a graceful no-picture state, the speakable id
-// and styles that cannot interpolate.
+// island (components/state-islands.ts) in one tall arch beside the words, as
+// the other Berry heroes set their pictures; the diorama is no longer drawn
+// there. The pins keep the same guarantees: reserved space, an explicit size
+// hint, priority, a graceful no-picture state, the speakable id and styles
+// that cannot interpolate.
 describe('P2 #1: /salary-guide/<state> hero renders the state island', () => {
-  const discStart = SALARY_PAGE.indexOf('<div className="ssx-disc">');
-  const disc = SALARY_PAGE.slice(discStart, SALARY_PAGE.indexOf('</div>', discStart));
+  const archStart = SALARY_PAGE.indexOf('<div className="ssx-arch"');
+  const arch = SALARY_PAGE.slice(archStart, SALARY_PAGE.indexOf('</div>', archStart));
 
   it('renders the island with reserved space, explicit sizes and priority', () => {
     expect(SALARY_PAGE).toContain("import { stateIslandSrc } from '@/components/state-islands'");
-    expect(discStart, 'the island circle is missing from the salary-guide hero').toBeGreaterThan(-1);
-    expect(disc).toContain('src={island}');
-    expect(disc).toContain('fill');
-    expect(disc).toMatch(/sizes="[^"]+"/);
+    expect(archStart, 'the island arch is missing from the salary-guide hero').toBeGreaterThan(-1);
+    expect(arch).toContain('src={island}');
+    expect(arch).toContain('fill');
+    expect(arch).toMatch(/sizes="[^"]+"/);
     // Above-fold hero art: preloaded, never lazy.
-    expect(disc).toContain('priority');
-    expect(disc).not.toMatch(/loading=["']lazy/);
+    expect(arch).toContain('priority');
+    expect(arch).not.toMatch(/loading=["']lazy/);
   });
 
   it('reserves the art box so the image cannot shift layout', () => {
-    expect(SALARY_CSS).toMatch(/\.ssx-wall\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
-    expect(SALARY_CSS).toMatch(/\.ssx-wall > \*\s*\{[^}]*position:\s*relative/);
+    // The arch has a set width and a four by five ratio, and it is the
+    // positioned box the fill picture covers.
+    expect(SALARY_CSS).toMatch(/\.ssx-arch\s*\{[^}]*\swidth:\s*var\(--be-arch-w\)/);
+    expect(SALARY_CSS).toMatch(/\.ssx-arch\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
+    expect(SALARY_CSS).toMatch(/\.ssx-arch\s*\{[^}]*position:\s*relative/);
   });
 
-  it('a state without an island keeps the wall, with the map drawing in the circle', () => {
+  it('a state without an island keeps the arch, with the map drawing in it', () => {
     expect(SALARY_PAGE).toMatch(/const island = stateIslandSrc\(stateSlug\)/);
-    expect(disc).toMatch(/\{island \? \(/);
-    expect(disc).toContain('<BerryIcon name="map"');
+    expect(arch).toMatch(/\{island \? \(/);
+    // The drawing sits on the shared emblem rings (globals.css
+    // .be-arch-emblem), which place and size it.
+    expect(arch).toMatch(/<span className="be-arch-emblem" aria-hidden="true">\s*<BerryIcon name="map" size=\{120\} \/>\s*<\/span>/);
   });
 
   it('keeps the speakable summary id the WebPage schema points at', () => {

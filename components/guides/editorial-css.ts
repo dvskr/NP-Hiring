@@ -4,10 +4,12 @@
  * preview page after GUIDE_PREVIEW_CSS), so its rules win at equal weight:
  *
  *   - the bands take the site's band box (padding, gutter and width tokens);
- *   - section heads sit left at the site's section heading size, one word of
- *     a heading may be an <em> in berry (leaf on leaf tint);
- *   - the store hero sets the words beside the library's offer card, with
- *     the facts as Berry drawings;
+ *   - section heads sit left at the site's band heading size (--be-h2), one
+ *     word of a heading may be an <em> in berry (leaf on leaf tint);
+ *   - the store hero follows the site's hero: the words, with the facts as
+ *     Berry drawings, keep the bands' left edge and the hero's type sizes,
+ *     and the library's offer card stands at the arch's width at the right;
+ *   - a product hero (the cover beside its words) takes the hero's spacing;
  *   - the single guides read as a ruled shelf with an arrow in a circle;
  *   - headings rise and cards fade in as they enter (page-rise-in, scroll
  *     driven, only under prefers-reduced-motion: no-preference and where
@@ -20,30 +22,45 @@ export const GUIDES_EDITORIAL_CSS = `
 .stk-stage { padding: var(--be-band-pad-y) var(--be-band-gutter); }
 .stk-inner { max-width: var(--be-band-max); }
 
-/* Section heads: left, at the section heading size. */
+/* Section heads: left, and every section heading at the band heading size
+   (2026-12-09: the heads ran half as large again as the other pages' band
+   headings). */
 .stk-head { text-align: left; max-width: 880px; margin: 0 0 clamp(28px, 3vw, 44px); }
 .stk-head .stk-lede { margin: 16px 0 0; max-width: 62ch; font-size: clamp(16.5px, 1.25vw, 19px); color: #4E3440; }
-.stk-head .stk-h2, .gd-section-head .stk-h2 {
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+.stk-h2 {
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .stk-h1 em, .stk-h2 em { font-style: normal; color: #B8185F; }
 .stk-stage-mint .stk-h2 em { color: #23704E; }
 
-/* ── The store hero ── */
-.gx-hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 44px clamp(36px, 5vw, 88px); align-items: center; }
-.gx-hero .stk-head { margin: 0; }
-.gx-hero .stk-h1 { font-size: clamp(42px, 5vw, 80px); line-height: 1.01; letter-spacing: -0.02em; max-width: 13em; }
+/* ── The store hero: the words at the left on the bands' left edge, the
+   library's offer card at the right at the arch's width; the row may run
+   to the hero width. (2026-12-09: the card took half the row and crowded
+   the words, so it narrowed and its covers are drawn a size smaller.) ── */
+.stk-stage.gx-hero { padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px); }
+.gx-hero > .stk-inner { max-width: var(--be-hero-max); }
+.gx-hero-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px clamp(40px, 5vw, 88px); }
+.gx-hero-words { flex: 1 1 560px; min-width: 0; box-sizing: border-box; padding-left: var(--be-hero-inset); }
+.gx-hero .stk-head { margin: 0; max-width: none; }
+.gx-hero .stk-h1 { font-size: var(--be-hero-h1); line-height: 1.04; letter-spacing: -0.015em; max-width: 13em; }
+.gx-hero .stk-head .stk-lede { margin: clamp(20px, 1.8vw, 28px) 0 0; max-width: 600px; font-size: var(--be-hero-lede); line-height: 1.65; }
 .gx-facts { list-style: none; margin: clamp(26px, 2.8vw, 40px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; max-width: 620px; }
 .gx-facts li { display: flex; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 700; line-height: 1.35; color: #3A1626; }
 .gx-facts .bi { flex: 0 0 auto; }
 .gx-hero .gd-jump { margin: 28px 0 0; text-align: left; }
-.gx-hero .gd-hero { grid-template-columns: minmax(0, 1fr); box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12); }
-.gx-hero .gd-hero-art { background: #FFDCC6; padding: 38px 24px 30px; }
-.gx-hero .gd-hero-copy { padding: clamp(26px, 2.6vw, 38px); }
+.gx-hero .gd-hero { flex: 0 0 auto; box-sizing: border-box; width: var(--be-arch-w); max-width: 100%; grid-template-columns: minmax(0, 1fr); box-shadow: 0 30px 60px rgba(58, 22, 38, 0.12); }
+.gx-hero .gd-hero-art { background: #FFDCC6; padding: 30px 20px 24px; }
+.gx-hero .gd-hero-copy { padding: clamp(24px, 2.2vw, 32px); }
+.gx-hero .gd-hero-title { font-size: clamp(24px, 2vw, 30px); }
+.gx-hero .gd-price-lg .gd-price-now { font-size: 42px; }
+
+/* A product hero (the cover beside its words) keeps its 1000px box and
+   takes the hero's band spacing. */
+.stk-stage.gd-product-stage { padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px); }
 
 /* ── The single guides: a ruled shelf, two to a row ── */
 .gx-shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 64px); }
@@ -112,12 +129,12 @@ export const GUIDES_EDITORIAL_CSS = `
 
 /* ── Narrower screens ── */
 @media (max-width: 1023px) {
-    .gx-hero-in { grid-template-columns: minmax(0, 1fr); }
-    /* Under the words the library card centres: on the left it left an
-       empty strip beside it at 768. */
-    .gx-hero .gd-hero { width: 100%; max-width: 560px; justify-self: center; }
+    /* The library card goes under the words, up to 560px wide and centred:
+       on the left it left an empty strip beside it at 768. */
+    .gx-hero .gd-hero { width: min(100%, 560px); margin: 0 auto; }
 }
 @media (max-width: 760px) {
+    .gx-hero-words { flex-basis: 100%; }
     .gx-facts, .gx-shelf { grid-template-columns: minmax(0, 1fr); }
     .gx-shelf li:nth-last-child(2) { border-bottom: 0; }
     .gx-shelf-row { grid-template-columns: auto minmax(0, 1fr) 36px; gap: 14px; }

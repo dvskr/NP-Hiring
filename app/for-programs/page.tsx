@@ -220,30 +220,19 @@ export default async function ForProgramsPage() {
       />
 
       {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: HERO + FIGURES (cream). The words beside a shape wall:
-          the new graduate in a leaf tint arch, a blush circle with the
-          graduation drawing, a berry dot and an apricot petal. Nothing is
-          laid over the picture and nothing tilts. The figures strip runs
-          under the split.
+          SECTION 1: HERO + FIGURES (cream). The words beside one leaf tint
+          arch that holds the new graduate. Nothing is laid over the picture
+          and nothing tilts. The figures strip runs under the split, on the
+          bands' left edge. (2026-12-09: the round window, dot and petal
+          beside the arch were dropped so the words get the room.)
           ═══════════════════════════════════════════════════════════════ */}
       <section className="fp-hero" aria-labelledby="fp-hero-h">
-        <div className="fp-in">
+        <div className="fp-hero__in">
           <div className="fp-hero__split emp-hero-grid">
             <div className="fp-hero__words">
               <h1 id="fp-hero-h" className="fp-h1">
                 Help Your {brand.niche.short} Students Land Their{' '}
-                <em>
-                  First Role
-                  <svg
-                    className="fp-squiggle"
-                    viewBox="0 0 200 18"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M5 11 C 38 3, 66 16, 102 9 S 160 3, 195 8" pathLength={1} />
-                  </svg>
-                </em>
+                <em>First Role</em>
               </h1>
 
               <p className="fp-lede">
@@ -302,21 +291,19 @@ export default async function ForProgramsPage() {
               </p>
             </div>
 
-            <div className="fp-wall">
-              <div className="fp-wall__t fp-wall__arch">
-                <Image
-                  src="/images/berry/scenes/new-grad.webp"
-                  alt="Watercolour of a new graduate nurse practitioner in a white coat holding her diploma while a senior colleague congratulates her"
-                  fill
-                  priority
-                  sizes="(max-width: 760px) 70vw, (max-width: 1023px) 450px, (max-width: 1600px) 31vw, 490px"
-                />
-              </div>
-              <div className="fp-wall__t fp-wall__round">
-                <BerryIcon name="graduation" size={96} title="Graduation cap" />
-              </div>
-              <div className="fp-wall__t fp-wall__dot" />
-              <div className="fp-wall__t fp-wall__petal" />
+            {/* The hero's one picture: the scene in its arch, kept on a
+                phone. A square scene covers the four by five arch, so it is
+                drawn at the arch's height, 1.25 times its width; each size
+                hint is about that height or a little above it. */}
+            <div className="fp-hero__arch">
+              <Image
+                src="/images/berry/scenes/new-grad.webp"
+                alt="Watercolour of a new graduate nurse practitioner in a white coat holding her diploma while a senior colleague congratulates her"
+                fill
+                priority
+                sizes="(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                quality={90}
+              />
             </div>
           </div>
 
@@ -728,7 +715,7 @@ export default async function ForProgramsPage() {
               Live Preview
             </p>
             <div className="fp-demo__mark" data-phone-hide="">
-              <BerryIcon name="embed" size={120} />
+              <BerryIcon name="embed" size={72} />
             </div>
           </FpReveal>
           <FpReveal className="fp-demo__panel" delay={0.1}>
@@ -841,7 +828,7 @@ export default async function ForProgramsPage() {
                 src="/images/berry/steps/step-employer-browse.webp"
                 alt=""
                 fill
-                sizes="(max-width: 1023px) 1px, 540px"
+                sizes="(max-width: 1023px) 1px, 440px"
                 loading="lazy"
               />
             </FpReveal>
@@ -935,7 +922,7 @@ export default async function ForProgramsPage() {
               focusable="false"
             >
               <path
-                d="M232 63C300 48 360 112 425 110M575 110C640 112 700 48 768 63"
+                d="M213 44C294 29 366 93 443 91M557 91C634 93 706 29 787 44"
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
@@ -965,7 +952,7 @@ export default async function ForProgramsPage() {
               ].map(({ step, title, body, accent, bg }, i) => (
                 <li key={step} className="fp-route__step">
                   <FpReveal kind="pop" delay={i * 0.3} className="fp-route__stone" phoneHide>
-                    <BerryIcon name={STEP_ICONS[i]} size={84} />
+                    <BerryIcon name={STEP_ICONS[i]} size={60} />
                   </FpReveal>
                   <FpReveal delay={0.15 + i * 0.3}>
                     <div
@@ -1037,7 +1024,7 @@ export default async function ForProgramsPage() {
               Frequently <em>Asked</em>
             </h2>
             <div className="fp-faq__bubble" data-phone-hide="">
-              <BerryIcon name="question" size={120} />
+              <BerryIcon name="question" size={72} />
             </div>
           </FpReveal>
 
@@ -1164,7 +1151,7 @@ export default async function ForProgramsPage() {
                 src="/images/berry/steps/seeker-step4-v2.webp"
                 alt=""
                 fill
-                sizes="(max-width: 760px) 1px, (max-width: 1023px) 320px, 420px"
+                sizes="(max-width: 760px) 1px, (max-width: 1023px) 320px, 340px"
                 loading="lazy"
               />
             </div>

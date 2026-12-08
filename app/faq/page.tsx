@@ -38,7 +38,7 @@ const SEEKER_GUIDE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
 
 /* The hero picture: a watercolour of a nurse practitioner and a woman
    talking across a small table, lifted off its painted ground so it can
-   stand in a speech bubble. It is decorative (empty alt): the heading says
+   stand in the hero's arch. It is decorative (empty alt): the heading says
    what the page is. */
 const HERO_PICTURE_SRC = '/images/berry/scenes/women-health.webp';
 
@@ -315,48 +315,45 @@ export default function FAQPage() {
         }}
       />
       {/* Hero (cream): the heading over an index of the six groups, beside
-          the speech bubble. Berry Editorial, styles in ./faq.css. */}
+          the arch. Berry Editorial, styles in ./faq.css. (2026-12-09: the
+          round icon window, the dot and the leaf beside the picture were
+          dropped so the words get the room.) */}
       <section className="fq-hero" aria-labelledby="fq-title">
         <div className="fq-hero-inner">
-          <h1 id="fq-title" className="fq-h1">
-            Frequently Asked <em>Questions</em>
-          </h1>
-          {/* Decorative on a phone (760 pixels and narrower): not shown there,
-              and the 1 pixel size hint sends a phone the smallest copy. */}
-          <div data-phone-hide="" style={{ display: 'flex', justifyContent: 'center' }}>
-            <div className="fq-wall">
-              <div className="fq-bubble">
-                <Image src={HERO_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, 460px" />
-              </div>
-              <div className="fq-wall-side" aria-hidden="true">
-                <span className="fq-round">
-                  <BerryIcon name="message" size={72} />
-                </span>
-                <span className="fq-dot" />
-                <span className="fq-leaf" />
-              </div>
-            </div>
+          <div className="fq-hero-copy">
+            <h1 id="fq-title" className="fq-h1">
+              Frequently Asked <em>Questions</em>
+            </h1>
+            <nav className="fq-index" aria-label="Question groups">
+              <ul>
+                {groups.map((group) => (
+                  <li key={group.id}>
+                    <a href={`#${group.id}`} className="fq-index-link">
+                      <span className={`fq-index-mat fq-mat--${group.mat}`} aria-hidden="true">
+                        <BerryIcon name={group.icon} size={40} />
+                      </span>
+                      <span className="fq-index-text">
+                        <span className="fq-index-name">{group.label}</span>
+                        <span className="fq-index-count">{group.count} questions</span>
+                      </span>
+                      <span className="fq-index-go" aria-hidden="true">
+                        <ArrowDown size={18} />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
-          <nav className="fq-index" aria-label="Question groups">
-            <ul>
-              {groups.map((group) => (
-                <li key={group.id}>
-                  <a href={`#${group.id}`} className="fq-index-link">
-                    <span className={`fq-index-mat fq-mat--${group.mat}`} aria-hidden="true">
-                      <BerryIcon name={group.icon} size={40} />
-                    </span>
-                    <span className="fq-index-text">
-                      <span className="fq-index-name">{group.label}</span>
-                      <span className="fq-index-count">{group.count} questions</span>
-                    </span>
-                    <span className="fq-index-go" aria-hidden="true">
-                      <ArrowDown size={18} />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* The hero's one picture, in an arch --be-arch-w wide (300 to 480
+              pixels): the lifted scene stands whole at that width, and each
+              size hint is at or above it, so the browser never fetches a
+              copy smaller than it paints. Decorative on a phone (760 pixels
+              and narrower): not shown there, and the 1 pixel size hint sends
+              a phone the smallest copy. */}
+          <div className="fq-hero-arch" data-phone-hide="">
+            <Image src={HERO_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px" quality={90} />
+          </div>
         </div>
       </section>
 
@@ -365,7 +362,7 @@ export default function FAQPage() {
         <div className="fq-band-inner fq-split">
           <div className="fq-side">
             <span className="fq-side-mat" aria-hidden="true">
-              <BerryIcon name="resume" size={84} />
+              <BerryIcon name="resume" size={60} />
             </span>
             <h2 id="fq-seekers-title" className="fq-h2">
               For Job <em>Seekers</em>
@@ -493,7 +490,7 @@ export default function FAQPage() {
       <section className="fq-band fq-ask" aria-labelledby="fq-ask-title">
         <div className="fq-band-inner fq-ask-inner">
           <span className="fq-ask-mat" aria-hidden="true">
-            <BerryIcon name="mail" size={96} />
+            <BerryIcon name="mail" size={64} />
           </span>
           <div className="fq-ask-words">
             <h2 id="fq-ask-title" className="fq-h2">

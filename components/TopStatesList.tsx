@@ -95,9 +95,9 @@ const TSL_CSS = `
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: #3A1626;
   text-wrap: balance;
 }
@@ -144,7 +144,7 @@ const TSL_CSS = `
 .tsl-name {
   min-width: 0;
   font-family: var(--font-heading);
-  font-size: clamp(21px, 1.95vw, 28px);
+  font-size: clamp(20px, 1.6vw, 24px);
   line-height: 1.16;
   color: #3A1626;
   transition: color 0.2s ease;
@@ -200,9 +200,7 @@ const TSL_CSS = `
   font-size: 16.5px;
   font-weight: 700;
   color: #B8185F;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+  text-decoration: none;
 }
 .tsl-all:hover { color: #9C134F; }
 .tsl-all:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
@@ -242,7 +240,7 @@ const TSL_CSS = `
 }
 .tsl-cap-name {
   font-family: var(--font-heading);
-  font-size: clamp(24px, 2.1vw, 30px);
+  font-size: clamp(20px, 1.7vw, 25px);
   line-height: 1.15;
   color: #3A1626;
 }

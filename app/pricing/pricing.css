@@ -5,9 +5,8 @@
  * --be-band-gutter, --be-band-max), so its words start at the hero's left
  * edge; each section has its own ground and its own layout.
  *
- *   1. Hero, cream: the words beside a shape wall (a leaf tint circle with
- *      the wallet drawing, a leaf green half circle, the urgent care scene in
- *      a true arch).
+ *   1. Hero, cream: the words beside one tall arch holding the urgent care
+ *      scene.
  *   2. The full package, blush: the promo ticket while the promo runs, then
  *      the listing card beside a ruled sheet of the other six features.
  *   3. What a post costs, white: a ruled rate card; the pack, the lead rung,
@@ -36,9 +35,9 @@
   margin: 0;
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
@@ -160,40 +159,50 @@
   outline-color: #FFFFFF;
 }
 
-/* ═══ 1. Hero: cream ═══ */
+/* ═══ 1. Hero: cream ═══
+   The words keep the bands' left edge (--be-hero-inset, the reading box
+   --be-band-max); only the arch reaches out, to --be-hero-max. (2026-12-09:
+   the wallet circle and the leaf half circle beside the arch were dropped
+   so the words get the room.) */
 .pr-hero {
   box-sizing: border-box;
   background: var(--be-cream);
   color: var(--be-ink);
-  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) var(--be-band-pad-y);
+  padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
   overflow-x: clip;
 }
 .pr-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  max-width: var(--be-hero-max);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 40px clamp(36px, 4.6vw, 84px);
+  justify-content: space-between;
+  gap: 40px clamp(40px, 5vw, 88px);
 }
 .pr-hero__words {
+  flex: 1 1 560px;
   min-width: 0;
+  box-sizing: border-box;
+  padding-left: var(--be-hero-inset);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 .pr-hero__h1 {
   margin: 0;
-  max-width: 10.5em;
+  max-width: 13em;
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(46px, 5.6vw, 92px);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
 /* The page's own label, under the headline (never above it). */
 .pr-tag {
-  margin: clamp(20px, 2vw, 28px) 0 0;
+  margin: clamp(20px, 1.8vw, 28px) 0 0;
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -207,41 +216,34 @@
 }
 .pr-hero__lede {
   margin: clamp(16px, 1.6vw, 22px) 0 0;
-  max-width: 36em;
-  font-size: clamp(16.5px, 1.2vw, 19px);
-  line-height: 1.6;
+  max-width: 600px;
+  font-size: var(--be-hero-lede);
+  line-height: 1.65;
   color: var(--be-muted);
 }
 .pr-hero__actions {
-  margin-top: clamp(24px, 2.4vw, 34px);
+  margin-top: clamp(28px, 2.6vw, 40px);
   display: flex;
   flex-wrap: wrap;
   gap: 12px 14px;
 }
 
-/* The shape wall: a column of two small shapes, then the arch. Nothing
-   floats or tilts, and nothing is laid over the picture. */
-.pr-wall {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
-  grid-template-rows: repeat(2, auto);
-  align-items: center;
-  gap: clamp(10px, 1vw, 16px);
-}
-/* A true arch: 4 wide by 5 tall, so the top corners' vertical radius is
-   half the width as a share of the height (50 x 4 / 5 = 40%).
+/* The arch, the hero's one picture: four by five, a half circle on top and
+   small corners below, so the top corners' vertical radius is half the
+   width as a share of the height (50 x 4 / 5 = 40%). Nothing floats or
+   tilts, and nothing is laid over the picture.
    hero-arch-reveal (Motion Library): the scene is uncovered from the
    bottom up inside its arch, like a blind going up, while it eases back to
    size. The arch clips; nothing moves the picture's ancestors. */
 .pr-hero__frame {
   position: relative;
-  grid-column: 2;
-  grid-row: 1 / 3;
-  width: 100%;
+  overflow: hidden;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--be-arch-w);
+  max-width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
-  overflow: hidden;
   background: var(--be-blush);
 }
 /* The square scene fills the arch's height and loses a strip of each side;
@@ -249,35 +251,6 @@
 .pr-hero__scene {
   object-fit: cover;
   object-position: 50% bottom;
-}
-.pr-wall__round,
-.pr-wall__half {
-  grid-column: 1;
-  justify-self: center;
-  width: 92%;
-}
-.pr-wall__round {
-  grid-row: 1;
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--be-leaf-tint);
-  --bi-wash: #FFFFFF;
-}
-.pr-wall__round svg {
-  width: min(62%, 120px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-/* A half circle standing on its flat side: 2 wide by 1 tall. */
-.pr-wall__half {
-  grid-row: 2;
-  align-self: start;
-  aspect-ratio: 2 / 1;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: var(--be-leaf);
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .pr-hero__frame {
@@ -304,11 +277,11 @@
 .pr-package__head {
   margin-bottom: clamp(30px, 3.4vw, 48px);
 }
-/* The listing card in the first column, beside a sheet of six ruled cells
-   in the other two; the promo ticket, while it runs, across all three. */
+/* The listing card across the top, over a sheet of six ruled cells in two
+   columns; the promo ticket, while it runs, across both. */
 .pr-package .bento-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   align-items: stretch;
 }
@@ -375,7 +348,7 @@
 .pr-promo__amount {
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(76px, 8vw, 124px);
+  font-size: clamp(52px, 5.2vw, 82px);
   line-height: 0.9;
   letter-spacing: -0.03em;
   color: var(--be-berry);
@@ -418,8 +391,8 @@
   margin: 0;
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(30px, 2.9vw, 44px);
-  line-height: 1.06;
+  font-size: clamp(26px, 2.2vw, 34px);
+  line-height: 1.1;
   letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
@@ -538,21 +511,23 @@
   color: var(--be-muted);
 }
 
-/* The listing card: apricot, three rows tall, the drawing on a white round
-   mat at the top and the title in display size at the foot. */
+/* The listing card: apricot, across the top of the sheet, the drawing on a
+   white round mat beside the title, a step above the other features'.
+   (2026-12-09: it stood three rows tall beside the sheet, an empty panel
+   between its drawing and its words.) */
 .pr-tile--listing {
-  grid-row: span 3;
-  margin-right: clamp(14px, 1.6vw, 22px);
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 28px;
-  padding: clamp(26px, 2.6vw, 40px);
+  grid-column: 1 / -1;
+  margin-bottom: clamp(14px, 1.6vw, 22px);
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(20px, 2.4vw, 32px);
+  padding: clamp(22px, 2.2vw, 32px) clamp(26px, 2.6vw, 40px);
   border-radius: 28px;
   background: var(--be-apricot);
   --bi-wash: #FFFFFF;
 }
 .pr-tile--listing .pr-tile__icon {
-  width: clamp(132px, 11vw, 168px);
+  width: clamp(92px, 7vw, 112px);
   aspect-ratio: 1 / 1;
   align-items: center;
   justify-content: center;
@@ -561,7 +536,7 @@
   --bi-wash: #FBE3EC;
 }
 .pr-tile--listing .pr-tile__icon svg {
-  width: 62%;
+  width: 57%;
   height: auto;
   aspect-ratio: 1 / 1;
 }
@@ -569,12 +544,12 @@
   gap: 12px;
 }
 .pr-tile--listing .pr-tile__title {
-  font-size: clamp(34px, 3.4vw, 50px);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
 }
 .pr-tile--listing .pr-tile__text {
-  max-width: 34ch;
+  max-width: 60ch;
   font-size: 17px;
 }
 
@@ -621,9 +596,9 @@
   border-top: 1px solid var(--be-hairline);
 }
 /* A rung: its drawing, its name over its line, its price, its terms and its
-   button, on one ruled row. The price column holds the lead rung's pack
-   price at its smallest size (56px, about 165px wide at 1024); at 0.9fr it
-   was 144px there, and the price ran into its terms. */
+   button, on one ruled row. The price column is 1.1fr, room for the lead
+   rung's pack price at 1024 (at 0.9fr a larger price once ran into its
+   terms). */
 .pr-rung {
   display: grid;
   grid-template-columns: 96px minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(170px, auto);
@@ -660,7 +635,7 @@
   margin: 0;
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(24px, 2vw, 30px);
+  font-size: clamp(21px, 1.75vw, 26px);
   line-height: 1.12;
   color: var(--be-ink);
 }
@@ -684,7 +659,7 @@
 .pr-rung__amount {
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(44px, 4vw, 60px);
+  font-size: clamp(32px, 2.8vw, 42px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--be-ink);
@@ -727,10 +702,10 @@
   height: 64px;
 }
 .pr-rung--lead .pr-rung__name {
-  font-size: clamp(28px, 2.5vw, 38px);
+  font-size: clamp(24px, 2.1vw, 32px);
 }
 .pr-rung--lead .pr-rung__amount {
-  font-size: clamp(56px, 5.4vw, 84px);
+  font-size: clamp(40px, 3.8vw, 58px);
   color: var(--be-berry);
 }
 
@@ -851,8 +826,8 @@
   box-shadow: 0 22px 44px rgba(126, 15, 64, 0.22);
 }
 .pr-cta__mark {
-  width: 108px;
-  height: 108px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -860,15 +835,15 @@
   background: var(--be-cream);
 }
 .pr-cta__mark svg {
-  width: 76px;
-  height: 76px;
+  width: 64px;
+  height: 64px;
 }
 .pr-cta__title {
   margin: 8px 0 0;
   font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  font-size: clamp(30px, 2.8vw, 42px);
-  line-height: 1.06;
+  font-size: clamp(24px, 2vw, 30px);
+  line-height: 1.1;
   color: #FFFFFF;
   text-wrap: balance;
 }
@@ -906,12 +881,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: clamp(26px, 2.8vw, 40px);
 }
-/* A speech bubble: a circle with one corner left nearly square. */
+/* A speech bubble: a circle with one corner left nearly square, under the
+   heading. */
 .pr-faq__bubble {
-  width: min(100%, 300px);
+  width: 104px;
   aspect-ratio: 1 / 1;
   border-radius: 50% 50% 50% 12%;
   display: flex;
@@ -921,9 +897,8 @@
   --bi-wash: #FFFFFF;
 }
 .pr-faq__bubble svg {
-  width: min(44%, 120px);
-  height: auto;
-  aspect-ratio: 1 / 1;
+  width: 60px;
+  height: 60px;
 }
 .pr-faq__list {
   min-width: 0;
@@ -1032,13 +1007,8 @@
 
 /* ── Two columns and below ── */
 @media (max-width: 1023px) {
-  .pr-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pr-wall {
-    width: 100%;
-    max-width: 560px;
-    justify-self: center;
+  .pr-hero__frame {
+    margin: 0 auto;
   }
 
   /* A wider stub, so its button keeps "Post a Job: Free" on one line (at
@@ -1046,18 +1016,8 @@
   .pr-promo {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
   }
-  .pr-package .bento-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .pr-tile--listing {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    margin: 0 0 clamp(14px, 1.6vw, 22px);
-    flex-direction: row;
-    align-items: center;
-  }
   .pr-tile--listing .pr-tile__icon {
-    width: 132px;
+    width: 96px;
   }
 
   .pr-rung,
@@ -1098,17 +1058,26 @@
   .pr-faq__side {
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
   }
   .pr-faq__bubble {
     flex: 0 0 auto;
-    width: clamp(140px, 22vw, 200px);
   }
 }
 
-/* ── Phone (760px and narrower): one column, compact rows. The hero wall
+/* ── Phone (760px and narrower): one column, compact rows. The hero arch
    is left out (data-phone-hide, app/globals.css), and app/phone-layout.css
    lays the bento grid out as one column. ── */
 @media (max-width: 760px) {
+  .pr-hero {
+    padding-top: 24px;
+  }
+  .pr-hero__grid {
+    gap: 28px;
+  }
+  .pr-hero__words {
+    flex-basis: 100%;
+  }
   .pr-hero__actions .pr-btn {
     flex: 1 1 100%;
   }

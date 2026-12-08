@@ -1,8 +1,8 @@
 /* /blog, Berry Editorial (2026-12-08): a magazine front page.
  *
- * A cream masthead: the heading with a hand drawn line under its last word,
- * three facts, the lifted midwifery scene in an arch and the category bar.
- * Then the page's posts as a front page on white (the lead story in the
+ * A cream masthead: the heading and three facts beside the lifted midwifery
+ * scene in an arch, then the category bar. Then the page's posts as a front
+ * page on white (the lead story in the
  * middle between hairline column rules, two more on the left in circles, a
  * ruled list on the right), the rest of the page's posts on blush as text
  * led entries, the licensure guides on leaf tint and the resources as a
@@ -14,9 +14,9 @@
  * and 5.2:1 on blush; #9C134F is 6.6:1 on blush; leaf #23704E is 5.0:1 on
  * leaf tint; white is 6.3:1 on berry and 6.0:1 on leaf.
  *
- * Motion (Motion Library, ported to static CSS): hero-squiggle-draw under
- * the heading's last word; tiles-frame-morph on the front page pictures as a
- * story is pointed at or focused; page-rise-in on the blush entries where the
+ * Motion (Motion Library, ported to static CSS): tiles-frame-morph on the
+ * front page pictures as a story is pointed at or focused; page-rise-in on
+ * the blush entries where the
  * browser has scroll-driven animations (the words rise, the pictures only
  * fade); tiles-ring-grow on the resource tiles. Each has a reduced-motion off
  * switch and a print rule.
@@ -33,9 +33,9 @@
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -44,46 +44,39 @@
 .bl-sub { margin: 14px 0 0; max-width: 34em; font-size: 17px; line-height: 1.6; color: #4E3440; }
 
 /* ── Masthead (cream) ─────────────────────────────────────────────────── */
-.bl-hero { background: #FFF8F2; padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) clamp(40px, 4.4vw, 72px); }
-.bl-hero-inner {
-    max-width: var(--be-band-max);
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title wall" "facts wall" "sections sections";
-    /* The wall is taller than the words beside it. Two auto rows share that
-       height, so the title (aligned to its row's foot) and the facts (to
-       their row's head) sit together at the wall's middle. A 1fr facts row
-       took it all and left an empty field under the facts. */
-    grid-template-rows: auto auto auto;
-    gap: clamp(26px, 3vw, 44px) clamp(32px, 5vw, 80px);
+/* The site's hero pattern: a row as wide as --be-hero-max, the words held in
+   from its left edge by --be-hero-inset (so they line up with the bands
+   below), the arch at the right edge. The category bar runs under both. */
+.bl-hero { background: #FFF8F2; padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px); }
+.bl-hero-inner { box-sizing: border-box; max-width: var(--be-hero-max); margin: 0 auto; }
+.bl-hero-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
+}
+.bl-hero-copy {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
 }
 .bl-h1 {
-    grid-area: title;
-    align-self: end;
     margin: 0;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(48px, 6.2vw, 100px);
-    line-height: 0.98;
-    letter-spacing: -0.025em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
-.bl-h1 em { position: relative; display: inline-block; font-style: normal; color: #B8185F; }
-/* hero-squiggle-draw: a loose pen line draws itself under the last word. */
-.bl-squiggle { position: absolute; left: -3%; top: 90%; width: 106%; height: auto; overflow: visible; pointer-events: none; }
-.bl-squiggle path { fill: none; stroke: #B8185F; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: no-preference) {
-    .bl-squiggle path { animation: bl-squiggle-draw 720ms cubic-bezier(0.65, 0, 0.35, 1) 420ms both; }
-}
-@keyframes bl-squiggle-draw {
-    from { stroke-dashoffset: 1.04; }
-    to { stroke-dashoffset: 0; }
-}
+.bl-h1 em { font-style: normal; color: #B8185F; }
 
 /* Three facts in a row, hairline rules between them. */
-.bl-facts { grid-area: facts; align-self: start; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 18px; }
+.bl-facts { list-style: none; margin: clamp(28px, 2.6vw, 40px) 0 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 18px; }
 .bl-fact {
     display: grid;
     grid-template-columns: auto auto;
@@ -111,46 +104,33 @@
     grid-area: value;
     align-self: end;
     font-family: var(--font-heading);
-    font-size: clamp(26px, 2.2vw, 34px);
+    font-size: clamp(24px, 1.9vw, 30px);
     line-height: 1;
     color: #3A1626;
 }
 .bl-fact-label { grid-area: label; align-self: start; font-size: 14px; font-weight: 600; color: #6B4655; }
 
-/* The picture wall: the arch, and a column of small shapes beside it. */
-.bl-hero-wall {
-    grid-area: wall;
-    align-self: center;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(64px, 6.4vw, 96px);
-    gap: clamp(12px, 1.2vw, 18px);
-    width: clamp(300px, 31vw, 470px);
-}
+/* The arch: the masthead's one picture, four by five, a half circle on top
+   and small corners below. The lifted scene stands whole on its floor. */
 .bl-arch {
     position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: 50% 50% 32px 32px / 40% 40% 32px 32px;
     overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FBE3EC;
-    box-shadow: 0 26px 52px rgba(184, 24, 95, 0.12);
 }
 .bl-arch img { object-fit: contain; object-position: 50% 100%; }
-.bl-wall-side { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6% 0 8%; }
-.bl-round {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #DCEFE3;
-    --bi-wash: #FFFFFF;
-}
-.bl-round .bi { width: 62%; height: 62%; }
-.bl-dot { width: 34%; aspect-ratio: 1 / 1; border-radius: 50%; background: #B8185F; }
 
-/* The category bar, under a hairline across the masthead. */
-.bl-sections { grid-area: sections; padding-top: clamp(20px, 2vw, 28px); border-top: 1px solid #EADBD3; }
+/* The category bar, under a hairline from the words' edge to the arch's. */
+.bl-sections {
+    margin: clamp(28px, 3vw, 44px) 0 0 var(--be-hero-inset);
+    padding-top: clamp(20px, 2vw, 28px);
+    border-top: 1px solid #EADBD3;
+}
 .bl-sections ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .bl-section-link {
     display: inline-flex;
@@ -264,7 +244,7 @@
 .bl-pic-mat--berry { background: #FBE3EC; }
 .bl-pic-mat--leaf { background: #DCEFE3; }
 .bl-pic-mat--plum { background: #FFDCC6; }
-.bl-lead-pic .bl-pic-mat .bi { width: 112px; height: 112px; }
+.bl-lead-pic .bl-pic-mat .bi { width: 72px; height: 72px; }
 .bl-second-pic .bl-pic-mat .bi { width: 60px; height: 60px; }
 .bl-entry-pic .bl-pic-mat .bi { width: 48px; height: 48px; }
 
@@ -275,8 +255,8 @@
     margin: 14px 0 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(30px, 2.7vw, 44px);
-    line-height: 1.08;
+    font-size: clamp(24px, 2vw, 32px);
+    line-height: 1.1;
     letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
@@ -430,8 +410,8 @@
 /* ── Nothing on this page ─────────────────────────────────────────────── */
 .bl-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(16px, 3vw, 48px) 0; }
 .bl-empty-mat {
-    width: 128px;
-    height: 128px;
+    width: 112px;
+    height: 112px;
     border-radius: 50% 50% 50% 12%;
     display: flex;
     align-items: center;
@@ -443,13 +423,14 @@
     margin: 22px 0 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(28px, 2.6vw, 38px);
+    font-size: clamp(24px, 2vw, 30px);
     line-height: 1.1;
     color: #3A1626;
 }
 .bl-empty-text { margin: 12px 0 0; max-width: 36em; font-size: 17px; line-height: 1.6; color: #4E3440; }
+/* Links in a sentence: no underline; berry and bold set them apart. */
 .bl-inline-link,
-.bl-ceu-link { color: #B8185F; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.bl-ceu-link { color: #B8185F; font-weight: 700; }
 .bl-inline-link:hover,
 .bl-ceu-link:hover { color: #9C134F; }
 .bl-inline-link:focus-visible,
@@ -572,10 +553,12 @@
 .blog-state-pill:hover { background: #23704E; color: #FFFFFF; box-shadow: none; }
 .blog-state-pill:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
 
-/* ── Browse more resources (cream): a bento of three tiles ────────────── */
+/* ── Browse more resources (cream): a bento of three tiles, the wide tile
+   one row across the top (2026-12-09: two rows tall it left a white panel
+   empty between its icon and its words) ────────────── */
 .bl-browse { background: #FFF8F2; }
 .bl-browse-title { margin-bottom: clamp(28px, 3vw, 44px); }
-.bl-bento { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(14px, 1.4vw, 22px); }
+.bl-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.4vw, 22px); }
 .bl-tile {
     position: relative;
     display: grid;
@@ -588,21 +571,16 @@
     text-decoration: none;
 }
 .bl-tile--wide {
-    grid-row: span 2;
-    grid-template-columns: minmax(0, 1fr) 40px;
-    grid-template-areas: "mat go" "text text";
-    align-items: start;
-    align-content: space-between;
+    grid-column: 1 / -1;
+    gap: clamp(18px, 2vw, 28px);
     background: #FFFFFF;
     box-shadow: 0 18px 40px rgba(58, 22, 38, 0.08);
 }
 .bl-tile--blush { background: #FBE3EC; }
 .bl-tile--apricot { background: #FFDCC6; }
 .bl-tile-mat { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFFFF; }
-.bl-tile--wide .bl-tile-mat { grid-area: mat; width: 128px; height: 128px; border-radius: 50% 50% 50% 12%; background: #FBE3EC; --bi-wash: #FFFFFF; }
+.bl-tile--wide .bl-tile-mat { width: 96px; height: 96px; border-radius: 50% 50% 50% 12%; background: #FBE3EC; --bi-wash: #FFFFFF; }
 .bl-tile-text { min-width: 0; }
-.bl-tile--wide .bl-tile-text { grid-area: text; margin-top: clamp(36px, 5vw, 88px); }
-.bl-tile--wide .bl-tile-go { grid-area: go; }
 .bl-tile-title {
     margin: 0;
     font-family: var(--font-heading);
@@ -611,7 +589,7 @@
     line-height: 1.12;
     color: #3A1626;
 }
-.bl-tile--wide .bl-tile-title { font-size: clamp(30px, 3vw, 46px); }
+.bl-tile--wide .bl-tile-title { font-size: clamp(24px, 2.1vw, 32px); }
 .bl-tile-desc { margin: 6px 0 0; font-size: 15.5px; line-height: 1.55; color: #4E3440; }
 .bl-tile--wide .bl-tile-desc { font-size: 17px; }
 .bl-tile:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
@@ -631,9 +609,10 @@
 
 /* ── Narrower screens ─────────────────────────────────────────────────── */
 @media (max-width: 1023px) {
-    .bl-hero-wall { width: clamp(240px, 34vw, 330px); }
+    /* The arch drops under the words when the row runs out of room: centred. */
+    .bl-arch { margin: 0 auto; }
     /* Three facts side by side need about 560 pixels in a row; beside the
-       wall here they wrapped, the last one alone after its rule. Each fact
+       arch here they wrapped, the last one alone after its rule. Each fact
        stands as a column instead: its mat over its figure over its label. */
     .bl-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .bl-fact {
@@ -686,11 +665,8 @@
 }
 /* Phone: one column, the masthead and map pictures left out (data-phone-hide). */
 @media (max-width: 760px) {
-    .bl-hero-inner {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "title" "facts" "sections";
-        grid-template-rows: auto;
-    }
+    .bl-hero-split { gap: 28px; }
+    .bl-hero-copy { flex-basis: 100%; }
     .bl-front--3,
     .bl-front--2 { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lead" "seconds" "ruled"; }
     .bl-front--3 .bl-seconds,
@@ -711,7 +687,7 @@
     .bl-second-pic { grid-row: 1 / span 4; width: 96px; }
     .bl-second .bl-meta { margin-top: 0; }
     .bl-second-pic .bl-pic-mat .bi { width: 48px; height: 48px; }
-    .bl-lead-pic .bl-pic-mat .bi { width: 88px; height: 88px; }
+    .bl-lead-pic .bl-pic-mat .bi { width: 64px; height: 64px; }
     .bl-front--1 .bl-lead-link { display: flex; flex-direction: column; }
     .bl-front--1 .bl-meta { margin-top: 20px; }
     .bl-more-grid { grid-template-columns: minmax(0, 1fr); }
@@ -724,9 +700,7 @@
     .bl-bento { grid-template-columns: minmax(0, 1fr); }
     .bl-tile { gap: 14px; }
     .bl-tile-mat { width: 60px; height: 60px; }
-    .bl-tile--wide { grid-row: auto; }
-    .bl-tile--wide .bl-tile-mat { width: 96px; height: 96px; }
-    .bl-tile--wide .bl-tile-text { margin-top: 24px; }
+    .bl-tile--wide .bl-tile-mat { width: 80px; height: 80px; }
 }
 
 /* ── Off switches ─────────────────────────────────────────────────────── */
@@ -739,8 +713,7 @@
     .bl-tile:hover .bl-tile-go, .bl-tile:focus-visible .bl-tile-go, .bl-tile:hover::after { transform: none; }
 }
 @media print {
-    .bl-squiggle path { animation: none; stroke-dashoffset: 0; }
     .bl-entry-body, .bl-entry-pic { animation: none; opacity: 1; transform: none; }
-    .bl-hero-wall, .bl-licensure-pic { display: none; }
+    .bl-arch, .bl-licensure-pic { display: none; }
     .bl-tile { box-shadow: none; }
 }

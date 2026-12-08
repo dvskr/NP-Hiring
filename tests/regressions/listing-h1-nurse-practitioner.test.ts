@@ -73,16 +73,20 @@ describe('CategoryHero renders the headline as one H1, sized to its longest line
         expect(className).toBe('cath5-h1 cath5-h1--long');
     });
 
-    it('a short headline keeps the oversized display size', () => {
+    it('a short headline keeps the full headline size', () => {
         expect(h1Of(renderHero('Never Miss', 'a Dream Job', 'Personalized alerts')).className).toBe('cath5-h1');
         expect(heroHeadlineClass('x'.repeat(LONG_HEADLINE_CHARS), 'Jobs')).toBe('cath5-h1');
         expect(heroHeadlineClass('x'.repeat(LONG_HEADLINE_CHARS + 1), 'Jobs')).toBe('cath5-h1 cath5-h1--long');
     });
 
-    it('the smaller size outranks every oversized size rule, on a phone and a tablet too', () => {
+    it('the smaller size outranks every headline size rule, on a phone too', () => {
         const hero = readCode('components/CategoryHero.tsx');
+        const sizeRules = hero.match(/\.cath5-h1 \{[^}]*font-size:[^}]*\}/g) ?? [];
         const longRules = hero.match(/\.cath5-h1\.cath5-h1--long \{[^}]*font-size:[^}]*\}/g) ?? [];
-        expect(longRules).toHaveLength(3);
+        // The wide headline and the phone block each size both (2026-12-09:
+        // the tablet sizes went with the oversized type).
+        expect(sizeRules).toHaveLength(2);
+        expect(longRules).toHaveLength(sizeRules.length);
     });
 });
 

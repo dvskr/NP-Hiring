@@ -158,9 +158,14 @@ describe('links and states', () => {
     it('hover lives in the stylesheet: the only mouse handlers are the clay social icons\' own', () => {
         expect(SRC.match(/onMouseEnter=/g)).toHaveLength(1);
         expect(SRC.match(/onMouseLeave=/g)).toHaveLength(1);
+        // Hover brightens the muted links to white; nothing is underlined
+        // (owner, 2026-12-09: do not underline anything).
         const hover = cssRule(FOOTER_CSS, '.footer-link:hover,\n.footer-legal-link:hover,\n.footer-brand:hover');
         expect(hover).toContain('color: #FFFFFF;');
-        expect(hover).toContain('text-decoration: underline;');
+        expect(hover).not.toMatch(/underline/);
+        expect(cssRule(FOOTER_CSS, '.footer-link')).toContain('color: #E7CFD9;');
+        expect(cssRule(FOOTER_CSS, '.footer-legal-link')).toContain('color: #E7CFD9;');
+        expect(FOOTER_CSS).not.toMatch(/text-decoration:\s*underline/);
     });
 
     it('the clay social icons keep their pebble shapes, gradient and shadow', () => {

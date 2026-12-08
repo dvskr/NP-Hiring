@@ -3,7 +3,7 @@ import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
-import { BerryCta, Go, HeroWall, type WallArt } from '@/app/resources/read-kit';
+import { BerryCta, Go, HeroArch, type HeroArt } from '@/app/resources/read-kit';
 import { READ_CSS } from '@/app/resources/read-kit-css';
 import { HUB_CSS } from '@/app/resources/hub-css';
 // P2 tools band — paths come from the registry that renders /tools, so this
@@ -74,11 +74,10 @@ export const metadata: Metadata = {
    names keep the "stk" prefix they were born with) and HUB_CSS. ─── */
 
 /* The hero's watercolour: a consultation in a bright room, in a blush arch. */
-const HERO_ART: WallArt = {
+const HERO_ART: HeroArt = {
   kind: 'scene',
   src: '/images/berry/scenes/aesthetics.webp',
   alt: 'Watercolour of a clinician in a light coat talking with a patient who holds a hand mirror, in a bright room with orchids and jars on the shelves',
-  round: 'book',
 };
 
 /* Each tool's own drawing in the Berry family, by route. A tool added to the
@@ -647,7 +646,7 @@ export default async function ResourcesPage() {
           padding: 3px 11px;
         }
 
-        /* Inline text link: berry, underlined, the line thickens on hover */
+        /* Inline text link: berry and bold, no underline */
         .stk-link {
           display: inline-flex;
           align-items: center;
@@ -657,11 +656,8 @@ export default async function ResourcesPage() {
           letter-spacing: 0;
           text-transform: none;
           color: var(--be-berry);
-          text-decoration: underline;
-          text-decoration-thickness: 1px;
-          text-underline-offset: 5px;
         }
-        .stk-link:hover { color: var(--be-berry-hover); text-decoration-thickness: 2px; }
+        .stk-link:hover { color: var(--be-berry-hover); }
         .stk-link:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
 
         /* Closing call to action: one plum card with the berry button */
@@ -769,7 +765,7 @@ export default async function ResourcesPage() {
                 ))}
               </ul>
             </div>
-            <HeroWall art={HERO_ART} tone="blush" />
+            <HeroArch art={HERO_ART} tone="blush" />
           </div>
         </section>
 
@@ -785,7 +781,7 @@ export default async function ResourcesPage() {
                 <Link key={g.href} href={g.href} className="rh-lead">
                   <span className="rh-top">
                     <span className="stk-chip">{g.badge}</span>
-                    <span className="rh-plate"><BerryIcon name={g.icon} size={120} /></span>
+                    <span className="rh-plate"><BerryIcon name={g.icon} size={72} /></span>
                   </span>
                   <h2 className="rh-lead-t font-heading">{g.title}</h2>
                   <p className="stk-desc">{g.desc}</p>
@@ -897,7 +893,7 @@ export default async function ResourcesPage() {
                   {brand.niche.short} Licensure <em>Checker</em>
                 </h2>
               </div>
-              <span className="rh-check-ico"><BerryIcon name="license" size={96} /></span>
+              <span className="rh-check-ico"><BerryIcon name="license" size={64} /></span>
             </div>
 
             {/* ─── Licensure Checker Tool, in one large rounded frame ─── */}
@@ -1096,7 +1092,7 @@ export default async function ResourcesPage() {
               <Link href="/salary-guide" className="rh-calc">
                 <span className="rh-top">
                   <span className="stk-chip">Interactive</span>
-                  <BerryIcon name="calculator" size={96} />
+                  <BerryIcon name="calculator" size={64} />
                 </span>
                 <h3 className="rh-panel-t font-heading">Salary Calculator</h3>
                 <p className="stk-desc">

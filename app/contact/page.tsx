@@ -71,12 +71,12 @@ export const metadata: Metadata = {
     twitter: { card: 'summary_large_image', title: `Contact ${brand.name}`, description: 'Get in touch with the team for support, employer, and partnership inquiries.' },
 };
 
-/* Berry Editorial (2026-12-08). Three bands under the hero, each on its own
+/* Berry Editorial (2026-12-08). Two bands under the hero, each on its own
    ground with its own layout:
-     hero          cream     words left, the shape wall right (TrustHero),
-                             the telehealth scene in a blush arch
-     quick answers leaf tint the heading and an apricot speech bubble on the
-                             left, the questions on hairlines on the right
+     hero          cream     words left, one blush arch right (TrustHero)
+                             that holds the telehealth scene
+     quick answers leaf tint the heading and a small apricot speech bubble on
+                             the left, the questions on hairlines on the right
      the form      blush     the form on a white card, beside an apricot
                              contact tile and the quick links on hairlines
    The last band runs under the footer's rounded corners (trust-styles.ts,
@@ -104,8 +104,9 @@ const CONTACT_CSS = `
     align-items: flex-start;
     gap: 32px;
 }
+/* 2026-12-09: the bubble came down from 240 pixels to 112 at most. */
 .ct-faq-bubble {
-    width: clamp(160px, 16vw, 240px);
+    width: clamp(96px, 7vw, 112px);
     aspect-ratio: 1 / 1;
     margin-top: auto;
 }
@@ -237,9 +238,6 @@ export default function ContactPage() {
                     focus: 'right',
                 }}
                 arch="blush"
-                round={{ ground: 'apricot', icon: <BerryIcon name="mail" size={120} /> }}
-                dot="leaf"
-                petal="berry"
             >
                 <p className="trh-lede">
                     Reach the {brand.name} team for job-seeker support, employer questions, partnerships, or feedback.
@@ -262,7 +260,7 @@ export default function ContactPage() {
                         </h2>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--bubble tr-g-apricot ct-faq-bubble tr-fade" data-phone-hide="">
-                            <BerryIcon name="question" size={120} />
+                            <BerryIcon name="question" size={72} />
                         </div>
                     </div>
                     <ContactFAQ items={FAQ_ITEMS} />

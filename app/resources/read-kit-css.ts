@@ -6,9 +6,8 @@
  *
  * The parts, in page order:
  *   - .rl-hero: cream. The crumb trail, the H1, the quick answer and the
- *     byline on the left; a wall of palette shapes on the right (an arch
- *     holding the page's scene or drawing, a round window, a berry dot and a
- *     leaf petal), as on the home hero. Nothing is laid over a picture.
+ *     byline on the left; one arch on the right holding the page's scene,
+ *     its drawing or a state island. Nothing is laid over a picture.
  *   - .rl-band: one band box for every band (the home's padding and inner
  *     width), each on its own ground: cream, white, blush, leaf tint, apricot,
  *     and one berry band at the foot.
@@ -24,9 +23,8 @@
  *     .rl-cta (the berry band).
  *
  * Motion (Motion Library, ported to NP's colours, scroll driven so the pages
- * need no script): hero shapes pop in after the words (the home hero's
- * entrance); section headings rise as they enter (page-rise-in); ticks fill
- * and draw line by line (band-checklist); route stones pop in order
+ * need no script): section headings rise as they enter (page-rise-in); ticks
+ * fill and draw line by line (band-checklist); route stones pop in order
  * (steps-stones-pop). All of it only under prefers-reduced-motion:
  * no-preference, and only where animation-timeline: view() is supported, so
  * every other reader, and print, gets the finished page.
@@ -63,18 +61,23 @@ export const READ_CSS = `
 .rl-hero {
     background: #FFF8F2;
     color: #3A1626;
-    padding: clamp(28px, 3.2vw, 56px) var(--be-band-gutter) clamp(52px, 5.4vw, 92px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
     overflow-x: clip;
 }
+/* The words and the arch share one row up to the hero's own width (1500px).
+   The words' inset keeps them on the left edge of the 1200px band box below,
+   so only the arch reaches out past it. Under about 1000px the arch wraps
+   under the words. */
 .rl-hero-in {
-    max-width: var(--be-band-max);
+    max-width: var(--be-hero-max);
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 40px clamp(36px, 5vw, 88px);
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
-.rl-hero-words { min-width: 0; }
+.rl-hero-words { flex: 1 1 560px; min-width: 0; box-sizing: border-box; padding-left: var(--be-hero-inset); }
 .rl-crumbs ol {
     list-style: none;
     margin: 0 0 clamp(18px, 2vw, 30px);
@@ -88,26 +91,26 @@ export const READ_CSS = `
     color: #6B4655;
 }
 .rl-crumbs a { color: #6B4655; text-decoration: none; border-radius: 6px; }
-.rl-crumbs a:hover { color: #B8185F; text-decoration: underline; text-underline-offset: 4px; }
+.rl-crumbs a:hover { color: #B8185F; }
 .rl-crumbs a:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
 .rl-crumbs [aria-current] { color: #3A1626; }
 .rl-h1 {
     margin: 0;
-    max-width: 15em;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(42px, 5vw, 84px);
-    line-height: 1.01;
-    letter-spacing: -0.02em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .rl-h1 em { font-style: normal; color: #B8185F; }
 .rl-answer {
-    margin: clamp(20px, 2vw, 30px) 0 0;
-    max-width: 62ch;
-    font-size: clamp(17.5px, 1.3vw, 20.5px);
-    line-height: 1.62;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 .rl-answer strong { color: #3A1626; }
@@ -127,89 +130,27 @@ export const READ_CSS = `
 /* The shared byline sets its colour inline; on cream it reads in the page's muted plum. */
 .rl-byline > p { color: #6B4655 !important; font-size: 14px !important; }
 .rl-byline strong { color: #3A1626 !important; }
-.rl-hero-actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.rl-hero-actions { margin-top: clamp(28px, 2.6vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 
-/* The wall: a square of palette shapes. The arch is 64% wide and 80% tall,
-   a 4:5 doorway, so its half circle is 50% of its width over 40% of its
-   height. */
-.rl-wall {
-    position: relative;
-    width: 100%;
-    max-width: 560px;
-    justify-self: end;
-    aspect-ratio: 1 / 1;
-}
-.rl-wall > * { position: absolute; overflow: hidden; }
+/* The arch: the hero's one picture, a 4:5 doorway (its half circle is 50% of
+   its width over 40% of its height) on a palette ground, 300 to 480px wide.
+   A square scene or island is shown whole, set on the arch's floor. */
 .rl-arch {
-    left: 0;
-    bottom: 0;
-    width: 64%;
-    height: 80%;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
     border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FFDCC6;
 }
 .rl-arch img { object-fit: contain; object-position: center bottom; box-sizing: border-box; padding: 16% 2% 3%; }
-.rl-round {
-    right: 0;
-    top: 0;
-    width: 32%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background: #FBE3EC;
-}
-.rl-dot {
-    right: 9%;
-    top: 41%;
-    width: 13%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background: #B8185F;
-}
-.rl-leaf {
-    right: 0;
-    bottom: 0;
-    width: 30%;
-    aspect-ratio: 1 / 1;
-    border-radius: 100% 30px 30px 30px;
-    background: #23704E;
-}
-.rl-mat { display: flex; align-items: center; justify-content: center; --bi-wash: #FFFFFF; }
-/* Drawings stay inside the 40 to 120px they are made for. */
-.rl-mat svg { width: min(60%, 120px); height: auto; aspect-ratio: 1 / 1; }
-.rl-plate {
-    width: 64%;
-    aspect-ratio: 1 / 1;
-    margin-top: 16%;
-    border-radius: 50%;
-    background: #FFFFFF;
-    box-shadow: 0 18px 36px rgba(58, 22, 38, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    --bi-wash: #FBE3EC;
-}
-.rl-plate svg { width: min(54%, 120px); }
 .rl-arch.is-blush { background: #FBE3EC; }
 .rl-arch.is-leaf { background: #DCEFE3; }
-.rl-round.is-apricot { background: #FFDCC6; }
-.rl-round.is-leaf { background: #DCEFE3; }
-/* Islands: three round windows of different sizes. */
-.rl-isle { border-radius: 50%; aspect-ratio: 1 / 1; }
-.rl-isle img { object-fit: contain; box-sizing: border-box; padding: 7%; }
-.rl-isle-a { left: 0; bottom: 0; width: 62%; background: #FBE3EC; }
-.rl-isle-b { right: 0; top: 0; width: 44%; background: #DCEFE3; }
-.rl-isle-c { right: 2%; bottom: 4%; width: 31%; background: #FFDCC6; }
-.rl-isle-dot { left: 12%; top: 10%; width: 12%; aspect-ratio: 1 / 1; border-radius: 50%; background: #B8185F; }
-@media (prefers-reduced-motion: no-preference) {
-    .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot { animation: rl-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .rl-round, .rl-isle-b { animation-delay: 0.18s; }
-    .rl-dot, .rl-isle-dot { animation-delay: 0.3s; }
-    .rl-leaf, .rl-isle-c { animation-delay: 0.42s; }
-}
-@keyframes rl-pop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
-}
+/* A drawing in the arch uses the site's shared .be-arch-emblem (app/globals.css):
+   two white rings, the drawing inside the 40 to 120px it is made for. */
 
 /* ── Band heads: Young Serif, one word in berry ── */
 .rl-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 0 clamp(28px, 3vw, 44px); }
@@ -217,9 +158,9 @@ export const READ_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -233,8 +174,8 @@ export const READ_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(30px, 3vw, 44px);
-    line-height: 1.05;
+    font-size: clamp(24px, 2vw, 32px);
+    line-height: 1.1;
     letter-spacing: -0.015em;
     color: #3A1626;
 }
@@ -280,7 +221,7 @@ export const READ_CSS = `
 .rl-num::before {
     content: counter(rl-sec, decimal-leading-zero);
     font-family: var(--font-heading);
-    font-size: clamp(44px, 4.4vw, 72px);
+    font-size: clamp(32px, 2.9vw, 48px);
     line-height: 1;
     color: #B8185F;
 }
@@ -289,14 +230,15 @@ export const READ_CSS = `
     display: flex;
     align-items: center;
     justify-content: center;
-    width: clamp(96px, 8vw, 128px);
+    width: clamp(80px, 6vw, 96px);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: #FFFFFF;
     box-shadow: 0 16px 32px rgba(58, 22, 38, 0.08);
 }
 .rl-g-white .rl-ico { background: #FBE3EC; box-shadow: none; --bi-wash: #FFFFFF; }
-.rl-ico svg { width: 70%; height: auto; }
+/* About 64px in the 96px round: the drawing at its own size. */
+.rl-ico svg { width: 66%; height: auto; }
 .rl-main { min-width: 0; }
 .rl-main > .rl-h2 { margin-bottom: clamp(20px, 2.2vw, 32px); max-width: 18em; }
 /* Text keeps a reading measure; tables, figures, tiles and panels use the whole column. */
@@ -305,8 +247,11 @@ export const READ_CSS = `
 
 /* ── Blocks ── */
 .rl-p { margin: 0 0 18px; font-size: 17.5px; line-height: 1.75; color: #4E3440; }
-.rl-a { color: #B8185F; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.rl-a:hover { color: #9C134F; text-decoration-thickness: 2px; }
+/* An in-text link: berry and semibold, never colour alone, and no underline.
+   Inside bold words it goes heavier still, so it stands apart from them. */
+.rl-a { color: #B8185F; font-weight: 600; }
+:where(strong, b) > .rl-a { font-weight: 800; }
+.rl-a:hover { color: #9C134F; }
 .rl-a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 .rl-caption { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #6B4655; }
 
@@ -378,7 +323,7 @@ export const READ_CSS = `
 .rl-stats li:nth-child(3) { background: #FFDCC6; box-shadow: none; }
 .rl-g-leaf .rl-stats li:nth-child(2) { background: #FFFFFF; box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07); }
 .rl-g-apricot .rl-stats li:nth-child(3) { background: #FFFFFF; box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07); }
-.rl-stat-v { font-family: var(--font-heading); font-weight: 400; font-size: clamp(34px, 3.2vw, 50px); line-height: 1; letter-spacing: -0.01em; color: #B8185F; }
+.rl-stat-v { font-family: var(--font-heading); font-weight: 400; font-size: clamp(26px, 2.2vw, 34px); line-height: 1; letter-spacing: -0.01em; color: #B8185F; }
 .rl-stats li:nth-child(2) .rl-stat-v { color: #23704E; }
 .rl-stat-l { font-size: 15px; font-weight: 600; line-height: 1.45; color: #4E3440; }
 
@@ -404,7 +349,7 @@ export const READ_CSS = `
 .rl-cards li:nth-child(4n + 3) .rl-card { background: #DCEFE3; box-shadow: none; }
 .rl-g-blush .rl-cards li:nth-child(4n + 2) .rl-card { background: #FFF8F2; }
 .rl-g-leaf .rl-cards li:nth-child(4n + 3) .rl-card { background: #FFF8F2; }
-.rl-card-abbr { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: 30px; line-height: 1; color: #B8185F; }
+.rl-card-abbr { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: 24px; line-height: 1; color: #B8185F; }
 .rl-card-name { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.35; color: #3A1626; }
 .rl-card-focus { margin: 0 0 8px; font-size: 15.5px; line-height: 1.6; color: #4E3440; }
 .rl-card .rl-go-link { margin-top: auto; }
@@ -490,7 +435,7 @@ export const READ_CSS = `
 .rl-tier-top { display: flex; align-items: center; gap: 14px; margin: 0 0 2px; }
 .rl-tier-top svg { flex: 0 0 auto; }
 .rl-tier-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.15; color: #3A1626; }
-.rl-tier:first-child .rl-tier-h { font-size: clamp(27px, 2.5vw, 38px); }
+.rl-tier:first-child .rl-tier-h { font-size: clamp(24px, 2vw, 31px); }
 .rl-tier p { margin: 0; font-size: 15.5px; line-height: 1.65; color: #4E3440; }
 .rl-tier:first-child p { font-size: 16.5px; }
 .rl-tier .rl-tier-count {
@@ -512,7 +457,7 @@ export const READ_CSS = `
 .rl-lookfor li {
     counter-increment: rl-look;
     display: grid;
-    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-columns: 46px minmax(0, 1fr);
     gap: 12px;
     padding: 20px 0 22px;
     border-top: 1px solid rgba(58, 22, 38, 0.14);
@@ -520,14 +465,14 @@ export const READ_CSS = `
     line-height: 1.65;
     color: #4E3440;
 }
-.rl-lookfor li::before { content: counter(rl-look, decimal-leading-zero); font-family: var(--font-heading); font-size: 32px; line-height: 1; color: #B8185F; }
+.rl-lookfor li::before { content: counter(rl-look, decimal-leading-zero); font-family: var(--font-heading); font-size: 26px; line-height: 1; color: #B8185F; }
 .rl-lookfor strong { display: block; margin: 0 0 4px; font-family: var(--font-heading); font-weight: 400; font-size: 21px; line-height: 1.2; color: #3A1626; }
 
 /* Hero figures: ruled columns, a large number over its label. */
 .rl-figs { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
 .rl-figs li { display: flex; flex-direction: column; gap: 8px; padding: 2px 18px 2px 0; }
 .rl-figs li + li { padding-left: 18px; border-left: 1px solid #EADBD3; }
-.rl-fig-v { font-family: var(--font-heading); font-weight: 400; font-size: clamp(40px, 4vw, 62px); line-height: 1; letter-spacing: -0.01em; color: #B8185F; }
+.rl-fig-v { font-family: var(--font-heading); font-weight: 400; font-size: clamp(28px, 2.4vw, 38px); line-height: 1; letter-spacing: -0.01em; color: #B8185F; }
 .rl-figs .is-leaf .rl-fig-v { color: #23704E; }
 .rl-figs .is-plum .rl-fig-v { color: #3A1626; }
 .rl-fig-l { font-size: 14.5px; font-weight: 600; line-height: 1.4; color: #4E3440; }
@@ -535,13 +480,13 @@ export const READ_CSS = `
 /* A route of steps: a berry stone with the step's number, a dotted path down
    to the next stone, and the step beside it with its drawing. */
 .rl-route { list-style: none; margin: 0; padding: 0; }
-.rl-stop { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: clamp(20px, 3vw, 48px); padding-bottom: clamp(40px, 4.4vw, 64px); }
+.rl-stop { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: clamp(20px, 3vw, 48px); padding-bottom: clamp(40px, 4.4vw, 64px); }
 .rl-stop:last-child { padding-bottom: 0; }
 .rl-stop::after {
     content: '';
     position: absolute;
-    left: 34px;
-    top: 90px;
+    left: 28px;
+    top: 78px;
     bottom: 12px;
     width: 8px;
     background-image: radial-gradient(circle, #D9839F 1.8px, transparent 2.3px);
@@ -551,8 +496,8 @@ export const READ_CSS = `
 }
 .rl-stop:last-child::after { display: none; }
 .rl-stone {
-    width: 76px;
-    height: 76px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background: #B8185F;
     color: #FFFFFF;
@@ -560,13 +505,13 @@ export const READ_CSS = `
     align-items: center;
     justify-content: center;
     font-family: var(--font-heading);
-    font-size: 34px;
+    font-size: 28px;
     line-height: 1;
     box-shadow: 0 14px 28px rgba(184, 24, 95, 0.22);
 }
 .rl-stop-body { min-width: 0; max-width: 860px; }
 .rl-stop-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 8px 0 16px; }
-.rl-stop-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(28px, 2.8vw, 42px); line-height: 1.08; letter-spacing: -0.015em; color: #3A1626; text-wrap: balance; }
+.rl-stop-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(24px, 2.1vw, 32px); line-height: 1.1; letter-spacing: -0.015em; color: #3A1626; text-wrap: balance; }
 .rl-stop-ico { flex: 0 0 auto; width: 92px; height: 92px; border-radius: 50%; background: #FBE3EC; display: flex; align-items: center; justify-content: center; --bi-wash: #FFFFFF; }
 .rl-stop-ico svg { width: 64px; height: 64px; }
 .rl-stop:nth-child(3n + 2) .rl-stop-ico { background: #DCEFE3; }
@@ -598,7 +543,7 @@ export const READ_CSS = `
 .rl-note > p { margin: 0; }
 .rl-note > p + p { margin-top: 8px; }
 .rl-note.is-key { background: #FBE3EC; }
-.rl-note.is-key .rl-note-h { font-family: var(--font-heading); font-weight: 400; font-size: clamp(20px, 1.7vw, 25px); line-height: 1.25; color: #3A1626; }
+.rl-note.is-key .rl-note-h { font-family: var(--font-heading); font-weight: 400; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.25; color: #3A1626; }
 
 /* Two sides set against each other: a blush panel and a leaf panel, each with its drawing. */
 .rl-versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -606,7 +551,7 @@ export const READ_CSS = `
 .rl-side + .rl-side { background: #DCEFE3; }
 .rl-side-top { display: flex; align-items: center; gap: 16px; }
 .rl-side-top svg { flex: 0 0 auto; }
-.rl-side-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(26px, 2.4vw, 36px); line-height: 1.1; letter-spacing: -0.01em; color: #3A1626; }
+.rl-side-h { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: clamp(23px, 2vw, 30px); line-height: 1.1; letter-spacing: -0.01em; color: #3A1626; }
 .rl-side .rl-checks { margin: 0; }
 .rl-side-best { margin: auto 0 0; align-self: flex-start; padding: 10px 16px; border-radius: 18px; background: #FFFFFF; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: #3A1626; }
 .rl-after { margin: 22px 0 0; max-width: 980px; font-size: 14.5px; line-height: 1.65; color: #6B4655; }
@@ -622,7 +567,7 @@ export const READ_CSS = `
 .rl-faq-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: clamp(26px, 2.8vw, 40px); }
 .rl-bubble {
     position: relative;
-    width: min(100%, 240px);
+    width: min(100%, 112px);
     aspect-ratio: 1 / 1;
     border-radius: 50% 50% 50% 12%;
     background: #FFDCC6;
@@ -631,7 +576,7 @@ export const READ_CSS = `
     justify-content: center;
     --bi-wash: #FFFFFF;
 }
-.rl-bubble svg { width: min(50%, 120px); height: auto; }
+.rl-bubble svg { width: min(58%, 64px); height: auto; }
 .rl-faq-list { min-width: 0; align-self: start; border-bottom: 1px solid #EADBD3; }
 .rl-faq-list:has(.rl-q:last-child[open]) { border-bottom-color: transparent; }
 .rl-q { border-top: 1px solid #EADBD3; }
@@ -746,9 +691,9 @@ export const READ_CSS = `
     max-width: 16em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(36px, 4vw, 60px);
-    line-height: 1.04;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #FFF8F2;
     text-wrap: balance;
 }
@@ -919,20 +864,20 @@ export const READ_CSS = `
 
 /* ── Narrower screens ── */
 @media (max-width: 1023px) {
-    .rl-hero-in { grid-template-columns: minmax(0, 1fr); }
-    /* Under the words the wall centres, as the home hero's does: on the left
-       it left an empty half of the hero beside it at 768. */
-    .rl-wall { justify-self: center; max-width: 420px; }
+    /* Once the arch wraps under the words it centres, as the home hero's
+       does: on the left it left an empty half of the hero beside it at 768. */
+    .rl-arch { margin: 0 auto; }
     .rl-index-in, .rl-faq-in, .rl-rel-in { grid-template-columns: minmax(0, 1fr); }
     .rl-sec-in { grid-template-columns: minmax(0, 1fr); }
     .rl-rail { flex-direction: row; align-items: center; gap: 18px; }
-    .rl-ico { width: 84px; }
     .rl-faq-side { flex-direction: row; align-items: center; }
-    .rl-bubble { flex: 0 0 auto; width: clamp(140px, 22vw, 200px); }
+    .rl-bubble { flex: 0 0 auto; width: clamp(88px, 11vw, 104px); }
 }
-/* Phone: one column, the wall a small picture under the words. */
+/* Phone: one column, the arch a picture under the words. */
 @media (max-width: 760px) {
-    .rl-wall { max-width: 300px; }
+    .rl-hero { padding-top: 28px; }
+    .rl-hero-words { flex-basis: 100%; }
+    .rl-arch { width: min(100%, 340px); }
     .rl-toc { grid-template-columns: minmax(0, 1fr); }
     .rl-terms > div { grid-template-columns: minmax(0, 1fr); }
     .rl-cards, .rl-choices, .rl-tiers, .rl-lookfor, .rl-versus, .rl-duo { grid-template-columns: minmax(0, 1fr); }
@@ -953,7 +898,7 @@ export const READ_CSS = `
     .rl-figs li + li { padding-left: 12px; }
     /* A third of the column is about 105px at 390: a figure such as "$225K"
        at 40px ran past its rule into the next figure. */
-    .rl-fig-v { font-size: clamp(26px, 8vw, 40px); }
+    .rl-fig-v { font-size: clamp(24px, 7vw, 32px); }
     .rl-fig-l { font-size: 13px; }
     .rl-bubble { display: none; }
     .rl-q summary { min-height: 62px; gap: 14px; padding: 12px 0; }
@@ -976,9 +921,9 @@ export const READ_CSS = `
     .rl-q[open] .rl-q-a { animation: none; }
 }
 @media print {
-    .rl-wall, .rl-rail, .rl-bubble { display: none; }
+    .rl-arch, .rl-rail, .rl-bubble { display: none; }
     .rl-hero-in, .rl-sec-in, .rl-faq-in, .rl-rel-in, .rl-index-in { display: block; }
-    .rl-q[open] .rl-q-a, .rl-round, .rl-dot, .rl-leaf, .rl-isle-b, .rl-isle-c, .rl-isle-dot, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-lookfor li::before, .rl-tier, .rl-sheet, .rl-side, .rl-stone, .rl-stop::after, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
+    .rl-q[open] .rl-q-a, .rl-tick circle, .rl-tick path, .rl-steps li::before, .rl-lookfor li::before, .rl-tier, .rl-sheet, .rl-side, .rl-stone, .rl-stop::after, .rl-main > .rl-h2, .rl-head > .rl-h2 { animation: none; }
     .rl-band, .rl-hero, .rl-cta { padding: 18px 0; background: #FFFFFF; color: #3A1626; }
     .rl-cta-h { color: #3A1626; }
     /* The quiet button is drawn in cream for the berry band; on the white

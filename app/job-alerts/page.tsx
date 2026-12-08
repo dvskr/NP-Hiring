@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Bell, MapPin, Briefcase, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Loader2 } from 'lucide-react';
 import BerryIconSvg from '@/components/berry/BerryIconSvg';
 import { bell } from '@/components/berry/icons/core';
-import { calendar, clock, inbox, lightning, mail, target } from '@/components/berry/icons/general';
+import { clock, inbox, lightning, target } from '@/components/berry/icons/general';
 import { brand } from '@/config/brand';
 import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { alertResultCopy } from '@/lib/job-alerts/alert-result-copy';
@@ -573,14 +573,14 @@ function JobAlertsContent() {
 
 /**
  * The page's own hero (Berry Editorial, 2026-12-08), in place of the shared
- * category hero: words left, a wall of palette shapes right. It sits outside
- * the form's Suspense boundary, so the server's HTML carries the headline;
- * only the form waits for the address to be read.
+ * category hero: words left, one blush arch holding the bell right. It sits
+ * outside the form's Suspense boundary, so the server's HTML carries the
+ * headline; only the form waits for the address to be read.
  */
 function AlertsHero() {
   return (
     <section className="ja-hero" aria-labelledby="ja-hero-heading">
-      <div className="ja-wrap ja-hero__split">
+      <div className="ja-hero__split">
         <div className="ja-hero__copy">
           <nav aria-label="Breadcrumb" className="ja-crumbs">
             <ol>
@@ -616,19 +616,10 @@ function AlertsHero() {
           </div>
         </div>
         {/* Decoration: the bell rings once as the page opens (cards-bell,
-            alerts.css). A phone leaves the wall out. */}
-        <div className="ja-wall" aria-hidden="true" data-phone-hide="">
-          <span className="ja-wall__arch">
-            <span className="ja-wall__bell">
-              <BerryIconSvg size={120}>{bell}</BerryIconSvg>
-            </span>
-          </span>
-          <span className="ja-wall__round">
-            <BerryIconSvg size={72}>{mail}</BerryIconSvg>
-          </span>
-          <span className="ja-wall__dot" />
-          <span className="ja-wall__petal">
-            <BerryIconSvg size={64}>{calendar}</BerryIconSvg>
+            alerts.css). A phone leaves the arch out. */}
+        <div className="ja-hero__arch" aria-hidden="true" data-phone-hide="">
+          <span className="ja-hero__bell">
+            <BerryIconSvg size={120}>{bell}</BerryIconSvg>
           </span>
         </div>
       </div>

@@ -7,18 +7,21 @@ import { JOB_ALERT_LINK_REL, isPrefilledJobAlertHref } from '@/lib/job-alerts/al
 import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 
 /**
- * The hero art is square and letterboxed to the panel height (380px, 240px
- * under 900px). A phone (760px and narrower) shows no panel (data-phone-hide
+ * The hero art is square and letterboxed to the panel height, four fifths of
+ * the panel's --be-arch-w width: 240px under 1000px, 24vw, then 384px from
+ * 1600px. A phone (760px and narrower) shows no panel (data-phone-hide
  * below, app/globals.css), so the 1 pixel hint sends it the smallest copy of
  * the art, the one picture here that loads at once.
  */
-const HERO_ART_SIZES = '(max-width: 760px) 1px, (max-width: 900px) 240px, 380px';
+const HERO_ART_SIZES = '(max-width: 760px) 1px, (max-width: 999px) 240px, (max-width: 1599px) 24vw, 384px';
 
 /** The hero art is square; its edges fade into the panel's ground where a band lies beside them. */
 const HERO_ART_FADE = artFadeMasks(1);
 
 /* ═══════════════════════════════════════════════════════════════
-   CategoryHero — Layout 5: Oversized type / asymmetric collage
+   CategoryHero: the words beside one picture panel, on cream.
+   The pill and crumbs, the headline in the site's hero size, the
+   description, the two buttons and the numbers on a hairline rule.
    Fonts: Lora (heading), Inter (body/ui)
    ═══════════════════════════════════════════════════════════════ */
 
@@ -88,11 +91,11 @@ interface CategoryHeroProps {
    * URLs the JSON-LD declares. A bare string renders as unlinked text.
    */
   breadcrumbs: CategoryHeroCrumb[];
-  /** Line 1 of the oversized heading */
+  /** Line 1 of the heading */
   headlineLine1: string;
-  /** Line 2 of the oversized heading */
+  /** Line 2 of the heading */
   headlineLine2: string;
-  /** Italic sub-line below the big type */
+  /** Italic sub-line below the headline */
   headlineSub: string;
   /** Floating tag on the photo — bold title */
   photoTagTitle?: string;
@@ -110,10 +113,10 @@ interface CategoryHeroProps {
   secondaryCtaHref?: string;
 }
 
-// (An `isDark(hex)` luminance helper used to sit here with no call site —
-// removed alongside the dead-prop fix below. bgColor now feeds the --cat-color
-// custom property (the swatch circle) and stands in for the panel's ground when
-// the art has no sampled ground; nothing branches on its luminance.)
+// (An `isDark(hex)` luminance helper used to sit here with no call site,
+// removed alongside the dead-prop fix below. bgColor stands in for the
+// panel's ground when the art has no sampled ground; nothing branches on its
+// luminance.)
 
 /**
  * Trailing "· updated <something>" segment of a badge string.
@@ -165,10 +168,10 @@ export function stripUnverifiableFreshness(badgeText: string): string {
 const claimsLiveInventory = (badgeText: string): boolean => /\blive\b/i.test(badgeText);
 
 /**
- * Longest headline line, in characters, that still sets at the oversized
- * display size. Rank audit 2026-12-04 B3: headlines name the role in full
- * ("Nurse Practitioner Jobs"), and at that size a word as long as
- * "Practitioner" runs past the column, so a longer line sets smaller.
+ * Longest headline line, in characters, that still sets at the full
+ * headline size. Rank audit 2026-12-04 B3: headlines name the role in full
+ * ("Nurse Practitioner Jobs"), so a longer line sets a step smaller and
+ * keeps to the column.
  */
 export const LONG_HEADLINE_CHARS = 12;
 
@@ -196,9 +199,9 @@ export default function CategoryHero({
   secondaryCtaLabel,
   secondaryCtaHref,
 }: CategoryHeroProps) {
-  // Asymmetric coloring: cream bg, category color on photo + decorative circle.
-  // The ink and its soft tone are the Berry plum ink and muted plum, and
-  // the hairlines are drawn from the same plum.
+  // Cream ground, the art's own ground behind the picture. The ink and its
+  // soft tone are the Berry plum ink and muted plum, and the hairlines are
+  // drawn from the same plum.
   const ink       = '#3A1626';
   const inkSoft   = '#6B4655';
   const rule      = 'rgba(58,22,38,.16)';
@@ -211,69 +214,66 @@ export default function CategoryHero({
   const crumbs = normalizeCrumbs(breadcrumbs ?? [], brand.baseUrl);
   // The panel beside the art is the art's own sampled edge colour (a state
   // diorama's declared backdrop when the art is not in the table), so the
-  // swatch colour never shows as a band beside the picture.
+  // category colour shows beside the picture only when the art has neither.
   const photoGround = ART_GROUND[heroImage] ?? bgColor;
 
   return (
-    <section className="cath5" style={{ background: '#faf6ef', padding: '48px 56px 0', position: 'relative', overflow: 'hidden' }}>
-      {/* ── Decorative swatch circles ── */}
-      <div className="cath5-swatch" />
+    <section className="cath5" style={{ background: '#faf6ef', position: 'relative', overflow: 'hidden' }}>
+      {/* The words, then one picture panel at the right. */}
+      <div className="cath5-in">
+        <div className="cath5-copy">
+          {/* ── Row 1: live-inventory pill · breadcrumb trail ──
+              `badgeText` (required) was destructured but never
+              rendered, so all ~30 call sites built a badge string and the
+              component silently discarded it. The .cath5-row1 row, the
+              .cath5-badge pill and the .cath5-dot indicator below were authored
+              for exactly this slot. Everything here is server-rendered from
+              props, so restoring it costs no layout shift. Only the two pSEO
+              templates derive freshness (formatStatsBadge); the rest hardcode it,
+              hence the stripUnverifiableFreshness() guard above.
 
-      <div style={{ position: 'relative' }}>
-        {/* ── Row 1: live-inventory pill · breadcrumb trail ──
-            `badgeText` (required) was destructured but never
-            rendered, so all ~30 call sites built a badge string and the
-            component silently discarded it. The .cath5-row1 row, the
-            .cath5-badge pill and the .cath5-dot indicator below were authored
-            for exactly this slot. Everything here is server-rendered from
-            props, so restoring it costs no layout shift. Only the two pSEO
-            templates derive freshness (formatStatsBadge); the rest hardcode it,
-            hence the stripUnverifiableFreshness() guard above.
-
-            The breadcrumb trail keeps its own contract: BreadcrumbSchema emits
-            the JSON-LD, this renders the same hierarchy in the DOM so users can
-            orient themselves (WCAG 2.4.8). Ancestor crumbs given an href render
-            as links to the same URLs the JSON-LD declares; the last item is
-            the current page, carries aria-current="page" and is not a link.
-            Callers that render their own linked breadcrumb band pass [] and
-            only the pill shows. */}
-        {(badge || crumbs.length > 0) && (
-          <div className="cath5-row1">
-            {badge && (
-              <span className="cath5-badge">
-                {claimsLiveInventory(badge) && <span className="cath5-dot" aria-hidden="true" />}
-                {badge}
-              </span>
-            )}
-            {crumbs.length > 0 && (
-              <nav aria-label="Breadcrumb" className="cath5-crumbs-slot">
-                <ol className="cath5-crumbs" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap' }}>
-                  {crumbs.map(({ label, href }, i) => {
-                    const isLast = i === crumbs.length - 1;
-                    // The current page is announced to assistive technology
-                    // but not shown: the H1 directly below names it, so the
-                    // visible trail ends at the parent (owner request,
-                    // 2026-09-16). The parent therefore draws no separator.
-                    const liClass = isLast ? 'cath5-crumb-current' : i === crumbs.length - 2 ? 'cath5-crumb-tail' : undefined;
-                    return (
-                      <li key={`${label}-${i}`} className={liClass}>
-                        {href ? (
-                          <Link href={href} className="cath5-crumb-link">{label}</Link>
-                        ) : (
-                          <span aria-current={isLast ? 'page' : undefined} className={isLast ? 'cath5-crumb-now' : undefined}>
-                            {label}
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </nav>
-            )}
-          </div>
-        )}
-        {/* ── STAGE: Oversized type + photo ── */}
-        <div className="cath5-stage">
+              The breadcrumb trail keeps its own contract: BreadcrumbSchema emits
+              the JSON-LD, this renders the same hierarchy in the DOM so users can
+              orient themselves (WCAG 2.4.8). Ancestor crumbs given an href render
+              as links to the same URLs the JSON-LD declares; the last item is
+              the current page, carries aria-current="page" and is not a link.
+              Callers that render their own linked breadcrumb band pass [] and
+              only the pill shows. */}
+          {(badge || crumbs.length > 0) && (
+            <div className="cath5-row1">
+              {badge && (
+                <span className="cath5-badge">
+                  {claimsLiveInventory(badge) && <span className="cath5-dot" aria-hidden="true" />}
+                  {badge}
+                </span>
+              )}
+              {crumbs.length > 0 && (
+                <nav aria-label="Breadcrumb" className="cath5-crumbs-slot">
+                  <ol className="cath5-crumbs" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap' }}>
+                    {crumbs.map(({ label, href }, i) => {
+                      const isLast = i === crumbs.length - 1;
+                      // The current page is announced to assistive technology
+                      // but not shown: the H1 directly below names it, so the
+                      // visible trail ends at the parent (owner request,
+                      // 2026-09-16). The parent therefore draws no separator.
+                      const liClass = isLast ? 'cath5-crumb-current' : i === crumbs.length - 2 ? 'cath5-crumb-tail' : undefined;
+                      return (
+                        <li key={`${label}-${i}`} className={liClass}>
+                          {href ? (
+                            <Link href={href} className="cath5-crumb-link">{label}</Link>
+                          ) : (
+                            <span aria-current={isLast ? 'page' : undefined} className={isLast ? 'cath5-crumb-now' : undefined}>
+                              {label}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </nav>
+              )}
+            </div>
+          )}
           <h1 className={heroHeadlineClass(headlineLine1, headlineLine2)}>
             {headlineLine1}<br />
             {headlineLine2}
@@ -285,46 +285,9 @@ export default function CategoryHero({
               <em>{headlineSub}</em>
             </span>
           </h1>
-          {/* Decorative on a phone (the phone restructure the owner approved
-              on 2026-11-27): not shown there. */}
-          <div className="cath5-photo" data-phone-hide="">
-            {/* The art is letterboxed so nothing is cropped. The bands beside
-                it are the art's own sampled edge colour, and the art's left
-                and right edges fade into it, so no seam shows (owner request,
-                2026-09-16). The bands were once the art's outermost columns
-                stretched 40 times, which drew streaks wherever an edge
-                carried detail. The art is square and renders at the panel
-                height, so the size hint is the panel height, not the column
-                width. */}
-            <div className="cath5-photo-art">
-              <Image src={heroImage} alt={heroAlt} fill priority sizes={HERO_ART_SIZES} style={{ objectFit: 'contain' }} quality={90} />
-            </div>
-            {/* Same defect as the badge: both photo-tag props were
-                destructured and dropped while .cath5-photo-tag sat unused in
-                the stylesheet. No caller passes them today, so this renders
-                nothing until one does. */}
-            {(photoTagTitle || photoTagBody) && (
-              <div className="cath5-photo-tag">
-                {photoTagTitle && <b>{photoTagTitle}</b>}
-                {photoTagBody}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── FOOTER: Stats+Description left | CTAs under image ── */}
-        <div className="cath5-footer">
-          <div className="cath5-footer-left">
-            <div className="cath5-stats">
-              {stats.map((s, i) => (
-                <div key={i}>
-                  {s.value}
-                  <small>{s.label}</small>
-                </div>
-              ))}
-            </div>
-            <p className="cath5-deck">{description}</p>
-          </div>
+          {/* The description is the first paragraph under the H1, then the
+              two buttons, then the numbers on a hairline rule. */}
+          <p className="cath5-deck">{description}</p>
           <div className="cath5-ctas">
             <Link href={ctaHref} className="cat-cta-primary" style={{
               padding: '14px 32px', borderRadius: '999px', fontWeight: 700, fontSize: '14px',
@@ -347,6 +310,40 @@ export default function CategoryHero({
               </Link>
             )}
           </div>
+          <div className="cath5-stats">
+            {stats.map((s, i) => (
+              <div key={i}>
+                {s.value}
+                <small>{s.label}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Decorative on a phone (the phone restructure the owner approved
+            on 2026-11-27): not shown there. */}
+        <div className="cath5-photo" data-phone-hide="">
+          {/* The art is letterboxed so nothing is cropped. The bands beside
+              it are the art's own sampled edge colour, and the art's left
+              and right edges fade into it, so no seam shows (owner request,
+              2026-09-16). The bands were once the art's outermost columns
+              stretched 40 times, which drew streaks wherever an edge
+              carried detail. The art is square and renders at the panel
+              height, so the size hint is the panel height, not the panel
+              width. */}
+          <div className="cath5-photo-art">
+            <Image src={heroImage} alt={heroAlt} fill priority sizes={HERO_ART_SIZES} style={{ objectFit: 'contain' }} quality={90} />
+          </div>
+          {/* Same defect as the badge: both photo-tag props were
+              destructured and dropped while .cath5-photo-tag sat unused in
+              the stylesheet. No caller passes them today, so this renders
+              nothing until one does. */}
+          {(photoTagTitle || photoTagBody) && (
+            <div className="cath5-photo-tag">
+              {photoTagTitle && <b>{photoTagTitle}</b>}
+              {photoTagBody}
+            </div>
+          )}
         </div>
       </div>
 
@@ -358,36 +355,36 @@ export default function CategoryHero({
           --rule: ${rule};
           --teal: ${teal};
           --teal-deep: ${tealDeep};
-          --cat-color: ${bgColor};
           --photo-ground: ${photoGround};
           /* .cath5-badge referenced --pill-bg / --pill-border, which nothing
-             ever defined — an unresolved custom property is invalid at
+             ever defined: an unresolved custom property is invalid at
              computed-value time, so the pill would have rendered with no
              background and an inherited border colour. Defined here against
              the cream stage so the glass pill reads as intended. */
           --pill-bg: rgba(255, 255, 255, .72);
           --pill-border: rgba(58, 22, 38, .12);
+          padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
         }
 
-        /* ── Decorative swatch ── */
-        .cath5-swatch {
-          position: absolute; inset: 0; pointer-events: none;
+        /* ── The row: the words, then the picture panel at the right ──
+           The row is as wide as the site's heroes (--be-hero-max); the words
+           start at the left edge of the bands below (--be-hero-inset), so a
+           wide window gives the picture the room, never a longer line.
+           (2026-12-09: smaller type, more room for the words.) */
+        .cath5-in {
+          max-width: var(--be-hero-max);
+          margin: 0 auto;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 40px clamp(40px, 5vw, 88px);
         }
-        .cath5-swatch::before {
-          content: ""; position: absolute;
-          left: -80px; top: -80px;
-          width: 480px; height: 480px;
-          border-radius: 50%;
-          background: var(--cat-color);
-          opacity: 0.35;
-        }
-        .cath5-swatch::after {
-          content: ""; position: absolute;
-          right: -100px; bottom: -140px;
-          width: 380px; height: 380px;
-          border-radius: 50%;
-          background: #DCEFE3; /* the Berry leaf tint */
-          opacity: 0.35;
+        .cath5-copy {
+          flex: 1 1 560px;
+          min-width: 0;
+          box-sizing: border-box;
+          padding-left: var(--be-hero-inset);
         }
 
         /* ── Row 1 ──
@@ -398,17 +395,16 @@ export default function CategoryHero({
           display: flex;
           align-items: center;
           flex-wrap: wrap;
-          gap: 12px 16px;
-          margin-bottom: 24px;
+          gap: 10px 16px;
+          margin-bottom: 22px;
           font: 500 12px/1 'Inter', var(--font-inter), system-ui, sans-serif;
           letter-spacing: .14em;
           text-transform: uppercase;
           color: var(--ink-soft);
         }
         .cath5-crumbs-slot {
-          flex: 1 1 auto;
+          flex: 0 1 auto;
           display: flex;
-          justify-content: center;
           min-width: 0;
         }
         .cath5-badge {
@@ -458,66 +454,66 @@ export default function CategoryHero({
           clip: rect(0 0 0 0); white-space: nowrap;
         }
         .cath5-crumb-now { color: var(--ink) !important; opacity: 1; }
+        /* A crumb link is set a weight up from the plain crumbs and turns
+           berry on hover; nothing is underlined. */
         .cath5-crumb-link {
           color: inherit;
-          text-decoration: underline;
-          text-decoration-color: transparent;
-          text-underline-offset: 4px;
-          transition: text-decoration-color 0.2s ease, color 0.2s ease;
+          font-weight: 600;
+          text-decoration: none;
+          transition: color 0.2s ease;
         }
-        .cath5-crumb-link:hover { color: var(--teal-deep); text-decoration-color: currentColor; }
+        .cath5-crumb-link:hover { color: var(--teal-deep); }
         .cath5-crumb-link:focus-visible {
           outline: 2px solid var(--teal);
           outline-offset: 3px;
           border-radius: 2px;
         }
 
-        /* ── Stage ── */
-        .cath5-stage {
-          display: grid;
-          grid-template-columns: 1.5fr 1fr;
-          gap: 24px;
-          align-items: end;
-        }
+        /* ── The headline, in the site's hero size ── */
         .cath5-h1 {
           font-family: var(--font-lora), 'Lora', Georgia, serif;
           font-weight: 700;
-          font-size: clamp(72px, 12vw, 160px);
-          line-height: .88;
-          letter-spacing: -0.04em;
+          font-size: var(--be-hero-h1);
+          line-height: 1.04;
+          letter-spacing: -0.015em;
+          max-width: 13em;
+          text-wrap: balance;
           margin: 0;
           color: var(--ink);
         }
         /* A headline line longer than LONG_HEADLINE_CHARS ("Nurse
-           Practitioner Jobs"): a display size at which "Practitioner" fits
-           the column. Two classes, so the size rules below for the
-           oversized headline never override it. */
+           Practitioner Jobs") sets a step smaller, so the long word keeps to
+           the column. Two classes, so the headline size rules never
+           override it. */
         .cath5-h1.cath5-h1--long {
-          font-size: clamp(44px, 5.2vw, 84px);
-          line-height: .96;
+          font-size: clamp(34px, 3.3vw, 54px);
         }
+        /* The italic sub line, a size under the headline it sits in. */
         .cath5-h1-sub {
           display: block;
           font-family: var(--font-lora), 'Lora', Georgia, serif;
           font-style: italic;
-          font-size: clamp(36px, 5.5vw, 72px);
+          font-size: 0.62em;
+          line-height: 1.2;
           color: var(--teal);
           font-weight: 400;
-          margin-top: -4px;
-          letter-spacing: -0.02em;
+          margin-top: 6px;
+          letter-spacing: -0.01em;
         }
         .cath5-h1-sub em {
           font-family: var(--font-lora), 'Lora', Georgia, serif;
           font-style: italic;
           color: var(--teal);
         }
-        /* A size container, so the art box and its fades follow the panel's
-           own width and height (cqw, cqh). */
+        /* The picture panel: --be-arch-w wide and four fifths as tall, on the
+           art's own ground. A size container, so the art box and its fades
+           follow the panel's own width and height (cqw, cqh). */
         .cath5-photo {
           position: relative;
+          flex: 0 0 auto;
+          width: var(--be-arch-w);
+          height: calc(var(--be-arch-w) * 0.8);
           overflow: hidden;
-          align-self: end;
-          height: clamp(260px, 28vw, 380px);
           background: var(--photo-ground);
           container-type: size;
         }
@@ -558,26 +554,36 @@ export default function CategoryHero({
           text-transform: uppercase;
         }
 
-        /* ── Footer ── */
-        .cath5-footer {
-          display: grid;
-          grid-template-columns: 1.5fr 1fr;
-          gap: 24px;
-          align-items: center;
+        /* ── Under the headline: the description, the buttons, the numbers ── */
+        .cath5-deck {
+          margin: 24px 0 0;
+          max-width: 600px;
+          font-family: 'Inter', var(--font-inter), sans-serif;
+          font-weight: 400;
+          font-size: var(--be-hero-lede);
+          line-height: 1.65;
+          color: var(--ink-soft);
+        }
+        .cath5-ctas {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
           margin-top: 32px;
-          padding: 24px 0 40px;
-          border-top: 1px solid var(--rule);
         }
-        .cath5-footer-left {
-          display: grid;
-          grid-template-columns: auto 1fr;
-          gap: 36px;
-          align-items: center;
-        }
+        /* A button label never breaks in two, at any width. */
+        .cath5-ctas > a { white-space: nowrap; }
+        /* The numbers close the words on a hairline rule; with no numbers
+           there is no rule. */
         .cath5-stats {
-          display: flex; gap: 32px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 18px 32px;
+          margin-top: 32px;
+          padding-top: 22px;
+          border-top: 1px solid var(--rule);
           font-family: var(--font-lora), 'Lora', Georgia, serif;
         }
+        .cath5-stats:empty { display: none; }
         .cath5-stats > div {
           font-size: 22px;
           line-height: 1;
@@ -594,19 +600,6 @@ export default function CategoryHero({
           margin-top: 6px;
           font-weight: 500;
         }
-        .cath5-deck {
-          font: 400 14px/1.55 'Inter', var(--font-inter), sans-serif;
-          color: var(--ink-soft);
-          max-width: 54ch;
-          margin: 0;
-        }
-        .cath5-ctas {
-          display: flex; gap: 10px;
-          justify-content: center;
-          align-self: center;
-        }
-        /* A button label never breaks in two, at any width. */
-        .cath5-ctas > a { white-space: nowrap; }
         .cat-cta-primary {
           transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease, background 0.25s ease;
         }
@@ -623,44 +616,26 @@ export default function CategoryHero({
         }
 
         /* ── Responsive ── */
-        /* Under 1200 pixels the footer stacks, the buttons under the numbers
-           and the description: beside them, the buttons' column was too
-           narrow for the two labels. Stacked, they start at the left edge
-           with the numbers and the description above them. */
-        @media (max-width: 1199px) {
-          .cath5-footer {
-            grid-template-columns: 1fr;
-            gap: 20px;
-          }
-          .cath5-ctas { justify-content: flex-start; }
+        /* Once the words would have less than 560 pixels (under about 980)
+           the panel wraps under them, centred on its own line. Beside the
+           words the margins take no room. */
+        @media (max-width: 1023px) {
+          .cath5-photo { margin: 0 auto; }
         }
-        @media (max-width: 900px) {
-          .cath5 { padding: 32px 24px 0 !important; }
-          .cath5-row1 { gap: 10px 12px; }
-          .cath5-crumbs-slot { flex-basis: 100%; justify-content: flex-start; }
-          .cath5-stage { grid-template-columns: 1fr; gap: 16px; }
-          .cath5-h1 { font-size: clamp(56px, 15vw, 96px); }
-          .cath5-h1.cath5-h1--long { font-size: clamp(40px, 8vw, 64px); }
-          .cath5-h1-sub { font-size: clamp(28px, 7vw, 44px); }
-          .cath5-photo { height: 240px; }
-          .cath5-stats { flex-wrap: wrap; gap: 20px; }
-          .cath5-deck { justify-self: start; }
-        }
-        /* A phone: the numbers sit above the description instead of beside
-           it (beside them it ran two or three words a line), and the two
-           buttons take a full row each so neither label breaks in two.
-           Under 374 pixels the headline goes on shrinking with the screen:
-           held at 56 pixels, a word as long as "Correctional" was cut at
-           the right edge. */
+        /* A phone: the words take the full width (the panel is left out,
+           data-phone-hide), the description runs the full width, and the
+           two buttons take a full row each so neither label breaks in two.
+           Under 380 pixels the headline goes on shrinking with the screen,
+           so a word as long as "Correctional" is never cut at the right
+           edge. */
         @media (max-width: 760px) {
-          .cath5-stage { grid-template-columns: minmax(0, 1fr); }
-          .cath5-h1 { font-size: clamp(40px, 15vw, 96px); overflow-wrap: break-word; }
-          .cath5-h1.cath5-h1--long { font-size: clamp(28px, 9vw, 48px); }
-          .cath5-footer-left { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-          .cath5-stats { gap: 24px; }
-          .cath5-deck { max-width: none; }
-          .cath5-ctas { flex-direction: column; align-items: stretch; }
+          .cath5-copy { flex-basis: 100%; }
+          .cath5-h1 { font-size: clamp(32px, 10vw, 38px); overflow-wrap: break-word; }
+          .cath5-h1.cath5-h1--long { font-size: clamp(28px, 8vw, 34px); }
+          .cath5-deck { max-width: none; margin-top: 20px; }
+          .cath5-ctas { flex-direction: column; align-items: stretch; margin-top: 28px; }
           .cath5-ctas > a { justify-content: center; white-space: nowrap; }
+          .cath5-stats { gap: 16px 24px; margin-top: 28px; }
         }
       `}</style>
     </section>

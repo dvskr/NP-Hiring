@@ -254,8 +254,15 @@ const factorCards: ReadonlyArray<{ icon: BerryIconName; title: string; desc: str
   { icon: 'handshake', title: 'Negotiation', desc: `Ask for the employer’s range first, anchor on your state’s BLS median and the advertised median for comparable roles, then negotiate the whole package: CME, PTO, malpractice tail and productivity terms.` },
 ];
 
-/** The arch picture's width at each layout: the wall's width, since a square painting covers a tall arch by its height. */
-const HERO_SCENE_SIZES = '(max-width: 760px) 92vw, (max-width: 1023px) 520px, 620px';
+/**
+ * A square scene covers the four by five arch, so it is drawn at the arch's
+ * HEIGHT: 1.25 times --be-arch-w (300 to 480 pixels wide), and on a phone
+ * 1.25 times its 340 pixel cap. Each hint is at or about that height, so the
+ * browser never fetches a copy smaller than it paints; quality 90 keeps the
+ * washes and pen lines crisp.
+ */
+const HERO_SCENE_SIZES = '(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
+const HERO_SCENE_QUALITY = 90;
 
 export default async function SalaryGuidePage() {
   const [snapshot, activeJobsByState] = await Promise.all([loadNpPaySnapshot(), getActiveJobsByState()]);
@@ -329,77 +336,69 @@ export default async function SalaryGuidePage() {
 
       {/* ═══════════════════════════════════════════════════════════════
           1. HERO (cream): the H1, the answer first, the review line and
-          the byline at the left; a wall of palette shapes at the right,
-          the arch holding the page's own scene. Under them, the headline
-          figures on hairline columns.
+          the byline at the left; one tall arch at the right holding the
+          page's own scene. Under them, the headline figures on hairline
+          columns in the bands' reading box.
           ═══════════════════════════════════════════════════════════════ */}
       <section className="sgx-hero">
-        <div className="slr-inner">
-          <div className="sgx-hero-grid">
-            <div className="sgx-hero-words">
-              <h1 className="slr-h1">
-                {brand.niche.long} <em>Salary</em> Guide
-              </h1>
-              {/* Answer first (SEO/AEO pass 2026-12): the first paragraph under
-                  the H1 answers "nurse practitioner salary" on its own, in 40
-                  to 60 words, every figure read from the BLS module
-                  (lib/salary-guide-hub-faq.ts#salaryLeadAnswer). */}
-              <p className="salary-lead-answer sgx-lead">
-                {salaryLeadAnswer()}
-              </p>
-              {/* The trust line: the real review date (a literal, never render
-                  time) and the day the live figures describe. */}
-              <p className="sgx-reviewed">
-                Reviewed {REVIEWED_LABEL}.{asOfLabel ? ` Live advertised pay recomputed daily, as of ${asOfLabel}.` : ''}
-              </p>
-              {/* CQ-12: the visible authorship line, matching the Article
-                  JSON-LD below (the editorial team until a named author or
-                  reviewer is configured in brand.editorial). */}
-              <div className="sgx-byline">
-                <EditorialByline variant="hero" />
-              </div>
-            </div>
-
-            {/* The arch holds the LCP picture: no entrance hides it. */}
-            <div className="sgx-wall">
-              <div className="sgx-arch">
-                <Image
-                  src="/images/berry/scenes/orthopedic.webp"
-                  alt="Watercolour of a nurse practitioner in a white coat examining a patient's knee in a bright clinic room"
-                  fill
-                  priority
-                  sizes={HERO_SCENE_SIZES}
-                />
-              </div>
-              <div className="sgx-round" aria-hidden="true">
-                <BerryIcon name="salary-benchmark" size={120} />
-              </div>
-              <div className="sgx-dot" aria-hidden="true" />
-              <div className="sgx-leaf" aria-hidden="true" />
+        <div className="sgx-hero-grid">
+          <div className="sgx-hero-words">
+            <h1 className="slr-h1">
+              {brand.niche.long} <em>Salary</em> Guide
+            </h1>
+            {/* Answer first (SEO/AEO pass 2026-12): the first paragraph under
+                the H1 answers "nurse practitioner salary" on its own, in 40
+                to 60 words, every figure read from the BLS module
+                (lib/salary-guide-hub-faq.ts#salaryLeadAnswer). */}
+            <p className="salary-lead-answer sgx-lead">
+              {salaryLeadAnswer()}
+            </p>
+            {/* The trust line: the real review date (a literal, never render
+                time) and the day the live figures describe. */}
+            <p className="sgx-reviewed">
+              Reviewed {REVIEWED_LABEL}.{asOfLabel ? ` Live advertised pay recomputed daily, as of ${asOfLabel}.` : ''}
+            </p>
+            {/* CQ-12: the visible authorship line, matching the Article
+                JSON-LD below (the editorial team until a named author or
+                reviewer is configured in brand.editorial). */}
+            <div className="sgx-byline">
+              <EditorialByline variant="hero" />
             </div>
           </div>
 
-          {/* The headline figures, from the same cited entries and snapshot
-              as the answer below. The posted-pay sample is counted in
-              employers, each once; without live data the last figure is the
-              BLS employment count. */}
-          <div className="sgx-figs">
-            <ul className="slr-figs">
-              {[
-                { value: NATIONAL_SALARY.formatted, label: 'National Median (BLS)' },
-                { value: NATIONAL_P90.formatted, label: '90th Percentile Wage (BLS)' },
-                { value: NP_GROWTH.formatted, label: 'Job Growth by 2035' },
-                nationalPublished
-                  ? { value: (nationalPublished.employers as number).toLocaleString('en-US'), label: 'Employers Disclosing Pay' }
-                  : { value: formatBlsCount(BLS_NATIONAL.np.employment), label: 'NPs Employed (BLS)' },
-              ].map(s => (
-                <li key={s.label} className="slr-fig">
-                  <span className="slr-fig-value">{s.value}</span>
-                  <span className="slr-fig-label">{s.label}</span>
-                </li>
-              ))}
-            </ul>
+          {/* The arch holds the LCP picture: no entrance hides it. */}
+          <div className="sgx-arch">
+            <Image
+              src="/images/berry/scenes/orthopedic.webp"
+              alt="Watercolour of a nurse practitioner in a white coat examining a patient's knee in a bright clinic room"
+              fill
+              priority
+              sizes={HERO_SCENE_SIZES}
+              quality={HERO_SCENE_QUALITY}
+            />
           </div>
+        </div>
+
+        {/* The headline figures, from the same cited entries and snapshot
+            as the answer below. The posted-pay sample is counted in
+            employers, each once; without live data the last figure is the
+            BLS employment count. */}
+        <div className="sgx-figs">
+          <ul className="slr-figs">
+            {[
+              { value: NATIONAL_SALARY.formatted, label: 'National Median (BLS)' },
+              { value: NATIONAL_P90.formatted, label: '90th Percentile Wage (BLS)' },
+              { value: NP_GROWTH.formatted, label: 'Job Growth by 2035' },
+              nationalPublished
+                ? { value: (nationalPublished.employers as number).toLocaleString('en-US'), label: 'Employers Disclosing Pay' }
+                : { value: formatBlsCount(BLS_NATIONAL.np.employment), label: 'NPs Employed (BLS)' },
+            ].map(s => (
+              <li key={s.label} className="slr-fig">
+                <span className="slr-fig-value">{s.value}</span>
+                <span className="slr-fig-label">{s.label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -779,7 +778,7 @@ export default async function SalaryGuidePage() {
               Yes. BLS projects <strong>{NP_GROWTH.formatted}</strong> growth in {brand.niche.descriptor} employment through 2035, and <strong>{SHORTAGE_POP.formatted}</strong> Americans live in primary care shortage areas (HRSA).
             </Rise>
           </RevealGroup>
-          <span className="slr-mat sgx-demand-mat"><BerryIcon name="trend-up" size={120} /></span>
+          <span className="slr-mat sgx-demand-mat"><BerryIcon name="trend-up" size={72} /></span>
         </div>
       </section>
 
@@ -801,10 +800,10 @@ export default async function SalaryGuidePage() {
               stylesheet's hooks (app/phone-layout.css): one column on a
               phone, and each tile compact. */}
           <RevealGroup className="sgx-factors sal-bento">
-            {factorCards.map((card, index) => (
+            {factorCards.map((card) => (
               <Rise key={card.title} className="sgx-factor-cell sal-factor-grid">
                 <div className="sgx-factor">
-                  <BerryIcon name={card.icon} size={index === 0 ? 112 : 72} />
+                  <BerryIcon name={card.icon} size={72} />
                   <h3 className="sgx-factor-title">{card.title}</h3>
                   <p className="sgx-factor-desc">{card.desc}</p>
                 </div>

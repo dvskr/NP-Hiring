@@ -2,14 +2,16 @@
  * The employer resources pages in Berry Editorial (2026-12-08): the hub,
  * the two hiring guides, the template library and each template page.
  * This file holds what the five share: the one band box, the section
- * heading, the hero with its shape wall, the pills, the berry call to
- * action, the question list and the row links. Each page's own sections
- * live in its own stylesheet beside it.
+ * heading, the hero with its arch, the pills, the berry call to action,
+ * the question list and the row links. Each page's own sections live in
+ * its own stylesheet beside it.
  *
- * The heroes lead with a large drawing on palette mats (an arch, a round
- * and a half round), the way the trust and legal pages do: the group's
- * scenes lead /for-employers and /pricing. Nothing floats, tilts or sits
- * over anything.
+ * The heroes lead with one arch of one palette colour, its drawing centred
+ * on two white rings (be-arch-emblem in app/globals.css), the way the
+ * trust pages do: the group's scenes lead /for-employers and /pricing.
+ * Nothing floats, tilts or sits over anything. (2026-12-09: the round and
+ * the half round beside the arch, and the marks under the hero words, were
+ * dropped so the words get the room.)
  *
  * Contrast (measured): on cream #6B4655 7.6:1, berry 6.0:1; on white
  * #4E3440 11.1:1, #6B4655 8.0:1, berry 6.3:1, leaf 6.0:1; on blush
@@ -62,14 +64,15 @@
 }
 
 /* ── Section headings: one word in em, berry on light grounds, leaf on
-   leaf tint, apricot on berry (as on /pricing's berry card). ── */
+   leaf tint, apricot on berry (as on /pricing's berry card). Every band
+   shares the site's section size, --be-h2. ── */
 .rs-h2 {
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
@@ -93,7 +96,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 18px 56px;
-  margin-bottom: clamp(30px, 3.4vw, 52px);
+  margin-bottom: clamp(26px, 2.8vw, 44px);
 }
 .rs-head > .rs-h2 {
   flex: 1 1 440px;
@@ -186,48 +189,53 @@
   outline-color: #FFFFFF;
 }
 
-/* ═══ The hero: cream ═══ */
+/* ═══ The hero: cream ═══
+   The trail on top, then the words on the left and one arch on the right,
+   after the home and trust heroes (components/HomepageHero.tsx,
+   components/trust/TrustHero.tsx). The row may run to --be-hero-max, but
+   the words keep the bands' left edge (--be-hero-inset) and the trail sits
+   in the bands' reading box, so one line runs down the page; only the arch
+   reaches out on a wide screen. */
 .rs-hero {
   box-sizing: border-box;
   background: var(--be-cream);
   color: var(--be-ink);
-  padding: clamp(24px, 2.6vw, 44px) var(--be-band-gutter) var(--be-band-pad-y);
+  padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
   overflow-x: clip;
 }
-/* The shared trail, in the page's own inks (it colours itself from these
-   two variables). */
+/* The shared trail (components/Breadcrumbs.tsx colours itself). */
 .rs-crumbs {
   margin-bottom: clamp(18px, 2.4vw, 40px);
-  --text-tertiary: var(--be-muted);
-  --text-primary: var(--be-ink);
 }
 .rs-crumbs nav {
   margin-bottom: 0;
 }
-.rs-crumbs a:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.rs-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+.rs-hero__in {
+  max-width: var(--be-hero-max);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 40px clamp(36px, 4.6vw, 84px);
+  justify-content: space-between;
+  gap: 40px clamp(40px, 5vw, 88px);
 }
 .rs-hero__words {
+  flex: 1 1 560px;
   min-width: 0;
+  box-sizing: border-box;
+  padding-left: var(--be-hero-inset);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 .rs-h1 {
   margin: 0;
-  max-width: 11em;
+  max-width: 13em;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(46px, 5.4vw, 88px);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
@@ -237,7 +245,7 @@
 }
 /* The page's own line under the headline (never above it). */
 .rs-tag {
-  margin: clamp(20px, 2vw, 28px) 0 0;
+  margin: clamp(20px, 1.8vw, 28px) 0 0;
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -251,76 +259,30 @@
 }
 .rs-hero__lede {
   margin: clamp(16px, 1.6vw, 22px) 0 0;
-  max-width: 36em;
-  font-size: clamp(16.5px, 1.2vw, 19px);
-  line-height: 1.6;
+  max-width: 600px;
+  font-size: var(--be-hero-lede);
+  line-height: 1.65;
   color: var(--be-muted);
 }
 .rs-h1 + .rs-hero__lede {
-  margin-top: clamp(20px, 2vw, 28px);
+  margin-top: clamp(20px, 1.8vw, 28px);
 }
 
-/* The shape wall: a column of two small shapes beside an arch, each a mat
-   of one palette colour holding one drawing. */
-.rs-wall {
-  justify-self: end;
-  width: 100%;
-  max-width: 540px;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
-  grid-template-rows: repeat(2, auto);
-  align-items: center;
-  gap: clamp(10px, 1vw, 16px);
-}
-/* A true arch: 4 wide by 5 tall, so the top corners' vertical radius is
-   half the width as a share of the height (50 x 4 / 5 = 40%). The drawing
-   stands low in it, like a figure in a doorway. */
-.rs-wall__arch {
-  grid-column: 2;
-  grid-row: 1 / 3;
+/* ── The arch: the hero's one picture ──
+   Four by five, a half circle on top and small corners below: half its
+   width is two fifths of its height. It is a mat of one palette colour;
+   its one drawing sits in the middle on two white rings through the shared
+   be-arch-emblem (app/globals.css), which also sizes the drawing and gives
+   it a white wash. */
+.rs-arch {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
   box-sizing: border-box;
-  width: 100%;
+  width: var(--be-arch-w);
+  max-width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 20%;
-  --bi-wash: #FFFFFF;
-}
-.rs-wall__arch svg {
-  width: min(48%, 120px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-.rs-wall__round {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: center;
-  width: 92%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  --bi-wash: #FFFFFF;
-}
-.rs-wall__round svg {
-  width: min(58%, 96px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-/* A half circle standing on its flat side: 2 wide by 1 tall. */
-.rs-wall__half {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: start;
-  justify-self: center;
-  width: 92%;
-  aspect-ratio: 2 / 1;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 }
 .rs-mat--blush {
   background: var(--be-blush);
@@ -331,47 +293,15 @@
 .rs-mat--apricot {
   background: var(--be-apricot);
 }
-.rs-mat--green {
-  background: var(--be-leaf);
-}
 
-/* hero-bar-wipe (Motion Library), the hub: a block of apricot sweeps in
-   from the left behind the one coloured word, the way a marker is drawn
-   across a line. */
-.rs-mark {
-  position: relative;
-  z-index: 0;
-  display: inline-block;
-  padding: 0 0.12em;
-  font-style: normal;
-  color: var(--be-berry);
-}
-.rs-mark::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0.42em 0 0.02em;
-  border-radius: 0.2em;
-  background: var(--be-apricot);
-}
+/* hero-arch-reveal (Motion Library), the hiring guide and each template
+   page: the arch is uncovered from the bottom up, like a blind going up,
+   while its drawing eases back to size in the middle of its rings. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .rs-mark::before {
-    animation: rs-bar-wipe 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.38s both;
-  }
-}
-@keyframes rs-bar-wipe {
-  from { clip-path: inset(0 100% 0 0 round 0.2em); }
-  to { clip-path: inset(0 0 0 0 round 0.2em); }
-}
-
-/* hero-arch-reveal (Motion Library), the hiring guide: the arch is
-   uncovered from the bottom up, like a blind going up, while its drawing
-   eases back to size. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .rs-wall__arch--reveal {
+  .rs-arch--reveal {
     animation: rs-arch-up 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
   }
-  .rs-wall__arch--reveal svg {
+  .rs-arch--reveal svg {
     animation: rs-arch-settle 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
   }
 }
@@ -382,42 +312,6 @@
 @keyframes rs-arch-settle {
   from { transform: translateY(16%) scale(1.22); }
   to { transform: none; }
-}
-
-/* hero-squiggle-draw (Motion Library), the job description guide: a loose
-   pen line draws itself under the coloured word once, after the page
-   paints. */
-.rs-squiggle-word {
-  position: relative;
-  display: inline-block;
-  font-style: normal;
-  color: var(--be-berry);
-}
-.rs-squiggle {
-  position: absolute;
-  left: -0.04em;
-  bottom: -0.2em;
-  width: calc(100% + 0.08em);
-  height: 0.3em;
-  overflow: visible;
-  pointer-events: none;
-}
-.rs-squiggle path {
-  fill: none;
-  stroke: var(--be-leaf);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-@media screen and (prefers-reduced-motion: no-preference) {
-  .rs-squiggle path {
-    animation: rs-squiggle-draw 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.5s both;
-  }
-}
-@keyframes rs-squiggle-draw {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
 }
 
 /* ═══ The berry call to action: the page's one berry band ═══ */
@@ -447,8 +341,11 @@
   flex-wrap: wrap;
   gap: 12px 14px;
 }
+/* The band's mark: one drawing on a cream round, a small sign beside the
+   words rather than a second picture (2026-12-09: down from a 240 pixel
+   round with a 120 pixel drawing). */
 .rs-cta__mark {
-  width: clamp(160px, 17vw, 240px);
+  width: clamp(96px, 7.5vw, 120px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--be-cream);
@@ -458,7 +355,7 @@
   --bi-wash: #FBE3EC;
 }
 .rs-cta__mark svg {
-  width: min(54%, 120px);
+  width: min(60%, 72px);
   height: auto;
   aspect-ratio: 1 / 1;
 }
@@ -510,7 +407,7 @@
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(22px, 2vw, 30px);
+  font-size: clamp(20px, 1.7vw, 26px);
   line-height: 1.15;
   color: var(--be-ink);
   transition: color 0.18s ease;
@@ -550,25 +447,27 @@
 
 /* ═══ Tablets ═══ */
 @media (max-width: 1023px) {
-  .rs-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* Under the words the wall stands in the middle, as the /for-employers and
-     /pricing walls do; at the start it left an empty half beside it. */
-  .rs-wall {
-    justify-self: center;
-    max-width: 460px;
+  /* When the arch drops under the words it stands in the middle, as the
+     trust pages' arches do; at the start it left an empty half beside it. */
+  .rs-arch {
+    margin: 0 auto;
   }
   .rs-qa__item {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ═══ Phones: one column; the walls and marks hide through
-   data-phone-hide ═══ */
+/* ═══ Phones: one column; the arch and the marks hide through
+   data-phone-hide, and the words take the whole width ═══ */
 @media (max-width: 760px) {
-  .rs-h1 {
-    font-size: clamp(40px, 11vw, 52px);
+  .rs-hero {
+    padding-top: 24px;
+  }
+  .rs-hero__in {
+    gap: 28px;
+  }
+  .rs-hero__words {
+    flex-basis: 100%;
   }
   .rs-cta__grid {
     grid-template-columns: minmax(0, 1fr);
@@ -598,10 +497,8 @@
 
 /* ═══ Print: every part at rest ═══ */
 @media print {
-  .rs-mark::before,
-  .rs-wall__arch--reveal,
-  .rs-wall__arch--reveal svg,
-  .rs-squiggle path {
+  .rs-arch--reveal,
+  .rs-arch--reveal svg {
     animation: none;
   }
 }
@@ -620,10 +517,8 @@
   .rs-row:hover .rs-row__arrow {
     transform: none;
   }
-  .rs-mark::before,
-  .rs-wall__arch--reveal,
-  .rs-wall__arch--reveal svg,
-  .rs-squiggle path {
+  .rs-arch--reveal,
+  .rs-arch--reveal svg {
     animation: none;
   }
 }

@@ -80,6 +80,13 @@ const PAGE_URL = `${brand.baseUrl}/scope-of-practice`;
 const SOP_OPENING = buildSopOpening();
 const SOP_GLANCE_ROWS = buildSopGlanceRows();
 
+/* The hero map is drawn whole (contain) inside its blush round, which is
+   --be-arch-w wide (300 to 480 pixels): each hint is the round's width, a
+   little above the width the map is painted at, and a phone, which never
+   shows the round, gets the smallest copy. Quality 90 keeps the lines crisp. */
+const MAP_SIZES = '(max-width: 760px) 1px, (max-width: 999px) 300px, (max-width: 1599px) 30vw, 480px';
+const MAP_QUALITY = 90;
+
 /*
  * Absolute title: the root layout template appends " | NP Hiring", which
  * would push the title past 60 characters. It leads with the query sites
@@ -213,9 +220,10 @@ export default function ScopeOfPracticePage() {
             />
             <style>{SOP_CSS}</style>
 
-            {/* Hero: cream, the answer first, the map on a blush round */}
+            {/* Hero: cream, the answer first, the map on a blush round (left
+                out on a phone) */}
             <section className="sop-hero">
-                <div className="sop-in sop-hero__in">
+                <div className="sop-hero__in">
                     <div className="sop-hero__text">
                         <h1 className="sop-h1">
                             {brand.niche.short} Scope of Practice by State
@@ -260,21 +268,15 @@ export default function ScopeOfPracticePage() {
                         </ul>
                     </div>
                     <div className="sop-stage" aria-hidden="true" data-phone-hide="">
-                        <div className="sop-stage__round">
-                            <div className="sop-stage__frame">
-                                <Image
-                                    src="/images/berry/scenes/us-map.webp"
-                                    alt=""
-                                    fill
-                                    priority
-                                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 34vw, 470px"
-                                />
-                            </div>
-                        </div>
-                        <div className="sop-stage__side">
-                            <span className="sop-stage__leaf"><BerryIcon name="license-by-state" size={64} /></span>
-                            <span className="sop-stage__apricot"><BerryIcon name="pin" size={64} /></span>
-                            <span className="sop-stage__dot" />
+                        <div className="sop-stage__frame">
+                            <Image
+                                src="/images/berry/scenes/us-map.webp"
+                                alt=""
+                                fill
+                                priority
+                                sizes={MAP_SIZES}
+                                quality={MAP_QUALITY}
+                            />
                         </div>
                     </div>
                 </div>
@@ -361,7 +363,7 @@ export default function ScopeOfPracticePage() {
                                 }}
                             >
                                 <span className="sop-tier__mat" aria-hidden="true">
-                                    <BerryIcon name={tierInfo.icon} size={idx === 0 ? 104 : 56} />
+                                    <BerryIcon name={tierInfo.icon} size={idx === 0 ? 64 : 56} />
                                 </span>
                                 <div>
                                     <h3 style={{ color: SOP_TIER_TONES[tierInfo.authority].ink }}>{tierInfo.heading}</h3>
@@ -540,7 +542,7 @@ export default function ScopeOfPracticePage() {
                             Frequently asked <em>questions</em>
                         </h2>
                         <span className="sop-faq__bubble" aria-hidden="true">
-                            <BerryIcon name="question" size={96} />
+                            <BerryIcon name="question" size={64} />
                         </span>
                     </div>
                     <InViewClass className="sop-faq__list">
@@ -560,7 +562,7 @@ export default function ScopeOfPracticePage() {
                     <ul className="sop-bento">
                         <li>
                             <Link href="/resources/fpa-guide" className="sop-tile sop-tile--leaf">
-                                <BerryIcon name="practice-authority" size={96} />
+                                <BerryIcon name="practice-authority" size={64} />
                                 <div className="sop-tile__text">
                                     <h3>Full Practice Authority guide</h3>
                                     <p>What practice authority changes about how you can work and get paid.</p>
@@ -616,8 +618,8 @@ export default function ScopeOfPracticePage() {
                         </div>
                     </div>
                     <div className="sop-cta__art" aria-hidden="true" data-phone-hide="">
-                        <span className="sop-cta__big"><BerryIcon name="briefcase" size={110} /></span>
-                        <span className="sop-cta__small"><BerryIcon name="map" size={64} /></span>
+                        <span className="sop-cta__big"><BerryIcon name="briefcase" size={72} /></span>
+                        <span className="sop-cta__small"><BerryIcon name="map" size={56} /></span>
                         <span className="sop-cta__dot" />
                     </div>
                 </div>

@@ -299,11 +299,13 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
       <style>{COMPANIES_CSS}</style>
 
       <div className="min-h-screen" style={{ backgroundColor: 'var(--be-cream)' }}>
-        {/* Hero: cream, the words left, the hospital scene in a leaf tint
-            arch beside two palette shapes. */}
+        {/* Hero: cream, the words on the left and one leaf tint arch on the
+            right that holds the hospital scene. The round, the petal and the
+            dot beside the arch were dropped (2026-12-09), so the words get
+            the room. */}
         <section className="cdx-hero">
-          <div className="cdx-in cdx-hero__in">
-            <div>
+          <div className="cdx-hero__in">
+            <div className="cdx-hero__copy">
               <h1 className="cdx-h1">
                 Companies Hiring {brand.niche.short}s
               </h1>
@@ -331,22 +333,20 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
                 </ul>
               </nav>
             </div>
-            <div className="cdx-wall" aria-hidden="true" data-phone-hide="">
-              <div className="cdx-wall__mat">
-                <div className="cdx-wall__arch">
-                  <Image
-                    src="/images/berry/scenes/hospital.webp"
-                    alt=""
-                    fill
-                    priority
-                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 32vw, 440px"
-                  />
-                </div>
-              </div>
-              <div className="cdx-wall__side">
-                <span className="cdx-wall__apricot"><BerryIcon name="building" size={64} /></span>
-                <span className="cdx-wall__blush"><BerryIcon name="handshake" size={64} /></span>
-                <span className="cdx-wall__dot" />
+            {/* The scene is drawn whole, at most 441 pixels wide (92% of a
+                480 pixel arch); every size hint is at or above the width it
+                paints at, so the browser never fetches a smaller copy. A
+                phone never shows the arch and gets the smallest copy. */}
+            <div className="cdx-arch" aria-hidden="true" data-phone-hide="">
+              <div className="cdx-arch__pic">
+                <Image
+                  src="/images/berry/scenes/hospital.webp"
+                  alt=""
+                  fill
+                  priority
+                  sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                  quality={90}
+                />
               </div>
             </div>
           </div>
@@ -362,7 +362,7 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
         <section className="cdx-intro">
           <InViewClass className="cdx-in cdx-intro__in">
             <div className="cdx-intro__mat" aria-hidden="true" data-phone-hide="">
-              <BerryIcon name="checklist" size={120} />
+              <BerryIcon name="checklist" size={72} />
             </div>
             <div className="cdx-intro__text">
             <p>
@@ -412,7 +412,7 @@ export default async function CompaniesIndexPage({ searchParams }: CompaniesPage
                   Employers with the <em>most</em> open roles
                 </h2>
                 <div className="cdx-spot__stage" aria-hidden="true">
-                  <span className="cdx-spot__round"><BerryIcon name="briefcase" size={120} /></span>
+                  <span className="cdx-spot__round"><BerryIcon name="briefcase" size={72} /></span>
                   <span className="cdx-spot__apricot"><BerryIcon name="people" size={64} /></span>
                   <span className="cdx-spot__dot" />
                 </div>

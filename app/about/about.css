@@ -10,24 +10,36 @@
   --clay-teal: 10px 10px 24px rgba(157,23,77,0.35),-6px -6px 16px rgba(255,255,255,0.4),inset 2px 2px 4px rgba(255,255,255,0.35),inset -3px -3px 8px rgba(131,24,67,0.4);
   --clay-coral: 10px 10px 24px rgba(200,100,75,0.35),-6px -6px 16px rgba(255,255,255,0.4),inset 2px 2px 4px rgba(255,255,255,0.4),inset -3px -3px 8px rgba(170,80,55,0.35);
 }
-.ab-wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+/* A section's content is the site's band width (1200 pixels at most) inside
+   the band gutter, so it lines up with the hero's words and the clay stage. */
+.ab-wrap{box-sizing:content-box;max-width:var(--be-band-max);margin:0 auto;padding:0 var(--be-band-gutter)}
 .ab-body{background:var(--cream-2);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .ab-body h1,.ab-body h2,.ab-body h3,.ab-body h4{font-family:var(--font-lora),'Lora',Georgia,serif;font-weight:500;letter-spacing:-0.01em;margin:0;color:var(--ink)}
-.ab-body h1{font-size:clamp(42px,5.4vw,78px);line-height:1.02;letter-spacing:-0.025em}
-.ab-body h2{font-size:clamp(34px,3.8vw,56px);line-height:1.06;letter-spacing:-0.02em}
+.ab-body h1{font-size:var(--be-hero-h1);line-height:1.04;letter-spacing:-0.015em}
+.ab-body h2{font-size:var(--be-h2);line-height:1.1;letter-spacing:-0.015em}
 .ab-body h3{font-size:24px;line-height:1.2}
 .ab-body p{margin:0}
 .ab-body a{color:inherit;text-decoration:none}
 
-/* HERO */
-.ab-hero{padding:56px 0 40px;position:relative}
+/* HERO: the words on the left, starting at the band's edge, and the hero's
+   one picture in an arch on the right; the clay stage of the four settings
+   stands under them. Below about 977 pixels the arch wraps under the words
+   and centres. (2026-12-09: the stacked pictures and the highlight under
+   the profession were dropped so the words get the room.) */
+.ab-hero{padding:clamp(36px,3.6vw,64px) var(--be-band-gutter) clamp(48px,4.6vw,80px);position:relative}
+.ab-hero-in{max-width:var(--be-hero-max);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:40px clamp(40px,5vw,88px)}
+.ab-hero-head{flex:1 1 560px;min-width:0;box-sizing:border-box;padding-left:var(--be-hero-inset);display:flex;flex-direction:column;align-items:flex-start}
 .ab-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--clay);padding:10px 18px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal-deep);box-shadow:var(--clay-shadow-sm)}
 .ab-eyebrow .pulse{width:8px;height:8px;border-radius:999px;background:var(--teal);box-shadow:0 0 0 3px rgba(74,168,156,0.25)}
-.ab-hero-head{text-align:center;max-width:920px;margin:24px auto 0}
-.ab-hero-head h1 .clay-underline{background:linear-gradient(transparent 62%,var(--butter) 62% 94%,transparent 94%);padding:0 6px}
+.ab-hero-head h1{margin-top:clamp(20px,1.8vw,28px);max-width:13em;text-wrap:balance}
 .ab-hero-head h1 em{font-style:italic;color:var(--teal-deep);font-weight:400}
-.ab-hero-sub{margin:24px auto 0;max-width:920px;font-size:19px;color:var(--ink-soft);text-wrap:pretty;text-align:center}
-.ab-hero-cta{display:flex;gap:14px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.ab-hero-sub{margin:clamp(20px,1.8vw,28px) 0 0;max-width:600px;font-size:var(--be-hero-lede);line-height:1.65;color:var(--ink-soft);text-wrap:pretty}
+.ab-hero-cta{display:flex;gap:14px;margin-top:clamp(28px,2.6vw,40px);flex-wrap:wrap}
+/* The arch: four by five, a half circle on top and small corners below, on
+   the drawing's own sage ground. The square drawing covers it, so it is
+   drawn at the arch's height and loses a tenth at each side. */
+.ab-hero-arch{position:relative;overflow:hidden;flex:0 0 auto;box-sizing:border-box;width:var(--be-arch-w);max-width:100%;aspect-ratio:4/5;border-radius:50% 50% 30px 30px/40% 40% 30px 30px;background:linear-gradient(160deg,#D6E8DE,#B5D1C3)}
+.ab-hero-pic{object-fit:cover;object-position:center bottom}
 
 /* BUTTONS */
 .ab-btn{border:none;cursor:pointer;font-family:inherit;padding:16px 28px;border-radius:999px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:10px;transition:transform .15s ease,box-shadow .15s ease}
@@ -38,11 +50,12 @@
 .ab-btn-dark{background:var(--ink);color:#fff;box-shadow:6px 6px 14px rgba(20,28,52,0.35),inset 2px 2px 4px rgba(255,255,255,0.12),inset -2px -2px 4px rgba(0,0,0,0.3);text-decoration:none}
 .ab-btn-dark:hover{transform:translateY(-2px);box-shadow:8px 10px 22px rgba(20,28,52,0.45),inset 2px 2px 4px rgba(255,255,255,0.18),inset -2px -2px 4px rgba(0,0,0,0.3)}
 
-/* CLAY STAGE */
-.ab-clay-stage{margin:48px auto 0;background:linear-gradient(180deg,#F8D9B8 0%,#F3C79B 100%);border-radius:48px 48px 24px 24px;padding:48px 48px 0;box-shadow:24px 24px 60px rgba(170,110,70,0.25),inset 3px 3px 6px rgba(255,255,255,0.6),inset -6px -8px 16px rgba(170,110,70,0.18);position:relative;overflow:hidden}
+/* CLAY STAGE: the four settings as tiles of words standing on its floor,
+   the band's width at most. */
+.ab-clay-stage{max-width:var(--be-band-max);margin:clamp(40px,4vw,64px) auto 0;background:linear-gradient(180deg,#F8D9B8 0%,#F3C79B 100%);border-radius:48px 48px 24px 24px;padding:48px 48px 0;box-shadow:24px 24px 60px rgba(170,110,70,0.25),inset 3px 3px 6px rgba(255,255,255,0.6),inset -6px -8px 16px rgba(170,110,70,0.18);position:relative;overflow:hidden}
 .ab-clay-stage::before{content:'';position:absolute;top:20px;left:50%;transform:translateX(-50%);width:60%;height:16px;border-radius:999px;background:rgba(255,255,255,0.35);filter:blur(8px)}
-.ab-diorama{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:end;min-height:340px}
-.ab-scene{background:linear-gradient(160deg,var(--clay),#F5E2CB);border-radius:28px 28px 8px 8px;min-height:260px;padding:20px;box-shadow:10px 12px 22px rgba(160,100,60,0.22),inset 2px 2px 4px rgba(255,255,255,0.7),inset -3px -3px 8px rgba(160,100,60,0.14);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.ab-diorama{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:end}
+.ab-scene{background:linear-gradient(160deg,var(--clay),#F5E2CB);border-radius:28px 28px 8px 8px;min-height:150px;padding:20px;box-shadow:10px 12px 22px rgba(160,100,60,0.22),inset 2px 2px 4px rgba(255,255,255,0.7),inset -3px -3px 8px rgba(160,100,60,0.14);display:flex;flex-direction:column;justify-content:space-between;position:relative}
 .ab-scene.tall{min-height:300px}
 .ab-scene.teal{background:linear-gradient(160deg,#AAD9D1,#7DC0B5);color:#fff}
 .ab-scene.coral{background:linear-gradient(160deg,#F2A68C,#DB7558);color:#fff}
@@ -50,12 +63,12 @@
 .ab-scene .label{font-family:var(--font-lora),'Lora',serif;font-size:22px;line-height:1.1;font-weight:500}
 .ab-scene .meta{font-size:12px;opacity:0.82;font-weight:600}
 
-/* STATS */
-.ab-stats{margin:-80px auto 0;position:relative;z-index:3;background:var(--clay);border-radius:var(--r-lg);padding:36px 28px;box-shadow:var(--clay-shadow);display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1100px}
+/* STATS: the numbers card stands under the hero, clear of the clay stage. */
+.ab-stats{margin:0 auto;position:relative;z-index:3;background:var(--clay);border-radius:var(--r-lg);padding:36px 28px;box-shadow:var(--clay-shadow);display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1100px}
 .ab-stat{text-align:center;position:relative}
 .ab-stat+.ab-stat::before{content:'';position:absolute;left:-12px;top:12px;bottom:12px;width:2px;border-radius:2px;background:linear-gradient(var(--cream-2),transparent,var(--cream-2))}
 .ab-stat .ico{width:54px;height:54px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(145deg,#FFF,#F1E1CE);box-shadow:var(--clay-shadow-sm);color:var(--teal-deep)}
-.ab-stat .num{font-family:var(--font-lora),'Lora',serif;font-size:44px;font-weight:500;color:var(--ink);line-height:1}
+.ab-stat .num{font-family:var(--font-lora),'Lora',serif;font-size:clamp(28px,2.2vw,34px);font-weight:500;color:var(--ink);line-height:1}
 .ab-stat .num em{font-style:italic;color:var(--coral);font-weight:500}
 .ab-stat .lab{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-soft)}
 
@@ -108,12 +121,12 @@
 .ab-method-card:hover{transform:translateY(-4px)}
 .ab-method-card .mi{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#FFF,#F1E1CE);box-shadow:var(--clay-shadow-sm);margin-bottom:24px}
 .ab-method-card.featured .mi{background:linear-gradient(145deg,#F472B6,#9D174D);color:#fff;box-shadow:var(--clay-teal)}
-.ab-method-card h3{font-size:26px;font-weight:500;margin-bottom:10px}
+.ab-method-card h3{font-size:22px;font-weight:500;margin-bottom:10px}
 .ab-method-card p{color:var(--ink-soft);font-size:15.5px}
-.ab-method-card .num-tag{position:absolute;top:24px;right:28px;font-family:var(--font-lora),'Lora',serif;font-style:italic;color:var(--cream);font-size:56px;line-height:1;font-weight:400}
+.ab-method-card .num-tag{position:absolute;top:24px;right:28px;font-family:var(--font-lora),'Lora',serif;font-style:italic;color:var(--cream);font-size:38px;line-height:1;font-weight:400}
 
 /* CREATOR */
-.ab-creator{background:linear-gradient(160deg,#F8ECDB,#F1DCC1);border-radius:var(--r-xl);padding:72px;box-shadow:var(--clay-shadow);display:grid;grid-template-columns:320px 1fr;gap:64px;align-items:center}
+.ab-creator{background:linear-gradient(160deg,#F8ECDB,#F1DCC1);border-radius:var(--r-xl);padding:clamp(40px,4.4vw,64px);box-shadow:var(--clay-shadow);display:grid;grid-template-columns:320px 1fr;gap:64px;align-items:center}
 .ab-portrait{aspect-ratio:4/5;border-radius:36px;background:linear-gradient(160deg,#CDE8DD,#8FBFB0);box-shadow:var(--clay-shadow);position:relative;overflow:hidden;display:grid;place-items:center}
 .ab-portrait .bust{width:78%;height:82%;background:radial-gradient(circle at 50% 34%,#E8B99E 0 32%,transparent 33%),linear-gradient(180deg,transparent 56%,#9D174D 56% 100%);border-radius:36px 36px 0 0;position:relative;box-shadow:inset -6px -8px 20px rgba(0,0,0,0.15);align-self:end}
 .ab-portrait .tag-flo{position:absolute;bottom:20px;left:20px;background:var(--clay);padding:8px 14px;border-radius:999px;font-weight:800;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;box-shadow:var(--clay-shadow-sm);color:var(--teal-deep)}
@@ -139,7 +152,7 @@
 .ab-quote .rl{font-size:12px;color:var(--ink-soft)}
 
 /* CTA */
-.ab-cta-card{background:linear-gradient(160deg,#F8D9B8,#E8876B);border-radius:var(--r-xl);padding:72px 64px;box-shadow:var(--clay-coral),24px 24px 60px rgba(200,100,75,0.25);color:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
+.ab-cta-card{background:linear-gradient(160deg,#F8D9B8,#E8876B);border-radius:var(--r-xl);padding:clamp(44px,4.4vw,64px) clamp(32px,4vw,56px);box-shadow:var(--clay-coral),24px 24px 60px rgba(200,100,75,0.25);color:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
 .ab-cta-card h2{color:#fff;font-weight:500}
 .ab-cta-card h2 em{font-style:italic;font-weight:400;opacity:0.92}
 .ab-cta-card p{color:rgba(255,255,255,0.9);font-size:18px;margin-top:20px;max-width:520px;text-wrap:pretty}
@@ -149,9 +162,13 @@
 .ab-cta-visual .circle-big{width:72%;height:72%;border-radius:50%;background:linear-gradient(145deg,#FFF,#F5D1B8);box-shadow:12px 14px 28px rgba(170,80,55,0.3),inset 4px 4px 10px rgba(255,255,255,0.8),inset -6px -8px 14px rgba(170,80,55,0.22);position:relative;display:grid;place-items:center}
 .ab-cta-visual .circle-big::after{content:'';width:44%;height:44%;border-radius:50%;background:linear-gradient(145deg,#F472B6,#9D174D);box-shadow:6px 8px 16px rgba(131,24,67,0.4),inset 3px 3px 6px rgba(255,255,255,0.35),inset -3px -3px 6px rgba(131,24,67,0.35)}
 
-.ab-pad{padding:120px 0}
+.ab-pad{padding:var(--be-band-pad-y) 0}
 .ab-emp-section{background:linear-gradient(180deg,var(--cream-2) 0%,#F1E0CC 100%);border-radius:56px;margin:0 32px}
 
+/* When the arch wraps under the words it stands centred. */
+@media(max-width:1023px){
+  .ab-hero-arch{margin:0 auto}
+}
 @media(max-width:960px){
   .ab-two-col,.ab-two-col.flip{grid-template-columns:1fr;gap:40px}
   .ab-stats{grid-template-columns:repeat(2,1fr)}
@@ -160,22 +177,21 @@
   .ab-cta-card{grid-template-columns:1fr;padding:44px 32px}
   .ab-diorama{grid-template-columns:repeat(2,1fr)}
 }
-/* A phone (760 pixels and narrower): the four setting tiles keep their names
-   and counts, two to a row, without the pictures, which ran off the screen.
-   The two picture cards, the drawn portrait and the drawn circle are
-   decoration only and go, with the column a picture card stood in. The
-   numbers card no longer overlaps the tiles from below. */
+/* A phone (760 pixels and narrower): the hero's words run the full width and
+   its arch is left out (data-phone-hide). The four setting tiles keep their
+   names and counts, two to a row. The two picture cards, the drawn portrait
+   and the drawn circle are decoration only and go, with the column a picture
+   card stood in. */
 @media(max-width:760px){
+  .ab-hero-in{gap:28px}
+  .ab-hero-head{flex-basis:100%}
   .ab-clay-stage{margin-top:32px;padding:12px;border-radius:28px}
-  .ab-diorama{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+  .ab-diorama{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .ab-scene{min-height:0!important;border-radius:18px}
-  .ab-scene img{display:none}
   .ab-scene .label{font-size:17px}
-  .ab-stats{margin-top:16px;padding:24px 14px;gap:20px 12px;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ab-stats{padding:24px 14px;gap:20px 12px;grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .ab-stats>:last-child:nth-child(odd){grid-column:1/-1}
   .ab-stat+.ab-stat::before{display:none}
-  .ab-stat .num{font-size:34px}
-  .ab-wrap{padding:0 18px}
   .ab-pad{padding:64px 0}
   .ab-emp-section{margin:0 8px;border-radius:32px}
   .ab-method-card{padding:24px 20px}

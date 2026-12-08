@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         { name: 'Home', url: brand.baseUrl },
         { name: 'Privacy Policy', url: `${brand.baseUrl}/privacy` },
       ]} />
-      <LegalHero icon={<BerryIcon name="lock" size={120} />} mat="leaf-tint" shape="arch">
+      <LegalHero icon={<BerryIcon name="lock" size={72} />} mat="leaf-tint" shape="arch">
         <h1 className="lg-h1">Privacy <em>Policy</em></h1>
         <p className="lg-date">Last updated: November 23, 2026</p>
       </LegalHero>
@@ -259,7 +259,7 @@ export default function PrivacyPage() {
         </div>
       </div>
 
-      <LegalEnd ground="leaf-tint" icon={<BerryIcon name="book" size={80} />} titleId="privacy-related-heading" title={<>Related <em>pages</em></>} landmark="nav">
+      <LegalEnd ground="leaf-tint" icon={<BerryIcon name="book" size={56} />} titleId="privacy-related-heading" title={<>Related <em>pages</em></>} landmark="nav">
         <ul className="lg-rows">
           {[
             { label: 'Terms of Service', href: '/terms' },

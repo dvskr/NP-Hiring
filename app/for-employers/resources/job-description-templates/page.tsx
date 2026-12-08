@@ -11,12 +11,15 @@
  * read per render; the page re-renders hourly so it switches to the paid
  * ladder without a deploy when the promo ends.
  *
- * Berry Editorial (2026-12-08): the hero on cream, its row of setting
- * chips popping in one after another (hero-chips-row) and each jumping to
- * its shelf; the library on white, how the templates work above the four
+ * Berry Editorial (2026-12-08): the hero on cream beside one arch holding
+ * the checklist drawing on two white rings, its row of setting chips
+ * popping in one after another (hero-chips-row) and each jumping to its
+ * shelf; the library on white, how the templates work above the four
  * settings as a bento of shelves on blush, leaf tint, apricot and cream,
  * each under its drawing; the call to action as the page's one berry band.
  * Shared parts in ../resources.css, the page's own in ./templates.css.
+ * (2026-12-09: the round and half round beside the arch were dropped so the
+ * words get the room.)
  */
 import { brand } from '@/config/brand';
 import { Metadata } from 'next';
@@ -96,54 +99,48 @@ export default function JdTemplateLibraryPage() {
         }}
       />
 
-      {/* 1. Hero, cream: the words and a row of setting chips beside a wall
-          of drawings on mats. */}
+      {/* 1. Hero, cream: the trail, then the words and a row of setting
+          chips beside one arch. */}
       <section className="rs-hero" aria-labelledby="tl-heading">
-        <div className="rs-col">
-          <div className="rs-crumbs">
-            <Breadcrumbs
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'For Employers', href: '/for-employers' },
-                { label: 'Resources', href: '/for-employers/resources' },
-                { label: 'Job Description Templates' },
-              ]}
-            />
+        <div className="rs-col rs-crumbs">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'For Employers', href: '/for-employers' },
+              { label: 'Resources', href: '/for-employers/resources' },
+              { label: 'Job Description Templates' },
+            ]}
+          />
+        </div>
+        <div className="rs-hero__in">
+          <div className="rs-hero__words">
+            <h1 id="tl-heading" className="rs-h1">
+              {brand.niche.short} Job Description <em>Templates</em>
+            </h1>
+            <p className="rs-hero__lede">
+              {JD_TEMPLATES.length} setting-specific, bullet-structured skeletons with bracketed prompts marking every detail to customize.
+            </p>
+            {/* hero-chips-row: each setting's chip jumps to its shelf. */}
+            <nav className="tl-chips" aria-label="Template settings">
+              <ul className="tl-chips__list">
+                {categories.map(({ cat, label, templates }) => (
+                  <li key={cat}>
+                    <a href={`#${cat}`} className="tl-chip">
+                      {label}
+                      <span className="tl-chip__count">
+                        {templates.length}
+                        <span className="sr-only"> templates</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
-          <div className="rs-hero__grid">
-            <div className="rs-hero__words">
-              <h1 id="tl-heading" className="rs-h1">
-                {brand.niche.short} Job Description <em>Templates</em>
-              </h1>
-              <p className="rs-hero__lede">
-                {JD_TEMPLATES.length} setting-specific, bullet-structured skeletons with bracketed prompts marking every detail to customize.
-              </p>
-              {/* hero-chips-row: each setting's chip jumps to its shelf. */}
-              <nav className="tl-chips" aria-label="Template settings">
-                <ul className="tl-chips__list">
-                  {categories.map(({ cat, label, templates }) => (
-                    <li key={cat}>
-                      <a href={`#${cat}`} className="tl-chip">
-                        {label}
-                        <span className="tl-chip__count">
-                          {templates.length}
-                          <span className="sr-only"> templates</span>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
-              <div className="rs-wall__round rs-mat--blush">
-                <BerryIcon name="document" size={96} />
-              </div>
-              <div className="rs-wall__half rs-mat--green" />
-              <div className="rs-wall__arch rs-mat--apricot">
-                <BerryIcon name="checklist" size={120} />
-              </div>
-            </div>
+          <div className="rs-arch rs-mat--apricot" data-phone-hide="" aria-hidden="true">
+            <span className="be-arch-emblem" aria-hidden="true">
+              <BerryIcon name="checklist" size={120} />
+            </span>
           </div>
         </div>
       </section>
@@ -215,7 +212,7 @@ export default function JdTemplateLibraryPage() {
             </div>
           </div>
           <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
-            <BerryIcon name="send" size={120} />
+            <BerryIcon name="send" size={72} />
           </div>
         </div>
       </section>

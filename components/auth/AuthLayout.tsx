@@ -124,7 +124,7 @@ export default function AuthLayout({ heading, line, lineOnPhone, picture, switch
                                 width={pic.width}
                                 height={pic.height}
                                 sizes="(max-width: 1023px) 1px, 820px"
-                                quality={85}
+                                quality={90}
                                 loading="eager"
                                 fetchPriority="high"
                                 style={{ objectPosition: pic.position }}

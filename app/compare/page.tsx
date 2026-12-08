@@ -7,14 +7,17 @@
  * the launch-promo clock, so it stays static (and the promo's end never
  * moves its sitemap lastmod).
  *
- * Design (Berry Editorial, 2026-12-08): a cream hero whose picture is a
- * wall of the site's own drawings (the comparison surfaces carry no
- * images, so no competitor mark can ever appear), the ground rules as big
+ * Design (Berry Editorial, 2026-12-08, eased 2026-12-09): a cream hero
+ * whose words keep the bands' left edge, beside one arch that holds the
+ * site's own drawing on two white rings (the comparison surfaces carry no
+ * images, so no competitor mark can ever appear), the ground rules as
  * numbered stones on the page's one berry band, and the comparisons as a
- * ruled list of big names on white. Motion is static CSS: shapes and chips
- * pop in on load (hero-chips-row), the stones pop in order on arrival
- * (steps-stones-pop) and a blush wipe crosses a row under the pointer
- * (jobs-row-wipe). All of it is screen only and off for reduced motion.
+ * ruled list of names on white. Every band after the hero keeps its words
+ * in the reading box (--be-band-max), and no link is underlined. Motion is
+ * static CSS: the jump chips pop in on load (hero-chips-row), the stones
+ * pop in order on arrival (steps-stones-pop) and a blush wipe crosses a row
+ * under the pointer (jobs-row-wipe). All of it is screen only and off for
+ * reduced motion.
  */
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
@@ -53,25 +56,32 @@ export const metadata: Metadata = {
 const order = (index: number): CSSProperties => ({ '--i': index }) as CSSProperties;
 
 const HUB_CSS = `
+/* Hero: cream, the words beside one arch that holds the page's drawing.
+   The words keep the bands' left edge (--be-hero-inset); only the arch
+   reaches out on a wide screen. (2026-12-09: the round window, leaf and
+   dot beside the arch were dropped so the words get the room.) */
 .cmh-hero {
     background: #FFF8F2;
-    padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) clamp(52px, 5.6vw, 96px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
+    overflow-x: clip;
 }
 .cmh-hero__in {
-    max-width: var(--be-band-max);
+    max-width: var(--be-hero-max);
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-    gap: clamp(28px, 4vw, 72px);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
 .cmh-h1 {
     margin: 0;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(46px, 5.8vw, 100px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -80,15 +90,17 @@ const HUB_CSS = `
     display: flex;
     align-items: center;
     gap: 14px;
-    margin: clamp(22px, 2.4vw, 34px) 0 0;
-    font-size: 17px;
+    max-width: 600px;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    font-size: var(--be-hero-lede);
     font-weight: 600;
+    line-height: 1.65;
     color: #4E3440;
 }
 .cmh-date .bi { flex: none; }
 .cmh-jump {
     list-style: none;
-    margin: 22px 0 0;
+    margin: clamp(28px, 2.6vw, 40px) 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -111,58 +123,35 @@ const HUB_CSS = `
 .cmh-jump a:hover { background: #FBE3EC; border-color: #F3C6D7; color: #9C134F; transform: translateY(-2px); }
 .cmh-jump a:active { transform: translateY(1px); }
 .cmh-jump a:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
-/* The jump pills sit in one row (about 484px for the three). Where the
-   text column is narrower they stack as one column of pills as wide as
-   the widest, so the last is never left alone under two. The text column
-   is the query container, so the switch follows its width. */
-.cmh-hero__text { container: cmh-hero-text / inline-size; }
+/* The words column, and the query container for the jump pills: they sit
+   in one row (about 484px for the three). Where the column is narrower
+   they stack as one column of pills as wide as the widest, so the last is
+   never left alone under two; the switch follows the column's width. */
+.cmh-hero__text {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
+    container: cmh-hero-text / inline-size;
+}
 @container cmh-hero-text (max-width: 499.98px) {
     .cmh-jump { display: grid; grid-template-columns: fit-content(100%); }
     .cmh-jump a { display: flex; }
 }
 
-/* The picture: a shape wall of the site's own drawings. */
-.cmh-wall {
-    justify-self: end;
-    width: min(100%, 480px);
-    aspect-ratio: 1 / 1.05;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1.2vw, 16px);
-}
-.cmh-wall > span { display: grid; place-items: center; }
-.cmh-wall .bi { height: auto; }
-.cmh-wall__arch {
-    grid-area: 1 / 1 / 4 / 3;
+/* The arch: the hero's one picture. Four by five, a half circle on top and
+   small corners below. The drawing sits centred on two white rings: the
+   shared .be-arch-emblem in app/globals.css places, sizes and washes it. */
+.cmh-arch {
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FFDCC6;
-    border-radius: 50% 50% 30px 30px / 32% 32% 30px 30px;
-    --bi-wash: #FFFFFF;
-}
-.cmh-wall__arch .bi { width: 66%; }
-.cmh-wall__round {
-    grid-area: 1 / 3 / 2 / 4;
-    align-self: center;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #FBE3EC;
-    --bi-wash: #FFFFFF;
-}
-.cmh-wall__round .bi { width: 64%; }
-.cmh-wall__leaf {
-    grid-area: 2 / 3 / 3 / 4;
-    border-radius: 100% 30px 30px 30px;
-    background: #DCEFE3;
-    --bi-wash: #FFFFFF;
-}
-.cmh-wall__leaf .bi { width: 60%; }
-.cmh-wall__dot {
-    grid-area: 3 / 3 / 4 / 4;
-    place-self: center;
-    width: 44%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #B8185F;
 }
 
 /* The ground rules: the page's one berry band. */
@@ -183,23 +172,25 @@ const HUB_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #FFF8F2;
     text-wrap: balance;
 }
+/* The mat and its drawing are kept small (2026-12-09): the icon is 64
+   pixels on a 112 pixel bubble. */
 .cmh-rules__mat {
     display: grid;
     place-items: center;
     margin-top: clamp(26px, 3vw, 44px);
-    width: clamp(150px, 14vw, 210px);
+    width: 112px;
     aspect-ratio: 1;
     border-radius: 50% 50% 50% 12%;
     background: #FFF8F2;
     --bi-wash: #FFDCC6;
 }
-.cmh-rules__mat .bi { width: 58%; height: auto; }
+.cmh-rules__mat .bi { width: 57%; height: auto; }
 .cmh-rules__list { list-style: none; margin: 0; padding: 0; }
 .cmh-rules__list li {
     display: grid;
@@ -229,18 +220,17 @@ const HUB_CSS = `
     line-height: 1.55;
     color: #FFF8F2;
 }
+/* No underline: the link is told apart from the cream sentence by its
+   apricot and its weight. */
 .cmh-rules__list a {
-    color: #FFF8F2;
+    color: #FFDCC6;
     font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 3px;
     overflow-wrap: anywhere;
 }
-.cmh-rules__list a:hover { color: #FFDCC6; }
+.cmh-rules__list a:hover { color: #FFF8F2; }
 .cmh-rules__list a:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; border-radius: 4px; }
 
-/* The comparisons: a ruled list of big names. */
+/* The comparisons: a ruled list of names, each set as a section heading. */
 .cmh-list {
     background: #FFFFFF;
     padding: var(--be-band-pad-y) var(--be-band-gutter);
@@ -278,9 +268,9 @@ const HUB_CSS = `
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(36px, 3.8vw, 62px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -332,13 +322,10 @@ const HUB_CSS = `
 .cmh-btn:hover .cmh-btn__arrow { transform: translateX(3px); }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-    .cmh-wall__round, .cmh-wall__leaf, .cmh-wall__dot, .cmh-jump li {
+    .cmh-jump li {
         animation: cmh-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+        animation-delay: calc(0.2s + var(--i, 0) * 75ms);
     }
-    .cmh-wall__round { animation-delay: 0.12s; }
-    .cmh-wall__leaf { animation-delay: 0.24s; }
-    .cmh-wall__dot { animation-delay: 0.36s; }
-    .cmh-jump li { animation-delay: calc(0.2s + var(--i, 0) * 75ms); }
 }
 @keyframes cmh-pop {
     from { opacity: 0; transform: translateY(12px) scale(0.6); }
@@ -363,18 +350,18 @@ const HUB_CSS = `
 }
 
 @media (max-width: 1023px) {
-    .cmh-hero__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+    /* Under the words, the arch stands centred. */
+    .cmh-arch { margin: 0 auto; }
     .cmh-rules__in { grid-template-columns: minmax(0, 1fr); }
     .cmh-rules__head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .cmh-rules__mat { margin-top: 0; width: 132px; }
+    .cmh-rules__mat { flex: none; margin-top: 0; width: 96px; }
     .cmh-row { grid-template-columns: minmax(0, 1fr) auto; }
     .cmh-row__desc { grid-column: 1 / -1; grid-row: 2; }
     .cmh-row__go { grid-column: 2; grid-row: 1; }
     .cmh-row__label { display: none; }
 }
 @media (max-width: 760px) {
-    .cmh-hero__in { grid-template-columns: minmax(0, 1fr); }
-    .cmh-rules__mat { width: 92px; }
+    .cmh-rules__mat { width: 80px; }
     .cmh-rules__list li { gap: 14px; }
     .cmh-stone { width: 46px; height: 46px; font-size: 22px; }
     .cmh-rules__list p { padding-top: 9px; }
@@ -417,7 +404,8 @@ export default function CompareHubPage() {
             />
             <style>{HUB_CSS}</style>
 
-            {/* Hero: cream, the heading beside a wall of drawings */}
+            {/* Hero: cream, the words beside one arch that holds the drawing
+                on two white rings (left out on a phone) */}
             <section className="cmh-hero">
                 <div className="cmh-hero__in">
                     <div className="cmh-hero__text">
@@ -436,11 +424,10 @@ export default function CompareHubPage() {
                             ))}
                         </ul>
                     </div>
-                    <div className="cmh-wall" aria-hidden="true" data-phone-hide="">
-                        <span className="cmh-wall__arch"><BerryIcon name="scale" size={120} /></span>
-                        <span className="cmh-wall__round"><BerryIcon name="checklist" size={72} /></span>
-                        <span className="cmh-wall__leaf"><BerryIcon name="search" size={64} /></span>
-                        <span className="cmh-wall__dot" />
+                    <div className="cmh-arch" aria-hidden="true" data-phone-hide="">
+                        <span className="be-arch-emblem" aria-hidden="true">
+                            <BerryIcon name="scale" size={120} />
+                        </span>
                     </div>
                 </div>
             </section>
@@ -453,7 +440,7 @@ export default function CompareHubPage() {
                             How these comparisons work
                         </h2>
                         <span className="cmh-rules__mat" aria-hidden="true">
-                            <BerryIcon name="shield" size={96} />
+                            <BerryIcon name="shield" size={64} />
                         </span>
                     </div>
                     <InViewClass as="ol" className="cmh-rules__list">

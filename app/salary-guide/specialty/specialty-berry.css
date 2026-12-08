@@ -5,129 +5,77 @@
    heading, band and link rules are in ../salary-berry.css. Static CSS
    only. */
 
-/* ── The hero: words left, a wall of palette shapes right. The page's
-   picture settles from a slight zoom while its frame holds still (Motion
-   Library page-image-settle); the small shapes pop in after it. ── */
+/* ── The hero: the words at the left and one tall arch at the right that
+   holds the page's scene, as on the trust pages (components/trust/
+   TrustHero.tsx). The words start at the left edge of the clay column under
+   the hero (980px with 16px sides on a guide, 1040px on the index), so the
+   H1 and the first card share one edge; only the arch reaches out, to
+   --be-hero-max. The scene settles from a slight zoom while its frame holds
+   still (Motion Library page-image-settle). (2026-12-09: the round, dot,
+   pill and leaf beside the picture were dropped so the words get the
+   room.) ── */
 .spx-hero {
+    --spx-column: 948px;
     box-sizing: border-box;
     background: #FFF8F2;
-    padding: clamp(20px, 2.4vw, 40px) 16px clamp(52px, 5vw, 84px);
+    padding: clamp(36px, 3.6vw, 64px) 16px clamp(48px, 4.6vw, 80px);
     overflow-x: clip;
 }
-/* The hero stands in the same column as the clay bands under it (980px
-   with 16px sides on a guide, 1040px on the index), so the H1 and the first
-   card start at one left edge instead of about 200px apart. */
-.spx-hero > .spx-hero-grid { max-width: 948px; }
-.spx-hero-index > .spx-hero-grid { max-width: 1008px; }
+.spx-hero-index { --spx-column: 1008px; }
 .spx-hero-grid {
+    max-width: var(--be-hero-max);
+    margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 40px clamp(32px, 4.4vw, 80px);
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
 }
+/* The inset is half of what the row has beyond the clay column's content
+   (948px on a guide, 1008px on the index), as --be-hero-inset is for the
+   1200px band box. */
 .spx-hero-words {
-    flex: 1.3 1 520px;
+    flex: 1 1 560px;
     min-width: 0;
+    box-sizing: border-box;
+    padding-left: max(0px, calc((100% - var(--spx-column)) / 2));
 }
-/* A specialty's H1 is its full role and credential, so it runs a size
-   below the guide's own H1, and at most 50px in the clay column. */
-.spx-h1-role {
-    max-width: 13em;
-    font-size: clamp(40px, 4.4vw, 50px);
-    line-height: 1.02;
-}
-/* The index's short H1 keeps two lines in its column on a wide screen. */
-.spx-hero-index .slr-h1 { font-size: clamp(46px, 5.6vw, 80px); }
+/* A specialty's H1 is its full role and credential, so it stops at 50px. */
+.spx-h1-role { font-size: min(var(--be-hero-h1), 50px); }
 .spx-lead {
-    margin: 26px 0 0;
-    max-width: 38em;
-    font-size: clamp(16.5px, 1.2vw, 19px);
-    line-height: 1.62;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 .spx-lead strong { color: #3A1626; font-weight: 700; }
 
-.spx-wall {
-    flex: 1 1 360px;
-    min-width: 0;
-    max-width: 400px;
-    aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1vw, 16px);
-}
-.spx-wall > * { position: relative; overflow: hidden; }
-
-/* The index: the picture in an apricot circle two cells wide. */
-.spx-disc {
-    grid-area: 1 / 1 / 3 / 3;
-    border-radius: 50%;
-    background: #FFDCC6;
-}
-.spx-disc img { object-fit: contain; object-position: center; }
-
-/* A specialty guide: an arch two cells wide and the whole wall tall (half
-   its width is a third of its height, so the vertical radius is 32.9%,
-   the gaps included), on a leaf tint mat. It holds the specialty's own
-   scene, or, for a specialty without one, its icon. */
+/* The arch: four by five, a half circle on top and small corners below
+   (half its width is two fifths of its height), on leaf tint on a guide
+   and on apricot on the index. It holds the page's scene, or, for a
+   specialty without one, its icon on the shared emblem rings (globals.css
+   .be-arch-emblem places and sizes it). */
 .spx-arch {
-    grid-area: 1 / 1 / 4 / 3;
-    border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #DCEFE3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    --bi-wash: #FFFFFF;
 }
+.spx-hero-index .spx-arch { background: #FFDCC6; }
 .spx-arch img { object-fit: cover; object-position: center bottom; }
-.spx-arch .bi { width: 62%; height: auto; }
-
-.spx-round {
-    grid-area: 1 / 3 / 2 / 4;
-    border-radius: 50%;
-    background: #FBE3EC;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    --bi-wash: #FFFFFF;
-}
-.spx-round .bi { width: 64%; height: 64%; }
-.spx-dot {
-    grid-area: 2 / 3 / 3 / 4;
-    margin: 18%;
-    border-radius: 50%;
-    background: #B8185F;
-}
-/* The big corner and its neighbours add up to the side exactly, so the
-   browser never shrinks the corners. */
-.spx-leaf {
-    grid-area: 3 / 3 / 4 / 4;
-    border-radius: calc(100% - 30px) 30px 30px 30px;
-    background: #23704E;
-}
-/* The index's bottom row: a leaf tint pill under the circle. */
-.spx-pill {
-    grid-area: 3 / 1 / 4 / 3;
-    margin: 14% 0;
-    border-radius: 9999px;
-    background: #DCEFE3;
-}
 
 @media (prefers-reduced-motion: no-preference) {
-    .spx-disc img, .spx-arch img { animation: spx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .spx-round, .spx-dot, .spx-leaf, .spx-pill { animation: spx-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .spx-round { animation-delay: 0.18s; }
-    .spx-dot { animation-delay: 0.3s; }
-    .spx-leaf, .spx-pill { animation-delay: 0.42s; }
+    .spx-arch img { animation: spx-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
 @keyframes spx-settle {
     from { transform: scale(1.07); }
     to { transform: scale(1); }
-}
-@keyframes spx-pop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
 }
 
 /* The first clay band after the hero keeps a breath of its own ground (two
@@ -136,12 +84,14 @@
 .sp-index-band.spx-after-hero { padding-top: clamp(36px, 4vw, 56px); }
 
 @media (max-width: 1023px) {
-    .spx-wall { max-width: 480px; margin: 0 auto; }
+    .spx-arch { margin: 0 auto; }
 }
 @media (max-width: 760px) {
+    .spx-hero { padding-top: 24px; }
+    .spx-hero-grid { gap: 28px; }
     .spx-hero-words { flex-basis: 100%; }
-    .spx-wall { flex-basis: 100%; max-width: 400px; }
+    .spx-arch { width: min(100%, 340px); }
 }
 @media print {
-    .spx-disc img, .spx-arch img, .spx-round, .spx-dot, .spx-leaf, .spx-pill { animation: none; }
+    .spx-arch img { animation: none; }
 }

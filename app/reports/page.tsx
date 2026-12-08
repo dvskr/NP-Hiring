@@ -17,10 +17,9 @@
  * after it deployed, which is why nothing here is a literal.
  *
  * STYLE: Berry Editorial (2026-12-08; reports-berry.css). A cream hero,
- * the H1 beside the lifted clinic scene in an arch, a round with the chart
- * icon and the reports' bar mark; the reports on white, the current State
- * of Hiring edition as the lead story beside a ruled column of the others;
- * the small-sample method on leaf tint.
+ * the H1 beside the lifted clinic scene in one arch; the reports on white,
+ * the current State of Hiring edition as the lead story beside a ruled
+ * column of the others; the small-sample method on leaf tint.
  */
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -94,8 +93,13 @@ const REPORT_ICONS: Readonly<Record<string, BerryIconName>> = {
 /** A report added to the array before it has an icon of its own. */
 const DEFAULT_REPORT_ICON: BerryIconName = 'chart';
 
-/** The hero picture's box: the arch is as tall as the wall is wide. */
-const HERO_SCENE_SIZES = '(max-width: 760px) 340px, (max-width: 1023px) 460px, 540px';
+/**
+ * The hero picture's widths. The square painting covers the 4:5 arch, so it
+ * is drawn as wide as the arch is tall (1.25 times --be-arch-w; 425px in
+ * the 340px arch on a phone), at quality 90 so the brush marks stay crisp.
+ */
+const HERO_SCENE_SIZES = '(max-width: 760px) 420px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
+const HERO_SCENE_QUALITY = 90;
 
 export default async function ReportsHubPage() {
     // The one live line on the hub. `loadHiringReportSnapshot` is the same
@@ -133,61 +137,49 @@ export default async function ReportsHubPage() {
                 }}
             />
 
-            {/* 1. HERO (cream): the crumbs, the H1 and its lead at the left;
-                at the right the lifted clinic scene in an apricot arch, a
-                blush round with the chart icon and the reports' bar mark.
-                No eyebrow above the H1. */}
+            {/* 1. HERO (cream): the crumbs, then the H1 and its lead at the
+                left and the lifted clinic scene in one apricot arch at the
+                right. No eyebrow above the H1. */}
             <section className="rpx-hero">
-                <div className="slr-inner">
-                    <div className="rpx-crumbs">
-                        <Breadcrumbs
-                            items={[
-                                { label: 'Home', href: '/' },
-                                { label: 'Data Reports' },
-                            ]}
-                        />
+                <div className="rpx-crumbs">
+                    <Breadcrumbs
+                        items={[
+                            { label: 'Home', href: '/' },
+                            { label: 'Data Reports' },
+                        ]}
+                    />
+                </div>
+                <div className="rpx-hero-grid">
+                    <div className="rpx-hero-words">
+                        <h1 className="slr-h1">
+                            What our own listings <em>show</em>
+                        </h1>
+                        <p className="rpx-lead">
+                            Reports built from {brand.name}&apos;s own {brand.niche.descriptor} postings, with live
+                            figures, sample limits stated, and national context cited to primary sources. Free to
+                            quote with attribution via our{' '}
+                            <Link href="/press" className="slr-link">
+                                press &amp; data room
+                            </Link>
+                            .
+                        </p>
                     </div>
-                    <div className="rpx-hero-grid">
-                        <div className="rpx-hero-words">
-                            <h1 className="slr-h1">
-                                What our own listings <em>show</em>
-                            </h1>
-                            <p className="rpx-lead">
-                                Reports built from {brand.name}&apos;s own {brand.niche.descriptor} postings, with live
-                                figures, sample limits stated, and national context cited to primary sources. Free to
-                                quote with attribution via our{' '}
-                                <Link href="/press" className="slr-link">
-                                    press &amp; data room
-                                </Link>
-                                .
-                            </p>
-                        </div>
-                        <div className="rpx-wall rpx-wall-a">
-                            <div className="rpx-arch rpx-mat-apricot">
-                                <Image
-                                    src="/images/berry/scenes/va.webp"
-                                    alt="Watercolour of a nurse practitioner in navy scrubs talking with an older man in a plaid shirt, an American flag standing between their chairs"
-                                    fill
-                                    priority
-                                    sizes={HERO_SCENE_SIZES}
-                                />
-                            </div>
-                            <span className="rpx-round rpx-mat-blush">
-                                <BerryIcon name="chart" size={96} />
-                            </span>
-                            <span className="rpx-bars" aria-hidden="true">
-                                <span />
-                                <span />
-                                <span />
-                            </span>
-                        </div>
+                    <div className="rpx-arch rpx-mat-apricot">
+                        <Image
+                            src="/images/berry/scenes/va.webp"
+                            alt="Watercolour of a nurse practitioner in navy scrubs talking with an older man in a plaid shirt, an American flag standing between their chairs"
+                            fill
+                            priority
+                            quality={HERO_SCENE_QUALITY}
+                            sizes={HERO_SCENE_SIZES}
+                        />
                     </div>
                 </div>
             </section>
 
             {/* 2. THE REPORTS (white): the current edition as the lead story
-                beside a ruled column of the others, all from ALL_REPORTS.
-                They rise in turn as the band arrives. */}
+                across the top, the others in ruled rows under it, all from
+                ALL_REPORTS. They rise in turn as the band arrives. */}
             <section className="slr-band slr-on-white">
                 <div className="slr-inner">
                     <RevealGroup as="ul" className="rpx-shelf">
@@ -197,7 +189,7 @@ export default async function ReportsHubPage() {
                                 <Rise as="li" key={report.slug}>
                                     <Link href={report.path} className="rpx-story">
                                         <span className="rpx-story-mat">
-                                            <BerryIcon name={icon} size={96} />
+                                            <BerryIcon name={icon} size={64} />
                                         </span>
                                         <h2 className="rpx-story-title">{report.title}</h2>
                                         <p className="rpx-story-desc">{report.description}</p>

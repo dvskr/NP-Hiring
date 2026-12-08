@@ -5,7 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import GuidePromo from '@/components/guides/GuidePromo';
 import BerryIcon from '@/components/berry/BerryIcon';
-import { BerryCta, FaqMark, HeroWall, RelatedBand, Tick, Warn } from '@/app/resources/read-kit';
+import { BerryCta, FaqMark, HeroArch, RelatedBand, Tick, Warn } from '@/app/resources/read-kit';
 import { READ_CSS } from '@/app/resources/read-kit-css';
 import { getStatesByAuthority, type PracticeAuthority } from '@/lib/state-practice-authority';
 import { STAT_SOURCES } from '@/lib/stats-sources';
@@ -105,10 +105,10 @@ const NP = brand.niche.short;
 
 /**
  * Berry Editorial (2026-12-08): the page reads as a long read in bands
- * (app/resources/read-kit-css.ts). The hero wall holds three Full Practice
- * states' islands, decoration beside the words, so they carry no alt text.
+ * (app/resources/read-kit-css.ts). The hero arch holds a Full Practice
+ * state's island, decoration beside the words, so it carries no alt text.
  */
-const HERO_ISLANDS = ['/images/berry/islands/arizona.webp', '/images/berry/islands/washington.webp', '/images/berry/islands/colorado.webp'] as const;
+const HERO_ISLAND = '/images/berry/islands/arizona.webp';
 
 /** The guide cluster, as ruled rows in the leaf band at the foot. */
 const RELATED_GUIDES = [
@@ -283,8 +283,8 @@ export default function FPAGuidePage() {
         }}
       />
 
-      {/* Hero: the words and the tier counts on cream, three Full Practice
-          states' islands on the wall beside them. */}
+      {/* Hero: the words and the tier counts on cream, a Full Practice
+          state's island in the blush arch beside them. */}
       <section className="rl-hero">
         <div className="rl-hero-in">
           <div className="rl-hero-words">
@@ -325,7 +325,7 @@ export default function FPAGuidePage() {
               <EditorialByline variant="hero" />
             </div>
           </div>
-          <HeroWall art={{ kind: 'islands', islands: HERO_ISLANDS }} />
+          <HeroArch art={{ kind: 'island', src: HERO_ISLAND }} tone="blush" />
         </div>
       </section>
 
@@ -334,7 +334,7 @@ export default function FPAGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="practice-authority" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="practice-authority" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="what-is-fpa-heading" className="rl-h2">
@@ -391,7 +391,7 @@ export default function FPAGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="search" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="search" size={64} /></span>
           </div>
           <div className="rl-main">
             {/* No coloured word here: the heading is pinned whole by
@@ -427,7 +427,7 @@ export default function FPAGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="wallet" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="wallet" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="earning-options-heading" className="rl-h2">
@@ -457,7 +457,7 @@ export default function FPAGuidePage() {
         <div className="rl-in rl-sec-in">
           <div className="rl-rail" aria-hidden="true">
             <span className="rl-num" />
-            <span className="rl-ico"><BerryIcon name="telehealth" size={96} /></span>
+            <span className="rl-ico"><BerryIcon name="telehealth" size={64} /></span>
           </div>
           <div className="rl-main">
             <h2 id="telehealth-heading" className="rl-h2">
@@ -493,7 +493,7 @@ export default function FPAGuidePage() {
           <div className="rl-faq-side">
             <h2 id="faq-heading" className="rl-h2">Frequently Asked <em>Questions</em></h2>
             <div className="rl-bubble" aria-hidden="true">
-              <BerryIcon name="question" size={120} />
+              <BerryIcon name="question" size={64} />
             </div>
           </div>
           <div className="rl-faq-list">

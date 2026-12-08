@@ -166,10 +166,21 @@ html.dark select:-webkit-autofill {
   --be-apricot: #FFDCC6;    /* section ground */
   --be-leaf: #23704E;       /* accents, icons, and the seeker steps band */
   --be-hairline: #EADBD3;
-  /* The home bands share one content box (2026-12-07): as wide as the
-     hero, and with the same left edge as its heading at every window
-     width, so one line runs down the page. */
-  --be-band-max: 1500px;
+  /* Widths (owner, 2026-12-09: sections stretched to the full width were
+     hard to read; only the hero and the nav bar may grow). Every band's
+     words sit in a reading box. A hero may run wider, to --be-hero-max,
+     but only to the right (to the left when flipped): its words keep the
+     bands' left edge (--be-hero-inset), so one line runs down the page. */
+  --be-band-max: 1200px;
+  --be-hero-max: 1500px;
+  --be-hero-inset: max(0px, calc((100% - var(--be-band-max)) / 2));
+  /* Type and art sizes every hero and band share (2026-12-09: titles,
+     icons and pictures were too big). The arch is the hero's one picture
+     frame, four by five, with a half circle on top. */
+  --be-hero-h1: clamp(38px, 3.9vw, 62px);
+  --be-hero-lede: clamp(16px, 1.1vw, 18.5px);
+  --be-h2: clamp(28px, 2.6vw, 42px);
+  --be-arch-w: clamp(300px, 30vw, 480px);
   --be-band-gutter: clamp(20px, 3.5vw, 50px);
   --be-band-pad-y: clamp(60px, 6.2vw, 104px);
   --be-on-plum: #FFF8F2;    /* text on the plum band */
@@ -975,7 +986,8 @@ select:focus:not(.be-input) {
 
 .job-description-html a {
   color: var(--color-primary);
-  text-decoration: underline;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 footer {
@@ -1007,32 +1019,30 @@ footer {
 }
 .prose a {
   color: var(--color-primary);
-  text-decoration-color: rgba(190,24,93, 0.3);
-  text-underline-offset: 3px;
-  transition: text-decoration-color var(--transition-fast);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--transition-fast);
 }
 .prose a:hover {
-  text-decoration-color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
-/* ══════ NAV LINK HOVER UNDERLINE ══════ */
-.nav-link-hover {
-  position: relative;
+/* ══════ NO UNDERLINES (owner, 2026-12-09: "do not underline anything") ══════
+   No link, word or mark is underlined, at rest or on hover, whatever a
+   component, a utility class, an inline style or a stored HTML body asks
+   for. A link in running text is told apart by its colour and its weight
+   (WCAG 1.4.1 wants a cue beyond colour); the weight rule has no
+   specificity, so a component's own link style still wins, and keyboard
+   focus keeps its outline. A struck-through old price is not an underline
+   and is left alone. */
+a, a:hover, a:focus, a:focus-visible, a:active,
+u, ins, abbr[title],
+.underline, [class*="hover:underline"]:hover, [class*="group-hover:underline"],
+[style*="underline"] {
+  text-decoration-line: none !important;
 }
-.nav-link-hover::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: var(--color-primary);
-  border-radius: 1px;
-  transition: width 0.25s ease, left 0.25s ease;
-}
-.nav-link-hover:hover::after {
-  width: 100%;
-  left: 0;
+:where(p, li, td, dd, blockquote, figcaption) > a:where(:not([class])) {
+  font-weight: 600;
 }
 
 /* ══════ INPUT STANDARDIZATION ══════
@@ -1845,10 +1855,40 @@ textarea:not(.be-input)::placeholder {
 .bi .bi-h { stroke-width: 5.2; }
 .bi .bi-h2 { stroke-width: 3.6; }
 
+/* ── An icon as a hero's one picture (2026-12-09) ──
+   A hero whose arch holds a drawn icon, not a painting, centres the icon on
+   two white rings, as the job alerts bell does, so the arch reads as a frame
+   and not an empty panel. The icon stays inside its drawing range (120 at
+   most). Put it straight inside the arch: <span class="be-arch-emblem"> with
+   the icon as its only child; the arch keeps its own tint. */
+.be-arch-emblem {
+  --bi-wash: #FFFFFF;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.be-arch-emblem::before,
+.be-arch-emblem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.be-arch-emblem::before { width: 64%; opacity: 0.9; }
+.be-arch-emblem::after { width: 92%; opacity: 0.55; }
+.be-arch-emblem > * { position: relative; z-index: 1; }
+.be-arch-emblem .bi { width: clamp(72px, 8vw, 120px); height: auto; }
+
 /* ── Phone restructure (2026-11-27) ─────────────────────────────────────────
    On a phone (760 pixels and narrower) big decorative pictures are left out:
    anything marked data-phone-hide (the category hero painting, the how it
-   works step drawings, the state salary page's island wall), a frame that holds
+   works step drawings, the state salary page's island arch), a frame that holds
    nothing but one of the bento or call-to-action pictures, and an
    ImmersiveImage cell (data-immersive) that shows one. A lazy picture that is
    not shown is never fetched; one that loads at once also carries a 1 pixel

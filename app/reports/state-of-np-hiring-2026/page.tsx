@@ -25,9 +25,8 @@
  *     never a rewrite of this page (published editions get cited).
  *
  * STYLE: Berry Editorial (2026-12-08; ../reports-berry.css). A cream hero,
- * the H1 with its year in berry beside a wall of palette shapes (the
- * newspaper icon in a blush arch, the reports' bar mark, the map icon in a
- * leaf round); the board at a glance as a hairline row of figures on
+ * the H1 with its year in berry beside the newspaper icon in one blush
+ * arch; the board at a glance as a hairline row of figures on
  * white; the live breakdowns on one white sheet on blush (specialties in
  * berry bars, states in leaf bars, the work modes as rings, the new-grad
  * share set large, the pay table ruled); the cited national context in a
@@ -264,64 +263,54 @@ export default async function StateOfHiring2026Page() {
                 />
             )}
 
-            {/* 1. HERO (cream): the crumbs, the H1 with its year in berry,
-                the dateline and the lead at the left; at the right the
-                newspaper icon in a blush arch, the reports' bar mark and the
-                map icon in a leaf round. No eyebrow above the H1. */}
+            {/* 1. HERO (cream): the crumbs, then the H1 with its year in
+                berry, the dateline and the lead at the left and the
+                newspaper icon on the site's emblem rings in one blush arch
+                at the right. No eyebrow above the H1. */}
             <section className="rpx-hero">
-                <div className="slr-inner">
-                    <div className="rpx-crumbs">
-                        <Breadcrumbs
-                            items={[
-                                { label: 'Home', href: '/' },
-                                { label: 'Data Reports', href: REPORTS_HUB_PATH },
-                                { label: EDITION.title },
-                            ]}
-                        />
-                    </div>
-                    <div className="rpx-hero-grid">
-                        <header className="rpx-hero-words">
-                            <h1 className="slr-h1">
-                                The State of {brand.niche.short} Hiring{' '}
-                                <em>{EDITION.year}</em>
-                            </h1>
-                            <p className="rpx-dateline">
-                                First published {formatDay(EDITION.datePublished)}
-                                {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Free to
-                                quote with attribution:{' '}
-                                <Link href="/press" className="slr-link">
-                                    how to cite us
-                                </Link>
+                <div className="rpx-crumbs">
+                    <Breadcrumbs
+                        items={[
+                            { label: 'Home', href: '/' },
+                            { label: 'Data Reports', href: REPORTS_HUB_PATH },
+                            { label: EDITION.title },
+                        ]}
+                    />
+                </div>
+                <div className="rpx-hero-grid">
+                    <header className="rpx-hero-words">
+                        <h1 className="slr-h1">
+                            The State of {brand.niche.short} Hiring{' '}
+                            <em>{EDITION.year}</em>
+                        </h1>
+                        <p className="rpx-dateline">
+                            First published {formatDay(EDITION.datePublished)}
+                            {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Free to
+                            quote with attribution:{' '}
+                            <Link href="/press" className="slr-link">
+                                how to cite us
+                            </Link>
+                        </p>
+                        <p className="rpx-lead">
+                            This report is built from the active {brand.niche.descriptor} postings on{' '}
+                            {brand.name}. It describes this board&apos;s listings, not the national{' '}
+                            {brand.niche.short} labor market. Where a sample is too small, the report says so
+                            instead of showing a figure. National context is cited to the federal and
+                            professional sources that publish it.
+                        </p>
+                        {!snapshot && (
+                            <p className="rpx-note">
+                                The live aggregates are unavailable right now, so the sections built from our
+                                listings are hidden. The national context and methodology below still apply.
+                                Reload later for the live figures.
                             </p>
-                            <p className="rpx-lead">
-                                This report is built from the active {brand.niche.descriptor} postings on{' '}
-                                {brand.name}. It describes this board&apos;s listings, not the national{' '}
-                                {brand.niche.short} labor market. Where a sample is too small, the report says so
-                                instead of showing a figure. National context is cited to the federal and
-                                professional sources that publish it.
-                            </p>
-                            {!snapshot && (
-                                <p className="rpx-note">
-                                    The live aggregates are unavailable right now, so the sections built from our
-                                    listings are hidden. The national context and methodology below still apply.
-                                    Reload later for the live figures.
-                                </p>
-                            )}
-                        </header>
-                        <div className="rpx-wall rpx-wall-d">
-                            <span className="rpx-arch rpx-mat-blush">
-                                <BerryIcon name="newspaper" size={240} />
-                            </span>
-                            <span className="rpx-bars" aria-hidden="true">
-                                <span />
-                                <span />
-                                <span />
-                            </span>
-                            <span className="rpx-round rpx-mat-leaf">
-                                <BerryIcon name="map" size={96} />
-                            </span>
-                        </div>
-                    </div>
+                        )}
+                    </header>
+                    <span className="rpx-arch rpx-mat-blush">
+                        <span className="be-arch-emblem" aria-hidden="true">
+                            <BerryIcon name="newspaper" size={120} />
+                        </span>
+                    </span>
                 </div>
             </section>
 

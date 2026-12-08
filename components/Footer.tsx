@@ -203,8 +203,6 @@ const FOOTER_CSS = `
 .footer-legal-link:hover,
 .footer-brand:hover {
   color: #FFFFFF;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .footer-brand {
   display: inline-flex;

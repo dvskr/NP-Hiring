@@ -26,7 +26,9 @@
  * filters as pills whose pressed state is berry, and a ruled table on
  * white. Every state lives in the static CSS below, keyed on the
  * attributes the markup already carries (aria-pressed), never on mouse
- * handlers.
+ * handlers. No link is underlined (owner, 2026-12-09): a state name is set
+ * bold in ink and turns berry under the pointer, and the Go to links are
+ * bold berry.
  */
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -167,7 +169,7 @@ const EXPLORER_CSS = `
 .sopx-table tbody tr:hover td { background: #FFF8F2; }
 .sopx-empty { text-align: center; padding: 28px 16px; }
 .sopx-state { font-weight: 700; color: #3A1626; text-decoration: none; }
-.sopx-state:hover { color: #B8185F; text-decoration: underline; text-underline-offset: 3px; }
+.sopx-state:hover { color: #B8185F; }
 .sopx-code { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: #6B4655; }
 .sopx-pill, .sopx-nlc {
     display: inline-flex;
@@ -185,7 +187,7 @@ const EXPLORER_CSS = `
 .sopx-go-cell { text-align: right; white-space: nowrap; }
 .sopx-go { display: inline-flex; gap: 14px; font-size: 14px; font-weight: 700; }
 .sopx-go a { color: #B8185F; text-decoration: none; }
-.sopx-go a:hover { color: #9C134F; text-decoration: underline; text-underline-offset: 3px; }
+.sopx-go a:hover { color: #9C134F; }
 .sopx-table a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
     .sopx-field input, .sopx-filter, .sopx-sort { transition: none; }

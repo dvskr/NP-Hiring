@@ -31,10 +31,11 @@
   --site-footer-pull: -48px;
 }
 
-/* ── The title band: the H1 and a small true arch holding the bell ── */
+/* ── The title band: the H1 at the site's hero size (.ja-h1) and a small
+   true arch holding the bell, with the hero bands' padding ── */
 .jm-head {
   background: var(--be-cream);
-  padding: clamp(24px, 3vw, 52px) var(--be-band-gutter) clamp(28px, 3.4vw, 56px);
+  padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
 }
 .jm-head__row {
   display: flex;
@@ -44,7 +45,6 @@
 }
 .jm-head .jm-h1 {
   min-width: 0;
-  font-size: clamp(40px, 4.6vw, 72px);
 }
 /* A true arch, 4:5: 50 x width / height = 40% (SHARED rule 4). */
 .jm-head__arch {
@@ -52,7 +52,7 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: clamp(96px, 9vw, 128px);
+  width: clamp(88px, 8vw, 116px);
   aspect-ratio: 4 / 5;
   border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px;
   background: var(--be-blush);
@@ -63,7 +63,7 @@
   transform-origin: 50% 14%;
 }
 .jm-head__bell .bi {
-  width: clamp(56px, 5.4vw, 76px);
+  width: clamp(52px, 4.8vw, 72px);
   height: auto;
 }
 /* Motion Library cards-bell (keyframes ja-bell-ring in ../alerts.css): the
@@ -339,9 +339,9 @@
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(30px, 3vw, 44px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
 }
 /* Signed out, the bell stands on a blush disc, as on each alert card, and
@@ -401,9 +401,12 @@
   margin-top: clamp(28px, 3.2vw, 44px);
 }
 
-/* ── Phone: one column, the arch and the card bells left out
-   (data-phone-hide), the button under the count, full width ── */
+/* ── Phone: a shorter title band, one column, the arch and the card bells
+   left out (data-phone-hide), the button under the count, full width ── */
 @media (max-width: 760px) {
+  .jm-head {
+    padding-top: 24px;
+  }
   .jm-card {
     grid-template-columns: minmax(0, 1fr);
   }

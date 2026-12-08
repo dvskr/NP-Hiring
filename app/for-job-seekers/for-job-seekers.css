@@ -1,7 +1,6 @@
 /*
  * /for-job-seekers in Berry Editorial (enhancement pass, 2026-12-08). The
- * hero is the home page's split with its wall mirrored: words left, a wall
- * of palette shapes right whose tall blush arch holds the remote scene,
+ * hero: words left, and one tall blush arch right holding the remote scene,
  * lifted off its ground. Then sections on rotating grounds, each with its
  * own layout: the free bento on blush (this file), the work settings stage
  * on leaf tint, the comparison on cream with the page's one berry band, the
@@ -46,16 +45,16 @@
   color: var(--be-cream);
 }
 .sk-head {
-  margin-bottom: clamp(30px, 3vw, 52px);
+  margin-bottom: clamp(26px, 2.4vw, 40px);
 }
 .sk-h2 {
   margin: 0;
   max-width: 16em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
@@ -67,17 +66,14 @@
 .sk-band--leaf .sk-h2 em {
   color: var(--be-leaf);
 }
+/* An in-text link: berry and bold, with no underline. */
 .sk-link {
   color: var(--be-berry);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
   transition: color 0.16s ease;
 }
 .sk-link:hover {
   color: var(--be-berry-hover);
-  text-decoration-thickness: 2px;
 }
 /* The arrow in a circle at the end of a row link: it turns berry and points
    the way (45 degrees) while its row is under the pointer or focused. */
@@ -195,77 +191,51 @@
   color: var(--be-ink);
 }
 
-/* ── Hero ── */
+/* ── Hero: the site's hero row (the home page's .bh-split). The words
+   column lines up with the 1200px band box below (--be-hero-inset); the
+   arch takes the right. ── */
 .sk-hero {
   box-sizing: border-box;
   background: var(--be-cream);
   color: var(--be-ink);
-  padding: clamp(20px, 2.4vw, 40px) var(--be-band-gutter) var(--be-band-pad-y);
+  padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
   overflow-x: clip;
 }
 .sk-hero__split {
+  max-width: var(--be-hero-max);
+  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 40px 56px;
+  justify-content: space-between;
+  gap: 40px clamp(40px, 5vw, 88px);
 }
 .sk-hero__copy {
-  flex: 1.25 1 480px;
+  flex: 1 1 560px;
   min-width: 0;
+  box-sizing: border-box;
+  padding-left: var(--be-hero-inset);
 }
 .sk-hero__h1 {
   margin: 0;
-  max-width: 10em;
+  max-width: 13em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(42px, 4.8vw, 84px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: var(--be-ink);
   text-wrap: balance;
 }
 .sk-hero__em {
-  position: relative;
-  display: inline-block;
   font-style: normal;
   color: var(--be-berry);
 }
-/* Motion Library hero-squiggle-draw: a loose pen line under "Role" that
-   draws itself once, start to end, after the page paints. */
-.sk-squiggle {
-  position: absolute;
-  left: -3%;
-  top: 88%;
-  width: 106%;
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
-}
-.sk-squiggle path {
-  fill: none;
-  stroke: var(--be-leaf);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sk-squiggle path {
-    stroke-dasharray: 1 2;
-    animation: sk-draw 0.72s ease-in-out 0.42s both;
-  }
-}
-@keyframes sk-draw {
-  from {
-    stroke-dashoffset: 1.04;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 .sk-hero__lede {
-  margin: clamp(22px, 2vw, 32px) 0 0;
-  max-width: 34em;
-  font-size: clamp(16px, 1.15vw, 18.5px);
-  line-height: 1.6;
+  margin: 24px 0 0;
+  max-width: 600px;
+  font-size: var(--be-hero-lede);
+  line-height: 1.65;
   color: var(--be-muted);
 }
 .sk-hero__more {
@@ -275,85 +245,26 @@
   color: var(--be-muted);
 }
 
-/* The wall: a three by three grid of palette shapes, the home page's
-   mirrored. The arch is two columns wide and the whole wall tall, so half
-   its width is a third of its height (a true arch: 32.9% = 50 x 0.658). */
-.sk-wall {
-  flex: 1 1 400px;
-  min-width: 0;
-  max-width: 640px;
-  aspect-ratio: 1 / 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1vw, 16px);
-}
-.sk-wall__t {
-  position: relative;
-  overflow: hidden;
-}
-.sk-wall__round {
-  grid-area: 1 / 1 / 2 / 2;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--be-apricot);
-  --bi-wash: #FFFFFF;
-}
-.sk-wall__round .bi {
-  width: 54%;
-  height: 54%;
-}
-.sk-wall__dot {
-  grid-area: 2 / 1 / 3 / 2;
-  border-radius: 50%;
-  background: var(--be-berry);
-}
-.sk-wall__petal {
-  grid-area: 3 / 1 / 4 / 2;
-  border-radius: 30px 100% 30px 30px;
-  background: var(--be-leaf);
-}
-/* The three small shapes pop in after the words; the arch holds the LCP
-   picture, so it never waits for an entrance. */
-@media (prefers-reduced-motion: no-preference) {
-  .sk-wall__t {
-    animation: sk-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both;
-  }
-  .sk-wall__round {
-    animation-delay: 0.18s;
-  }
-  .sk-wall__dot {
-    animation-delay: 0.3s;
-  }
-  .sk-wall__petal {
-    animation-delay: 0.42s;
-  }
-}
-@keyframes sk-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.72);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-/* The painted figure stands on the arch's foot: the scene is drawn at 130%
-   of the arch's width, centred on the figure, its transparent margin below
-   the arch's edge, so the dome above stays an open blush window. */
+/* The one picture: a true arch, 4:5, the home page's (.hw-arch). It holds
+   the LCP picture, so it never waits for an entrance. The painted figure
+   stands on the arch's foot: the scene is drawn at 130% of the arch's
+   width, centred on the figure, its transparent margin below the arch's
+   edge, so the dome above stays an open blush window. */
 .sk-hero__frame {
   position: relative;
-  grid-area: 1 / 2 / 4 / 4;
-  border-radius: 50% 50% 30px 30px / 32.9% 32.9% 30px 30px;
   overflow: hidden;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--be-arch-w);
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
   background: var(--be-blush);
 }
 .sk-hero__img {
   position: absolute;
   left: -16.8%;
-  bottom: -12.7%;
+  bottom: -15%;
   display: block;
   width: 130%;
   max-width: none;
@@ -367,7 +278,7 @@
   align-items: center;
   gap: 6px;
   max-width: 660px;
-  margin: clamp(26px, 2.6vw, 40px) 0 18px;
+  margin: clamp(28px, 2.4vw, 36px) 0 18px;
   padding: 6px;
   border-radius: 999px;
   background: var(--be-paper);
@@ -466,7 +377,8 @@
 
 /* ── Your job search, free: a bento on blush. Tiles of different spans and
    grounds, each led by an icon of the site's family; a tinted tile gives
-   its icon a white wash. ── */
+   its icon a white wash. Two rows of three, the wide lead tile one row tall
+   (2026-12-09: two rows tall it left a white panel empty beside its map). ── */
 .sk-bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -480,32 +392,32 @@
   flex: 1 1 auto;
 }
 .sk-cell--lead {
-  grid-column: 1 / 8;
-  grid-row: 1 / 3;
+  grid-column: 1 / 7;
+  grid-row: 1;
 }
 .sk-cell--salary {
-  grid-column: 8 / 13;
+  grid-column: 7 / 10;
   grid-row: 1;
 }
 .sk-cell--alerts {
-  grid-column: 8 / 13;
-  grid-row: 2;
+  grid-column: 10 / 13;
+  grid-row: 1;
 }
 .sk-cell--tracking {
   grid-column: 1 / 5;
-  grid-row: 3;
+  grid-row: 2;
 }
 .sk-cell--parser {
   grid-column: 5 / 9;
-  grid-row: 3;
+  grid-row: 2;
 }
 .sk-cell--saved {
   grid-column: 9 / 13;
-  grid-row: 3;
+  grid-row: 2;
 }
 .sk-cell--free {
   grid-column: 1 / 13;
-  grid-row: 4;
+  grid-row: 3;
 }
 .sk-tile {
   display: flex;
@@ -532,21 +444,21 @@
   background: var(--be-cream);
 }
 .sk-tile--side {
-  flex-direction: row;
-  align-items: center;
   gap: clamp(16px, 1.6vw, 26px);
 }
+/* The lead tile reads in one row: its map, then its words. */
 .sk-tile--lead {
-  justify-content: space-between;
+  flex-direction: row;
+  align-items: center;
   gap: clamp(26px, 2.6vw, 44px);
 }
-/* flex: none: in a row (the lead tile under 1024px) the mat would otherwise
-   shrink below its icon, and the map would spill past it. */
+/* flex: none: in a row (the lead tile) the mat would otherwise shrink below
+   its icon, and the map would spill past it. */
 .sk-tile__mat {
   display: grid;
   place-items: center;
   flex: none;
-  width: clamp(150px, 13vw, 210px);
+  width: clamp(104px, 8.6vw, 136px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--be-leaf-tint);
@@ -567,16 +479,19 @@
   color: var(--be-ink);
 }
 .sk-tile__title--lg {
-  font-size: clamp(30px, 2.7vw, 44px);
-  line-height: 1.05;
+  font-size: clamp(24px, 2.1vw, 32px);
+  line-height: 1.1;
   letter-spacing: -0.015em;
 }
+/* pretty: in the narrow tiles of the first row a last word never stands
+   alone on its line. */
 .sk-tile__text {
   margin: 0;
   max-width: 34em;
   font-size: 16px;
   line-height: 1.6;
   color: var(--be-muted);
+  text-wrap: pretty;
 }
 .sk-tile--lead .sk-tile__text {
   font-size: clamp(16px, 1.2vw, 18.5px);
@@ -596,7 +511,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: clamp(104px, 8vw, 132px);
+  width: clamp(92px, 7vw, 112px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--be-paper);
@@ -626,9 +541,8 @@
 
 /* ── Smaller screens ── */
 @media (max-width: 1023px) {
-  .sk-wall {
-    flex-basis: 100%;
-    max-width: 560px;
+  /* Once the row wraps, the arch sits centred under the words. */
+  .sk-hero__frame {
     margin: 0 auto;
   }
   .sk-bento {
@@ -653,20 +567,20 @@
     grid-column: 1 / -1;
     grid-row: auto;
   }
-  .sk-tile--side {
-    flex-direction: column;
-    align-items: flex-start;
-  }
   .sk-cell--saved .sk-tile {
-    flex-direction: row;
-    align-items: center;
-  }
-  .sk-tile--lead {
     flex-direction: row;
     align-items: center;
   }
 }
 @media (max-width: 760px) {
+  /* A phone leaves the arch out (data-phone-hide): the words take the
+     whole width. */
+  .sk-hero {
+    padding-top: 24px;
+  }
+  .sk-hero__copy {
+    flex-basis: 100%;
+  }
   .sk-bento > * {
     grid-column: 1 / -1;
   }
@@ -694,11 +608,11 @@
   }
 }
 /* Where the words column is narrower than about 610px (a small tablet, and
-   1024 to 1299px, where the column shares the row with the wall), one line
-   would clip both placeholders: the button takes a row of its own under the
-   two fields, as the home page's bar does under 960px. On a phone the two
+   about 977 to 1099px, where the column shares the row with the arch), one
+   line would clip both placeholders: the button takes a row of its own under
+   the two fields, as the home page's bar does under 960px. On a phone the two
    fields stack too. */
-@media (max-width: 679px), (min-width: 1024px) and (max-width: 1299px) {
+@media (max-width: 679px), (min-width: 977px) and (max-width: 1099px) {
   .sk-search {
     flex-wrap: wrap;
     border-radius: 28px;
@@ -734,10 +648,6 @@
   .sk-search__go:active {
     transform: none;
   }
-  .sk-squiggle path,
-  .sk-wall__t {
-    animation: none;
-  }
   /* The framer entrances (seeker-motion.tsx) rest from the first paint: the
      server draws each part at the start of its entrance, inline, and only
      !important outranks an inline style. */
@@ -747,14 +657,10 @@
   }
 }
 
-/* Print: every entrance at rest, the pen line drawn, the shapes in place. */
+/* Print: every entrance at rest. */
 @media print {
   .sk-in {
     opacity: 1 !important;
     transform: none !important;
-  }
-  .sk-squiggle path,
-  .sk-wall__t {
-    animation: none;
   }
 }

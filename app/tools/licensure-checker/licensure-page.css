@@ -1,9 +1,11 @@
-/* /tools/licensure-checker in Berry Editorial (2026-12-08, R-N3).
+/* /tools/licensure-checker in Berry Editorial (2026-12-08, R-N3; eased
+   2026-12-09).
 
    The page shell takes the home page's band box and section headings in
    place of the tool theme's slate grounds (#EEF1F6, #E9ECF3), slate titles
-   and 20px sides: every band pads by the site's gutter and its words start
-   at the hero heading's left edge. Grounds run cream (hero), leaf tint (the
+   and 20px sides: every band pads by the site's gutter and keeps its words
+   in the reading box (--be-band-max), and the hero's words start at that
+   box's left edge. Grounds run cream (hero), leaf tint (the
    checker), white (the planner), cream (what the tools assume), blush (the
    questions) and cream (keep going), so no two neighbours share one. The
    last band is cream, the page's own ground, so the footer needs no pull.
@@ -32,31 +34,47 @@
 .lcx-g-blush { background: #FBE3EC; --bi-wash: #FFFFFF; }
 .lcx-g-leaftint { background: #DCEFE3; --bi-wash: #FFFFFF; }
 
-/* ── The hero: breadcrumbs, then the words beside an arch that holds the
-   tool's own drawing. No eyebrow above the H1: "Free Tool" is a chip under
-   the words. The hero starts right under the header (the main column's top
-   padding clears it), so its top padding is the breadcrumbs' own. ── */
+/* ── The hero: the breadcrumbs, then the words beside one arch that holds
+   the tool's own drawing. The breadcrumbs and the words keep the bands'
+   left edge (--be-hero-inset); only the arch reaches out on a wide screen.
+   No eyebrow above the H1: "Free Tool" is a chip under the words. The hero
+   starts right under the header (the main column's top padding clears it),
+   so its top padding is the breadcrumbs' own; this rule comes after
+   .lcx-band, so its padding is the one the hero band takes. ── */
 .lcx-hero {
-  padding-top: clamp(20px, 2.4vw, 36px);
+  padding: clamp(20px, 2.4vw, 36px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
+  overflow-x: clip;
 }
-.lcx-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 32px clamp(40px, 6vw, 112px);
+.lcx-hero__in {
+  max-width: var(--be-hero-max);
+  margin: 0 auto;
+}
+.lcx-hero__crumbs {
+  box-sizing: border-box;
+  padding-left: var(--be-hero-inset);
+}
+.lcx-hero__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px clamp(40px, 5vw, 88px);
   margin-top: clamp(14px, 1.6vw, 24px);
 }
 .lcx-hero__words {
+  flex: 1 1 560px;
   min-width: 0;
-  max-width: 820px;
+  box-sizing: border-box;
+  padding-left: var(--be-hero-inset);
 }
 .lcx-h1 {
   margin: 0;
+  max-width: 13em;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(44px, 5.6vw, 84px);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-size: var(--be-hero-h1);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: #3A1626;
   text-wrap: balance;
 }
@@ -66,15 +84,15 @@
   color: #B8185F;
 }
 .lcx-lede {
-  margin: clamp(18px, 2vw, 26px) 0 0;
-  max-width: 60ch;
-  font-size: clamp(16.5px, 1.2vw, 19px);
-  line-height: 1.6;
+  margin: clamp(20px, 1.8vw, 28px) 0 0;
+  max-width: 600px;
+  font-size: var(--be-hero-lede);
+  line-height: 1.65;
   color: #4E3440;
 }
 .lcx-chip {
   display: inline-block;
-  margin: 22px 0 0;
+  margin: 24px 0 0;
   padding: 5px 14px;
   border: 1px solid rgba(58, 22, 38, 0.06);
   border-radius: 999px;
@@ -84,20 +102,20 @@
   line-height: 1.4;
   color: #3A1626;
 }
-/* A true arch on a 4:5 box: the dome is half the width tall (V = 40%). */
-.lcx-hero__mat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(150px, 15vw, 230px);
+/* The arch: the hero's one picture, the same arch as every hero's. Four by
+   five, a half circle on top and small corners below (the dome is half the
+   width tall). The drawing sits centred on two white rings: the shared
+   .be-arch-emblem in app/globals.css places, sizes and washes it. */
+.lcx-hero__arch {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--be-arch-w);
+  max-width: 100%;
   aspect-ratio: 4 / 5;
-  border-radius: 50% 50% 28px 28px / 40% 40% 28px 28px;
+  border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
   background: #DCEFE3;
-  --bi-wash: #FFFFFF;
-}
-.lcx-hero__mat .bi {
-  width: 66%;
-  height: auto;
 }
 
 /* ── Section headings: the home page's, left at the band's edge ── */
@@ -105,9 +123,9 @@
   margin: 0 0 clamp(28px, 3vw, 44px);
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 66px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: var(--be-h2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: #3A1626;
   text-wrap: balance;
 }
@@ -177,19 +195,20 @@
 .lcx-faq__side .lcx-h2 {
   margin: 0;
 }
-/* A speech bubble: a circle with one corner left nearly square. */
+/* A speech bubble: a circle with one corner left nearly square, kept small
+   (2026-12-09): the drawing is 64 pixels on a 112 pixel bubble. */
 .lcx-faq__mat {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: clamp(150px, 15vw, 220px);
+  width: 112px;
   aspect-ratio: 1 / 1;
   border-radius: 50% 50% 50% 12%;
   background: #FFFFFF;
   --bi-wash: #FBE3EC;
 }
 .lcx-faq__mat .bi {
-  width: 62%;
+  width: 57%;
   height: auto;
 }
 .lcx-faq__list {
@@ -337,6 +356,10 @@
 
 /* ── Narrower screens ── */
 @media (max-width: 1023px) {
+  /* Under the words, the arch stands centred. */
+  .lcx-hero__arch {
+    margin: 0 auto;
+  }
   .lcx-faq {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -346,15 +369,12 @@
   }
   .lcx-faq__mat {
     flex: 0 0 auto;
-    width: clamp(120px, 18vw, 170px);
+    width: 96px;
   }
 }
 @media (max-width: 760px) {
   /* The arch and the bubble are left out on a phone (data-phone-hide), so
      the words take the whole row. */
-  .lcx-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .lcx-faq__item summary {
     min-height: 62px;
     gap: 14px;

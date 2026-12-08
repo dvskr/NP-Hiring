@@ -98,7 +98,11 @@ describe('/blog/[slug] in Berry Editorial', () => {
         const frame = page.slice(frameAt, page.indexOf('className="ed-hero-photo-caption"', frameAt));
         expect(frame).toMatch(/\bpriority\b/);
         expect(frame).toContain('sizes="(max-width: 760px) 1px, ');
-        expect(blockOf(css, '@media (max-width: 760px)')).toContain('.bp-post .ed-hero-grid { grid-template-columns: minmax(0, 1fr);');
+        // The hero is the site's wrapping row (2026-12-09): on a phone the
+        // words take the whole row, so the hero is one column there.
+        const row = ruleBody(css, '.bp-post .ed-hero-grid');
+        for (const decl of ['display: flex;', 'flex-wrap: wrap;']) expect(row, decl).toContain(decl);
+        expect(blockOf(css, '@media (max-width: 760px)')).toContain('.bp-post .ed-hero-main { flex-basis: 100%; }');
     });
 
     it('lays nothing over the lead picture: the caption sits under the arch and the video key after it', () => {
@@ -107,6 +111,16 @@ describe('/blog/[slug] in Berry Editorial', () => {
         expect(page.indexOf('<VideoLightbox')).toBeGreaterThan(captionAt);
         expect(ruleBody(css, '.bp-post .ed-hero-photo-caption')).toContain('position: static;');
         expect(ruleBody(css, '.bp-post .ed-video-play-btn')).toContain('position: static;');
+    });
+
+    it('shows a post with no picture as its icon in the shared arch emblem, with no frame of its own', () => {
+        // 2026-12-09: the shared .be-arch-emblem (app/globals.css) centres the
+        // drawn icon on two white rings; post.css adds no plate, size or place
+        // for it, and the arch keeps its blush ground.
+        const hero = page.slice(page.indexOf('<div className="bp-hero-pic"'), page.indexOf('className="ed-hero-photo-caption"'));
+        expect(hero).toMatch(/<span className="be-arch-emblem" aria-hidden="true">\s*<BerryIcon name="newspaper" size=\{120\} \/>\s*<\/span>/);
+        expect(css).not.toContain('bp-photo-mat');
+        expect(ruleBody(css, '.bp-post .ed-hero-photo')).toContain('background: #FBE3EC;');
     });
 
     it('shows square category art whole in both arches, on its own ground, and leaves a photo cropped', () => {

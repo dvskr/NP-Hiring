@@ -18,13 +18,15 @@
  *    read is the launch-promo check for the post-your-role card, which
  *    picks a price line and dates nothing.
  *
- * Berry Editorial (2026-12-08): a cream hero beside drawings on palette
- * mats, then one ground and one layout a section: the market as a lead
- * figure beside ruled rows (white), the process as a numbered route
- * (blush), salary beside its drawing (apricot), the credential checklist
- * (leaf tint), the timeline on one line (cream), the questions (white) and
- * related reading as row links (blush). Styles: ../resources.css and
- * ./how-to-hire.css.
+ * Berry Editorial (2026-12-08): a cream hero beside one arch holding the
+ * people drawing on two white rings, then one ground and one layout a
+ * section: the market as a lead figure beside ruled rows (white), the
+ * process as a numbered route (blush), salary beside its drawing
+ * (apricot), the credential checklist (leaf tint), the timeline on one
+ * line (cream), the questions (white) and related reading as row links
+ * (blush). Styles: ../resources.css and ./how-to-hire.css. (2026-12-09:
+ * the round and half round beside the arch were dropped so the words get
+ * the room.)
  */
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
@@ -276,42 +278,36 @@ export default function HowToHireGuidePage() {
         }}
       />
 
-      {/* 1. Hero, cream: the words beside a wall of drawings on mats. */}
+      {/* 1. Hero, cream: the trail, then the words beside one arch. */}
       <section className="rs-hero" aria-labelledby="hh-heading">
-        <div className="rs-col">
-          <div className="rs-crumbs">
-            <Breadcrumbs
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'For Employers', href: '/for-employers' },
-                { label: 'Resources', href: '/for-employers/resources' },
-                { label: 'How to Hire' },
-              ]}
-            />
+        <div className="rs-col rs-crumbs">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'For Employers', href: '/for-employers' },
+              { label: 'Resources', href: '/for-employers/resources' },
+              { label: 'How to Hire' },
+            ]}
+          />
+        </div>
+        <div className="rs-hero__in">
+          <div className="rs-hero__words">
+            <h1 id="hh-heading" className="rs-h1">
+              How to <em>Hire</em> a {brand.niche.long}
+            </h1>
+            <p className="rs-tag">
+              {/* Real review date: the same constant the Article schema
+                  emits (fabricated-freshness rule, audit P0 #23). */}
+              Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+            </p>
+            <p className="rs-hero__lede">
+              Process, credentialing, salary benchmarking, and timeline expectations, from role definition to a fully credentialed start.
+            </p>
           </div>
-          <div className="rs-hero__grid">
-            <div className="rs-hero__words">
-              <h1 id="hh-heading" className="rs-h1">
-                How to <em>Hire</em> a {brand.niche.long}
-              </h1>
-              <p className="rs-tag">
-                {/* Real review date — the same constant the Article schema
-                    emits (fabricated-freshness rule, audit P0 #23). */}
-                Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
-              </p>
-              <p className="rs-hero__lede">
-                Process, credentialing, salary benchmarking, and timeline expectations, from role definition to a fully credentialed start.
-              </p>
-            </div>
-            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
-              <div className="rs-wall__round rs-mat--blush">
-                <BerryIcon name="briefcase" size={96} />
-              </div>
-              <div className="rs-wall__half rs-mat--apricot" />
-              <div className="rs-wall__arch rs-wall__arch--reveal rs-mat--leaf">
-                <BerryIcon name="people" size={120} />
-              </div>
-            </div>
+          <div className="rs-arch rs-arch--reveal rs-mat--leaf" data-phone-hide="" aria-hidden="true">
+            <span className="be-arch-emblem" aria-hidden="true">
+              <BerryIcon name="people" size={120} />
+            </span>
           </div>
         </div>
       </section>
@@ -388,7 +384,7 @@ export default function HowToHireGuidePage() {
             </div>
           </div>
           <div className="hh-salary__mat" data-phone-hide="" aria-hidden="true">
-            <BerryIcon name="salary-benchmark" size={120} />
+            <BerryIcon name="salary-benchmark" size={72} />
           </div>
         </div>
       </section>

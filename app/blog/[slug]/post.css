@@ -5,9 +5,10 @@
  * the prose, the end matter). This file loads after it and restyles the
  * post page only, every rule scoped to .bp-post:
  *
- * - a cream hero: the title in Young Serif, the standfirst, the facts, the
- *   byline, and the lead picture in an arch on a blush mat with its caption
- *   under it (a post without a picture shows its icon there);
+ * - a cream hero in the site's hero pattern: the title in Young Serif, the
+ *   standfirst, the facts and the byline held in to the bands' left edge,
+ *   and the lead picture in an arch on a blush mat with its caption under it
+ *   (a post without a picture shows its icon there);
  * - the article on a white reading band at about 70 characters a line, the
  *   contents list beside it marking the section in view with a blush tint;
  * - the furniture the renderer emits: lists, numbered steps, pull quotes as
@@ -26,8 +27,8 @@
  *
  * Motion (Motion Library, ported to static CSS): hero-chips-row on the hero
  * facts as the page loads, each a touch after the one before;
- * buttons-underline-thicken on the article's links; tiles-frame-morph on the
- * Read Next pictures. Each has a reduced-motion off switch and a print rule.
+ * tiles-frame-morph on the Read Next pictures. Each has a reduced-motion off
+ * switch and a print rule.
  */
 
 /* ── Tokens: editorial.css reads these, so its rules take the palette ──── */
@@ -59,46 +60,61 @@
 }
 
 /* ── Hero (cream) ─────────────────────────────────────────────────────── */
+/* The site's hero pattern: a row as wide as --be-hero-max, the breadcrumb
+   and the words held in from its left edge by --be-hero-inset (so they line
+   up with the reading band below), the arch at the right edge. When the row
+   runs out of room the arch drops under the words, and the words keep the
+   whole width. */
 .bp-post .ed-hero {
-    max-width: calc(var(--be-band-max) + 2 * var(--be-band-gutter));
-    padding: clamp(20px, 2.4vw, 36px) var(--be-band-gutter) var(--be-band-pad-y);
+    max-width: calc(var(--be-hero-max) + 2 * var(--be-band-gutter));
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
     border-bottom: 0;
 }
-.bp-post .ed-breadcrumb { flex-wrap: wrap; gap: 6px 10px; margin-bottom: clamp(24px, 3vw, 44px); font-size: 14px; font-weight: 600; color: #6B4655; }
+.bp-post .ed-breadcrumb { flex-wrap: wrap; gap: 6px 10px; box-sizing: border-box; padding-left: var(--be-hero-inset); margin-bottom: clamp(20px, 2.2vw, 32px); font-size: 14px; font-weight: 600; color: #6B4655; }
 .bp-post .ed-breadcrumb a {
     border: 0;
     color: #6B4655;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    transition: color 160ms ease, text-decoration-color 160ms ease;
+    text-decoration: none;
+    transition: color 160ms ease;
 }
-.bp-post .ed-breadcrumb a:hover { color: #3A1626; text-decoration-color: #B8185F; }
+.bp-post .ed-breadcrumb a:hover { color: #B8185F; }
 .bp-post .ed-breadcrumb a:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; border-radius: 4px; }
 .bp-post .ed-breadcrumb .ed-sep { opacity: 0.55; }
 .bp-post .ed-breadcrumb > span:last-child { color: #3A1626; }
 
-.bp-post .ed-hero-grid { grid-template-columns: minmax(0, 1fr) clamp(240px, 30vw, 420px); gap: clamp(32px, 5vw, 88px); align-items: center; }
+.bp-post .ed-hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
+}
+.bp-post .ed-hero-main {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
+}
 .bp-post .ed-title {
-    margin: 0 0 clamp(18px, 2vw, 28px);
+    max-width: 13em;
+    margin: 0 0 clamp(20px, 1.8vw, 28px);
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(34px, 3.6vw + 14px, 72px);
+    font-size: var(--be-hero-h1);
     line-height: 1.04;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .bp-post .ed-title em { font-style: normal; color: #B8185F; }
 .bp-post .ed-deck {
-    max-width: 58ch;
-    margin: 0 0 clamp(24px, 2.6vw, 36px);
+    max-width: 600px;
+    margin: 0 0 clamp(28px, 2.6vw, 40px);
     font-family: var(--sans);
     font-style: normal;
     font-weight: 400;
-    font-size: clamp(18px, 0.6vw + 14px, 22px);
-    line-height: 1.5;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 
@@ -119,27 +135,35 @@
     from { opacity: 0; transform: translateY(12px) scale(0.92); }
 }
 
-/* The lead picture: an arch on a blush mat, its caption under it. Shown
-   from 761 pixels up (editorial.css hid it at 900 and narrower). */
-.bp-post .ed-hero-side { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+/* The lead picture: the hero's one arch, four by five, a half circle on top
+   and small corners below, on a blush mat, its caption under it. Shown from
+   761 pixels up (editorial.css hid it at 900 and narrower). A post with no
+   picture shows its icon in the shared .be-arch-emblem (app/globals.css),
+   which centres it on two white rings; nothing here sizes or places it. */
+.bp-post .ed-hero-side { flex: 0 0 auto; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .bp-post .bp-hero-pic { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 .bp-post .ed-hero-photo {
-    flex: none;
-    width: 100%;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
     min-height: 0;
-    aspect-ratio: 6 / 5;
+    aspect-ratio: 4 / 5;
     border: 0;
-    border-radius: 50% 50% 28px 28px / 60% 60% 28px 28px;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FBE3EC;
 }
 .bp-post .ed-hero-photo::after { display: none; }
-.bp-post .bp-photo-mat { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; --bi-wash: #FFFFFF; }
 /* Square category art in an arch, this one or Read Next's first (page.tsx,
-   ArchArt): shown whole at the arch's height on the art's own ground, its
-   sides fading into that ground, as on the blog index's lead (.bl-pic-art).
-   Cropped to the arch's width instead, it lost a twelfth at top and bottom,
-   and the round top then took its upper corners. The :is() outranks the
-   cover rule of Read Next's pictures below. */
+   ArchArt): shown whole on the art's own ground, its sides fading into that
+   ground, as on the blog index's lead (.bl-pic-art). In Read Next's wide
+   arch it stands at the arch's height; in the hero's tall arch the square
+   is capped at the arch's width and stands on the arch's floor, the ground
+   filling the dome above it. Cropped to fill instead, it lost a twelfth at
+   top and bottom, and the round top then took its upper corners. The :is()
+   outranks the cover rule of Read Next's pictures below. */
 .bp-post .bp-pic-art {
     position: absolute;
     top: 0;
@@ -152,6 +176,7 @@
     mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 .bp-post :is(.ed-hero-photo, .ed-next-card-img) .bp-pic-art img { object-fit: contain; }
+.bp-post .ed-hero-photo .bp-pic-art img { object-position: 50% 100%; }
 .bp-post .ed-hero-photo-caption {
     position: static;
     flex-direction: row;
@@ -333,16 +358,17 @@
     color: #B8185F;
 }
 
-/* buttons-underline-thicken: a link's berry line grows heavier and closer. */
+/* A link in the article: no underline; berry and semibold set it apart from
+   the words around it, and it deepens as it is pointed at. (2026-12-09: the
+   berry underline was dropped, nothing on the site is underlined.) */
 .bp-post .editorial-prose a {
-    color: #3A1626;
-    text-decoration-color: #B8185F;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    transition: color 180ms ease, text-decoration-thickness 180ms ease, text-underline-offset 180ms ease;
+    color: #B8185F;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 180ms ease;
 }
 .bp-post .editorial-prose a:hover,
-.bp-post .editorial-prose a:focus-visible { color: #B8185F; text-decoration-thickness: 4px; text-underline-offset: 2px; }
+.bp-post .editorial-prose a:focus-visible { color: #9C134F; }
 .bp-post .editorial-prose a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 /* A bare web address (lib/blog.ts marks it .ed-url) breaks between its parts,
    after "//", "/" or "." (letWebAddressesBreak puts a <wbr> there), never
@@ -422,7 +448,7 @@
 .bp-post .editorial-prose .stat { padding: 22px 22px 20px; border-radius: 24px; background: #FFF8F2; }
 .bp-post .editorial-prose .stat:nth-child(3n + 2) { background: #FBE3EC; }
 .bp-post .editorial-prose .stat:nth-child(3n) { background: #DCEFE3; }
-.bp-post .editorial-prose .stat-num { font-family: var(--font-heading); font-size: clamp(36px, 1.6vw + 22px, 46px); color: #3A1626; }
+.bp-post .editorial-prose .stat-num { font-family: var(--font-heading); font-size: clamp(26px, 1vw + 16px, 32px); color: #3A1626; }
 .bp-post .editorial-prose .stat-num em { font-style: normal; color: #B8185F; }
 .bp-post .editorial-prose .stat:nth-child(3n) .stat-num em { color: #23704E; }
 .bp-post .editorial-prose .stat-label { font-size: 14px; color: #4E3440; }
@@ -514,13 +540,16 @@
 .bp-post .ed-kt-list { gap: 10px; margin: 0; }
 .bp-post .ed-kt-list li { margin: 0; padding-left: 26px; font-size: 16px; line-height: 1.5; color: #3A1626; }
 .bp-post .ed-kt-list li::before { top: calc(0.75em - 3px); }
+/* Each entry is a link and nothing else, so no line under it: ink at
+   semibold, berry as it is pointed at. */
 .bp-post .ed-kt-list li a {
-    border-bottom: 1px solid #EADBD3;
+    border: 0;
     color: #3A1626;
+    font-weight: 600;
     text-decoration: none;
-    transition: color 160ms ease, border-color 160ms ease;
+    transition: color 160ms ease;
 }
-.bp-post .ed-kt-list li a:hover { border-bottom-color: #B8185F; color: #B8185F; }
+.bp-post .ed-kt-list li a:hover { color: #B8185F; }
 
 /* ── The end matter ───────────────────────────────────────────────────── */
 .bp-post .ed-share { flex-wrap: wrap; gap: 14px; margin: 28px 0 0; padding: 18px 0; border-top: 1px solid #EADBD3; border-bottom: 1px solid #EADBD3; }
@@ -606,9 +635,9 @@
 .bp-post .ed-read-next-title {
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -661,7 +690,7 @@
     border-radius: 50% 50% 28px 28px / 60% 60% 28px 28px;
     transition: border-radius 300ms cubic-bezier(0.65, 0, 0.35, 1);
 }
-.bp-post .ed-next-card-featured .ed-next-card-title { font-size: clamp(26px, 1.4vw + 16px, 38px); }
+.bp-post .ed-next-card-featured .ed-next-card-title { font-size: clamp(23px, 0.9vw + 15px, 30px); }
 
 .bp-post .ed-next-card:not(.ed-next-card-featured) {
     grid-column: 2;
@@ -739,7 +768,7 @@
 .bp-post .ed-jobs-cta-text {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: clamp(26px, 1.6vw + 18px, 42px);
+    font-size: clamp(24px, 1vw + 18px, 34px);
     line-height: 1.15;
     color: #FFF8F2;
     text-wrap: balance;
@@ -764,22 +793,28 @@
 .bp-post .ed-jobs-cta-link:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; }
 
 /* ── Narrower screens ─────────────────────────────────────────────────── */
+/* The arch drops under the words when the row runs out of room: centred. */
+@media (max-width: 1023px) {
+    .bp-post .ed-hero-side { margin: 0 auto; }
+}
 @media (max-width: 900px) {
     .bp-post .ed-read-next-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .bp-post .ed-next-card-featured { grid-row: auto; margin-bottom: 12px; }
     .bp-post .ed-next-card:not(.ed-next-card-featured) { grid-column: 1; }
     .bp-post .ed-next-card-featured:only-child { display: flex; margin-bottom: 0; }
     .bp-post .ed-next-card-featured:only-child .ed-next-card-img { margin-bottom: 22px; }
-    /* Two facts a row: from 761 to 900 pixels the words column beside the
-       arch holds three of the four, and the fourth sat alone under them. */
+    /* Two facts a row: from 761 to 900 pixels a row holds three of the four,
+       and the fourth sat alone under them. */
     .bp-post .ed-hero-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
 }
 
-/* A phone: one column. The arch is left out (data-phone-hide), so the hero
-   is one column at the same width and the side shows only a video button. */
+/* A phone: one column. The arch is left out (data-phone-hide), so the words
+   take the whole row and the side shows only a video button, under them at
+   their left edge. */
 @media (max-width: 760px) {
-    .bp-post .ed-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-    .bp-post .ed-hero-side { align-items: flex-start; }
+    .bp-post .ed-hero-grid { gap: 22px; }
+    .bp-post .ed-hero-main { flex-basis: 100%; }
+    .bp-post .ed-hero-side { flex-basis: 100%; margin: 0; align-items: flex-start; }
     .bp-post .ed-hero-side:not(:has(.ed-video-play-btn)) { display: none; }
     /* Words in a cell stay whole (break-word, from .editorial-prose, breaks
        only a word wider than its column). "anywhere" let a table of two

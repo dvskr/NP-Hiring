@@ -667,12 +667,14 @@ export default async function CompanyPage({ params }: Props) {
             <style>{PROFILE_CSS}</style>
 
             <div className="cpf" style={{ backgroundColor: 'var(--be-cream)' }}>
-                {/* Hero: cream, the employer's mark, name and trust marks left,
-                    the hospital scene in a blush arch beside two palette
-                    shapes. */}
+                {/* Hero: cream, the employer's mark, name and trust marks on
+                    the left and one blush arch on the right that holds the
+                    hospital scene. The petal, the round and the dot beside
+                    the arch were dropped (2026-12-09), so the words get the
+                    room. */}
                 <section className="cpf-hero">
-                    <div className="cpf-in cpf-hero__in">
-                        <div>
+                    <div className="cpf-hero__in">
+                        <div className="cpf-hero__copy">
                             {/* Logo */}
                             <div
                                 className={company.logoUrl ? 'cpf-mark cpf-mark--logo' : 'cpf-mark'}
@@ -777,22 +779,21 @@ export default async function CompanyPage({ params }: Props) {
                                 </p>
                             )}
                         </div>
-                        <div className="cpf-wall" aria-hidden="true" data-phone-hide="">
-                            <div className="cpf-wall__mat">
-                                <div className="cpf-wall__arch">
-                                    <Image
-                                        src="/images/berry/scenes/hospital.webp"
-                                        alt=""
-                                        fill
-                                        priority
-                                        sizes="(max-width: 760px) 1px, (max-width: 1023px) 32vw, 420px"
-                                    />
-                                </div>
-                            </div>
-                            <div className="cpf-wall__side">
-                                <span className="cpf-wall__leaf"><BerryIcon name="briefcase" size={64} /></span>
-                                <span className="cpf-wall__apricot"><BerryIcon name="pin" size={64} /></span>
-                                <span className="cpf-wall__dot" />
+                        {/* The scene is drawn whole, at most 441 pixels wide
+                            (92% of a 480 pixel arch); every size hint is at or
+                            above the width it paints at, so the browser never
+                            fetches a smaller copy. A phone never shows the
+                            arch and gets the smallest copy. */}
+                        <div className="cpf-arch" aria-hidden="true" data-phone-hide="">
+                            <div className="cpf-arch__pic">
+                                <Image
+                                    src="/images/berry/scenes/hospital.webp"
+                                    alt=""
+                                    fill
+                                    priority
+                                    sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+                                    quality={90}
+                                />
                             </div>
                         </div>
                     </div>
@@ -1050,7 +1051,7 @@ export default async function CompanyPage({ params }: Props) {
                                     verified against the NCSBN roster.
                                 </p>
                                 <div className="cpf-rules__stage" aria-hidden="true" data-phone-hide="">
-                                    <span className="cpf-rules__round"><BerryIcon name="license-by-state" size={120} /></span>
+                                    <span className="cpf-rules__round"><BerryIcon name="license-by-state" size={72} /></span>
                                     <span className="cpf-rules__blush"><BerryIcon name="pin" size={64} /></span>
                                     <span className="cpf-rules__dot" />
                                 </div>
@@ -1101,7 +1102,7 @@ export default async function CompanyPage({ params }: Props) {
                                 <em>Open</em> Positions ({activeJobCount})
                             </h2>
                             <div className="cpf-pos__stage" aria-hidden="true" data-phone-hide="">
-                                <span className="cpf-pos__round"><BerryIcon name="briefcase" size={120} /></span>
+                                <span className="cpf-pos__round"><BerryIcon name="briefcase" size={72} /></span>
                                 <span className="cpf-pos__apricot"><BerryIcon name="stethoscope" size={64} /></span>
                                 <span className="cpf-pos__dot" />
                             </div>
@@ -1200,7 +1201,7 @@ export default async function CompanyPage({ params }: Props) {
                                     {companyName} Hiring <em>Questions</em>
                                 </h2>
                                 <span className="cpf-faq__bubble" aria-hidden="true" data-phone-hide="">
-                                    <BerryIcon name="question" size={120} />
+                                    <BerryIcon name="question" size={72} />
                                 </span>
                             </InViewClass>
                             <div className="cpf-faq__list">

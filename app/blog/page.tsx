@@ -110,6 +110,12 @@ export async function generateMetadata({
    an expecting mother, lifted off its painted ground so it can stand in an
    arch. Decorative (empty alt): the heading says what the page is. */
 const MASTHEAD_PICTURE_SRC = '/images/berry/scenes/midwifery.webp';
+/* The arch is --be-arch-w wide (300 to 480 pixels) and shows the square
+   scene whole at that width. Each hint is at or above the width it is drawn
+   at, so the browser never fetches a copy smaller than it paints; quality 90
+   keeps the washes and pen lines crisp. A phone leaves the arch out, and the
+   1 pixel hint sends it the smallest copy. */
+const MASTHEAD_PICTURE_SIZES = '(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
 
 /* Beside the licensure guides: the lifted map of the states in a circle. */
 const LICENSURE_PICTURE_SRC = '/images/berry/scenes/us-map.webp';
@@ -427,7 +433,7 @@ function BrowseMoreBand() {
                     {BROWSE_LINKS.map((item) => (
                         <Link key={item.href} href={item.href} className={`bl-tile bl-tile--${item.tone}`}>
                             <span className="bl-tile-mat" aria-hidden="true">
-                                <BerryIcon name={item.icon} size={item.tone === 'wide' ? 88 : 56} />
+                                <BerryIcon name={item.icon} size={item.tone === 'wide' ? 64 : 56} />
                             </span>
                             <div className="bl-tile-text">
                                 <h3 className="bl-tile-title">{item.title}</h3>
@@ -572,44 +578,37 @@ export default async function BlogIndexPage({
                 }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }}
             />
 
-            {/* Masthead (cream): the heading with a hand drawn line under its
-                last word, three facts, the arch, and the category bar. */}
+            {/* Masthead (cream): the heading and three facts beside the arch,
+                then the category bar. (2026-12-09: the hand drawn line under
+                the last word, the round icon window and the dot beside the
+                arch were dropped so the words get the room.) */}
             <section className="bl-hero" aria-labelledby="bl-title">
                 <div className="bl-hero-inner">
-                    <h1 id="bl-title" className="bl-h1">
-                        {NP} Career{' '}
-                        <em>
-                            Articles
-                            <svg className="bl-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
-                                <path d="M5 11 C 38 3, 66 16, 102 9 S 160 3, 195 8" pathLength="1" />
-                            </svg>
-                        </em>
-                    </h1>
+                    <div className="bl-hero-split">
+                        <div className="bl-hero-copy">
+                            <h1 id="bl-title" className="bl-h1">
+                                {NP} Career{' '}
+                                <em>Articles</em>
+                            </h1>
 
-                    <ul className="bl-facts">
-                        {facts.map((fact) => (
-                            <li key={fact.label} className="bl-fact">
-                                <span className={`bl-fact-mat bl-mat--${fact.mat}`} aria-hidden="true">
-                                    <BerryIcon name={fact.icon} size={40} />
-                                </span>
-                                <span className="bl-fact-value">{fact.value}</span>
-                                <span className="bl-fact-label">{fact.label}</span>
-                            </li>
-                        ))}
-                    </ul>
-
-                    {/* Decorative on a phone (760 pixels and narrower): not shown
-                        there, and the 1 pixel size hint sends a phone the
-                        smallest copy. */}
-                    <div className="bl-hero-wall" data-phone-hide="">
-                        <div className="bl-arch">
-                            <Image src={MASTHEAD_PICTURE_SRC} alt="" fill priority sizes="(max-width: 760px) 1px, 370px" />
+                            <ul className="bl-facts">
+                                {facts.map((fact) => (
+                                    <li key={fact.label} className="bl-fact">
+                                        <span className={`bl-fact-mat bl-mat--${fact.mat}`} aria-hidden="true">
+                                            <BerryIcon name={fact.icon} size={40} />
+                                        </span>
+                                        <span className="bl-fact-value">{fact.value}</span>
+                                        <span className="bl-fact-label">{fact.label}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                        <div className="bl-wall-side" aria-hidden="true">
-                            <span className="bl-round">
-                                <BerryIcon name="bookmark" size={64} />
-                            </span>
-                            <span className="bl-dot" />
+
+                        {/* Decorative on a phone (760 pixels and narrower): not
+                            shown there, and the 1 pixel size hint sends a phone
+                            the smallest copy. */}
+                        <div className="bl-arch" data-phone-hide="">
+                            <Image src={MASTHEAD_PICTURE_SRC} alt="" fill priority sizes={MASTHEAD_PICTURE_SIZES} quality={90} />
                         </div>
                     </div>
 

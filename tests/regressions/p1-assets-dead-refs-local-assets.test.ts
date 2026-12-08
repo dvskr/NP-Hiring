@@ -88,7 +88,11 @@ describe('P1 #1: dead Supabase asset refs stay purged', () => {
   it('/about renders only local illustration files that exist', () => {
     const content = fs.readFileSync(path.join(ROOT, 'app/about/AboutClient.tsx'), 'utf8');
     const srcs = [...content.matchAll(/src="(\/images\/[^"]+)"/g)].map(m => m[1]);
-    expect(srcs.length, 'expected the six diorama slots to use local images').toBeGreaterThanOrEqual(6);
+    // 2026-12-09: the hero keeps one picture (its arch) and the four setting
+    // tiles show words only, so three pictures remain: the hero arch and the
+    // two picture cards.
+    expect(srcs.length, 'expected the hero arch and the two picture cards to use local images').toBeGreaterThanOrEqual(3);
+    expect(srcs, 'the hero arch draws the new graduate scene').toContain('/images/how-it-works/seeker-step4-v2.webp');
     const missing = srcs.filter(src => !fs.existsSync(path.join(ROOT, 'public', src)));
     expect(missing, '/about references local images that do not exist').toEqual([]);
   });

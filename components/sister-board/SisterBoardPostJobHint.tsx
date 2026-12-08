@@ -36,7 +36,7 @@ export default function SisterBoardPostJobHint({ specialty }: SisterBoardPostJob
             <SisterBoardLink
                 href={sisterBoardUrl('employers', 'postJob')}
                 label={postJob.action}
-                style={{ fontWeight: 700, color: '#7A1C2B', textDecoration: 'underline' }}
+                style={{ fontWeight: 700, color: '#7A1C2B' }}
             >
                 {postJob.action} →
             </SisterBoardLink>

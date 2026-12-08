@@ -6,37 +6,52 @@
  * comparison-shared.tsx.
  */
 export const COMPARE_CSS = `
+/* Every band after the hero keeps its words in the reading box. */
 .cmp-in { max-width: var(--be-band-max); margin: 0 auto; }
 .cmp-h2 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .cmp-h2 em { font-style: normal; color: #B8185F; }
 
-/* Hero: cream, the heading beside a wall of drawings. */
+/* Hero: cream, the words beside one arch that holds the page's drawing.
+   The words keep the bands' left edge (--be-hero-inset); only the arch
+   reaches out on a wide screen. (2026-12-09: the round window, leaf and
+   dot beside the arch were dropped so the words get the room.) */
 .cmp-hero {
     background: #FFF8F2;
-    padding: clamp(36px, 4.6vw, 76px) var(--be-band-gutter) clamp(52px, 5.6vw, 96px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
+    overflow-x: clip;
 }
 .cmp-hero__in {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-    gap: clamp(28px, 4vw, 72px);
+    max-width: var(--be-hero-max);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: 40px clamp(40px, 5vw, 88px);
+}
+.cmp-hero__copy {
+    flex: 1 1 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-left: var(--be-hero-inset);
 }
 .cmp-h1 {
     margin: 0;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(44px, 5.4vw, 92px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
@@ -45,56 +60,27 @@ export const COMPARE_CSS = `
     display: flex;
     align-items: center;
     gap: 14px;
-    max-width: 640px;
-    margin: clamp(22px, 2.4vw, 34px) 0 0;
-    font-size: 17px;
+    max-width: 600px;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    font-size: var(--be-hero-lede);
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.65;
     color: #4E3440;
 }
 .cmp-checked .bi { flex: none; }
-.cmp-wall {
-    justify-self: end;
-    width: min(100%, 460px);
-    aspect-ratio: 1 / 1.05;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1.2vw, 16px);
-}
-.cmp-wall > span { display: grid; place-items: center; }
-.cmp-wall .bi { height: auto; }
-.cmp-wall__arch {
-    grid-area: 1 / 1 / 4 / 3;
+/* The arch: the hero's one picture. Four by five, a half circle on top and
+   small corners below. The drawing sits centred on two white rings: the
+   shared .be-arch-emblem in app/globals.css places, sizes and washes it. */
+.cmp-arch {
+    position: relative;
     overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: var(--be-arch-w);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 30px 30px / 40% 40% 30px 30px;
     background: #FFDCC6;
-    border-radius: 50% 50% 30px 30px / 32% 32% 30px 30px;
-    --bi-wash: #FFFFFF;
-}
-.cmp-wall__arch .bi { width: 66%; }
-.cmp-wall__round {
-    grid-area: 1 / 3 / 2 / 4;
-    align-self: center;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #FBE3EC;
-    --bi-wash: #FFFFFF;
-}
-.cmp-wall__round .bi { width: 64%; }
-.cmp-wall__leaf {
-    grid-area: 2 / 3 / 3 / 4;
-    border-radius: 100% 30px 30px 30px;
-    background: #DCEFE3;
-    --bi-wash: #FFFFFF;
-}
-.cmp-wall__leaf .bi { width: 60%; }
-.cmp-wall__dot {
-    grid-area: 3 / 3 / 4 / 4;
-    place-self: center;
-    width: 44%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #B8185F;
 }
 
 /* Intro: one editorial column under a drop cap. */
@@ -105,17 +91,19 @@ export const COMPARE_CSS = `
     gap: clamp(28px, 5vw, 96px);
     align-items: start;
 }
+/* The mat and its drawing are kept small (2026-12-09): the icon is 64
+   pixels on a 112 pixel round. */
 .cmp-intro__mat {
     display: grid;
     place-items: center;
     justify-self: end;
-    width: clamp(150px, 15vw, 230px);
+    width: 112px;
     aspect-ratio: 1;
     border-radius: 50%;
     background: #FBE3EC;
     --bi-wash: #FFFFFF;
 }
-.cmp-intro__mat .bi { width: 58%; height: auto; }
+.cmp-intro__mat .bi { width: 57%; height: auto; }
 .cmp-intro__text { max-width: 780px; }
 .cmp-intro__text p {
     margin: 0 0 1.1em;
@@ -147,13 +135,13 @@ export const COMPARE_CSS = `
     display: grid;
     place-items: center;
     margin-top: clamp(24px, 3vw, 40px);
-    width: clamp(132px, 12vw, 180px);
+    width: 112px;
     aspect-ratio: 1;
     border-radius: 50% 50% 50% 12%;
     background: #FFFFFF;
     --bi-wash: #DCEFE3;
 }
-.cmp-well__mat .bi { width: 60%; height: auto; }
+.cmp-well__mat .bi { width: 57%; height: auto; }
 .cmp-checks {
     list-style: none;
     margin: 0;
@@ -168,6 +156,8 @@ export const COMPARE_CSS = `
 .cmp-tick { flex: none; width: 34px; height: 34px; }
 .cmp-tick circle { fill: #23704E; }
 .cmp-tick path { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* A source link is told apart by its berry and its weight, with no
+   underline (owner, 2026-12-09). */
 .cmp-src {
     display: inline-flex;
     align-items: center;
@@ -175,11 +165,8 @@ export const COMPARE_CSS = `
     color: #B8185F;
     font-weight: 700;
     white-space: nowrap;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
 }
-.cmp-src:hover { color: #9C134F; text-decoration-thickness: 2px; }
+.cmp-src:hover { color: #9C134F; }
 .cmp-src:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 
 /* Side by side: a ruled sheet; on a phone each row is a short stack. */
@@ -274,18 +261,17 @@ export const COMPARE_CSS = `
     color: #FFF8F2;
 }
 .cmp-diff__list p { margin: 0; font-size: 17px; line-height: 1.6; color: #FFF8F2; }
+/* No underline: the link is told apart from the cream sentence by its
+   apricot, its weight and its arrow. */
 .cmp-live {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #FFF8F2;
+    color: #FFDCC6;
     font-weight: 700;
     white-space: nowrap;
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 3px;
 }
-.cmp-live:hover { color: #FFDCC6; }
+.cmp-live:hover { color: #FFF8F2; }
 .cmp-live:focus-visible { outline: 3px solid #FFF8F2; outline-offset: 3px; border-radius: 4px; }
 
 /* The two better choices: a staggered pair on apricot. */
@@ -351,13 +337,13 @@ export const COMPARE_CSS = `
     display: grid;
     place-items: center;
     margin-top: 28px;
-    width: 128px;
+    width: 96px;
     aspect-ratio: 1;
     border-radius: 50% 50% 50% 12%;
     background: #DCEFE3;
     --bi-wash: #FFFFFF;
 }
-.cmp-method__mat .bi { width: 62%; height: auto; }
+.cmp-method__mat .bi { width: 58%; height: auto; }
 .cmp-pages { list-style: none; margin: 0; padding: 0; }
 .cmp-pages li + li { border-top: 1px solid #EADBD3; }
 .cmp-page {
@@ -403,7 +389,7 @@ export const COMPARE_CSS = `
 .cmp-page:focus-visible .cmp-page__circle { background: #B8185F; color: #FFFFFF; transform: rotate(45deg); }
 .cmp-fine { margin: 24px 0 0; font-size: 15.5px; line-height: 1.65; color: #4E3440; }
 .cmp-fine + .cmp-fine { margin-top: 12px; }
-.cmp-fine a { color: #B8185F; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.cmp-fine a { color: #B8185F; font-weight: 700; overflow-wrap: anywhere; }
 .cmp-fine a:hover { color: #9C134F; }
 .cmp-fine a:focus-visible { outline: 3px solid #B8185F; outline-offset: 2px; border-radius: 4px; }
 
@@ -455,43 +441,35 @@ export const COMPARE_CSS = `
 .cmp-quiet:hover { border-color: #B8185F; color: #9C134F; transform: translateY(-2px); }
 .cmp-quiet:active { transform: translateY(1px); }
 .cmp-quiet:focus-visible { outline: 3px solid #B8185F; outline-offset: 3px; }
+/* The small wall is 240 pixels wide (2026-12-09, was 340), and each
+   drawing shows at its own size: 72 in the arch, 64 and 56 in the two
+   small shapes. */
 .cmp-cta__art {
     justify-self: end;
-    width: min(100%, 340px);
+    width: min(100%, 240px);
     aspect-ratio: 1.2;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
 }
 .cmp-cta__art > span { display: grid; place-items: center; }
-.cmp-cta__art .bi { height: auto; }
 .cmp-cta__arch {
     grid-area: 1 / 1 / 3 / 2;
     background: #FFDCC6;
-    border-radius: 50% 50% 26px 26px / 34% 34% 26px 26px;
+    border-radius: 50% 50% 22px 22px / 34% 34% 22px 22px;
     --bi-wash: #FFFFFF;
 }
-.cmp-cta__arch .bi { width: 70%; }
 .cmp-cta__round { aspect-ratio: 1; align-self: center; border-radius: 50%; background: #FFFFFF; }
-.cmp-cta__round .bi { width: 66%; }
-.cmp-cta__leaf { border-radius: 100% 26px 26px 26px; background: #DCEFE3; --bi-wash: #FFFFFF; }
-.cmp-cta__leaf .bi { width: 60%; }
+.cmp-cta__leaf { border-radius: 100% 22px 22px 22px; background: #DCEFE3; --bi-wash: #FFFFFF; }
 
-/* Motion: screen only, never for reduced motion, and a waiting state only with script. */
+/* Motion: screen only, never for reduced motion, and a waiting state only with script.
+   The hero's drawing rises into the middle of its rings; the rings stay still. */
 @media screen and (prefers-reduced-motion: no-preference) {
-    .cmp-wall__arch .bi { animation: cmp-arch-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
-    .cmp-wall__round, .cmp-wall__leaf, .cmp-wall__dot { animation: cmp-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-    .cmp-wall__round { animation-delay: 0.3s; }
-    .cmp-wall__leaf { animation-delay: 0.42s; }
-    .cmp-wall__dot { animation-delay: 0.54s; }
+    .cmp-arch .be-arch-emblem .bi { animation: cmp-arch-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
 }
 @keyframes cmp-arch-rise {
     from { opacity: 0; transform: translateY(34%); }
-    to { opacity: 1; transform: none; }
-}
-@keyframes cmp-pop {
-    from { opacity: 0; transform: translateY(12px) scale(0.6); }
     to { opacity: 1; transform: none; }
 }
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -553,19 +531,21 @@ export const COMPARE_CSS = `
 }
 
 @media (max-width: 1023px) {
-    .cmp-hero__in, .cmp-cta__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+    /* Under the words, the arch stands centred. */
+    .cmp-arch { margin: 0 auto; }
+    .cmp-cta__in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
     .cmp-intro__in { grid-template-columns: minmax(0, 1fr); }
-    .cmp-intro__mat { justify-self: start; width: 120px; }
+    .cmp-intro__mat { justify-self: start; width: 96px; }
     .cmp-well__in, .cmp-side__head, .cmp-method__in { grid-template-columns: minmax(0, 1fr); }
     .cmp-well__head, .cmp-method__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 24px; align-items: start; }
     .cmp-well__head .cmp-h2, .cmp-method__head .cmp-h2 { grid-column: 1; }
-    .cmp-well__mat, .cmp-method__mat { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; width: 112px; }
+    .cmp-well__mat, .cmp-method__mat { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; width: 96px; }
     .cmp-method__lede { grid-column: 1; }
     .cmp-diff__list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-    .cmp-hero__in, .cmp-cta__in, .cmp-guide__in { grid-template-columns: minmax(0, 1fr); }
-    .cmp-well__mat, .cmp-method__mat { width: 84px; }
+    .cmp-cta__in, .cmp-guide__in { grid-template-columns: minmax(0, 1fr); }
+    .cmp-well__mat, .cmp-method__mat { width: 80px; }
     .cmp-guide__col--us { margin-top: 0; }
     .cmp-checks { padding: 4px 18px; border-radius: 26px; }
     .cmp-stone { width: 46px; height: 46px; font-size: 22px; }

@@ -27,13 +27,15 @@
  * ended. The page re-renders hourly so the label switches without a deploy.
  *
  * Berry Editorial (2026-12-08): the hero on cream with the job description
- * drawing in an arch and a pen line drawn under "Description"; the duties
- * on white; the nine sections as one numbered sheet on blush; the title
- * formula on white; the five mistakes on cream; the template call to
+ * drawing on two white rings in one arch and "Description" in berry; the
+ * duties on white; the nine sections as one numbered sheet on blush; the
+ * title formula on white; the five mistakes on cream; the template call to
  * action as the page's one berry band; the questions on white; related
  * reading as arrow rows on blush. Shared parts in ../resources.css, the
- * page's own in ./jd-guide.css. The duties heading carries no coloured
- * word: tests/seo/jd-trio-recruiters-faq-2026-12.test.ts pins its text.
+ * page's own in ./jd-guide.css. The duties heading carries no coloured word:
+ * tests/seo/jd-trio-recruiters-faq-2026-12.test.ts pins its text.
+ * (2026-12-09: the round and half round beside the arch and the pen line
+ * under "Description" were dropped so the words get the room.)
  */
 import { brand } from '@/config/brand';
 import { indefiniteArticle } from '@/lib/display-text';
@@ -254,47 +256,34 @@ export default function JobDescriptionGuidePage() {
         }}
       />
 
-      {/* 1. Hero, cream: the words beside a wall of drawings on mats; a pen
-          line draws itself under "Description" (hero-squiggle-draw). */}
+      {/* 1. Hero, cream: the trail, then the words beside one arch. */}
       <section className="rs-hero" aria-labelledby="jg-heading">
-        <div className="rs-col">
-          <div className="rs-crumbs">
-            <Breadcrumbs
-              items={[
-                { label: 'Home', href: '/' },
-                { label: 'For Employers', href: '/for-employers' },
-                { label: 'Resources', href: '/for-employers/resources' },
-                { label: 'Job Description Guide' },
-              ]}
-            />
+        <div className="rs-col rs-crumbs">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'For Employers', href: '/for-employers' },
+              { label: 'Resources', href: '/for-employers/resources' },
+              { label: 'Job Description Guide' },
+            ]}
+          />
+        </div>
+        <div className="rs-hero__in">
+          <div className="rs-hero__words">
+            <h1 id="jg-heading" className="rs-h1">
+              Writing {NICHE_ARTICLE} {brand.niche.short} Job <em>Description</em>
+            </h1>
+            <p className="rs-tag">
+              Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+            </p>
+            <p className="rs-hero__lede">
+              The section-by-section structure that qualified {brand.niche.descriptor}s actually respond to, and the mistakes that make them skip your posting.
+            </p>
           </div>
-          <div className="rs-hero__grid">
-            <div className="rs-hero__words">
-              <h1 id="jg-heading" className="rs-h1">
-                Writing {NICHE_ARTICLE} {brand.niche.short} Job{' '}
-                <em className="rs-squiggle-word">
-                  Description
-                  <svg className="rs-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
-                    <path pathLength={1} d="M3 12 C 30 4, 52 16, 80 9 S 130 4, 156 11 S 186 13, 197 6" />
-                  </svg>
-                </em>
-              </h1>
-              <p className="rs-tag">
-                Last reviewed: {new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
-              </p>
-              <p className="rs-hero__lede">
-                The section-by-section structure that qualified {brand.niche.descriptor}s actually respond to, and the mistakes that make them skip your posting.
-              </p>
-            </div>
-            <div className="rs-wall" data-phone-hide="" aria-hidden="true">
-              <div className="rs-wall__round rs-mat--leaf">
-                <BerryIcon name="lightbulb" size={96} />
-              </div>
-              <div className="rs-wall__half rs-mat--apricot" />
-              <div className="rs-wall__arch rs-mat--blush">
-                <BerryIcon name="job-description" size={120} />
-              </div>
-            </div>
+          <div className="rs-arch rs-mat--blush" data-phone-hide="" aria-hidden="true">
+            <span className="be-arch-emblem" aria-hidden="true">
+              <BerryIcon name="job-description" size={120} />
+            </span>
           </div>
         </div>
       </section>
@@ -434,7 +423,7 @@ export default function JobDescriptionGuidePage() {
                 <span className="jg-mistake__num" aria-hidden="true">{i + 1}</span>
                 {i === 0 ? (
                   <span className="jg-mistake__mat" aria-hidden="true">
-                    <BerryIcon name={LEAD_MISTAKE_ICON} size={80} />
+                    <BerryIcon name={LEAD_MISTAKE_ICON} size={56} />
                   </span>
                 ) : null}
                 <div className="jg-mistake__words">
@@ -467,7 +456,7 @@ export default function JobDescriptionGuidePage() {
             </div>
           </div>
           <div className="rs-cta__mark" data-phone-hide="" aria-hidden="true">
-            <BerryIcon name="checklist" size={120} />
+            <BerryIcon name="checklist" size={72} />
           </div>
         </div>
       </section>

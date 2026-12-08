@@ -98,11 +98,12 @@ const MUTED_TEXT = '#74505F';
 
 /* Berry Editorial (2026-12-08). Under the hero, three bands, each on its own
    ground with its own layout:
-     the quotes   blush      the newest quote set large across the band, the
-                             rest on white cards in columns of uneven height
+     the quotes   blush      the newest quote across the band in the heading
+                             face, the rest on white cards in columns of
+                             uneven height
      how these    leaf tint  the heading and a shield on its arch on the left,
-     are collected           the five rules as large serif lines, each led by
-                             a mark of its own, on the right
+     are collected           the five rules as serif lines, each led by a
+                             mark of its own, on the right
      post a job   apricot    the button and its note beside a briefcase
    The last band runs under the footer's rounded corners (trust-styles.ts).
 
@@ -159,21 +160,21 @@ const TESTIMONIALS_CSS = `
     gap: 18px clamp(28px, 3vw, 48px);
     align-items: start;
     margin-bottom: clamp(28px, 3vw, 44px);
-    padding: clamp(28px, 3.2vw, 52px);
+    padding: clamp(24px, 2.6vw, 40px);
     border-radius: 40px;
 }
 .tt-quote--lead > * { grid-column: 2; }
 .tt-quote--lead > .tt-lead-mat {
     grid-column: 1;
     grid-row: 1 / span 3;
-    width: clamp(96px, 9vw, 140px);
+    width: clamp(80px, 6vw, 100px);
     aspect-ratio: 1 / 1;
 }
 .tt-quote--lead blockquote {
     max-width: 44ch;
     font-family: var(--font-heading);
-    font-size: clamp(22px, 2vw, 30px);
-    line-height: 1.3;
+    font-size: clamp(18px, 1.4vw, 21px);
+    line-height: 1.4;
     letter-spacing: -0.01em;
     color: #3A1626;
 }
@@ -191,7 +192,7 @@ const TESTIMONIALS_CSS = `
     align-items: flex-start;
     gap: 32px;
 }
-.tt-policy-mat { width: clamp(150px, 14vw, 210px); margin-top: auto; }
+.tt-policy-mat { width: clamp(88px, 7vw, 112px); margin-top: auto; }
 .tt-rules { list-style: none; margin: 0; padding: 0; }
 .tt-rules > li {
     position: relative;
@@ -206,7 +207,7 @@ const TESTIMONIALS_CSS = `
     content: '';
     position: absolute;
     left: 0;
-    top: 31px;
+    top: 26px;
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -221,7 +222,7 @@ const TESTIMONIALS_CSS = `
     margin-bottom: 6px;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(22px, 1.9vw, 28px);
+    font-size: clamp(18px, 1.4vw, 21px);
     line-height: 1.2;
     letter-spacing: -0.01em;
     color: #3A1626;
@@ -235,7 +236,7 @@ const TESTIMONIALS_CSS = `
     align-items: center;
     gap: 28px clamp(28px, 4vw, 64px);
 }
-.tt-cta-mat { width: clamp(110px, 10vw, 150px); aspect-ratio: 1 / 1; }
+.tt-cta-mat { width: clamp(88px, 7vw, 112px); aspect-ratio: 1 / 1; }
 .tt-cta-copy {
     flex: 1 1 420px;
     min-width: 0;
@@ -257,7 +258,7 @@ const TESTIMONIALS_CSS = `
     }
     .tt-quote--lead > * { grid-column: 1; }
     .tt-rules > li { padding-left: 38px; }
-    .tt-rules > li::before { width: 18px; height: 18px; top: 30px; }
+    .tt-rules > li::before { width: 18px; height: 18px; top: 27px; }
     .tt-cta-copy > .tr-btn { width: 100%; }
 }
 `;
@@ -294,9 +295,6 @@ export default async function TestimonialsPage() {
                     alt: 'Watercolour of a smiling clinician at her desk with a laptop and papers',
                 }}
                 arch="leaftint"
-                round={{ ground: 'blush', icon: <BerryIcon name="message" size={120} /> }}
-                dot="berry"
-                petal="apricot"
             >
                 <p className="trh-lede">
                     Every testimonial below was written by an employer with a real posting account on{' '}
@@ -312,7 +310,7 @@ export default async function TestimonialsPage() {
                             {index === 0 && (
                                 // Decorative: left out on a phone (760 pixels and narrower).
                                 <div className="tr-mat tr-g-blush tt-lead-mat" data-phone-hide="">
-                                    <BerryIcon name="message" size={96} />
+                                    <BerryIcon name="message" size={64} />
                                 </div>
                             )}
                             {t.rating !== null && <RatingStars rating={t.rating} />}
@@ -348,7 +346,7 @@ export default async function TestimonialsPage() {
                         </h2>
                         {/* Decorative: left out on a phone (760 pixels and narrower). */}
                         <div className="tr-mat tr-mat--arch tr-g-white tt-policy-mat tr-fade" data-phone-hide="">
-                            <BerryIcon name="shield" size={120} />
+                            <BerryIcon name="shield" size={72} />
                         </div>
                     </div>
                     <div>
@@ -394,7 +392,7 @@ export default async function TestimonialsPage() {
                 <div className="tr-in tt-cta">
                     {/* Decorative: left out on a phone (760 pixels and narrower). */}
                     <div className="tr-mat tr-g-white tt-cta-mat tr-fade" data-phone-hide="">
-                        <BerryIcon name="briefcase" size={96} />
+                        <BerryIcon name="briefcase" size={64} />
                     </div>
                     <div className="tt-cta-copy">
                         <Link href="/post-job" className="tr-btn">

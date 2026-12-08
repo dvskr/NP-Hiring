@@ -29,7 +29,10 @@ describe('byline with a named author and reviewer', () => {
     it('names the author, links the bio, and names the reviewer', () => {
         const html = renderToStaticMarkup(React.createElement(EditorialByline));
         expect(html).toContain('Written by');
-        expect(html).toContain('<a style="color:#BE185D;text-decoration:underline" href="/about#editor"><strong style="color:#1A2E35">Test Author, MSN, APRN</strong></a>');
+        // No link is underlined (owner, 2026-12-09): the linked name takes the
+        // link's colour and the link a heavier weight.
+        expect(html).toContain('<a style="color:#BE185D;font-weight:600" href="/about#editor"><strong>Test Author, MSN, APRN</strong></a>');
+        expect(html).not.toContain('text-decoration');
         expect(html).toContain(', Editor');
         expect(html).toContain('Clinically reviewed by');
         expect(html).toContain('Test Reviewer, DNP, APRN, FNP-BC');

@@ -3,7 +3,9 @@
  * the questions and the row links live there).
  *
  *   2. The market, white: the median wage as the lead figure on a blush
- *      panel beside the other two on ruled rows, each over its source.
+ *      panel beside the other two on ruled rows, each over its source. The
+ *      source links carry no underline: weight 600 and the outbound mark
+ *      tell them apart from the words around them.
  *   3. The process, blush: a numbered route, white stones on a dotted
  *      line; steps-stones-pop (Motion Library) springs each stone in as it
  *      comes up the screen.
@@ -39,25 +41,29 @@
 .hh-stat:nth-child(2) {
   border-top: 1px solid var(--be-hairline);
 }
+/* The lead figure sits in the middle of its panel (2026-12-09): at the foot
+   it left the panel's top half empty. */
 .hh-stat--lead {
   grid-row: 1 / 3;
-  justify-content: flex-end;
-  padding: clamp(28px, 3.2vw, 52px);
+  justify-content: center;
+  padding: clamp(26px, 2.8vw, 44px);
   border: 0;
   border-radius: var(--be-radius-card);
   background: var(--be-blush);
 }
+/* The figures, a third smaller than before (2026-12-09): the lead still
+   stands well above the section heading, the other two just under it. */
 .hh-stat__figure {
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(40px, 3.8vw, 60px);
+  font-size: clamp(28px, 2.4vw, 38px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--be-berry);
 }
 .hh-stat--lead .hh-stat__figure {
-  font-size: clamp(60px, 7vw, 112px);
+  font-size: clamp(44px, 4.8vw, 76px);
 }
 .hh-stat__label {
   margin: 4px 0 0;
@@ -68,19 +74,17 @@
   color: var(--be-ink);
 }
 /* The name runs as plain text, its last word and the mark held together
-   (SourceText in page.tsx); the mark is not underlined. */
+   (SourceText in page.tsx). */
 .hh-stat__source {
   font-size: 14px;
+  font-weight: 600;
   line-height: 1.5;
   color: var(--be-muted);
-  text-decoration: underline;
-  text-decoration-color: rgba(107, 70, 85, 0.4);
-  text-underline-offset: 3px;
+  text-decoration: none;
   transition: color 0.15s ease;
 }
 .hh-stat__source:hover {
   color: var(--be-berry-hover);
-  text-decoration-color: currentColor;
 }
 .hh-stat__source:focus-visible {
   outline: 3px solid var(--be-berry);
@@ -208,9 +212,13 @@
   flex-wrap: wrap;
   gap: 12px 14px;
 }
+/* The salary drawing on a white round, a sign beside the words rather than
+   a second picture (2026-12-09: down from a 340 pixel round with a 120
+   pixel drawing). */
 .hh-salary__mat {
   justify-self: center;
-  width: min(100%, 340px);
+  width: clamp(150px, 13vw, 200px);
+  max-width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   display: flex;
@@ -219,7 +227,7 @@
   background: var(--be-paper);
 }
 .hh-salary__mat svg {
-  width: min(46%, 120px);
+  width: min(46%, 72px);
   height: auto;
   aspect-ratio: 1 / 1;
 }
@@ -280,11 +288,11 @@
   line-height: 1.65;
   color: var(--be-muted);
 }
+/* A link in running text: leaf at weight 700, no underline. */
 .hh-note__link {
   font-weight: 700;
   color: var(--be-leaf);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 .hh-note__link:hover {
   color: var(--be-berry-hover);
@@ -425,7 +433,7 @@
   /* The drawing stays beside the words, a little smaller: under them it sat
      alone at the left of an empty band at 768. */
   .hh-salary {
-    grid-template-columns: minmax(0, 1fr) clamp(180px, 26vw, 240px);
+    grid-template-columns: minmax(0, 1fr) clamp(140px, 18vw, 180px);
   }
   .hh-salary__mat {
     width: 100%;
@@ -472,9 +480,6 @@
 
 /* ═══ Phones ═══ */
 @media (max-width: 760px) {
-  .hh-stat--lead .hh-stat__figure {
-    font-size: 58px;
-  }
   .hh-step:not(:last-child)::before {
     top: calc(var(--hh-step-pad) + 26px);
     bottom: calc(-1 * (var(--hh-step-pad) + 26px));

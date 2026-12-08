@@ -10,7 +10,8 @@
  *      outpatient shelf standing tall beside the inpatient and telehealth
  *      shelves, the specialty settings shelf across the foot. Each shelf
  *      is one palette ground with its drawing on a white round, and each
- *      template a row link ending in an arrow circle that turns berry.
+ *      template a row link ending in an arrow circle that turns berry. The
+ *      link in the lede carries no underline: berry at weight 700.
  *
  * Contrast: #9C134F on blush 6.6:1, on leaf tint 6.7:1, on apricot 6.2:1,
  * on cream 7.4:1; #4E3440 on apricot 8.6:1 and on every lighter ground
@@ -19,7 +20,7 @@
 
 /* ═══ 1. The hero's chips ═══ */
 .tl-chips {
-  margin-top: clamp(22px, 2.2vw, 30px);
+  margin-top: clamp(28px, 2.6vw, 40px);
 }
 .tl-chips__list {
   margin: 0;
@@ -94,14 +95,11 @@
 .tl-link {
   font-weight: 700;
   color: var(--be-berry);
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 24, 95, 0.35);
-  text-underline-offset: 3px;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 .tl-link:hover {
   color: var(--be-berry-hover);
-  text-decoration-color: currentColor;
 }
 .tl-link:focus-visible {
   outline: 3px solid var(--be-berry);
@@ -170,11 +168,12 @@
   width: 52px;
   height: 52px;
 }
+/* A shelf's name stays a step under the band's heading (--be-h2). */
 .tl-shelf__name {
   margin: 0;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(28px, 2.5vw, 38px);
+  font-size: clamp(22px, 1.9vw, 30px);
   line-height: 1.08;
   letter-spacing: -0.01em;
   color: var(--be-ink);

@@ -193,11 +193,12 @@ const TOOL_MAT_CLASS: Record<(typeof CAREER_TOOLS)[number]['tone'], string> = {
   apricot: 'sk-tool__mat sk-tool__mat--apricot',
 };
 
-/* The hero's arch is two of the wall's three columns wide and the whole wall
-   tall, and the scene is drawn at 130% of the arch's width so the painted
-   figure fills its lower part. On a phone the wall is left out, so a phone
-   asks for the smallest copy. */
-const HERO_SCENE_SIZES = '(max-width: 760px) 1px, (max-width: 1023px) 480px, (max-width: 1600px) 34vw, 550px';
+/* The hero's one picture is the arch, var(--be-arch-w) wide, and the scene is
+   drawn at 130% of the arch's width so the painted figure fills its lower
+   part. A phone leaves the arch out, so a phone asks for the smallest copy;
+   quality 90 keeps the watercolour crisp. */
+const HERO_SCENE_SIZES = '(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px';
+const HERO_SCENE_QUALITY = 90;
 
 export default async function ForJobSeekersPage() {
   return (
@@ -213,25 +214,18 @@ export default async function ForJobSeekersPage() {
           HERO (page-local since 2026-10-06, its own H1 matched to the
           title). The search is a plain GET form to /jobs (the same q and
           location parameters HomepageHero sends), so it works before any
-          script runs. Berry Editorial (2026-12-08): the home page's split
-          with its wall mirrored. Words left; on the right a wall of palette
-          shapes: an apricot round holding the search icon, a berry dot and a
-          leaf petal down one column, and a tall blush arch holding the
-          remote scene, lifted off its ground. Nothing sits over the picture,
-          and a phone leaves the wall out. The pen line under "Role" draws
-          itself once (Motion Library hero-squiggle-draw).
+          script runs. Berry Editorial: words left, and on the right one
+          tall blush arch holding the remote scene, lifted off its ground.
+          Nothing sits over the picture, and a phone leaves the arch out.
+          (2026-12-09: the round, dot and petal beside the arch and the pen
+          line under "Role" were dropped so the words get the room.)
           ═══════════════════════════════════════════════════════════════ */}
       <section className="sk-hero" aria-labelledby="sk-hero-heading">
-        <div className="sk-wrap sk-hero__split">
+        <div className="sk-hero__split">
           <div className="sk-hero__copy">
             <h1 id="sk-hero-heading" className="sk-hero__h1">
               Find Your Next {brand.niche.long}{' '}
-              <em className="sk-hero__em">
-                Role
-                <svg className="sk-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
-                  <path d="M5 11 C 38 3, 66 16, 102 9 S 160 3, 195 8" pathLength={1} />
-                </svg>
-              </em>
+              <em className="sk-hero__em">Role</em>
             </h1>
             <p className="sk-hero__lede">
               Search {brand.niche.descriptor} and APRN jobs in every specialty, see pay whenever the employer posts it,
@@ -272,24 +266,18 @@ export default async function ForJobSeekersPage() {
           </div>
 
           {/* The LCP picture (the arch) takes no entrance, so it paints as
-              soon as it loads; the three small shapes pop in after the words. */}
-          <div className="sk-wall" data-phone-hide="">
-            <div className="sk-wall__t sk-wall__round" aria-hidden="true">
-              <BerryIcon name="search" size={96} />
-            </div>
-            <div className="sk-wall__t sk-wall__dot" aria-hidden="true" />
-            <div className="sk-wall__t sk-wall__petal" aria-hidden="true" />
-            <div className="sk-hero__frame">
-              <Image
-                src="/images/berry/scenes/remote.webp"
-                alt={`Watercolour of a ${brand.niche.descriptor} in scrubs at a laptop at home, smiling on a video visit`}
-                width={1024}
-                height={1024}
-                priority
-                sizes={HERO_SCENE_SIZES}
-                className="sk-hero__img"
-              />
-            </div>
+              soon as it loads. */}
+          <div className="sk-hero__frame" data-phone-hide="">
+            <Image
+              src="/images/berry/scenes/remote.webp"
+              alt={`Watercolour of a ${brand.niche.descriptor} in scrubs at a laptop at home, smiling on a video visit`}
+              width={1024}
+              height={1024}
+              priority
+              sizes={HERO_SCENE_SIZES}
+              quality={HERO_SCENE_QUALITY}
+              className="sk-hero__img"
+            />
           </div>
         </div>
       </section>
@@ -319,7 +307,7 @@ export default async function ForJobSeekersPage() {
             <WaveCell className="sk-cell sk-cell--lead" step={0}>
               <div className="sk-card sk-tile sk-tile--lead">
                 <span className="sk-tile__mat">
-                  <BerryIcon name="license-by-state" size={120} />
+                  <BerryIcon name="license-by-state" size={72} />
                 </span>
                 <div className="sk-tile__words">
                   <h3 className="sk-tile__title sk-tile__title--lg">50-State Licensure Guides</h3>
@@ -367,7 +355,7 @@ export default async function ForJobSeekersPage() {
               </div>
             </WaveCell>
 
-            <WaveCell className="sk-cell sk-cell--tracking" step={2}>
+            <WaveCell className="sk-cell sk-cell--tracking" step={1}>
               <div className="sk-card sk-tile sk-tile--cream">
                 <BerryIcon name="checklist" size={72} />
                 <div className="sk-tile__words">
@@ -381,7 +369,7 @@ export default async function ForJobSeekersPage() {
               </div>
             </WaveCell>
 
-            <WaveCell className="sk-cell sk-cell--parser" step={3}>
+            <WaveCell className="sk-cell sk-cell--parser" step={2}>
               <div className="sk-card sk-tile">
                 <BerryIcon name="resume" size={72} />
                 <div className="sk-tile__words">
@@ -394,7 +382,7 @@ export default async function ForJobSeekersPage() {
               </div>
             </WaveCell>
 
-            <WaveCell className="sk-cell sk-cell--saved" step={4}>
+            <WaveCell className="sk-cell sk-cell--saved" step={3}>
               <div className="sk-card sk-tile sk-tile--cream">
                 <BerryIcon name="bookmark" size={72} />
                 <div className="sk-tile__words">
@@ -413,7 +401,7 @@ export default async function ForJobSeekersPage() {
                 (app/api/autofill/_lib/quota.ts). 2026-11-07: "Free for Job
                 Seekers" became "Free to Search and Apply" with the table's
                 row, once the career guides at /guides went on sale from 2027. */}
-            <WaveCell className="sk-cell sk-cell--free" step={3}>
+            <WaveCell className="sk-cell sk-cell--free" step={2}>
               <div className="sk-card sk-tile sk-tile--leaf sk-free">
                 <span className="sk-free__mat">
                   <BerryIcon name="gift" size={72} />
@@ -467,7 +455,7 @@ export default async function ForJobSeekersPage() {
             <Rise className="sk-compare__head">
               <h2 id="sk-compare-heading" className="sk-h2">How We <em>Compare</em></h2>
               <span className="sk-bubble" data-phone-hide="">
-                <BerryIcon name="scale" size={112} />
+                <BerryIcon name="scale" size={64} />
               </span>
             </Rise>
 
@@ -548,7 +536,7 @@ export default async function ForJobSeekersPage() {
             </Rise>
             <div className="sk-cta__shapes" aria-hidden="true" data-phone-hide="">
               <span className="sk-cta__round">
-                <BerryIcon name="star" size={120} />
+                <BerryIcon name="star" size={72} />
               </span>
               <span className="sk-cta__petal" />
               <span className="sk-cta__dot" />

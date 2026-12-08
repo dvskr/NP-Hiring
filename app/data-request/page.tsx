@@ -107,7 +107,7 @@ export default function DataRequestPage() {
 
     return (
         <>
-            <LegalHero icon={<BerryIconSvg size={120}>{inbox}</BerryIconSvg>} mat="cream" shape="bubble" ground="blush">
+            <LegalHero icon={<BerryIconSvg size={72}>{inbox}</BerryIconSvg>} mat="cream" shape="bubble" ground="blush">
                 <h1 className="lg-h1">
                     Data <em>Request</em>
                 </h1>

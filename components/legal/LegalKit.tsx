@@ -9,9 +9,10 @@ import { ArrowUpRight } from 'lucide-react';
  *
  * A page is three bands in the band box (--be-band-*):
  *   1. a hero: the heading, its date and, where the page has one, a short
- *      summary, beside a small wall of palette shapes that holds the page's
- *      own icon on its own mat (the home hero's wall, with an icon instead of
- *      a scene). The wall is decoration: a phone leaves it out.
+ *      summary, beside the hero's one picture, the page's own icon on its
+ *      own mat. The mat is decoration: a phone leaves it out. (2026-12-09:
+ *      the three small shapes beside the mat were dropped so the words get
+ *      the room.)
  *   2. a white reading band: an "On this page" index beside a column of about
  *      70 characters.
  *   3. an end band on a tint: the page's contact, request or related pages.
@@ -41,7 +42,7 @@ const END_CLASS: Record<LegalEndGround, string> = {
 };
 
 interface LegalHeroProps {
-    /** The page's own icon at 120px: BerryIcon on a server page, BerryIconSvg on a client page. */
+    /** The page's own icon at 72px: BerryIcon on a server page, BerryIconSvg on a client page. */
     icon: ReactNode;
     mat: LegalMat;
     shape: LegalShape;
@@ -57,11 +58,8 @@ export function LegalHero({ icon, mat, shape, ground = 'cream', children }: Lega
             <style>{LEGAL_CSS}</style>
             <div className="lg-hero-inner">
                 <div className="lg-hero-copy">{children}</div>
-                <div className="lg-wall" data-mat={mat} data-phone-hide="" aria-hidden="true">
-                    <div className={MAT_CLASS[shape]}>{icon}</div>
-                    <span className="lg-round" />
-                    <span className="lg-dot" />
-                    <span className="lg-leaf" />
+                <div className={MAT_CLASS[shape]} data-mat={mat} data-phone-hide="" aria-hidden="true">
+                    {icon}
                 </div>
             </div>
         </header>
@@ -84,7 +82,7 @@ export function IndexLabel({ title }: { title: string }) {
 
 interface LegalEndProps {
     ground: LegalEndGround;
-    /** A BerryIcon (server) or BerryIconSvg (client) at 80px, on a white circle. */
+    /** A BerryIcon (server) or BerryIconSvg (client) at 56px, on a white circle. */
     icon: ReactNode;
     titleId: string;
     title: ReactNode;
@@ -123,10 +121,11 @@ export function LegalRowLink({ href, children }: { href: string; children: React
 }
 
 const LEGAL_CSS = `
-/* ── Band 1: the hero. Words left, the page's icon on its mat right. ── */
+/* ── Band 1: the hero. Words left, the page's icon on its mat right, the
+   hero's one picture. ── */
 .lg-hero {
     background: #FFF8F2;
-    padding: clamp(28px, 3vw, 56px) var(--be-band-gutter) clamp(52px, 5.4vw, 92px);
+    padding: clamp(36px, 3.6vw, 64px) var(--be-band-gutter) clamp(48px, 4.6vw, 80px);
 }
 .lg-hero--blush { background: #FBE3EC; }
 /* Most addresses get a 64 pixel top padding on the main column
@@ -144,39 +143,40 @@ const LEGAL_CSS = `
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 40px clamp(40px, 6vw, 120px);
+    gap: 40px clamp(40px, 5vw, 88px);
 }
-/* The words grow into the whole row wherever the wall is left out. */
+/* The words grow into the whole row wherever the mat is left out. */
 .lg-hero-copy {
-    flex: 1 1 400px;
+    flex: 1 1 560px;
     min-width: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
 }
 .lg-h1 {
     margin: 0;
-    max-width: 9.5em;
+    max-width: 13em;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(46px, 5.6vw, 92px);
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font-size: var(--be-hero-h1);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
 }
 .lg-h1 em { font-style: normal; color: #B8185F; }
+/* A long title (the opt-out page's) takes a step down and a longer line. */
 .lg-h1--long {
-    max-width: 13em;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.04;
+    max-width: 16em;
+    font-size: clamp(32px, 3.2vw, 50px);
 }
 /* The date chip. Its radius is half its one-line height (36px), so a date on
    one line is a pill; a chip that wraps (the accessibility date on a phone)
    grows by its padding into a block with soft corners, where a 999px radius
    drew a stretched pill as wide as the column. */
 .lg-date {
-    margin: clamp(18px, 1.8vw, 28px) 0 0;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
     display: inline-flex;
     align-items: center;
     min-height: 36px;
@@ -193,69 +193,52 @@ const LEGAL_CSS = `
    narrow line broke "2026-09-15" and "opt-out" at a hyphen. */
 .lg-keep { white-space: nowrap; }
 .lg-summary {
-    margin: clamp(18px, 1.8vw, 26px) 0 0;
-    max-width: 36em;
-    font-size: clamp(17px, 1.2vw, 19px);
-    line-height: 1.62;
+    margin: clamp(20px, 1.8vw, 28px) 0 0;
+    max-width: 600px;
+    font-size: var(--be-hero-lede);
+    line-height: 1.65;
     color: #4E3440;
 }
 .lg-summary + .lg-summary { margin-top: 14px; }
 .lg-summary strong { color: #3A1626; }
 
-/* The wall: three columns by three rows, as on the home hero. The mat takes
-   two columns and the whole height; a round, a dot and a leaf stand beside it. */
-.lg-wall {
-    flex: 0 1 clamp(260px, 27vw, 380px);
-    aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 0.9vw, 14px);
-}
+/* The mat: the page's own icon in the page's own shape and colour, 128
+   pixels wide at most, so the drawing, a little over half of it, stays at
+   72 pixels or less. */
 .lg-mat {
-    grid-area: 1 / 1 / 4 / 3;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: clamp(104px, 8vw, 128px);
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--lg-mat);
     --bi-wash: #FFFFFF;
 }
-/* A true arch: two columns of three wide and the whole wall tall, so half
-   its width is 32.9% of its height. */
-.lg-mat-arch {
-    border-radius: 50% 50% 28px 28px / 32.9% 32.9% 28px 28px;
-    padding-top: 24%;
-}
-.lg-mat-circle, .lg-mat-bubble { align-self: center; aspect-ratio: 1 / 1; }
+/* A true arch on a 4:5 box: the dome is half the width tall (V = 40%), as
+   the trust pages' arch mats are. */
+.lg-mat-arch { aspect-ratio: 4 / 5; border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px; }
+.lg-mat-circle, .lg-mat-bubble { aspect-ratio: 1 / 1; }
 .lg-mat-circle { border-radius: 50%; }
 .lg-mat-bubble { border-radius: 50% 50% 50% 12%; }
-.lg-mat .bi { width: 46%; max-width: 120px; height: auto; }
-.lg-round, .lg-dot, .lg-leaf { display: block; }
-.lg-round { grid-area: 1 / 3 / 2 / 4; border-radius: 50%; background: var(--lg-round); }
-.lg-dot { grid-area: 2 / 3 / 3 / 4; border-radius: 50%; background: var(--lg-dot); }
-.lg-leaf { grid-area: 3 / 3 / 4 / 4; border-radius: 100% 28px 28px 28px; background: var(--lg-leaf); }
-.lg-wall[data-mat="leaf-tint"] { --lg-mat: #DCEFE3; --lg-round: #FBE3EC; --lg-dot: #B8185F; --lg-leaf: #FFDCC6; }
-.lg-wall[data-mat="apricot"] { --lg-mat: #FFDCC6; --lg-round: #DCEFE3; --lg-dot: #23704E; --lg-leaf: #FBE3EC; }
-.lg-wall[data-mat="blush"] { --lg-mat: #FBE3EC; --lg-round: #FFDCC6; --lg-dot: #23704E; --lg-leaf: #DCEFE3; }
-.lg-wall[data-mat="white"] { --lg-mat: #FFFFFF; --lg-round: #DCEFE3; --lg-dot: #B8185F; --lg-leaf: #FFDCC6; }
-.lg-wall[data-mat="sun"] { --lg-mat: #FFC9A8; --lg-round: #FBE3EC; --lg-dot: #23704E; --lg-leaf: #DCEFE3; }
-.lg-wall[data-mat="rose"] { --lg-mat: #F6C9DA; --lg-round: #DCEFE3; --lg-dot: #B8185F; --lg-leaf: #FFDCC6; }
-.lg-wall[data-mat="cream"] { --lg-mat: #FFF8F2; --lg-round: #FFFFFF; --lg-dot: #B8185F; --lg-leaf: #DCEFE3; }
+.lg-mat .bi { width: 56%; height: auto; }
+.lg-mat[data-mat="leaf-tint"] { --lg-mat: #DCEFE3; }
+.lg-mat[data-mat="apricot"] { --lg-mat: #FFDCC6; }
+.lg-mat[data-mat="blush"] { --lg-mat: #FBE3EC; }
+.lg-mat[data-mat="white"] { --lg-mat: #FFFFFF; }
+.lg-mat[data-mat="sun"] { --lg-mat: #FFC9A8; }
+.lg-mat[data-mat="rose"] { --lg-mat: #F6C9DA; }
+.lg-mat[data-mat="cream"] { --lg-mat: #FFF8F2; }
 /* On white and cream the drawing keeps its own blush wash; a white mat on
    the cream ground takes a hairline so its shape still reads. */
-.lg-wall[data-mat="white"] .lg-mat, .lg-wall[data-mat="cream"] .lg-mat { --bi-wash: #FBE3EC; }
-.lg-wall[data-mat="white"] .lg-mat { border: 1px solid #EADBD3; }
+.lg-mat[data-mat="white"], .lg-mat[data-mat="cream"] { --bi-wash: #FBE3EC; }
+.lg-mat[data-mat="white"] { border: 1px solid #EADBD3; }
 
 /* Entrance, once on load: the mat rises inside its shape and the icon eases
-   back to size (Motion Library hero-arch-reveal), then the three small
-   shapes pop in (the home wall's own entrance). Nothing cycles. */
+   back to size (Motion Library hero-arch-reveal). Nothing cycles. */
 @media (prefers-reduced-motion: no-preference) {
     .lg-mat { animation: lg-reveal 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.12s backwards; }
     .lg-mat .bi { animation: lg-settle 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards; }
-    .lg-round, .lg-dot, .lg-leaf { animation: lg-pop 0.62s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
-    .lg-round { animation-delay: 0.42s; }
-    .lg-dot { animation-delay: 0.54s; }
-    .lg-leaf { animation-delay: 0.66s; }
 }
 @keyframes lg-reveal {
     from { clip-path: inset(100% 0 0 0); }
@@ -265,13 +248,9 @@ const LEGAL_CSS = `
     from { transform: scale(1.16); }
     to { transform: scale(1); }
 }
-@keyframes lg-pop {
-    from { opacity: 0; transform: scale(0.72); }
-    to { opacity: 1; transform: scale(1); }
-}
 
 /* ── Band 2: the reading band. The column on the left edge of the band box,
-   the index on the right, under the wall. ── */
+   the index on the right, under the mat. ── */
 .lg-read {
     background: #FFFFFF;
     padding: var(--be-band-pad-y) var(--be-band-gutter);
@@ -326,8 +305,9 @@ const LEGAL_CSS = `
 }
 .lg-index-sub .lg-index-link { padding: 4px 6px; font-size: 14.5px; }
 .lg-index-num { flex: 0 0 1.75em; font-family: var(--font-heading); color: #B8185F; }
+/* No underline on hover (owner, 2026-12-09): the berry and the white ground
+   mark the entry under the pointer. */
 .lg-index-link:hover { color: #B8185F; background-color: #FFFFFF; }
-.lg-index-link:hover .lg-index-text { text-decoration: underline; text-underline-offset: 3px; }
 .lg-index-link:focus-visible { outline: 3px solid #B8185F; outline-offset: 1px; }
 
 .lg-prose {
@@ -374,17 +354,16 @@ const LEGAL_CSS = `
 .lg-prose .lg-lead { font-weight: 700; color: #3A1626; }
 .lg-prose .lg-lead-in { font-weight: 600; color: #3A1626; }
 /* A link in running words (a link with a class, a row, pill or button,
-   styles itself). */
+   styles itself). Never underlined (owner, 2026-12-09): the berry and a
+   heavier weight tell it from the words around it. */
 .lg-summary a:not([class]), .lg-prose a:not([class]), .lg-end-body a:not([class]) {
     color: #B8185F;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
+    font-weight: 600;
+    text-decoration: none;
     transition: color 0.15s ease;
 }
 .lg-summary a:not([class]):hover, .lg-prose a:not([class]):hover, .lg-end-body a:not([class]):hover {
     color: #9C134F;
-    text-decoration-thickness: 2px;
 }
 .lg-summary a:not([class]):focus-visible, .lg-prose a:not([class]):focus-visible, .lg-end-body a:not([class]):focus-visible {
     outline: 3px solid #B8185F;
@@ -654,23 +633,26 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     gap: 36px clamp(40px, 6vw, 120px);
 }
 .lg-end-head { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+/* The icon at 56 pixels on an 88 pixel circle (2026-12-09: down from 80 on
+   124, the icons were too big). */
 .lg-end-mat {
-    width: 124px;
-    height: 124px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
     background: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
 }
-.lg-end-mat .bi { width: 80px; height: 80px; }
+.lg-end-mat .bi { width: 56px; height: 56px; }
+/* The site's one section size (--be-h2). */
 .lg-end-title {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: clamp(38px, 4.3vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: var(--be-h2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     color: #3A1626;
     text-wrap: balance;
     scroll-margin-top: 116px;
@@ -755,8 +737,8 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     .lg-hero { padding-top: 20px; padding-bottom: 44px; }
     .lg-index { padding: 20px 16px 10px; }
     .lg-index-list { columns: 1; }
-    .lg-end-mat { width: 96px; height: 96px; }
-    .lg-end-mat .bi { width: 64px; height: 64px; }
+    .lg-end-mat { width: 76px; height: 76px; }
+    .lg-end-mat .bi { width: 48px; height: 48px; }
     .lg-table-wrap { padding: 4px 16px; }
     .lg-table td:first-child { width: auto; }
     .lg-facts { grid-template-columns: minmax(0, 1fr); }
@@ -766,13 +748,13 @@ textarea.lg-input { min-height: 132px; resize: vertical; }
     .lg-pill:hover .lg-pill-go, .lg-row:hover .lg-row-go, .lg-btn:hover, .lg-btn:active { transform: none; }
 }
 @media print {
-    .lg-wall, .lg-index { display: none; }
+    .lg-mat, .lg-index { display: none; }
     .lg-hero, .lg-read, .lg-end { padding: 12px 0; background: none; }
     /* The end band prints with 12px under it, so the footer stays below it. */
     :root:has(.lg-end) { --site-footer-pull: 0px; }
     :root:has(.lg-read--end) { --site-footer-pull: 0px; }
     .lg-read-inner, .lg-end-inner { display: block; }
     .lg-end-mat { display: none; }
-    .lg-mat, .lg-mat .bi, .lg-round, .lg-dot, .lg-leaf { animation: none; }
+    .lg-mat, .lg-mat .bi { animation: none; }
 }
 `;

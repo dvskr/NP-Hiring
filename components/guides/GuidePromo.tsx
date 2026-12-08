@@ -32,10 +32,12 @@ function factsLine(product: Product): string {
 }
 
 /*
- * The clay rules (the CTA's lift and glow, the shelf rows) are as they were.
- * The kit variant's button is drawn here, not inline, so its press state and
- * focus ring can change it: the Berry Editorial berry pill with the keycap
- * lower edge, lifted on hover and pressed down while held.
+ * The clay rules (the CTA's lift and glow, the shelf rows) are as they were,
+ * less the shelf's "all guides" link underline on hover (2026-12-09: nothing
+ * is underlined; the link stays berry at weight 700). The kit variant's
+ * button is drawn here, not inline, so its press state and focus ring can
+ * change it: the Berry Editorial berry pill with the keycap lower edge,
+ * lifted on hover and pressed down while held.
  */
 const PROMO_CSS = `
 .guide-promo-cta { transition: transform 0.2s ease, filter 0.2s ease, background 0.2s ease; }
@@ -63,7 +65,6 @@ const PROMO_CSS = `
 .guide-promo-sticker .guide-promo-cta:focus-visible { outline: 3px solid var(--be-berry); outline-offset: 3px; }
 .guide-shelf-row { transition: background 0.2s ease; }
 .guide-shelf-row:hover { background: #FDF2F8; }
-.guide-shelf-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .guide-promo-cta, .guide-shelf-row, .guide-promo-sticker .guide-promo-cta { transition: none; }
   .guide-promo-cta:hover, .guide-promo-sticker .guide-promo-cta:active { transform: none; }

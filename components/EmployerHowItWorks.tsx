@@ -108,9 +108,9 @@ const css = `
         margin: 0;
         font-family: var(--font-heading);
         font-weight: 400;
-        font-size: clamp(38px, 4.3vw, 66px);
-        line-height: 1.02;
-        letter-spacing: -0.02em;
+        font-size: var(--be-h2);
+        line-height: 1.1;
+        letter-spacing: -0.015em;
         color: #FFF8F2;
         text-wrap: balance;
     }

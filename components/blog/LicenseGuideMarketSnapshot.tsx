@@ -125,12 +125,12 @@ const ROW_HEADER_STYLE: CSSProperties = {
 };
 const TD_STYLE: CSSProperties = { padding: '14px 20px', verticalAlign: 'top', boxShadow: 'inset 0 1px 0 #EAE6DF' };
 
-/** Hover, focus and small-screen rules for the two bands; rendered once by LicenseGuideBands. */
+/** Hover, focus and small-screen rules for the two bands; rendered once by LicenseGuideBands.
+ *  A text link is never underlined: its pink and semibold weight (TEXT_LINK_STYLE) set it apart. */
 const LICENSE_BANDS_CSS = `
 .lg-btn { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .lg-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(190,24,93,0.28); }
 .lg-btn:focus-visible, .lg-link:focus-visible { outline: 3px solid #BE185D; outline-offset: 3px; }
-.lg-link:hover { text-decoration: underline; }
 .lg-row:hover td, .lg-row:hover th { background: #FDFBF7; }
 @media (max-width: 640px) {
   .lg-table-wrap { overflow-x: auto; }

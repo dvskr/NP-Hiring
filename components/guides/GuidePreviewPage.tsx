@@ -78,7 +78,7 @@ function keepChapterNumbers(text: string): string {
 
 function Hero({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
     return (
-        <StickerStage variant="grid" aria-labelledby="product-heading" maxWidth={1000}>
+        <StickerStage variant="grid" aria-labelledby="product-heading" maxWidth={1000} className="gd-product-stage">
             <div className="gd-product-hero">
                 <div className="gd-product-art">
                     <GuideCover slug={guide.slug} width={240} />

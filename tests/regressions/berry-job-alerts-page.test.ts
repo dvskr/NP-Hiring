@@ -6,11 +6,13 @@
  * and a Berry form band, styled from app/job-alerts/alerts.css (shared with
  * the manage page and the letter) and app/job-alerts/alerts-hero.css (the
  * hero, which only this page draws). These pins hold the new look:
- *   1. the hero opens with its own H1 in Young Serif 400, with only the
- *      breadcrumb before it (no eyebrow, no badge), and it renders outside
- *      the form's Suspense boundary, so the server's HTML carries it;
- *   2. the hero's wall stands its shapes in cells of their own beside a true
- *      arch, is decoration only, and is left off phones;
+ *   1. the hero opens with its own H1 in Young Serif 400 at the site's hero
+ *      size, with only the breadcrumb before it (no eyebrow, no badge), and
+ *      it renders outside the form's Suspense boundary, so the server's HTML
+ *      carries it;
+ *   2. the hero's one arch, a true 4:5 arch holding the bell, stands alone,
+ *      is decoration only and is left off phones (2026-12-09: the round, dot
+ *      and petal beside it were dropped so the words get the room);
  *   3. headings are Young Serif 400, the card and the pills are round, and
  *      every link, button and field the page draws keeps a berry focus ring;
  *   4. none of the old look survives, and the field edges and placeholders
@@ -73,12 +75,6 @@ function rule(sheet: string, selector: string): Map<string, string> {
     return found[0][1];
 }
 
-/** A grid-area as [rowStart, colStart, rowEnd, colEnd]. */
-function area(value: string | undefined): number[] {
-    expect(value, 'a grid-area of four lines').toMatch(/^\d+ \/ \d+ \/ \d+ \/ \d+$/);
-    return value!.split('/').map((n) => Number(n.trim()));
-}
-
 /** WCAG contrast of two #RRGGBB colours. */
 function contrast(a: string, b: string): number {
     const lum = (hex: string) => {
@@ -123,6 +119,7 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
         const decls = rule(css, '.ja-h1');
         expect(decls.get('font-family')).toBe('var(--font-heading)');
         expect(decls.get('font-weight')).toBe('400');
+        expect(decls.get('font-size')).toBe('var(--be-hero-h1)');
     });
 
     it('renders the hero outside the form\'s Suspense boundary', () => {
@@ -133,19 +130,21 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
         expect(hero).not.toMatch(/useSearchParams|useState|useEffect/);
     });
 
-    it('stands the wall\'s shapes in cells of their own beside a true arch, as decoration', () => {
-        expect(tsx).toMatch(/className="ja-wall" aria-hidden="true" data-phone-hide=""/);
-        const arch = rule(heroCss, '.ja-wall__arch');
-        // Two of the wall's three columns wide and all three rows tall:
-        // 50 x width / height = 32.9% (SHARED rule 4).
-        expect(arch.get('border-radius')).toBe('50% 50% 30px 30px / 32.9% 32.9% 30px 30px');
+    it('stands the bell alone in a true arch, as decoration a phone leaves out', () => {
+        expect(tsx).toMatch(/className="ja-hero__arch" aria-hidden="true" data-phone-hide=""/);
+        const arch = rule(heroCss, '.ja-hero__arch');
+        // A true arch, 4:5: 50 x width / height = 40% (SHARED rule 4), as wide
+        // as the home page's (.hw-arch).
+        const [w, h] = (arch.get('aspect-ratio') ?? '').split('/').map((n) => Number(n.trim()));
+        expect([w, h]).toEqual([4, 5]);
+        expect(arch.get('border-radius')).toBe('50% 50% 30px 30px / 40% 40% 30px 30px');
         expect(arch.get('overflow')).toBe('hidden');
-        const [r1, c1, r2, c2] = area(arch.get('grid-area'));
-        for (const shape of ['.ja-wall__round', '.ja-wall__dot', '.ja-wall__petal']) {
-            const [s1, d1, s2, d2] = area(rule(heroCss, shape).get('grid-area'));
-            const overlaps = s1 < r2 && r1 < s2 && d1 < c2 && c1 < d2;
-            expect(overlaps, `${shape} shares the arch's cells`).toBe(false);
-        }
+        expect(arch.get('width')).toBe('var(--be-arch-w)');
+        // The arch holds the hero's one drawing, the bell; nothing stands beside it.
+        const hero = tsx.slice(tsx.indexOf('function AlertsHero'), tsx.indexOf('function LoadingFallback'));
+        expect(hero.match(/<BerryIconSvg\b/g)).toHaveLength(1);
+        expect(hero).toMatch(/<span className="ja-hero__bell">\s*<BerryIconSvg size=\{120\}>\{bell\}<\/BerryIconSvg>\s*<\/span>/);
+        for (const source of [tsx, both]) expect(source).not.toMatch(/ja-wall/);
     });
 
     it('sets its headings in Young Serif 400 and rounds its card and pills', () => {
@@ -228,8 +227,8 @@ describe('/job-alerts in Berry Editorial (enhancement pass)', () => {
         expect(heroCss.indexOf('@media (prefers-reduced-motion: reduce)')).toBeGreaterThan(crumbs);
         expect(heroCss.slice(heroCss.indexOf('@media (prefers-reduced-motion: reduce)'))).toMatch(/\.ja-crumbs a \{\s*transition: none;/);
         // The bell only ever swings where motion is welcome, and prints still.
-        expect(heroCss).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.ja-wall__bell \{\s*animation: ja-bell-ring/);
-        expect(heroCss.slice(heroCss.indexOf('@media print'))).toMatch(/\.ja-wall__bell \{\s*animation: none;/);
+        expect(heroCss).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.ja-hero__bell \{\s*animation: ja-bell-ring/);
+        expect(heroCss.slice(heroCss.indexOf('@media print'))).toMatch(/\.ja-hero__bell \{\s*animation: none;/);
     });
 });
 

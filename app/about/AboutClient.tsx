@@ -1,7 +1,8 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import './about.css';
-import { Briefcase, Users, MapPin, RefreshCw, CheckCircle, DollarSign, CalendarDays, Target, BarChart3, Layers, Shield, ArrowRight, Play } from 'lucide-react';
+import { Briefcase, Users, MapPin, RefreshCw, CheckCircle, DollarSign, CalendarDays, Target, BarChart3, Layers, Shield, ArrowRight } from 'lucide-react';
 import { brand } from '@/config/brand';
 
 /**
@@ -47,42 +48,61 @@ export default function AboutClient({ totalJobs, totalEmployers, dioramaCounts, 
   return (
     <div className="ab-body">
       {/* ═══ HERO ═══ */}
+      {/* The words on the left, from the band's edge, and the hero's one
+          picture in an arch on the right (300 to 480 pixels wide); the four
+          settings stand under them on the clay stage. A phone (760 pixels and
+          narrower) leaves the arch out (data-phone-hide), and the 1 pixel
+          size hint sends it the smallest copy. The square drawing covers the
+          four by five arch, so it is drawn at the arch's height; each wider
+          hint is at or above that, at quality 90. (2026-12-09: the three
+          other pictures and the highlight under the profession left the hero
+          so the words get the room.) */}
       <section className="ab-hero">
-        <div className="ab-wrap" style={{ textAlign: 'center' }}>
-          <div className="ab-eyebrow"><span className="pulse" /> Dedicated Infrastructure · Est. 2026</div>
+        <div className="ab-hero-in">
           <div className="ab-hero-head">
-            <h1>We&apos;re shaping the <em>future</em><br />of <span className="clay-underline">{brand.niche.short}</span> careers.</h1>
+            <div className="ab-eyebrow"><span className="pulse" /> Dedicated Infrastructure · Est. 2026</div>
+            <h1>We&apos;re shaping the <em>future</em><br />of {brand.niche.short} careers.</h1>
             {/* Live review item 8a (WP-5): "The only job platform" (unverifiable
                 superlative) and "No generic noise — just roles that match your
                 scope" (absolute inventory guarantee falsified by review items
                 1a–1d) were softened to the screening commitment. The absolutes
                 may return only when the WP-1 inventory-invariant test is green. */}
-            <p className="ab-hero-sub" style={{ textAlign: 'center' }}>A job platform built exclusively for {brand.niche.long}s and APRNs. Listings are screened and removed when flagged out of scope, so your search starts with relevant roles.</p>
+            <p className="ab-hero-sub">A job platform built exclusively for {brand.niche.long}s and APRNs. Listings are screened and removed when flagged out of scope, so your search starts with relevant roles.</p>
             <div className="ab-hero-cta">
               <Link href="/jobs" className="ab-btn ab-btn-primary">Browse open roles <ArrowRight size={16} /></Link>
               <Link href="/resources" className="ab-btn ab-btn-ghost">All Resources</Link>
             </div>
           </div>
+          <div className="ab-hero-arch" data-phone-hide="">
+            <Image
+              src="/images/how-it-works/seeker-step4-v2.webp"
+              alt="New graduate starting a first role"
+              fill
+              priority
+              sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+              quality={90}
+              className="ab-hero-pic"
+            />
+          </div>
+        </div>
 
-          {/* CLAY DIORAMA */}
-          <div className="ab-clay-stage">
-            <div className="ab-diorama">
-              <div className="ab-scene" style={{ minHeight: 320, background: 'linear-gradient(160deg, #D6E8DE, #B5D1C3)', padding: 0 }}>
-                <img src="/images/how-it-works/seeker-step4-v2.webp" alt="New graduate starting a first role" width={1024} height={1024} loading="lazy" decoding="async" style={{ width: '100%', flex: 1, objectFit: 'cover', borderRadius: '28px 28px 0 0' }} />
-                <div style={{ padding: '16px 20px' }}><div className="label">New&nbsp;Grad<br />friendly</div>{counts.newGrad !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.newGrad)} roles</div>}</div>
-              </div>
-              <div className="ab-scene teal" style={{ minHeight: 380, padding: 0 }}>
-                <img src="/images/job-seekers/clinical-inperson.webp" alt="Inpatient and acute care" width={400} height={300} loading="lazy" decoding="async" style={{ width: '100%', flex: 1, objectFit: 'cover', borderRadius: '28px 28px 0 0' }} />
-                <div style={{ padding: '16px 20px' }}><div className="label">Acute &amp;<br />inpatient units</div>{counts.inpatient !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.inpatient)} roles</div>}</div>
-              </div>
-              <div className="ab-scene coral" style={{ minHeight: 350, padding: 0 }}>
-                <img src="/images/job-seekers/remote-telehealth.webp" alt="Telehealth remote practice" width={400} height={300} loading="lazy" decoding="async" style={{ width: '100%', flex: 1, objectFit: 'cover', borderRadius: '28px 28px 0 0' }} />
-                <div style={{ padding: '16px 20px' }}><div className="label">Remote<br />practice</div>{counts.telehealth !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.telehealth)} listings</div>}</div>
-              </div>
-              <div className="ab-scene" style={{ minHeight: 310, background: 'linear-gradient(160deg, #F3D7A8, #E3BC7B)', padding: 0 }}>
-                <img src="/images/job-seekers/private-practice.webp" alt="Outpatient community clinics" width={400} height={300} loading="lazy" decoding="async" style={{ width: '100%', flex: 1, objectFit: 'cover', borderRadius: '28px 28px 0 0' }} />
-                <div style={{ padding: '16px 20px' }}><div className="label">Community<br />clinics</div>{counts.outpatient !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.outpatient)} openings</div>}</div>
-              </div>
+        {/* The four settings on the clay stage: each tile carries its name and,
+            when the count clears the display floor, its live count. Words
+            only: the pictures that stood in the tiles left with the hero's
+            other pictures. */}
+        <div className="ab-clay-stage">
+          <div className="ab-diorama">
+            <div className="ab-scene" style={{ background: 'linear-gradient(160deg, #D6E8DE, #B5D1C3)' }}>
+              <div className="label">New&nbsp;Grad<br />friendly</div>{counts.newGrad !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.newGrad)} roles</div>}
+            </div>
+            <div className="ab-scene teal">
+              <div className="label">Acute &amp;<br />inpatient units</div>{counts.inpatient !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.inpatient)} roles</div>}
+            </div>
+            <div className="ab-scene coral">
+              <div className="label">Remote<br />practice</div>{counts.telehealth !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.telehealth)} listings</div>}
+            </div>
+            <div className="ab-scene" style={{ background: 'linear-gradient(160deg, #F3D7A8, #E3BC7B)' }}>
+              <div className="label">Community<br />clinics</div>{counts.outpatient !== null && <div className="meta" style={{ marginTop: 10 }}>{fmt(counts.outpatient)} openings</div>}
             </div>
           </div>
         </div>
@@ -206,7 +226,9 @@ export default function AboutClient({ totalJobs, totalEmployers, dioramaCounts, 
             <h2 style={{ marginTop: 20 }}>One person, one focused job board.</h2>
             <p>I built {brand.name} because every general nursing job site I looked at made {brand.niche.short}s do the same thing over and over: filter out hundreds of unrelated RN postings just to find the handful of {brand.niche.short} roles. There was no good reason for that, so I built something focused on one profession instead.</p>
             <p>I&apos;m a solo developer who built this entire project end to end, and I&apos;m not a clinician. My job here is the data pipeline: pulling job postings, normalizing salary fields, mapping state licensure rules, and surfacing the result through a fast, ad-light interface. The clinical content on this site is editorial commentary aggregated from public sources, not medical advice.</p>
-            <p>If something on the site is wrong, missing, or could be better, the fastest way to reach me is the <Link href="/contact" style={{ color: 'inherit', textDecoration: 'underline' }}>contact page</Link>.</p>
+            {/* The in-text link is set apart by the page's deep pink and a bold
+                weight, never an underline. */}
+            <p>If something on the site is wrong, missing, or could be better, the fastest way to reach me is the <Link href="/contact" style={{ color: 'var(--teal-deep)', fontWeight: 700 }}>contact page</Link>.</p>
             <div className="ab-sig">
               <div className="ab-sig-mark">SK</div>
               <div>

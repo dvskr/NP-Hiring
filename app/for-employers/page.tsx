@@ -234,28 +234,24 @@ export default async function ForEmployersPage() {
 /* ═══════════════════════════════════════════════════════════════════════
    1. HERO, on cream: "free through <promoEndsLabel>" while the promo runs,
    the ladder once it has ended (backlog 2.1). The heading in Young Serif
-   with one berry word, the lede and two pills, beside a shape wall: the
-   community health scene in an arch (nothing laid over it), a blush circle
-   with the handshake drawing and a berry petal. A phone leaves the wall out.
-   Under them the receipt, a white paper ticket that lists what every post
-   includes. The stat pills (which rendered a literal "0+ Job Seekers" on
-   this young board) stay gone.
+   with one berry word, the lede and two pills, beside one tall arch that
+   holds the community health scene (nothing laid over it). A phone leaves
+   the arch out. Under them the receipt, a white paper ticket that lists
+   what every post includes, in the bands' reading box. The stat pills
+   (which rendered a literal "0+ Job Seekers" on this young board) stay
+   gone. (2026-12-09: the round window and the petal beside the arch were
+   dropped so the words get the room.)
    ═══════════════════════════════════════════════════════════════════════ */
 function HeroSection({ copy }: { copy: ForEmployersCopy }) {
   return (
     <section className="fe-hero" aria-labelledby="fe-hero-heading">
-      <div className="fe-col">
+      <div className="fe-hero__in">
         <div className="emp-hero-grid fe-hero__grid">
           <div className="fe-hero__words">
             <h1 id="fe-hero-heading" className="fe-hero__h1">
               {copy.headline}.<br />
               The whole {brand.niche.short}{' '}
-              <em className="fe-hero__em">
-                market
-                <svg className="fe-squiggle" viewBox="0 0 200 18" aria-hidden="true" focusable="false">
-                  <path pathLength={1} d="M3 12 C 30 4, 52 16, 80 9 S 130 4, 156 11 S 186 13, 197 6" />
-                </svg>
-              </em>.
+              <em className="fe-hero__em">market</em>.
             </h1>
 
             <p className="fe-hero__lede">
@@ -291,23 +287,20 @@ function HeroSection({ copy }: { copy: ForEmployersCopy }) {
             </div>
           </div>
 
-          {/* The shape wall: the scene in its arch, the drawing in its
-              circle, the petal. Left out on a phone. */}
-          <div className="fe-wall" data-phone-hide="">
-            <div className="fe-hero__frame">
-              <Image
-                src="/images/berry/scenes/community-health.webp"
-                alt="Watercolour of a clinician in scrubs talking with three patients in a community clinic waiting room"
-                fill
-                priority
-                sizes="(max-width: 760px) 1px, (max-width: 1023px) 340px, (max-width: 1560px) 26vw, 400px"
-                className="fe-hero__scene"
-              />
-            </div>
-            <div className="fe-wall__round" aria-hidden="true">
-              <BerryIcon name="handshake" size={120} />
-            </div>
-            <div className="fe-wall__petal" aria-hidden="true" />
+          {/* The hero's one picture: the scene in its arch. Left out on a
+              phone. A square scene covers the four by five arch, so it is
+              drawn at the arch's height, 1.25 times --be-arch-w; each size
+              hint is at or a little above that. */}
+          <div className="fe-hero__frame" data-phone-hide="">
+            <Image
+              src="/images/berry/scenes/community-health.webp"
+              alt="Watercolour of a clinician in scrubs talking with three patients in a community clinic waiting room"
+              fill
+              priority
+              sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
+              quality={90}
+              className="fe-hero__scene"
+            />
           </div>
         </div>
 
@@ -384,7 +377,7 @@ function RouteSection({ copy }: { copy: ForEmployersCopy }) {
                     src={step.picture}
                     alt=""
                     fill
-                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 148px, 232px"
+                    sizes="(max-width: 760px) 1px, (max-width: 1023px) 148px, 192px"
                     loading="lazy"
                   />
                 </div>
@@ -410,7 +403,7 @@ function packageTile(id: string, wave: number, icon: BerryIconName, title: React
     wave,
     content: (
       <>
-        <span className="fe-tile__icon" aria-hidden="true"><BerryIcon name={icon} size={84} /></span>
+        <span className="fe-tile__icon" aria-hidden="true"><BerryIcon name={icon} size={60} /></span>
         <div className="fe-tile__words">
           <h3 className="fe-tile__title">{title}</h3>
           <p className="fe-tile__text">{text}</p>
@@ -426,17 +419,17 @@ function packageTiles(copy: ForEmployersCopy): WaveTile[] {
     packageTile('listing', 0, 'calendar', <>{config.durationDays}-Day Listing</>, <>{copy.listingRun}</>),
     packageTile('badge', 1, 'star', 'Featured Badge', 'Stand out with a prominent Featured tag on your listing and in search results.'),
     packageTile('search', 2, 'trend-up', 'Top Search Placement', 'Featured listings rank higher, which means more visibility and more clicks.'),
-    packageTile('alerts', 2, 'mail', 'Daily Job Alerts', <>Highlighted in daily email digests to opted-in {brand.niche.short}s.</>),
-    packageTile('unlocks', 3, 'resume', <>{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</>, 'View full profiles: contact info, resume, and LinkedIn.'),
-    packageTile('inmails', 2, 'message', <>{config.limits.inmailsPerPosting} InMails</>, 'Message candidates directly, with no guessing at email addresses.'),
-    packageTile('analytics', 3, 'chart', 'Live Analytics', 'Track views, clicks, and applications in real time. See exactly where your candidates come from.'),
+    packageTile('alerts', 1, 'mail', 'Daily Job Alerts', <>Highlighted in daily email digests to opted-in {brand.niche.short}s.</>),
+    packageTile('unlocks', 2, 'resume', <>{config.limits.candidateUnlocksPerPosting} Candidate Unlocks</>, 'View full profiles: contact info, resume, and LinkedIn.'),
+    packageTile('inmails', 3, 'message', <>{config.limits.inmailsPerPosting} InMails</>, 'Message candidates directly, with no guessing at email addresses.'),
+    packageTile('analytics', 2, 'chart', 'Live Analytics', 'Track views, clicks, and applications in real time. See exactly where your candidates come from.'),
     {
       id: 'price',
       className: 'fe-tile fe-tile--price',
-      wave: 4,
+      wave: 3,
       content: (
         <>
-          <span className="fe-tile__icon" aria-hidden="true"><BerryIcon name="wallet" size={72} /></span>
+          <span className="fe-tile__icon" aria-hidden="true"><BerryIcon name="wallet" size={60} /></span>
           <div className="fe-tile__words">
             <h3 className="fe-tile__title">{copy.headline}</h3>
             <p className="fe-tile__text">
@@ -585,7 +578,7 @@ function CompareSection({ copy, comparisonRows }: { copy: ForEmployersCopy; comp
 
           {/* The call to action on the berry card */}
           <div className="fe-cta">
-            <span className="fe-cta__mark" aria-hidden="true"><BerryIcon name="practitioner" size={76} /></span>
+            <span className="fe-cta__mark" aria-hidden="true"><BerryIcon name="practitioner" size={64} /></span>
             <h3 className="fe-cta__title">
               Ready to Hire Your{' '}
               <span className="fe-cta__accent">Next {brand.niche.short}</span>?
@@ -627,7 +620,7 @@ function GuidesSection() {
 
         <div className="emp-resources-grid fe-guides">
           <Link href={lead.href} className="fe-card fe-guide-lead">
-            <span className="fe-guide-lead__peek" aria-hidden="true"><BerryIcon name={lead.icon} size={108} /></span>
+            <span className="fe-guide-lead__peek" aria-hidden="true"><BerryIcon name={lead.icon} size={64} /></span>
             <h3 className="fe-guide__title">{lead.title}</h3>
             <p className="fe-guide__blurb">{lead.blurb}</p>
             <span className="fe-guide__more">
@@ -672,7 +665,7 @@ function BenchmarkSection() {
     <section className="fe-bench-wrap" aria-labelledby="fe-benchmark-heading">
       <div className="fe-col fe-bench">
         <div className="fe-bench__side">
-          <span className="fe-bench__mark" aria-hidden="true"><BerryIcon name="salary-benchmark" size={92} /></span>
+          <span className="fe-bench__mark" aria-hidden="true"><BerryIcon name="salary-benchmark" size={64} /></span>
           <h2 id="fe-benchmark-heading" className="fe-h2">
             What should you <em>pay</em> a {brand.niche.long}?
           </h2>
@@ -705,7 +698,7 @@ function FaqSection({ employerFaqs }: { employerFaqs: readonly EmployerFaq[] }) 
         <div className="fe-faq__side">
           <h2 id="fe-faq-heading" className="fe-h2">Frequently Asked Questions</h2>
           <div className="fe-faq__bubble" aria-hidden="true">
-            <BerryIcon name="question" size={120} />
+            <BerryIcon name="question" size={72} />
           </div>
         </div>
         <div className="fe-faq__list">

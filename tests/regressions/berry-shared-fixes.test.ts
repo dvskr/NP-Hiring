@@ -12,10 +12,11 @@
  *      header, but /reports was not a bare route, so components/MainContent.tsx
  *      added its 64px spacer above them. /reports is now bare, like
  *      /salary-guide.
- *   4. A specialty guide's hero scene is square and covers an arch two cells
- *      wide and the whole wall tall, so it is drawn as wide as the wall. Its
- *      sizes asked for the arch's width (380px on a 580px wall), so the
- *      browser fetched a picture about a third too small and it read soft.
+ *   4. A specialty guide's hero scene is square and covers its four by five
+ *      arch, so it is drawn at the arch's height. Its sizes once asked for
+ *      less (the arch's width, 380px on a 580px wall), so the browser fetched
+ *      a picture about a third too small and it read soft. Every hint now
+ *      asks for about the height the scene is drawn at, or more.
  *   5. Under reduced motion the home hero's first rotating word still ran a
  *      zero-length animation: its :first-child rule names its own animation
  *      and outranks the plain selector the reduced-motion block listed.
@@ -24,7 +25,9 @@
  *      not reach. Inside a card the names and heads now wrap, and the scroll
  *      region is named and focusable for large text sizes.
  *   7. The "Other sources" links on /salary-guide differed from the sentence
- *      around them by colour alone; they are underlined.
+ *      around them by colour alone. Nothing is underlined (owner,
+ *      2026-12-09), so they are set in berry at weight 600: weight and colour
+ *      together tell them apart.
  *   8. The site's two global field rules (INPUT STANDARDIZATION and INPUT
  *      COLORS in app/globals.css) weigh more than the one class a Berry field
  *      styles itself with, so the contact, legal, alerts and guide forms
@@ -88,28 +91,43 @@ describe('the report pages start right under the header', () => {
 });
 
 describe("the specialty guide's hero scene", () => {
-    it('asks for the width it is drawn at: the wall the arch fills from top to bottom', () => {
+    it('asks for the size it is drawn at: the height of the four by five arch it covers', () => {
         const css = readCode('app/salary-guide/specialty/specialty-berry.css');
-        const wall = (pattern: RegExp) => {
-            const width = pattern.exec(css)?.[1];
-            expect(width, String(pattern)).toMatch(/^\d+$/);
-            return width;
-        };
-        const base = wall(/\.spx-wall \{[^}]*max-width: (\d+)px/);
-        const tablet = wall(/@media \(max-width: 1023px\) \{[^@]*?\.spx-wall \{[^}]*max-width: (\d+)px/);
-        const phone = wall(/@media \(max-width: 760px\) \{[^@]*?\.spx-wall \{[^}]*max-width: (\d+)px/);
-        // The arch runs the wall's full height and covers it, so a square
-        // scene is as wide as the wall (whose aspect ratio is 1 / 1).
-        expect(css).toMatch(/\.spx-wall \{[^}]*aspect-ratio: 1 \/ 1;/);
-        expect(css).toMatch(/\.spx-arch \{\s*grid-area: 1 \/ 1 \/ 4 \/ 3;/);
+        // The arch is --be-arch-w wide (on a phone, the row's width up to a
+        // cap) and four by five, and the square scene covers it, so the scene
+        // is drawn at the arch's height: 1.25 times its width.
+        expect(css).toMatch(/\.spx-arch \{[^}]*\swidth: var\(--be-arch-w\);/);
+        expect(css).toMatch(/\.spx-arch \{[^}]*aspect-ratio: 4 \/ 5;/);
         expect(css).toMatch(/\.spx-arch img \{ object-fit: cover;/);
+        const phoneCap = Number(/@media \(max-width: 760px\) \{[^@]*?\.spx-arch \{ width: min\(100%, (\d+)px\); \}/.exec(css)?.[1]);
+        expect(phoneCap).toBeGreaterThan(0);
+        const token = /--be-arch-w: clamp\((\d+)px, (\d+(?:\.\d+)?)vw, (\d+)px\);/.exec(readCode('app/globals.css'));
+        expect(token, '--be-arch-w is no longer clamp(px, vw, px)').not.toBeNull();
+        const [archMin, archVw, archMax] = [Number(token![1]), Number(token![2]), Number(token![3])];
+        // The hero has 16px sides, so a phone's row is the window less 32px.
+        const archWidth = (viewport: number) =>
+            viewport <= 760 ? Math.min(viewport - 32, phoneCap) : Math.min(archMax, Math.max(archMin, (archVw * viewport) / 100));
 
         const page = readCode('app/salary-guide/specialty/[specialty]/page.tsx');
         const arch = page.slice(page.indexOf('<div className="spx-arch">'));
-        const sizes = /sizes="([^"]+)"/.exec(arch)?.[1] ?? '';
-        expect(sizes).toContain(`(max-width: 760px) ${phone}px`);
-        expect(sizes).toContain(`(max-width: 1023px) ${tablet}px`);
-        expect(sizes.endsWith(`, ${base}px`)).toBe(true);
+        const image = /<Image[\s\S]*?\/>/.exec(arch)?.[0] ?? '';
+        expect(image).toContain('quality={90}');
+        const sizes = /sizes="([^"]+)"/.exec(image)?.[1] ?? '';
+        // Each entry is "(max-width: Npx) LENGTH", the last a bare LENGTH, in px or vw.
+        const entries = sizes.split(',').map((part) => {
+            const m = /^(?:\(max-width: (\d+)px\)\s+)?(\d+(?:\.\d+)?)(px|vw)$/.exec(part.trim());
+            expect(m, `unreadable sizes entry "${part}"`).not.toBeNull();
+            return { upTo: m![1] ? Number(m![1]) : Infinity, value: Number(m![2]), unit: m![3] };
+        });
+        for (let viewport = 320; viewport <= 2560; viewport += 8) {
+            const entry = entries.find((e) => viewport <= e.upTo);
+            expect(entry, `no sizes entry covers ${viewport}px`).toBeDefined();
+            const asked = entry!.unit === 'vw' ? (entry!.value * viewport) / 100 : entry!.value;
+            const drawn = archWidth(viewport) * 1.25;
+            // At or about the drawn height: a hint may sit a hair under it,
+            // never a whole size step.
+            expect(asked, `at ${viewport}px the hint asks ${asked}px for a picture drawn ${drawn}px tall`).toBeGreaterThanOrEqual(drawn * 0.98);
+        }
     });
 });
 
@@ -179,8 +197,16 @@ describe('the advertised pay tables on /salary-guide', () => {
         expect(css).toContain('.sgx-pay-scroll { overflow-x: auto; }');
     });
 
-    it('underline the source links, so they do not rely on colour alone', () => {
-        expect(readCode('app/salary-guide/salary-guide.css')).toMatch(/\.sgx-sources a \{[^}]*text-decoration: underline;/);
+    it('set the source links apart from their sentence by weight as well as colour', () => {
+        const css = readCode('app/salary-guide/salary-guide.css');
+        const sentence = /\.sgx-sources \{[^}]*\scolor: (#[0-9A-Fa-f]{6});/.exec(css)?.[1];
+        const link = /\.sgx-sources a \{([^}]*)\}/.exec(css)?.[1] ?? '';
+        // The berry link colour, which is not the sentence's colour...
+        expect(link).toMatch(/(^|[;\s])color: #B8185F;/);
+        expect(sentence, 'the sentence colour is missing').toBeDefined();
+        expect(sentence!.toUpperCase()).not.toBe('#B8185F');
+        // ...and weight 600 or more, so colour is never the only cue.
+        expect(Number(/font-weight: (\d+);/.exec(link)?.[1])).toBeGreaterThanOrEqual(600);
     });
 });
 
