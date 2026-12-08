@@ -705,7 +705,8 @@ export default async function StateJobsPage({ params, searchParams }: StatePageP
             '@type': 'ListItem', position: idx + 1, name: displayJobTitle(job.title),
             url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
           })),
-        }) }} />
+        // Job titles are outside text: the escape chain keeps a "</script>" in one from closing this block.
+        }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
       )}
       {/* AggregateOffer node removed (P1 #11 truth sweep, 2026-07): it
           emitted lowPrice and highPrice as plus or minus 20% of a mean that

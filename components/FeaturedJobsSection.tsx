@@ -38,7 +38,7 @@ const EMPLOYER_PIN_COUNT = 2;
  *   - Caps any single employer at 2 cards (incl. the pinned slots).
  *   - Skips expired jobs.
  */
-export default async function FeaturedJobsSection() {
+export default async function FeaturedJobsSection({ showSteps = true }: { showSteps?: boolean } = {}) {
     // 3-day window
     const threeDaysAgo = new Date();
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
@@ -208,6 +208,8 @@ export default async function FeaturedJobsSection() {
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{
+                        // Job titles are outside text: the escape chain keeps a
+                        // "</script>" in a title from closing this block.
                         __html: JSON.stringify({
                             '@context': 'https://schema.org',
                             '@type': 'ItemList',
@@ -219,11 +221,11 @@ export default async function FeaturedJobsSection() {
                                 name: displayJobTitle(job.title),
                                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
                             })),
-                        }),
+                        }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e'),
                     }}
                 />
             )}
-            <FeaturedJobs jobs={jobs} />
+            <FeaturedJobs jobs={jobs} showSteps={showSteps} />
         </>
     );
 }

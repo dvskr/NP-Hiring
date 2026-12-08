@@ -32,6 +32,9 @@ interface FeaturedJob {
 
 interface FeaturedJobsProps {
     jobs: FeaturedJob[];
+    /** The "How it works" band after the openings. Off on /for-job-seekers,
+     *  which has its own steps and is the page the band links to. */
+    showSteps?: boolean;
 }
 
 function relativeTime(s: string): string {
@@ -474,7 +477,7 @@ const css = `
     }
 `;
 
-export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
+export default function FeaturedJobs({ jobs, showSteps = true }: FeaturedJobsProps) {
     // Hydration guard: relativeTime() depends on Date.now(), so the ISR-cached
     // server HTML ("2m ago") differs from the client's recompute, firing React
     // hydration error #418 (same class JobCard already mount-guards). Render an
@@ -582,71 +585,74 @@ export default function FeaturedJobs({ jobs }: FeaturedJobsProps) {
                 </div>
             </section>
 
-            {/* ═══ 2. How it works ═══ */}
-            <section className="hs-wrap" aria-labelledby="how-it-works-heading">
-                <m.div
-                    className="hs-in"
-                    initial={reduceMotion ? false : 'hidden'}
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.12 }}
-                    variants={stagger}
-                >
-                    <div className="hs-head">
-                        <m.h2 variants={fadeUp} className="hs-h2" id="how-it-works-heading">
-                            How it <em>works</em>
-                        </m.h2>
-                        <m.p variants={fadeUp} className="hs-lede">
-                            Four steps from your first search to your first day. Free for job seekers.
-                        </m.p>
-                    </div>
+            {/* ═══ 2. How it works ═══ (left out where the page draws its own
+                steps: /for-job-seekers passes showSteps={false}) */}
+            {showSteps && (
+                <section className="hs-wrap" aria-labelledby="how-it-works-heading">
+                    <m.div
+                        className="hs-in"
+                        initial={reduceMotion ? false : 'hidden'}
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.12 }}
+                        variants={stagger}
+                    >
+                        <div className="hs-head">
+                            <m.h2 variants={fadeUp} className="hs-h2" id="how-it-works-heading">
+                                How it <em>works</em>
+                            </m.h2>
+                            <m.p variants={fadeUp} className="hs-lede">
+                                Four steps from your first search to your first day. Free for job seekers.
+                            </m.p>
+                        </div>
 
-                    <ol className="hs-steps">
-                        {STEPS.map((step, i) => (
-                            /* The li fades only (no transform): see fadeIn. */
-                            <m.li key={step.title} variants={fadeIn} className="hs-step">
-                                {/* A step drawing: left out on a phone, where the step takes a number instead. */}
-                                <div className="hs-arch" data-phone-hide="">
-                                    <Image
-                                        src={STEP_PICTURES[i]}
-                                        alt=""
-                                        fill
-                                        sizes="(max-width: 760px) 1px, 300px"
-                                        loading="lazy"
-                                    />
-                                </div>
-                                <p className="hs-num" aria-hidden="true">{twoDigits(i)}</p>
-                                <h3 className="hs-ttl">{step.title}</h3>
-                                <p className="hs-txt">{step.desc}</p>
-                            </m.li>
-                        ))}
-                        {/* The route between the arch tops. Decoration: after the steps, so
-                            the list still holds four items first for a screen reader. */}
-                        <li aria-hidden="true" role="presentation" style={{ display: 'contents' }}>
-                            <svg className="hs-route" viewBox="0 -24 1000 124" preserveAspectRatio="none" focusable="false">
-                                <path d="M115.3 40C172 -22 312 -8 371.8 86.1C426 8 566 -22 628.3 40C685 -22 825 -8 884.8 86.1" vectorEffect="non-scaling-stroke" />
-                                <circle cx="115.3" cy="40" r="4.2" />
-                                <circle cx="371.8" cy="86.1" r="4.2" />
-                                <circle cx="628.3" cy="40" r="4.2" />
-                                <circle cx="884.8" cy="86.1" r="4.2" />
-                            </svg>
-                        </li>
-                    </ol>
+                        <ol className="hs-steps">
+                            {STEPS.map((step, i) => (
+                                /* The li fades only (no transform): see fadeIn. */
+                                <m.li key={step.title} variants={fadeIn} className="hs-step">
+                                    {/* A step drawing: left out on a phone, where the step takes a number instead. */}
+                                    <div className="hs-arch" data-phone-hide="">
+                                        <Image
+                                            src={STEP_PICTURES[i]}
+                                            alt=""
+                                            fill
+                                            sizes="(max-width: 760px) 1px, 300px"
+                                            loading="lazy"
+                                        />
+                                    </div>
+                                    <p className="hs-num" aria-hidden="true">{twoDigits(i)}</p>
+                                    <h3 className="hs-ttl">{step.title}</h3>
+                                    <p className="hs-txt">{step.desc}</p>
+                                </m.li>
+                            ))}
+                            {/* The route between the arch tops. Decoration: after the steps, so
+                                the list still holds four items first for a screen reader. */}
+                            <li aria-hidden="true" role="presentation" style={{ display: 'contents' }}>
+                                <svg className="hs-route" viewBox="0 -24 1000 124" preserveAspectRatio="none" focusable="false">
+                                    <path d="M115.3 40C172 -22 312 -8 371.8 86.1C426 8 566 -22 628.3 40C685 -22 825 -8 884.8 86.1" vectorEffect="non-scaling-stroke" />
+                                    <circle cx="115.3" cy="40" r="4.2" />
+                                    <circle cx="371.8" cy="86.1" r="4.2" />
+                                    <circle cx="628.3" cy="40" r="4.2" />
+                                    <circle cx="884.8" cy="86.1" r="4.2" />
+                                </svg>
+                            </li>
+                        </ol>
 
-                    {/* Indexing audit L-05: /register only 308s to /signup,
-                        so link the destination. M-07: /for-job-seekers is
-                        in the sitemap but had no crawlable link from an
-                        indexable page, and this "How it works" band is
-                        the one place on the homepage that describes it. */}
-                    <m.div variants={fadeUp} className="hs-cta-row">
-                        <Link href="/signup" className="hs-join">
-                            Join Now <ArrowUpRight size={17} className="lo-arrow" aria-hidden="true" />
-                        </Link>
-                        <Link href="/for-job-seekers" className="hs-more">
-                            How it works for job seekers
-                        </Link>
+                        {/* Indexing audit L-05: /register only 308s to /signup,
+                            so link the destination. M-07: /for-job-seekers is
+                            in the sitemap but had no crawlable link from an
+                            indexable page, and this "How it works" band is
+                            the one place on the homepage that describes it. */}
+                        <m.div variants={fadeUp} className="hs-cta-row">
+                            <Link href="/signup" className="hs-join">
+                                Join Now <ArrowUpRight size={17} className="lo-arrow" aria-hidden="true" />
+                            </Link>
+                            <Link href="/for-job-seekers" className="hs-more">
+                                How it works for job seekers
+                            </Link>
+                        </m.div>
                     </m.div>
-                </m.div>
-            </section>
+                </section>
+            )}
         </LazyMotion>
     );
 }

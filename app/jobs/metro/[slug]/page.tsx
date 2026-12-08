@@ -473,7 +473,8 @@ export default async function MetroLandingPage({ params }: PageProps) {
             '@type': 'ListItem', position: idx + 1, name: displayJobTitle(job.title),
             url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
           })),
-        }) }} />
+        // Job titles are outside text: the escape chain keeps a "</script>" in one from closing this block.
+        }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }} />
       )}
       {/* ═══ HERO ═══ */}
       <CategoryHero

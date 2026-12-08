@@ -292,9 +292,10 @@ export default async function ForJobSeekersPage() {
         </div>
       </section>
 
-      {/* ═══ FEATURED JOBS: the home page's "Latest openings" on white and
-          "How it works" on leaf green (components/FeaturedJobs.tsx) ═══ */}
-      <FeaturedJobsSection />
+      {/* ═══ FEATURED JOBS: the home page's "Latest openings" on white
+          (components/FeaturedJobs.tsx). Its "How it works" band is left out:
+          this page draws its own steps below, and the band links here. ═══ */}
+      <FeaturedJobsSection showSteps={false} />
 
       {/* ═══════════════════════════════════════════════════════════════
           YOUR JOB SEARCH, FREE, on blush: a bento of tiles with different

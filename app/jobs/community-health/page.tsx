@@ -404,7 +404,8 @@ export default async function CommunityHealthJobsPage({ searchParams }: PageProp
                 name: displayJobTitle(job.title),
                 url: `${brand.baseUrl}/jobs/${job.slug || job.id}`,
               })),
-            }),
+            // Job titles are outside text: the escape chain keeps a "</script>" in one from closing this block.
+            }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e'),
           }}
         />
       )}
