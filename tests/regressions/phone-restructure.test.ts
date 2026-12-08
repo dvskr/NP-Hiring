@@ -350,18 +350,8 @@ describe('big decorative pictures are left out on a phone', () => {
         expect(frame).toContain(`sizes="(max-width: 760px) 1px, ${wide}"`);
     });
 
-    // The legal pages' hero grid turns one column at the very width where
-    // data-phone-hide leaves the icon out, so between 601 and 760 pixels no
-    // empty column is left beside the heading. Hiding the icon below 600
-    // pixels stays a rule of its own.
-    it.each(['app/privacy/page.tsx', 'app/terms/page.tsx'])('%s: the hero grid is one column wherever its icon is left out', (rel) => {
-        const hideAt = /@media \(max-width: (\d+)px\) \{\s*\[data-phone-hide\]/.exec(phone)?.[1];
-        expect(hideAt, 'the data-phone-hide breakpoint').toBe('760');
-        const src = raw(rel);
-        const styles = src.slice(src.lastIndexOf('<style dangerouslySetInnerHTML'));
-        const oneColumn = /@media \(max-width: (\d+)px\) \{\s*\.legal-hero-grid \{ grid-template-columns: 1fr !important;/.exec(styles);
-        expect(oneColumn, 'the one-column rule').not.toBeNull();
-        expect(oneColumn![1]).toBe(hideAt);
-        expect(styles).toMatch(/@media \(max-width: 600px\) \{\s*\.legal-hero-grid > div:last-child \{ display: none; \}/);
-    });
+    // The legal pages' hero (2026-12-08: the legal reading style, an icon on
+    // a mat instead of a picture) leaves its icon wall out at the
+    // data-phone-hide width and lets its words take the whole row there:
+    // pinned in tests/regressions/legal-pages-design.test.ts.
 });

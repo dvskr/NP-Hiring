@@ -48,15 +48,9 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
-import {
-    Accessibility as AccessibilityIcon,
-    Keyboard,
-    Eye,
-    AlertTriangle,
-    MailWarning,
-    ShieldCheck,
-    ExternalLink,
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import BerryIcon from '@/components/berry/BerryIcon';
+import { IndexLabel, LegalEnd, LegalHero } from '@/components/legal/LegalKit';
 import { brand } from '@/config/brand';
 
 /**
@@ -77,48 +71,30 @@ export const metadata: Metadata = {
 };
 
 interface SectionProps {
+    /** The anchor the "On this page" index jumps to. */
+    id: string;
     icon: React.ReactNode;
     title: string;
     children: React.ReactNode;
 }
 
-function Section({ icon, title, children }: SectionProps) {
+/**
+ * One section of the statement: its icon on a tile beside the heading. On a
+ * phone the icon sits beside the heading and the words below take the whole
+ * width (.icon-section in app/phone-layout.css), which is why the heading and
+ * the words stay together in the last child.
+ */
+function Section({ id, icon, title, children }: SectionProps) {
     return (
-        <section className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '28px' }}>
-            <div
-                style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: '#FDF2F8',
-                    color: '#BE185D',
-                }}
-            >
-                {icon}
-            </div>
-            <div style={{ minWidth: 0 }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '4px 0 8px 0' }}>
-                    {title}
-                </h2>
-                <div style={{ fontSize: '14px', color: '#4A5568', lineHeight: 1.7 }}>{children}</div>
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '44px' }}>
+            <div className="lg-tile">{icon}</div>
+            <div className="lg-sec-text">
+                <h2 className="lg-sec-title">{title}</h2>
+                <div>{children}</div>
             </div>
         </section>
     );
 }
-
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
-};
-
-const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'underline' };
 
 /**
  * Muted/meta text for this page. The site's usual muted grey, #6B7F8A, is one
@@ -126,13 +102,28 @@ const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'unde
  * and 3.689:1 on the #F5F0EB page background, both under the 4.5:1 AA minimum
  * for normal-size text. Publishing a contrast complaint in text that fails the
  * threshold it complains about is not a defensible thing to ship, so this page
- * uses a darker slate — 5.322:1 on #FFFFFF, 4.700:1 on #F5F0EB — while staying
- * visibly subordinate to the #4A5568 body copy (7.526:1).
+ * uses the legal reading style's muted plum (components/legal/LegalKit.tsx):
+ * 6.81:1 on #FFFFFF, 6.47:1 on the #FFF8F2 cream, 6.02:1 on #F5F0EB and 5.61:1
+ * on the #FBE3EC blush, while staying visibly subordinate to the #4E3440 body
+ * copy (11.12:1).
  *
  * Ratios are sRGB relative luminance per WCAG 2.x; recompute before changing
  * this value.
  */
-const MUTED_TEXT = '#5A6E7A';
+const MUTED_TEXT = '#76505F';
+
+/**
+ * The "On this page" index. Each id is the id of the section it jumps to
+ * (pinned in tests/regressions/legal-pages-design.test.ts), and each title is
+ * that section's heading, word for word.
+ */
+const A11Y_SECTIONS: ReadonlyArray<{ id: string; title: string }> = [
+    { id: 'what-works-today', title: 'What works today' },
+    { id: 'known-gaps', title: 'Known gaps' },
+    { id: 'parts-we-do-not-control', title: 'Parts of the experience we do not control' },
+    { id: 'report-a-barrier', title: 'Report a barrier' },
+    { id: 'standards-and-related-policies', title: 'Standards and related policies' },
+];
 
 /**
  * Controls that actually ship. Each entry names the mechanism (so the claim
@@ -213,194 +204,167 @@ const KNOWN_GAPS: { gap: string; impact: string; plan: string }[] = [
 
 export default function AccessibilityPage() {
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <>
             <BreadcrumbSchema
                 items={[
                     { name: 'Home', url: brand.baseUrl },
                     { name: 'Accessibility', url: `${brand.baseUrl}/accessibility` },
                 ]}
             />
-            <article className="page-card" style={{ ...clayCard, maxWidth: '820px', margin: '0 auto', padding: '48px 40px' }}>
-                <header>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '6px 14px',
-                            background: '#FDF2F8',
-                            color: '#BE185D',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        <AccessibilityIcon size={14} /> Trust Center
-                    </div>
-                    <h1
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-                            fontWeight: 800,
-                            fontFamily: 'var(--font-lora), Georgia, serif',
-                            color: '#1A2E35',
-                            margin: '0 0 12px 0',
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        Accessibility <span style={{ color: '#BE185D' }}>Statement</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: MUTED_TEXT, margin: 0, lineHeight: 1.6 }}>
-                        Last reviewed against the live site: {ACCESSIBILITY_LAST_REVIEWED}
-                    </p>
-                </header>
-
-                <p style={{ fontSize: '15px', color: '#4A5568', lineHeight: 1.75, marginTop: '32px' }}>
+            <LegalHero icon={<BerryIcon name="eye" size={120} />} mat="blush" shape="circle">
+                <h1 className="lg-h1">
+                    Accessibility <em>Statement</em>
+                </h1>
+                <p className="lg-date">Last reviewed against the live site: {ACCESSIBILITY_LAST_REVIEWED}</p>
+                <p className="lg-summary">
                     {brand.name} (operated by <strong>{brand.legal.entityName}</strong>) is a job board for{' '}
                     {brand.niche.descriptor}s. People use it to find work, so it has to work with a keyboard, with a
                     screen reader, at high zoom, and with motion turned off.
                 </p>
+            </LegalHero>
 
-                <div
-                    style={{
-                        ...clayCard,
-                        padding: '18px 22px',
-                        marginTop: '20px',
-                        background: '#FFFBEB',
-                        border: '1px solid #FDE68A',
-                    }}
-                >
-                    <p style={{ fontSize: '14px', color: '#78350F', margin: 0, lineHeight: 1.7 }}>
-                        <strong>Conformance status: partial.</strong> We build to {CONFORMANCE_TARGET}, and we
-                        do <em>not</em> claim to fully meet it. The known gaps are listed below. This is a
-                        self-assessment. No independent audit has been performed, and we do not publish a VPAT.
-                    </p>
+            <div className="lg-read">
+                <div className="lg-read-inner">
+                    {/* Table of contents: beside the column on a wide screen, above it on a narrow one */}
+                    <nav aria-labelledby="a11y-toc-heading" className="lg-index">
+                        <h2 id="a11y-toc-heading" className="lg-index-title">On this page</h2>
+                        <ol className="lg-index-list">
+                            {A11Y_SECTIONS.map((s) => (
+                                <li key={s.id}>
+                                    <a href={`#${s.id}`} className="lg-index-link"><IndexLabel title={s.title} /></a>
+                                </li>
+                            ))}
+                        </ol>
+                    </nav>
+
+                    <article className="lg-prose">
+                        <div className="lg-note">
+                            <p>
+                                <strong>Conformance status: partial.</strong> We build to {CONFORMANCE_TARGET}, and we
+                                do <em>not</em> claim to fully meet it. The known gaps are listed below. This is a
+                                self-assessment. No independent audit has been performed, and we do not publish a VPAT.
+                            </p>
+                        </div>
+
+                        <Section id="what-works-today" icon={<BerryIcon name="checklist" size={48} />} title="What works today">
+                            <ul>
+                                {SHIPPED_CONTROLS.map((c) => (
+                                    <li key={c.criterion + c.claim.slice(0, 24)}>
+                                        {c.claim}{' '}
+                                        <span className="a11y-criterion" style={{ color: MUTED_TEXT, fontSize: '14.5px', whiteSpace: 'nowrap' }}>
+                                            ({c.criterion})
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Section>
+
+                        <Section id="known-gaps" icon={<BerryIcon name="target" size={48} />} title="Known gaps">
+                            <ul className="lg-ruled">
+                                {KNOWN_GAPS.map((g) => (
+                                    <li key={g.gap}>
+                                        <p className="lg-ruled-title">
+                                            {g.gap}
+                                        </p>
+                                        <p>
+                                            {g.impact}
+                                        </p>
+                                        <p className="lg-ruled-plan">
+                                            <strong>What we are doing:</strong> {g.plan}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Section>
+
+                        <Section id="parts-we-do-not-control" icon={<BerryIcon name="globe" size={48} />} title="Parts of the experience we do not control">
+                            <ul>
+                                <li>
+                                    <strong>Payment.</strong> Paid job posts are completed on Stripe&apos;s hosted checkout.
+                                    That page is Stripe&apos;s, not ours, and its accessibility is governed by their own
+                                    statement.
+                                </li>
+                                <li>
+                                    <strong>Employer application sites.</strong> Many listings send you to the
+                                    employer&apos;s own application system. Where a job supports applying on {brand.name}{' '}
+                                    directly, that flow is ours and the accessibility commitments on this page apply to it.
+                                </li>
+                                <li>
+                                    <strong>Outbound links to boards and agencies.</strong> State board of nursing sites,
+                                    federal data sources, and certification bodies are third-party sites we cite but do not
+                                    operate.
+                                </li>
+                            </ul>
+                        </Section>
+                    </article>
                 </div>
+            </div>
 
-                <Section icon={<Keyboard size={20} />} title="What works today">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.8 }}>
-                        {SHIPPED_CONTROLS.map((c) => (
-                            <li key={c.criterion + c.claim.slice(0, 24)} style={{ marginBottom: '10px' }}>
-                                {c.claim}{' '}
-                                <span className="a11y-criterion" style={{ color: MUTED_TEXT, fontSize: '13px', whiteSpace: 'nowrap' }}>
-                                    ({c.criterion})
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </Section>
+            {/* The way to reach us, on its own ground, then the standard and the sibling policies, in the statement's order */}
+            <LegalEnd ground="blush" icon={<BerryIcon name="mail" size={80} />} titleId="report-a-barrier" title={<>Report a <em>barrier</em></>}>
+                <p>
+                    If any part of {brand.name} stops you from finding a job, applying, or posting a role, email{' '}
+                    <a href={`mailto:${brand.email.contact}`}>
+                        {brand.email.contact}
+                    </a>{' '}
+                    with the word &quot;accessibility&quot; in the subject. It helps if you can include:
+                </p>
+                <ul>
+                    <li>the page address where it happened</li>
+                    <li>what you were trying to do</li>
+                    <li>your browser, and your screen reader or other assistive technology if you use one</li>
+                </ul>
+                <p>
+                    We aim to acknowledge accessibility reports within five business days. If a fix will take
+                    longer than that, we will tell you what the timeline is, and in the meantime we will get you
+                    the information or complete the task with you another way, by email or phone, at no
+                    disadvantage to you.
+                </p>
+                <p>
+                    If our response does not resolve things, you can escalate to{' '}
+                    <a href={`mailto:${brand.email.support}`}>
+                        {brand.email.support}
+                    </a>
+                    .
+                </p>
 
-                <Section icon={<AlertTriangle size={20} />} title="Known gaps">
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                        {KNOWN_GAPS.map((g) => (
-                            <div
-                                key={g.gap}
-                                style={{
-                                    ...clayCard,
-                                    padding: '16px 20px',
-                                }}
-                            >
-                                <p style={{ fontSize: '14.5px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>
-                                    {g.gap}
-                                </p>
-                                <p style={{ fontSize: '13.5px', color: '#4A5568', margin: '0 0 6px', lineHeight: 1.65 }}>
-                                    {g.impact}
-                                </p>
-                                <p style={{ fontSize: '13px', color: MUTED_TEXT, margin: 0, lineHeight: 1.6 }}>
-                                    <strong style={{ color: '#B8185F' }}>What we are doing:</strong> {g.plan}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </Section>
-
-                <Section icon={<Eye size={20} />} title="Parts of the experience we do not control">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
-                            <strong>Payment.</strong> Paid job posts are completed on Stripe&apos;s hosted checkout.
-                            That page is Stripe&apos;s, not ours, and its accessibility is governed by their own
-                            statement.
-                        </li>
-                        <li>
-                            <strong>Employer application sites.</strong> Many listings send you to the
-                            employer&apos;s own application system. Where a job supports applying on {brand.name}{' '}
-                            directly, that flow is ours and the accessibility commitments on this page apply to it.
-                        </li>
-                        <li>
-                            <strong>Outbound links to boards and agencies.</strong> State board of nursing sites,
-                            federal data sources, and certification bodies are third-party sites we cite but do not
-                            operate.
-                        </li>
-                    </ul>
-                </Section>
-
-                <Section icon={<MailWarning size={20} />} title="Report a barrier">
-                    <p>
-                        If any part of {brand.name} stops you from finding a job, applying, or posting a role, email{' '}
-                        <a href={`mailto:${brand.email.contact}`} style={linkStyle}>
-                            {brand.email.contact}
-                        </a>{' '}
-                        with the word &quot;accessibility&quot; in the subject. It helps if you can include:
-                    </p>
-                    <ul style={{ margin: '10px 0 0', paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>the page address where it happened</li>
-                        <li>what you were trying to do</li>
-                        <li>your browser, and your screen reader or other assistive technology if you use one</li>
-                    </ul>
-                    <p style={{ marginTop: '12px' }}>
-                        We aim to acknowledge accessibility reports within five business days. If a fix will take
-                        longer than that, we will tell you what the timeline is, and in the meantime we will get you
-                        the information or complete the task with you another way, by email or phone, at no
-                        disadvantage to you.
-                    </p>
-                    <p style={{ marginTop: '10px' }}>
-                        If our response does not resolve things, you can escalate to{' '}
-                        <a href={`mailto:${brand.email.support}`} style={linkStyle}>
-                            {brand.email.support}
-                        </a>
+                <h2 id="standards-and-related-policies" className="lg-end-sub">Standards and related policies</h2>
+                <p>
+                    We measure ourselves against the{' '}
+                    <a
+                        href="https://www.w3.org/TR/WCAG22/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Web Content Accessibility Guidelines 2.2 <ExternalLink size={12} style={{ display: 'inline', verticalAlign: 'baseline' }} />
+                    </a>{' '}
+                    at Level AA.
+                </p>
+                <ul>
+                    <li>
+                        <Link href="/editorial-policy">
+                            Editorial Policy
+                        </Link>
+                        : how our content and statistics are produced and sourced.
+                    </li>
+                    <li>
+                        <Link href="/security">
+                            Security &amp; Trust
+                        </Link>
+                        : how we protect your data.
+                    </li>
+                    <li>
+                        <Link href="/privacy">
+                            Privacy Policy
+                        </Link>{' '}
+                        and{' '}
+                        <Link href="/terms">
+                            Terms of Service
+                        </Link>
                         .
-                    </p>
-                </Section>
-
-                <Section icon={<ShieldCheck size={20} />} title="Standards and related policies">
-                    <p style={{ marginBottom: '10px' }}>
-                        We measure ourselves against the{' '}
-                        <a
-                            href="https://www.w3.org/TR/WCAG22/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={linkStyle}
-                        >
-                            Web Content Accessibility Guidelines 2.2 <ExternalLink size={12} style={{ display: 'inline', verticalAlign: 'baseline' }} />
-                        </a>{' '}
-                        at Level AA.
-                    </p>
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
-                            <Link href="/editorial-policy" style={linkStyle}>
-                                Editorial Policy
-                            </Link>
-                            : how our content and statistics are produced and sourced.
-                        </li>
-                        <li>
-                            <Link href="/security" style={linkStyle}>
-                                Security &amp; Trust
-                            </Link>
-                            : how we protect your data.
-                        </li>
-                        <li>
-                            <Link href="/privacy" style={linkStyle}>
-                                Privacy Policy
-                            </Link>{' '}
-                            and{' '}
-                            <Link href="/terms" style={linkStyle}>
-                                Terms of Service
-                            </Link>
-                            .
-                        </li>
-                    </ul>
-                </Section>
-            </article>
-        </div>
+                    </li>
+                </ul>
+            </LegalEnd>
+        </>
     );
 }
