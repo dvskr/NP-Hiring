@@ -71,6 +71,9 @@
     line-height: 1.5;
     color: #6B4655;
 }
+/* A report's figures run a size below the salary guide's, each named in plum. */
+.rpx-figs .slr-fig-value { font-size: clamp(36px, 3.6vw, 60px); }
+.rpx-figs .slr-fig-label { font-weight: 600; color: #3A1626; }
 
 .rpx-wall {
     flex: 1 1 360px;
@@ -372,6 +375,7 @@
     color: #4E3440;
 }
 .rpx-sec-body > p { margin: 0 0 14px; }
+.rpx-sec-body > :is(.rpx-note, .rpx-aside) { margin-top: 16px; }
 .rpx-sec-body > :last-child { margin-bottom: 0; }
 .rpx-sec-body strong { color: #3A1626; }
 /* A section that leads its own band: a band-size heading and a larger mat. */
