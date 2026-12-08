@@ -25,7 +25,7 @@ interface LandingPage {
 
 const PAGES: readonly LandingPage[] = [
     { page: 'app/for-employers/page.tsx', sheets: ['app/for-employers/for-employers.css'], p: 'fe' },
-    { page: 'app/for-job-seekers/page.tsx', sheets: ['app/for-job-seekers/for-job-seekers.css', 'app/for-job-seekers/seeker-sections.css'], p: 'sk' },
+    // /for-job-seekers moved to the true arch hero (2026-12-08): the same pins, with the arch, in berry-seeker-page.test.ts.
 ];
 
 /** Every rule as [selector, declarations], whitespace in values collapsed. */

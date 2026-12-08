@@ -1,19 +1,13 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import BerryIcon from '@/components/berry/BerryIcon';
 import { brand } from '@/config/brand';
+import Letter from '../Letter';
 
 export const metadata: Metadata = {
     title: 'Job Alert Confirmed',
     description: `Your ${brand.niche.short} job alert subscription has been confirmed.`,
     robots: { index: false, follow: false },
-};
-
-const clayCard: React.CSSProperties = {
-    background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
 };
 
 export default async function JobAlertConfirmedPage({
@@ -32,36 +26,22 @@ export default async function JobAlertConfirmedPage({
                 ? 'This link is incomplete. Please use the original link from your confirmation email.'
                 : 'We encountered an unexpected error. Please try the link in your confirmation email again, or sign up again.';
 
+    // The letter the alert pages answer with: the bell on the leaf tint of a
+    // thing done, or the question on apricot when the link cannot be used.
+    // page-card is the phone layout's hook for the card's padding.
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '64px 16px 80px' }}>
-            <article className="page-card" style={{ ...clayCard, maxWidth: '600px', margin: '0 auto', padding: '48px 40px', textAlign: 'center' }}>
-                <div style={{ width: 56, height: 56, borderRadius: 16, margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: ok ? '#ECFDF5' : '#FEF3C7' }}>
-                    {ok ? <CheckCircle2 size={28} style={{ color: '#059669' }} /> : <AlertCircle size={28} style={{ color: '#92400E' }} />}
-                </div>
-                <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.25rem)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 12px 0', lineHeight: 1.2 }}>
-                    {headline}
-                </h1>
-                <p style={{ fontSize: '15px', color: '#4A5568', lineHeight: 1.7, margin: '0 0 24px 0' }}>
-                    {message}
-                </p>
-                <Link
-                    href="/jobs"
-                    style={{
-                        display: 'inline-flex',
-                        padding: '14px 28px',
-                        borderRadius: '14px',
-                        background: 'linear-gradient(135deg, #F472B6, #BE185D)',
-                        color: '#fff',
-                        fontSize: '15px',
-                        fontWeight: 700,
-                        textDecoration: 'none',
-                        border: '1px solid rgba(255,255,255,0.3)',
-                        boxShadow: '4px 4px 12px rgba(190,24,93,0.25), inset 1px 1px 2px rgba(255,255,255,0.25)',
-                    }}
-                >
+        <Letter
+            tone={ok ? 'leaf' : 'apricot'}
+            art={<BerryIcon name={ok ? 'bell' : 'question'} size={72} />}
+            heading={<h1 className="jl-h1">{headline}</h1>}
+            className="page-card"
+        >
+            <p className="jl-body">{message}</p>
+            <div className="jl-actions">
+                <Link href="/jobs" className="ja-btn ja-btn--berry">
                     Browse {brand.niche.short} jobs
                 </Link>
-            </article>
-        </div>
+            </div>
+        </Letter>
     );
 }

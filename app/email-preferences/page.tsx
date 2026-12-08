@@ -3,7 +3,10 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Mail, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, ArrowUpRight, Loader2 } from 'lucide-react';
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { mail, question } from '@/components/berry/icons/general';
+import Letter from '../job-alerts/Letter';
 
 interface PreferencesData {
   email: string;
@@ -170,204 +173,177 @@ function EmailPreferencesContent() {
 
   // Loading state
   if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8 text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-pink-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your preferences...</p>
-        </div>
-      </div>
-    );
+    return <WaitLetter />;
   }
 
   // Error state (invalid token)
   if (error && !preferences) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8 text-center">
-          <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Invalid Link</h1>
-          <p className="text-gray-600 mb-6">
-            This link is invalid or has expired. Please check your email for the correct link.
-          </p>
-          <div className="space-y-3">
-            <Link
-              href="/#subscribe"
-              className="block w-full bg-pink-600 text-white py-3 rounded-lg font-semibold hover:bg-pink-700 transition-colors"
-            >
-              Sign Up for Alerts
-            </Link>
-            <Link
-              href="/"
-              className="block text-gray-500 hover:text-gray-700 transition-colors"
-            >
-              Go to Homepage
-            </Link>
-          </div>
+      <Letter
+        tone="apricot"
+        art={<BerryIconSvg size={72}>{question}</BerryIconSvg>}
+        heading={<h1 className="jl-h1">Invalid Link</h1>}
+      >
+        <p className="jl-body">
+          This link is invalid or has expired. Please check your email for the correct link.
+        </p>
+        <div className="jl-actions">
+          <Link href="/#subscribe" className="ja-btn ja-btn--berry">
+            Sign Up for Alerts
+          </Link>
+          <Link href="/" className="jl-text-link">
+            Go to Homepage
+          </Link>
         </div>
-      </div>
+      </Letter>
     );
   }
 
   // Main content
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Mail className="w-12 h-12 text-pink-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900">Email Preferences</h1>
-          <p className="text-gray-500 text-sm mt-2">{preferences?.email}</p>
+    <Letter
+      tone="blush"
+      art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
+      heading={
+        <div>
+          <h1 className="jl-h1">Email Preferences</h1>
+          <p className="jl-sub">{preferences?.email}</p>
         </div>
-
-        {/* Success Message */}
-        {successMessage && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6 flex items-center gap-3">
-            <CheckCircle className="text-green-500 flex-shrink-0" size={20} />
-            <p className="text-green-700 text-sm">{successMessage}</p>
-          </div>
-        )}
-
-        {/* Error Message */}
-        {error && preferences && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <p className="text-red-600 text-sm">{error}</p>
-          </div>
-        )}
-
-        {/* Subscription Toggles */}
-        <div className="space-y-4 mb-6">
-          {/* Job Alerts */}
-          <div className="bg-gray-50 rounded-lg p-5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold text-gray-900 text-sm">Weekly Job Alerts</p>
-              <div className="flex items-center gap-2">
-                {preferences?.isSubscribed ? (
-                  <CheckCircle className="text-green-500" size={18} />
-                ) : (
-                  <XCircle className="text-gray-400" size={18} />
-                )}
-                <button
-                  onClick={handleToggleSubscription}
-                  disabled={updating}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${preferences?.isSubscribed
-                      ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      : 'bg-pink-600 text-white hover:bg-pink-700'
-                    }`}
-                >
-                  {preferences?.isSubscribed ? 'Unsubscribe' : 'Subscribe'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Newsletter */}
-          <div className="bg-gray-50 rounded-lg p-5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold text-gray-900 text-sm">Monthly Newsletter</p>
-              <div className="flex items-center gap-2">
-                {preferences?.newsletterOptIn ? (
-                  <CheckCircle className="text-green-500" size={18} />
-                ) : (
-                  <XCircle className="text-gray-400" size={18} />
-                )}
-                <button
-                  onClick={handleToggleNewsletter}
-                  disabled={updating}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${preferences?.newsletterOptIn
-                      ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      : 'bg-pink-600 text-white hover:bg-pink-700'
-                    }`}
-                >
-                  {preferences?.newsletterOptIn ? 'Unsubscribe' : 'Subscribe'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Profile Nudge */}
-          <div className="bg-gray-50 rounded-lg p-5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold text-gray-900 text-sm">Profile Completion Nudges</p>
-              <div className="flex items-center gap-2">
-                {(preferences?.preferences?.profileNudge ?? true) ? (
-                  <CheckCircle className="text-green-500" size={18} />
-                ) : (
-                  <XCircle className="text-gray-400" size={18} />
-                )}
-                <button
-                  onClick={() => handleTogglePreference('profileNudge')}
-                  disabled={updating}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${(preferences?.preferences?.profileNudge ?? true)
-                      ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      : 'bg-pink-600 text-white hover:bg-pink-700'
-                    }`}
-                >
-                  {(preferences?.preferences?.profileNudge ?? true) ? 'Unsubscribe' : 'Subscribe'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Saved Job Reminders */}
-          <div className="bg-gray-50 rounded-lg p-5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold text-gray-900 text-sm">Saved Job Reminders</p>
-              <div className="flex items-center gap-2">
-                {(preferences?.preferences?.savedJobReminder ?? true) ? (
-                  <CheckCircle className="text-green-500" size={18} />
-                ) : (
-                  <XCircle className="text-gray-400" size={18} />
-                )}
-                <button
-                  onClick={() => handleTogglePreference('savedJobReminder')}
-                  disabled={updating}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${(preferences?.preferences?.savedJobReminder ?? true)
-                      ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      : 'bg-pink-600 text-white hover:bg-pink-700'
-                    }`}
-                >
-                  {(preferences?.preferences?.savedJobReminder ?? true) ? 'Unsubscribe' : 'Subscribe'}
-                </button>
-              </div>
-            </div>
-          </div>
+      }
+    >
+      {/* Success Message */}
+      {successMessage && (
+        <div role="status" className="ja-notice ja-notice--ok">
+          <CheckCircle size={20} className="ja-notice__icon" aria-hidden="true" />
+          <p className="ja-notice__title">{successMessage}</p>
         </div>
+      )}
 
-        {/* Unsubscribe All */}
-        {(preferences?.isSubscribed || preferences?.newsletterOptIn) && (
+      {/* Error Message */}
+      {error && preferences && (
+        <div role="alert" className="ja-notice ja-notice--error">
+          <AlertCircle size={20} className="ja-notice__icon" aria-hidden="true" />
+          <p className="ja-notice__title">{error}</p>
+        </div>
+      )}
+
+      {/* Subscription Toggles */}
+      <div className="jl-prefs">
+        <PrefRow
+          id="pref-job-alerts"
+          name="Weekly Job Alerts"
+          on={!!preferences?.isSubscribed}
+          disabled={updating}
+          onToggle={handleToggleSubscription}
+        />
+        <PrefRow
+          id="pref-newsletter"
+          name="Monthly Newsletter"
+          on={!!preferences?.newsletterOptIn}
+          disabled={updating}
+          onToggle={handleToggleNewsletter}
+        />
+        <PrefRow
+          id="pref-profile-nudge"
+          name="Profile Completion Nudges"
+          on={preferences?.preferences?.profileNudge ?? true}
+          disabled={updating}
+          onToggle={() => handleTogglePreference('profileNudge')}
+        />
+        <PrefRow
+          id="pref-saved-reminders"
+          name="Saved Job Reminders"
+          on={preferences?.preferences?.savedJobReminder ?? true}
+          disabled={updating}
+          onToggle={() => handleTogglePreference('savedJobReminder')}
+        />
+      </div>
+
+      {/* Unsubscribe All */}
+      {(preferences?.isSubscribed || preferences?.newsletterOptIn) && (
+        <div className="jl-actions">
           <button
+            type="button"
             onClick={handleToggleSubscription}
             disabled={updating}
-            className="w-full py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"
+            className="ja-btn ja-btn--quiet jl-btn--danger"
           >
             Unsubscribe from All Emails
           </button>
-        )}
-
-        {/* Footer Link */}
-        <div className="text-center mt-6">
-          <Link
-            href="/jobs"
-            className="text-pink-600 hover:text-pink-700 text-sm transition-colors"
-          >
-            Browse Jobs →
-          </Link>
         </div>
+      )}
+
+      {/* Footer Link */}
+      <div className="jl-close">
+        <Link href="/jobs" className="ja-row-link">
+          Browse Jobs
+          <span className="ja-arrow" aria-hidden="true">
+            <ArrowUpRight size={16} />
+          </span>
+        </Link>
+      </div>
+    </Letter>
+  );
+}
+
+interface PrefRowProps {
+  id: string;
+  name: string;
+  on: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+}
+
+/**
+ * One kind of email: its name, a mark for on or off, and exactly one pill,
+ * berry to subscribe and quiet to unsubscribe. The row keeps bg-gray-50 as
+ * the journeys' hook (tests/e2e/journeys/messaging-alerts.spec.ts finds each
+ * row by it and reads its one button); letter.css paints it cream. The pill
+ * is described by the row's name, so a screen reader says which email it
+ * changes.
+ */
+function PrefRow({ id, name, on, disabled, onToggle }: PrefRowProps) {
+  return (
+    <div className="bg-gray-50 jl-pref">
+      <p id={id} className="jl-pref__name">{name}</p>
+      <div className="jl-pref__end">
+        {on ? (
+          <CheckCircle className="jl-pref__mark jl-pref__mark--on" size={18} aria-hidden="true" />
+        ) : (
+          <XCircle className="jl-pref__mark" size={18} aria-hidden="true" />
+        )}
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={disabled}
+          aria-describedby={id}
+          className={on ? 'ja-btn ja-btn--quiet' : 'ja-btn ja-btn--berry'}
+        >
+          {on ? 'Unsubscribe' : 'Subscribe'}
+        </button>
       </div>
     </div>
   );
 }
 
-function LoadingFallback() {
+/** The letter while the page reads its link: the mail in its arch and one waiting line. */
+function WaitLetter() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8 text-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-pink-600 mx-auto mb-4"></div>
-        <p className="text-gray-600">Loading your preferences...</p>
-      </div>
-    </div>
+    <Letter
+      tone="blush"
+      art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
+      heading={
+        <p className="jl-wait" role="status">
+          <Loader2 size={22} className="animate-spin jl-spin" aria-hidden="true" />
+          Loading your preferences...
+        </p>
+      }
+    />
   );
+}
+
+function LoadingFallback() {
+  return <WaitLetter />;
 }
 
 export default function EmailPreferencesPage() {
@@ -377,4 +353,3 @@ export default function EmailPreferencesPage() {
     </Suspense>
   );
 }
-

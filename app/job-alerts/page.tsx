@@ -3,14 +3,17 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Bell, MapPin, Briefcase, Zap, CheckCircle, AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
-import CategoryHero from '@/components/CategoryHero';
+import { Bell, MapPin, Briefcase, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Loader2 } from 'lucide-react';
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { bell } from '@/components/berry/icons/core';
+import { calendar, clock, inbox, lightning, mail, target } from '@/components/berry/icons/general';
 import { brand } from '@/config/brand';
 import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { alertResultCopy } from '@/lib/job-alerts/alert-result-copy';
 import { SALARY_FILTER_BUCKETS } from '@/config/niche/stats';
 import { EXPERIENCE_FILTER_BUCKETS } from '@/lib/filters';
 import { ALERT_KEYWORD_SUGGESTIONS, ALERT_KEYWORD_PLACEHOLDER } from '@/config/niche/alert-keywords';
+import './alerts.css';
 
 
 /**
@@ -70,43 +73,24 @@ const WORK_MODES = ['Remote', 'Hybrid', 'In-Person'];
 const JOB_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Per Diem'];
 
 /* ═══════════════════════════════════════════
-   WARM DIORAMA DESIGN TOKENS
+   BERRY EDITORIAL (2026-12-08)
+   The look lives in ./alerts.css, which the alert and email pages share.
    ═══════════════════════════════════════════ */
-const cardBase: React.CSSProperties = {
-  background: '#FFFFFF',
-  borderRadius: '20px',
-  border: '1px solid rgba(255,255,255,0.5)',
-  boxShadow: '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 1px rgba(0,0,0,0.02)',
-};
 
-const cardRecessed: React.CSSProperties = {
-  background: '#F9F7F1',
-  borderRadius: '14px',
-  border: '1px solid #EAE6DF',
-  boxShadow: 'inset 2px 2px 6px rgba(0,0,0,0.04), inset -1px -1px 3px rgba(255,255,255,0.5)',
-};
+// P0 #5: evergreen cadence/price claims only — the previous
+// numeric figures were fabricated inventory counts
+// (config/niche/copy.ts RULE: no hardcoded counts).
+const HERO_FACTS = [
+  { value: 'Daily', label: 'Job Updates' },
+  { value: 'Free', label: 'For Job Seekers' },
+] as const;
 
-const clayInput: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 14px',
-  fontSize: '14px',
-  borderRadius: '12px',
-  border: '1px solid #EAE6DF',
-  background: '#F9F7F1',
-  color: '#1A2E35',
-  boxShadow: 'inset 2px 2px 6px rgba(0,0,0,0.04), inset -1px -1px 3px rgba(255,255,255,0.4)',
-  outline: 'none',
-  transition: 'all 0.2s',
-};
-
-const clayPill: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '5px',
-  padding: '6px 14px', borderRadius: '20px',
-  fontSize: '12px', fontWeight: 600,
-  border: '1px solid rgba(255,255,255,0.5)',
-  boxShadow: '3px 3px 8px rgba(0,0,0,0.05), -2px -2px 6px rgba(255,255,255,0.8), inset 1px 1px 3px rgba(255,255,255,0.6)',
-  cursor: 'pointer', transition: 'all 0.2s', textDecoration: 'none',
-};
+/** The reasons beside the form, each led by its own drawing on a palette mat. */
+const WHY_ALERTS = [
+  { drawing: lightning, mat: 'ja-why__mat ja-why__mat--apricot', title: 'Be First to Apply', desc: 'Get notified as soon as new jobs are posted' },
+  { drawing: target, mat: 'ja-why__mat ja-why__mat--leaf', title: 'Personalized Matches', desc: 'Only receive jobs that match your criteria' },
+  { drawing: clock, mat: 'ja-why__mat', title: 'Save Time', desc: 'No need to check the site daily' },
+] as const;
 
 function JobAlertsContent() {
   const searchParams = useSearchParams();
@@ -244,494 +228,438 @@ function JobAlertsContent() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FBEFE4' }}>
-      {/* ═══ Hero Section ═══ */}
-      <CategoryHero
-        bgColor="#1b9688"
-        heroImage="/images/categories/heroes/job-alerts.webp"
-        heroAlt="Job Alerts"
-        badgeText="Job Alerts"
-        breadcrumbs={['Home', 'Job Alerts']}
-        headlineLine1="Never Miss"
-        headlineLine2="a Dream Job"
-        headlineSub="Personalized alerts"
-        stats={[
-          // P0 #5: evergreen cadence/price claims only — the previous
-          // numeric figures were fabricated inventory counts
-          // (config/niche/copy.ts RULE: no hardcoded counts).
-          { value: 'Daily', label: 'Job Updates' },
-          { value: 'Free', label: 'For Job Seekers' }
-        ]}
-        description={`Get personalized ${brand.niche.short} job alerts delivered straight to your inbox. Be the first to apply to jobs that match your exact criteria.`}
-        ctaLabel="Manage Alerts"
-        ctaHref="/job-alerts/manage"
-      />
+    <section className="ja-band ja-band--blush" aria-labelledby="ja-form-heading">
+      <div className="ja-wrap ja-form-band">
+        <h2 id="ja-form-heading" className="ja-h2 ja-form-band__head">Create Your Job <em>Alert</em></h2>
 
-      {/* ═══ Main Content ═══ */}
-      <div style={{ maxWidth: '860px', margin: '0 auto', padding: '24px 16px 40px' }}>
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+        {/* ─── Form Card ─── */}
+        <div className="ja-card ja-form-card">
+          {/* Success */}
+          {message.type === 'success' && (
+            <div className="ja-notice ja-notice--ok" role="status">
+              <CheckCircle size={20} className="ja-notice__icon" aria-hidden="true" />
+              <div>
+                <p className="ja-notice__title">{message.text}</p>
+                <p className="ja-notice__body">
+                  You can <Link href="/job-alerts/manage" className="ja-link">manage your alerts</Link> anytime.
+                </p>
+              </div>
+            </div>
+          )}
 
-          {/* ─── Form Card ─── */}
-          <div style={{ flex: '1 1 340px', minWidth: 0 }}>
-            <div style={{ ...cardBase, padding: '24px' }}>
-              <h2 style={{
-                fontSize: '18px', fontWeight: 700,
-                fontFamily: 'var(--font-lora), Georgia, serif',
-                color: '#1A2E35', marginBottom: '20px',
-              }}>Create Your Job Alert</h2>
+          {/* Error */}
+          {message.type === 'error' && (
+            <div className="ja-notice ja-notice--error" role="alert">
+              <AlertCircle size={20} className="ja-notice__icon" aria-hidden="true" />
+              <p className="ja-notice__title">{message.text}</p>
+            </div>
+          )}
 
-              {/* Success */}
-              {message.type === 'success' && (
-                <div style={{
-                  ...cardRecessed, padding: '14px 16px', marginBottom: '20px',
-                  background: '#D1FAE5', border: '1px solid #A7F3D0',
-                  display: 'flex', alignItems: 'flex-start', gap: '10px',
-                }}>
-                  <CheckCircle size={18} style={{ color: '#059669', flexShrink: 0, marginTop: '1px' }} />
-                  <div>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#059669', margin: '0 0 4px' }}>{message.text}</p>
-                    <p style={{ fontSize: '12px', color: '#6B7F8A', margin: 0 }}>
-                      You can <Link href="/job-alerts/manage" style={{ color: '#BE185D', textDecoration: 'underline' }}>manage your alerts</Link> anytime.
-                    </p>
-                  </div>
-                </div>
+          <form onSubmit={handleSubmit} className="ja-form">
+            {/* Email */}
+            <div className="ja-field ja-field--wide">
+              <label htmlFor="alert-email" className="ja-label">
+                Email Address <span className="ja-label__req">*</span>
+              </label>
+              <input
+                id="alert-email"
+                type="email"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
+                placeholder="you@example.com"
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? 'alert-email-error' : undefined}
+                className="ja-input"
+              />
+              {emailError && (
+                <p id="alert-email-error" role="alert" className="ja-field__error">
+                  <AlertCircle size={16} aria-hidden="true" />
+                  {emailError}
+                </p>
               )}
+            </div>
 
-              {/* Error */}
-              {message.type === 'error' && (
-                <div style={{
-                  ...cardRecessed, padding: '14px 16px', marginBottom: '20px',
-                  background: '#FEE2E2', border: '1px solid #FECACA',
-                  display: 'flex', alignItems: 'flex-start', gap: '10px',
-                }}>
-                  <AlertCircle size={18} style={{ color: '#DC2626', flexShrink: 0, marginTop: '1px' }} />
-                  <p style={{ fontSize: '13px', color: '#DC2626', margin: 0 }}>{message.text}</p>
-                </div>
-              )}
+            {/* Specialty / keyword — matched by the digest cron as a
+                literal case-insensitive substring of the job title or
+                employer name (lib/job-alerts-service.ts), so the
+                suggestions have to be strings that actually occur in
+                titles. They come from config/niche/alert-keywords.ts,
+                NOT from
+                SPECIALTY_PRESETS: that list is a structured profile
+                vocabulary whose entries carry a parenthetical credential
+                ("Family Practice (FNP)") that no job title contains
+                verbatim — picking one produced an alert that matched
+                nothing on every run and never sent. Free text is still
+                accepted; the datalist only suggests. */}
+            <div className="ja-field ja-field--wide">
+              <label htmlFor="alert-keyword" className="ja-label">
+                Specialty or keyword <span className="ja-label__opt">(optional)</span>
+              </label>
+              <input
+                id="alert-keyword"
+                type="text"
+                list="alert-specialty-options"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                maxLength={100}
+                placeholder={ALERT_KEYWORD_PLACEHOLDER}
+                className="ja-input"
+              />
+              <datalist id="alert-specialty-options">
+                {ALERT_KEYWORD_SUGGESTIONS.map((suggestion) => (
+                  <option key={suggestion} value={suggestion} />
+                ))}
+              </datalist>
+            </div>
 
-              <form onSubmit={handleSubmit}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  {/* Email */}
-                  <div>
-                    <label htmlFor="alert-email" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Email Address <span style={{ color: '#EF4444' }}>*</span>
-                    </label>
-                    <input
-                      id="alert-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
-                      placeholder="you@example.com"
-                      aria-invalid={emailError ? true : undefined}
-                      aria-describedby={emailError ? 'alert-email-error' : undefined}
-                      style={{
-                        ...clayInput,
-                        borderColor: emailError ? '#EF4444' : '#D5E8E0',
-                      }}
-                    />
-                    {emailError && (
-                      <p id="alert-email-error" role="alert" style={{ fontSize: '11px', color: '#EF4444', marginTop: '4px' }}>{emailError}</p>
-                    )}
-                  </div>
+            {/* Location */}
+            <div className="ja-field">
+              <label htmlFor="alert-location" className="ja-label">
+                Location <span className="ja-label__opt">(optional)</span>
+              </label>
+              <select
+                id="alert-location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="ja-input ja-select"
+              >
+                <option value="">Any Location</option>
+                {/* City-level pages link here with `?location=Sacramento, CA`,
+                    which the alert matcher supports (it falls back to a
+                    city/location contains-match) but this state dropdown
+                    can't express. Without its own option the controlled
+                    select rendered blank and the visitor silently lost the
+                    location they arrived with. */}
+                {isCustomLocation && (
+                  <optgroup label="From the page you came from">
+                    <option value={location}>{location}</option>
+                  </optgroup>
+                )}
+                <optgroup label="Work Arrangement">
+                  <option value="Remote">Remote Only</option>
+                </optgroup>
+                <optgroup label="US States">
+                  {US_STATES.map((state) => (
+                    <option key={state} value={state}>{state}</option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
 
-                  {/* Specialty / keyword — matched by the digest cron as a
-                      literal case-insensitive substring of the job title or
-                      employer name (lib/job-alerts-service.ts), so the
-                      suggestions have to be strings that actually occur in
-                      titles. They come from config/niche/alert-keywords.ts,
-                      NOT from
-                      SPECIALTY_PRESETS: that list is a structured profile
-                      vocabulary whose entries carry a parenthetical credential
-                      ("Family Practice (FNP)") that no job title contains
-                      verbatim — picking one produced an alert that matched
-                      nothing on every run and never sent. Free text is still
-                      accepted; the datalist only suggests. */}
-                  <div>
-                    <label htmlFor="alert-keyword" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Specialty or keyword <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                    <input
-                      id="alert-keyword"
-                      type="text"
-                      list="alert-specialty-options"
-                      value={keyword}
-                      onChange={(e) => setKeyword(e.target.value)}
-                      maxLength={100}
-                      placeholder={ALERT_KEYWORD_PLACEHOLDER}
-                      style={clayInput}
-                    />
-                    <datalist id="alert-specialty-options">
-                      {ALERT_KEYWORD_SUGGESTIONS.map((suggestion) => (
-                        <option key={suggestion} value={suggestion} />
-                      ))}
-                    </datalist>
-                  </div>
+            {/* Work Mode */}
+            <div className="ja-field">
+              <label htmlFor="alert-mode" className="ja-label">
+                Work Mode <span className="ja-label__opt">(optional)</span>
+              </label>
+              <select
+                id="alert-mode"
+                value={mode}
+                onChange={(e) => setMode(e.target.value)}
+                className="ja-input ja-select"
+              >
+                <option value="">Any Work Mode</option>
+                {WORK_MODES.map((workMode) => (
+                  <option key={workMode} value={workMode}>{workMode}</option>
+                ))}
+              </select>
+            </div>
 
-                  {/* Location */}
-                  <div>
-                    <label htmlFor="alert-location" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Location <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                    <select
-                      id="alert-location"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      style={clayInput}
-                    >
-                      <option value="">Any Location</option>
-                      {/* City-level pages link here with `?location=Sacramento, CA`,
-                          which the alert matcher supports (it falls back to a
-                          city/location contains-match) but this state dropdown
-                          can't express. Without its own option the controlled
-                          select rendered blank and the visitor silently lost the
-                          location they arrived with. */}
-                      {isCustomLocation && (
-                        <optgroup label="From the page you came from">
-                          <option value={location}>{location}</option>
-                        </optgroup>
-                      )}
-                      <optgroup label="Work Arrangement">
-                        <option value="Remote">Remote Only</option>
-                      </optgroup>
-                      <optgroup label="US States">
-                        {US_STATES.map((state) => (
-                          <option key={state} value={state}>{state}</option>
-                        ))}
-                      </optgroup>
-                    </select>
-                  </div>
+            {/* Job Type */}
+            <div className="ja-field">
+              <label htmlFor="alert-job-type" className="ja-label">
+                Job Type <span className="ja-label__opt">(optional)</span>
+              </label>
+              <select
+                id="alert-job-type"
+                value={jobType}
+                onChange={(e) => setJobType(e.target.value)}
+                className="ja-input ja-select"
+              >
+                <option value="">Any Job Type</option>
+                {JOB_TYPES.map((type) => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
 
-                  {/* Work Mode */}
-                  <div>
-                    <label htmlFor="alert-mode" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Work Mode <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                    <select
-                      id="alert-mode"
-                      value={mode}
-                      onChange={(e) => setMode(e.target.value)}
-                      style={clayInput}
-                    >
-                      <option value="">Any Work Mode</option>
-                      {WORK_MODES.map((workMode) => (
-                        <option key={workMode} value={workMode}>{workMode}</option>
-                      ))}
-                    </select>
-                  </div>
+            {/* Experience (P6 #4) — two DISTINCT questions, mirroring
+                the /jobs Experience facet exactly (same semantics, same
+                matcher: the digest cron reuses the /jobs new-grad
+                keyword set and the candidate-qualifies ≤N rule, nulls
+                included). "Open to new grads" is an EMPLOYER signal;
+                "Your experience" is CANDIDATE-side. */}
+            <div className="ja-field ja-field--check">
+              <label htmlFor="alert-new-grad" className="ja-check">
+                <input
+                  id="alert-new-grad"
+                  type="checkbox"
+                  checked={newGradOnly}
+                  onChange={(e) => setNewGradOnly(e.target.checked)}
+                  className="ja-check__input"
+                />
+                <span className="ja-check__box" aria-hidden="true">
+                  <Check size={18} strokeWidth={3.2} />
+                </span>
+                <span>
+                  Only jobs open to new grads <span className="ja-label__opt">(optional)</span>
+                </span>
+              </label>
+            </div>
 
-                  {/* Job Type */}
-                  <div>
-                    <label htmlFor="alert-job-type" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Job Type <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                    <select
-                      id="alert-job-type"
-                      value={jobType}
-                      onChange={(e) => setJobType(e.target.value)}
-                      style={clayInput}
-                    >
-                      <option value="">Any Job Type</option>
-                      {JOB_TYPES.map((type) => (
-                        <option key={type} value={type}>{type}</option>
-                      ))}
-                    </select>
-                  </div>
+            <div className="ja-field">
+              <label htmlFor="alert-min-years" className="ja-label">
+                Your experience <span className="ja-label__opt">(optional)</span>
+              </label>
+              <select
+                id="alert-min-years"
+                value={minYears}
+                onChange={(e) => setMinYears(e.target.value)}
+                className="ja-input ja-select"
+              >
+                <option value="">Any experience level</option>
+                {EXPERIENCE_FILTER_BUCKETS.map((years) => (
+                  <option key={years} value={String(years)}>I have {years}+ years</option>
+                ))}
+              </select>
+            </div>
 
-                  {/* Experience (P6 #4) — two DISTINCT questions, mirroring
-                      the /jobs Experience facet exactly (same semantics, same
-                      matcher: the digest cron reuses the /jobs new-grad
-                      keyword set and the candidate-qualifies ≤N rule, nulls
-                      included). "Open to new grads" is an EMPLOYER signal;
-                      "Your experience" is CANDIDATE-side. */}
-                  <div>
-                    <label htmlFor="alert-new-grad" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', cursor: 'pointer' }}>
-                      <input
-                        id="alert-new-grad"
-                        type="checkbox"
-                        checked={newGradOnly}
-                        onChange={(e) => setNewGradOnly(e.target.checked)}
-                        style={{ width: '15px', height: '15px', accentColor: '#BE185D' }}
-                      />
-                      Only jobs open to new grads <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                  </div>
+            {/* Minimum salary: the buckets are shared with the /jobs
+                salary filter (config/niche/stats.ts), and so is the
+                rule. The digest (lib/job-alerts-service.ts) calls
+                salaryClause from lib/filters.ts: a job whose low or
+                high figure reaches the minimum, never a job that posts
+                no pay. So the email and its "View All Matching Jobs"
+                link (/jobs?salaryMin=) list the same jobs (register
+                2.18). The field carries no explanatory note (owner
+                call, 2026-10-12). */}
+            <div className="ja-field">
+              <label htmlFor="alert-min-salary" className="ja-label">
+                Minimum Salary <span className="ja-label__opt">(optional)</span>
+              </label>
+              <select
+                id="alert-min-salary"
+                value={minSalary}
+                onChange={(e) => setMinSalary(e.target.value)}
+                className="ja-input ja-select"
+              >
+                <option value="">Any Salary</option>
+                {SALARY_FILTER_BUCKETS.map((bucket) => (
+                  <option key={bucket.value} value={String(bucket.value)}>{bucket.label}</option>
+                ))}
+              </select>
+            </div>
 
-                  <div>
-                    <label htmlFor="alert-min-years" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Your experience <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                    <select
-                      id="alert-min-years"
-                      value={minYears}
-                      onChange={(e) => setMinYears(e.target.value)}
-                      style={clayInput}
-                    >
-                      <option value="">Any experience level</option>
-                      {EXPERIENCE_FILTER_BUCKETS.map((years) => (
-                        <option key={years} value={String(years)}>I have {years}+ years</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Minimum salary: the buckets are shared with the /jobs
-                      salary filter (config/niche/stats.ts), and so is the
-                      rule. The digest (lib/job-alerts-service.ts) calls
-                      salaryClause from lib/filters.ts: a job whose low or
-                      high figure reaches the minimum, never a job that posts
-                      no pay. So the email and its "View All Matching Jobs"
-                      link (/jobs?salaryMin=) list the same jobs (register
-                      2.18). The field carries no explanatory note (owner
-                      call, 2026-10-12). */}
-                  <div>
-                    <label htmlFor="alert-min-salary" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '6px' }}>
-                      Minimum Salary <span style={{ fontWeight: 400, color: '#B0C4BC' }}>(optional)</span>
-                    </label>
-                    <select
-                      id="alert-min-salary"
-                      value={minSalary}
-                      onChange={(e) => setMinSalary(e.target.value)}
-                      style={clayInput}
-                    >
-                      <option value="">Any Salary</option>
-                      {SALARY_FILTER_BUCKETS.map((bucket) => (
-                        <option key={bucket.value} value={String(bucket.value)}>{bucket.label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Frequency */}
-                  <div>
-                    <span id="alert-frequency-label" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6B7F8A', marginBottom: '8px' }}>
-                      How often would you like to receive alerts?
-                    </span>
-                    <div role="group" aria-labelledby="alert-frequency-label" className="alerts-digest" style={{ display: 'flex', gap: '10px' }}>
-                      {['daily', 'weekly'].map((f) => (
-                        <button
-                          key={f}
-                          type="button"
-                          onClick={() => setFrequency(f)}
-                          aria-pressed={frequency === f}
-                          style={{
-                            padding: '8px 18px', borderRadius: '12px',
-                            fontSize: '13px', fontWeight: 600,
-                            cursor: 'pointer', transition: 'all 0.2s',
-                            background: frequency === f ? '#BE185D' : '#EDF5F0',
-                            color: frequency === f ? '#fff' : '#6B7F8A',
-                            border: `1px solid ${frequency === f ? 'rgba(255,255,255,0.3)' : '#D5E8E0'}`,
-                            boxShadow: frequency === f
-                              ? '4px 4px 10px rgba(190,24,93,0.2), inset 0 1px 0 rgba(255,255,255,0.15)'
-                              : 'inset 2px 2px 5px rgba(0,60,50,0.06), inset -1px -1px 3px rgba(255,255,255,0.4)',
-                          }}
-                        >
-                          {f === 'daily' ? '📬 Daily Digest' : '📅 Weekly Digest'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Preview */}
-                  <div style={{
-                    ...cardRecessed, padding: '12px 16px',
-                  }}>
-                    <p style={{ fontSize: '10px', fontWeight: 700, color: '#B0C4BC', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
-                      You&apos;ll receive alerts for
-                    </p>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35', margin: 0 }}>
-                      {buildCriteriaSummary()}
-                    </p>
-                  </div>
-
-                  {/* Submit */}
+            {/* Frequency */}
+            <div className="ja-field ja-field--wide">
+              <span id="alert-frequency-label" className="ja-label">
+                How often would you like to receive alerts?
+              </span>
+              <div role="group" aria-labelledby="alert-frequency-label" className="alerts-digest ja-digest">
+                {['daily', 'weekly'].map((f) => (
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="clay-submit-btn"
-                    style={{
-                      width: '100%', padding: '12px',
-                      borderRadius: '14px', border: 'none',
-                      background: 'linear-gradient(145deg, #9D174D, #BE185D)',
-                      color: '#fff', fontSize: '14px', fontWeight: 700,
-                      cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                      opacity: isSubmitting ? 0.6 : 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                      boxShadow: '4px 4px 12px rgba(190,24,93,0.25), -2px -2px 8px rgba(255,255,255,0.3), inset 0 1px 0 rgba(255,255,255,0.15)',
-                      transition: 'all 0.2s',
-                    }}
+                    key={f}
+                    type="button"
+                    onClick={() => setFrequency(f)}
+                    aria-pressed={frequency === f}
+                    className="ja-digest__opt"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin" />
-                        Creating Alert...
-                      </>
-                    ) : (
-                      <>
-                        <Bell size={16} />
-                        Create Job Alert
-                      </>
-                    )}
+                    <span className="ja-digest__tick" aria-hidden="true">
+                      <Check size={14} strokeWidth={3.2} />
+                    </span>
+                    {f === 'daily' ? 'Daily Digest' : 'Weekly Digest'}
                   </button>
-                </div>
-              </form>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* ─── Sidebar ─── */}
-          <div className="alerts-aside" style={{ flex: '0 1 280px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Preview */}
+            <div className="ja-field--wide ja-preview">
+              <BerryIconSvg size={48}>{inbox}</BerryIconSvg>
+              <div>
+                <p className="ja-preview__label">You&apos;ll receive alerts for</p>
+                <p className="ja-preview__text">{buildCriteriaSummary()}</p>
+              </div>
+            </div>
 
-            {/* Benefits */}
-            <div style={{ ...cardBase, padding: '20px' }}>
-              <h3 style={{
-                fontSize: '15px', fontWeight: 700,
-                fontFamily: 'var(--font-lora), Georgia, serif',
-                color: '#1A2E35', marginBottom: '16px',
-              }}>Why Set Up Alerts?</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {[
-                  { icon: <Zap size={14} />, bg: '#DCFCE7', color: '#059669', title: 'Be First to Apply', desc: 'Get notified as soon as new jobs are posted' },
-                  { icon: <Bell size={14} />, bg: '#FCE7F3', color: '#BE185D', title: 'Personalized Matches', desc: 'Only receive jobs that match your criteria' },
-                  { icon: <Briefcase size={14} />, bg: '#EDE9FE', color: '#7C3AED', title: 'Save Time', desc: 'No need to check the site daily' },
-                ].map((item) => (
-                  <div key={item.title} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                    <div style={{
-                      width: '32px', height: '32px', borderRadius: '10px',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: item.bg, color: item.color, flexShrink: 0,
-                      border: '1px solid rgba(255,255,255,0.5)',
-                      boxShadow: '3px 3px 8px rgba(0,0,0,0.05), -2px -2px 6px rgba(255,255,255,0.8), inset 1px 1px 3px rgba(255,255,255,0.6)',
-                    }}>
-                      {item.icon}
-                    </div>
-                    <div>
-                      <p style={{ fontSize: '13px', fontWeight: 600, color: '#1A2E35', margin: '0 0 2px' }}>{item.title}</p>
-                      <p style={{ fontSize: '11px', color: '#8A9BA6', margin: 0, lineHeight: 1.4 }}>{item.desc}</p>
-                    </div>
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="ja-field--wide ja-btn ja-btn--berry ja-submit"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  Creating Alert...
+                </>
+              ) : (
+                <>
+                  <Bell size={18} aria-hidden="true" />
+                  Create Job Alert
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
+        {/* ─── Sidebar ─── */}
+        <div className="alerts-aside ja-aside">
+
+          {/* Benefits */}
+          <div>
+            <h3 className="ja-h3">Why Set Up Alerts?</h3>
+            <ul className="ja-why__list">
+              {WHY_ALERTS.map((item) => (
+                <li key={item.title} className="ja-why__row">
+                  <span className={item.mat}>
+                    <BerryIconSvg size={48}>{item.drawing}</BerryIconSvg>
+                  </span>
+                  <div>
+                    <p className="ja-why__title">{item.title}</p>
+                    <p className="ja-why__desc">{item.desc}</p>
                   </div>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            {/* Quick Links */}
-            <div style={{ ...cardBase, padding: '20px' }}>
-              <h3 style={{
-                fontSize: '15px', fontWeight: 700,
-                fontFamily: 'var(--font-lora), Georgia, serif',
-                color: '#1A2E35', marginBottom: '12px',
-              }}>Popular Alert Filters</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {[
-                  { label: 'Remote', icon: <MapPin size={12} />, href: jobAlertHref({ mode: 'Remote' }) },
-                  { label: 'Full-Time', icon: <Briefcase size={12} />, href: jobAlertHref({ jobType: 'Full-Time' }) },
-                  { label: 'California', href: jobAlertHref({ location: 'California' }) },
-                  { label: 'Texas', href: jobAlertHref({ location: 'Texas' }) },
-                  { label: 'New York', href: jobAlertHref({ location: 'New York' }) },
-                ].map((link) => (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    rel={JOB_ALERT_LINK_REL}
-                    style={{
-                      ...clayPill,
-                      background: '#EDF5F0', color: '#6B7F8A',
-                    }}
-                  >
-                    {link.icon}{link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Manage link */}
-            <div style={{ textAlign: 'center', padding: '8px 0' }}>
-              <p style={{ fontSize: '12px', color: '#8A9BA6' }}>
-                Already have alerts?{' '}
-                <Link href="/job-alerts/manage" style={{ color: '#BE185D', fontWeight: 600, textDecoration: 'underline' }}>
-                  Manage them here
+          {/* Quick Links: preset alert filters. The heading carries no
+              ranking word (owner rule, 2026-12-08 pass). */}
+          <div>
+            <h3 className="ja-h3">Alert Filters</h3>
+            <div className="ja-filters__pills">
+              {[
+                { label: 'Remote', icon: <MapPin size={15} aria-hidden="true" />, href: jobAlertHref({ mode: 'Remote' }) },
+                { label: 'Full-Time', icon: <Briefcase size={15} aria-hidden="true" />, href: jobAlertHref({ jobType: 'Full-Time' }) },
+                { label: 'California', href: jobAlertHref({ location: 'California' }) },
+                { label: 'Texas', href: jobAlertHref({ location: 'Texas' }) },
+                { label: 'New York', href: jobAlertHref({ location: 'New York' }) },
+              ].map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  rel={JOB_ALERT_LINK_REL}
+                  className="ja-pill"
+                >
+                  {link.icon}{link.label}
                 </Link>
-              </p>
+              ))}
             </div>
           </div>
+
+          {/* Manage link */}
+          <p className="ja-aside__manage">
+            Already have alerts?{' '}
+            <Link href="/job-alerts/manage" className="ja-row-link">
+              Manage them here
+              <span className="ja-arrow" aria-hidden="true"><ArrowUpRight size={16} /></span>
+            </Link>
+          </p>
         </div>
 
         {/* Browse link */}
-        <div style={{ textAlign: 'center', marginTop: '24px' }}>
-          <Link href="/jobs" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '6px',
-            fontSize: '13px', fontWeight: 600, color: '#6B7F8A',
-            textDecoration: 'none',
-          }}>
-            <ArrowLeft size={14} />
+        <p className="ja-browse">
+          <Link href="/jobs" className="ja-back">
+            <span className="ja-arrow" aria-hidden="true"><ArrowLeft size={16} /></span>
             Browse all jobs instead
           </Link>
-        </div>
+        </p>
       </div>
-
-      {/* ═══ Hover styles ═══ */}
-      <style>{`
-        .clay-submit-btn:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 6px 6px 16px rgba(190,24,93,0.30), -3px -3px 10px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.2) !important;
-        }
-        .clay-submit-btn:active:not(:disabled) {
-          transform: translateY(1px);
-          box-shadow: inset 3px 3px 6px rgba(0,0,0,0.15), inset -2px -2px 4px rgba(255,255,255,0.1) !important;
-        }
-        /* On a phone the side column drops below the form: there it takes
-           the full width, where at 280 pixels it left a gap at the right.
-           The two digest choices share their row and keep their labels on
-           one line (one to a row on the narrowest phones). */
-        @media (max-width: 760px) {
-          .alerts-aside { flex: 1 1 100% !important; }
-          .alerts-digest { flex-wrap: wrap; }
-          .alerts-digest > button { flex: 1 1 130px; padding: 10px 8px !important; white-space: nowrap; }
-        }
-      `}</style>
-    </div>
+    </section>
   );
 }
 
-function LoadingFallback() {
+/**
+ * The page's own hero (Berry Editorial, 2026-12-08), in place of the shared
+ * category hero: words left, a wall of palette shapes right. It sits outside
+ * the form's Suspense boundary, so the server's HTML carries the headline;
+ * only the form waits for the address to be read.
+ */
+function AlertsHero() {
   return (
-    <div style={{ minHeight: '100vh', background: '#FBEFE4', display: 'flex', flexDirection: 'column' }}>
-      {/* Shimmer hero */}
-      <div style={{ padding: '32px 16px 24px', background: '#F9F7F1', borderBottom: '1px solid #EAE6DF' }}>
-        <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div className="skel-shimmer" style={{ width: '52px', height: '52px', borderRadius: '16px', background: '#FFFFFF', flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>
-            <div className="skel-shimmer" style={{ height: '22px', width: '60%', borderRadius: '8px', background: '#EAE6DF', marginBottom: '8px' }} />
-            <div className="skel-shimmer" style={{ height: '14px', width: '40%', borderRadius: '6px', background: '#F9F7F1' }} />
+    <section className="ja-hero" aria-labelledby="ja-hero-heading">
+      <div className="ja-wrap ja-hero__split">
+        <div className="ja-hero__copy">
+          <nav aria-label="Breadcrumb" className="ja-crumbs">
+            <ol>
+              <li>
+                <Link href="/">Home</Link>
+                <ChevronRight size={15} aria-hidden="true" />
+              </li>
+              <li>
+                <span aria-current="page">Job Alerts</span>
+              </li>
+            </ol>
+          </nav>
+          <h1 id="ja-hero-heading" className="ja-h1">
+            Never Miss a <em>Dream</em> Job{' '}
+            <span className="ja-h1__sub">Personalized alerts</span>
+          </h1>
+          <p className="ja-hero__deck">
+            Get personalized {brand.niche.short} job alerts delivered straight to your inbox. Be the first to apply to jobs that match your exact criteria.
+          </p>
+          <div className="ja-hero__foot">
+            <ul className="ja-facts">
+              {HERO_FACTS.map((fact) => (
+                <li key={fact.label}>
+                  <strong>{fact.value}</strong>{' '}
+                  <span>{fact.label}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/job-alerts/manage" className="ja-btn ja-btn--quiet">
+              Manage Alerts
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
           </div>
         </div>
+        {/* Decoration: the bell rings once as the page opens (cards-bell,
+            alerts.css). A phone leaves the wall out. */}
+        <div className="ja-wall" aria-hidden="true" data-phone-hide="">
+          <span className="ja-wall__arch">
+            <span className="ja-wall__bell">
+              <BerryIconSvg size={120}>{bell}</BerryIconSvg>
+            </span>
+          </span>
+          <span className="ja-wall__round">
+            <BerryIconSvg size={72}>{mail}</BerryIconSvg>
+          </span>
+          <span className="ja-wall__dot" />
+          <span className="ja-wall__petal">
+            <BerryIconSvg size={64}>{calendar}</BerryIconSvg>
+          </span>
+        </div>
       </div>
-      {/* Shimmer form */}
-      <div style={{ maxWidth: '860px', margin: '0 auto', padding: '24px 16px', width: '100%' }}>
-        <div style={{ ...cardBase, padding: '24px', maxWidth: '500px' }}>
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} style={{ marginBottom: '18px' }}>
-              <div className="skel-shimmer" style={{ height: '12px', width: '80px', borderRadius: '6px', background: '#EDF5F0', marginBottom: '8px' }} />
-              <div className="skel-shimmer" style={{ height: '40px', width: '100%', borderRadius: '12px', background: '#EDF5F0' }} />
+    </section>
+  );
+}
+
+/** The form band as still blocks, while the page reads its address. */
+function LoadingFallback() {
+  return (
+    <section className="ja-band ja-band--blush" aria-hidden="true">
+      <div className="ja-wrap ja-form-band">
+        <div className="ja-skel ja-skel--head ja-form-band__head" />
+        <div className="ja-card ja-form-card ja-skel-card">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="ja-skel-field">
+              <div className="ja-skel ja-skel--label" />
+              <div className="ja-skel ja-skel--input" />
             </div>
           ))}
         </div>
       </div>
-      <style>{`
-        @keyframes shimmer {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-        .skel-shimmer {
-          background: linear-gradient(90deg, #EDF5F0 25%, #F7FBF8 50%, #EDF5F0 75%) !important;
-          background-size: 200% 100% !important;
-          animation: shimmer 1.5s ease-in-out infinite !important;
-        }
-      `}</style>
-    </div>
+    </section>
   );
 }
 
 export default function JobAlertsPage() {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <JobAlertsContent />
-    </Suspense>
+    <div className="ja-page">
+      <AlertsHero />
+      <Suspense fallback={<LoadingFallback />}>
+        <JobAlertsContent />
+      </Suspense>
+    </div>
   );
 }

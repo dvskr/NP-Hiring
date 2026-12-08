@@ -1,18 +1,171 @@
 /*
- * /for-job-seekers, the lower half in Berry Editorial (2026-12-07): the
- * comparison on cream (a paper table card beside a blush call to action),
- * the job search guides on apricot (paper rows numbered in Young Serif) and
- * the career tools on cream (paper cards, each icon on a mat of its own
- * ground). The page's shared pieces (bands, headings, pills, cards, links)
- * live in for-job-seekers.css, which the page imports first.
+ * /for-job-seekers, the lower half in Berry Editorial (enhancement pass,
+ * 2026-12-08): the work settings as ruled rows beside a round blush stage on
+ * leaf tint; the comparison on cream, its heading over a speech bubble
+ * beside the table card, then the page's one berry band; the guides on
+ * apricot (numbered stones, and a white card for new graduates with its
+ * picture in an arch); the career tools on white (the map in a leaf tint
+ * circle beside a ruled list, after fly.io's sections). The page's shared
+ * pieces (bands, headings, pills, cards, links, the arrow circle) live in
+ * for-job-seekers.css, which the page imports first.
  */
 
-/* ── The comparison ── */
+/* ── Find your ideal work setting: ruled rows and the stage ── */
+.sk-set {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(32px, 4.5vw, 80px);
+}
+.sk-set__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(35, 112, 78, 0.24);
+}
+.sk-set__item {
+  border-bottom: 1px solid rgba(35, 112, 78, 0.24);
+}
+.sk-set__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 28px);
+  margin: 6px 0;
+  padding: clamp(16px, 1.6vw, 24px) clamp(12px, 1.3vw, 20px);
+  border-radius: 22px;
+  color: var(--be-ink);
+  text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+/* The row on the stage carries a soft white tint, never an edge bar. */
+.sk-set__item.is-on .sk-set__row {
+  background: rgba(255, 255, 255, 0.66);
+}
+.sk-set__pic {
+  display: none;
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--be-blush);
+}
+.sk-set__pic img {
+  object-fit: contain;
+  padding: 8%;
+}
+.sk-set__num {
+  min-width: 2ch;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1;
+  color: var(--be-leaf);
+}
+/* Motion Library jobs-row-aside: under the pointer the words step aside
+   toward their arrow. */
+.sk-set__words {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  transition: transform 0.24s ease;
+}
+.sk-set__title {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(23px, 2vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--be-ink);
+}
+.sk-set__desc {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--be-muted);
+}
+.sk-set__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--be-ink);
+}
+@media (hover: hover) {
+  .sk-set__row:hover {
+    background: rgba(255, 255, 255, 0.66);
+  }
+  .sk-set__row:hover .sk-set__words {
+    transform: translateX(8px);
+  }
+}
+.sk-set__row:hover .sk-arrow-circle,
+.sk-set__row:focus-visible .sk-arrow-circle {
+  border-color: var(--be-berry);
+  background: var(--be-berry);
+  color: #FFFFFF;
+  rotate: 45deg;
+}
+.sk-set__row:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
+}
+.sk-set__stage-col {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.sk-set__stage {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--be-blush);
+}
+.sk-set__scene {
+  object-fit: contain;
+  padding: 11%;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.sk-set__scene.is-on {
+  opacity: 1;
+}
+.sk-set__cap {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-size: clamp(20px, 1.6vw, 24px);
+  line-height: 1.2;
+  color: var(--be-ink);
+}
+
+/* ── How we compare: the heading over a speech bubble, beside the card ── */
 .sk-compare {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: minmax(250px, 0.4fr) minmax(0, 1fr);
   align-items: start;
-  gap: 24px;
+  gap: clamp(28px, 4.5vw, 80px);
+}
+.sk-compare__head {
+  display: grid;
+  justify-items: start;
+  gap: clamp(24px, 2.6vw, 40px);
+}
+.sk-bubble {
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 13vw, 210px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50% 50% 50% 12%;
+  background: var(--be-blush);
+  --bi-wash: #FFFFFF;
 }
 .sk-table-card {
   background: var(--be-paper);
@@ -29,17 +182,17 @@
 }
 .sk-table thead th {
   width: 20%;
-  padding: 16px 14px;
+  padding: 18px 14px;
   border-bottom: 1px solid var(--be-hairline);
   background: var(--be-cream);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   text-align: center;
   color: var(--be-muted);
 }
 .sk-table thead .sk-table__feature-head {
   width: 40%;
-  padding-left: 24px;
+  padding-left: 26px;
   text-align: left;
 }
 .sk-table thead .sk-table__us-head {
@@ -47,13 +200,13 @@
   color: var(--be-berry);
 }
 .sk-table tbody th {
-  padding: 13px 24px;
+  padding: 15px 26px;
   border-bottom: 1px solid #F3E8E2;
   text-align: left;
   font-weight: 500;
 }
 .sk-table tbody td {
-  padding: 13px 14px;
+  padding: 15px 14px;
   border-bottom: 1px solid #F3E8E2;
   text-align: center;
 }
@@ -67,7 +220,7 @@
   background: rgba(251, 227, 236, 0.45);
 }
 .sk-table__feature {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--be-ink);
 }
@@ -97,207 +250,429 @@
   font-size: 12.5px;
   font-weight: 700;
 }
+/* Motion Library band-checklist: once the card is armed (TickDraw in
+   seeker-motion.tsx), our ticks wait undrawn, then draw one row after
+   another as the table comes into view. The tick path is about 23 units
+   long. */
+.sk-table-card[data-ticks] .sk-yes--us path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.35s ease-in-out;
+}
+.sk-table-card[data-ticks="in"] .sk-yes--us path {
+  stroke-dashoffset: 0;
+}
+.sk-table-card[data-ticks="in"] tbody tr:nth-child(2) .sk-yes--us path {
+  transition-delay: 0.25s;
+}
+.sk-table-card[data-ticks="in"] tbody tr:nth-child(3) .sk-yes--us path {
+  transition-delay: 0.5s;
+}
+.sk-table-card[data-ticks="in"] tbody tr:nth-child(4) .sk-yes--us path {
+  transition-delay: 0.75s;
+}
+.sk-table-card[data-ticks="in"] tbody tr:nth-child(5) .sk-yes--us path {
+  transition-delay: 1s;
+}
+.sk-table-card[data-ticks="in"] tbody tr:nth-child(n + 6) .sk-yes--us path {
+  transition-delay: 1.25s;
+}
 .sk-table__foot {
   margin: 0;
-  padding: 16px 24px 20px;
+  padding: 18px 26px 22px;
   border-top: 1px solid var(--be-hairline);
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--be-muted);
 }
 .sk-table__foot strong {
   color: var(--be-ink);
 }
+
+/* ── The call to action: the page's one berry band ── */
 .sk-cta {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 30px 28px;
-  border-radius: var(--be-radius-card);
-  background: var(--be-blush);
-  border: 1px solid #EFC3D4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 80px);
 }
 .sk-cta__title {
   margin: 0;
+  max-width: 14em;
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-weight: 400;
-  font-size: 28px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--be-ink);
+  font-size: clamp(38px, 4.3vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--be-cream);
+  text-wrap: balance;
 }
 .sk-cta__accent {
-  color: var(--be-berry);
+  color: var(--be-apricot);
 }
 .sk-cta__text {
-  margin: 0;
-  font-size: 15px;
+  margin: clamp(16px, 1.6vw, 24px) 0 0;
+  max-width: 36em;
+  font-size: clamp(16px, 1.2vw, 18.5px);
   line-height: 1.6;
-  color: var(--be-ink-2);
+  color: var(--be-cream);
 }
 .sk-cta__actions {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(24px, 2.4vw, 36px);
 }
-.sk-cta__actions .sk-btn {
-  width: 100%;
+/* Three palette shapes beside the words: a cream round holding the star,
+   an apricot petal and a blush dot. */
+.sk-cta__shapes {
+  --sk-cell: clamp(64px, 6.6vw, 104px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--sk-cell));
+  grid-template-rows: repeat(2, var(--sk-cell));
+  gap: 12px;
+}
+.sk-cta__round {
+  grid-area: 1 / 1 / 3 / 3;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--be-cream);
+}
+.sk-cta__round .bi {
+  width: 58%;
+  height: 58%;
+}
+.sk-cta__petal {
+  grid-area: 1 / 3 / 2 / 4;
+  border-radius: 100% 22px 22px 22px;
+  background: var(--be-apricot);
+}
+.sk-cta__dot {
+  grid-area: 2 / 3 / 3 / 4;
+  border-radius: 50%;
+  background: var(--be-blush);
 }
 
-/* ── The guides: paper rows, numbered in Young Serif ── */
-.sk-guides-band {
-  scroll-margin-top: 96px;
-}
+/* ── Job search guides, on apricot ── */
 .sk-guides {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
   align-items: start;
-  gap: 28px;
+  gap: clamp(28px, 4vw, 72px);
 }
 .sk-guides__h3 {
-  margin: 0 0 14px;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
+  margin: 0 0 18px;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(23px, 1.9vw, 30px);
+  line-height: 1.15;
   color: var(--be-ink);
 }
+.sk-guides__side {
+  box-sizing: border-box;
+  padding: clamp(24px, 2.4vw, 36px);
+  border-radius: var(--be-radius-card);
+  background: var(--be-paper);
+  box-shadow: var(--be-shadow-card);
+}
+/* A true arch, 4:5: 50% across, 40% down. */
+.sk-guides__arch {
+  position: relative;
+  width: min(100%, 260px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto clamp(20px, 2vw, 28px);
+  border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px;
+  overflow: hidden;
+  background: var(--be-leaf-tint);
+}
+.sk-guides__scene {
+  object-fit: contain;
+  object-position: center bottom;
+}
 .sk-guide-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.sk-guide-item {
+  border-top: 1px solid rgba(58, 22, 38, 0.14);
+}
+.sk-guide-item:last-child {
+  border-bottom: 1px solid rgba(58, 22, 38, 0.14);
+}
 .sk-guide {
-  box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  border: 1px solid #F5CDB5;
+  gap: clamp(14px, 1.4vw, 22px);
+  margin: 4px 0;
+  padding: 16px 10px;
   border-radius: 18px;
-  background: var(--be-paper);
-  box-shadow: 0 10px 24px rgba(58, 22, 38, 0.06);
   color: var(--be-ink);
   text-decoration: none;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 .sk-guide--numbered {
-  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
-@media (hover: hover) {
-  .sk-guide:hover {
-    transform: translateX(3px);
-    border-color: var(--be-berry);
-  }
-}
+/* A numbered stone; it pops into place with its row (steps-stones-pop). */
 .sk-guide__num {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: var(--be-blush);
-  color: var(--be-berry);
+  background: var(--be-paper);
   font-family: var(--font-lora), 'Young Serif', Georgia, serif;
   font-size: 19px;
-  font-weight: 400;
+  color: var(--be-berry);
+}
+.sk-guide__words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 .sk-guide__title {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 15.5px;
+  font-size: 17.5px;
   font-weight: 700;
   line-height: 1.35;
   color: var(--be-ink);
 }
 .sk-guide__covers {
-  display: block;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--be-muted);
 }
-.sk-guide__arrow {
-  color: var(--be-berry);
+@media (hover: hover) {
+  .sk-guide:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .sk-guides__side .sk-guide:hover {
+    background: var(--be-cream);
+  }
+}
+.sk-guide:hover .sk-arrow-circle,
+.sk-guide:focus-visible .sk-arrow-circle {
+  border-color: var(--be-berry);
+  background: var(--be-berry);
+  color: #FFFFFF;
+  rotate: 45deg;
+}
+.sk-guide:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
 }
 
-/* ── The career tools ── */
+/* ── Career tools, on white: the map beside a ruled list ── */
 .sk-tools {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+}
+.sk-tools__spot {
+  display: grid;
+  place-items: center;
+}
+.sk-tools__round {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--be-leaf-tint);
+}
+.sk-tools__scene {
+  object-fit: contain;
+  padding: 9%;
+}
+.sk-tool-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-tool-item + .sk-tool-item {
+  border-top: 1px solid var(--be-hairline);
 }
 .sk-tool {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  align-items: stretch;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 1.8vw, 28px);
+  margin: 6px 0;
+  padding: 18px 12px;
+  border-radius: 22px;
+  color: var(--be-ink);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 .sk-tool__mat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 10px 0 10px 10px;
-  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  --bi-wash: #FFFFFF;
 }
 .sk-tool__mat--blush {
   background: var(--be-blush);
-  color: var(--be-berry);
 }
 .sk-tool__mat--leaf {
   background: var(--be-leaf-tint);
-  color: var(--be-leaf);
 }
 .sk-tool__mat--apricot {
   background: var(--be-apricot);
-  color: var(--be-berry);
-}
-.sk-tool__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--be-paper);
 }
 .sk-tool__words {
-  display: flex;
-  flex-direction: column;
-  padding: 20px 22px;
+  min-width: 0;
+}
+.sk-tool__title {
+  margin: 0;
+  font-family: var(--font-lora), 'Young Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(21px, 1.7vw, 27px);
+  line-height: 1.14;
+  color: var(--be-ink);
+}
+.sk-tool__desc {
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--be-muted);
+}
+.sk-tool__cta {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--be-berry);
+}
+@media (hover: hover) {
+  .sk-tool:hover {
+    background: var(--be-cream);
+  }
+}
+.sk-tool:hover .sk-arrow-circle,
+.sk-tool:focus-visible .sk-arrow-circle {
+  border-color: var(--be-berry);
+  background: var(--be-berry);
+  color: #FFFFFF;
+  rotate: 45deg;
+}
+.sk-tool:focus-visible {
+  outline: 3px solid var(--be-berry);
+  outline-offset: 3px;
 }
 
+/* ── Smaller screens ── */
 @media (max-width: 1023px) {
-  .sk-compare {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 900px) {
-  .sk-guides {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 768px) {
+  .sk-compare,
+  .sk-guides,
   .sk-tools {
     grid-template-columns: minmax(0, 1fr);
   }
+  .sk-compare__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    width: 100%;
+  }
+  .sk-bubble {
+    width: 132px;
+  }
+  .sk-tools__round {
+    max-width: 340px;
+  }
 }
-@media (max-width: 639px) {
+@media (max-width: 960px) {
+  .sk-set {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-set__stage-col {
+    display: none;
+  }
+  .sk-set__row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+  .sk-set__pic {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .sk-set__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 16px 8px;
+  }
+  .sk-set__go-word {
+    display: none;
+  }
+  .sk-cta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-cta__actions .sk-btn {
+    flex: 1 1 100%;
+  }
+  .sk-guides__arch {
+    width: 180px;
+  }
   .sk-guide {
-    padding: 14px 16px;
+    padding: 14px 4px;
+  }
+  .sk-guide__num {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+  .sk-tool {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding: 16px 4px;
+  }
+  .sk-tool .sk-arrow-circle {
+    display: none;
+  }
+  .sk-tool__mat {
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+  }
+  .sk-tool__mat .bi {
+    width: 44px;
+    height: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sk-set__row,
+  .sk-set__words,
+  .sk-set__scene,
+  .sk-table tbody tr,
+  .sk-table-card[data-ticks] .sk-yes--us path,
   .sk-guide,
-  .sk-table tbody tr {
+  .sk-tool {
     transition: none;
   }
-  .sk-guide:hover {
-    transform: none !important;
+  .sk-set__row:hover .sk-set__words {
+    transform: none;
+  }
+  .sk-set__row:hover .sk-arrow-circle,
+  .sk-set__row:focus-visible .sk-arrow-circle,
+  .sk-guide:hover .sk-arrow-circle,
+  .sk-guide:focus-visible .sk-arrow-circle,
+  .sk-tool:hover .sk-arrow-circle,
+  .sk-tool:focus-visible .sk-arrow-circle {
+    rotate: none;
+  }
+  .sk-table-card[data-ticks] .sk-yes--us path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Print: the ticks drawn, the stage's current picture only. */
+@media print {
+  .sk-table-card[data-ticks] .sk-yes--us path {
+    stroke-dashoffset: 0;
+    transition: none;
   }
 }

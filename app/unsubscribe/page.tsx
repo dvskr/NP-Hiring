@@ -4,7 +4,10 @@ import { brand } from '@/config/brand';
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import BerryIconSvg from '@/components/berry/BerryIconSvg';
+import { inbox, mail, question } from '@/components/berry/icons/general';
+import Letter from '../job-alerts/Letter';
 
 function UnsubscribeContent() {
     const searchParams = useSearchParams();
@@ -85,129 +88,128 @@ function UnsubscribeContent() {
         }
     };
 
+    // The letter's arch for each state: the mail on blush while the link is
+    // read, the mail on the leaf tint once resubscribed, the inbox on the
+    // leaf tint once unsubscribed, the question on apricot when it failed.
+    const tone = loading ? 'blush' : resubscribed || success ? 'leaf' : 'apricot';
+    const drawing = loading || resubscribed ? mail : success ? inbox : question;
+
+    // The brand stays the page's H1, as the letterhead beside the arch, and
+    // each state is the H2 under it.
     return (
-        <div className="min-h-screen bg-white flex items-center justify-center px-4">
-            <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
-                {/* Logo */}
-                <div className="text-center mb-6">
-                    <h1 className="text-2xl font-bold text-gray-900">{brand.name}</h1>
-                </div>
+        <Letter
+            tone={tone}
+            art={<BerryIconSvg size={72}>{drawing}</BerryIconSvg>}
+            heading={<h1 className="jl-letterhead">{brand.name}</h1>}
+        >
+            {/* Loading State */}
+            {loading && (
+                <h2 className="jl-h2 jl-h2--wait">
+                    <Loader2 size={28} className="animate-spin jl-spin" aria-hidden="true" />
+                    Processing your request...
+                </h2>
+            )}
 
-                {/* Loading State */}
-                {loading && (
-                    <div className="text-center">
-                        <div className="flex justify-center mb-4">
-                            <Loader2 className="w-16 h-16 text-pink-700 animate-spin" />
-                        </div>
-                        <h2 className="text-xl font-semibold text-gray-900">
-                            Processing your request...
-                        </h2>
-                    </div>
-                )}
-
-                {/* Resubscribed State */}
-                {!loading && resubscribed && (
-                    <div className="text-center">
-                        <div className="flex justify-center mb-4">
-                            <CheckCircle className="w-16 h-16 text-green-500" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-gray-900 mb-3">
-                            Welcome back!
-                        </h2>
-                        <p className="text-gray-700 mb-6">
-                            You&apos;ve been resubscribed to {brand.name} emails.
-                        </p>
-
-                        <Link href="/">
-                            <button className="w-full bg-pink-700 hover:bg-pink-800 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-md hover:shadow-lg">
-                                Return to Homepage
-                            </button>
+            {/* Resubscribed State */}
+            {!loading && resubscribed && (
+                <>
+                    <h2 className="jl-h2">
+                        Welcome back!
+                    </h2>
+                    <p className="jl-body">
+                        You&apos;ve been resubscribed to {brand.name} emails.
+                    </p>
+                    <div className="jl-actions">
+                        <Link href="/" className="ja-btn ja-btn--berry">
+                            Return to Homepage
                         </Link>
                     </div>
-                )}
+                </>
+            )}
 
-                {/* Success State */}
-                {!loading && success && !resubscribed && (
-                    <div className="text-center">
-                        <div className="flex justify-center mb-4">
-                            <CheckCircle className="w-16 h-16 text-green-500" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-gray-900 mb-3">
-                            You&apos;ve been unsubscribed
-                        </h2>
-                        <p className="text-gray-700 mb-6">
-                            You will no longer receive emails from {brand.name}.
-                        </p>
-
-                        <Link href="/">
-                            <button className="w-full bg-pink-700 hover:bg-pink-800 text-white font-semibold py-3 px-6 rounded-lg transition-colors mb-4 shadow-md hover:shadow-lg">
-                                Return to Homepage
-                            </button>
+            {/* Success State */}
+            {!loading && success && !resubscribed && (
+                <>
+                    <h2 className="jl-h2">
+                        You&apos;ve been unsubscribed
+                    </h2>
+                    <p className="jl-body">
+                        You will no longer receive emails from {brand.name}.
+                    </p>
+                    <div className="jl-actions">
+                        <Link href="/" className="ja-btn ja-btn--berry">
+                            Return to Homepage
                         </Link>
 
                         <button
+                            type="button"
                             onClick={handleResubscribe}
                             disabled={resubscribing}
-                            className="text-sm text-pink-700 hover:text-pink-800 hover:underline disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 mx-auto"
+                            className="jl-text-link jl-text-link--berry"
                         >
                             {resubscribing ? (
                                 <>
-                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                    <Loader2 size={14} className="animate-spin jl-spin" aria-hidden="true" />
                                     <span>Processing...</span>
                                 </>
                             ) : (
                                 'Changed your mind? Resubscribe'
                             )}
                         </button>
-
-                        {resubscribeError && (
-                            <p className="text-xs text-red-600 mt-2">{resubscribeError}</p>
-                        )}
                     </div>
-                )}
 
-                {/* Error State */}
-                {!loading && error && (
-                    <div className="text-center">
-                        <div className="flex justify-center mb-4">
-                            <XCircle className="w-16 h-16 text-red-500" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-gray-900 mb-3">
-                            Something went wrong
-                        </h2>
-                        <p className="text-gray-700 mb-6">
-                            {error}
-                        </p>
+                    {resubscribeError && (
+                        <p role="alert" className="jl-error">{resubscribeError}</p>
+                    )}
+                </>
+            )}
 
-                        <Link href="/">
-                            <button className="w-full bg-pink-700 hover:bg-pink-800 text-white font-semibold py-3 px-6 rounded-lg transition-colors mb-4 shadow-md hover:shadow-lg">
-                                Return to Homepage
-                            </button>
+            {/* Error State */}
+            {!loading && error && (
+                <>
+                    <h2 className="jl-h2">
+                        Something went wrong
+                    </h2>
+                    <p className="jl-body">
+                        {error}
+                    </p>
+                    <div className="jl-actions">
+                        <Link href="/" className="ja-btn ja-btn--berry">
+                            Return to Homepage
                         </Link>
 
                         <a
                             href={`mailto:${brand.email.support}`}
-                            className="text-sm text-pink-700 hover:text-pink-800 hover:underline"
+                            className="jl-text-link jl-text-link--berry"
                         >
                             Contact support
                         </a>
                     </div>
-                )}
-            </div>
-        </div>
+                </>
+            )}
+        </Letter>
+    );
+}
+
+/** The letter while the page reads its link: the brand at its head and one waiting line. */
+function WaitLetter() {
+    return (
+        <Letter
+            tone="blush"
+            art={<BerryIconSvg size={72}>{mail}</BerryIconSvg>}
+            heading={<h1 className="jl-letterhead">{brand.name}</h1>}
+        >
+            <p className="jl-wait" role="status">
+                <Loader2 size={22} className="animate-spin jl-spin" aria-hidden="true" />
+                Loading...
+            </p>
+        </Letter>
     );
 }
 
 export default function UnsubscribePage() {
     return (
-        <Suspense fallback={
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-                    <Loader2 className="w-16 h-16 text-pink-700 animate-spin mx-auto mb-4" />
-                    <p className="text-gray-600">Loading...</p>
-                </div>
-            </div>
-        }>
+        <Suspense fallback={<WaitLetter />}>
             <UnsubscribeContent />
         </Suspense>
     );
