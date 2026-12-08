@@ -102,6 +102,7 @@ const SURFACES = [
     'app/faq/faq-employer-copy.ts',
     EMPLOYERS,
     'app/for-employers/for-employers-copy.ts',
+    'app/for-employers/fe-motion.tsx',
     TERMS,
     'lib/pricing-copy.ts',
     'app/tools/cost-per-hire-calculator/page.tsx',
