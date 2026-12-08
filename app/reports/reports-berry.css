@@ -375,6 +375,7 @@
     color: #4E3440;
 }
 .rpx-sec-body > p { margin: 0 0 14px; }
+.rpx-sec-body > :is(ul, ol, div) + p { margin-top: 18px; }
 .rpx-sec-body > :is(.rpx-note, .rpx-aside) { margin-top: 16px; }
 .rpx-sec-body > :last-child { margin-bottom: 0; }
 .rpx-sec-body strong { color: #3A1626; }
@@ -388,6 +389,14 @@
 }
 .rpx-loose .rpx-sec-body { font-size: 17px; }
 .rpx-loose .rpx-sec-body > p { max-width: 68ch; }
+/* A band-wide section: its heading in a left column, its words at the right
+   (a method list). On a phone the icon-section layout takes over. */
+.rpx-wide .rpx-sec-main {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-items: start;
+}
 
 /* Two sections side by side, or a wide one beside a column of two. */
 .rpx-pair,
@@ -728,6 +737,7 @@
     .rpx-split,
     .rpx-pair,
     .rpx-close { grid-template-columns: minmax(0, 1fr); }
+    .rpx-wide .rpx-sec-main { display: block; }
 }
 @media (max-width: 760px) {
     .rpx-hero-words { flex-basis: 100%; }

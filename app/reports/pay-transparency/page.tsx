@@ -22,18 +22,18 @@
  *     `verifiedOn`.
  *   - We do not track state pay-transparency LAW and assert none of it —
  *     the legal dimension links to the authority instead.
+ *
+ * STYLE: Berry Editorial (2026-12-08; ../reports-berry.css). A cream hero,
+ * the H1 beside a wall of palette shapes (the pay transparency icon in a
+ * blush disc, the reports' bar mark, the eye icon in an apricot round);
+ * the live rate and the trend on one white sheet on blush, the trend's
+ * bars growing in as it arrives; why it matters and how we apply it side
+ * by side on white; the dated quotes on apricot; the method on leaf tint.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-    ExternalLink,
-    Eye,
-    FlaskConical,
-    LineChart,
-    Scale,
-    ShieldCheck,
-} from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import BerryIcon, { type BerryIconName } from '@/components/berry/BerryIcon';
 import { brand } from '@/config/brand';
 import {
     PAY_TRANSPARENCY_REPORT,
@@ -48,6 +48,9 @@ import {
     TREND_MIN_MONTH_SAMPLE,
     TREND_MIN_MONTHS,
 } from '@/lib/reports/report-model';
+import { GrowBar, RevealGroup, Rise } from '../../salary-guide/berry-reveal';
+import '../../salary-guide/salary-berry.css';
+import '../reports-berry.css';
 
 /** Live numbers refresh hourly — same cadence as /press and the report. */
 export const revalidate = 3600;
@@ -112,16 +115,17 @@ const MARKET_OBSERVATIONS: readonly MarketObservation[] = [
     },
 ];
 
+/**
+ * The report sheet: white, a hairline edge and a soft plum shadow on its
+ * blush band. The name is what the phone layout finds a policy or report
+ * page's card by (tests/regressions/phone-layout.test.ts).
+ */
 const clayCard: React.CSSProperties = {
     background: '#FFFFFF',
-    borderRadius: '20px',
-    border: '1px solid rgba(0,0,0,0.06)',
-    boxShadow:
-        '6px 6px 16px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)',
+    borderRadius: '40px',
+    border: '1px solid #EADBD3',
+    boxShadow: '0 30px 60px rgba(58, 22, 38, 0.07)',
 };
-const linkStyle: React.CSSProperties = { color: '#BE185D', textDecoration: 'underline' };
-/** AA-clearing muted slate — same token and rationale as app/press/page.tsx. */
-const MUTED_TEXT = '#5A6E7A';
 
 const formatDay = (iso: string): string =>
     new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -133,35 +137,22 @@ const formatMonth = (yyyyMm: string): string =>
     });
 
 interface SectionProps {
-    icon: React.ReactNode;
+    icon: BerryIconName;
     title: string;
     id?: string;
     children: React.ReactNode;
 }
 
+/** A report section: its icon on a round mat beside its heading and words. */
 function Section({ icon, title, id, children }: SectionProps) {
     return (
-        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: '32px' }}>
-            <div
-                style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: '#FDF2F8',
-                    color: '#BE185D',
-                }}
-            >
-                {icon}
+        <section id={id} className="icon-section" style={{ display: 'flex', gap: '14px', marginTop: 0 }}>
+            <div className="rpx-sec-mat">
+                <BerryIcon name={icon} size={48} />
             </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: '4px 0 8px 0' }}>
-                    {title}
-                </h2>
-                <div style={{ fontSize: '14px', color: '#4A5568', lineHeight: 1.7 }}>{children}</div>
+            <div className="rpx-sec-main">
+                <h2 className="rpx-sec-h2">{title}</h2>
+                <div className="rpx-sec-body">{children}</div>
             </div>
         </section>
     );
@@ -193,7 +184,7 @@ export default async function PayTransparencyReportPage() {
     };
 
     return (
-        <div style={{ background: 'var(--be-cream)', minHeight: '100vh', padding: '48px 16px 80px' }}>
+        <div className="rpx-page">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -203,249 +194,265 @@ export default async function PayTransparencyReportPage() {
                 }}
             />
 
-            <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
-                <Breadcrumbs
-                    items={[
-                        { label: 'Home', href: '/' },
-                        { label: 'Data Reports', href: REPORTS_HUB_PATH },
-                        { label: 'Pay Transparency' },
-                    ]}
-                />
-
-                <header>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '6px 14px',
-                            background: '#FDF2F8',
-                            color: '#BE185D',
-                            borderRadius: '20px',
-                            fontSize: '13px',
-                            fontWeight: 700,
-                            margin: '8px 0 16px',
-                        }}
-                    >
-                        <Eye size={14} /> Accountability Report
+            {/* 1. HERO (cream): the crumbs, the H1 and its dateline at the
+                left; at the right the pay transparency icon in a blush disc,
+                the reports' bar mark, a leaf pill and the eye icon in an
+                apricot round. No eyebrow above the H1. */}
+            <section className="rpx-hero">
+                <div className="slr-inner">
+                    <div className="rpx-crumbs">
+                        <Breadcrumbs
+                            items={[
+                                { label: 'Home', href: '/' },
+                                { label: 'Data Reports', href: REPORTS_HUB_PATH },
+                                { label: 'Pay Transparency' },
+                            ]}
+                        />
                     </div>
-                    <h1
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 2.75rem)',
-                            fontWeight: 800,
-                            fontFamily: 'var(--font-lora), Georgia, serif',
-                            color: '#1A2E35',
-                            margin: '0 0 12px 0',
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        Pay transparency, <span style={{ color: '#BE185D' }}>measured</span>
-                    </h1>
-                    <p style={{ fontSize: '15px', color: MUTED_TEXT, margin: 0, lineHeight: 1.6 }}>
-                        First published {formatDay(PAY_TRANSPARENCY_REPORT.datePublished)}
-                        {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Recomputed
-                        from current listings on every refresh
-                    </p>
-                </header>
-
-                <Section icon={<Eye size={20} />} title="Our disclosed-pay rate, live" id="rate">
-                    {liveRate ? (
-                        <>
-                            <div style={{ ...clayCard, padding: '20px 24px', marginTop: '4px', display: 'flex', alignItems: 'baseline', gap: '14px', flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: '44px', fontWeight: 800, color: '#BE185D', lineHeight: 1 }}>
-                                    {liveRate.pct}%
-                                </span>
-                                <span style={{ fontSize: '14px', color: '#4A5568' }}>
-                                    of {liveRate.denominator.toLocaleString('en-US')} active postings state
-                                    an employer-advertised pay range (
-                                    {liveRate.numerator.toLocaleString('en-US')} postings)
-                                </span>
-                            </div>
-                            <p style={{ fontSize: '13px', color: MUTED_TEXT, marginTop: '10px' }}>
-                                Strict definition: the range came from the posting itself. A posting
-                                where we <em>estimated</em> pay because it stated none counts as not
-                                disclosing, and estimated pay is left out of every pay figure we publish.
+                    <div className="rpx-hero-grid">
+                        <header className="rpx-hero-words">
+                            <h1 className="slr-h1">
+                                Pay transparency, <em>measured</em>
+                            </h1>
+                            <p className="rpx-dateline">
+                                First published {formatDay(PAY_TRANSPARENCY_REPORT.datePublished)}
+                                {snapshot && <> · Live figures as of {formatDay(snapshot.asOf)}</>} · Recomputed
+                                from current listings on every refresh
                             </p>
-                        </>
-                    ) : (
-                        <p style={{ ...clayCard, padding: '14px 18px', marginTop: '4px', fontSize: '13.5px', color: MUTED_TEXT }}>
-                            {snapshot
-                                ? `Sample too small to publish. A disclosure rate appears once there are at least ${REPORT_MIN_SHARE_SAMPLE} active postings.`
-                                : 'The live figure is unavailable right now. Please reload later.'}
+                        </header>
+                        <div className="rpx-wall rpx-wall-c">
+                            <span className="rpx-disc rpx-mat-blush">
+                                <BerryIcon name="pay-transparency" size={200} />
+                            </span>
+                            <span className="rpx-bars" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </span>
+                            <span className="rpx-pill rpx-mat-leaf" aria-hidden="true" />
+                            <span className="rpx-round rpx-mat-apricot">
+                                <BerryIcon name="eye" size={96} />
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* 2. THE LIVE RATE AND THE TREND (blush), on one white sheet: the
+                rate set large in berry beside its sentence; the monthly
+                cohorts as bars that grow in as the list arrives. */}
+            <div className="slr-band slr-on-blush">
+                <article className="page-card" style={{ ...clayCard, maxWidth: '860px', margin: '0 auto', padding: '48px 40px' }}>
+                    <div className="rpx-sheet">
+                        <Section icon="percent" title="Our disclosed-pay rate, live" id="rate">
+                            {liveRate ? (
+                                <>
+                                    <div className="rpx-rate">
+                                        <span className="rpx-rate-value">{liveRate.pct}%</span>
+                                        <span className="rpx-rate-words">
+                                            of {liveRate.denominator.toLocaleString('en-US')} active postings state
+                                            an employer-advertised pay range (
+                                            {liveRate.numerator.toLocaleString('en-US')} postings)
+                                        </span>
+                                    </div>
+                                    <p className="rpx-aside">
+                                        Strict definition: the range came from the posting itself. A posting
+                                        where we <em>estimated</em> pay because it stated none counts as not
+                                        disclosing, and estimated pay is left out of every pay figure we publish.
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="rpx-note">
+                                    {snapshot
+                                        ? `Sample too small to publish. A disclosure rate appears once there are at least ${REPORT_MIN_SHARE_SAMPLE} active postings.`
+                                        : 'The live figure is unavailable right now. Please reload later.'}
+                                </p>
+                            )}
+                        </Section>
+
+                        <Section icon="trend-up" title="The trend, where the sample supports one" id="trend">
+                            {trend ? (
+                                <>
+                                    <p>
+                                        Disclosure rate among postings <em>added to the board</em> in each of the
+                                        last months with a publishable sample (at least {TREND_MIN_MONTH_SAMPLE}{' '}
+                                        new postings, excluding the current partial month):
+                                    </p>
+                                    <RevealGroup as="ul" className="rpx-barlist">
+                                        {trend.map((point) => (
+                                            <Rise as="li" key={point.month} className="rpx-bar-row">
+                                                <span className="rpx-bar-label">{formatMonth(point.month)}</span>
+                                                <span className="rpx-bar-track" aria-hidden="true">
+                                                    <GrowBar
+                                                        className="rpx-bar-fill"
+                                                        style={{ width: `${Math.max(2, Math.round((point.pct / maxTrendPct) * 100))}%` }}
+                                                    />
+                                                </span>
+                                                <span className="rpx-bar-value">
+                                                    {point.pct}% of {point.total.toLocaleString('en-US')}
+                                                </span>
+                                            </Rise>
+                                        ))}
+                                    </RevealGroup>
+                                    <p className="rpx-aside">
+                                        These are monthly cohorts, not the live inventory, so this line and the
+                                        headline rate above can differ. Months below the sample minimum are left
+                                        out.
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="rpx-note">
+                                    Not enough history to publish a trend yet. A trend needs at least{' '}
+                                    {TREND_MIN_MONTHS} months with {TREND_MIN_MONTH_SAMPLE}+ new postings each.
+                                    The live rate above is the current number.
+                                </p>
+                            )}
+                        </Section>
+                    </div>
+                </article>
+            </div>
+
+            {/* 3. WHY AND HOW (white): why the number matters and how we
+                apply it, side by side. */}
+            <div className="slr-band slr-on-white">
+                <div className="slr-inner rpx-pair rpx-loose">
+                    <Section icon="scale" title="Why this number matters" id="why">
+                        <p>
+                            A posting without pay asks the candidate to spend interview cycles discovering
+                            what the employer already knows. For {brand.niche.descriptor}s, whose advertised
+                            ranges legitimately vary by specialty, setting, and state, that discovery cost
+                            is real hours, and it lands entirely on the applicant. Disclosed ranges also
+                            make the market legible: our{' '}
+                            <Link href="/salary-guide" className="slr-link">
+                                salary guide
+                            </Link>{' '}
+                            and{' '}
+                            <Link href="/tools/salary-benchmark" className="slr-link">
+                                benchmark tool
+                            </Link>{' '}
+                            can only be as good as the share of postings that state real numbers.
                         </p>
-                    )}
-                </Section>
-
-                <Section icon={<LineChart size={20} />} title="The trend, where the sample supports one" id="trend">
-                    {trend ? (
-                        <>
-                            <p>
-                                Disclosure rate among postings <em>added to the board</em> in each of the
-                                last months with a publishable sample (at least {TREND_MIN_MONTH_SAMPLE}{' '}
-                                new postings, excluding the current partial month):
-                            </p>
-                            <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
-                                {trend.map((point) => (
-                                    <li key={point.month} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '5px 0' }}>
-                                        <span style={{ flex: '0 0 90px', fontSize: '13.5px', color: '#1A2E35', fontWeight: 500 }}>
-                                            {formatMonth(point.month)}
-                                        </span>
-                                        <span aria-hidden="true" style={{ flex: 1, height: 10, borderRadius: 6, background: '#FDF2F8' }}>
-                                            <span
-                                                style={{
-                                                    display: 'block',
-                                                    width: `${Math.max(2, Math.round((point.pct / maxTrendPct) * 100))}%`,
-                                                    height: '100%',
-                                                    borderRadius: 6,
-                                                    background: '#BE185D',
-                                                }}
-                                            />
-                                        </span>
-                                        <span style={{ flex: '0 0 130px', textAlign: 'right', fontSize: '13px', color: '#1A2E35', fontVariantNumeric: 'tabular-nums' }}>
-                                            {point.pct}% of {point.total.toLocaleString('en-US')}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p style={{ fontSize: '13px', color: MUTED_TEXT, marginTop: '10px' }}>
-                                These are monthly cohorts, not the live inventory, so this line and the
-                                headline rate above can differ. Months below the sample minimum are left
-                                out.
-                            </p>
-                        </>
-                    ) : (
-                        <p style={{ ...clayCard, padding: '14px 18px', marginTop: '4px', fontSize: '13.5px', color: MUTED_TEXT }}>
-                            Not enough history to publish a trend yet. A trend needs at least{' '}
-                            {TREND_MIN_MONTHS} months with {TREND_MIN_MONTH_SAMPLE}+ new postings each.
-                            The live rate above is the current number.
+                        <p>
+                            Whether a posting is <em>legally required</em> to carry a pay range depends on
+                            state law. Check with your state labor department (
+                            <a
+                                href="https://www.dol.gov/agencies/whd/state/contacts"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="slr-link"
+                            >
+                                directory via the U.S. Department of Labor
+                            </a>
+                            ).
                         </p>
-                    )}
-                </Section>
+                    </Section>
 
-                <Section icon={<Scale size={20} />} title="Why this number matters" id="why">
-                    <p>
-                        A posting without pay asks the candidate to spend interview cycles discovering
-                        what the employer already knows. For {brand.niche.descriptor}s, whose advertised
-                        ranges legitimately vary by specialty, setting, and state, that discovery cost
-                        is real hours, and it lands entirely on the applicant. Disclosed ranges also
-                        make the market legible: our{' '}
-                        <Link href="/salary-guide" style={linkStyle}>
-                            salary guide
-                        </Link>{' '}
-                        and{' '}
-                        <Link href="/tools/salary-benchmark" style={linkStyle}>
-                            benchmark tool
-                        </Link>{' '}
-                        can only be as good as the share of postings that state real numbers.
-                    </p>
-                    <p style={{ marginTop: '10px' }}>
-                        Whether a posting is <em>legally required</em> to carry a pay range depends on
-                        state law. Check with your state labor department (
-                        <a
-                            href="https://www.dol.gov/agencies/whd/state/contacts"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={linkStyle}
-                        >
-                            directory via the U.S. Department of Labor
-                        </a>
-                        ).
-                    </p>
-                </Section>
+                    <Section icon="shield" title="How we apply it" id="ours">
+                        <ul className="slr-method">
+                            <li>
+                                <strong>Estimated pay never enters a published figure.</strong> The benchmark
+                                tool, company pay summaries, and our data reports count only
+                                employer-advertised ranges.
+                            </li>
+                            <li>
+                                <strong>Pay figures need a minimum sample.</strong> A state pay figure appears
+                                only once it meets the benchmark tool&apos;s minimum postings and distinct
+                                employers, here and across the site.
+                            </li>
+                            <li>
+                                <strong>Candidates can filter by pay.</strong> Postings with advertised
+                                ranges surface it on the card and in the salary-floor filter on{' '}
+                                <Link href="/jobs" className="slr-link">
+                                    the jobs board
+                                </Link>
+                                .
+                            </li>
+                        </ul>
+                    </Section>
+                </div>
+            </div>
 
-                <Section icon={<ShieldCheck size={20} />} title="How we apply it" id="ours">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
-                            <strong>Estimated pay never enters a published figure.</strong> The benchmark
-                            tool, company pay summaries, and our data reports count only
-                            employer-advertised ranges.
-                        </li>
-                        <li>
-                            <strong>Pay figures need a minimum sample.</strong> A state pay figure appears
-                            only once it meets the benchmark tool&apos;s minimum postings and distinct
-                            employers, here and across the site.
-                        </li>
-                        <li>
-                            <strong>Candidates can filter by pay.</strong> Postings with advertised
-                            ranges surface it on the card and in the salary-floor filter on{' '}
-                            <Link href="/jobs" style={linkStyle}>
-                                the jobs board
+            {/* 4. MARKET OBSERVATIONS (apricot): each dated quote on a white
+                card, the second set a step lower. */}
+            <div className="slr-band slr-on-apricot">
+                <div className="slr-inner rpx-loose">
+                    <Section icon="message" title="Market observations, dated" id="market">
+                        <p>
+                            Other boards make commitments to pay transparency too. The quotes below are what
+                            each cited page said on the date shown. Sites change, so follow the links for the
+                            current wording.
+                        </p>
+                        <div className="rpx-quotes">
+                            {MARKET_OBSERVATIONS.map((obs) => (
+                                <figure key={obs.board} className="rpx-quote">
+                                    <blockquote>
+                                        &ldquo;{obs.quote}&rdquo;
+                                    </blockquote>
+                                    <figcaption>
+                                        {obs.board},{' '}
+                                        <a href={obs.sourceUrl} target="_blank" rel="noopener noreferrer" className="slr-link">
+                                            {obs.sourceLabel}
+                                        </a>
+                                        , as fetched {formatDay(obs.verifiedOn)}
+                                    </figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                    </Section>
+                </div>
+            </div>
+
+            {/* 5. METHODOLOGY (leaf tint): the heading at the left, the ruled
+                list and the companion line at the right. */}
+            <div className="slr-band slr-on-leaf">
+                <div className="slr-inner rpx-loose rpx-wide">
+                    <Section icon="checklist" title="Methodology" id="methodology">
+                        <ul className="rpx-list">
+                            <li>
+                                <strong>Disclosed</strong> = an active posting whose normalized pay range came
+                                from the posting itself (estimated pay counts as not disclosed). Active =
+                                published, unexpired, and not flagged for a repeatedly broken link.
+                            </li>
+                            <li>
+                                <strong>Trend cohorts</strong> are postings first added to the board in each
+                                calendar month, over the last twelve complete months. The current partial
+                                month is excluded because a half-month reads as a drop that is not there.
+                            </li>
+                            <li>
+                                <strong>Minimums:</strong> a rate needs at least {REPORT_MIN_SHARE_SAMPLE}{' '}
+                                postings. A trend month needs at least {TREND_MIN_MONTH_SAMPLE} new postings.
+                                A trend needs at least {TREND_MIN_MONTHS} qualifying months.
+                            </li>
+                            <li>
+                                <strong>Scope:</strong> this describes {brand.name}&apos;s inventory, not the{' '}
+                                {brand.niche.short} job market. Aggregated postings originate from employer
+                                sites and partner feeds, so the disclosure rate partly reflects what sources
+                                publish.
+                            </li>
+                            <li>
+                                <strong>Market observations</strong> are verbatim quotes, checked live on the
+                                stated date, with sources linked. They say nothing about another board beyond
+                                what its own cited page said that day.
+                            </li>
+                        </ul>
+                        <p>
+                            Companion report:{' '}
+                            <Link href={CURRENT_STATE_OF_HIRING_EDITION.path} className="slr-link">
+                                {CURRENT_STATE_OF_HIRING_EDITION.title}
                             </Link>
+                            . Citation format and custom cuts:{' '}
+                            <Link href="/press" className="slr-link">
+                                press &amp; data room
+                            </Link>{' '}
+                            ·{' '}
+                            <a href={`mailto:${brand.email.press}`} className="slr-link">
+                                {brand.email.press}
+                            </a>
                             .
-                        </li>
-                    </ul>
-                </Section>
-
-                <Section icon={<ExternalLink size={20} />} title="Market observations, dated" id="market">
-                    <p>
-                        Other boards make commitments to pay transparency too. The quotes below are what
-                        each cited page said on the date shown. Sites change, so follow the links for the
-                        current wording.
-                    </p>
-                    <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
-                        {MARKET_OBSERVATIONS.map((obs) => (
-                            <figure key={obs.board} style={{ ...clayCard, padding: '16px 20px', margin: 0 }}>
-                                <blockquote style={{ margin: 0, fontSize: '14px', color: '#1A2E35', lineHeight: 1.65 }}>
-                                    &ldquo;{obs.quote}&rdquo;
-                                </blockquote>
-                                <figcaption style={{ fontSize: '12.5px', color: MUTED_TEXT, marginTop: '8px' }}>
-                                    {obs.board},{' '}
-                                    <a href={obs.sourceUrl} target="_blank" rel="noopener noreferrer" style={linkStyle}>
-                                        {obs.sourceLabel}
-                                    </a>
-                                    , as fetched {formatDay(obs.verifiedOn)}
-                                </figcaption>
-                            </figure>
-                        ))}
-                    </div>
-                </Section>
-
-                <Section icon={<FlaskConical size={20} />} title="Methodology" id="methodology">
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.85 }}>
-                        <li>
-                            <strong>Disclosed</strong> = an active posting whose normalized pay range came
-                            from the posting itself (estimated pay counts as not disclosed). Active =
-                            published, unexpired, and not flagged for a repeatedly broken link.
-                        </li>
-                        <li>
-                            <strong>Trend cohorts</strong> are postings first added to the board in each
-                            calendar month, over the last twelve complete months. The current partial
-                            month is excluded because a half-month reads as a drop that is not there.
-                        </li>
-                        <li>
-                            <strong>Minimums:</strong> a rate needs at least {REPORT_MIN_SHARE_SAMPLE}{' '}
-                            postings. A trend month needs at least {TREND_MIN_MONTH_SAMPLE} new postings.
-                            A trend needs at least {TREND_MIN_MONTHS} qualifying months.
-                        </li>
-                        <li>
-                            <strong>Scope:</strong> this describes {brand.name}&apos;s inventory, not the{' '}
-                            {brand.niche.short} job market. Aggregated postings originate from employer
-                            sites and partner feeds, so the disclosure rate partly reflects what sources
-                            publish.
-                        </li>
-                        <li>
-                            <strong>Market observations</strong> are verbatim quotes, checked live on the
-                            stated date, with sources linked. They say nothing about another board beyond
-                            what its own cited page said that day.
-                        </li>
-                    </ul>
-                    <p style={{ marginTop: '12px' }}>
-                        Companion report:{' '}
-                        <Link href={CURRENT_STATE_OF_HIRING_EDITION.path} style={linkStyle}>
-                            {CURRENT_STATE_OF_HIRING_EDITION.title}
-                        </Link>
-                        . Citation format and custom cuts:{' '}
-                        <Link href="/press" style={linkStyle}>
-                            press &amp; data room
-                        </Link>{' '}
-                        ·{' '}
-                        <a href={`mailto:${brand.email.press}`} style={linkStyle}>
-                            {brand.email.press}
-                        </a>
-                        .
-                    </p>
-                </Section>
-            </article>
+                        </p>
+                    </Section>
+                </div>
+            </div>
         </div>
     );
 }
