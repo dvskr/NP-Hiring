@@ -12,6 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PERSONAL_MAILBOX } from '../helpers/personal-mailbox';
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -20,7 +21,7 @@ describe('H2 — no committed credentials', () => {
   it('inspect-apply-modal.ts reads creds from env, not hardcoded', () => {
     const src = read('scripts/inspect-apply-modal.ts');
     expect(src).not.toContain('1729@Sensei');
-    expect(src).not.toContain('dvskr.1234@gmail.com');
+    expect(src).not.toMatch(PERSONAL_MAILBOX);
     expect(src).toContain('process.env.TEST_LOGIN_EMAIL');
     expect(src).toContain('process.env.TEST_LOGIN_PASSWORD');
   });

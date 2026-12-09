@@ -257,7 +257,7 @@ The rule stays the same: **2 free posts per email domain, lifetime, shared acros
 
 ### [x] 29. Job seekers could load the post-job form despite an existing role check — **DONE 2026-05-01**
 **File:** [app/post-job/page.tsx](../app/post-job/page.tsx)
-**Problem:** Customer report — a job-seeker account at `daggulasatish143@gmail.com` was able to load `/post-job` and see the full form populated with their email and a draft. Existing role-check redirected via `router.push('/jobs')` and rendered a "Wrong Account Type" page if `role === 'job_seeker'`, but it had two gaps:
+**Problem:** Customer report — a job-seeker account (the team's test inbox) was able to load `/post-job` and see the full form populated with their email and a draft. Existing role-check redirected via `router.push('/jobs')` and rendered a "Wrong Account Type" page if `role === 'job_seeker'`, but it had two gaps:
 1. **Denylist instead of allowlist** — only the literal string `'job_seeker'` was blocked. Any other role string (null, missing, malformed, future role like `'recruiter'`) fell through and the user proceeded to the form.
 2. **Race with draft loading** — the draft-load `useEffect` runs in parallel with the auth-check `useEffect`. If the draft loads before auth completes, the form briefly shows populated even after `isAuthLoading` flips false.
 **Fix (2026-05-01):**

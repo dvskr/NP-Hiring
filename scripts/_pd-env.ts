@@ -6,7 +6,7 @@
  * shortlink_clicks, the admin panel — all live in prod.
  *
  * Pass `--dev` (or set PD_ENV=dev) to point at the dev DB instead —
- * useful for testing schema changes or for `send-pd-wave --to=<my-email>`
+ * useful for testing schema changes or for `send-pd-wave --test`
  * smoke-tests where you don't want to update prod lead state.
  *
  *   import { loadPdEnv } from './_pd-env'

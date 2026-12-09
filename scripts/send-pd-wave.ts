@@ -11,9 +11,10 @@
  *   # Preview the Wave 1 Touch 1 send to all Tier 1 PDs
  *   npx tsx scripts/send-pd-wave.ts --wave=1 --touch=1
  *
- *   # Smoke test: send the email to your own inbox only
- *   npx tsx scripts/send-pd-wave.ts --wave=1 --touch=1 --execute \
- *     --to=daggulasatish143@gmail.com --max=1
+ *   # Smoke test: send the rendered emails to the team's test inboxes, not the
+ *   # leads. The inboxes come from PD_WAVE_TEST_TO (comma separated, for example
+ *   # in .env.local); the script stops with a message when it is unset.
+ *   npx tsx scripts/send-pd-wave.ts --wave=1 --touch=1 --execute --test --max=1
  *
  *   # Real Wave 1 send, capped at 25 (good first-day cadence)
  *   npx tsx scripts/send-pd-wave.ts --wave=1 --touch=1 --execute --max=25
@@ -26,7 +27,10 @@
  *   --touch=1|2    Touch 1 = initial cold email, Touch 2 = day-5 follow-up
  *                  (Touch 3 is a LinkedIn DM, sent manually — not scriptable)
  *   --execute      Actually send (default is dry-run)
- *   --to=<email>   Override every recipient with this address (smoke test)
+ *   --test         Send every email to the inboxes in PD_WAVE_TEST_TO (comma
+ *                  separated) instead of the leads, and leave lead state alone
+ *                  (smoke test). Addresses never go on the command line or in
+ *                  the repo, which is public.
  *   --max=N        Hard cap on sends in this invocation (default 50)
  *
  * Throttling: sleeps 1500ms between sends to stay under Resend's 10/s
@@ -36,6 +40,7 @@
  * sequence) and §6 (Email & DM copy) for the campaign motion.
  */
 import { loadPdEnv } from './_pd-env'
+import { readAddressList } from './_env-address-list'
 loadPdEnv()
 
 // Dynamic imports so dotenv runs first.
@@ -59,8 +64,19 @@ interface Flags {
   readonly wave: 1 | 2 | 'all'
   readonly touch: 1 | 2
   readonly execute: boolean
-  readonly to: string | null
+  /** --test: the inboxes from PD_WAVE_TEST_TO that receive every email instead of the leads. */
+  readonly testRecipients: readonly string[] | null
   readonly max: number
+}
+
+/** The test inboxes for --test, read from PD_WAVE_TEST_TO; stops the run when it is unset. */
+function readTestRecipients(): readonly string[] {
+  const result = readAddressList('PD_WAVE_TEST_TO')
+  if (!result.ok) {
+    console.error(`[send-pd-wave] --test needs the test inboxes: ${result.message}`)
+    process.exit(1)
+  }
+  return result.addresses
 }
 
 function parseFlags(): Flags {
@@ -71,6 +87,13 @@ function parseFlags(): Flags {
     return match ? match.slice(prefix.length) : null
   }
   const has = (name: string): boolean => args.includes(`--${name}`)
+
+  // --to=<address> was the old smoke test. Ignoring it would send to the real
+  // leads, so it stops the run instead.
+  if (args.some((a) => a === '--to' || a.startsWith('--to='))) {
+    console.error('[send-pd-wave] --to was replaced by --test: put the test inboxes in PD_WAVE_TEST_TO (comma separated) and pass --test.')
+    process.exit(1)
+  }
 
   const rawWave = getFlag('wave') ?? '1'
   let wave: 1 | 2 | 'all'
@@ -96,7 +119,7 @@ function parseFlags(): Flags {
     wave,
     touch: touch as 1 | 2,
     execute: has('execute'),
-    to: getFlag('to'),
+    testRecipients: has('test') ? readTestRecipients() : null,
     max,
   }
 }
@@ -259,7 +282,9 @@ async function main() {
   console.log(
     `[send-pd-wave] wave=${flags.wave} touch=${flags.touch} ` +
       `execute=${flags.execute} max=${flags.max}` +
-      (flags.to ? ` to=${flags.to} (TEST MODE — overriding recipient)` : ''),
+      (flags.testRecipients
+        ? ` test=${flags.testRecipients.length} inbox(es) from PD_WAVE_TEST_TO (TEST MODE: no lead is emailed)`
+        : ''),
   )
 
   if (!flags.execute) {
@@ -294,9 +319,9 @@ async function main() {
     return
   }
 
-  // Pre-flight: in test mode, refuse if no --to override (you don't want
-  // an accidental real send during a test).
-  if (flags.execute && !flags.to && leads.length > 10) {
+  // Pre-flight: a real send (no --test) to more than 10 leads waits a few
+  // seconds, so an accidental run can still be stopped.
+  if (flags.execute && !flags.testRecipients && leads.length > 10) {
     console.warn(
       `[send-pd-wave] About to send to ${leads.length} real recipients. ` +
         `Continuing in 3 seconds — Ctrl-C to abort.`,
@@ -321,10 +346,11 @@ async function main() {
     const subject = applyMerge(template.subject, ctx)
     const body = applyMerge(template.body, ctx)
     const html = buildHtml(body)
-    const recipient = flags.to ?? lead.email
+    // --test sends this lead's email to every test inbox instead of the lead.
+    const recipients: readonly string[] = flags.testRecipients ?? [lead.email]
 
     if (!flags.execute) {
-      console.log(`[dry-run] would send to ${recipient}`)
+      console.log(`[dry-run] would send to ${recipients.join(', ')}`)
       console.log(`  → subject: ${subject}`)
       console.log(`  → shortlink: ${ctx.shortlink}`)
       console.log(`  → director: ${ctx.director_name} @ ${ctx.university_name} (${ctx.state}, ${lead.tier})`)
@@ -332,60 +358,62 @@ async function main() {
       continue
     }
 
-    try {
-      // Suppression check — same gate every other transactional send uses.
-      const suppressed = await emailService!.isEmailSuppressed(recipient)
-      if (suppressed) {
-        console.log(`[send-pd-wave] suppressed: ${recipient}`)
-        stats.skipped += 1
-        continue
-      }
+    for (const recipient of recipients) {
+      try {
+        // Suppression check — same gate every other transactional send uses.
+        const suppressed = await emailService!.isEmailSuppressed(recipient)
+        if (suppressed) {
+          console.log(`[send-pd-wave] suppressed: ${recipient}`)
+          stats.skipped += 1
+          continue
+        }
 
-      const result = await emailService!.sendAndLog(
-        {
-          from: '', // sendAndLog picks marketing sender based on emailType
-          to: recipient,
-          subject,
-          html,
-        },
-        'pd_outreach',
-        {
-          lead_id: lead.id,
-          tier: lead.tier,
-          touch: flags.touch,
-          wave: flags.wave,
-          university: lead.universityName,
-          state: lead.state,
-        },
-      )
-
-      // Update only for real sends to the lead's real email. Test sends
-      // (--to override) should not corrupt the lead's outreach state.
-      if (!flags.to) {
-        const nextFollowUp = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000)
-        await prisma.programDirectorLead.update({
-          where: { id: lead.id },
-          data: {
-            outreachStatus: flags.touch === 1 ? 'wave1_sent' : 'wave2_sent',
-            lastContactedAt: new Date(),
-            nextFollowUpAt: nextFollowUp,
+        const result = await emailService!.sendAndLog(
+          {
+            from: '', // sendAndLog picks marketing sender based on emailType
+            to: recipient,
+            subject,
+            html,
           },
-        })
+          'pd_outreach',
+          {
+            lead_id: lead.id,
+            tier: lead.tier,
+            touch: flags.touch,
+            wave: flags.wave,
+            university: lead.universityName,
+            state: lead.state,
+          },
+        )
+
+        // Update only for real sends to the lead's real email. Test sends
+        // (--test) leave the lead's outreach state alone.
+        if (!flags.testRecipients) {
+          const nextFollowUp = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000)
+          await prisma.programDirectorLead.update({
+            where: { id: lead.id },
+            data: {
+              outreachStatus: flags.touch === 1 ? 'wave1_sent' : 'wave2_sent',
+              lastContactedAt: new Date(),
+              nextFollowUpAt: nextFollowUp,
+            },
+          })
+        }
+
+        console.log(
+          `[send-pd-wave] ✓ sent to ${recipient} (resend_id=${result?.data?.id ?? 'unknown'})`,
+        )
+        stats.sent += 1
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err)
+        console.error(`[send-pd-wave] ✗ failed for ${recipient}: ${msg}`)
+        stats.failed += 1
       }
 
-      console.log(
-        `[send-pd-wave] ✓ sent to ${recipient} (resend_id=${result?.data?.id ?? 'unknown'})`,
-      )
-      stats.sent += 1
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err)
-      console.error(`[send-pd-wave] ✗ failed for ${recipient}: ${msg}`)
-      stats.failed += 1
+      // Throttle: 1.5s between sends keeps us under Resend's 10/s rate
+      // limit with plenty of headroom and avoids Gmail's "burst" heuristic.
+      await sleep(1500)
     }
-
-    // Throttle: 1.5s between sends keeps us under Resend's 10/s rate
-    // limit with plenty of headroom and avoids Gmail's "burst" heuristic.
-    await sleep(1500)
   }
 
   console.log('[send-pd-wave] ────────────────────────────────────')
@@ -393,7 +421,7 @@ async function main() {
   console.log(`[send-pd-wave] sent:      ${stats.sent}`)
   console.log(`[send-pd-wave] skipped:   ${stats.skipped}`)
   console.log(`[send-pd-wave] failed:    ${stats.failed}`)
-  if (flags.execute && !flags.to) {
+  if (flags.execute && !flags.testRecipients) {
     console.log(`[send-pd-wave] (lead outreach_status updated for sent rows)`)
   }
 

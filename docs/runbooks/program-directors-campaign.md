@@ -24,8 +24,11 @@ $env:NEXT_PUBLIC_BASE_URL="https://pmhnphiring.com"; npx tsx scripts/send-pd-wav
 # Dry-run (no actual sends — sanity check what would be sent)
 $env:NEXT_PUBLIC_BASE_URL="https://pmhnphiring.com"; npx tsx scripts/send-pd-wave.ts --wave=all --touch=1 --max=50
 
-# Smoke-test (send all the rendered emails to your own inbox, not real PDs)
-$env:NEXT_PUBLIC_BASE_URL="https://pmhnphiring.com"; npx tsx scripts/send-pd-wave.ts --wave=all --touch=1 --execute --to=dvskr.1234@gmail.com --max=3
+# Smoke-test (send all the rendered emails to the team's test inbox, not real PDs).
+# --test sends to the inboxes in PD_WAVE_TEST_TO (comma separated; keep it in .env.local)
+# and stops with a message when it is unset. Run it in the same shell as a line above,
+# so NEXT_PUBLIC_BASE_URL is already set.
+npx tsx scripts/send-pd-wave.ts --wave=all --touch=1 --execute --test --max=3
 ```
 
 **The state machine handles "where did I leave off"** — running `--touch=1` again pulls only `outreach_status='not_contacted'` leads, so you can run it daily without tracking which batch was sent when.
