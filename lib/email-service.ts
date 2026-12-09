@@ -673,7 +673,7 @@ export async function sendConfirmationEmail(
     await sendAndLog({
       from: EMAIL_FROM,
       to: employerEmail,
-      subject: `✅ Your ${brand.niche.short} job post is live: "${displayJobTitle(jobTitle)}"`,
+      subject: `Your ${brand.niche.short} job post is live: "${displayJobTitle(jobTitle)}"`,
       html,
     }, 'job_confirmation', { jobId, mode }, `${BASE_URL}/unsubscribe?token=${unsubToken}`);
 
@@ -761,7 +761,7 @@ export async function sendRenewalConfirmationEmail(
     await sendAndLog({
       from: EMAIL_FROM,
       to: email,
-      subject: `✅ Job renewed: "${displayJobTitle(jobTitle)}" is live again`,
+      subject: `Job renewed: "${displayJobTitle(jobTitle)}" is live again`,
       html,
     }, 'renewal_confirmation', { jobTitle }, `${BASE_URL}/unsubscribe?token=${unsubscribeToken}`);
 
@@ -871,7 +871,7 @@ function renewExpiryCopy(c: ExpiryCopyContext, offer: RenewalOffer): ExpiryWarni
     : '';
   return {
     offer: 'renew',
-    subject: `⏰ Your job posting expires in ${dayCount(c.days)}: renew now`,
+    subject: `Your job posting expires in ${dayCount(c.days)}: renew now`,
     preheader: `Your listing expires in ${dayCount(c.days)}. Renew for $${offer.price}${savingClause}.`,
     lead: `Your posting for ${c.title} will expire on ${c.expiryDateStr}. Renew now to keep it visible and continue receiving applications.`,
     cardLabel: `Renew for $${offer.price}${saving ? ` (${saving})` : ''}`,
@@ -886,7 +886,7 @@ function renewExpiryCopy(c: ExpiryCopyContext, offer: RenewalOffer): ExpiryWarni
 function promoRepostExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
   return {
     offer: 'promo_repost',
-    subject: `⏰ Your job posting expires in ${dayCount(c.days)}`,
+    subject: `Your job posting expires in ${dayCount(c.days)}`,
     preheader: `Your listing expires in ${dayCount(c.days)}. ${PROMO_REPOST_LINE}`,
     lead: `Your posting for ${c.title} will expire on ${c.expiryDateStr}.`,
     cardLabel: 'Post it again for free',
@@ -900,7 +900,7 @@ function promoRepostExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
 function paidRepostExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
   return {
     offer: 'paid_repost',
-    subject: `⏰ Your job posting expires in ${dayCount(c.days)}`,
+    subject: `Your job posting expires in ${dayCount(c.days)}`,
     preheader: `Your listing expires in ${dayCount(c.days)}. You can post this role again as a fresh listing.`,
     lead: `Your posting for ${c.title} will expire on ${c.expiryDateStr}.`,
     cardLabel: 'Post it again',
@@ -915,7 +915,7 @@ function paidRepostExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
 function noOfferExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
   return {
     offer: 'none',
-    subject: `⏰ Your job posting expires in ${dayCount(c.days)}`,
+    subject: `Your job posting expires in ${dayCount(c.days)}`,
     preheader: `Your listing expires in ${dayCount(c.days)}.`,
     lead: `Your posting for ${c.title} will expire on ${c.expiryDateStr}.`,
     cardLabel: 'After it expires',
@@ -1331,7 +1331,10 @@ export async function sendEmployerMessageNotification(
 ): Promise<EmailResult> {
   try {
     const greeting = recipientFirstName ? `Hi ${escapeHtml(recipientFirstName)},` : 'Hi there,';
-    const fromLine = senderCompany ? `${escapeHtml(senderName)} from ${escapeHtml(senderCompany)}` : escapeHtml(senderName);
+    // The subject is a plain-text header and takes the names as typed;
+    // fromLine is the escaped form for the HTML.
+    const fromText = senderCompany ? `${senderName} from ${senderCompany}` : senderName;
+    const fromLine = escapeHtml(fromText);
     const preview = messageBody.length > 200 ? escapeHtml(messageBody.substring(0, 200)) + '…' : escapeHtml(messageBody);
 
     const initial = escapeHtml(senderName.charAt(0).toUpperCase());
@@ -1382,7 +1385,7 @@ export async function sendEmployerMessageNotification(
     await sendAndLog({
       from: EMAIL_FROM,
       to: recipientEmail,
-      subject: `📩 New message from ${fromLine}${jobTitle ? ` about ${displayJobTitle(jobTitle)}` : ''}`,
+      subject: `New message from ${fromText}${jobTitle ? ` about ${displayJobTitle(jobTitle)}` : ''}`,
       html,
     }, 'employer_message', { senderName, jobTitle });
 
@@ -1461,7 +1464,7 @@ export async function sendCandidateInquiryNotification(
     await sendAndLog({
       from: EMAIL_FROM,
       to: recipientEmail,
-      subject: `💬 ${candidateName} has a question about your "${jobTitle ? displayJobTitle(jobTitle) : 'job posting'}"`,
+      subject: `${candidateName} has a question about your "${jobTitle ? displayJobTitle(jobTitle) : 'job posting'}"`,
       html,
     }, 'candidate_inquiry', { candidateName, jobTitle });
 
@@ -1558,7 +1561,7 @@ export async function sendNewCandidateAlertEmail(
     await sendAndLog({
       from: EMAIL_FROM,
       to: recipientEmail,
-      subject: `🔔 ${candidates.length} new candidate${candidates.length !== 1 ? 's' : ''} match your criteria`,
+      subject: `${candidates.length} new ${candidates.length === 1 ? 'candidate matches' : 'candidates match'} your criteria`,
       html,
     }, 'candidate_alert', { candidateCount: candidates.length }, unsubscribeUrl);
 
@@ -1661,7 +1664,7 @@ export async function sendNewApplicationEmail(params: NewApplicationEmailParams)
     await sendAndLog({
       from: EMAIL_FROM,
       to: employerEmail,
-      subject: `📋 New application for "${displayJobTitle(jobTitle)}" from ${candidateName}`,
+      subject: `New application for "${displayJobTitle(jobTitle)}" from ${candidateName}`,
       html,
     }, 'application_notification', { jobTitle, candidateName });
 
@@ -1720,7 +1723,7 @@ export async function sendApplicationConfirmationEmail(params: ApplicationConfir
     await sendAndLog({
       from: EMAIL_FROM,
       to: candidateEmail,
-      subject: `✅ Application received: ${displayJobTitle(jobTitle)} at ${employerName}`,
+      subject: `Application received: ${displayJobTitle(jobTitle)} at ${employerName}`,
       html,
     }, 'application_confirmation', { jobTitle, employerName });
 
@@ -1739,12 +1742,12 @@ export async function sendApplicationConfirmationEmail(params: ApplicationConfir
 // STATUS UPDATE — sent to the CANDIDATE when their application status changes
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const STATUS_LABELS: Record<string, { label: string; emoji: string; message: string }> = {
-  screening: { label: 'Under Review', emoji: '🔍', message: 'Your application is being reviewed.' },
-  interview: { label: 'Interview', emoji: '🎉', message: 'Great news! The employer would like to move forward with an interview.' },
-  offered: { label: 'Offer Extended', emoji: '🎊', message: 'Congratulations! An offer has been extended for this position.' },
-  hired: { label: 'Hired', emoji: '🥳', message: 'Congratulations! You have been hired for this position.' },
-  rejected: { label: 'Not Selected', emoji: '📋', message: 'After careful consideration, the employer has decided to move forward with other candidates.' },
+const STATUS_LABELS: Record<string, { label: string; message: string }> = {
+  screening: { label: 'Under Review', message: 'Your application is being reviewed.' },
+  interview: { label: 'Interview', message: 'Great news! The employer would like to move forward with an interview.' },
+  offered: { label: 'Offer Extended', message: 'Congratulations! An offer has been extended for this position.' },
+  hired: { label: 'Hired', message: 'Congratulations! You have been hired for this position.' },
+  rejected: { label: 'Not Selected', message: 'After careful consideration, the employer has decided to move forward with other candidates.' },
 };
 
 interface StatusUpdateEmailParams {
@@ -1790,7 +1793,7 @@ export async function sendStatusUpdateEmail(params: StatusUpdateEmailParams): Pr
     await sendAndLog({
       from: EMAIL_FROM,
       to: candidateEmail,
-      subject: `${statusInfo.emoji} Application update: ${displayJobTitle(jobTitle)} at ${employerName}`,
+      subject: `Application update: ${displayJobTitle(jobTitle)} at ${employerName}`,
       html,
     }, 'status_update', { jobTitle, newStatus });
 
@@ -1944,7 +1947,7 @@ export async function sendSavedJobReminderEmail(
     await sendAndLog({
       from: EMAIL_FROM,
       to: email,
-      subject: `💾 ${jobs.length} job${jobs.length !== 1 ? 's' : ''} you saved ${jobs.length !== 1 ? 'are' : 'is'} still open. Apply now!`,
+      subject: `${jobs.length} job${jobs.length !== 1 ? 's' : ''} you saved ${jobs.length !== 1 ? 'are' : 'is'} still open. Apply now!`,
       html,
     }, 'saved_job_reminder', { jobCount: jobs.length }, `${BASE_URL}/unsubscribe?token=${unsubToken}`);
 

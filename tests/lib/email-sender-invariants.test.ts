@@ -8,6 +8,10 @@
  * so their opening line showed ABOVE the logo and the heading in every mail
  * client (about twelve emails). bodyRowV2 is the row form.
  *
+ * Subjects are plain words. Ten subjects opened with an emoji (a clock on an
+ * expiry warning, a clipboard on a rejection), which reads as automated in a
+ * hiring product. Emoji used as icons inside a body may stay.
+ *
  * The REAL senders run (tests/setup.ts mocks lib/email-service; this file
  * unmocks it). Resend is mocked, so nothing is sent.
  */
@@ -30,6 +34,12 @@ import {
     bodyRowV2, bodyTextV2, closeContentV2, emailShellV2, headerBlockV2, spacerV2,
 } from '@/lib/email-templates-v2';
 import { rowStructureFaults } from '../helpers/email-html';
+import { readCode, sourceFilesUnder } from '../helpers/source';
+
+/** Any emoji or pictograph. */
+const PICTOGRAPH = /\p{Extended_Pictographic}/u;
+/** An en or em dash, built from code points so this file holds none. */
+const LONG_DASH = new RegExp(`[${String.fromCodePoint(0x2013)}${String.fromCodePoint(0x2014)}]`);
 
 /** What a sender produced: the subject is null for a builder that returns HTML only. */
 interface Produced {
@@ -176,6 +186,7 @@ beforeAll(async () => {
     await Promise.all([
         import('@/lib/email-service'),
         import('@/lib/job-alerts-service'),
+        import('@/lib/outreach-service'),
         import('@/app/api/email-preview/v2-templates'),
     ]);
 }, 120_000);
@@ -233,5 +244,88 @@ describe('every email keeps its body inside table cells', () => {
         for (const [key, entry] of entries) {
             expect(rowStructureFaults(entry.fn()), key).toEqual([]);
         }
+    });
+});
+
+/**
+ * Each place the source writes a subject (`subject: ...` or `subject = ...`),
+ * with the ternary lines that continue it.
+ */
+function subjectLinesIn(code: string): Array<{ readonly line: number; readonly text: string }> {
+    const lines = code.split('\n');
+    const found: Array<{ readonly line: number; readonly text: string }> = [];
+    lines.forEach((line, index) => {
+        if (!/\bsubject\s*[:=]/i.test(line)) return;
+        let text = line;
+        for (let next = index + 1; next < Math.min(lines.length, index + 3) && /^\s*[?:]/.test(lines[next]); next++) {
+            text += lines[next];
+        }
+        found.push({ line: index + 1, text });
+    });
+    return found;
+}
+
+describe('no subject carries an emoji', () => {
+    /** Every subject produced here, by case: the senders above and the outreach templates. */
+    async function producedSubjects(): Promise<Array<readonly [string, string]>> {
+        const subjects: Array<readonly [string, string]> = [];
+        for (const c of CASES) {
+            const { subject } = await c.produce();
+            if (subject !== null) subjects.push([c.name, subject]);
+        }
+        const { availableOutreachTemplates, renderTemplate } = await import('@/lib/outreach-service');
+        for (const now of [DURING_PROMO, AFTER_PROMO]) {
+            for (const name of availableOutreachTemplates(now)) {
+                const { subject } = renderTemplate(name, { companyName: 'Northfield Clinic', contactName: 'Jordan' }, now);
+                subjects.push([`outreach ${name}`, subject]);
+            }
+        }
+        return subjects;
+    }
+
+    it('every subject is plain words: no emoji, no long dash, no stray space', async () => {
+        const subjects = await producedSubjects();
+
+        expect(subjects.length).toBeGreaterThan(30);
+        const faulty = subjects.filter(([, subject]) => PICTOGRAPH.test(subject) || LONG_DASH.test(subject) || subject !== subject.trim());
+        expect(faulty).toEqual([]);
+    });
+
+    it('names in a subject read as typed, not as HTML entities', async () => {
+        const { subject } = await viaResend(async () =>
+            (await emailService()).sendEmployerMessageNotification(SEEKER, 'Avery', "Jordan O'Brien", 'Smith & Lee Psychiatry', 'An opening', 'We would like to talk with you.', TITLE),
+        );
+
+        expect(subject).toBe(`New message from Jordan O'Brien from Smith & Lee Psychiatry about ${TITLE}`);
+    });
+
+    it('one new candidate reads in the singular', async () => {
+        const one = await viaResend(async () => (await emailService()).sendNewCandidateAlertEmail(EMPLOYER, 'Northfield Clinic', [candidate('Avery Quinn')]));
+        const two = await viaResend(async () => (await emailService()).sendNewCandidateAlertEmail(EMPLOYER, 'Northfield Clinic', [candidate('Avery Quinn'), candidate('Riley Park')]));
+
+        expect(one.subject).toBe('1 new candidate matches your criteria');
+        expect(two.subject).toBe('2 new candidates match your criteria');
+    });
+
+    it('no subject written in the source carries one, the routes not rendered here included', () => {
+        const files = sourceFilesUnder(['lib', 'app', 'scripts']);
+        expect(files.length).toBeGreaterThan(500);
+
+        const hits = files.flatMap((file) =>
+            subjectLinesIn(readCode(file))
+                .filter(({ text }) => PICTOGRAPH.test(text))
+                .map(({ line }) => `${file}:${line}`),
+        );
+        expect(hits).toEqual([]);
+    });
+
+    it('the source check sees a subject and the ternary branches that continue it', () => {
+        const clock = String.fromCodePoint(0x23f0);
+        const sample = ['send({', '  subject: isLate', `    ? '${clock} Late'`, "    : 'On time',", '  html,', '})'].join('\n');
+
+        const found = subjectLinesIn(sample);
+        expect(found).toHaveLength(1);
+        expect(found[0].line).toBe(2);
+        expect(found[0].text).toMatch(PICTOGRAPH);
     });
 });

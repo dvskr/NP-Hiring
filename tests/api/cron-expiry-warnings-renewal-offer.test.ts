@@ -183,6 +183,7 @@ describe('during the launch promo with paid posting off (production today)', () 
         expect(html).toContain('/post-job');
         const subject = (sendAndLog.mock.calls[0][0] as { subject: string }).subject;
         expect(subject).not.toMatch(/[–—]/);
+        expect(subject).not.toMatch(/\p{Extended_Pictographic}/u);
     });
 
     it('the post-expiry email keeps its opening line in the content table, under the heading', async () => {
