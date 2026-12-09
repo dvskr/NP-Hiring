@@ -124,7 +124,7 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
       ${spacerV2(32)}
       ${centeredCta('Explore Your Dashboard', `${BASE_URL}/dashboard`)}
       ${spacerV2(16)}
-      ${secondary(`Want the data first? <a href="${BASE_URL}/salary-guide" style="color:${V2.teal};text-decoration:underline;">Download the 2026 Salary Guide</a>.`)}
+      ${secondary(`Want the data first? <a href="${BASE_URL}/salary-guide" style="color:${V2.teal};text-decoration:underline;">Download the ${SALARY_GUIDE_EDITION_YEAR} Salary Guide</a>.`)}
       ${spacerV2(48)}
       ${closeContentV2()}`, unsubscribeFooterV2('sample'),
       `Welcome to ${brand.name} \u2014 find your perfect ${brand.niche.short} role.`),

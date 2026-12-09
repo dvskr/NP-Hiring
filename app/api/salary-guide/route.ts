@@ -5,7 +5,7 @@ import { logger } from '@/lib/logger';
 import { buildSalaryGuideHtml, sendAndLog, isEmailSuppressed } from '@/lib/email-service';
 import { rateLimit } from '@/lib/rate-limit';
 import { brand } from '@/config/brand';
-import { SALARY_GUIDE_PDF_AVAILABLE } from './pdf-availability';
+import { SALARY_GUIDE_EDITION_YEAR, SALARY_GUIDE_PDF_AVAILABLE } from './pdf-availability';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || brand.baseUrl;
 
@@ -75,15 +75,17 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const currentYear = new Date().getFullYear();
     logger.info('Lead saved to database', { email: normalizedEmail });
 
+    // The subject names the edition of the PDF it sends, from the PDF's own
+    // file name, never the clock: from January 1 the clock names a year that
+    // has no guide yet. tests/api/salary-guide-edition-year.test.ts
     await sendAndLog({
       from: '', // overridden by sendAndLog (marketing sender — salary_guide is in MARKETING_EMAIL_TYPES)
       to: normalizedEmail,
-      subject: `Your ${currentYear} ${brand.niche.short} Salary Guide is Ready`,
+      subject: `Your ${SALARY_GUIDE_EDITION_YEAR} ${brand.niche.short} Salary Guide is Ready`,
       html: buildSalaryGuideHtml(PDF_URL, unsubscribeToken),
-    }, 'salary_guide', { year: currentYear }, `${BASE_URL}/unsubscribe?token=${unsubscribeToken}`);
+    }, 'salary_guide', { year: Number(SALARY_GUIDE_EDITION_YEAR) }, `${BASE_URL}/unsubscribe?token=${unsubscribeToken}`);
 
     logger.info('Salary guide email sent successfully', { email: normalizedEmail });
 
