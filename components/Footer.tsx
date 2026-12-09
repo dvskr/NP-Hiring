@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { FacebookLogo, YoutubeLogo } from '@phosphor-icons/react';
+import { FacebookLogo, LinkedinLogo, YoutubeLogo } from '@phosphor-icons/react';
 import { reopenConsentBanner } from '@/lib/consent';
 import { brand } from '@/config/brand';
 import { selectFooterCategoryColumns, type FooterColumn } from '@/lib/pseo/footer-category-links';
@@ -529,6 +529,7 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
                 {[
                   { icon: FacebookLogo, href: brand.social.facebook, label: 'Facebook', color: '#F9A8D4', shape: '61% 39% 45% 55% / 40% 62% 38% 60%' },
                   { icon: YoutubeLogo, href: brand.social.youtube, label: 'YouTube', color: '#c4b5fd', shape: '50% 50% 60% 40% / 55% 45% 52% 48%' },
+                  { icon: LinkedinLogo, href: brand.social.linkedin, label: 'LinkedIn', color: '#FDBA74', shape: '67% 33% 48% 52% / 45% 58% 42% 55%' },
                 ].map((s) => {
                   const Icon = s.icon;
                   return (

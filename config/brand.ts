@@ -218,8 +218,9 @@ export const brand = {
      * entry here.
      *
      * Only profiles the board owns belong here. facebook and youtube are the
-     * board's own, created by the owner on 2026-11-26. The x, instagram and
-     * linkedin placeholders on the brand handle pattern were removed that day:
+     * board's own, created by the owner on 2026-11-26, and linkedin since the
+     * owner created the company page on 2026-12-09. The x and instagram
+     * placeholders on the brand handle pattern were removed on 2026-11-26:
      * a sameAs that names a handle the board does not hold is worse than none.
      * Add each again, here and as a footer icon, once the owner sends the real
      * profile (tests/regressions/brand-social-profiles.test.ts holds the two
@@ -231,6 +232,7 @@ export const brand = {
     social: {
         facebook: 'https://www.facebook.com/nphiring',
         youtube: 'https://www.youtube.com/@nphiring',
+        linkedin: 'https://www.linkedin.com/company/nphiring',
     },
 } as const;
 
