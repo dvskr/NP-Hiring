@@ -12,7 +12,7 @@
  *   tabular numerals, tactile pill share buttons, and warm paper tracks.
  */
 import { useState } from 'react';
-import { Check, Link2, Printer, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Check, Link2, Printer, RotateCcw, Share2, ShieldAlert } from 'lucide-react';
 import ToolStyles from './ToolStyles';
 import { TOOL_ACCENT, controlStyle, labelStyle } from './tool-theme';
 import { LOCAL_DRAFT_KEY, LOCAL_DRAFT_SAVED_AT_KEY } from '@/app/post-job/_lib/local-job-draft';
@@ -200,22 +200,39 @@ export function ShareableToolbar({
 }) {
   const [copied, setCopied] = useState(false);
 
+  const buildShareUrl = (): string => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    for (const [k, v] of Object.entries(queryParams)) {
+      if (v !== undefined && v !== null && String(v) !== '') {
+        url.searchParams.set(k, String(v));
+      }
+    }
+    window.history.replaceState(null, '', url.toString());
+    return url.toString();
+  };
+
   const handleCopy = async () => {
     try {
-      const url = new URL(window.location.href);
-      url.search = '';
-      for (const [k, v] of Object.entries(queryParams)) {
-        if (v !== undefined && v !== null && String(v) !== '') {
-          url.searchParams.set(k, String(v));
-        }
-      }
-      window.history.replaceState(null, '', url.toString());
-      await navigator.clipboard.writeText(url.toString());
+      await navigator.clipboard.writeText(buildShareUrl());
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
       // Clipboard blocked in non-HTTPS contexts
     }
+  };
+
+  const handleShare = async () => {
+    const nextUrl = buildShareUrl();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ url: nextUrl, title: document.title });
+        return;
+      } catch (err) {
+        if (typeof err === 'object' && err !== null && (err as { name?: string }).name === 'AbortError') return;
+      }
+    }
+    await handleCopy();
   };
 
   return (
@@ -241,6 +258,28 @@ export function ShareableToolbar({
       >
         {copied ? <Check size={14} /> : <Link2 size={14} />}
         {copied ? 'Link copied' : 'Copy link'}
+      </button>
+
+      <button
+        type="button"
+        onClick={handleShare}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '7px',
+          minHeight: '38px',
+          padding: '7px 15px',
+          borderRadius: '999px',
+          border: '1px solid #857A70',
+          background: '#FFFFFF',
+          color: '#1A2E35',
+          fontSize: '13px',
+          fontWeight: 600,
+          cursor: 'pointer',
+        }}
+      >
+        <Share2 size={14} />
+        Share
       </button>
 
       {showPrint && (

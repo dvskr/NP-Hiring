@@ -6,20 +6,24 @@
  * All arithmetic lives in ./col-model.ts, which uses the same adjustment
  * formula as the pSEO aggregation cron. This component collects two city
  * selections and renders nominal vs real-terms pay side by side.
- *
- * Accessibility: both pickers are native <select> elements with visible
- * labels and state <optgroup> headings; the result region is always mounted
- * (defaults render on first paint) so nothing shifts on change; the headline
- * delta is announced politely.
  */
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, ArrowRight, Building2, MapPin, Scale } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Building2 } from 'lucide-react';
 import { brand } from '@/config/brand';
 import type { CityOption } from './city-picker-data';
 import { NATIONAL_COL_INDEX, compareCities } from './col-model';
 import ToolStyles from './ToolStyles';
-import { TOOL_ACCENT, clayCard, formatUsd, labelStyle, selectStyle } from './tool-theme';
+import { BreakdownBarList, ShareableToolbar } from './ToolUiHelpers';
+import {
+  NpBigFigure,
+  NpReceiptSlip,
+  NpResultPaper,
+  NpStamp,
+  NpStatTileGrid,
+  NpWorkArea,
+} from './receipt-ruler/ReceiptRulerKit';
+import { TOOL_ACCENT, formatUsd, labelStyle, selectStyle } from './tool-theme';
 
 interface Props {
   options: readonly CityOption[];
@@ -37,75 +41,63 @@ function basisLabel(option: CityOption): string {
   return `${scope} median across ${employers} that disclose pay`;
 }
 
-function CityColumn({ option, adjusted, accent }: { option: CityOption; adjusted: number; accent: string }) {
+function CityReceiptColumn({ option, adjusted }: { option: CityOption; adjusted: number }) {
+  const vsNatPct = Math.round(option.col - NATIONAL_COL_INDEX);
   return (
-    <div style={{ ...clayCard, padding: '22px 22px 20px', border: `1.5px solid ${accent}22` }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '12px' }}>
-        <span
-          style={{
-            width: '32px', height: '32px', borderRadius: '10px', flexShrink: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: `${accent}18`, color: accent,
-          }}
-          aria-hidden="true"
-        >
-          <MapPin size={16} />
-        </span>
-        <div>
-          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>{option.name}</h3>
-          <p style={{ fontSize: '11.5px', color: '#94A3B8', margin: 0 }}>{option.state}</p>
-        </div>
-      </div>
-
-      <p style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 2px' }}>
-        Posted salary
-      </p>
-      <div style={{ fontSize: '26px', fontWeight: 800, color: '#1A2E35', lineHeight: 1.1, marginBottom: '14px', fontVariantNumeric: 'tabular-nums' }}>
-        {formatUsd(option.nominal)}
-      </div>
-
-      <p style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 2px' }}>
-        Worth in national-average dollars
-      </p>
-      <div style={{ fontSize: '30px', fontWeight: 800, color: accent, lineHeight: 1.1, marginBottom: '14px', fontVariantNumeric: 'tabular-nums' }}>
-        {formatUsd(adjusted)}
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '13px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-          <span style={{ color: '#64748B' }}>Cost-of-living index</span>
-          <span style={{ fontWeight: 700, color: '#1A2E35' }}>{option.col}</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-          <span style={{ color: '#64748B' }}>vs national average</span>
-          <span style={{ fontWeight: 700, color: option.col > NATIONAL_COL_INDEX ? '#B91C1C' : '#047857' }}>
-            {option.col > NATIONAL_COL_INDEX ? '+' : ''}{Math.round(option.col - NATIONAL_COL_INDEX)}%
-          </span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-          <span style={{ color: '#64748B' }}>Pay basis</span>
-          <span style={{ fontWeight: 600, color: '#7A6A62', textAlign: 'right', maxWidth: '60%' }}>{basisLabel(option)}</span>
-        </div>
-      </div>
-
-      {/*
-        The jobs link is server-gated (see cityJobsHref in ./city-picker-data).
-        /jobs/city/<slug> hard-404s below 3 postings and on the 101 city names
-        whose slug does not round-trip, so a city without a resolved href is
-        offered its state pay page only — never a link we know will 404.
-      */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <NpReceiptSlip
+        caption={`${option.name}, ${option.state}`}
+        lines={[
+          { label: 'Posted median salary', amount: option.nominal },
+          {
+            label: 'Cost-of-living index',
+            note: `${vsNatPct > 0 ? '+' : ''}${vsNatPct}% vs national average (${NATIONAL_COL_INDEX})`,
+            amount: String(option.col),
+          },
+          {
+            label: 'Worth in national-average dollars',
+            note: basisLabel(option),
+            amount: adjusted,
+            kind: 'total',
+          },
+        ]}
+      />
+      <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {option.jobsHref && (
           <Link
             href={option.jobsHref}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 13px', borderRadius: '18px', background: '#FDF2F8', color: TOOL_ACCENT, fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '7px 14px',
+              borderRadius: '999px',
+              background: '#FDF2F8',
+              border: '1px solid #FBCFE8',
+              color: TOOL_ACCENT,
+              fontSize: '12px',
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
           >
             Jobs in {option.name} <ArrowRight size={11} />
           </Link>
         )}
         <Link
           href={`/salary-guide/${stateSlug(option.state)}`}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 13px', borderRadius: '18px', background: '#EEF2FF', color: '#4338CA', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '7px 14px',
+            borderRadius: '999px',
+            background: '#EEF2FF',
+            border: '1px solid #C7D2FE',
+            color: '#4338CA',
+            fontSize: '12px',
+            fontWeight: 700,
+            textDecoration: 'none',
+          }}
         >
           {option.state} pay <ArrowRight size={11} />
         </Link>
@@ -168,133 +160,204 @@ export default function CostOfLivingComparator({ options, defaultPair }: Props) 
     setSlugB(slugA);
   };
 
+  const inputsPaper = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: TOOL_ACCENT, textTransform: 'uppercase', letterSpacing: '0.12em' }}>
+          Real Purchasing Power
+        </span>
+        <h2 className="font-lora" style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1F1A1D', margin: '4px 0 0' }}>
+          Compare two {brand.niche.short} markets
+        </h2>
+      </div>
+
+      {renderPicker('col-city-a', 'Compare this city', slugA, setSlugA)}
+
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <button
+          type="button"
+          onClick={swap}
+          aria-label="Swap the two cities"
+          className="tool-control"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '8px 16px',
+            borderRadius: '999px',
+            cursor: 'pointer',
+            border: '1px solid #E5D7CE',
+            background: '#FAF5F0',
+            color: '#1F1A1D',
+            fontSize: '12.5px',
+            fontWeight: 700,
+          }}
+        >
+          <ArrowLeftRight size={15} aria-hidden="true" />
+          Swap cities
+        </button>
+      </div>
+
+      {renderPicker('col-city-b', 'Against this city', slugB, setSlugB)}
+    </div>
+  );
+
+  const resultPaper = !comparison || !cityA || !cityB ? (
+    <NpResultPaper eyebrow="Purchasing Power Result">
+      <div style={{ padding: '28px 16px', textAlign: 'center' }}>
+        <span
+          style={{
+            width: '52px',
+            height: '52px',
+            borderRadius: '14px',
+            margin: '0 auto 12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: '#FAF5F0',
+            color: '#6F6168',
+          }}
+          aria-hidden="true"
+        >
+          <Building2 size={24} />
+        </span>
+        <p style={{ fontSize: '15px', fontWeight: 700, color: '#6F6168', margin: 0 }}>
+          Pick two cities to compare real-terms pay
+        </p>
+      </div>
+    </NpResultPaper>
+  ) : (
+    <NpResultPaper
+      eyebrow={
+        comparison.reversesOnAdjustment
+          ? 'The bigger salary is the smaller paycheck'
+          : comparison.realDelta >= 0
+            ? `${cityB.name} goes further`
+            : `${cityA.name} goes further`
+      }
+      badge={
+        <NpStamp
+          label={comparison.reversesOnAdjustment ? 'COL reversal' : `${comparison.realDelta >= 0 ? '+' : '−'}${Math.abs(Math.round(comparison.realDeltaPct))}% real`}
+          tone={comparison.reversesOnAdjustment ? 'cautious' : 'good'}
+        />
+      }
+    >
+      <div aria-live="polite">
+        <NpBigFigure
+          value={formatUsd(Math.abs(comparison.realDelta))}
+          unit={`real-terms spread (${comparison.realDelta >= 0 ? '+' : '−'}${Math.abs(Math.round(comparison.realDeltaPct))}%)`}
+          tone={comparison.reversesOnAdjustment ? 'cautious' : 'good'}
+          verdict={
+            <>
+              Posted pay differs by {formatUsd(Math.abs(comparison.nominalDelta))}
+              {comparison.nominalDelta === 0
+                ? ''
+                : comparison.nominalDelta > 0
+                  ? ` in ${cityB.name}’s favor`
+                  : ` in ${cityA.name}’s favor`}
+              . Once cost of living is applied, <strong>{comparison.realDelta >= 0 ? cityB.name : cityA.name}</strong> comes out ahead.
+              To match {cityA.name} purchasing power, a {cityB.name} offer needs <strong>{formatUsd(comparison.matchingSalaryInB)}</strong>.
+            </>
+          }
+        />
+      </div>
+
+      <NpStatTileGrid
+        items={[
+          { label: `${cityA.name} real value`, value: formatUsd(comparison.a.adjusted), note: `COL ${cityA.col}`, tone: comparison.realDelta < 0 ? 'good' : undefined },
+          { label: `${cityB.name} real value`, value: formatUsd(comparison.b.adjusted), note: `COL ${cityB.col}`, tone: comparison.realDelta >= 0 ? 'good' : undefined },
+          { label: `Match salary in ${cityB.name}`, value: formatUsd(comparison.matchingSalaryInB), note: `Matches ${cityA.name}` },
+        ]}
+      />
+
+      <BreakdownBarList
+        items={[
+          {
+            label: `${cityA.name}, ${cityA.stateCode} (COL-adjusted)`,
+            value: comparison.a.adjusted,
+            formatted: formatUsd(comparison.a.adjusted),
+            color: '#4338CA',
+            sublabel: `Posted ${formatUsd(cityA.nominal)} · Index ${cityA.col}`,
+          },
+          {
+            label: `${cityB.name}, ${cityB.stateCode} (COL-adjusted)`,
+            value: comparison.b.adjusted,
+            formatted: formatUsd(comparison.b.adjusted),
+            color: '#0F766E',
+            sublabel: `Posted ${formatUsd(cityB.nominal)} · Index ${cityB.col}`,
+          },
+        ]}
+      />
+
+      <ShareableToolbar
+        queryParams={{ a: slugA, b: slugB }}
+        showPrint
+        onReset={
+          defaultPair
+            ? () => {
+                setSlugA(defaultPair[0]);
+                setSlugB(defaultPair[1]);
+              }
+            : undefined
+        }
+      />
+    </NpResultPaper>
+  );
+
+  const detailPaper = comparison && cityA && cityB ? (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', alignItems: 'start' }}>
+        <CityReceiptColumn option={cityA} adjusted={comparison.a.adjusted} />
+        <CityReceiptColumn option={cityB} adjusted={comparison.b.adjusted} />
+      </div>
+
+      <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          { href: '/salary-guide', label: `${brand.niche.short} salary guide` },
+          { href: '/jobs/locations', label: 'Browse by location' },
+          { href: '/tools/1099-vs-w2-calculator', label: '1099 vs W-2 calculator' },
+          { href: '/tools/licensure-checker', label: 'Licensure checker' },
+        ].map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '8px 14px',
+              borderRadius: '999px',
+              background: '#FAF5F0',
+              border: '1px solid #E5D7CE',
+              color: '#1F1A1D',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
+          >
+            {l.label} <ArrowRight size={12} />
+          </Link>
+        ))}
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div>
       <ToolStyles />
-      {/* ─── Pickers ─── */}
-      <div style={{ ...clayCard, padding: '24px 24px 22px', marginBottom: '18px' }}>
-        <div
-          style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gap: '14px', alignItems: 'end' }}
-          className="col-picker-row"
-        >
-          {renderPicker('col-city-a', 'Compare this city', slugA, setSlugA)}
-          <button
-            type="button"
-            onClick={swap}
-            aria-label="Swap the two cities"
-            style={{
-              width: '44px', height: '44px', borderRadius: '12px', cursor: 'pointer',
-              border: '1.5px solid rgba(190,24,93,0.2)', background: '#FFF', color: TOOL_ACCENT,
-              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-            }}
-            className="tool-control"
-          >
-            <ArrowLeftRight size={18} aria-hidden="true" />
-          </button>
-          {renderPicker('col-city-b', 'Against this city', slugB, setSlugB)}
-        </div>
-      </div>
-
-      {/* ─── Result ─── */}
-      {!comparison || !cityA || !cityB ? (
-        <div style={{ ...clayCard, padding: '48px 28px', textAlign: 'center' }}>
-          <span
-            style={{
-              width: '64px', height: '64px', borderRadius: '18px', margin: '0 auto 14px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: '#F1F5F9', color: '#94A3B8',
-            }}
-            aria-hidden="true"
-          >
-            <Building2 size={30} />
-          </span>
-          <p style={{ fontSize: '16px', fontWeight: 700, color: '#94A3B8', margin: 0 }}>Pick two cities</p>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Headline */}
-          <div
-            style={{
-              ...clayCard,
-              padding: '24px 24px 22px',
-              background: comparison.reversesOnAdjustment
-                ? 'linear-gradient(145deg, #FFFBEB, #FEF3C7)'
-                : 'linear-gradient(145deg, #F0FDF4, #DCFCE7)',
-              border: comparison.reversesOnAdjustment ? '1.5px solid rgba(245,158,11,0.25)' : '1.5px solid rgba(16,185,129,0.22)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-              <span
-                style={{
-                  width: '34px', height: '34px', borderRadius: '11px', flexShrink: 0,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: 'rgba(255,255,255,0.75)', color: comparison.reversesOnAdjustment ? '#B45309' : '#047857',
-                }}
-                aria-hidden="true"
-              >
-                <Scale size={18} />
-              </span>
-              <h2 style={{ fontSize: '15px', fontWeight: 800, color: '#1A2E35', margin: 0 }}>
-                {comparison.reversesOnAdjustment
-                  ? 'The bigger salary is the smaller paycheck'
-                  : comparison.realDelta >= 0
-                    ? `${cityB.name} goes further`
-                    : `${cityA.name} goes further`}
-              </h2>
-            </div>
-            <p aria-live="polite" style={{ fontSize: '32px', fontWeight: 800, color: comparison.reversesOnAdjustment ? '#B45309' : '#047857', margin: '0 0 8px', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' }}>
-              {formatUsd(Math.abs(comparison.realDelta))}
-              <span style={{ fontSize: '15px', fontWeight: 600, color: '#7A6A62' }}>
-                {' '}real-terms difference ({comparison.realDelta >= 0 ? '+' : '−'}{Math.abs(Math.round(comparison.realDeltaPct))}%)
-              </span>
-            </p>
-            <p style={{ fontSize: '13.5px', color: '#5A4A42', margin: 0, lineHeight: 1.65 }}>
-              Posted pay differs by {formatUsd(Math.abs(comparison.nominalDelta))}
-              {comparison.nominalDelta === 0 ? '' : comparison.nominalDelta > 0 ? ` in ${cityB.name}’s favor` : ` in ${cityA.name}’s favor`}.
-              {' '}Once the cost-of-living gap is applied, {comparison.realDelta >= 0 ? cityB.name : cityA.name} comes out ahead.
-            </p>
-            <p style={{ fontSize: '13.5px', color: '#5A4A42', margin: '10px 0 0', lineHeight: 1.65 }}>
-              To match {cityA.name} purchasing power, a {cityB.name} offer would need to pay{' '}
-              <strong>{formatUsd(comparison.matchingSalaryInB)}</strong>.
-            </p>
-          </div>
-
-          {/* Columns */}
-          <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <CityColumn option={cityA} adjusted={comparison.a.adjusted} accent="#4338CA" />
-            <CityColumn option={cityB} adjusted={comparison.b.adjusted} accent="#047857" />
-          </div>
-
-          {/* Cross-links */}
-          <div style={{ ...clayCard, padding: '20px 22px' }}>
-            <h3 style={{ fontSize: '13px', fontWeight: 800, color: '#1A2E35', margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Related
-            </h3>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {[
-                { href: '/salary-guide', label: `${brand.niche.short} salary guide` },
-                { href: '/jobs/locations', label: 'Browse by location' },
-                { href: '/tools/1099-vs-w2-calculator', label: '1099 vs W-2 calculator' },
-                { href: '/tools/licensure-checker', label: 'Licensure checker' },
-              ].map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '8px 14px', borderRadius: '20px', background: '#FDF2F8', color: TOOL_ACCENT, fontSize: '12.5px', fontWeight: 700, textDecoration: 'none' }}
-                >
-                  {l.label} <ArrowRight size={12} />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <style>{`
-        @media (max-width: 720px) {
-          .col-picker-row { grid-template-columns: 1fr !important; }
+      <NpWorkArea
+        inputs={inputsPaper}
+        result={resultPaper}
+        detail={detailPaper}
+        bar={
+          comparison && cityA && cityB
+            ? {
+                figure: formatUsd(Math.abs(comparison.realDelta)),
+                label: comparison.realDelta >= 0 ? `${cityB.name} ahead` : `${cityA.name} ahead`,
+              }
+            : null
         }
-      `}</style>
+      />
     </div>
   );
 }

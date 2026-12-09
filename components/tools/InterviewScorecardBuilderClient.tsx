@@ -11,7 +11,13 @@ import {
   type InterviewQuestionItem,
   type InterviewTrackId,
 } from './employer-ops-models';
-import { TOOL_ACCENT, clayCard, controlStyle, labelStyle } from './tool-theme';
+import {
+  NpBigFigure,
+  NpResultPaper,
+  NpStamp,
+  NpStatTileGrid,
+} from './receipt-ruler/ReceiptRulerKit';
+import { TOOL_ACCENT, controlStyle, labelStyle } from './tool-theme';
 
 const RUBRIC_ANCHORS: ReadonlyArray<{ score: number; label: string }> = [
   { score: 1, label: '1 · Unsafe / Red Flag' },
@@ -67,119 +73,122 @@ export default function InterviewScorecardBuilderClient() {
     setNewPrompt('');
   };
 
+  const verdictTone =
+    summary.ratedCount === 0
+      ? 'neutral'
+      : summary.weightedAverage1To5 >= 4
+        ? 'good'
+        : summary.weightedAverage1To5 >= 3
+          ? 'brand'
+          : 'poor';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <ToolStyles />
 
-      <div style={{ ...clayCard, padding: '24px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
-          <div>
-            <span style={{ fontSize: '11px', fontWeight: 800, color: TOOL_ACCENT, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Structured Clinical Rubric
-            </span>
-            <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#1A2E35', margin: '2px 0 0' }}>
-              Select specialty track & score candidate 1 to 5
-            </h3>
-          </div>
-          <ShareableToolbar
-            queryParams={{ track: trackId }}
-            showPrint
-            printLabel="Print PDF scorecard"
-            onReset={() => {
-              setScores({});
-              setNotes({});
-              setCustomQuestions([]);
-              setCandidateLabel('');
-              setInterviewerName('');
-            }}
+      {/* Crisp Editorial Verdict Paper */}
+      <NpResultPaper
+        eyebrow={`Weighted Rubric Verdict · ${summary.ratedCount}/${summary.totalQuestions} Rated`}
+        badge={<NpStamp label={summary.recommendation} tone={verdictTone} />}
+      >
+        <div aria-live="polite">
+          <NpBigFigure
+            value={summary.ratedCount > 0 ? `${summary.weightedAverage1To5.toFixed(2)} / 5` : 'Not rated'}
+            unit={summary.ratedCount > 0 ? `${summary.normalizedScore100}% composite` : 'Click 1 to 5 below'}
+            tone={verdictTone}
+            verdict={
+              <>
+                Track: <strong>{track.label}</strong>
+                {candidateLabel ? ` · Candidate: ${candidateLabel}` : ''}
+                {interviewerName ? ` · Interviewer: ${interviewerName}` : ''}.
+              </>
+            }
           />
         </div>
 
-        {/* Track Chips */}
-        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
-          {INTERVIEW_TRACKS.map((t) => {
-            const active = t.id === trackId;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTrackId(t.id)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '11px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: active ? '1.5px solid #BE185D' : '1px solid rgba(0,0,0,0.1)',
-                  background: active ? '#FDF2F8' : '#F8FAFC',
-                  color: active ? '#9D174D' : '#334155',
-                }}
-              >
-                {t.label}
-              </button>
-            );
-          })}
+        <NpStatTileGrid
+          items={[
+            { label: 'Questions rated', value: `${summary.ratedCount} / ${summary.totalQuestions}` },
+            { label: 'Composite score', value: summary.ratedCount > 0 ? `${summary.normalizedScore100}%` : '—', tone: verdictTone },
+            { label: 'Recommendation', value: summary.recommendation },
+          ]}
+        />
+
+        <ShareableToolbar
+          queryParams={{ track: trackId }}
+          showPrint
+          printLabel="Print PDF scorecard"
+          onReset={() => {
+            setScores({});
+            setNotes({});
+            setCustomQuestions([]);
+            setCandidateLabel('');
+            setInterviewerName('');
+          }}
+        />
+      </NpResultPaper>
+
+      {/* Main Scorecard Paper */}
+      <div className="nprr-paper" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div className="no-print">
+          <span style={{ fontSize: '11px', fontWeight: 700, color: '#4338CA', textTransform: 'uppercase', letterSpacing: '0.12em' }}>
+            Structured Clinical Rubric
+          </span>
+          <h2 className="font-lora" style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1F1A1D', margin: '4px 0 12px' }}>
+            Select specialty track &amp; score candidate 1 to 5
+          </h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+            {INTERVIEW_TRACKS.map((t) => {
+              const active = t.id === trackId;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTrackId(t.id)}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '10px',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: active ? '1.5px solid #BE185D' : '1px solid #E5D7CE',
+                    background: active ? '#FDF2F8' : '#FAF5F0',
+                    color: active ? '#9D174D' : '#3F353A',
+                  }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Header Meta Inputs + Live Composite Score */}
-        <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-          <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
-              <label htmlFor="sc-candidate" style={labelStyle}>Candidate initials / ID (no SSN)</label>
-              <input
-                id="sc-candidate"
-                className="tool-control"
-                type="text"
-                placeholder="e.g. J.M. (FNP-C)"
-                value={candidateLabel}
-                onChange={(e) => setCandidateLabel(e.target.value)}
-                style={controlStyle}
-              />
-            </div>
-            <div>
-              <label htmlFor="sc-interviewer" style={labelStyle}>Interviewer</label>
-              <input
-                id="sc-interviewer"
-                className="tool-control"
-                type="text"
-                placeholder="e.g. Medical Director"
-                value={interviewerName}
-                onChange={(e) => setInterviewerName(e.target.value)}
-                style={controlStyle}
-              />
-            </div>
+        {/* Meta Inputs */}
+        <div className="tool-pair" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div>
+            <label htmlFor="sc-candidate" style={labelStyle}>Candidate initials / ID (no SSN)</label>
+            <input
+              id="sc-candidate"
+              className="tool-control"
+              type="text"
+              placeholder="e.g. J.M. (FNP-C)"
+              value={candidateLabel}
+              onChange={(e) => setCandidateLabel(e.target.value)}
+              style={controlStyle}
+            />
           </div>
-
-          <div
-            aria-live="polite"
-            style={{
-              padding: '14px 18px',
-              borderRadius: '14px',
-              background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)',
-              border: '1.5px solid rgba(190,24,93,0.22)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '12px',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '11px', fontWeight: 800, color: TOOL_ACCENT, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                Weighted Rubric Verdict ({summary.ratedCount}/{summary.totalQuestions} rated)
-              </div>
-              <div style={{ fontSize: '18px', fontWeight: 800, color: '#1A2E35', marginTop: '2px' }}>
-                {summary.recommendation}
-              </div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '28px', fontWeight: 800, color: '#831843', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
-                {summary.ratedCount > 0 ? `${summary.weightedAverage1To5.toFixed(2)} / 5` : 'n/a'}
-              </div>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#5A4A42', marginTop: '3px' }}>
-                {summary.ratedCount > 0 ? `${summary.normalizedScore100}% composite` : 'Click 1 to 5 below'}
-              </div>
-            </div>
+          <div>
+            <label htmlFor="sc-interviewer" style={labelStyle}>Interviewer</label>
+            <input
+              id="sc-interviewer"
+              className="tool-control"
+              type="text"
+              placeholder="e.g. Medical Director"
+              value={interviewerName}
+              onChange={(e) => setInterviewerName(e.target.value)}
+              style={controlStyle}
+            />
           </div>
         </div>
 
@@ -193,9 +202,9 @@ export default function InterviewScorecardBuilderClient() {
                 key={q.id}
                 style={{
                   padding: '18px 20px',
-                  borderRadius: '15px',
-                  background: '#F8FAFC',
-                  border: '1px solid rgba(0,0,0,0.08)',
+                  borderRadius: '16px',
+                  background: '#FAF5F0',
+                  border: '1px solid #ECE2DA',
                 }}
               >
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -207,21 +216,21 @@ export default function InterviewScorecardBuilderClient() {
                       type="button"
                       className="no-print"
                       onClick={() => setCustomQuestions((prev) => prev.filter((x) => x.id !== q.id))}
-                      style={{ border: 'none', background: 'transparent', color: '#B91C1C', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700 }}
+                      style={{ border: 'none', background: 'transparent', color: '#9F1239', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700 }}
                     >
                       <Trash2 size={13} /> Remove
                     </button>
                   )}
                 </div>
 
-                <p style={{ fontSize: '14.5px', fontWeight: 700, color: '#1A2E35', margin: '0 0 8px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '14.5px', fontWeight: 700, color: '#1F1A1D', margin: '0 0 8px', lineHeight: 1.5 }}>
                   {q.prompt}
                 </p>
                 <p style={{ fontSize: '12.5px', color: '#5A4A42', margin: '0 0 12px', lineHeight: 1.5 }}>
                   <strong>What strong answers demonstrate:</strong> {q.strongSignal}
                 </p>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginBottom: '10px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginBottom: '12px' }}>
                   {RUBRIC_ANCHORS.map((r) => {
                     const active = currentScore === r.score;
                     return (
@@ -236,9 +245,9 @@ export default function InterviewScorecardBuilderClient() {
                           fontSize: '12px',
                           fontWeight: 700,
                           cursor: 'pointer',
-                          border: active ? '1.5px solid #BE185D' : '1px solid rgba(0,0,0,0.1)',
+                          border: active ? '1.5px solid #BE185D' : '1px solid #E5D7CE',
                           background: active ? '#BE185D' : '#FFFFFF',
-                          color: active ? '#FFFFFF' : '#334155',
+                          color: active ? '#FFFFFF' : '#3F353A',
                         }}
                       >
                         {r.label}
@@ -248,7 +257,7 @@ export default function InterviewScorecardBuilderClient() {
                 </div>
 
                 <div>
-                  <label htmlFor={noteId} style={{ ...labelStyle, fontSize: '11px' }}>
+                  <label htmlFor={noteId} style={{ ...labelStyle, fontSize: '11.5px' }}>
                     Evidence notes for {q.competency}
                   </label>
                   <input
@@ -258,7 +267,7 @@ export default function InterviewScorecardBuilderClient() {
                     placeholder="Record specific clinical examples, differential breadth, or escalation instincts..."
                     value={notes[q.id] ?? ''}
                     onChange={(e) => setNotes((prev) => ({ ...prev, [q.id]: e.target.value }))}
-                    style={{ ...controlStyle, padding: '9px 12px', fontSize: '13px' }}
+                    style={{ ...controlStyle, padding: '9px 12px', fontSize: '13px', background: '#FFFFFF' }}
                   />
                 </div>
               </div>
@@ -267,11 +276,11 @@ export default function InterviewScorecardBuilderClient() {
         </div>
 
         {/* Add Custom Question */}
-        <div className="no-print" style={{ marginTop: '18px', padding: '18px', borderRadius: '14px', background: '#EEF2FF', border: '1px solid rgba(67,56,202,0.18)' }}>
-          <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#1A2E35', margin: '0 0 10px' }}>
+        <div className="no-print" style={{ padding: '18px', borderRadius: '16px', background: '#EEF2FF', border: '1px solid #C7D2FE' }}>
+          <h3 className="font-lora" style={{ fontSize: '1rem', fontWeight: 700, color: '#1F1A1D', margin: '0 0 10px' }}>
             Add a Clinic-Specific Interview Question
-          </h4>
-          <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.7fr) minmax(0, 1.3fr)', gap: '10px', marginBottom: '10px' }}>
+          </h3>
+          <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.7fr) minmax(0, 1.3fr)', gap: '10px', marginBottom: '12px' }}>
             <div>
               <label htmlFor="sc-new-comp" style={labelStyle}>Competency label</label>
               <input
@@ -281,7 +290,7 @@ export default function InterviewScorecardBuilderClient() {
                 placeholder="e.g. Spanish Fluency / Procedures"
                 value={newCompetency}
                 onChange={(e) => setNewCompetency(e.target.value)}
-                style={{ ...controlStyle, padding: '9px 12px', fontSize: '13.5px' }}
+                style={{ ...controlStyle, padding: '9px 12px', fontSize: '13.5px', background: '#FFFFFF' }}
               />
             </div>
             <div>
@@ -293,7 +302,7 @@ export default function InterviewScorecardBuilderClient() {
                 placeholder="Type your behavioral or scenario question..."
                 value={newPrompt}
                 onChange={(e) => setNewPrompt(e.target.value)}
-                style={{ ...controlStyle, padding: '9px 12px', fontSize: '13.5px' }}
+                style={{ ...controlStyle, padding: '9px 12px', fontSize: '13.5px', background: '#FFFFFF' }}
               />
             </div>
           </div>
@@ -304,8 +313,8 @@ export default function InterviewScorecardBuilderClient() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '9px 15px',
-              borderRadius: '10px',
+              padding: '9px 16px',
+              borderRadius: '999px',
               border: 'none',
               background: '#4338CA',
               color: '#FFFFFF',
@@ -318,50 +327,15 @@ export default function InterviewScorecardBuilderClient() {
           </button>
         </div>
 
-        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '18px' }}>
-          <Link
-            href="/post-job"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '11px 18px',
-              borderRadius: '12px',
-              background: TOOL_ACCENT,
-              color: '#FFFFFF',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              textDecoration: 'none',
-            }}
-          >
+        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+          <Link href="/post-job" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '11px 18px', borderRadius: '999px', background: TOOL_ACCENT, color: '#FFFFFF', fontSize: '13.5px', fontWeight: 700, textDecoration: 'none' }}>
             Post a role to fill your pipeline <ArrowRight size={15} />
           </Link>
-          <Link
-            href="/tools/job-description-generator"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '11px 16px',
-              borderRadius: '12px',
-              background: '#F1F5F9',
-              color: '#334155',
-              fontSize: '13px',
-              fontWeight: 700,
-              textDecoration: 'none',
-            }}
-          >
+          <Link href="/tools/job-description-generator" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '11px 16px', borderRadius: '999px', background: '#FAF5F0', border: '1px solid #E5D7CE', color: '#1F1A1D', fontSize: '13px', fontWeight: 700, textDecoration: 'none' }}>
             Build matching job description <ArrowRight size={14} />
           </Link>
         </div>
       </div>
-
-      <style>{`
-        @media print {
-          .no-print, header, footer, nav { display: none !important; }
-          body { background: #FFFFFF !important; }
-        }
-      `}</style>
     </div>
   );
 }

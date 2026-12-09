@@ -1,19 +1,20 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Scale, Trophy } from 'lucide-react';
 import ToolStyles from './ToolStyles';
 import { BreakdownBarList, ShareableToolbar, SliderNumberField } from './ToolUiHelpers';
 import {
   compareTwoOffers,
   type TotalCompOfferInput,
 } from './clinician-comp-models';
-import { TOOL_ACCENT, clayCard, controlStyle, iconTile, labelStyle } from './tool-theme';
-
-const formatUsd = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
-    Number.isFinite(n) ? n : 0,
-  );
+import {
+  NpBigFigure,
+  NpReceiptSlip,
+  NpResultPaper,
+  NpStamp,
+  NpStatTileGrid,
+} from './receipt-ruler/ReceiptRulerKit';
+import { TOOL_ACCENT, controlStyle, formatUsd, labelStyle } from './tool-theme';
 
 const DEFAULT_OFFER_A: TotalCompOfferInput = {
   label: 'Offer A: Health System Clinic',
@@ -96,12 +97,12 @@ function deserializeOffer(raw: string | null, fallback: TotalCompOfferInput): To
 
 function OfferColumnEditor({
   prefix,
-  badgeColor,
+  badgeBg,
   offer,
   onChange,
 }: {
   prefix: 'a' | 'b';
-  badgeColor: string;
+  badgeBg: string;
   offer: TotalCompOfferInput;
   onChange: (next: TotalCompOfferInput) => void;
 }) {
@@ -110,15 +111,15 @@ function OfferColumnEditor({
   };
 
   return (
-    <div style={{ ...clayCard, padding: '22px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+    <div className="nprr-paper">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
         <span
           style={{
-            width: '30px',
-            height: '30px',
-            borderRadius: '9px',
-            background: badgeColor,
-            color: '#FFF',
+            width: '32px',
+            height: '32px',
+            borderRadius: '10px',
+            background: badgeBg,
+            color: '#FFFFFF',
             fontWeight: 800,
             fontSize: '14px',
             display: 'inline-flex',
@@ -265,10 +266,10 @@ function OfferColumnEditor({
           />
         </div>
 
-        <div style={{ padding: '12px', borderRadius: '11px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+        <div style={{ padding: '12px 14px', borderRadius: '12px', background: '#FAF5F0', border: '1px solid #E5D7CE' }}>
           <label
             htmlFor={`tcc-${prefix}-tail`}
-            style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '13px', fontWeight: 600, color: '#1A2E35', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '13px', fontWeight: 600, color: '#1F1A1D', cursor: 'pointer' }}
           >
             <input
               id={`tcc-${prefix}-tail`}
@@ -333,26 +334,62 @@ export default function TotalCompComparatorClient() {
       label: `${cmp.offerA.label} · 3-Yr Cumulative Total Value`,
       value: cmp.offerA.threeYearCumulativeValue,
       formatted: formatUsd(cmp.offerA.threeYearCumulativeValue),
-      color: 'linear-gradient(90deg, #BE185D, #EC4899)',
+      color: '#BE185D',
       sublabel: `$${cmp.offerA.trueSteadyStateHourly.toFixed(2)}/hr true worked rate`,
     },
     {
       label: `${cmp.offerB.label} · 3-Yr Cumulative Total Value`,
       value: cmp.offerB.threeYearCumulativeValue,
       formatted: formatUsd(cmp.offerB.threeYearCumulativeValue),
-      color: 'linear-gradient(90deg, #0284C7, #38BDF8)',
+      color: '#4338CA',
       sublabel: `$${cmp.offerB.trueSteadyStateHourly.toFixed(2)}/hr true worked rate`,
     },
   ];
 
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <ToolStyles />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, color: '#475569' }}>
-          <Scale size={16} color={TOOL_ACCENT} />
-          Edit both offers below and click Copy shareable link to bookmark or share your exact comparison
+
+      {/* Crisp Editorial Verdict Paper */}
+      <NpResultPaper
+        eyebrow="True Total Compensation Verdict"
+        badge={
+          <NpStamp
+            label={cmp.winner === 'A' ? 'Offer A leads' : cmp.winner === 'B' ? 'Offer B leads' : 'Virtual tie'}
+            tone={cmp.winner === 'A' ? 'brand' : cmp.winner === 'B' ? 'employer' : 'neutral'}
+          />
+        }
+      >
+        <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)', gap: '24px', alignItems: 'center' }}>
+          <div aria-live="polite">
+            <NpBigFigure
+              value={formatUsd(Math.abs(cmp.threeYearDeltaBMinusA))}
+              unit="3-year spread"
+              tone={cmp.winner === 'A' ? 'brand' : cmp.winner === 'B' ? 'employer' : 'neutral'}
+              verdict={
+                <>
+                  <strong>{winnerTitle}.</strong> True steady-state worked hourly spread:{' '}
+                  <strong>${Math.abs(cmp.hourlyDeltaBMinusA).toFixed(2)}/hr</strong> (
+                  {cmp.hourlyDeltaBMinusA >= 0
+                    ? `${cmp.offerB.label} higher per worked hour`
+                    : `${cmp.offerA.label} higher per worked hour`}
+                  ).
+                </>
+              }
+            />
+          </div>
+          <BreakdownBarList items={bars} />
         </div>
+
+        <NpStatTileGrid
+          items={[
+            { label: 'Offer A · 3-yr total', value: formatUsd(cmp.offerA.threeYearCumulativeValue), note: `$${cmp.offerA.trueSteadyStateHourly.toFixed(2)}/hr true`, tone: cmp.winner === 'A' ? 'brand' : undefined },
+            { label: 'Offer B · 3-yr total', value: formatUsd(cmp.offerB.threeYearCumulativeValue), note: `$${cmp.offerB.trueSteadyStateHourly.toFixed(2)}/hr true`, tone: cmp.winner === 'B' ? 'employer' : undefined },
+            { label: 'Offer A worked hrs/yr', value: Math.round(cmp.offerA.annualWorkedHours).toLocaleString('en-US') },
+            { label: 'Offer B worked hrs/yr', value: Math.round(cmp.offerB.annualWorkedHours).toLocaleString('en-US') },
+          ]}
+        />
+
         <ShareableToolbar
           queryParams={{
             a: serializeOffer(offerA),
@@ -362,163 +399,161 @@ export default function TotalCompComparatorClient() {
           showPrint
           printLabel="Print side-by-side comparison"
         />
-      </div>
+      </NpResultPaper>
 
-      {/* Winner Banner */}
-      <div
-        style={{
-          ...clayCard,
-          padding: '24px',
-          marginBottom: '22px',
-          background: 'linear-gradient(145deg, #FFFDFB 0%, #FDF2F8 100%)',
-          border: '1.5px solid rgba(190,24,93,0.18)',
-        }}
-      >
-        <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '20px', alignItems: 'center' }}>
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: TOOL_ACCENT, marginBottom: '6px' }}>
-              <Trophy size={14} /> True total compensation verdict
-            </div>
-            <h2 className="font-lora" style={{ fontSize: 'clamp(1.35rem, 2.6vw, 1.8rem)', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>
-              {winnerTitle}
-            </h2>
-            <p style={{ fontSize: '13.5px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
-              3-year total economic spread:{' '}
-              <strong style={{ color: '#1A2E35' }}>{formatUsd(Math.abs(cmp.threeYearDeltaBMinusA))}</strong> · True steady-state
-              worked hourly spread:{' '}
-              <strong style={{ color: '#1A2E35' }}>
-                ${Math.abs(cmp.hourlyDeltaBMinusA).toFixed(2)}/hr
-              </strong>{' '}
-              ({cmp.hourlyDeltaBMinusA >= 0 ? `${cmp.offerB.label} higher per worked hour` : `${cmp.offerA.label} higher per worked hour`}).
-            </p>
-          </div>
-          <div>
-            <BreakdownBarList items={bars} />
-          </div>
-        </div>
-      </div>
-
-      {/* Side-by-Side Editors */}
-      <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', alignItems: 'start', marginBottom: '22px' }}>
+      {/* Side-by-Side Offer Editors */}
+      <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', alignItems: 'start' }}>
         <OfferColumnEditor
           prefix="a"
-          badgeColor="linear-gradient(145deg, #BE185D, #9D174D)"
+          badgeBg="#BE185D"
           offer={offerA}
           onChange={setOfferA}
         />
         <OfferColumnEditor
           prefix="b"
-          badgeColor="linear-gradient(145deg, #0284C7, #0369A1)"
+          badgeBg="#4338CA"
           offer={offerB}
           onChange={setOfferB}
         />
       </div>
 
-      {/* Line-Item Comparison Matrix */}
-      <div style={{ ...clayCard, padding: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-          <span style={{ ...iconTile, width: '38px', height: '38px', background: 'linear-gradient(145deg, #BE185D, #9D174D)' }} aria-hidden="true">
-            <Scale size={18} color="#fff" />
-          </span>
-          <h3 className="font-lora" style={{ fontSize: '18px', fontWeight: 700, color: '#1A2E35', margin: 0 }}>
-            Line-by-line economic & workload breakdown
-          </h3>
+      {/* Side-by-Side Torn-Edge Receipts + Line-Item Matrix */}
+      <div className="nprr-paper" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div className="tool-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', alignItems: 'start' }}>
+          <NpReceiptSlip
+            caption={cmp.offerA.label}
+            lines={[
+              { label: 'Steady-state cash (base + bonus)', amount: cmp.offerA.steadyStateCash },
+              { label: 'Year-1 cash (incl. sign-on)', amount: cmp.offerA.yearOneCash },
+              { label: 'Employer retirement match / yr', amount: cmp.offerA.retirementMatchDollars, tone: 'plus' },
+              { label: 'Health + CME (net of tail drag)', amount: cmp.offerA.benefitsAndCmeValue, tone: cmp.offerA.benefitsAndCmeValue >= 0 ? 'plus' : 'minus' },
+              { label: 'Annual total package', amount: cmp.offerA.steadyStateTotalEconomicValue, kind: 'subtotal' },
+              {
+                label: '3-year cumulative value',
+                note: `${Math.round(cmp.offerA.annualWorkedHours).toLocaleString()} worked hrs/yr · $${cmp.offerA.trueSteadyStateHourly.toFixed(2)}/hr`,
+                amount: cmp.offerA.threeYearCumulativeValue,
+                kind: 'total',
+              },
+            ]}
+          />
+
+          <NpReceiptSlip
+            caption={cmp.offerB.label}
+            lines={[
+              { label: 'Steady-state cash (base + bonus)', amount: cmp.offerB.steadyStateCash },
+              { label: 'Year-1 cash (incl. sign-on)', amount: cmp.offerB.yearOneCash },
+              { label: 'Employer retirement match / yr', amount: cmp.offerB.retirementMatchDollars, tone: 'plus' },
+              { label: 'Health + CME (net of tail drag)', amount: cmp.offerB.benefitsAndCmeValue, tone: cmp.offerB.benefitsAndCmeValue >= 0 ? 'plus' : 'minus' },
+              { label: 'Annual total package', amount: cmp.offerB.steadyStateTotalEconomicValue, kind: 'subtotal' },
+              {
+                label: '3-year cumulative value',
+                note: `${Math.round(cmp.offerB.annualWorkedHours).toLocaleString()} worked hrs/yr · $${cmp.offerB.trueSteadyStateHourly.toFixed(2)}/hr`,
+                amount: cmp.offerB.threeYearCumulativeValue,
+                kind: 'total',
+              },
+            ]}
+          />
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
-            <thead>
-              <tr style={{ borderBottom: '1.5px solid #E2E8F0', textAlign: 'left', color: '#475569' }}>
-                <th style={{ padding: '10px 8px' }}>Component</th>
-                <th style={{ padding: '10px 8px', textAlign: 'right', color: '#9D174D' }}>{cmp.offerA.label}</th>
-                <th style={{ padding: '10px 8px', textAlign: 'right', color: '#0369A1' }}>{cmp.offerB.label}</th>
-                <th style={{ padding: '10px 8px', textAlign: 'right' }}>Offer B minus A</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                {
-                  name: 'Steady-state annual cash (base + bonus)',
-                  a: cmp.offerA.steadyStateCash,
-                  b: cmp.offerB.steadyStateCash,
-                  fmt: formatUsd,
-                },
-                {
-                  name: 'Year-1 cash (including sign-on)',
-                  a: cmp.offerA.yearOneCash,
-                  b: cmp.offerB.yearOneCash,
-                  fmt: formatUsd,
-                },
-                {
-                  name: 'Employer retirement match ($/yr)',
-                  a: cmp.offerA.retirementMatchDollars,
-                  b: cmp.offerB.retirementMatchDollars,
-                  fmt: formatUsd,
-                },
-                {
-                  name: 'Health + CME value (net of annualized tail drag)',
-                  a: cmp.offerA.benefitsAndCmeValue,
-                  b: cmp.offerB.benefitsAndCmeValue,
-                  fmt: formatUsd,
-                },
-                {
-                  name: 'Steady-state annual total package',
-                  a: cmp.offerA.steadyStateTotalEconomicValue,
-                  b: cmp.offerB.steadyStateTotalEconomicValue,
-                  fmt: formatUsd,
-                  bold: true,
-                },
-                {
-                  name: '3-year cumulative total value',
-                  a: cmp.offerA.threeYearCumulativeValue,
-                  b: cmp.offerB.threeYearCumulativeValue,
-                  fmt: formatUsd,
-                  bold: true,
-                },
-                {
-                  name: 'Annual clinical + charting/call hours worked',
-                  a: cmp.offerA.annualWorkedHours,
-                  b: cmp.offerB.annualWorkedHours,
-                  fmt: (n: number) => `${Math.round(n).toLocaleString()} hrs`,
-                  lowerIsBetter: true,
-                },
-                {
-                  name: 'True steady-state value per worked hour',
-                  a: cmp.offerA.trueSteadyStateHourly,
-                  b: cmp.offerB.trueSteadyStateHourly,
-                  fmt: (n: number) => `$${n.toFixed(2)}/hr`,
-                  bold: true,
-                },
-              ].map((row) => {
-                const diff = row.b - row.a;
-                const bBetter = row.lowerIsBetter ? diff < 0 : diff > 0;
-                return (
-                  <tr key={row.name} style={{ borderBottom: '1px solid #F1F5F9', fontWeight: row.bold ? 700 : 400 }}>
-                    <td style={{ padding: '11px 8px', color: '#1A2E35' }}>{row.name}</td>
-                    <td data-label={cmp.offerA.label} style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {row.fmt(row.a)}
-                    </td>
-                    <td data-label={cmp.offerB.label} style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {row.fmt(row.b)}
-                    </td>
-                    <td
-                      data-label="Offer B minus A"
-                      style={{
-                        padding: '11px 8px',
-                        textAlign: 'right',
-                        fontWeight: 700,
-                        color: Math.abs(diff) < 0.01 ? '#64748B' : bBetter ? '#047857' : '#B91C1C',
-                        fontVariantNumeric: 'tabular-nums',
-                      }}
-                    >
-                      {diff > 0 ? '+' : ''}
-                      {row.fmt(diff)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div>
+          <h3 className="font-lora" style={{ fontSize: '1.15rem', fontWeight: 700, color: '#1F1A1D', margin: '0 0 12px' }}>
+            Line-by-line economic &amp; workload breakdown
+          </h3>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="phone-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid #E5D7CE', textAlign: 'left', color: '#6F6168' }}>
+                  <th style={{ padding: '10px 8px' }}>Component</th>
+                  <th style={{ padding: '10px 8px', textAlign: 'right', color: '#9D174D' }}>{cmp.offerA.label}</th>
+                  <th style={{ padding: '10px 8px', textAlign: 'right', color: '#4338CA' }}>{cmp.offerB.label}</th>
+                  <th style={{ padding: '10px 8px', textAlign: 'right' }}>Offer B minus A</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  {
+                    name: 'Steady-state annual cash (base + bonus)',
+                    a: cmp.offerA.steadyStateCash,
+                    b: cmp.offerB.steadyStateCash,
+                    fmt: formatUsd,
+                  },
+                  {
+                    name: 'Year-1 cash (including sign-on)',
+                    a: cmp.offerA.yearOneCash,
+                    b: cmp.offerB.yearOneCash,
+                    fmt: formatUsd,
+                  },
+                  {
+                    name: 'Employer retirement match ($/yr)',
+                    a: cmp.offerA.retirementMatchDollars,
+                    b: cmp.offerB.retirementMatchDollars,
+                    fmt: formatUsd,
+                  },
+                  {
+                    name: 'Health + CME value (net of annualized tail drag)',
+                    a: cmp.offerA.benefitsAndCmeValue,
+                    b: cmp.offerB.benefitsAndCmeValue,
+                    fmt: formatUsd,
+                  },
+                  {
+                    name: 'Steady-state annual total package',
+                    a: cmp.offerA.steadyStateTotalEconomicValue,
+                    b: cmp.offerB.steadyStateTotalEconomicValue,
+                    fmt: formatUsd,
+                    bold: true,
+                  },
+                  {
+                    name: '3-year cumulative total value',
+                    a: cmp.offerA.threeYearCumulativeValue,
+                    b: cmp.offerB.threeYearCumulativeValue,
+                    fmt: formatUsd,
+                    bold: true,
+                  },
+                  {
+                    name: 'Annual clinical + charting/call hours worked',
+                    a: cmp.offerA.annualWorkedHours,
+                    b: cmp.offerB.annualWorkedHours,
+                    fmt: (n: number) => `${Math.round(n).toLocaleString()} hrs`,
+                    lowerIsBetter: true,
+                  },
+                  {
+                    name: 'True steady-state value per worked hour',
+                    a: cmp.offerA.trueSteadyStateHourly,
+                    b: cmp.offerB.trueSteadyStateHourly,
+                    fmt: (n: number) => `$${n.toFixed(2)}/hr`,
+                    bold: true,
+                  },
+                ].map((row) => {
+                  const diff = row.b - row.a;
+                  const bBetter = row.lowerIsBetter ? diff < 0 : diff > 0;
+                  return (
+                    <tr key={row.name} style={{ borderBottom: '1px solid #ECE2DA', fontWeight: row.bold ? 700 : 400 }}>
+                      <td style={{ padding: '11px 8px', color: '#1F1A1D' }}>{row.name}</td>
+                      <td data-label={cmp.offerA.label} style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                        {row.fmt(row.a)}
+                      </td>
+                      <td data-label={cmp.offerB.label} style={{ padding: '11px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                        {row.fmt(row.b)}
+                      </td>
+                      <td
+                        data-label="Offer B minus A"
+                        style={{
+                          padding: '11px 8px',
+                          textAlign: 'right',
+                          fontWeight: 700,
+                          color: Math.abs(diff) < 0.01 ? '#6F6168' : bBetter ? '#047857' : '#B91C1C',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {diff > 0 ? '+' : ''}
+                        {row.fmt(diff)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
