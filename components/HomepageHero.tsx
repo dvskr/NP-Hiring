@@ -306,13 +306,6 @@ const HERO_CSS = `
     gap: 10px;
     margin-top: 24px;
 }
-.ns-intro {
-    margin: 28px 0 0;
-    max-width: 600px;
-    font-size: var(--be-hero-lede);
-    line-height: 1.65;
-    color: #6B4655;
-}
 /* ── The arch: the hero's one picture ──
    Four by five, a half circle on top and small corners below: half its
    width is two fifths of its height. */
@@ -543,19 +536,10 @@ export default function HomepageHero({ indexableLandingSlugs = [] }: HomepageHer
                                 );
                             })}
                         </m.div>
-
-                        {/* ── What the site is (indexing audit L-03) ──
-                            One plain sentence under the chips, so the page that
-                            anchors the domain says what it lists and where the
-                            listings come from. Rank audit 2026-12-04 B7: it
-                            opens by naming the site a job board for the niche,
-                            the phrase the title now uses. */}
-                        <m.p variants={fadeUp} className="ns-intro">
-                            {brand.name} is a job board for {brand.niche.descriptor}s.
-                            It lists {brand.niche.short} and other APRN openings from
-                            employer career sites, USAJOBS, Adzuna and direct employer posts, updated daily.
-                            Free for job seekers.
-                        </m.p>
+                        {/* No paragraph under the chips (owner, 2026-12-09): the
+                            sentence that said what the site is and where its
+                            listings come from was taken out. The page title and
+                            the meta description still say it. */}
                     </div>
 
                     {/* The LCP picture (the arch's first scene) is not part of

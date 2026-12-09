@@ -306,13 +306,15 @@ describe('L-03: the homepage names the brand and the topic', () => {
         expect(hero).toMatch(/<m\.p\s+variants=\{fadeUp\}\s+aria-hidden="true"/);
     });
 
-    it('a plain sentence says what the site lists and where it comes from', () => {
+    it('the hero has no paragraph saying what the site is (owner, 2026-12-09)', () => {
+        // The owner had the sentence under the chips taken out: "NP Hiring is
+        // a job board for nurse practitioners. It lists ... Free for job
+        // seekers." The page title and the meta description still say it.
         const hero = code(read('components/HomepageHero.tsx'));
-        const intro = hero.slice(hero.indexOf('className="ns-intro"'));
-        expect(intro).toMatch(/^className="ns-intro">\s*\{brand\.name\} is a job board for \{brand\.niche\.descriptor\}s\./);
-        expect(intro).toContain('employer career sites, USAJOBS, Adzuna and direct employer posts, updated daily');
-        expect(intro).toContain('Free for job seekers.');
-        expect(intro.slice(0, 400)).not.toMatch(DASHES);
+        expect(hero).not.toContain('ns-intro');
+        expect(hero).not.toMatch(/is a job board for/);
+        expect(hero).not.toContain('employer career sites, USAJOBS, Adzuna');
+        expect(hero).not.toContain('Free for job seekers');
     });
 });
 
