@@ -302,9 +302,8 @@ const featuredGuides: FeaturedGuide[] = [
     href: NP_JOB_BOARDS_PATH,
     title: `${brand.niche.long} Job Boards Compared`,
     desc: 'Where nurse practitioners look for jobs: NP-only, association and general boards, each claim dated to the day its own page was read.',
-    icon: Scale,
+    icon: 'briefcase',
     badge: 'Comparison',
-    badgeColor: '#3B82F6',
   },
   {
     href: NP_VS_DOCTOR_PATH,
