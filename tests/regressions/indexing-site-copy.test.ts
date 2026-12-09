@@ -41,6 +41,7 @@ import {
 import { US_STATE_ONLY_CODES } from '@/lib/states-covered';
 import { getIndexableLandingSlugs } from '@/lib/homepage-links';
 import { buildEmployerChips } from '@/components/EmployerTrustSection';
+import ClayDoughStrip from '@/components/ClayDoughStrip';
 import { mergeStateCounts } from '@/components/TopStatesSection';
 
 const ROOT = process.cwd();
@@ -509,11 +510,24 @@ describe('H-04 / L-03: employer chips link indexable company profiles with hones
     });
 
     it('the strip links each chip where the builder says, and hides the marquee echo', () => {
-        const strip = read('components/ClayDoughStrip.tsx');
-        expect(strip).toContain('href={emp.href}');
-        expect(strip).not.toContain('href={`/jobs?q=${encodeURIComponent(emp.name)}`}');
-        expect(strip).toContain('aria-hidden={i >= unique.length ? true : undefined}');
-        expect(strip).toContain('tabIndex={i >= unique.length ? -1 : undefined}');
+        const chips = [
+            { name: 'Ash Clinic', count: 62, href: '/companies/ash-clinic' },
+            { name: 'Birch Health', count: 2, href: '/jobs?q=Birch%20Health' },
+        ];
+        const html = renderToStaticMarkup(createElement(ClayDoughStrip, { employers: chips, jobCountDisplay: '638' }));
+        const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag);
+        const href = (tag: string) => tag.match(/\shref="([^"]*)"/)?.[1];
+        // Every link, echo or not, goes where the builder said: the strip
+        // builds no search URL of its own.
+        expect(new Set(links.map(href))).toEqual(new Set(chips.map((chip) => chip.href)));
+        // A keyboard or screen reader meets each employer once, in order;
+        // every echo is hidden and out of the tab order.
+        const reachable = links.filter((tag) => !tag.includes('tabindex="-1"'));
+        expect(reachable.map(href)).toEqual(chips.map((chip) => chip.href));
+        expect(reachable.some((tag) => tag.includes('aria-hidden'))).toBe(false);
+        const echoes = links.filter((tag) => tag.includes('tabindex="-1"'));
+        expect(echoes.length).toBeGreaterThan(0);
+        expect(echoes.every((tag) => tag.includes('aria-hidden="true"'))).toBe(true);
     });
 });
 

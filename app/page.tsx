@@ -144,7 +144,7 @@ export default async function Home() {
         {/* 1. Hero — above the fold */}
         <HomepageHero indexableLandingSlugs={indexableLandingSlugs} />
 
-        {/* 2. Employers hiring: the clay dough strip on a blush band */}
+        {/* 2. Employers hiring: the masthead rail on the blush band */}
         <EmployerTrustSection />
 
         {/* 3. Latest openings on white, then the four seeker steps on leaf */}

@@ -7,7 +7,7 @@ import { sharedCachedRead } from '@/lib/data-cache';
 import { displayText } from '@/lib/display-text';
 import { shouldIndexCompanyProfile } from '@/lib/pseo/render-gate';
 // FALLBACK_EMPLOYERS pads the strip with fabricated chips whenever the DB
-// has <10 employers — see the FORK WARNING on its export before shipping.
+// has <10 employers: see the FORK WARNING on its export before shipping.
 import { FALLBACK_EMPLOYERS } from '@/config/niche/stats';
 
 /** Chips the strip renders. */
@@ -20,7 +20,7 @@ const STRIP_SIZE = 25;
  */
 const CANDIDATE_POOL = 40;
 
-/** Longest display name a chip carries before the tape layout breaks. */
+/** Longest display name the rail carries. */
 const MAX_CHIP_NAME_LENGTH = 40;
 
 /** Below this many real employers the (policy-empty) fallback list pads the strip. */
@@ -36,29 +36,16 @@ const MAX_WITH_FALLBACK = 18;
 export const EMPLOYER_STRIP_CACHE_SECONDS = 3600;
 
 /**
- * Berry Editorial band (2026-12-07): a blush ground with the clay strip set
- * in it as one rounded panel. The strip itself (components/ClayDoughStrip.tsx)
- * is clay and keeps its own cream ground, chips and eyebrow untouched; only
- * the band around it is drawn here. Static CSS, no interpolation.
+ * The figure at the head of the strip's label: the live total with a
+ * thousands separator, rounded down to the hundred and marked with a plus
+ * once past a thousand (12,345 reads "12,300+"), the rounding the homepage
+ * title uses (app/page.tsx).
  */
-const EMPLOYER_BAND_CSS = `
-.emp-band {
-    background: #FBE3EC;
-    padding: 30px clamp(20px, 5vw, 96px);
+export function employerStripFigure(totalJobs: number): string {
+    return totalJobs > 1000
+        ? `${(Math.floor(totalJobs / 100) * 100).toLocaleString('en-US')}+`
+        : totalJobs.toLocaleString('en-US');
 }
-.emp-band__frame {
-    max-width: 1200px;
-    margin: 0 auto;
-    border-radius: 32px;
-    overflow: hidden;
-    border: 1px solid #F3CCDA;
-    box-shadow: 0 14px 30px rgba(58, 22, 38, 0.07);
-}
-@media (max-width: 760px) {
-    .emp-band { padding: 22px 16px; }
-    .emp-band__frame { border-radius: 24px; }
-}
-`;
 
 /** One company's live job count, as grouped from the canonical job pool. */
 export interface CompanyJobCount {
@@ -140,9 +127,10 @@ const loadEmployerChips = sharedCachedRead(readEmployerChips, ['homepage-employe
 /**
  * EmployerTrustSection (Server Component)
  *
- * Fetches the employers with the most live jobs and renders the clay dough
- * strip. Grouped by Company row (not by the raw employer string), because the
- * profile a chip links to is a Company row.
+ * Fetches the employers with the most live jobs and renders them as the
+ * masthead rail on the blush band (components/ClayDoughStrip.tsx), which
+ * paints its own band. Grouped by Company row (not by the raw employer
+ * string), because the profile a name links to is a Company row.
  */
 export default async function EmployerTrustSection() {
     let employers: EmployerChip[] = [];
@@ -166,22 +154,12 @@ export default async function EmployerTrustSection() {
     }
 
     // Fresh board: FALLBACK_EMPLOYERS is empty by policy (no fabricated
-    // chips), so with zero real DB employers there is nothing to show —
+    // chips), so with zero real DB employers there is nothing to show:
     // skip the strip entirely instead of rendering an empty marquee band.
     if (employers.length === 0) return null;
 
-    // Live total for the strip's eyebrow line — cached snapshot, no COUNT.
+    // Live total for the strip's label: the cached snapshot, no COUNT.
     const { totalJobs } = await getSiteStats();
-    const jobCountDisplay = totalJobs > 1000
-        ? `${Math.floor(totalJobs / 100) * 100}+`
-        : totalJobs.toLocaleString();
 
-    return (
-        <div className="emp-band">
-            <style>{EMPLOYER_BAND_CSS}</style>
-            <div className="emp-band__frame">
-                <ClayDoughStrip employers={employers} jobCountDisplay={jobCountDisplay} />
-            </div>
-        </div>
-    );
+    return <ClayDoughStrip employers={employers} jobCountDisplay={employerStripFigure(totalJobs)} />;
 }

@@ -1,21 +1,20 @@
-'use client';
-
+import { Fragment, type CSSProperties } from 'react';
 import Link from 'next/link';
 
-/* ── "No Sugar" sticker tape (user-approved E1 mock, 2026-07-09) ──
-   Flat employer stickers with hard offset shadows on the hero's cream +
-   faint-grid stage. Replaces the peach-gradient clay marquee. Palette and
-   ink match components/HomepageHero.tsx. */
-const OXBLOOD = '#7A1C2B';
-const BERRY = '#BE185D';
-const CREAM = '#F5F0EB';
+/* The employer masthead: the owner's pick ("C. Masthead", 2026-12-09) for
+   the homepage strip, built from the approved mock-ups (a computer 1440
+   pixels wide and a phone 390 wide). It sits on the blush band with no box
+   around it: a centred label, then one rail of employer names set large in
+   the site's serif, each with its open roles raised beside it in berry and a
+   solid berry leaf between two names. The rail slides slowly, stops while
+   the pointer is on it or one of its links has keyboard focus, and stands
+   still for a reader who asks for reduced motion.
 
-/* Background rotation for the stickers — hero palette. */
-const STICKER_FILLS = ['#B9EBD6', '#FFFFFF', '#D5F5F1', '#FBCFE8', '#FDE3C8'];
-/* Alternating tilts, sticker-slap style. */
-const STICKER_TILTS = [-1.5, 1, -1, 1.5, -2];
+   Static CSS only: no template interpolation in a style block (styled-jsx
+   dynamic styles deadlock Turbopack). The one value that varies, how many
+   names a pass carries, reaches the stylesheet as a custom property. */
 
-/** One employer sticker: display name, live job count, and where it links. */
+/** One employer on the rail: display name, live job count, and where it links. */
 export interface EmployerChip {
     name: string;
     count: number;
@@ -28,12 +27,205 @@ export interface EmployerChip {
 
 interface ClayDoughStripProps {
     employers: EmployerChip[];
-    /** e.g. "1000+" — rendered in the eyebrow line above the tape. */
+    /** The live total, formatted (for example "1,200+"), set in berry at the head of the label. */
     jobCountDisplay?: string;
 }
 
+/**
+ * The fewest names one pass of the rail carries. The rail slides by one pass
+ * and starts over, so a pass narrower than the screen would open a gap before
+ * the next one; a short list is repeated whole until it is this long. Twelve
+ * names span a very wide screen even when every name is short.
+ */
+export const MIN_RAIL_NAMES = 12;
+
+/* The mock-ups' stylesheet, with two changes that draw nothing differently:
+   a real space follows the figure in the label (the mock-up drew that gap as
+   0.18em of margin), so the line reads and copies as words; and the track is
+   8px taller than the mock-up's, the label's gap and the band's foot 4px
+   shorter each, so every name sits where the mock-up draws it while a link's
+   focus ring (2px off, 3px wide) stays inside the track, which clips
+   whatever crosses its edge.
+   The mock-ups looped five names, in 90s on a computer and 60s on a phone;
+   here a loop lasts 18s or 12s a name, the same slow pace for any number of
+   names. 90s stays as the fallback. */
+export const MASTHEAD_CSS = `
+.emh {
+    background: #FBE3EC;
+    padding: 52px 0 42px;
+}
+.emh-label {
+    margin: 0 50px 16px;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #3A1626;
+}
+.emh-num {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 30px;
+    letter-spacing: -0.01em;
+    color: #B8185F;
+}
+.emh-track {
+    position: relative;
+    height: 80px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 110px, #000 calc(100% - 110px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 110px, #000 calc(100% - 110px), transparent 100%);
+}
+.emh-lane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    display: flex;
+    width: max-content;
+    animation: emh-slide 90s linear infinite;
+    animation-duration: calc(var(--emh-names, 5) * 18s);
+}
+.emh-track:hover .emh-lane,
+.emh-track:focus-within .emh-lane {
+    animation-play-state: paused;
+}
+@keyframes emh-slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+.emh-pass {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+.emh-item {
+    flex: none;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 7px;
+    white-space: nowrap;
+    padding: 10px 2px;
+    border-radius: 12px;
+}
+.emh-nm {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    color: #3A1626;
+    transition: color 0.18s ease;
+}
+.emh-ct {
+    padding-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: #B8185F;
+    font-variant-numeric: tabular-nums;
+}
+.emh-item:hover .emh-nm, .emh-item:focus-visible .emh-nm {
+    color: #B8185F;
+}
+.emh-item:focus-visible {
+    outline: 3px solid #B8185F;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.emh-sep {
+    flex: none;
+    width: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #B8185F;
+}
+.emh-sep svg {
+    width: 22px;
+    height: 22px;
+}
+@media (max-width: 760px) {
+    .emh { padding: 38px 0 28px; }
+    .emh-label { margin: 0 20px 12px; font-size: 15px; }
+    .emh-num { font-size: 22px; }
+    .emh-track {
+        height: 64px;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+    }
+    .emh-lane { animation-duration: calc(var(--emh-names, 5) * 12s); }
+    .emh-item { gap: 5px; padding: 8px 2px; }
+    .emh-nm { font-size: 30px; }
+    .emh-ct { padding-top: 3px; font-size: 13.5px; }
+    .emh-sep { width: 54px; }
+    .emh-sep svg { width: 17px; height: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .emh-lane { animation: none; }
+}
+`;
+
+const formatCount = (count: number): string => count.toLocaleString('en-US');
+
+/** What a link says to a screen reader: the name, then its open roles. */
+function rolesLabel({ name, count }: EmployerChip): string {
+    return `${name}, ${formatCount(count)} open ${count === 1 ? 'role' : 'roles'}`;
+}
+
+/** The solid leaf set before each name: berry, its vein cut in the band's blush. */
+function LeafMark() {
+    return (
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+            <path d="M4 20c0-9.4 6.6-16 16-16 0 9.4-6.6 16-16 16z" fill="currentColor" />
+            <path d="M5.2 18.8 13.4 10.6" fill="none" stroke="#FBE3EC" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+    );
+}
+
+interface RailPassProps {
+    names: readonly EmployerChip[];
+    /** How many names at the front are the reachable ones; every later name repeats one of them. */
+    reachable: number;
+}
+
+/**
+ * One pass of the rail: a leaf, then a name, for every name. A pass opens on
+ * a leaf so the first name starts clear of the faded edge. Only the first
+ * `reachable` names are in the tab order and the accessibility tree; a repeat
+ * is hidden from both, so a keyboard or screen reader user meets each
+ * employer once. A pass with none reachable is the echo, hidden whole.
+ */
+function RailPass({ names, reachable }: RailPassProps) {
+    return (
+        <div className="emh-pass" aria-hidden={reachable === 0 ? true : undefined}>
+            {names.map((emp, i) => {
+                const isRepeat = i >= reachable;
+                return (
+                    <Fragment key={`${emp.name}-${i}`}>
+                        <span className="emh-sep" aria-hidden="true">
+                            <LeafMark />
+                        </span>
+                        <Link
+                            href={emp.href}
+                            className="emh-item"
+                            aria-label={rolesLabel(emp)}
+                            aria-hidden={isRepeat ? true : undefined}
+                            tabIndex={isRepeat ? -1 : undefined}
+                        >
+                            <span className="emh-nm">{emp.name}</span>{' '}
+                            <span className="emh-ct">{formatCount(emp.count)}</span>
+                        </Link>
+                    </Fragment>
+                );
+            })}
+        </div>
+    );
+}
+
 export default function ClayDoughStrip({ employers, jobCountDisplay }: ClayDoughStripProps) {
-    // Deduplicate by normalized name
+    // One name per employer, compared without case or outer spaces.
     const seen = new Set<string>();
     const unique = employers.filter((emp) => {
         const key = emp.name.toLowerCase().trim();
@@ -44,124 +236,30 @@ export default function ClayDoughStrip({ employers, jobCountDisplay }: ClayDough
 
     if (unique.length === 0) return null;
 
-    // Double for seamless infinite loop (tape translates -50%). The second
-    // copy is a visual echo only: hidden from assistive tech and out of the
-    // tab order, so a keyboard or screen-reader user meets each employer once.
-    const doubled = [...unique, ...unique];
+    const copies = Math.ceil(MIN_RAIL_NAMES / unique.length);
+    const pass = Array.from({ length: copies }, () => unique).flat();
+    const laneStyle = { '--emh-names': pass.length } as CSSProperties;
 
     return (
-        <section
-            aria-label="Employers currently hiring"
-            style={{ position: 'relative', overflow: 'hidden', background: CREAM, padding: '44px 0 48px' }}
-        >
-            {/* Faint oxblood graph grid — same field as the hero */}
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    inset: 0,
-                    pointerEvents: 'none',
-                    backgroundImage:
-                        'linear-gradient(rgba(122,28,43,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(122,28,43,0.07) 1px, transparent 1px)',
-                    backgroundSize: '44px 44px',
-                }}
-            />
-
-            {/* Eyebrow */}
-            <p
-                style={{
-                    position: 'relative',
-                    textAlign: 'center',
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    letterSpacing: '0.2em',
-                    textTransform: 'uppercase',
-                    color: OXBLOOD,
-                    margin: '0 0 22px',
-                    zIndex: 2,
-                }}
-            >
+        <section className="emh" aria-label="Employers currently hiring">
+            <style>{MASTHEAD_CSS}</style>
+            <p className="emh-label">
                 {jobCountDisplay ? (
                     <>
-                        <span style={{ color: BERRY }}>{jobCountDisplay}</span> roles from teams like these
+                        <span className="emh-num">{jobCountDisplay}</span> roles from teams like these
                     </>
                 ) : (
                     'Teams hiring NPs right now'
                 )}
             </p>
-
-            {/* Tape */}
-            <div className="cds-row" style={{ position: 'relative', overflow: 'hidden' }}>
-                {/* Edge fades into the cream stage */}
-                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '110px', zIndex: 2, background: `linear-gradient(to right, ${CREAM}, transparent)`, pointerEvents: 'none' }} />
-                <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '110px', zIndex: 2, background: `linear-gradient(to left, ${CREAM}, transparent)`, pointerEvents: 'none' }} />
-
-                <div className="cds-tape" style={{ display: 'flex', gap: '22px', whiteSpace: 'nowrap', width: 'max-content', padding: '6px 0' }}>
-                    {doubled.map((emp, i) => (
-                        <Link
-                            key={`${emp.name}-${i}`}
-                            href={emp.href}
-                            aria-label={`Browse ${emp.count} jobs at ${emp.name}`}
-                            aria-hidden={i >= unique.length ? true : undefined}
-                            tabIndex={i >= unique.length ? -1 : undefined}
-                            className="cds-tag"
-                            style={{
-                                background: STICKER_FILLS[i % STICKER_FILLS.length],
-                                transform: `rotate(${STICKER_TILTS[i % STICKER_TILTS.length]}deg)`,
-                            }}
-                        >
-                            {emp.name}
-                            <em>{emp.count}</em>
-                        </Link>
-                    ))}
+            {/* Two passes of the same names: the lane slides by one and starts
+                over, so the second takes the first one's place without a seam. */}
+            <div className="emh-track">
+                <div className="emh-lane" style={laneStyle}>
+                    <RailPass names={pass} reachable={unique.length} />
+                    <RailPass names={pass} reachable={0} />
                 </div>
             </div>
-
-            <style jsx global>{`
-                @keyframes cds-slide {
-                    to { transform: translateX(-50%); }
-                }
-                .cds-tape {
-                    animation: cds-slide 40s linear infinite;
-                }
-                .cds-row:hover .cds-tape {
-                    animation-play-state: paused;
-                }
-                .cds-tag {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 9px;
-                    padding: 11px 18px;
-                    flex-shrink: 0;
-                    border: 2px solid #7A1C2B;
-                    box-shadow: 3px 3px 0 #7A1C2B;
-                    font-weight: 800;
-                    font-size: 13px;
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    color: #7A1C2B;
-                    text-decoration: none;
-                    cursor: pointer;
-                    transition: transform 0.15s ease;
-                }
-                .cds-tag em {
-                    font-style: normal;
-                    color: #9D174D;
-                    font-size: 12.5px;
-                    font-variant-numeric: tabular-nums;
-                }
-                .cds-tag:hover,
-                .cds-tag:focus-visible {
-                    transform: translateY(-3px) rotate(0deg) !important;
-                }
-                .cds-tag:focus-visible {
-                    outline: 3px solid #BE185D;
-                    outline-offset: 2px;
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    .cds-tape { animation: none; }
-                }
-            `}</style>
         </section>
     );
 }

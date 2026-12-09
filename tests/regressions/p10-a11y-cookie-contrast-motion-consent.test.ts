@@ -54,9 +54,18 @@ function ruleColor(src: string, selector: string): string {
 }
 
 describe('P10 a11y-cookie: colour contrast on the axe-flagged nodes', () => {
-    it('home: ClayDoughStrip .cds-tag em count on the #FBCFE8 tag', () => {
-        const c = ruleColor(read('components/ClayDoughStrip.tsx'), '.cds-tag em');
-        expect(contrast(c, '#FBCFE8')).toBeGreaterThanOrEqual(AA);
+    it('home: the employer masthead words on the blush band', () => {
+        // The masthead (2026-12-09) sets every word straight on the band,
+        // with no tag under it: the label, its berry figure, each employer
+        // name (plum at rest, berry under the pointer or keyboard focus) and
+        // each small berry count.
+        const strip = read('components/ClayDoughStrip.tsx');
+        const band = cssRule(strip, '.emh').match(/background:\s*(#[0-9a-fA-F]{6})/);
+        expect(band, '.emh ground').not.toBeNull();
+        expect(band![1]).toBe('#FBE3EC');
+        for (const selector of ['.emh-label', '.emh-num', '.emh-nm', '.emh-ct', '.emh-item:focus-visible .emh-nm']) {
+            expect(contrast(ruleColor(strip, selector), band![1]), `${selector} on blush`).toBeGreaterThanOrEqual(AA);
+        }
     });
 
     it('home: tool tile chip and description on every tile ground', () => {
