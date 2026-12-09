@@ -311,7 +311,7 @@ export default function JobDescriptionGeneratorClient({ states }: Props) {
             ? `Live posted median ${formatUsd(stateMarket.liveMedian)} (${stateMarket.liveEmployers} employers)`
             : `BLS May 2025 median annual wage ${formatUsd(stateMarket.blsMedian!)}`}
           {stateMarket.blsP25 !== null && stateMarket.blsP75 !== null && (
-            <span> · BLS 25th–75th: {formatUsd(stateMarket.blsP25)} to {formatUsd(stateMarket.blsP75)}</span>
+            <span> · BLS 25th to 75th: {formatUsd(stateMarket.blsP25)} to {formatUsd(stateMarket.blsP75)}</span>
           )}
         </div>
       )}

@@ -278,7 +278,7 @@ export default function OfferAnalyzerClient({ states, nationalMedian }: Props) {
       <NpStatTileGrid
         items={[
           { label: `${selectedState} median`, value: formatUsd(result.anchorMedian), note: sourceLabel },
-          { label: 'Middle half (25th–75th)', value: `${formatUsd(result.anchorP25)}–${formatUsd(result.anchorP75)}` },
+          { label: 'Middle half (25th to 75th)', value: `${formatUsd(result.anchorP25)} to ${formatUsd(result.anchorP75)}` },
           { label: 'True worked hourly', value: `$${result.trueHourlyRate.toFixed(2)}/hr`, note: 'Incl. unpaid charting', tone },
           { label: 'Total cash + CME', value: formatUsd(result.totalPackageValue), note: 'Incl. annualized sign-on' },
         ]}

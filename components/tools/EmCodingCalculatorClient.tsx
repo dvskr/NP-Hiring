@@ -108,7 +108,7 @@ export default function EmCodingCalculatorClient() {
           items={[
             { label: 'By 2-of-3 MDM', value: res.mdmCode, note: `${res.mdmOverallComplexity} (${res.mdmWrvu.toFixed(2)} wRVU)` },
             { label: `By Total Time (${res.timeMinutes}m)`, value: res.timeCode ?? 'n/a', note: res.timeCode ? `${res.timeWrvu.toFixed(2)} wRVU` : 'Use MDM' },
-            { label: 'Patient Type', value: patientType === 'established' ? 'Established' : 'New', note: patientType === 'established' ? '99212–99215' : '99202–99205' },
+            { label: 'Patient Type', value: patientType === 'established' ? 'Established' : 'New', note: patientType === 'established' ? '99212 to 99215' : '99202 to 99205' },
           ]}
         />
 

@@ -411,7 +411,7 @@ export function NpRangeBar(props: NpRangeBarProps) {
   if (band) {
     labels.push({
       key: 'range',
-      text: `${band.label} ${exactDollars(band.min)}–${exactDollars(band.max)}`,
+      text: `${band.label} ${exactDollars(band.min)} to ${exactDollars(band.max)}`,
       pct: pct((band.min + band.max) / 2),
       pad: 10,
     });

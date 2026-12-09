@@ -352,7 +352,7 @@ export default function TakeHomeCalculator() {
           { label: '1099 net position', value: formatUsd(result.contract.netPosition), note: `${formatUsd(result.contractEffectiveHourly)}/hr`, tone: contractAhead ? 'cautious' : undefined },
           {
             label: 'Break-even 1099 rate',
-            value: result.breakEvenHourlyRate !== null ? `${formatUsd(result.breakEvenHourlyRate)}/hr` : '—',
+            value: result.breakEvenHourlyRate !== null ? `${formatUsd(result.breakEvenHourlyRate)}/hr` : 'n/a',
             note: 'Matches W-2 net',
           },
           { label: 'Billable hours / yr', value: Math.round(result.billableHours).toLocaleString('en-US'), note: `${values.paidDaysOff} days off` },

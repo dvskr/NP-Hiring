@@ -210,7 +210,7 @@ export default function PayTransparencyCheckerClient({ states }: Props) {
 
       <NpStatTileGrid
         items={[
-          { label: `${selectedState} 25th–75th band`, value: `${formatUsd(suggestedMin)}–${formatUsd(suggestedMax)}`, tone: 'brand' },
+          { label: `${selectedState} 25th to 75th band`, value: `${formatUsd(suggestedMin)} to ${formatUsd(suggestedMax)}`, tone: 'brand' },
           ...(market?.liveMedian !== null && market?.liveMedian !== undefined
             ? [{ label: `Live median (${market.liveEmployers} emp.)`, value: formatUsd(market.liveMedian) }]
             : []),

@@ -100,8 +100,10 @@ describe('P10 a11y-cookie: colour contrast on the axe-flagged nodes', () => {
         expect(src).not.toMatch(/#94A3B8/i);
         // Every field hint renders through one element; the filing-status
         // hint that used to be pinned here was removed (owner call, 2026-10-12).
-        expect(src).toMatch(/<p id=\{hintId\} style=\{\{ fontSize: '11\.5px', color: '#64748B'/);
-        expect(contrast('#64748B', '#FFFFFF')).toBeGreaterThanOrEqual(AA);
+        // Since the Receipt and Ruler kit (2026-12-09) the hint wears the
+        // Berry muted ink, which still clears AA on white.
+        expect(src).toMatch(/<p id=\{hintId\} style=\{\{ fontSize: '11\.5px', color: '#6F6168'/);
+        expect(contrast('#6F6168', '#FFFFFF')).toBeGreaterThanOrEqual(AA);
     });
 
     it('/salary-guide: key numbers, headline figures, provenance, captions and the calculator clear AA', () => {

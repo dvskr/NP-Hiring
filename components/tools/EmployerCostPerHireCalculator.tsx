@@ -353,7 +353,7 @@ export default function EmployerCostPerHireCalculator({ phase }: EmployerCostPer
               , for a total of <strong>{formatUsd(flat.total)}</strong>.
               {ourCostPerHire !== null && ourCostPerHire > 0 && (
                 <>
-                  {' '}Any channel costing more than <strong>{formatUsd(ourCostPerHire)}</strong> per hire is the more expensive option.
+                  {' '}On your numbers, any channel costing more than <strong>{formatUsd(ourCostPerHire)}</strong> per hire is the more expensive option.
                 </>
               )}
               {ourCostPerHire === 0 && (

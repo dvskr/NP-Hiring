@@ -109,7 +109,7 @@ export default function InterviewScorecardBuilderClient() {
         <NpStatTileGrid
           items={[
             { label: 'Questions rated', value: `${summary.ratedCount} / ${summary.totalQuestions}` },
-            { label: 'Composite score', value: summary.ratedCount > 0 ? `${summary.normalizedScore100}%` : '—', tone: verdictTone },
+            { label: 'Composite score', value: summary.ratedCount > 0 ? `${summary.normalizedScore100}%` : 'Not rated', tone: verdictTone },
             { label: 'Recommendation', value: summary.recommendation },
           ]}
         />

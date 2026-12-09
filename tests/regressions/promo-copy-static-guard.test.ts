@@ -83,6 +83,11 @@ interface BothPhases {
 
 const TRUE_IN_BOTH_PHASES: readonly BothPhases[] = [
     {
+        file: 'app/resources/nurse-practitioner-job-boards/content.ts',
+        text: 'three free jobs per calendar month',
+        why: "another board's free posting (Indeed's pricing page, quoted with the day it was read): a fact about that board, which this site's promo clock does not decide",
+    },
+    {
         file: 'app/terms/page.tsx',
         why: 'legal text: it states the launch promotion and the schedule with their dates, which stay true afterwards; the page is static by design (docs/pricing-system.md section 1d)',
     },
