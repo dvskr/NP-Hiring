@@ -12,7 +12,7 @@ import { oneClickUnsubscribeUrl } from '@/lib/email/list-unsubscribe'
 import {
   emailShellV2, headerBlockV2,
   primaryButtonV2, secondaryButtonV2, spacerV2, closeContentV2,
-  unsubscribeFooterV2, bodyTextV2,
+  unsubscribeFooterV2, bodyRowV2,
   V2, SANS as SANS_V2, SERIF as SERIF_V2,
 } from '@/lib/email-templates-v2'
 import { Prisma } from '@prisma/client'
@@ -175,7 +175,7 @@ export function buildAlertHtml(
   return emailShellV2(`
       ${headerBlockV2(`${jobCount} New Job${jobCount > 1 ? 's' : ''} Match Your Alert`, '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`We found <strong>${jobCount} new position${jobCount > 1 ? 's' : ''}</strong> matching your preferences. Apply early for the best response rates.`)}
+      ${bodyRowV2(`We found <strong>${jobCount} new position${jobCount > 1 ? 's' : ''}</strong> matching your preferences. Apply early for the best response rates.`)}
       ${spacerV2(8)}
       <tr><td style="padding:0 40px;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${V2.bgCardAlt};border-radius:8px;border:1px solid ${V2.borderLight};">

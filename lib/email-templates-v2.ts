@@ -352,8 +352,19 @@ export function sectionLabelV2(text: string, color: string = V2.textMuted): stri
   return `<p style="margin:0 0 6px;font-family:${SANS};font-size:12px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:1px;">${text}</p>`;
 }
 
+/** A bare body paragraph, for use inside a cell. Between rows use bodyRowV2. */
 export function bodyTextV2(text: string): string {
   return `<p style="margin:0;font-family:${SERIF};font-size:19px;color:${V2.textBody};line-height:1.6;text-align:center;">${text}</p>`;
+}
+
+/**
+ * A body paragraph in a row of its own, for placing between rows (after
+ * headerBlockV2, spacerV2 or a card). The content area is a table, and the
+ * HTML parser lifts a bare <p> written between its rows out of the table, so
+ * it shows above the heading. tests/lib/email-sender-invariants.test.ts
+ */
+export function bodyRowV2(text: string): string {
+  return `<tr><td class="content-pad" style="padding:0 40px;">${bodyTextV2(text)}</td></tr>`;
 }
 
 export function mutedTextV2(text: string): string {

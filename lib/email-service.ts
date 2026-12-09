@@ -8,7 +8,7 @@ import { Prisma } from '@prisma/client';
 import {
   emailShellV2, headerBlockV2,
   primaryButtonV2, spacerV2, closeContentV2,
-  unsubscribeFooterV2, contactFooterV2, bodyTextV2,
+  unsubscribeFooterV2, contactFooterV2, bodyRowV2,
   sectionLabelV2, infoCardV2,
   V2, SANS as SANS_V2, SERIF as SERIF_V2,
 } from '@/lib/email-templates-v2';
@@ -484,7 +484,7 @@ export async function sendSignupWelcomeEmail(
       html = emailShellV2(`
       ${headerBlockV2('Your Employer Account Is Ready', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`Post positions, track engagement, and connect with qualified ${brand.niche.long}s, all from one dashboard.`)}
+      ${bodyRowV2(`Post positions, track engagement, and connect with qualified ${brand.niche.long}s, all from one dashboard.`)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;text-align:center;">
@@ -987,7 +987,7 @@ export async function sendExpiryWarningEmail(
     const html = emailShellV2(`
       ${headerBlockV2(`Your Listing Expires in ${daysUntilExpiry} Day${daysUntilExpiry === 1 ? '' : 's'}`, '')}
       ${spacerV2(12)}
-      ${bodyTextV2(copy.lead)}
+      ${bodyRowV2(copy.lead)}
       ${spacerV2(24)}
       <tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${statBlockV2(viewCount.toLocaleString(), 'Views', '50%')}<td width="8"></td>${statBlockV2(applyClickCount.toLocaleString(), 'Applies', '50%')}</tr></table></td></tr>
       ${spacerV2(20)}
@@ -1045,7 +1045,7 @@ export async function sendRefundConfirmationEmail(
       `
       ${headerBlockV2('Refund processed', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`We've processed a ${refundType.toLowerCase()} of <strong>${formattedAmount}</strong> for your job posting <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong>.`)}
+      ${bodyRowV2(`We've processed a ${refundType.toLowerCase()} of <strong>${formattedAmount}</strong> for your job posting <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong>.`)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -1128,7 +1128,7 @@ export async function sendPostPackPurchasedEmail(to: string, opts: PostPackPurch
     const html = emailShellV2(`
       ${headerBlockV2(`Your ${opts.posts}-Post Pack Is Ready`, '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`You have <strong>${opts.posts} job posts</strong> to use by <strong>${useBy}</strong>.`)}
+      ${bodyRowV2(`You have <strong>${opts.posts} job posts</strong> to use by <strong>${useBy}</strong>.`)}
       ${spacerV2(20)}
       ${infoCardV2(`
           ${sectionLabelV2('Every post includes', V2.teal)}
@@ -1197,7 +1197,7 @@ export function buildContactConfirmationHtml(name: string, subject: string): str
       </div>
     </td></tr>
     ${spacerV2(24)}
-    ${bodyTextV2(`Thank you for reaching out, ${escapeHtml(name)}. We will respond within <strong>one business day</strong>.`)}
+    ${bodyRowV2(`Thank you for reaching out, ${escapeHtml(name)}. We will respond within <strong>one business day</strong>.`)}
     ${spacerV2(20)}
     <tr><td style="padding:0 40px;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
@@ -1339,7 +1339,7 @@ export async function sendEmployerMessageNotification(
     const html = emailShellV2(`
       ${headerBlockV2('New Message Received', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`${greeting} an employer has reached out about a potential opportunity. Respond within 24 hours for the best results.`)}
+      ${bodyRowV2(`${greeting} an employer has reached out about a potential opportunity. Respond within 24 hours for the best results.`)}
       ${spacerV2(20)}
       <tr><td style="padding:0 40px;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
@@ -1418,7 +1418,7 @@ export async function sendCandidateInquiryNotification(
     const html = emailShellV2(`
       ${headerBlockV2('New Inquiry from a Candidate', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`${greeting} a candidate has reached out about your job posting. Review their message and respond at your convenience.`)}
+      ${bodyRowV2(`${greeting} a candidate has reached out about your job posting. Review their message and respond at your convenience.`)}
       ${spacerV2(20)}
       <tr><td style="padding:0 40px;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
@@ -1581,7 +1581,7 @@ export function buildBroadcastHtml(body: string, preheaderText: string = '', uns
   return emailShellV2(`
     ${headerBlockV2(brand.name, '')}
     ${spacerV2(12)}
-    ${bodyTextV2(body)}
+    ${bodyRowV2(body)}
     ${spacerV2(32)}
     <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
       ${primaryButtonV2(`Visit ${brand.name}`, `${BASE_URL}`)}
@@ -1928,7 +1928,7 @@ export async function sendSavedJobReminderEmail(
     const html = emailShellV2(`
       ${headerBlockV2(headline, '')}
       ${spacerV2(12)}
-      ${bodyTextV2(bodyMsg)}
+      ${bodyRowV2(bodyMsg)}
       ${spacerV2(20)}
       ${jobCardsHtml}
       ${spacerV2(28)}
@@ -1976,9 +1976,9 @@ export async function sendInactivityPurgeWarningEmail(
     const html = emailShellV2(`
       ${headerBlockV2(`Your ${brand.name} account is scheduled for deletion`, '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`We noticed you haven't used your ${brand.name} account in a while. To respect your privacy, accounts that stay inactive are automatically removed.`)}
+      ${bodyRowV2(`We noticed you haven't used your ${brand.name} account in a while. To respect your privacy, accounts that stay inactive are automatically removed.`)}
       ${spacerV2(8)}
-      ${bodyTextV2(`<strong>If you do nothing, your account and data will be deleted in ${graceDays} days.</strong> To keep it, sign in once.`)}
+      ${bodyRowV2(`<strong>If you do nothing, your account and data will be deleted in ${graceDays} days.</strong> To keep it, sign in once.`)}
       ${spacerV2(24)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
         ${primaryButtonV2('Keep my account →', `${BASE_URL}/login`)}

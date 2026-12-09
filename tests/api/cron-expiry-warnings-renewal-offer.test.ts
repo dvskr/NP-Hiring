@@ -30,6 +30,7 @@ import { prisma } from '@/lib/prisma';
 import { config } from '@/lib/config';
 import { NEW_POST_CHARGE_SELECT } from '@/lib/pricing';
 import { LADDER_PRICES } from '@/lib/pricing-copy';
+import { rowStructureFaults } from '../helpers/email-html';
 
 const sendExpiryWarningEmail = vi.fn();
 const sendAndLog = vi.fn();
@@ -182,6 +183,18 @@ describe('during the launch promo with paid posting off (production today)', () 
         expect(html).toContain('/post-job');
         const subject = (sendAndLog.mock.calls[0][0] as { subject: string }).subject;
         expect(subject).not.toMatch(/[–—]/);
+    });
+
+    it('the post-expiry email keeps its opening line in the content table, under the heading', async () => {
+        vi.setSystemTime(DURING_PROMO);
+        getPaidPostingStatus.mockReturnValue({ enabled: false, stripeConfigured: false, available: false });
+        seed([], [row('gone', { status: 'promo', expiresInDays: -1 })]);
+
+        await runCron();
+
+        const html = postExpiryHtml('gone');
+        expect(html).toContain('has expired and is no longer visible to candidates');
+        expect(rowStructureFaults(html)).toEqual([]);
     });
 
     it('with paid posting on, the renewal is offered but no saving is claimed', async () => {

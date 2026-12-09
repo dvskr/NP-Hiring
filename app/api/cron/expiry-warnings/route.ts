@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import type { EmployerJob, Job } from '@prisma/client'
 import { sendExpiryWarningEmail, sendAndLog, getOrCreateUnsubToken, escapeHtml } from '@/lib/email-service'
 import {
-  emailShellV2, headerBlockV2, bodyTextV2, primaryButtonV2,
+  emailShellV2, headerBlockV2, bodyRowV2, primaryButtonV2,
   spacerV2, closeContentV2, unsubscribeFooterV2, SANS, V2,
 } from '@/lib/email-templates-v2'
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
@@ -190,7 +190,7 @@ async function sendPostExpiryEmail(
     const html = emailShellV2(`
       ${headerBlockV2('Your Listing Has Expired', '')}
       ${spacerV2(12)}
-      ${bodyTextV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.viewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
+      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.viewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
