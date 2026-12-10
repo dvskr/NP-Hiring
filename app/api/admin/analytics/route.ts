@@ -5,6 +5,12 @@ import { ctDayBounds } from '@/lib/format-ct';
 import { parsePagingParam } from '@/app/api/admin/jobs/_lib/job-input';
 import { canonicalActiveJobWhere } from '@/lib/canonical-counts';
 import { MAILING_LIST_LEADS, NEWSLETTER_LEADS } from '@/lib/admin/broadcast-audience';
+import {
+    GOOGLE_CLICKS_DAYS,
+    googleClicksFromSnapshots,
+    jobViewsCounting,
+    type GoogleClicks,
+} from '@/lib/admin/job-views-context';
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 365;
@@ -202,6 +208,11 @@ export async function GET(request: NextRequest) {
                     viewToApply: totalViews > 0 ? +(totalApplications / totalViews * 100).toFixed(2) : 0,
                 },
             };
+
+            // What the Job Views total counts, and Search Console's clicks to
+            // read beside it (lib/admin/job-views-context.ts has the reason).
+            result.jobViewsCounting = jobViewsCounting(since);
+            result.googleClicks = await latestGoogleClicks();
         }
 
         // VIEWS BY DAY (sparkline data)
@@ -358,6 +369,26 @@ export async function GET(request: NextRequest) {
 }
 
 /* ─── Helpers ─── */
+
+/**
+ * Search Console's clicks over the newest seven final days the stored
+ * snapshots hold (app/api/cron/gsc-health-check writes one a day). They sit
+ * beside the page's own figures, so snapshots that cannot be read are logged
+ * and left out rather than failing the page.
+ */
+async function latestGoogleClicks(): Promise<GoogleClicks | null> {
+    try {
+        const rows = await prisma.gscSnapshot.findMany({
+            orderBy: { capturedOn: 'desc' },
+            take: GOOGLE_CLICKS_DAYS,
+            select: { capturedOn: true, raw: true },
+        });
+        return googleClicksFromSnapshots(rows);
+    } catch (error) {
+        console.error('[Admin Analytics] Search Console snapshots not read:', error);
+        return null;
+    }
+}
 
 /**
  * The referrer's hostname for the drill-down breakdown. A stored referrer is

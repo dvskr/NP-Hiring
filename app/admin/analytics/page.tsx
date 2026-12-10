@@ -6,6 +6,8 @@ import {
     Eye, MousePointerClick, FileCheck, TrendingUp, Activity, Users,
     BarChart3, MessageSquare, AlertTriangle, Zap, Globe,
 } from 'lucide-react';
+import type { GoogleClicks, JobViewsCounting } from '@/lib/admin/job-views-context';
+import JobViewsContext from './JobViewsContext';
 
 /* ─── Types ─── */
 interface DayPoint { date: string; count: number }
@@ -37,6 +39,10 @@ interface Summary {
 interface UserGrowthData { users: DayPoint[]; subscribers: DayPoint[] }
 interface AnalyticsData {
     summary?: Summary;
+    /** What the Job Views total counts in the period on screen. */
+    jobViewsCounting?: JobViewsCounting;
+    /** Search Console's clicks from the stored snapshots; null when none could be read. */
+    googleClicks?: GoogleClicks | null;
     sparklines?: { views: DayPoint[]; clicks: DayPoint[]; applications: DayPoint[] };
     topJobs?: TopJob[];
     userGrowth?: UserGrowthData;
@@ -210,6 +216,7 @@ export default function AnalyticsPage() {
                                 Overall: {s.conversionRates.viewToApply}% view-to-application rate
                             </span>
                         </div>
+                        <JobViewsContext counting={data.jobViewsCounting} googleClicks={data.googleClicks} />
                     </div>
 
                     {/* Platform Health + Audience */}

@@ -8,6 +8,8 @@ import {
   Briefcase, Target, TrendingUp, ArrowRight, Users, BarChart3,
   Eye, MousePointerClick, FileCheck, Zap, UserPlus, Mail, Bell, Activity,
 } from 'lucide-react';
+import type { GoogleClicks, JobViewsCounting } from '@/lib/admin/job-views-context';
+import JobViewsContext from './analytics/JobViewsContext';
 
 /* ─── Types ─── */
 interface Summary {
@@ -44,6 +46,10 @@ interface RecentSub {
 }
 interface AnalyticsData {
   summary: Summary;
+  /** What the Job Views total counts in the 30 days on screen. */
+  jobViewsCounting?: JobViewsCounting;
+  /** Search Console's clicks from the stored snapshots; null when none could be read. */
+  googleClicks?: GoogleClicks | null;
   sparklines: { views: SparklinePoint[]; clicks: SparklinePoint[]; applications: SparklinePoint[] };
   topJobs: TopJob[];
   recentActivity: { applications: RecentApp[]; newUsers: RecentUser[]; newSubscribers: RecentSub[] };
@@ -235,6 +241,7 @@ export default function AdminDashboard() {
           <FunnelStep icon={<MousePointerClick size={22} style={{ color: '#A855F7' }} />} label="Apply Clicks" value={s.totalClicks} rate={s.conversionRates.viewToClick} color="#A855F7" />
           <FunnelStep icon={<FileCheck size={22} style={{ color: '#22C55E' }} />} label="Applications" value={s.totalApplications} rate={s.conversionRates.clickToApply} color="#22C55E" isLast />
         </div>
+        <JobViewsContext counting={analytics.jobViewsCounting} googleClicks={analytics.googleClicks} />
       </div>
 
       {/* ─── Hero Stat Cards ─── */}
