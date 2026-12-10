@@ -184,7 +184,10 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // title (content/blog/how-to-evaluate-np-programs.mdx).
   '/for-programs': '2026-10-13',
   '/security': '2026-10-13',
-  '/sub-processors': '2026-09-12',
+  // 2026-12-10 (email chains removal): the Inngest entry no longer lists the
+  // weekly recommendation digest, which was removed, and describes the
+  // functions Inngest runs today; the "Last updated" line moved with it.
+  '/sub-processors': '2026-12-10',
   '/accessibility': '2026-10-13',
   // 2026-11-23 (definition guides release): the full practice tile counts
   // states only, beside a 'plus DC' label.

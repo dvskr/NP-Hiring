@@ -21,8 +21,18 @@ describe('SUB_PROCESSORS disclosure list', () => {
     expect(SUB_PROCESSORS.some((sp) => sp.name.toLowerCase().includes('upstash'))).toBe(true);
   });
 
-  it('discloses Inngest (event payloads with user IDs + emails)', () => {
+  it('discloses Inngest (event payloads and step results with user IDs and job data)', () => {
     expect(SUB_PROCESSORS.some((sp) => sp.name.toLowerCase().includes('inngest'))).toBe(true);
+  });
+
+  it('describes only what Inngest runs today: no digest, and no email address or first name', () => {
+    // The weekly recommendation digest, whose step results held a candidate's
+    // email address and first name, was removed on 2026-12-10.
+    const inngest = SUB_PROCESSORS.find((sp) => sp.name.toLowerCase().includes('inngest'));
+    expect(inngest).toBeDefined();
+    const text = `${inngest?.purpose} ${inngest?.dataShared}`;
+    expect(text).not.toMatch(/digest/i);
+    expect(text).not.toMatch(/email address|first name/i);
   });
 
   it('every entry carries the full set of disclosure fields', () => {

@@ -117,10 +117,11 @@ const AFTER_SWITCH = new Date(SWITCH.getTime() + 60 * 60 * 1000);
  */
 const CONTENT_RELEASE_DAY = '2026-10-13';
 
-/** The dated pages no release since has touched, with the copy dates they keep. */
-const UNTOUCHED_PAGE_DATES: Readonly<Record<string, string>> = {
-    '/sub-processors': '2026-09-12',
-};
+/**
+ * The dated pages no release since has touched, with the copy dates they keep.
+ * /sub-processors (2026-09-12) left this group for the email chains removal.
+ */
+const UNTOUCHED_PAGE_DATES: Readonly<Record<string, string>> = {};
 
 /**
  * The UTC day the AI apps for Claude and ChatGPT shipped, and the page whose
@@ -348,6 +349,16 @@ const ANSWER_PAGES_DAY = '2026-12-07';
 const ANSWER_PAGES_GUIDES = [NP_VS_RN, DNP_VS_NP, NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
 const ANSWER_PAGES: readonly string[] = ['/resources', ...ANSWER_PAGES_GUIDES.map((guide) => guide.path)];
 
+/**
+ * The UTC day the email chains that were not worth sending were removed, and
+ * the page whose copy that changed: /sub-processors, whose Inngest entry no
+ * longer lists the weekly recommendation digest and describes the functions
+ * Inngest runs today. The page prints the day as its "Last updated" date.
+ * Same rule: move the constant and these entries together if it ships later.
+ */
+const EMAIL_CHAINS_DAY = '2026-12-10';
+const EMAIL_CHAINS_PAGES: readonly string[] = ['/sub-processors'];
+
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
     '/pricing',
@@ -536,7 +547,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -559,11 +570,14 @@ describe('lastmod helpers', () => {
             ...RANK_AUDIT_TEMPLATES_PAGES,
             ...RANK_ONE_BUILD_PAGES,
             ...ANSWER_PAGES,
+            ...EMAIL_CHAINS_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = ANSWER_PAGES.includes(pagePath)
+            const expected = EMAIL_CHAINS_PAGES.includes(pagePath)
+                ? EMAIL_CHAINS_DAY
+                : ANSWER_PAGES.includes(pagePath)
                 ? ANSWER_PAGES_DAY
                 : RANK_AUDIT_TEMPLATES_PAGES.includes(pagePath)
                 ? RANK_AUDIT_TEMPLATES_DAY
@@ -598,6 +612,11 @@ describe('lastmod helpers', () => {
                         : UNTOUCHED_PAGE_DATES[pagePath] ?? CONTENT_RELEASE_DAY;
             expect(day, pagePath).toBe(expected);
         }
+    });
+
+    it('email chains removal: /sub-processors carries the ship day, and its "Last updated" line says the same day', () => {
+        expect(PAGE_CONTENT_DATES['/sub-processors']).toBe(EMAIL_CHAINS_DAY);
+        expect(fs.readFileSync(path.join(ROOT, 'app/sub-processors/page.tsx'), 'utf8')).toContain(`Last updated: ${EMAIL_CHAINS_DAY}</p>`);
     });
 
     it('2027 re-price: /terms carries the ship day, and its "Last updated" line says the same day', () => {

@@ -99,8 +99,8 @@ export const SUB_PROCESSORS: SubProcessor[] = [
     },
     {
         name: 'Inngest, Inc.',
-        purpose: 'Durable background job execution: embedding-refresh jobs (on profile or job update), daily recommendation generation, weekly recommendation-digest emails, and job-health recovery probes',
-        dataShared: 'Event payloads include a pseudonymous user identifier (UUID) and job identifiers/apply-link URLs. The recommendation-digest function processes candidate email address and first name within its step executions.',
+        purpose: 'Durable background job execution: embedding-refresh jobs (on profile or job update), daily recommendation generation, job-health recovery probes, payment reconciliation against Stripe, resumable admin email broadcasts, and scheduled maintenance (AI evaluation snapshots, job description enrichment, telemetry retention and cron monitoring)',
+        dataShared: 'Event payloads and the step results stored with each run include pseudonymous user identifiers (UUIDs), job identifiers, apply-link URLs and job description text, broadcast identifiers, and Stripe checkout session identifiers. Candidate embedding and recommendation steps can also return the professional profile fields used for job matching (headline, years of experience, certifications, license states, specialties and skills) and profile embeddings.',
         location: 'United States',
         transferMechanism: 'Standard Contractual Clauses (SCCs)',
         dpa: 'https://www.inngest.com/legal/dpa',
@@ -136,7 +136,7 @@ export default function SubProcessorsPage() {
                 <h1 className="lg-h1">
                     Sub-<em>processors</em>
                 </h1>
-                <p className="lg-date">Last updated: 2026-06-01</p>
+                <p className="lg-date">Last updated: 2026-12-10</p>
             </LegalHero>
 
             <div className="lg-read">
