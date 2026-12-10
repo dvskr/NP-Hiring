@@ -171,7 +171,7 @@ describe('defect 3: preferences payload validation', () => {
   it('stores a valid flat boolean object', async () => {
     vi.mocked(prisma.emailLead.findUnique).mockResolvedValue({ email: EMAIL, isSuppressed: false, suppressionReason: null } as never);
     const { POST } = await import('@/app/api/email/preferences/route');
-    const preferences = { profileNudge: false, savedJobReminder: true };
+    const preferences = { profileNudge: false };
     const res = await POST(jsonPost('https://nphiring.com/api/email/preferences', { token: TOKEN, preferences }) as never);
     expect(res.status).toBe(200);
     expect(leadUpdateData()).toEqual({ preferences });

@@ -20,7 +20,6 @@ const PAUSE_CHECK = 'isOutboundPaused()';
 const PAUSED_BEFORE_WORK: ReadonlyArray<readonly [string, string]> = [
     ['app/api/cron/send-alerts/route.ts', 'sendJobAlerts('],
     ['app/api/cron/candidate-alerts/route.ts', 'await loadActiveAlerts('],
-    ['app/api/cron/saved-job-reminder/route.ts', 'prisma.savedJob'],
     ['app/api/cron/employer-report/route.ts', 'prisma.employerJob'],
     ['app/api/cron/push-notifications/route.ts', 'prisma.job.findMany'],
     ['app/api/admin/email/send/route.ts', 'await resolveRecipients('],

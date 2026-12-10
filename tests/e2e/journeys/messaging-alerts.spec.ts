@@ -1607,7 +1607,8 @@ test.describe('email retention: unsubscribe tokens and preferences', () => {
     const jobAlerts = card('Weekly Job Alerts');
     const newsletter = card('Monthly Newsletter');
     const nudges = card('Profile Completion Nudges');
-    const reminders = card('Saved Job Reminders');
+    // The saved jobs reminder is gone, and its row with it.
+    await expect(card('Saved Job Reminders')).toHaveCount(0);
 
     await expect(jobAlerts.getByRole('button')).toHaveText('Unsubscribe');
     await expect(newsletter.getByRole('button')).toHaveText('Subscribe');
@@ -1618,17 +1619,14 @@ test.describe('email retention: unsubscribe tokens and preferences', () => {
 
     await nudges.getByRole('button', { name: 'Unsubscribe' }).click();
     await expect(page.getByText('You have been unsubscribed from profile nudge emails.')).toBeVisible();
-    await reminders.getByRole('button', { name: 'Unsubscribe' }).click();
-    await expect(page.getByText('You have been unsubscribed from saved job reminders.')).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Email Preferences' })).toBeVisible();
     await expect(newsletter.getByRole('button')).toHaveText('Unsubscribe');
     await expect(nudges.getByRole('button')).toHaveText('Subscribe');
-    await expect(reminders.getByRole('button')).toHaveText('Subscribe');
     const saved = await db.getEmailLead(seekerEmail);
     expect(saved?.newsletterOptIn).toBe(true);
-    expect(saved?.preferences).toMatchObject({ profileNudge: false, savedJobReminder: false });
+    expect(saved?.preferences).toEqual({ profileNudge: false });
 
     // Unsubscribe from all → suppressed; Subscribe → fully restored
     await page.getByRole('button', { name: 'Unsubscribe from All Emails' }).click();

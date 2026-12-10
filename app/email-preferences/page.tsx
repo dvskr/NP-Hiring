@@ -14,7 +14,6 @@ interface PreferencesData {
   newsletterOptIn: boolean;
   preferences: {
     profileNudge?: boolean;
-    savedJobReminder?: boolean;
   };
 }
 
@@ -140,14 +139,17 @@ function EmailPreferencesContent() {
     }
   };
 
-  const handleTogglePreference = async (key: 'profileNudge' | 'savedJobReminder') => {
+  const handleTogglePreference = async (key: 'profileNudge') => {
     if (!token || !preferences) return;
 
     setUpdating(true);
     setSuccessMessage(null);
 
     const newValue = !(preferences.preferences?.[key] ?? true);
-    const updated = { ...preferences.preferences, [key]: newValue };
+    // Only the keys this page shows go back: a stored row can still carry the
+    // key of the saved jobs reminder, which is gone, and the API refuses a key
+    // it does not know.
+    const updated = { [key]: newValue };
 
     try {
       const response = await fetch('/api/email/preferences', {
@@ -159,7 +161,7 @@ function EmailPreferencesContent() {
 
       if (data.success) {
         setPreferences({ ...preferences, preferences: updated });
-        const label = key === 'profileNudge' ? 'profile nudge emails' : 'saved job reminders';
+        const label = 'profile nudge emails';
         setSuccessMessage(newValue ? `You will now receive ${label}.` : `You have been unsubscribed from ${label}.`);
       } else {
         setError(data.message || 'We could not update your preferences.');
@@ -251,13 +253,6 @@ function EmailPreferencesContent() {
           on={preferences?.preferences?.profileNudge ?? true}
           disabled={updating}
           onToggle={() => handleTogglePreference('profileNudge')}
-        />
-        <PrefRow
-          id="pref-saved-reminders"
-          name="Saved Job Reminders"
-          on={preferences?.preferences?.savedJobReminder ?? true}
-          disabled={updating}
-          onToggle={() => handleTogglePreference('savedJobReminder')}
         />
       </div>
 

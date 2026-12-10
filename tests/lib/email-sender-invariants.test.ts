@@ -93,7 +93,7 @@ const candidate = (name: string) => ({
     experience: 4,
 });
 
-const savedJob = (id: string) => ({
+const sampleJob = (id: string) => ({
     id,
     title: TITLE,
     employer: 'Northfield Clinic',
@@ -147,14 +147,12 @@ const CASES: readonly Case[] = [
     })),
     { name: 'performance report with applications', produce: () => viaResend(async () => (await emailService()).sendPerformanceReportEmail(EMPLOYER, 'Northfield Clinic', [{ title: TITLE, views: 40, applyClicks: 6, applications: 2, dashboardToken: 'dash-fic' }], 'Weekly')) },
     { name: 'performance report without applications', produce: () => viaResend(async () => (await emailService()).sendPerformanceReportEmail(EMPLOYER, 'Northfield Clinic', [{ title: TITLE, views: 40, applyClicks: 6, applications: 0, dashboardToken: 'dash-fic' }], 'Monthly')) },
-    { name: 'saved job reminder, one job', produce: () => viaResend(async () => (await emailService()).sendSavedJobReminderEmail(SEEKER, 'Avery', [savedJob('fic-1')])) },
-    { name: 'saved job reminder, several jobs', produce: () => viaResend(async () => (await emailService()).sendSavedJobReminderEmail(SEEKER, null, [savedJob('fic-1'), savedJob('fic-2')])) },
     { name: 'inactive account deletion warning', produce: () => viaResend(async () => (await emailService()).sendInactivityPurgeWarningEmail(SEEKER, 30)) },
     {
         name: 'job alert digest',
         produce: async () => {
             const { buildAlertHtml } = await import('@/lib/job-alerts-service');
-            const jobs = [{ ...savedJob('fic-1'), createdAt: DURING_PROMO }, { ...savedJob('fic-2'), createdAt: DURING_PROMO }];
+            const jobs = [{ ...sampleJob('fic-1'), createdAt: DURING_PROMO }, { ...sampleJob('fic-2'), createdAt: DURING_PROMO }];
             return htmlOnly(buildAlertHtml(jobs, 'alert-tok-fic', 'Psychiatric NP in Ohio', 'https://example.test/jobs', 14));
         },
     },

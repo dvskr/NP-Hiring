@@ -1,6 +1,6 @@
 /**
- * Single source of truth for the job-card HTML used in alert + saved-job-reminder
- * emails (and the preview catalog mirroring them).
+ * Single source of truth for the job-card HTML used in job alert emails (and
+ * the preview catalog mirroring them).
  *
  * Each card has the same shape (no accent stripe on its edge):
  *   • Avatar (its colour cycles by index) + Title + Employer

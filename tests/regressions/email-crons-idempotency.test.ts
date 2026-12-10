@@ -1,6 +1,7 @@
 /**
  * Static regression guards for the email-cron idempotency fixes
- * (2026-07-18 med/low backlog wave — B68, B69, B71).
+ * (2026-07-18 med/low backlog wave — B68, B69, B71). B71's guard left with
+ * the saved jobs reminder it covered (removed 2026-12-10).
  *
  * Each reads the real source and asserts the fix is still present so a
  * future edit can't silently undo it (same pattern as
@@ -49,18 +50,6 @@ describe('B69 — send-alerts stamps lastSentAt per successful batch, not at run
     // the send loop rather than after it completes
     expect(s.indexOf('lastSentAt: now')).toBeLessThan(
       s.indexOf('Small pause between batches'),
-    );
-  });
-});
-
-describe('B71 — saved-job reminder only stamps the dedup marker after a real send', () => {
-  it('checks the EmailResult before lastSavedJobReminderAt is written', () => {
-    const s = read('app/api/cron/saved-job-reminder/route.ts');
-    expect(s).toMatch(/const result = await sendSavedJobReminderEmail/);
-    expect(s).toMatch(/if \(!result\.success\)/);
-    // the success check must come BEFORE the stamp (mirrors expiry-warnings)
-    expect(s.indexOf('!result.success')).toBeLessThan(
-      s.indexOf('lastSavedJobReminderAt: new Date()'),
     );
   });
 });

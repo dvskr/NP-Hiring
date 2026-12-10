@@ -4,9 +4,9 @@
  * With OUTBOUND_MESSAGING_PAUSED=1 each of these answers { enabled: false }
  * with the reason before it reads a single row, so a pause costs no work and
  * sends nothing: job alert digests (which bypass sendAndLog through the
- * provider's batch API), candidate alerts, saved-job reminders, the monthly
- * employer report and push notifications (not email, so sendAndLog never
- * sees them). The ordering is also pinned in source by
+ * provider's batch API), candidate alerts, the monthly employer report and
+ * push notifications (not email, so sendAndLog never sees them). The
+ * ordering is also pinned in source by
  * tests/regressions/cron-outbound-pause-static.test.ts.
  *
  * The pause is the first statement of each cron's tracked run, so it is
@@ -48,7 +48,6 @@ vi.mock('@/lib/prisma', () => {
 
 import { GET as sendAlerts } from '@/app/api/cron/send-alerts/route';
 import { GET as candidateAlerts } from '@/app/api/cron/candidate-alerts/route';
-import { GET as savedJobReminder } from '@/app/api/cron/saved-job-reminder/route';
 import { GET as employerReport } from '@/app/api/cron/employer-report/route';
 import { GET as pushNotifications } from '@/app/api/cron/push-notifications/route';
 import { OUTBOUND_PAUSED_MESSAGE } from '@/lib/outbound-kill-switch';
@@ -58,7 +57,6 @@ type CronGet = (request: NextRequest) => Promise<Response>;
 const CRONS: ReadonlyArray<readonly [string, CronGet]> = [
     ['send-alerts', sendAlerts as unknown as CronGet],
     ['candidate-alerts', candidateAlerts as unknown as CronGet],
-    ['saved-job-reminder', savedJobReminder as unknown as CronGet],
     ['employer-report', employerReport as unknown as CronGet],
     ['push-notifications', pushNotifications as unknown as CronGet],
 ];

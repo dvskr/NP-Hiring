@@ -1,7 +1,7 @@
 /**
  * The run of an automated sender cron while the emergency brake
  * (lib/outbound-kill-switch.ts) is engaged: send-alerts, candidate-alerts,
- * saved-job-reminder, employer-report and push-notifications.
+ * employer-report and push-notifications.
  *
  * Each of them used to answer the pause before withCronTracking, so a paused
  * run wrote no cron_runs row. The cron watchdog

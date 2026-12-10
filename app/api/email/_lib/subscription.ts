@@ -87,8 +87,12 @@ export async function resubscribeLead(token: string, lead: LeadSuppressionState)
 export const UNDELIVERABLE_MESSAGE =
   'We cannot resubscribe this address because earlier emails to it could not be delivered. Please contact support.';
 
-/** Known per-category opt-out keys stored in EmailLead.preferences. */
-export const PREFERENCE_KEYS = ['profileNudge', 'savedJobReminder'] as const;
+/**
+ * Known per-category opt-out keys stored in EmailLead.preferences. A stored
+ * row can still carry savedJobReminder from the saved jobs reminder, which is
+ * gone; the preferences page sends back only the keys listed here.
+ */
+export const PREFERENCE_KEYS = ['profileNudge'] as const;
 export type PreferenceKey = (typeof PREFERENCE_KEYS)[number];
 export type EmailPreferences = Partial<Record<PreferenceKey, boolean>>;
 

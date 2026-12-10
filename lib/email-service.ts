@@ -12,7 +12,6 @@ import {
   sectionLabelV2, infoCardV2,
   V2, SANS as SANS_V2, SERIF as SERIF_V2,
 } from '@/lib/email-templates-v2';
-import { renderJobCardHtml } from '@/lib/utils/render-job-card';
 // Every subject and body line that names a job prints the title as a reader
 // sees it (no feed breadcrumb, no separator dash); slugs, logs and the send
 // log keep the stored title.
@@ -187,7 +186,6 @@ export type EmailType =
   | 'application_confirmation'
   | 'status_update'
   | 'performance_report'
-  | 'saved_job_reminder'
   | 'salary_guide'
   | 'contact_confirmation'
   | 'contact_internal'
@@ -206,7 +204,7 @@ export type EmailType =
 // Marketing email types — these use the marketing sender address
 const MARKETING_EMAIL_TYPES = new Set<EmailType>([
   'welcome_alert', 'job_alert', 'salary_guide', 'broadcast',
-  'performance_report', 'saved_job_reminder',
+  'performance_report',
   'candidate_alert',
   'recommendation_digest',
   'pd_outreach',
@@ -1875,92 +1873,13 @@ export async function sendPerformanceReportEmail(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// I5. SAVED JOB REMINDER EMAIL
+// I5. SAVED JOB REMINDER EMAIL: removed
 // ═══════════════════════════════════════════════════════════════════════════════
-
-export async function sendSavedJobReminderEmail(
-  email: string,
-  firstName: string | null,
-  jobs: Array<{
-    id?: string;
-    title: string;
-    employer: string;
-    location: string;
-    slug: string;
-    minSalary?: number | null;
-    maxSalary?: number | null;
-    normalizedMinSalary?: number | null;
-    normalizedMaxSalary?: number | null;
-    mode?: string | null;
-    jobType?: string | null;
-    isFeatured?: boolean | null;
-    applyOnPlatform?: boolean | null;
-    sourceType?: string | null;
-    createdAt?: Date;
-  }>
-): Promise<EmailResult> {
-  try {
-    const name = firstName || 'there';
-    const unsubToken = await getOrCreateUnsubToken(email);
-
-    const jobCardsHtml = jobs.slice(0, 5).map((job, i) => {
-      const minK = (job.normalizedMinSalary || job.minSalary) && (job.normalizedMinSalary || job.minSalary)! > 0
-        ? Math.round((job.normalizedMinSalary || job.minSalary)! / 1000) : 0;
-      const maxK = (job.normalizedMaxSalary || job.maxSalary) && (job.normalizedMaxSalary || job.maxSalary)! > 0
-        ? Math.round((job.normalizedMaxSalary || job.maxSalary)! / 1000) : 0;
-      const salaryText = minK && maxK ? `$${minK}k to $${maxK}k` : minK ? `$${minK}k+` : maxK ? `Up to $${maxK}k` : '';
-      return renderJobCardHtml({
-        title: job.title,
-        employer: job.employer,
-        location: job.location,
-        jobType: job.jobType ?? null,
-        mode: job.mode ?? null,
-        isFeatured: job.isFeatured ?? null,
-        applyOnPlatform: job.applyOnPlatform ?? null,
-        sourceType: job.sourceType ?? null,
-        salaryText,
-        jobUrl: `${BASE_URL}/jobs/${job.slug}`,
-      }, i, i === jobs.slice(0, 5).length - 1);
-    }).join('');
-
-    const headline = jobs.length === 1 ? 'Your Saved Job Is Still Open' : `${jobs.length} Saved Jobs Still Open`;
-    const bodyMsg = jobs.length === 1
-      ? `You saved this position recently. It's still accepting applications, so apply while it's open.`
-      : `You saved <strong>${jobs.length} jobs</strong> recently. These positions are still accepting applications, so apply while they're open.`;
-
-    const html = emailShellV2(`
-      ${headerBlockV2(headline, '')}
-      ${spacerV2(12)}
-      ${bodyRowV2(bodyMsg)}
-      ${spacerV2(20)}
-      ${jobCardsHtml}
-      ${spacerV2(28)}
-      <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
-        ${primaryButtonV2('View All Saved \u2192', `${BASE_URL}/saved`)}
-      </td></tr>
-      ${spacerV2(48)}
-      ${closeContentV2()}`,
-      unsubscribeFooterV2(unsubToken),
-      jobs.length === 1 ? `The job you saved is still open.` : `${jobs.length} saved jobs are still open.`
-    );
-
-    await sendAndLog({
-      from: EMAIL_FROM,
-      to: email,
-      subject: `${jobs.length} job${jobs.length !== 1 ? 's' : ''} you saved ${jobs.length !== 1 ? 'are' : 'is'} still open. Apply now!`,
-      html,
-    }, 'saved_job_reminder', { jobCount: jobs.length }, `${BASE_URL}/unsubscribe?token=${unsubToken}`);
-
-    logger.info('Saved job reminder sent', { email, jobCount: jobs.length });
-    return { success: true };
-  } catch (error) {
-    logger.error('Error sending saved job reminder', error, { email });
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to send saved job reminder',
-    };
-  }
-}
+// The twice-weekly reminder about saved jobs was deleted with its cron on
+// 2026-12-10: it reached few people, and the same reminder on another site
+// led to no applications. Saved jobs stay. Historical EmailSend rows keep the
+// 'saved_job_reminder' string; nothing sends it, and no page renders rows by
+// type.
 
 /**
  * GDPR "your dormant account will be deleted" warning. Sent by the

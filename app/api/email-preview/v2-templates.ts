@@ -512,56 +512,6 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
       'A new candidate matching your criteria just joined.'),
   },
 
-  // 18. Saved Job Reminder
-  'saved-job-reminder': {
-    label: 'Saved Job Reminder',
-    desc: 'Sent to remind candidates about saved jobs',
-    fn: () => {
-      const badge = (text: string, bg: string, fg: string, border?: string) =>
-        `<span style="display:inline-block;padding:5px 14px;border-radius:20px;font-family:${SANS};font-size:11px;font-weight:600;letter-spacing:0.3px;background:${bg};color:${fg};${border ? 'border:1px solid ' + border + ';' : ''}">${text}</span>`;
-      return emailShellV2(`
-        ${headerBlockV2('Your Saved Job Is Still Open', '')}
-        ${spacerV2(12)}
-        ${bodyText('You saved this position recently. It is still accepting applications \u2014 do not miss your window.')}
-        ${spacerV2(20)}
-        <tr><td style="padding:0 40px;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border:1px solid #E8ECE9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-            <tr><td style="padding:20px 20px 18px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
-                <td width="48" valign="top" style="width:48px;padding-right:14px;">
-                  <div style="width:48px;height:48px;border-radius:12px;background:#DB2777;color:#fff;font-size:20px;font-weight:700;text-align:center;line-height:48px;letter-spacing:-0.5px;">M</div>
-                </td>
-                <td valign="top" style="width:auto;">
-                  <a href="${BASE_URL}/jobs" style="font-family:${SERIF};font-size:18px;font-weight:700;color:${V2.textHeading};text-decoration:none;line-height:1.3;display:block;">${displayJobTitle('Remote PMHNP \u2014 Telehealth Platform')}</a>
-                  <p style="margin:4px 0 0;font-family:${SANS};font-size:13px;font-weight:500;color:${V2.textMuted};">MindPath Health</p>
-                </td>
-              </tr></table>
-              <div style="margin-top:12px;">
-                <span style="display:inline-block;padding:6px 14px;border-radius:8px;font-family:${SANS};font-size:14px;font-weight:700;background:#FDF2F8;color:#BE185D;letter-spacing:-0.3px;">$145k&#8211;$175k</span>
-              </div>
-              <div style="border-top:1px solid #F0F3F1;margin:14px 0;"></div>
-              <table role="presentation" cellspacing="0" cellpadding="0"><tr>
-                <td style="padding-right:6px;">${badge('Remote', '#ECFDF5', '#065F46', '#A7F3D0')}</td>
-                <td style="padding-right:6px;">${badge('Full-time', '#F3F6F4', '#374151', '#E0E5E1')}</td>
-                <td>${badge('Telehealth', '#F3F6F4', '#374151', '#E0E5E1')}</td>
-              </tr></table>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:16px;"><tr>
-                <td valign="middle">&nbsp;</td>
-                <td align="right" valign="middle">
-                  ${applyButton(`${BASE_URL}/jobs`, "&#9889; Easy Apply")}
-                </td>
-              </tr></table>
-            </td></tr>
-          </table>
-        </td></tr>
-        ${spacerV2(28)}
-        ${centeredCta('View All Saved \u2192', `${BASE_URL}/saved`)}
-        ${spacerV2(48)}
-        ${closeContentV2()}`, unsubscribeFooterV2('sample'),
-        'The job you saved is still open.');
-    },
-  },
-
   // 19. Performance Report
   'performance-report': {
     label: 'Monthly Performance Report',

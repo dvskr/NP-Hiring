@@ -602,13 +602,14 @@ describe('/email-preferences in Berry Editorial (enhancement pass)', () => {
             ['Weekly Job Alerts', '!!preferences?.isSubscribed', 'handleToggleSubscription'],
             ['Monthly Newsletter', '!!preferences?.newsletterOptIn', 'handleToggleNewsletter'],
             ['Profile Completion Nudges', 'preferences?.preferences?.profileNudge ?? true', "() => handleTogglePreference('profileNudge')"],
-            ['Saved Job Reminders', 'preferences?.preferences?.savedJobReminder ?? true', "() => handleTogglePreference('savedJobReminder')"],
         ];
         for (const [name, on, toggle] of rows) {
             const wired = new RegExp(String.raw`name="${escapeRe(name)}"\s+on=\{${escapeRe(on)}\}\s+disabled=\{updating\}\s+onToggle=\{${escapeRe(toggle)}\}`);
             expect(tsx, name).toMatch(wired);
         }
-        expect(tsx.match(/<PrefRow\b/g)).toHaveLength(4);
+        // The saved jobs reminder is gone, and its row with it.
+        expect(tsx.match(/<PrefRow\b/g)).toHaveLength(3);
+        expect(tsx).not.toContain('Saved Job Reminders');
         expect(tsx).toMatch(/\{\(preferences\?\.isSubscribed \|\| preferences\?\.newsletterOptIn\) && \(\s*<div className="jl-actions">\s*<button\s+type="button"\s+onClick=\{handleToggleSubscription\}\s+disabled=\{updating\}\s+className="ja-btn ja-btn--quiet jl-btn--danger"\s*>\s*Unsubscribe from All Emails/);
         expect(tsx).toContain('<div role="status" className="ja-notice ja-notice--ok">');
         expect(tsx).toContain('<div role="alert" className="ja-notice ja-notice--error">');
