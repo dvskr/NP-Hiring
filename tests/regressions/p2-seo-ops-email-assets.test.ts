@@ -28,14 +28,15 @@
  *   hero-app-confirm          1040x560 ← illustrations/spot-applied.png          (cover)
  *   hero-status-update        1040x560 ← illustrations/clay-stat-applied.png     (cover)
  *   hero-performance          1040x560 ← illustrations/clay-stat-views.png       (cover)
- *   hero-draft-saved          1040x560 ← illustrations/spot-saved.png            (cover)
  *
  * (2026-12-07: seeker-step2-v2, seeker-step3-v2 and step-employer-post,
  * -reach and -track left public/ when the home page steps moved to
  * public/images/berry/steps. The PNGs above are what ship; those sources
  * stay in git history. 2026-12-08: step-employer-browse.webp and its ladder
  * followed when the /faq hero became a scene; a lifted copy of the drawing
- * is public/images/berry/steps/step-employer-browse.webp.)
+ * is public/images/berry/steps/step-employer-browse.webp. 2026-12-10:
+ * hero-draft-saved.png left with the Draft Saved preview, the last thing
+ * that named it; the email itself was removed earlier.)
  *
  * `contain` fills the letterbox with the artwork's own sampled corner colour
  * (materialise the extract before .stats() — see components/StateImage.tsx);
@@ -148,7 +149,8 @@ describe('P2 #24 — the whole email asset contract ships', () => {
   }
 
   it('finds the referenced asset names (guards the scan itself)', () => {
-    expect(referenced.size).toBeGreaterThanOrEqual(16);
+    // 15 since the Draft Saved preview and its art left (2026-12-10).
+    expect(referenced.size).toBeGreaterThanOrEqual(15);
     expect(referenced.has('step-build-profile.png')).toBe(true);
     expect(referenced.has('icon-emp-megaphone.png')).toBe(true);
   });

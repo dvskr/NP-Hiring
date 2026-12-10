@@ -22,10 +22,6 @@ const IMG = `${BASE_URL}/images/email`;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function hero(file: string, alt: string = brand.name): string {
-  return `<tr><td style="padding:0 40px;" bgcolor="${V2.bgCard}"><img src="${IMG}/${file}" alt="${alt}" width="520" height="280" style="width:100%;max-width:520px;height:auto;display:block;border-radius:12px;margin:0 auto;border:0;background-color:${V2.bgCard};color:${V2.teal};font-family:${SERIF};font-size:20px;font-weight:700;text-align:center;line-height:280px;" /></td></tr>`;
-}
-
 function bodyText(text: string): string {
   return `<tr><td class="content-pad" style="padding:0 40px;"><p style="margin:0;font-family:${SERIF};font-size:17px;color:${V2.textBody};line-height:1.7;text-align:center;">${text}</p></td></tr>`;
 }
@@ -74,15 +70,6 @@ function simple(iconFile: string, heading: string, body: string, cta: string, ct
     ${extra || ''}
     ${spacerV2(48)}
     ${closeContentV2()}`, unsubscribeFooterV2('sample'), preheader);
-}
-
-function card(content: string): string {
-  return `<tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${V2.bgCardAlt};border:1px solid ${V2.borderLight};border-radius:12px;overflow:hidden;">${content}</table></td></tr>`;
-}
-
-function cardRow(label: string, value: string, isLast?: boolean): string {
-  const bb = isLast ? '' : `border-bottom:1px solid ${V2.borderLight};`;
-  return `<tr><td style="padding:16px 20px;${bb}"><p style="margin:0 0 2px;font-family:${SANS};font-size:12px;color:${V2.textMuted};text-transform:uppercase;">${label}</p><p style="margin:0;font-family:${SANS};font-size:15px;color:${V2.textHeading};">${value}</p></td></tr>`;
 }
 
 // ── Template entries ─────────────────────────────────────────────────────────
@@ -249,16 +236,6 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
       ${spacerV2(48)}
       ${closeContentV2()}`, unsubscribeFooterV2('sample'),
       'Your listing expires in 3 days \u2014 renew now.'),
-  },
-
-  // 6. Draft Saved
-  'draft-saved': {
-    label: 'Draft Saved',
-    desc: 'Sent when an employer saves a job posting draft',
-    fn: () => simple('hero-draft-saved.png', 'Your Draft Is Saved',
-      'We saved your progress. Your draft is ready whenever you are \u2014 pick up right where you left off. This link expires in 30 days.',
-      'Continue Your Posting', `${BASE_URL}/post-job?resume=abc123`,
-      'Your job posting draft has been saved.'),
   },
 
   // 7. Renewal Confirmation

@@ -267,7 +267,6 @@ vi.mock('@/lib/email-service', () => {
         sendConfirmationEmail: vi.fn().mockResolvedValue({ success: true }),
         sendRenewalConfirmationEmail: vi.fn().mockResolvedValue({ success: true }),
         sendExpiryWarningEmail: vi.fn().mockResolvedValue({ success: true }),
-        sendDraftSavedEmail: vi.fn().mockResolvedValue({ success: true }),
         // 5-post pack purchase notice (2027 re-price, phase 2): the pack webhook.
         sendPostPackPurchasedEmail: vi.fn().mockResolvedValue({ success: true }),
     };

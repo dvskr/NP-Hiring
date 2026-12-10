@@ -11,6 +11,8 @@
  *   3. The program directors campaign copies: another site's send script,
  *      with its template seeder, its previews and its runbook, never run
  *      from this board. The leads table, its admin page and the widget stay.
+ *   4. The Draft Saved entry in the admin email preview, left behind when
+ *      the email itself was removed, and the art only it named.
  *
  * Production source is read with its comments blanked (tests/helpers/source.ts),
  * so a note explaining a removal does not count as a live reference.
@@ -141,5 +143,19 @@ describe('the program directors campaign copies stay gone', () => {
     it('keeps the leads admin page and the widget', () => {
         expect(exists('app/admin/pd-campaign/page.tsx')).toBe(true);
         expect(exists('app/widget/route.ts')).toBe(true);
+    });
+});
+
+describe('the Draft Saved preview stays gone', () => {
+    it('has no preview entry and no art', () => {
+        expect(Object.keys(v2Templates)).not.toContain('draft-saved');
+        expect(Object.values(v2Templates).map((entry) => entry.label)).not.toContain('Draft Saved');
+        expect(exists('public/images/email/hero-draft-saved.png')).toBe(false);
+        expect(filesMentioning('hero-draft-saved')).toEqual([]);
+    });
+
+    it('keeps the other previews', () => {
+        expect(Object.keys(v2Templates).length).toBeGreaterThan(10);
+        expect(Object.keys(v2Templates)).toContain('renewal');
     });
 });
