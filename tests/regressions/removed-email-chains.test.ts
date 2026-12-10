@@ -8,6 +8,9 @@
  *   2. The weekly recommendation digest (an Inngest function behind the
  *      ai.candidate.recommendations_email flag, with an opt-in on /settings).
  *      Recommendation generation and the dashboard panel stay.
+ *   3. The program directors campaign copies: another site's send script,
+ *      with its template seeder, its previews and its runbook, never run
+ *      from this board. The leads table, its admin page and the widget stay.
  *
  * Production source is read with its comments blanked (tests/helpers/source.ts),
  * so a note explaining a removal does not count as a live reference.
@@ -112,5 +115,31 @@ describe('the weekly recommendation digest stays gone', () => {
         expect(exists('lib/inngest/functions/recommendations.ts')).toBe(true);
         expect(readCode('app/api/inngest/route.ts')).toContain('...recommendationFunctions');
         expect(flags()).toContain('ai.candidate.recommendations');
+    });
+});
+
+describe('the program directors campaign copies stay gone', () => {
+    it('has no send script, template seeder, preview, bounce backfill or runbook', () => {
+        for (const rel of [
+            'scripts/send-pd-wave.ts',
+            'scripts/seed-pd-email-templates.ts',
+            'scripts/preview-touch2.ts',
+            'scripts/backfill-pd-bounces.ts',
+            'docs/runbooks/program-directors-campaign.md',
+        ]) {
+            expect(exists(rel), rel).toBe(false);
+        }
+    });
+
+    it('has no email type and no sender address', () => {
+        expect(filesMentioning("'pd_outreach'")).toEqual([]);
+        expect(filesMentioning('EMAIL_FROM_PD_OUTREACH')).toEqual([]);
+        const envExample = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
+        expect(envExample).not.toMatch(/^\s*EMAIL_FROM_PD_OUTREACH\s*=/m);
+    });
+
+    it('keeps the leads admin page and the widget', () => {
+        expect(exists('app/admin/pd-campaign/page.tsx')).toBe(true);
+        expect(exists('app/widget/route.ts')).toBe(true);
     });
 });

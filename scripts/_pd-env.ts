@@ -6,8 +6,8 @@
  * shortlink_clicks, the admin panel — all live in prod.
  *
  * Pass `--dev` (or set PD_ENV=dev) to point at the dev DB instead —
- * useful for testing schema changes or for `send-pd-wave --test`
- * smoke-tests where you don't want to update prod lead state.
+ * useful for testing schema changes or for a dry run that must not
+ * touch prod lead state.
  *
  *   import { loadPdEnv } from './_pd-env'
  *   loadPdEnv()  // call BEFORE any '@/lib/prisma' import

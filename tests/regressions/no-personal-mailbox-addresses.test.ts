@@ -29,7 +29,7 @@ describe('no personal mailbox address in a tracked file', () => {
 
     it('reads the whole tracked tree', () => {
         expect(files.length).toBeGreaterThan(1500);
-        expect(files).toContain('scripts/send-pd-wave.ts');
+        expect(files).toContain('scripts/check-stranded-profiles.ts');
         expect(files).toContain('docs/AUDIT_RUNBOOK.md');
     });
 

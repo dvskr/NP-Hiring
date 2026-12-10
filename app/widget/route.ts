@@ -71,7 +71,7 @@ import { categoryFilterLabel } from '@/lib/filters'
  * run inside an iframe on a third-party `.edu` host. Route Handler
  * returns a bare Response and bypasses the layout entirely.
  *
- * See docs/runbooks/program-directors-campaign.md §3 Step 5 for spec.
+ * tests/e2e/widget.spec.ts pins the behaviour.
  */
 
 const STATE_PATTERN = /^[A-Z]{2}$/

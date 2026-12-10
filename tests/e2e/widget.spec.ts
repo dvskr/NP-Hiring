@@ -4,7 +4,7 @@
  *   npx playwright test tests/e2e/widget.spec.ts
  *   npx playwright test tests/e2e/widget.spec.ts --headed --project=chromium
  *
- * Covers (mirrors docs/runbooks/program-directors-campaign.md §3 Step 5):
+ * Covers:
  *  1. /widget renders core elements (brand, heading, CTA, job cards)
  *  2. ?state=<XX> filters jobs to that state
  *  3. ?program=<name> updates the "Curated for X students" subtitle

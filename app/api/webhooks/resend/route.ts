@@ -19,7 +19,7 @@ function senderDomain(from: unknown): string | null {
 /** The domains this site mails from: the brand's, and the sender addresses this deployment sets. */
 const OWN_SENDER_DOMAINS: readonly string[] = [
   brand.domain.toLowerCase(),
-  ...[process.env.EMAIL_FROM, process.env.EMAIL_FROM_MARKETING, process.env.EMAIL_FROM_PD_OUTREACH]
+  ...[process.env.EMAIL_FROM, process.env.EMAIL_FROM_MARKETING]
     .map(senderDomain)
     .filter((domain): domain is string => domain !== null),
 ];
@@ -195,10 +195,8 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      // Mark in ProgramDirectorLead so the PD campaign script skips
-      // bounced/complained addresses on future touches. The send script
-      // already filters by emailStatus='Valid' — flipping the status
-      // here removes them from the eligible pool the next time it runs.
+      // Mark in ProgramDirectorLead so the program directors page
+      // (/admin/pd-campaign) shows a bounced or complained address.
       if (suppressionReason === 'bounce') {
         await prisma.programDirectorLead.updateMany({
           where: { email: normalizedEmail },

@@ -201,8 +201,6 @@ export default function PdCampaignClient({ leads, funnel, total }: Props) {
         </h1>
         <p style={{ margin: 0, color: '#64748B', fontSize: '14px' }}>
           Mark replies, declines, bookings, and widget installs as PDs respond.
-          The send script handles `wave1_sent` and `wave2_sent` automatically. Use
-          this page for everything downstream of that step.
         </p>
       </header>
 

@@ -14,8 +14,6 @@
  *
  * Source file is hard-coded because the APNA directory ships with a
  * leading-space-suffix oddity in the filename. See SOURCE_PATH below.
- *
- * See docs/runbooks/program-directors-campaign.md §3 Step 4 for context.
  */
 import { loadPdEnv } from './_pd-env'
 loadPdEnv()

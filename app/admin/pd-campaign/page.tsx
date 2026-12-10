@@ -2,12 +2,12 @@
  * /admin/pd-campaign
  *
  * Operational dashboard for the Program Directors campaign. Lets admin
- * mark each PD lead with their reply status without dropping into SQL.
- *
- * The send script (scripts/send-pd-wave.ts) flips outreach_status to
- * 'wave1_sent' / 'wave2_sent' automatically — this page is for the
- * everything-else state changes that the script can't observe:
+ * mark each PD lead with their reply status without dropping into SQL:
  *   - replied, declined, booked, installed, bounced, no_response
+ *
+ * The campaign's send script was removed on 2026-12-10; this board never
+ * ran it. 'wave1_sent' and 'wave2_sent' stay as labels, so a lead row that
+ * carries one still renders.
  *
  * Auth: gated by app/admin/layout.tsx's requireAdmin().
  */

@@ -19,8 +19,8 @@ import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 
 // Statuses an admin can SET via this endpoint. Notably we do NOT include
-// 'wave1_sent' / 'wave2_sent' — those are set by the send script only,
-// and overriding them via the UI would mask reality.
+// 'wave1_sent' / 'wave2_sent': they record a send, and the campaign's send
+// script was removed on 2026-12-10, so nothing sets them any more.
 const ADMIN_SETTABLE_STATUSES = [
   'not_contacted',
   'replied',

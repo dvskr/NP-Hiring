@@ -795,8 +795,8 @@ model EmployerLead {
 // Program directors at PMHNP graduate programs. Distribution-side leads —
 // distinct from EmployerLead (demand-side) because the campaign motion,
 // status state machine, and offer (free jobs widget) differ.
-// Seeded from APNA Graduate Programs Directory (2026-05). See
-// docs/runbooks/program-directors-campaign.md.
+// Seeded from APNA Graduate Programs Directory (2026-05) by
+// scripts/import-program-directors.ts.
 model ProgramDirectorLead {
   id                 String    @id @default(uuid())
   state              String

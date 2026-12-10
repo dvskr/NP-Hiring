@@ -12,22 +12,22 @@ afterEach(() => {
 
 describe('readAddressList', () => {
     it('reads a comma separated list, trimming spaces and skipping empty entries', () => {
-        const result = readAddressList('PD_WAVE_TEST_TO', { PD_WAVE_TEST_TO: ' first@clinic.example, ,second@clinic.example ' });
+        const result = readAddressList('STRANDED_PROFILE_EMAILS', { STRANDED_PROFILE_EMAILS: ' first@clinic.example, ,second@clinic.example ' });
 
         expect(result).toEqual({ ok: true, addresses: ['first@clinic.example', 'second@clinic.example'] });
     });
 
     it('stops with a message naming the variable when it is unset or blank', () => {
-        for (const env of [{}, { PD_WAVE_TEST_TO: '' }, { PD_WAVE_TEST_TO: ' , ' }]) {
-            const result = readAddressList('PD_WAVE_TEST_TO', env);
+        for (const env of [{}, { STRANDED_PROFILE_EMAILS: '' }, { STRANDED_PROFILE_EMAILS: ' , ' }]) {
+            const result = readAddressList('STRANDED_PROFILE_EMAILS', env);
 
             expect(result.ok, JSON.stringify(env)).toBe(false);
-            if (!result.ok) expect(result.message).toMatch(/^PD_WAVE_TEST_TO is not set\./);
+            if (!result.ok) expect(result.message).toMatch(/^STRANDED_PROFILE_EMAILS is not set\./);
         }
     });
 
     it('refuses an entry that is not an address, and does not echo the list', () => {
-        const result = readAddressList('PD_WAVE_TEST_TO', { PD_WAVE_TEST_TO: "first@clinic.example,<the team's test inbox>" });
+        const result = readAddressList('STRANDED_PROFILE_EMAILS', { STRANDED_PROFILE_EMAILS: 'first@clinic.example,<the account to look up>' });
 
         expect(result.ok).toBe(false);
         if (!result.ok) {

@@ -1789,7 +1789,7 @@ test.describe('admin audit coverage + list robustness (local only)', () => {
     const badId = await api.patch('/api/admin/pd-campaign', { data: { id: 'not-a-uuid', status: 'replied' }, headers: ipHeaders() });
     expect(badId.status()).toBe(400);
     const sentStatus = await api.patch('/api/admin/pd-campaign', { data: { id: PLACEHOLDER_ID, status: 'wave1_sent' }, headers: ipHeaders() });
-    expect(sentStatus.status(), 'wave1_sent is set by the send script only').toBe(400);
+    expect(sentStatus.status(), 'wave1_sent is a status an admin never sets').toBe(400);
     const installedNoUrl = await api.patch('/api/admin/pd-campaign', { data: { id: PLACEHOLDER_ID, status: 'installed' }, headers: ipHeaders() });
     expect(installedNoUrl.status()).toBe(400);
   });
