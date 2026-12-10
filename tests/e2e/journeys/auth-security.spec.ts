@@ -581,7 +581,6 @@ const ANON_ROUTES: AnonRoute[] = [
   { method: 'post', path: '/api/upload', data: {} },
   { method: 'get', path: '/api/autofill/usage' },
   { method: 'post', path: '/api/autofill/generate-answer', data: {} },
-  { method: 'get', path: '/api/user/email-preferences/ai-digest' },
   { method: 'get', path: '/api/admin/users' },
   { method: 'get', path: '/api/admin/jobs' },
   { method: 'get', path: '/api/admin/analytics' },

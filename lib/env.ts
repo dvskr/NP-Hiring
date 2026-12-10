@@ -57,7 +57,7 @@ const envSchema = z.object({
     CRON_SECRET: z.string().min(16, 'CRON_SECRET must be at least 16 characters'),
 
     // Inngest (optional — but the FP-recovery loop, embeddings refresh,
-    // recommendation digests, payment reconciliation, broadcast sends, and
+    // daily recommendations, payment reconciliation, broadcast sends, and
     // the cron watchdog ALL silently stop when these are unset in
     // production; validateEnvironmentAtStartup warns loudly about that).
     INNGEST_EVENT_KEY: z.string().optional(),
@@ -223,10 +223,10 @@ export function validateEnvironmentAtStartup(): EnvStartupReport {
             warnings.push('RESEND_WEBHOOK_SECRET is unset — the Resend webhook returns 500 and bounce/complaint suppression is dead');
         }
         // B108: Inngest events silently drop without these — FP-recovery,
-        // embeddings, recommendation digests, payment reconciliation, and
+        // embeddings, daily recommendations, payment reconciliation, and
         // the cron watchdog all die with no signal.
         if (!process.env.INNGEST_EVENT_KEY) {
-            warnings.push('INNGEST_EVENT_KEY is unset — inngest.send() events are dropped (FP-recovery, embeddings, digests, payment reconciliation)');
+            warnings.push('INNGEST_EVENT_KEY is unset — inngest.send() events are dropped (FP-recovery, embeddings, payment reconciliation)');
         }
         if (!process.env.INNGEST_SIGNING_KEY) {
             warnings.push('INNGEST_SIGNING_KEY is unset — Inngest cannot invoke scheduled/durable functions on this deployment');

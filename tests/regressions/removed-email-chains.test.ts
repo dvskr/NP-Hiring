@@ -5,6 +5,9 @@
  *
  *   1. The saved jobs reminder (the daily batch ran it on Wednesdays and
  *      Saturdays). Saved jobs themselves stay.
+ *   2. The weekly recommendation digest (an Inngest function behind the
+ *      ai.candidate.recommendations_email flag, with an opt-in on /settings).
+ *      Recommendation generation and the dashboard panel stay.
  *
  * Production source is read with its comments blanked (tests/helpers/source.ts),
  * so a note explaining a removal does not count as a live reference.
@@ -15,6 +18,7 @@ import * as path from 'node:path';
 import { CRON_BATCHES, CRON_ENTRIES } from '@/config/cron-schedule';
 import { v2Templates } from '@/app/api/email-preview/v2-templates';
 import { PREFERENCE_KEYS, parsePreferences } from '@/app/api/email/_lib/subscription';
+import { listFlags } from '@/lib/ai/feature-flags';
 import { readCode, sourceFilesUnder } from '../helpers/source';
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -36,10 +40,20 @@ function vercelCronPaths(): string[] {
 
 const PRODUCTION_ROOTS = ['app', 'components', 'lib', 'config'];
 
+/** Each production file with its comments blanked, read once for every check below. */
+let productionCode: ReadonlyArray<readonly [string, string]> | null = null;
+
 /** Production files whose code (comments blanked) contains the text. */
 function filesMentioning(text: string): string[] {
-    return sourceFilesUnder(PRODUCTION_ROOTS).filter((file) => readCode(file).includes(text));
+    productionCode ??= sourceFilesUnder(PRODUCTION_ROOTS).map((file) => [file, readCode(file)] as const);
+    return productionCode.filter(([, code]) => code.includes(text)).map(([file]) => file);
 }
+
+describe('the scan these checks use', () => {
+    it('reads the production tree and sees live code', () => {
+        expect(filesMentioning('export async function sendAndLog(')).toEqual(['lib/email-service.ts']);
+    });
+});
 
 describe('the saved jobs reminder stays gone', () => {
     it('has no schedule, in config/cron-schedule.ts or in vercel.json', () => {
@@ -67,5 +81,36 @@ describe('the saved jobs reminder stays gone', () => {
     it('keeps saved jobs themselves', () => {
         expect(exists('app/api/saved-jobs/route.ts')).toBe(true);
         expect(exists('app/saved/page.tsx')).toBe(true);
+    });
+});
+
+describe('the weekly recommendation digest stays gone', () => {
+    const flags = (): string[] => listFlags().map((entry) => entry.flag);
+
+    it('has no function, template, opt-in route or settings toggle', () => {
+        for (const rel of [
+            'lib/inngest/functions/recommendation-digest.ts',
+            'lib/email/recommendation-digest-template.ts',
+            'app/api/user/email-preferences/ai-digest/route.ts',
+            'components/settings/AIRecommendationsToggle.tsx',
+        ]) {
+            expect(exists(rel), rel).toBe(false);
+        }
+        expect(filesMentioning('functions/recommendation-digest')).toEqual([]);
+        expect(filesMentioning('recommendation-digest-template')).toEqual([]);
+        expect(filesMentioning('email-preferences/ai-digest')).toEqual([]);
+        expect(filesMentioning('AIRecommendationsToggle')).toEqual([]);
+    });
+
+    it('has no flag and no email type', () => {
+        expect(flags()).not.toContain('ai.candidate.recommendations_email');
+        expect(filesMentioning('recommendations_email')).toEqual([]);
+        expect(filesMentioning("'recommendation_digest'")).toEqual([]);
+    });
+
+    it('keeps recommendation generation and its flag', () => {
+        expect(exists('lib/inngest/functions/recommendations.ts')).toBe(true);
+        expect(readCode('app/api/inngest/route.ts')).toContain('...recommendationFunctions');
+        expect(flags()).toContain('ai.candidate.recommendations');
     });
 });

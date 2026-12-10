@@ -24,7 +24,6 @@ import WorkExperienceSection from '@/components/settings/WorkExperienceSection'
 import ScreeningAnswersSection from '@/components/settings/ScreeningAnswersSection'
 import OpenEndedResponsesSection from '@/components/settings/OpenEndedResponsesSection'
 import NewsletterPreference from '@/components/settings/NewsletterPreference'
-import AIRecommendationsToggle from '@/components/settings/AIRecommendationsToggle'
 import ConnectedAppsSection from '@/components/settings/ConnectedAppsSection'
 
 import ReferencesSection from '@/components/settings/ReferencesSection'
@@ -1631,7 +1630,6 @@ function SettingsPageInner() {
               Email Preferences
             </h3>
             <NewsletterPreference email={profile.email} />
-            {profile.role !== 'employer' && <AIRecommendationsToggle />}
           </div>
 
           {/* Any account can connect an assistant (applying is open to every role, on the website too), so any account can see and remove its connections. */}

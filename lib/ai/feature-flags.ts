@@ -28,7 +28,6 @@ export type AiFeatureFlag =
     | 'ai.search.semantic'
     | 'ai.search.match_badge'
     | 'ai.candidate.recommendations'
-    | 'ai.candidate.recommendations_email'
     | 'ai.employer.talent_search'
     // Phase 2.
     | 'ai.candidate.application_coach'
@@ -62,7 +61,6 @@ const FLAG_REGISTRY: Record<AiFeatureFlag, FlagDefault> = {
     'ai.search.semantic':                 { default: false, description: 'Semantic (vector) job search on /jobs' },
     'ai.search.match_badge':              { default: false, description: 'Show "% match" badge on job cards' },
     'ai.candidate.recommendations':       { default: false, description: 'Personalized "For you" recommendations on candidate dashboard' },
-    'ai.candidate.recommendations_email': { default: false, description: 'Weekly recommendation digest email (opt-in)' },
     'ai.employer.talent_search':          { default: false, description: 'Vector talent search in employer dashboard' },
     'ai.candidate.application_coach':     { default: false, description: 'Pre-submit feedback on applications' },
     // Audit F31: the extension's generate-cover-letter route now honors this

@@ -191,7 +191,6 @@ export type EmailType =
   | 'contact_internal'
   | 'employer_outreach'
   | 'auth_confirm'
-  | 'recommendation_digest'
   | 'account_purge_warning'
   | 'pd_outreach'
   // 5-post pack bought (Stripe webhook, app/api/webhooks/stripe/post-pack-checkout.ts).
@@ -206,7 +205,6 @@ const MARKETING_EMAIL_TYPES = new Set<EmailType>([
   'welcome_alert', 'job_alert', 'salary_guide', 'broadcast',
   'performance_report',
   'candidate_alert',
-  'recommendation_digest',
   'pd_outreach',
 ]);
 

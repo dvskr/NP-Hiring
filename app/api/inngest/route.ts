@@ -15,7 +15,6 @@ import { fpRecoveryFunctions } from '@/lib/inngest/functions/fp-recovery';
 import { evalDriftFunctions } from '@/lib/inngest/functions/eval-drift';
 import { embeddingFunctions } from '@/lib/inngest/functions/embeddings';
 import { recommendationFunctions } from '@/lib/inngest/functions/recommendations';
-import { recommendationDigestFunctions } from '@/lib/inngest/functions/recommendation-digest';
 import { paymentReconciliationFunctions } from '@/lib/inngest/functions/payment-reconciliation';
 import { broadcastFunctions } from '@/lib/inngest/functions/broadcast-send';
 import { enrichThinJdsFunctions } from '@/lib/inngest/functions/enrich-thin-jds';
@@ -29,7 +28,6 @@ export const { GET, POST, PUT } = serve({
         ...evalDriftFunctions,
         ...embeddingFunctions,
         ...recommendationFunctions,
-        ...recommendationDigestFunctions,
         ...paymentReconciliationFunctions,
         ...broadcastFunctions,
         ...enrichThinJdsFunctions,

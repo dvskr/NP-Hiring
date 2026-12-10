@@ -7,8 +7,10 @@
  *   - push cron notification title
  *   - public/push-sw.js fallback title/body (static asset — hardcodes the
  *     CURRENT brand, tracked by the ratchets for future forks)
- *   - weekly recommendation digest email header
  *   - OG image fallback text + default company param
+ *
+ * (The weekly recommendation digest email was on this list until it was
+ * removed on 2026-12-10.)
  *
  * The scan is case-sensitive on "PMHNP": internal cookie names such as
  * `pmhnp_consent_region` are lowercase functional identifiers, not
@@ -17,8 +19,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { brand } from '@/config/brand';
-import { buildRecommendationDigestHtml } from '@/lib/email/recommendation-digest-template';
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -27,9 +27,6 @@ const SURFACES = [
   'middleware.ts',
   'public/push-sw.js',
   'app/api/cron/push-notifications/route.ts',
-  'lib/inngest/functions/recommendation-digest.ts',
-  // The digest's HTML moved here when it went onto the shared shell (4482433).
-  'lib/email/recommendation-digest-template.ts',
   'app/api/og/route.tsx',
 ];
 
@@ -51,13 +48,6 @@ describe('F2 — no donor-brand copy on shell surfaces', () => {
   it('push cron titles the notification with the brand niche token', () => {
     const src = read('app/api/cron/push-notifications/route.ts');
     expect(src).toContain('New ${brand.niche.short} Job');
-  });
-
-  it('weekly digest header uses brand.name', () => {
-    // Read the mail itself: the header comes from the shared shell now.
-    const html = buildRecommendationDigestHtml({ firstName: null, jobs: [], unsubscribeToken: null, baseUrl: 'https://fixture.invalid' });
-    expect(html).toContain(brand.name);
-    expect(html).not.toMatch(/PMHNP/);
   });
 
   it('OG route falls back to brand.name (default company + logo fallback)', () => {

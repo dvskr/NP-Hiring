@@ -66,7 +66,6 @@ import JobCard from '@/components/JobCard';
 import type { Job } from '@/lib/types';
 import { confirmLoginHref } from '@/app/auth/confirm/confirm-state';
 import { renderJobCardHtml, type JobCardData } from '@/lib/utils/render-job-card';
-import { buildRecommendationDigestHtml } from '@/lib/email/recommendation-digest-template';
 import HowItWorksSidebar from '@/components/dashboard/HowItWorksSidebar';
 
 const ROOT = process.cwd();
@@ -142,7 +141,6 @@ describe('no surface labels an external job "Direct Apply"', () => {
     'app/widget/route.ts',
     'lib/utils/render-job-card.ts',
     'app/api/email-preview/v2-templates.ts',
-    'lib/inngest/functions/recommendation-digest.ts',
     'components/dashboard/HowItWorksSidebar.tsx',
     'app/for-job-seekers/page.tsx',
     'app/companies/page.tsx',
@@ -154,21 +152,6 @@ describe('no surface labels an external job "Direct Apply"', () => {
 
   it('the widget labels a non Easy Apply row "Apply on employer site" and keeps its class', () => {
     expect(read('app/widget/route.ts')).toContain('<span class="pd-btn pd-btn--direct">Apply on employer site</span>');
-  });
-
-  it('the digest badge for the direct_apply tier reads "Apply on employer site"', () => {
-    // The digest renders the shared email job card now (4482433), so read the mail.
-    const html = buildRecommendationDigestHtml({
-      firstName: null,
-      jobs: [{
-        id: 'job-1', title: 'Nurse Practitioner', slug: 'np-austin-tx-1', employer: 'Acme Health',
-        location: 'Austin', state: 'TX', isRemote: false, displaySalary: null, tier: 'direct_apply',
-      }],
-      unsubscribeToken: null,
-      baseUrl: 'https://fixture.invalid',
-    });
-    expect(html).toContain('Apply on employer site');
-    expect(html).not.toContain('Direct Apply');
   });
 
   it('the preview catalog labels the employer sample the same way', () => {

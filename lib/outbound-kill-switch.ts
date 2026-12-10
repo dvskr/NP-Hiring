@@ -2,9 +2,9 @@
  * Emergency stop for automated outbound messaging.
  *
  * The automated senders (job alert digests, candidate alerts, the monthly
- * employer report, push notifications, the weekly recommendation digest and
- * admin broadcasts) run by default: there is no
- * variable to set to turn them on and no per-feature switch to remember. What
+ * employer report, push notifications and admin broadcasts) run by default:
+ * there is no variable to set to turn them on and no per-feature switch to
+ * remember. What
  * remains is a single brake for the one case that matters, a defect found
  * while a cron is messaging real people. Setting OUTBOUND_MESSAGING_PAUSED=1
  * in the hosting environment stops every automated send from the next

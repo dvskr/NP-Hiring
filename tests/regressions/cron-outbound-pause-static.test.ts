@@ -24,7 +24,6 @@ const PAUSED_BEFORE_WORK: ReadonlyArray<readonly [string, string]> = [
     ['app/api/cron/push-notifications/route.ts', 'prisma.job.findMany'],
     ['app/api/admin/email/send/route.ts', 'await resolveRecipients('],
     ['app/api/admin/email/resume/route.ts', 'await resumeBroadcast('],
-    ['lib/inngest/functions/recommendation-digest.ts', "'list-eligible-candidates'"],
     ['lib/inngest/functions/broadcast-send.ts', "'mark-sending'"],
 ];
 

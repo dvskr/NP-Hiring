@@ -1,8 +1,8 @@
 /**
  * Stored recommendation batches can predate a listing's mark as a free copy
  * of a live paid post (lib/paid-post-twins.ts). The listings hide the copy
- * and its URL redirects, so the candidate dashboard's AI panel, its
- * rule-based fallback and the weekly digest email skip it too.
+ * and its URL redirects, so the candidate dashboard's AI panel and its
+ * rule-based fallback skip it too.
  *
  * The where clauses run for real against fixture rows
  * (tests/helpers/fake-prisma-where.ts). Every name is fictional.
@@ -19,9 +19,8 @@ const { db, mocks } = vi.hoisted(() => ({
     emailLead: { findUnique: vi.fn() },
     employerMessage: { count: vi.fn() },
     profileView: { count: vi.fn() },
-    $queryRawUnsafe: vi.fn(),
   },
-  mocks: { sendAndLog: vi.fn(), aiEnabled: vi.fn() },
+  mocks: { aiEnabled: vi.fn() },
 }));
 
 vi.mock('@/lib/prisma', () => ({ prisma: db }));
@@ -32,23 +31,9 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 vi.mock('@/lib/ai/feature-flags', () => ({ isAiFeatureEnabled: mocks.aiEnabled }));
-// Hands back the handler, so the weekly digest can run with a pass-through step.
-vi.mock('@/lib/inngest/client', () => ({
-  inngest: {
-    createFunction: (config: unknown, handler: unknown) => ({ config, handler }),
-    send: vi.fn(async () => undefined),
-  },
-}));
-vi.mock('@/lib/email-service', () => ({ sendAndLog: mocks.sendAndLog }));
-vi.mock('@/lib/outbound-kill-switch', () => ({ isOutboundPaused: () => false }));
-vi.mock('@/lib/env', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/env')>()),
-  getBaseUrl: () => 'https://board.example',
-}));
 
 import { fakeModel, type FakeTables, type Row } from '../helpers/fake-prisma-where';
 import { GET as dashboardGET } from '@/app/api/dashboard/route';
-import { recommendationDigestWeekly } from '@/lib/inngest/functions/recommendation-digest';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LATER = new Date(Date.now() + 30 * DAY_MS);
@@ -118,7 +103,6 @@ beforeEach(() => {
   db.jobAlert.count.mockResolvedValue(0);
   db.emailLead.findUnique.mockResolvedValue(null);
   mocks.aiEnabled.mockResolvedValue(true);
-  mocks.sendAndLog.mockResolvedValue({ success: true });
 });
 
 async function recommendedIds(): Promise<string[]> {
@@ -138,21 +122,5 @@ describe('stored recommendation batches skip a copy marked after they were writt
     const ids = await recommendedIds();
     expect(ids).not.toContain(COPY);
     expect(ids).toEqual(expect.arrayContaining([PAID, LIVE]));
-  });
-
-  it('the weekly digest email', async () => {
-    db.$queryRawUnsafe.mockResolvedValue([
-      { supabase_id: 'cand-1', email: 'person@example.test', first_name: 'Avery', unsubscribe_token: 'tok-fic' },
-    ]);
-    const digest = recommendationDigestWeekly as unknown as {
-      handler: (input: { step: { run: (id: string, fn: () => unknown) => unknown } }) => Promise<{ sent: number }>;
-    };
-    const result = await digest.handler({ step: { run: async (_id, fn) => fn() } });
-
-    expect(result.sent).toBe(1);
-    const [email, , meta] = mocks.sendAndLog.mock.calls[0] as [{ html: string }, string, { recIds: string[] }];
-    expect(email.html).toContain(LIVE);
-    expect(email.html).not.toContain(COPY);
-    expect(meta.recIds).toEqual(['rec-cand-1-3333']);
   });
 });

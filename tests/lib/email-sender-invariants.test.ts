@@ -157,14 +157,6 @@ const CASES: readonly Case[] = [
         },
     },
     {
-        name: 'weekly recommendation digest',
-        produce: async () => {
-            const { buildRecommendationDigestHtml, recommendationDigestHeadline } = await import('@/lib/email/recommendation-digest-template');
-            const job = { id: 'fic-1', title: TITLE, slug: 'psychiatric-nurse-practitioner-fic-1', employer: 'Northfield Clinic', location: 'Columbus', state: 'OH', isRemote: false, displaySalary: '$120k to $140k', tier: 'easy_apply' as const };
-            return { subject: recommendationDigestHeadline(1), html: buildRecommendationDigestHtml({ firstName: 'Avery', jobs: [job], unsubscribeToken: 'tok-fic', baseUrl: 'https://example.test' }) };
-        },
-    },
-    {
         name: 'guide delivery, one guide',
         produce: async () => (await import('@/lib/guides/email')).guidePurchaseEmailContent(guidePurchase({})),
     },

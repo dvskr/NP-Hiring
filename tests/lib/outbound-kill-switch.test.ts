@@ -30,7 +30,7 @@ import type { EmailType } from '@/lib/email-service';
 const RECIPIENT = 'reader@example.com';
 const PAUSED_TYPES: EmailType[] = [
     'broadcast', 'job_alert', 'candidate_alert',
-    'performance_report', 'recommendation_digest', 'pd_outreach',
+    'performance_report', 'pd_outreach',
 ];
 const NEVER_PAUSED_TYPES: EmailType[] = [
     // A person asked for these and is waiting on them.
