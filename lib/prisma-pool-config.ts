@@ -2,7 +2,7 @@
  * pg Pool sizing for lib/prisma.ts (P10 platform-routing-db #1).
  *
  * The pool used to be hard-coded to `max: 2` with a 10 s connect timeout
- * (the serverless default is 3 since 2026-11-23, see SERVERLESS_POOL_MAX).
+ * (the serverless default is 5 since 2026-12-11, see SERVERLESS_POOL_MAX).
  * That size was chosen for Vercel serverless, where every function instance
  * owns its own Pool and a crawl burst can spin up 50 to 100 instances (with
  * max=10 that produced 500 to 1000 client connections to PgBouncer and
@@ -34,13 +34,17 @@ export interface PoolSizing {
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-// 3 since 2026-11-23 (was 2). With two slots, the job page's parallel reads
-// queued behind each other in a crawler burst and Sentry logged pool connect
-// timeouts on GET /jobs/[slug]. The ceiling to watch is the Supabase pooler's
-// client cap: instances x max must stay under it, and the edge firewall and
-// the job page's daily caches keep the instance count down. Override with
-// DATABASE_POOL_MAX without a code change.
-export const SERVERLESS_POOL_MAX = 3;
+// 5 since 2026-12-11 (was 3 from 2026-11-23, and 2 before that). Under Fluid
+// compute one instance serves many requests at once and they all share its
+// pool, and the listing facts read alone (a count, up to 2000 rows and the pay
+// benchmark, side by side) used all 3 slots: every other read on the instance,
+// background cache refreshes included, queued for a slot, and some waited long
+// enough to fail with "timeout exceeded when trying to connect". The database
+// is now the Supabase Small compute size, whose pooler allows about 400
+// clients: instances x max must stay under it, and EMAXCONN is the error to
+// watch. The edge firewall and the job page's daily caches keep the instance
+// count down. Override with DATABASE_POOL_MAX without a code change.
+export const SERVERLESS_POOL_MAX = 5;
 export const LONG_LIVED_POOL_MAX = 10;
 export const POOL_MAX_CEILING = 50;
 

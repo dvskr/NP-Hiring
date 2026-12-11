@@ -16,7 +16,7 @@ vi.mock('next/cache', () => ({
     },
 }));
 
-import { isDataCacheUnavailable, sharedCachedRead } from '@/lib/data-cache';
+import { isDataCacheUnavailable, jitteredRevalidateSeconds, sharedCachedRead } from '@/lib/data-cache';
 
 const missingCache = () => new Error('Invariant: incrementalCache missing in unstable_cache async function read(){}');
 
@@ -26,11 +26,27 @@ beforeEach(() => {
 });
 
 describe('sharedCachedRead', () => {
-    it('registers the read with its key parts and window', async () => {
+    it('registers the read with its key parts and the window of the entry it reads', async () => {
         const read = vi.fn(async (state: string) => `${state}:1`);
         const cached = sharedCachedRead(read, ['top-states'], 3600);
         expect(await cached('Texas')).toBe('Texas:1');
-        expect(cache.calls).toEqual([{ keyParts: ['top-states'], options: { revalidate: 3600 } }]);
+        expect(cache.calls).toEqual([
+            { keyParts: ['top-states'], options: { revalidate: jitteredRevalidateSeconds(3600, ['top-states'], ['Texas']) } },
+        ]);
+    });
+
+    it('gives each argument list its own window, never shorter than the read\'s', async () => {
+        const cached = sharedCachedRead(vi.fn(async (state: string) => state), ['top-states'], 3600);
+        const states = ['Texas', 'Ohio', 'Iowa', 'Utah', 'Maine', 'Idaho'];
+        for (const state of states) await cached(state);
+        const windows = cache.calls.map((call) => call.options.revalidate as number);
+        expect(windows).toEqual(states.map((state) => jitteredRevalidateSeconds(3600, ['top-states'], [state])));
+        for (const window of windows) {
+            expect(window).toBeGreaterThanOrEqual(3600);
+            expect(window).toBeLessThanOrEqual(4320);
+        }
+        expect(new Set(windows).size).toBeGreaterThan(1);
+        expect(cache.calls.every((call) => call.keyParts.join() === 'top-states')).toBe(true);
     });
 
     it('returns what the data cache returns without reading again', async () => {
@@ -140,6 +156,62 @@ describe('with no data cache in production', () => {
         await sharedCachedRead(async () => 1, ['quiet'], 60)();
         expect(warn).not.toHaveBeenCalled();
         warn.mockRestore();
+    });
+});
+
+describe('jitteredRevalidateSeconds: entries written together do not expire together', () => {
+    const STATE_SLUGS = [
+        'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida', 'georgia',
+        'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland',
+        'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska', 'nevada', 'new-hampshire', 'new-jersey',
+        'new-mexico', 'new-york', 'north-carolina', 'north-dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania', 'rhode-island', 'south-carolina',
+        'south-dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington', 'west-virginia', 'wisconsin', 'wyoming',
+    ];
+
+    it('gives a key the same window on every call and in a freshly loaded copy of the module (another instance)', async () => {
+        const window = jitteredRevalidateSeconds(3600, ['listing-facts', 'v1'], ['state:ohio']);
+        expect(jitteredRevalidateSeconds(3600, ['listing-facts', 'v1'], ['state:ohio'])).toBe(window);
+        vi.resetModules();
+        const another = await import('@/lib/data-cache');
+        expect(another.jitteredRevalidateSeconds(3600, ['listing-facts', 'v1'], ['state:ohio'])).toBe(window);
+    });
+
+    it('takes nothing from a clock, a seed or the instance: a known key has a known window, deploy after deploy', () => {
+        expect(jitteredRevalidateSeconds(3600, ['listing-facts', 'v1'], ['state:texas'])).toBe(3619);
+        expect(jitteredRevalidateSeconds(3600, ['top-states'], ['Texas'])).toBe(3735);
+    });
+
+    it('stays between the read\'s window and a fifth over it, in whole seconds', () => {
+        for (const base of [5, 6, 59, 60, 300, 900, 3600, 86_400]) {
+            for (const slug of STATE_SLUGS) {
+                for (const args of [[`state:${slug}`], [slug, 'best', 1, 25], []]) {
+                    const window = jitteredRevalidateSeconds(base, ['some-read', 'v1'], args);
+                    expect(Number.isInteger(window), `${base} ${slug}`).toBe(true);
+                    expect(window, `${base} ${slug}`).toBeGreaterThanOrEqual(base);
+                    expect(window * 5, `${base} ${slug}`).toBeLessThanOrEqual(base * 6);
+                }
+            }
+        }
+    });
+
+    it('leaves a window with no whole second to spare (under five seconds) as it is', () => {
+        for (const base of [1, 2, 3, 4]) {
+            for (const slug of STATE_SLUGS) expect(jitteredRevalidateSeconds(base, ['some-read', 'v1'], [slug])).toBe(base);
+        }
+    });
+
+    it('spreads the scopes of one read across the whole allowance', () => {
+        const offsets = STATE_SLUGS.map((slug) => jitteredRevalidateSeconds(3600, ['listing-facts', 'v1'], [`state:${slug}`]) - 3600);
+        expect(new Set(offsets).size).toBeGreaterThanOrEqual(45);
+        // Each quarter of the 720 seconds holds several of the fifty.
+        const quarters = [0, 1, 2, 3].map((quarter) => offsets.filter((offset) => Math.min(3, Math.floor(offset / 180)) === quarter).length);
+        for (const filled of quarters) expect(filled).toBeGreaterThanOrEqual(5);
+    });
+
+    it('gives two reads of the same arguments different windows when their key parts differ', () => {
+        const windows = ['listing-facts', 'listing-rows', 'landing-job-count', 'state-salary-rows'].map((name) =>
+            jitteredRevalidateSeconds(3600, [name, 'v1'], ['state:texas']));
+        expect(new Set(windows).size).toBe(windows.length);
     });
 });
 

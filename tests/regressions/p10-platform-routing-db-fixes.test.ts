@@ -58,6 +58,11 @@ describe('#1 pg pool sizing is runtime-aware', () => {
         const sizing = resolvePoolSizing({ VERCEL: '1' });
         expect(sizing.runtime).toBe('serverless');
         expect(sizing.max).toBe(SERVERLESS_POOL_MAX);
+        // Five since 2026-12-11: under Fluid compute one instance's requests
+        // share its pool, and the listing facts read alone took all three
+        // slots. Instances x max must stay under the Supabase pooler's
+        // client cap, so a raise here is a decision, not a tweak.
+        expect(sizing.max).toBe(5);
         expect(sizing.connectionTimeoutMillis).toBe(SERVERLESS_CONNECT_TIMEOUT_MS);
         expect(sizing.allowExitOnIdle).toBe(true);
         expect(resolvePoolSizing({ AWS_LAMBDA_FUNCTION_NAME: 'fn' }).max).toBe(SERVERLESS_POOL_MAX);
