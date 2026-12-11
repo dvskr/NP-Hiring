@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { sanitizeContactForm } from '@/lib/sanitize';
+import { contactMessageShortfall, contactMessageTooShortError } from '@/lib/contact-form-rules';
 import { logger } from '@/lib/logger';
 import {
   buildContactConfirmationHtml,
@@ -60,6 +61,15 @@ export async function POST(request: NextRequest) {
     if (!emailRegex.test(trimmedEmail)) {
       return NextResponse.json(
         { success: false, error: 'Please provide a valid email address.' },
+        { status: 400 }
+      );
+    }
+
+    // The same 30-character floor the form applies, for requests that skip it.
+    const messageShortfall = contactMessageShortfall(trimmedMessage);
+    if (messageShortfall > 0) {
+      return NextResponse.json(
+        { success: false, error: contactMessageTooShortError(messageShortfall) },
         { status: 400 }
       );
     }
