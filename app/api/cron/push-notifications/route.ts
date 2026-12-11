@@ -12,7 +12,7 @@ import { outboundPausedRun } from '@/lib/cron/outbound-pause';
 
 export const maxDuration = 120 // 2 minutes — push notifications to subscribers
 
-// Set VAPID details (must set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY env vars)
+// Set VAPID details (NEXT_PUBLIC_VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY)
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || ''
 
@@ -24,17 +24,26 @@ if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
     )
 }
 
-const VAPID_MISSING_MESSAGE = 'VAPID keys not configured'
+/** The metrics, and the skipped field of the body, of a run without the keys. */
+const NOT_CONFIGURED = 'not configured'
 
 /**
- * Thrown inside the tracked run when the VAPID keys are missing, so the run
- * is recorded as failed with that reason. Answered 500 as before, with no
- * failure alert of its own: the batch dispatcher reports the 500.
+ * The run when the VAPID keys are not set: push notifications are not
+ * switched on, which is a state and not a failure. It used to answer 500 every
+ * day, and the batch dispatcher reported that as a failed cron. It now answers
+ * 200 and is recorded as a successful run that sent nothing, with one info
+ * line. It reads no rows and sends nothing; a real failure still answers 500.
  */
-class VapidKeysMissingError extends Error {
-    constructor() {
-        super(VAPID_MISSING_MESSAGE)
-        this.name = 'VapidKeysMissingError'
+function notConfiguredRun() {
+    logger.info('[CRON:push-notifications] Skipped: not configured (NEXT_PUBLIC_VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not both set)')
+    return {
+        response: NextResponse.json({
+            success: true,
+            skipped: NOT_CONFIGURED,
+            reason: 'VAPID keys not configured',
+            sent: 0,
+        }),
+        metrics: { skipped: NOT_CONFIGURED, sent: 0 },
     }
 }
 
@@ -51,7 +60,7 @@ export async function GET(request: NextRequest) {
             // that sent nothing (lib/cron/outbound-pause.ts).
             if (isOutboundPaused()) return outboundPausedRun()
 
-            if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) throw new VapidKeysMissingError()
+            if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return notConfiguredRun()
 
             // Get top 3 new jobs from last 24 hours
             const oneDayAgo = new Date()
@@ -140,9 +149,6 @@ export async function GET(request: NextRequest) {
             }
         })
     } catch (error) {
-        if (error instanceof VapidKeysMissingError) {
-            return NextResponse.json({ error: VAPID_MISSING_MESSAGE }, { status: 500 })
-        }
         await sendCronFailureAlert('push-notifications', error);
         logger.error('Push notification cron error', error)
         return NextResponse.json({ error: 'Push notification failed' }, { status: 500 })
