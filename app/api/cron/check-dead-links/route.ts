@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { checkJobHealth, HealthRecorder, castFlipVote, type HealthDecision } from '@/lib/health';
+import {
+    checkJobHealth,
+    checkJobHealthViaSourceApi,
+    HealthRecorder,
+    castFlipVote,
+    type HealthDecision,
+} from '@/lib/health';
+import { upgradeAtsLinkToHttps } from '@/lib/ats-https';
 import { logger } from '@/lib/logger';
 import { inngest } from '@/lib/inngest/client';
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
@@ -256,37 +263,53 @@ async function checkOne(job: JobToCheck, log = logger): Promise<HealthDecision> 
             },
         };
     }
+    // An http:// link on an applicant tracking host is checked at its https
+    // address, the same page (lib/ats-https.ts). Any other link is checked
+    // exactly as stored.
+    const applyLink = upgradeAtsLinkToHttps(job.applyLink);
+
     // B102: SSRF guard — never probe non-https, private-network, or
     // IP-literal targets sourced from externally-controlled applyLink data.
     // Conservative outcome: inconclusive (alive: true), so a guard rejection
     // can never unpublish a job by itself; it only withholds the probe.
-    const verdict = assessApplyLinkSafety(job.applyLink);
-    if (!verdict.safe) {
-        log.warn('Apply link blocked by SSRF guard', {
-            jobId: job.id,
-            source: job.sourceProvider ?? 'unknown',
-            reason: verdict.reason,
+    const verdict = assessApplyLinkSafety(applyLink);
+    let decision: HealthDecision;
+    if (verdict.safe) {
+        decision = await checkJobHealth(applyLink, job.sourceProvider, {
+            externalId: job.externalId,
         });
-        return {
-            alive: true,
-            reason: 'inconclusive_other',
-            evidence: {
-                finalStatus: null,
-                finalUrl: '',
-                redirectHops: 0,
-                softMatch: null,
-                elapsedMs: 0,
-                errorKind: null,
-                errorMessage: `ssrf_guard_blocked:${verdict.reason}`,
-                checkerVersion: 'n/a',
-                sourceProbe: null,
-            },
-        };
+    } else {
+        // The link itself is never fetched. A source with its own API is
+        // still asked, by the job's id on the API's fixed https host, which
+        // is how an http:// link on an employer's own careers site
+        // (Greenhouse's gh_jid pages) gets checked at all.
+        const viaSourceApi = await checkJobHealthViaSourceApi(applyLink, job.sourceProvider, {
+            externalId: job.externalId,
+        });
+        if (!viaSourceApi) {
+            log.warn('Apply link blocked by SSRF guard', {
+                jobId: job.id,
+                source: job.sourceProvider ?? 'unknown',
+                reason: verdict.reason,
+            });
+            return {
+                alive: true,
+                reason: 'inconclusive_other',
+                evidence: {
+                    finalStatus: null,
+                    finalUrl: '',
+                    redirectHops: 0,
+                    softMatch: null,
+                    elapsedMs: 0,
+                    errorKind: null,
+                    errorMessage: `ssrf_guard_blocked:${verdict.reason}`,
+                    checkerVersion: 'n/a',
+                    sourceProbe: null,
+                },
+            };
+        }
+        decision = viaSourceApi;
     }
-
-    const decision = await checkJobHealth(job.applyLink, job.sourceProvider, {
-        externalId: job.externalId,
-    });
     if (!decision.alive) {
         log.info('Job marked dead', {
             jobId: job.id,
