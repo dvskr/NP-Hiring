@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       ]} />
       <LegalHero icon={<BerryIcon name="lock" size={72} />} mat="leaf-tint" shape="arch">
         <h1 className="lg-h1">Privacy <em>Policy</em></h1>
-        <p className="lg-date">Last updated: November 23, 2026</p>
+        <p className="lg-date">Last updated: December 12, 2026</p>
       </LegalHero>
 
       <div className="lg-read">
@@ -113,11 +113,14 @@ export default function PrivacyPage() {
             <h3>Service Providers (sub-processors)</h3>
             <p>We use the following sub-processors to operate the service. Each receives only the data necessary for its specific function and is bound by a Data Processing Agreement. The complete current list with processing locations and DPA links is maintained at our <Link href="/sub-processors">sub-processors page</Link>.</p>
             <ul>
-              <li><strong>Vercel:</strong> Application hosting and performance telemetry (Speed Insights, enabled only after analytics consent).</li>
+              <li><strong>Vercel:</strong> Application hosting and performance telemetry (Speed Insights, only while analytics is allowed; see Section 4).</li>
               <li><strong>Supabase:</strong> Database, authentication, and file storage (resumes, profile assets).</li>
               <li><strong>Stripe:</strong> Payment processing for employer job postings and career guide purchases (hosted Checkout; card data never touches our servers).</li>
               <li><strong>Resend:</strong> Transactional and marketing email delivery.</li>
-              <li><strong>Google Analytics 4:</strong> Aggregate site analytics. Loads only after explicit analytics consent. IP anonymization and Google Signals are disabled. We honor Global Privacy Control (GPC) signals.</li>
+              {/* Describes components/GoogleAnalytics.tsx as it runs: the tag renders for
+                  every visitor with Consent Mode defaults, so "loads only after consent"
+                  would be untrue. tests/pages/ga-consent-copy.test.ts ties the two. */}
+              <li><strong>Google Analytics 4:</strong> Site analytics: the pages you view and actions such as searches, saved jobs and apply clicks. The Google tag loads on every page, for every visitor. While analytics is allowed, it sets Google Analytics cookies and measures visits normally (Section 4 explains when analytics is allowed by default). Before you make a choice where a cookie banner is shown, and once analytics has been declined, by you or because your browser sends a Global Privacy Control (GPC) or Do Not Track signal (Section 4), it sets and reads no analytics cookies and sends Google only cookieless pings for those page views and actions. The page views we report have private links, such as a job edit link, masked. Google states that Google Analytics 4 does not log or store IP addresses, and Google Signals and ad personalization are turned off. When a payment completes, our server can also report the purchase to Google Analytics (the amount and what was bought, never your name or email address); it is linked to your visits only if you had allowed analytics.</li>
               <li><strong>Sentry:</strong> Application error monitoring (configured at build time; client-side reporting currently disabled).</li>
             </ul>
             <h3>Legal Requirements</h3>
@@ -133,6 +136,9 @@ export default function PrivacyPage() {
               <li><strong>Analytics:</strong> Understand how visitors use our site (privacy-friendly methods)</li>
               <li><strong>Security:</strong> Protect against fraudulent activity</li>
             </ul>
+            <h3>When Analytics and Marketing Are On</h3>
+            <p>Whether analytics is on when you arrive depends on where you are. In the EEA, the UK, Switzerland, Canada, Brazil and Australia, and wherever we cannot tell your country, analytics stays off until you allow it in the cookie banner. Elsewhere, including the US, analytics is on by default and no banner is shown; you can turn it off at any time under Cookie Settings in the footer or on our <Link href="/do-not-sell">Do Not Sell or Share</Link> page. A Global Privacy Control or Do Not Track signal from your browser turns analytics and marketing off wherever you are, on every page you load. Marketing cookies are off for everyone until you allow them.</p>
+            <p>Google Analytics sets its own cookies (_ga and one beginning _ga_, each with a 2-year lifetime) only while analytics is on. The Google tag still loads while analytics is off and sends the cookieless pings described in Section 3.</p>
             <h3>Local Storage</h3>
             <ul>
               <li>Save your job searches and filters</li>
@@ -190,7 +196,7 @@ export default function PrivacyPage() {
               <li><strong>Job applications:</strong> retained while the employer&apos;s job posting is active, plus 90 days for dispute resolution, then archived.</li>
               <li><strong>Employer postings and billing records:</strong> retained 7 years to satisfy US tax and audit obligations.</li>
               <li><strong>Email logs (deliverability):</strong> 90 days.</li>
-              <li><strong>Analytics events (Google Analytics):</strong> 14 months (the shortest retention setting GA4 allows).</li>
+              <li><strong>Analytics events (Google Analytics):</strong> 14 months.</li>
               <li><strong>Account deletion:</strong> on request, we soft-delete immediately and hard-purge after a 30-day grace period during which the deletion can be reversed.</li>
               <li><strong>AI assistant connections:</strong> the record of a connection is kept until you or the assistant remove it, and deleted 30 days later. Deleting your account stops every connection at once, and their records are deleted with the account at the end of its 30-day grace period. A sign-in left unfinished expires after 30 minutes and is then deleted, sign-in codes and tokens are deleted 7 days after they expire or are revoked, an assistant registration no one connected 30 days after it was made, and an application review a day after it expires. See section 17.</li>
               <li><strong>Career guides:</strong> kept while your library link works. Deleting your account removes the email address from guides claimed or bought while signed in or with your account&apos;s email address. For guides claimed or bought with another address, write to {brand.email.privacy} from that address and we will remove it.</li>

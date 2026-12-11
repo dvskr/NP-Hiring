@@ -68,7 +68,7 @@ export default function SecurityPage() {
                     Security & <em>Trust</em>
                 </h1>
                 <p className="lg-date">
-                    Last updated: 2026-05-01
+                    Last updated: 2026-12-12
                 </p>
                 <p className="lg-summary">
                     {brand.name} (operated by <strong>{brand.legal.entityName}</strong>) handles personal information
@@ -107,19 +107,31 @@ export default function SecurityPage() {
                             that we know quickly if it stays offline.
                         </Practice>
 
+                        {/* Mirrors components/GoogleAnalytics.tsx, components/CookieConsent.tsx and the
+                            region list in middleware.ts; tests/pages/ga-consent-copy.test.ts checks
+                            the behaviour this describes. */}
                         <Practice id="privacy-by-default" icon={<BerryIcon name="eye" size={48} />} title="Privacy by default">
                             <p>
-                                Analytics and advertising cookies default to <strong>denied</strong> and load
-                                only after the visitor explicitly accepts them. Vercel Speed Insights waits for
-                                the same consent. Visitors from the EEA, UK, Switzerland, Canada, Brazil, and
-                                Australia see a strict opt-in banner. Visitors in implied-consent regions
-                                keep one-click control through the &quot;Cookie Settings&quot; link in the footer
-                                and the <Link href="/do-not-sell">Do Not Sell or Share</Link>{' '}
-                                page.
+                                Marketing cookies are <strong>off</strong> for every visitor until they allow
+                                them. Analytics depends on the region. Visitors from the EEA, UK, Switzerland,
+                                Canada, Brazil, and Australia, and visitors whose country we cannot tell, see an
+                                opt-in banner and start with analytics off; visitors in implied-consent regions,
+                                including the US, start with analytics on and keep one-click control through the
+                                &quot;Cookie Settings&quot; link in the footer and the{' '}
+                                <Link href="/do-not-sell">Do Not Sell or Share</Link>{' '}
+                                page. Vercel Speed Insights runs only while analytics is allowed.
+                            </p>
+                            <p>
+                                The Google Analytics tag loads on every page. While analytics is off, it
+                                sets and reads no analytics cookies and sends Google only cookieless pings
+                                for page views and site events. Google Signals and ad personalization are
+                                turned off.
                             </p>
                             <p>
                                 We honor the Global Privacy Control (Sec-GPC) and Do Not Track (DNT) browser
-                                signals as a binding opt-out: no banner appears and no analytics fire.
+                                signals as an opt-out: no banner appears, analytics and marketing are recorded
+                                as declined on every page you load, and Google Analytics then sends only the
+                                cookieless pings described above.
                             </p>
                         </Practice>
 
