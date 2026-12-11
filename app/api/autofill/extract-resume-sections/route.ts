@@ -190,7 +190,9 @@ async function extractResumeText(resumeUrl: string): Promise<string> {
                 },
                 (error, stdout, stderr) => {
                     if (error) {
-                        console.error('[extract-resume] Script error:', stderr || error.message);
+                        // The script's output and the failed command quote the
+                        // resume's address and text, so only how it ended is logged.
+                        console.error('[extract-resume] Script error:', error.code ?? error.signal ?? 'unknown', `(${stderr.length} characters on stderr)`);
                         resolve('');
                         return;
                     }

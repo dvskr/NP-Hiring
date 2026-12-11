@@ -285,7 +285,7 @@ export async function POST(req: NextRequest) {
             resumeUsed: !!resumeText,
         });
     } catch (error) {
-        console.error('AI Classify error:', error instanceof Error ? error.stack : error);
+        console.error('AI Classify error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
