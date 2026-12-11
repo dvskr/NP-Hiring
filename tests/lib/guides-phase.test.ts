@@ -78,7 +78,7 @@ describe('guidePriceCopy', () => {
             note: `Free for a limited time, then ${price}`,
             cta: 'Get it free',
         });
-        expect(price).toBe('$29');
+        expect(price).toBe('$19');
         expect(guidePriceCopy(BUNDLES['complete-library'], 'free').cta).toBe('Get them free');
         for (const product of allProducts()) {
             expect(JSON.stringify(guidePriceCopy(product, 'free')), product.slug).not.toContain(config.promoEndsLabel);
@@ -87,24 +87,24 @@ describe('guidePriceCopy', () => {
 
     it('paid: only the catalog price of a single guide, and nothing says free', () => {
         const copy = guidePriceCopy(GUIDES['interview-prep-pack'], 'paid');
-        expect(copy).toEqual({ phase: 'paid', price: '$29', listPrice: null, listPriceLabel: null, note: null, cta: 'Buy for $29' });
+        expect(copy).toEqual({ phase: 'paid', price: '$19', listPrice: null, listPriceLabel: null, note: null, cta: 'Buy for $19' });
         expect(JSON.stringify(copy)).not.toMatch(/free/i);
     });
 
     it('paid: a bundle\'s separate total struck through and what it saves', () => {
-        // 9 + 29 + 29 + 39 + 39 + 49 = $194 one at a time, $99 together.
+        // 9 + 19 + 19 + 29 + 29 + 39 = $144 one at a time, $69 together.
         expect(guidePriceCopy(BUNDLES['complete-library'], 'paid')).toEqual({
             phase: 'paid',
-            price: '$99',
-            listPrice: '$194',
+            price: '$69',
+            listPrice: '$144',
             listPriceLabel: 'Bought one at a time',
-            note: 'Save $95 on buying them one at a time',
-            cta: 'Buy for $99',
+            note: 'Save $75 on buying them one at a time',
+            cta: 'Buy for $69',
         });
-        // 29 + 29 + 39 + 9 = $106 one at a time, $49 together.
-        expect(guidePriceCopy(BUNDLES['career-bundle'], 'paid').note).toBe('Save $57 on buying them one at a time');
-        // 49 + 39 + 9 = $97 one at a time, $59 together.
-        expect(guidePriceCopy(BUNDLES['practice-owner-bundle'], 'paid').note).toBe('Save $38 on buying them one at a time');
+        // 19 + 19 + 29 + 9 = $76 one at a time, $39 together.
+        expect(guidePriceCopy(BUNDLES['career-bundle'], 'paid').note).toBe('Save $37 on buying them one at a time');
+        // 39 + 29 + 9 = $77 one at a time, $49 together.
+        expect(guidePriceCopy(BUNDLES['practice-owner-bundle'], 'paid').note).toBe('Save $28 on buying them one at a time');
     });
 
     it('reads the phase from the environment when none is given', () => {

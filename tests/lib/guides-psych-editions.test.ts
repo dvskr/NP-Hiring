@@ -132,8 +132,8 @@ describe('the catalog', () => {
         expect(Object.keys(psychEditions.guides).sort()).toEqual([...PSYCH_GUIDE_SLUGS].sort());
     });
 
-    it('prices each edition like this board\'s guide on the same subject: $9, $29, $29, $39, $39 and $49', () => {
-        expect(PSYCH_GUIDE_SLUGS.map((slug) => GUIDES[slug].priceCents)).toEqual([900, 2900, 2900, 3900, 3900, 4900]);
+    it('prices each edition like this board\'s guide on the same subject: $9, $19, $19, $29, $29 and $39', () => {
+        expect(PSYCH_GUIDE_SLUGS.map((slug) => GUIDES[slug].priceCents)).toEqual([900, 1900, 1900, 2900, 2900, 3900]);
         expect(PSYCH_GUIDE_SLUGS.map((slug, index) => GUIDES[slug].priceCents === GUIDES[OWN_GUIDE_SLUGS[index]].priceCents)).toEqual(Array(6).fill(true));
     });
 
@@ -162,13 +162,13 @@ describe('the catalog', () => {
         }
     });
 
-    it('sells the Psychiatric NP Library: all six at $99, $95 under buying them one at a time', () => {
+    it('sells the Psychiatric NP Library: all six at $69, $75 under buying them one at a time', () => {
         const library = BUNDLES['psych-library'];
         expect(PSYCH_BUNDLE_ORDER).toEqual(['psych-library']);
-        expect(library).toMatchObject({ kind: 'bundle', edition: 'psych', title: 'Psychiatric NP Library', priceCents: 9900, bestValue: true });
+        expect(library).toMatchObject({ kind: 'bundle', edition: 'psych', title: 'Psychiatric NP Library', priceCents: 6900, bestValue: true });
         expect(library.guides).toEqual([...PSYCH_GUIDE_SLUGS]);
-        expect(separatePriceCents(library)).toBe(19400);
-        expect(savingsCents(library)).toBe(9500);
+        expect(separatePriceCents(library)).toBe(14400);
+        expect(savingsCents(library)).toBe(7500);
         expect(totalPages(library)).toBe(203);
         expect(getProduct('psych-library')).toBe(library);
         expect(editionProducts('psych')).toEqual([library, ...PSYCH_GUIDE_SLUGS.map((slug) => GUIDES[slug])]);
@@ -208,14 +208,14 @@ describe('the phase', () => {
     });
 
     it('paid: the catalog price, and the library\'s saving', () => {
-        expect(guidePriceCopy(GUIDES['psych-negotiation-guide'], 'paid')).toMatchObject({ price: '$39', cta: 'Buy for $39' });
+        expect(guidePriceCopy(GUIDES['psych-negotiation-guide'], 'paid')).toMatchObject({ price: '$29', cta: 'Buy for $29' });
         expect(guidePriceCopy(BUNDLES['psych-library'], 'paid')).toEqual({
             phase: 'paid',
-            price: '$99',
-            listPrice: '$194',
+            price: '$69',
+            listPrice: '$144',
             listPriceLabel: 'Bought one at a time',
-            note: 'Save $95 on buying them one at a time',
-            cta: 'Buy for $99',
+            note: 'Save $75 on buying them one at a time',
+            cta: 'Buy for $69',
         });
     });
 
@@ -223,14 +223,14 @@ describe('the phase', () => {
         setPhase('free');
         const html = await renderProduct('psych-first-year-playbook');
         expect(html).toContain('type="email"');
-        expect(textOf(html)).toContain('Free for a limited time, then $29');
+        expect(textOf(html)).toContain('Free for a limited time, then $19');
         expect(textOf(html)).not.toContain('Buy for');
     });
 
     it('paid: an edition\'s page sells it at the catalog price with its own report as the add-on', async () => {
         setPhase('paid');
         const text = textOf(await renderProduct('psych-interview-prep-pack'));
-        expect(text).toContain('Buy for $29');
+        expect(text).toContain('Buy for $19');
         expect(text).toContain(`Add the ${GUIDES['psych-compensation-report'].title} for $5`);
         expect(text).not.toContain(GUIDES['compensation-report'].title);
         expect(text).toContain('All sales are final');
@@ -330,8 +330,8 @@ describe('/guides: the shelf right after the hero', () => {
             expect(shelf).toContain('type="email"');
             expect(text).toContain(guidePriceCopy(BUNDLES['psych-library'], 'free').note);
         } else {
-            expect(text).toContain('Buy for $99');
-            expect(text).toContain('Save $95 on buying them one at a time');
+            expect(text).toContain('Buy for $69');
+            expect(text).toContain('Save $75 on buying them one at a time');
         }
     });
 

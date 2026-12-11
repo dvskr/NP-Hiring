@@ -1,6 +1,6 @@
 /**
  * The guides store catalog is the only source of what the store charges.
- * These tests pin the published prices (owner, 2026-11-26) and the bundle
+ * These tests pin the published prices (the launch list, back since 2026-12-11 on the owner's decision as a two week test) and the bundle
  * promises the store pages make from them, so a price edit that breaks a
  * promise fails here
  * instead of on the live page. The store copy rules ride along: no en or em
@@ -46,22 +46,22 @@ describe('guide prices', () => {
     it('charges the published price for every product', () => {
         expect(Object.fromEntries(allProducts().map((p) => [p.slug, p.priceCents]))).toEqual({
             'compensation-report': 900,
-            'first-year-playbook': 2900,
-            'interview-prep-pack': 2900,
-            'negotiate-like-an-np': 3900,
-            'telehealth-playbook': 3900,
-            'launch-your-practice': 4900,
-            'career-bundle': 4900,
-            'practice-owner-bundle': 5900,
-            'complete-library': 9900,
+            'first-year-playbook': 1900,
+            'interview-prep-pack': 1900,
+            'negotiate-like-an-np': 2900,
+            'telehealth-playbook': 2900,
+            'launch-your-practice': 3900,
+            'career-bundle': 3900,
+            'practice-owner-bundle': 4900,
+            'complete-library': 6900,
             // The psych editions: the same prices as this board's guide on each subject.
             'psych-compensation-report': 900,
-            'psych-first-year-playbook': 2900,
-            'psych-interview-prep-pack': 2900,
-            'psych-negotiation-guide': 3900,
-            'psych-telepsychiatry-playbook': 3900,
-            'psych-launch-your-practice': 4900,
-            'psych-library': 9900,
+            'psych-first-year-playbook': 1900,
+            'psych-interview-prep-pack': 1900,
+            'psych-negotiation-guide': 2900,
+            'psych-telepsychiatry-playbook': 2900,
+            'psych-launch-your-practice': 3900,
+            'psych-library': 6900,
         });
         expect(ADD_ON).toEqual({ guide: 'compensation-report', priceCents: 500 });
     });
@@ -81,9 +81,9 @@ describe('guide prices', () => {
         for (const slug of BUNDLE_ORDER) {
             if (slug !== library.slug) expect(savingsCents(library), slug).toBeGreaterThan(savingsCents(BUNDLES[slug]));
         }
-        // $194 bought one at a time, $99 together: the "Save $95" the store prints.
-        expect(separatePriceCents(library)).toBe(19400);
-        expect(savingsCents(library)).toBe(9500);
+        // $144 bought one at a time, $69 together: the "Save $75" the store prints.
+        expect(separatePriceCents(library)).toBe(14400);
+        expect(savingsCents(library)).toBe(7500);
     });
 
     it('makes no product copy promise a fraction of the separate price', () => {
