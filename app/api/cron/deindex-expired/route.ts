@@ -5,6 +5,7 @@ import {
     GOOGLE_INDEXING_LANES,
     googleWasNotAsked,
     pingAllSearchEnginesBatchDeleted,
+    withGoogleIndexingInvocation,
 } from '@/lib/search-indexing';
 import { slugify } from '@/lib/utils';
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
@@ -12,11 +13,12 @@ import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { withCronTracking, type CronRunResult } from '@/lib/cron/track';
 import { logger } from '@/lib/logger';
 import {
+    CURSOR_VERSION,
     DEINDEX_EXPIRED_CRON,
     advanceCursor,
+    behindLookbackWhere,
     isDeadLinkJob,
     isPresenceClosedJob,
-    passedOverWhere,
     pendingJobsWhere,
     planWindow,
     readLastRun,
@@ -56,14 +58,23 @@ const BATCH_SIZE = GOOGLE_INDEXING_LANES['expired-job-removal'].perInvocation;
  *
  * HOW IT PICKS JOBS. Oldest first, from a resume point stored in cron_runs, so a
  * job is sent once unless another writer updates it after it was sent
- * (./cursor.ts explains the cursor, the lookback cap, the settle margin and that
+ * (./cursor.ts explains the cursor, the lookback, the settle margin and that
  * exception, which ingest renewal is guarded against). The cursor moves past a job only
  * once Google has given a final answer for it, so a job Google was not asked
  * about stays ahead of the cursor, a batch Google refused outright is offered
  * again, and so are the jobs Google failed after the last one it accepted (a
  * quota that ran out, or an outage that began, partway through the batch);
  * everything past the run's share carries over to the next run instead of
- * being dropped.
+ * being dropped, however long the backlog takes to drain.
+ *
+ * EACH RUN GETS ITS OWN SHARE. The run counts its Google grants inside
+ * withGoogleIndexingInvocation, so a firing that Vercel Fluid compute hands to
+ * a warm instance that already served the run before it still sends its
+ * share (lib/search-indexing.ts explains).
+ *
+ * A CAUSE THE CRON CANNOT FIX (no key, a key Google refuses, a spent quota, an
+ * outage) holds the cursor where Google stopped answering, and the run says so
+ * in one error line, so the stall is seen the day it starts.
  *
  * WITHOUT THE GOOGLE KEY the run reads no jobs and sends nothing, and carries
  * the cursor forward. Sending to IndexNow alone would move the cursor past jobs
@@ -83,21 +94,25 @@ export async function GET(request: NextRequest) {
     logger.info('[CRON:deindex-expired] Starting expired URL de-indexing');
 
     try {
-        return await withCronTracking(DEINDEX_EXPIRED_CRON, async () => {
+        return await withGoogleIndexingInvocation(() => withCronTracking(DEINDEX_EXPIRED_CRON, async () => {
             const now = new Date();
             // Read before anything else, so that every successful run, including
             // one that sends nothing, carries the resume point forward.
             const last = await readLastRun();
             const previous = last.cursor;
+            if (last.rewound) {
+                logger.warn('[CRON:deindex-expired] Resuming from before the removals an older run skipped at the lookback floor', {
+                    cursor: previous,
+                });
+            }
 
             if (!process.env.GOOGLE_INDEXING_CREDENTIALS) {
-                logger.warn(
-                    '[CRON:deindex-expired] GOOGLE_INDEXING_CREDENTIALS is not set; leaving expired jobs for a run that can reach Google',
-                );
+                reportHold('google-not-configured', { cursor: previous });
                 return report(startTime, {
                     ...NOTHING_SENT,
                     message: 'Google Indexing API is not configured, so no expired job was sent',
                     hold: 'google-not-configured',
+                    rewound: last.rewound,
                     cursor: previous,
                     removedDeadLinks: last.removedDeadLinks,
                 });
@@ -106,16 +121,16 @@ export async function GET(request: NextRequest) {
             const window = planWindow(previous, now);
             const removedDeadLinks = await stillRemovedDeadLinks(last.removedDeadLinks, window);
             const pending = pendingJobsWhere(window, now, removedDeadLinks);
-            const [waiting, passedOver] = await Promise.all([
+            const [waiting, behindLookback] = await Promise.all([
                 prisma.job.count({ where: pending }),
-                window.staleCursor
-                    ? prisma.job.count({ where: passedOverWhere(window.staleCursor, window, now, removedDeadLinks) })
+                window.behindLookback
+                    ? prisma.job.count({ where: behindLookbackWhere(window, now, removedDeadLinks) })
                     : Promise.resolve(0),
             ]);
-            if (passedOver > 0) {
-                logger.warn('[CRON:deindex-expired] Expired jobs fell behind the lookback window unsent', {
-                    passedOver,
-                    staleCursor: window.staleCursor,
+            if (behindLookback > 0) {
+                logger.warn('[CRON:deindex-expired] Removals are waiting longer than the lookback; sending them oldest first', {
+                    behindLookback,
+                    cursor: previous,
                 });
             }
 
@@ -139,7 +154,7 @@ export async function GET(request: NextRequest) {
                 return report(startTime, {
                     ...NOTHING_SENT,
                     message: 'No expired or closed jobs waiting for removal',
-                    passedOver,
+                    rewound: last.rewound,
                     cursor: previous,
                     removedDeadLinks,
                 });
@@ -172,15 +187,12 @@ export async function GET(request: NextRequest) {
                 .map((job) => job.id)
                 .filter((id) => deadLinkIds.has(id));
 
-            if (outcome.hold === 'google-rejected-every-url') {
-                logger.warn('[CRON:deindex-expired] Google refused every removal; the batch will be offered again', {
-                    firstError: results.google.find((r) => !r.success)?.error,
-                });
-            }
-            if (outcome.hold === 'google-failed-after-last-success') {
-                logger.warn('[CRON:deindex-expired] Google failed every removal after its last success; those jobs will be offered again', {
+            if (outcome.hold) {
+                reportHold(outcome.hold, {
+                    cursor: outcome.cursor,
+                    offered: batch.length,
                     completed: outcome.completed,
-                    firstError: results.google[outcome.completed]?.error,
+                    firstError: results.google.slice(outcome.completed).find((r) => !r.success)?.error?.slice(0, 300),
                 });
             }
 
@@ -195,7 +207,8 @@ export async function GET(request: NextRequest) {
                 presenceClosedCount,
                 completed: outcome.completed,
                 backlog: Math.max(0, waiting - outcome.completed),
-                passedOver,
+                behindLookback,
+                rewound: last.rewound,
                 hold: outcome.hold,
                 cursor: outcome.cursor,
                 removedDeadLinks: rememberRemovedDeadLinks(removedDeadLinks, removedThisRun),
@@ -209,7 +222,7 @@ export async function GET(request: NextRequest) {
                     failed: results.indexNow.length - indexNowDeleted,
                 },
             });
-        });
+        }));
     } catch (error) {
         await sendCronFailureAlert(DEINDEX_EXPIRED_CRON, error);
         logger.error('[CRON:deindex-expired] Error', error);
@@ -236,10 +249,12 @@ interface RunReport {
     readonly presenceClosedCount: number;
     /** Jobs the cursor moved past; the next run will not offer them again. */
     readonly completed: number;
-    /** Expired and closed jobs inside the window still waiting after this run. */
+    /** Expired and closed jobs after the cursor still waiting after this run. */
     readonly backlog: number;
-    /** Removals that fell behind the lookback floor before any run sent them. */
-    readonly passedOver: number;
+    /** Of the jobs waiting at the start of this run, those older than the lookback. */
+    readonly behindLookback: number;
+    /** True when this run resumed from before removals an older run skipped. */
+    readonly rewound: boolean;
     readonly hold: CursorHold | 'google-not-configured' | null;
     /** The resume point the next run reads back from this run's metrics. */
     readonly cursor: DeindexCursor | null;
@@ -249,23 +264,45 @@ interface RunReport {
     readonly indexNow: { readonly deleted: number; readonly failed: number };
 }
 
-const NOTHING_SENT: Omit<RunReport, 'message' | 'cursor' | 'removedDeadLinks'> = {
+const NOTHING_SENT: Omit<RunReport, 'message' | 'cursor' | 'removedDeadLinks' | 'rewound'> = {
     expiredCount: 0,
     deadLinkCount: 0,
     presenceClosedCount: 0,
     completed: 0,
     backlog: 0,
-    passedOver: 0,
+    behindLookback: 0,
     hold: null,
     google: { deleted: 0, failed: 0, notAsked: 0 },
     indexNow: { deleted: 0, failed: 0 },
 };
 
+/** What each hold means, in the run's one error line. */
+const HOLD_MESSAGES: Readonly<Record<CursorHold | 'google-not-configured', string>> = {
+    'google-not-configured':
+        'GOOGLE_INDEXING_CREDENTIALS is not set, so no removal reached Google; the cursor waits for a run that can',
+    'google-rejected-every-url':
+        'Google refused every removal it was asked for (a key Search Console does not accept, a key that will not exchange, a spent quota or an outage); the cursor holds and the batch is offered again',
+    'google-failed-after-last-success':
+        'Google failed every removal after its last success (a quota that ran out or an outage that began mid batch); the cursor stops after the last success and the rest is offered again',
+    'google-not-asked':
+        'Google was not asked about part of the batch; the cursor stops before it and the rest is offered again',
+};
+
 /**
- * The response and the run metrics. Every successful run records `cursor` and
- * `removedDeadLinks`, because the next run reads its resume state from the
- * newest successful run. The response reports only how many ids are
- * remembered; the ids themselves live in the metrics.
+ * The one error line of a run whose cursor stopped short of the batch. Each of
+ * these is a cause the cron cannot fix by itself, and the cursor stays where
+ * Google stopped answering, so nothing is lost while it lasts; the error level
+ * makes sure someone sees it the day it starts. Once per run, never per URL.
+ */
+function reportHold(hold: CursorHold | 'google-not-configured', context: Record<string, unknown>): void {
+    logger.error(`[CRON:deindex-expired] ${HOLD_MESSAGES[hold]}`, undefined, { hold, ...context });
+}
+
+/**
+ * The response and the run metrics. Every successful run records `cursor`,
+ * `cursorVersion` and `removedDeadLinks`, because the next run reads its
+ * resume state from the newest successful run. The response reports only how
+ * many ids are remembered; the ids themselves live in the metrics.
  */
 function report(startTime: number, run: RunReport): CronRunResult {
     const { removedDeadLinks, ...counts } = run;
@@ -282,6 +319,7 @@ function report(startTime: number, run: RunReport): CronRunResult {
         presenceClosedCount: run.presenceClosedCount,
         completed: run.completed,
         backlog: run.backlog,
+        behindLookback: run.behindLookback,
         hold: run.hold,
     });
 
@@ -293,7 +331,8 @@ function report(startTime: number, run: RunReport): CronRunResult {
             presenceClosedCount: run.presenceClosedCount,
             completed: run.completed,
             backlog: run.backlog,
-            passedOver: run.passedOver,
+            behindLookback: run.behindLookback,
+            rewound: run.rewound,
             hold: run.hold,
             googleDeleted: run.google.deleted,
             googleFailed: run.google.failed,
@@ -301,6 +340,7 @@ function report(startTime: number, run: RunReport): CronRunResult {
             indexNowDeleted: run.indexNow.deleted,
             indexNowFailed: run.indexNow.failed,
             cursor: run.cursor,
+            cursorVersion: CURSOR_VERSION,
             removedDeadLinks: [...removedDeadLinks],
         },
     };

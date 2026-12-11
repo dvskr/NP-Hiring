@@ -27,7 +27,11 @@ vi.mock('@/lib/prisma', () => ({
 }));
 vi.mock('@/lib/auth/verify-cron-or-admin', () => ({ verifyCronOrAdmin: vi.fn() }));
 vi.mock('@/lib/discord-notifier', () => ({ sendCronFailureAlert: vi.fn() }));
-vi.mock('@/lib/search-indexing', () => ({ pingAllSearchEnginesBatch: vi.fn() }));
+vi.mock('@/lib/search-indexing', () => ({
+    pingAllSearchEnginesBatch: vi.fn(),
+    // The route counts its Google grants in an invocation of its own.
+    withGoogleIndexingInvocation: (body: () => Promise<unknown>) => body(),
+}));
 
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';

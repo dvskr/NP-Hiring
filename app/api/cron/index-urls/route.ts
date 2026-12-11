@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { pingAllSearchEnginesBatch } from '@/lib/search-indexing';
+import { pingAllSearchEnginesBatch, withGoogleIndexingInvocation } from '@/lib/search-indexing';
 import { slugify } from '@/lib/utils';
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
 import { sendCronFailureAlert } from '@/lib/discord-notifier';
@@ -49,7 +49,9 @@ export async function GET(request: NextRequest) {
     console.log('[CRON:index-urls] Starting daily search engine indexing');
 
     try {
-        return await withCronTracking(INDEX_URLS_CRON, async () => {
+        // Its own share of the new-content lane, whatever per post publishes
+        // a warm instance already spent today (lib/search-indexing.ts).
+        return await withGoogleIndexingInvocation(() => withCronTracking(INDEX_URLS_CRON, async () => {
             const now = new Date();
             const window = planSubmissionWindow(await readLastWindowEnd(), now);
 
@@ -159,7 +161,7 @@ export async function GET(request: NextRequest) {
                     indexNowFailed,
                 },
             };
-        });
+        }));
     } catch (error) {
         await sendCronFailureAlert(INDEX_URLS_CRON, error);
         console.error('[CRON:index-urls] Error:', error);
