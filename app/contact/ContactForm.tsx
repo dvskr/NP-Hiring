@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CircleCheck, AlertCircle, Send, Loader2 } from 'lucide-react';
+import {
+    CONTACT_MESSAGE_MIN_LENGTH,
+    contactMessageShortfall,
+    contactMessageTooShortError,
+} from '@/lib/contact-form-rules';
 
 interface ContactFormData {
     name: string;
@@ -231,7 +236,13 @@ export default function ContactForm() {
                     </div>
                     <div>
                         <FieldLabel htmlFor="message">Message</FieldLabel>
-                        <textarea id="message" rows={5} placeholder="Tell us how we can help..." {...register('message', { required: 'Message is required', minLength: { value: 10, message: 'Message must be at least 10 characters' } })} className="ct-input be-input" aria-invalid={errors.message ? true : undefined} />
+                        <textarea id="message" rows={5} placeholder={`Tell us how we can help (at least ${CONTACT_MESSAGE_MIN_LENGTH} characters)`} {...register('message', {
+                            required: 'Message is required',
+                            validate: (value) => {
+                                const shortfall = contactMessageShortfall(value);
+                                return shortfall === 0 || contactMessageTooShortError(shortfall);
+                            },
+                        })} className="ct-input be-input" aria-invalid={errors.message ? true : undefined} />
                         {errors.message && <p className="ct-field-error">{errors.message.message}</p>}
                     </div>
                     <button type="submit" disabled={isSubmitting} className="tr-btn ct-submit">
