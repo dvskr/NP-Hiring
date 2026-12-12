@@ -72,7 +72,7 @@ export async function collectEmployerEmails(): Promise<{
                 created++;
             }
         } catch (error) {
-            console.error(`[Employer Email Collect] Error for ${email}:`, error);
+            console.error('[Employer Email Collect] Error for one address:', error);
         }
     }
 

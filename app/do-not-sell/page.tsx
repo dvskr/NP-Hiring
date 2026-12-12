@@ -20,8 +20,9 @@ import { brand } from '@/config/brand';
  *
  * Clicking opt-out:
  *   1. Calls denyAllConsent() (resets GA Consent Mode v2 signals)
- *   2. Persists ALL_DENIED categories in localStorage so the consent
- *      banner respects the choice and Speed Insights / GA stay off.
+ *   2. Persists ALL_DENIED categories in the consent cookie so the consent
+ *      banner respects the choice, Speed Insights stays off and the Google
+ *      tag, which still loads, sends only cookieless pings.
  *   3. Surfaces a confirmation + reminder that GPC is the most durable
  *      signal because it travels with the browser, not the device.
  */
@@ -65,8 +66,10 @@ export default function DoNotSellPage() {
                             {brand.name} (operated by <strong>{brand.legal.entityName}</strong>) does not sell personal
                             information for money. Loading third-party analytics (Google Analytics, Vercel Speed Insights)
                             may meet the broader CPRA definition of &quot;sharing&quot;. The button below opts your device
-                            out of all analytics and marketing cookies. Essential cookies (login, security, fraud
-                            prevention) remain active because the site will not function without them.
+                            out of all analytics and marketing cookies. The Google Analytics tag still loads after you opt
+                            out, but it sets no cookies and sends only cookieless pings, with advertising signals off.
+                            Essential cookies (login, security, fraud prevention) remain active because the site will not
+                            function without them.
                         </p>
 
                         <h2>How to opt out</h2>
@@ -98,7 +101,8 @@ export default function DoNotSellPage() {
                         <p>
                             Global Privacy Control (GPC) is a browser-level signal that travels with you across every
                             site you visit. We honor it automatically: when GPC is on, the consent banner does not
-                            appear and analytics never load.
+                            appear and analytics and marketing cookies are switched off. The Google Analytics tag still
+                            loads, but it sets no cookies and sends only cookieless pings.
                         </p>
                         {gpcActive ? (
                             <p className="lg-ok">

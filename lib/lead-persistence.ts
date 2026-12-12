@@ -75,7 +75,7 @@ export async function mineAndPersistFromJob(job: {
                 result.leadsCreated++;
             }
         } catch (e) {
-            console.warn(`[Lead-Mining] Failed to upsert lead for ${email} (job ${job.id}):`, e);
+            console.warn(`[Lead-Mining] Failed to upsert a lead (job ${job.id}):`, e);
             result.skipped++;
         }
     }

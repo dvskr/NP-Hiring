@@ -18,8 +18,14 @@
  * BreadcrumbList without the city disagreed with it on every page.
  */
 import { unstable_cache } from 'next/cache';
+import type { Prisma } from '@prisma/client';
 import { getMetroCity } from '@/lib/metro-data';
-import { getListingFactsDirect, metroScopeWhere } from '@/lib/pseo/listing-facts';
+import {
+  PartialListingFactsError,
+  getListingFactsDirect,
+  metroScopeWhere,
+  type ListingFacts,
+} from '@/lib/pseo/listing-facts';
 import { shouldIndexLocalListingPage, shouldIndexMetro, shouldIndexStateHub } from '@/lib/pseo/render-gate';
 import { stateHubIndexInput } from '@/lib/pseo/state-hub-index';
 import { stateToSlug } from '@/lib/pseo/setting-state-config';
@@ -60,6 +66,22 @@ const publishableSalaryStatesDaily = sharedCachedRead(
 );
 
 /**
+ * A verdict's facts, read directly: the verdicts keep a day, and an hourly
+ * shared entry would shorten that. Facts that lost a section query throw
+ * instead (2026-12-11). A lost rows query leaves no employers and no recent
+ * postings, so the verdict said the target page does not index, and the
+ * place cache then kept that crumb off every job page in the place for a
+ * day. The throw reaches settle, which leaves the crumb out of this render
+ * only; the memo forgets the lookup and unstable_cache stores nothing, so an
+ * older verdict it holds stays in place.
+ */
+async function verdictFacts(scopeKey: string, bucket: Prisma.JobWhereInput): Promise<ListingFacts> {
+  const facts = await getListingFactsDirect(scopeKey, bucket);
+  if (facts.partial) throw new PartialListingFactsError(scopeKey, facts);
+  return facts;
+}
+
+/**
  * The state hub crumb when /jobs/state/{slug} renders `index`, else null.
  * Same scope key, bucket and gate input the hub page builds for its robots
  * (app/jobs/state/[state]/page.tsx loadHubData and generateMetadata).
@@ -69,7 +91,7 @@ export async function resolveStateCrumb(stateCode: string): Promise<JobCrumb | n
   if (!stateName) return null;
   const slug = stateToSlug(stateName);
   const [facts, publishable] = await Promise.all([
-    getListingFactsDirect(`state:${slug}`, stateBucketWhere(stateName, stateCode)),
+    verdictFacts(`state:${slug}`, stateBucketWhere(stateName, stateCode)),
     publishableSalaryStatesDaily().then((names) => new Set(names)),
   ]);
   if (!shouldIndexStateHub(stateHubIndexInput(stateName, facts, publishable.has(stateName)))) return null;
@@ -91,7 +113,7 @@ export async function resolveLocalCrumb(city: string, stateCode: string): Promis
   const metro = getMetroCity(slug);
   if (metro) {
     // app/jobs/metro/[slug]/page.tsx getMetroFacts and its robots call.
-    const facts = await getListingFactsDirect(`metro:${metro.slug}`, metroScopeWhere(metro));
+    const facts = await verdictFacts(`metro:${metro.slug}`, metroScopeWhere(metro));
     if (!shouldIndexMetro({ activeJobs: facts.distinctPostings, postedLast30Days: facts.recency.last30 })) return null;
     return { label: displayText(metro.city), href: `/jobs/metro/${metro.slug}` };
   }
@@ -101,7 +123,7 @@ export async function resolveLocalCrumb(city: string, stateCode: string): Promis
   if (!stateName) return null;
   // The bucket and scope key app/jobs/city/[slug]/page.tsx builds for the
   // same slug (getCityFacts), so the verdict is that page's own.
-  const facts = await getListingFactsDirect(`city:${stateCode}:${cityName}`.toLowerCase(), {
+  const facts = await verdictFacts(`city:${stateCode}:${cityName}`.toLowerCase(), {
     city: { equals: cityName, mode: 'insensitive' },
     OR: [{ state: stateName }, { stateCode }],
   });
@@ -155,7 +177,10 @@ export function clearJobCrumbMemo(): void {
   crumbMemo.clear();
 }
 
-/** A crumb lookup that fails closed: a database error drops the crumb, never the page. */
+/**
+ * A crumb lookup that fails closed: a database error or partial facts
+ * (verdictFacts) drop the crumb from this render, never the page.
+ */
 async function settle(label: string, lookup: () => Promise<JobCrumb | null>): Promise<JobCrumb | null> {
   try {
     return await lookup();

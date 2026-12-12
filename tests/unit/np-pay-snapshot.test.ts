@@ -1,7 +1,7 @@
 /**
  * lib/reports/np-pay.ts, the pure parts of the snapshot loader:
  *   - runBounded keeps task order and never has more than `limit` queries in
- *     flight (the serverless pool holds three connections);
+ *     flight (the serverless pool is small and shared by every request);
  *   - summarizeByState groups one fetch by state and counts each employer
  *     once per state.
  * Prisma is the global mock from tests/setup.ts; all fixtures are fictional.

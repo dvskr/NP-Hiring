@@ -1,10 +1,12 @@
 /**
  * Next.js Instrumentation Hook
  *
- * Runs at server startup BEFORE any API route modules are loaded. Two jobs:
+ * Runs at server startup BEFORE any API route modules are loaded. Three jobs:
  *   1. Initialize Sentry for the active runtime (nodejs / edge). No-op without
  *      SENTRY_DSN, so dev stays quiet.
- *   2. Polyfill browser globals (DOMMatrix, Path2D, ImageData) that pdfjs-dist
+ *   2. In production, scrub every console line (ours and the packages',
+ *      Prisma's included) before it reaches the Vercel log (lib/log-scrub.ts).
+ *   3. Polyfill browser globals (DOMMatrix, Path2D, ImageData) that pdfjs-dist
  *      (used by pdf-parse) requires but aren't available in Node.js.
  */
 
@@ -62,6 +64,15 @@ export async function register() {
         }
     } else if (process.env.NEXT_RUNTIME === 'edge') {
         await import('./sentry.edge.config');
+    }
+
+    // No email address, phone number, private token or person's own text in a
+    // production console line, and an error prints as its type, code and a
+    // short message, never its stack. After Sentry's init, so Sentry's console
+    // hooks see the scrubbed line too.
+    if (process.env.NODE_ENV === 'production') {
+        const { installConsoleScrub } = await import('./lib/log-scrub');
+        installConsoleScrub();
     }
 
     if (typeof globalThis.DOMMatrix === 'undefined') {

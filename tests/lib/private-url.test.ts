@@ -115,8 +115,9 @@ describe('scrubSentryEvent', () => {
         for (const file of ['sentry.server.config.ts', 'sentry.edge.config.ts', 'instrumentation-client.ts']) {
             const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
             expect(src, file).toContain("import { scrubSentryEvent } from '@/lib/private-url';");
-            expect(src, file).toMatch(/beforeSend: \(event\) => scrubSentryEvent\(event\)/);
-            expect(src, file).toMatch(/beforeSendTransaction: \(event\) => scrubSentryEvent\(event\)/);
+            // The server and edge runtimes scrub the event's text first (lib/log-scrub.ts).
+            expect(src, file).toMatch(/beforeSend: \(event\) => scrubSentryEvent\((?:scrubSendableEvent\(event\)|event)\)/);
+            expect(src, file).toMatch(/beforeSendTransaction: \(event\) => scrubSentryEvent\((?:scrubSendableEvent\(event\)|event)\)/);
         }
     });
 });

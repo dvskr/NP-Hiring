@@ -22,6 +22,11 @@
  *   - a failed section query logs and comes back empty (the section then
  *     omits itself); a failed TOTAL count rethrows so a page 5xxs instead
  *     of turning a database error into a false 404 or "0 jobs";
+ *   - facts that lost a section query (rows, benchmark or company links)
+ *     are marked `partial` and never enter the shared data cache: the last
+ *     full copy stays, a read with no copy renders them
+ *     (PartialListingFactsError), and a caller that caches a verdict of its
+ *     own checks the mark;
  *   - company links only for employers whose rows share one companyId and
  *     whose Company row still has active jobs (a company page 410s at zero);
  *   - recency reads originalPostedAt with createdAt as the fallback, never
@@ -156,6 +161,13 @@ export interface ListingFacts {
   computedAt: Date;
   /** True when the row cap truncated the tally sample (mixes are then a sample). */
   sampled: boolean;
+  /**
+   * Set only when a section query (rows, benchmark or company links) failed
+   * and these facts carry its empty stand-in (2026-12-11). The shared data
+   * cache never stores such facts, so a stored copy never has it; a caller
+   * that caches a verdict of its own checks it (the job page's crumbs).
+   */
+  partial?: true;
 }
 
 const LISTING_FACT_SELECT = {
@@ -479,7 +491,13 @@ export function metroScopeWhere(metro: MetroCity): Prisma.JobWhereInput {
 
 // ─── Loader ─────────────────────────────────────────────────────────────────
 
-async function fetchRows(scopeKey: string, where: Prisma.JobWhereInput): Promise<ListingFactRow[]> {
+/** A section query's answer, or its empty stand-in once the failure is logged. */
+interface SectionRead<T> {
+  value: T;
+  failed: boolean;
+}
+
+async function fetchRows(scopeKey: string, where: Prisma.JobWhereInput): Promise<SectionRead<ListingFactRow[]>> {
   try {
     const rows = await prisma.job.findMany({
       where,
@@ -492,24 +510,45 @@ async function fetchRows(scopeKey: string, where: Prisma.JobWhereInput): Promise
     // tallyListingFacts would then throw "rows is not iterable" out of every
     // page that reads facts. Treat it like a failed query instead: the
     // sections omit themselves and the separately counted total still stands.
-    if (Array.isArray(rows)) return rows;
+    if (Array.isArray(rows)) return { value: rows, failed: false };
     console.warn(`[listing-facts] row query for scope "${scopeKey}" returned a non-array; treating it as empty`);
-    return [];
+    return { value: [], failed: true };
   } catch (error) {
     console.error(`[listing-facts] row query failed for scope "${scopeKey}":`, error);
-    return [];
+    return { value: [], failed: true };
   }
 }
 
 /** Reads a scope's gated benchmark; null below the median tier. */
 export type BenchmarkReader = () => Promise<BenchmarkRow | null>;
 
-async function fetchBenchmark(scopeKey: string, readBenchmark: BenchmarkReader): Promise<BenchmarkRow | null> {
+async function fetchBenchmark(scopeKey: string, readBenchmark: BenchmarkReader): Promise<SectionRead<BenchmarkRow | null>> {
   try {
-    return await readBenchmark();
+    return { value: await readBenchmark(), failed: false };
   } catch (error) {
     console.error(`[listing-facts] benchmark query failed for scope "${scopeKey}":`, error);
-    return null;
+    return { value: null, failed: true };
+  }
+}
+
+/**
+ * Thrown by the shared read when a section query (rows, benchmark or company
+ * links) failed, so the data cache stores nothing (2026-12-11).
+ * unstable_cache keeps only what a read returns: before, a refresh that lost
+ * those queries under a full pool returned empty sections, no benchmark or no
+ * company links, and they replaced the last full copy for an hour. Now a
+ * failed refresh leaves that copy in place, and a read with no copy to fall
+ * back on renders the partial facts this carries, which are the count and
+ * whatever else answered. The failure itself was already logged by the query
+ * that failed. The job page's crumb verdicts throw it for the same reason.
+ */
+export class PartialListingFactsError extends Error {
+  readonly facts: ListingFacts;
+
+  constructor(scopeKey: string, facts: ListingFacts) {
+    super(`[listing-facts] scope "${scopeKey}" lost a section query; the partial facts are not cached`);
+    this.name = 'PartialListingFactsError';
+    this.facts = facts;
   }
 }
 
@@ -524,46 +563,51 @@ async function resolveCompanyPaths(
   scopeKey: string,
   companyIds: readonly string[],
   now: Date,
-): Promise<Map<string, string>> {
-  if (companyIds.length === 0) return new Map();
+): Promise<SectionRead<Map<string, string>>> {
+  if (companyIds.length === 0) return { value: new Map(), failed: false };
   try {
     const companies = await prisma.company.findMany({
       where: { AND: [{ id: { in: [...companyIds] } }, canonicalEmployerWhere(now)] },
       select: { id: true, name: true, normalizedName: true },
     });
-    return new Map(companies.map((c) => [c.id, companyProfilePath(c)]));
+    return { value: new Map(companies.map((c) => [c.id, companyProfilePath(c)])), failed: false };
   } catch (error) {
     console.error(`[listing-facts] company lookup failed for scope "${scopeKey}":`, error);
-    return new Map();
+    return { value: new Map(), failed: true };
   }
 }
 
+/** A scope's facts, marked `partial` when a section query failed. */
 async function computeListingFacts(scopeKey: string, { bucket, readBenchmark }: PendingScope): Promise<ListingFacts> {
   const now = new Date();
   const where = canonicalBucketWhere(bucket, now);
   // The count is the only query allowed to throw: fetchRows and
   // fetchBenchmark never reject, so a count failure surfaces as a 5xx
   // instead of a page that claims zero inventory.
-  const [total, rows, benchmark] = await Promise.all([
+  const [total, rowsRead, benchmarkRead] = await Promise.all([
     prisma.job.count({ where }),
     fetchRows(scopeKey, where),
     fetchBenchmark(scopeKey, readBenchmark ?? (() => getGatedBenchmark(where))),
   ]);
+  const rows = rowsRead.value;
   const tally = tallyListingFacts(rows, now);
   const companyIds = tally.topEmployers.flatMap((e) => (e.companyId ? [e.companyId] : []));
-  const companyPaths = await resolveCompanyPaths(scopeKey, companyIds, now);
+  const companyRead = await resolveCompanyPaths(scopeKey, companyIds, now);
+  const partial = rowsRead.failed || benchmarkRead.failed || companyRead.failed;
   return {
     ...tally,
     topEmployers: tally.topEmployers.map(({ name, count, companyId }) => ({
       name,
       count,
-      companyPath: companyId ? companyPaths.get(companyId) ?? null : null,
+      companyPath: companyId ? companyRead.value.get(companyId) ?? null : null,
     })),
     total,
     distinctPostings: distinctPostingTotal(total, { rows: rows.length, postings: tally.distinctPostings }),
-    benchmark,
+    benchmark: benchmarkRead.value,
     computedAt: now,
     sampled: rows.length >= LISTING_FACTS_ROW_CAP && total > rows.length,
+    // Present only on partial facts, so full ones keep the shape the data cache stores.
+    ...(partial ? { partial: true as const } : {}),
   };
 }
 
@@ -581,6 +625,8 @@ const loadListingFactsDirect = cache(async (scopeKey: string): Promise<ListingFa
   const scope = pendingScopes.get(scopeKey);
   pendingScopes.delete(scopeKey);
   if (!scope) throw new Error(`[listing-facts] no bucket registered for scope "${scopeKey}"`);
+  // This path has no data cache of its own: partial facts come back with
+  // their `partial` mark, for a caller that caches a verdict to check.
   return computeListingFacts(scopeKey, scope);
 });
 
@@ -596,7 +642,9 @@ const loadListingFactsDirect = cache(async (scopeKey: string): Promise<ListingFa
  *
  * It must not be shorter than any page that reads it through
  * getListingFacts: Next.js gives a page the shortest cache window in its
- * tree. Pages with a longer window use getListingFactsDirect.
+ * tree. Pages with a longer window use getListingFactsDirect. The data cache
+ * keeps each scope up to a fifth longer than this, never shorter, so scopes
+ * written together do not expire together (jitteredRevalidateSeconds).
  */
 export const LISTING_FACTS_CACHE_SECONDS = 3600;
 
@@ -624,10 +672,13 @@ export function reviveListingFacts(stored: StoredListingFacts): ListingFacts {
   };
 }
 
+/** The read the data cache runs: full facts, or a PartialListingFactsError it does not store. */
 async function readSharedListingFacts(scopeKey: string): Promise<ListingFacts> {
   const scope = sharedScopes.get(scopeKey);
   if (!scope) throw new Error(`[listing-facts] no bucket registered for scope "${scopeKey}"`);
-  return computeListingFacts(scopeKey, scope);
+  const facts = await computeListingFacts(scopeKey, scope);
+  if (facts.partial) throw new PartialListingFactsError(scopeKey, facts);
+  return facts;
 }
 
 const sharedListingFacts = sharedCachedRead(
@@ -636,8 +687,24 @@ const sharedListingFacts = sharedCachedRead(
   LISTING_FACTS_CACHE_SECONDS,
 );
 
+/**
+ * The facts through the data cache. Where the cache holds an older copy it
+ * answers with that and swallows the error, so the error reaches here only
+ * when there is no copy to serve (a cold read, a render that skips the cache,
+ * or no data cache at all). The partial facts it carries are then what the
+ * page renders, as before 2026-12-11, without being stored or read again.
+ */
+async function readListingFactsThroughCache(scopeKey: string): Promise<StoredListingFacts> {
+  try {
+    return (await sharedListingFacts(scopeKey)) as StoredListingFacts;
+  } catch (error) {
+    if (error instanceof PartialListingFactsError) return error.facts;
+    throw error;
+  }
+}
+
 const loadListingFactsShared = cache(async (scopeKey: string): Promise<ListingFacts> =>
-  reviveListingFacts((await sharedListingFacts(scopeKey)) as StoredListingFacts));
+  reviveListingFacts(await readListingFactsThroughCache(scopeKey)));
 
 /**
  * Facts for a scope. `where` is the caller's bucket clause (category tag
@@ -659,7 +726,10 @@ export function getListingFacts(
  * getListingFacts without the shared hourly cache, for callers whose own
  * cache window is longer than an hour (the job page's daily crumb verdicts,
  * the daily salary guides): reading an hourly entry there would shorten
- * their window to an hour.
+ * their window to an hour. Facts that lost a section query come back marked
+ * `partial` (2026-12-11): the crumb verdicts refuse them rather than keep a
+ * verdict built on empty sections for a day, and the salary guides render
+ * them as before.
  */
 export function getListingFactsDirect(
   scopeKey: string,

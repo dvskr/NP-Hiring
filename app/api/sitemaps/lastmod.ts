@@ -173,7 +173,10 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 11, and how to remove one claimed with another address.
   // 2026-11-23 (AI app connector rebuild): section 17 lists what an assistant
   // may do and receive, and section 11 how long each connection record is kept.
-  '/privacy': '2026-11-23',
+  // 2026-12-12 (analytics wording): section 3 says the Google tag loads for
+  // every visitor and sends only cookieless pings until analytics is allowed,
+  // and section 4 says when analytics is on by default; "Last updated" moved.
+  '/privacy': '2026-12-12',
   // 2026-10-25 (2027 re-price): two ladder cards, the ladder and renewal lines, and no plan card, CTA or FAQ;
   // 2026-10-26 (Phase 3): the 5-post pack card and answer, and the all sales final refund answer.
   '/pricing': '2026-10-26',
@@ -183,11 +186,17 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-10-13 (SEO, AEO and GEO release): the card prints the guide's new
   // title (content/blog/how-to-evaluate-np-programs.mdx).
   '/for-programs': '2026-10-13',
-  '/security': '2026-10-13',
+  // 2026-12-12 (analytics wording): Privacy by default says the Google tag
+  // loads on every page and which regions start with analytics on; the
+  // "Last updated" line moved with it.
+  '/security': '2026-12-12',
   // 2026-12-10 (email chains removal): the Inngest entry no longer lists the
   // weekly recommendation digest, which was removed, and describes the
   // functions Inngest runs today; the "Last updated" line moved with it.
-  '/sub-processors': '2026-12-10',
+  // 2026-12-12 (analytics wording): the Google Analytics entry describes the
+  // cookieless pings and the purchase reports, and no longer claims an IP
+  // setting the tag does not send; "Last updated" moved again.
+  '/sub-processors': '2026-12-12',
   '/accessibility': '2026-10-13',
   // 2026-11-23 (definition guides release): the full practice tile counts
   // states only, beside a 'plus DC' label.

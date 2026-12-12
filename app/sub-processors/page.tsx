@@ -63,10 +63,14 @@ export const SUB_PROCESSORS: SubProcessor[] = [
     {
         name: 'Google LLC (Google Analytics 4)',
         purpose: 'Aggregate usage analytics to understand how visitors use the site',
+        // components/GoogleAnalytics.tsx renders the tag for every visitor with
+        // Consent Mode defaults; lib/analytics-server.ts reports purchases. The
+        // tag sends no anonymize_ip flag (lib/analytics.ts), so the IP sentence
+        // is Google's own statement about GA4, not a setting of ours.
         dataShared:
-            'Anonymized IP address, user agent, page views, and custom events. Loaded only after explicit analytics consent (Consent Mode v2). Advertising and personalization signals remain disabled.',
+            'Page views and site events (such as searches, saved jobs and apply clicks), with browser and device data; Google states that Google Analytics 4 does not log or store IP addresses. The tag loads on every page: while analytics is allowed it uses Google Analytics cookies, and otherwise (before a choice where the cookie banner is shown, or after a decline, including one recorded because of a GPC or DNT signal) it uses no cookies and sends only cookieless pings (Consent Mode v2). Our server can also report completed purchases, with no name or email address. Google Signals and ad personalization stay off.',
         location: 'United States & global Google infrastructure',
-        transferMechanism: 'Standard Contractual Clauses (SCCs); IP anonymization enabled',
+        transferMechanism: 'Standard Contractual Clauses (SCCs)',
         dpa: 'https://business.safety.google/processorterms/',
         privacyUrl: 'https://policies.google.com/privacy',
     },
@@ -136,7 +140,7 @@ export default function SubProcessorsPage() {
                 <h1 className="lg-h1">
                     Sub-<em>processors</em>
                 </h1>
-                <p className="lg-date">Last updated: 2026-12-10</p>
+                <p className="lg-date">Last updated: 2026-12-12</p>
             </LegalHero>
 
             <div className="lg-read">
@@ -220,7 +224,7 @@ export default function SubProcessorsPage() {
                             the European Economic Area, the United Kingdom, or Switzerland is transferred outside its country
                             of origin, the transfer is governed by the European Commission&apos;s Standard Contractual Clauses
                             (SCCs) included in each sub-processor&apos;s DPA, supplemented by additional safeguards (encryption
-                            in transit and at rest, IP anonymization for analytics, and access controls).
+                            in transit and at rest, and access controls).
                         </p>
                     </article>
                 </div>

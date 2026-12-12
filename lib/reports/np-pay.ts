@@ -71,10 +71,10 @@ const EXPERIENCE_GROUPS: readonly GroupSpec[] = [
 ];
 
 /**
- * The snapshot runs about two dozen queries. The serverless pool holds three
- * connections and fails a query that waits 10 s for one
- * (lib/prisma-pool-config.ts), so they go out at most three at a time
- * rather than all at once.
+ * The snapshot runs about two dozen queries. The serverless pool holds a few
+ * connections (SERVERLESS_POOL_MAX), shared by every request on the instance,
+ * and fails a query that waits 10 s for one (lib/prisma-pool-config.ts), so
+ * they go out at most three at a time rather than all at once.
  */
 const SNAPSHOT_QUERY_CONCURRENCY = 3;
 

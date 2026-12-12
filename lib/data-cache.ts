@@ -15,7 +15,9 @@
  *
  * A page's cache window is the shortest one in its tree, so a read used by a
  * cached (ISR) page must be cached at least as long as that page
- * (tests/regressions/job-page-isr-window.test.ts).
+ * (tests/regressions/job-page-isr-window.test.ts). Each entry is kept a
+ * little longer than its read's window, never shorter, by an amount its own
+ * key decides (jitteredRevalidateSeconds below).
  */
 import { unstable_cache } from 'next/cache';
 
@@ -38,6 +40,45 @@ function warnNoDataCache(keyParts: readonly string[]): void {
   if (hasWarnedNoDataCache || process.env.NODE_ENV !== 'production') return;
   hasWarnedNoDataCache = true;
   console.warn(`[data-cache] no data cache here: "${keyParts.join(',')}" and other shared reads go to the database each time`);
+}
+
+/** The most an entry's window is raised, as a share of its read's window. */
+const REVALIDATE_JITTER_SHARE = 0.2;
+
+/** FNV-1a (32 bit) over a string's UTF-16 code units: a stable spread, not a secure hash. */
+function fnv1a32(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * How long one entry of a shared read stays fresh: `baseSeconds` plus 0 to 20
+ * percent of it, in whole seconds, chosen by a hash of the entry's key (the
+ * key parts and the arguments, which is how unstable_cache keys it).
+ *
+ * Why (2026-12-11): the entries one render writes used to expire together, so
+ * the next render that found them old refreshed every one of them at once and
+ * the refreshes queued for the database pool until they failed with "timeout
+ * exceeded when trying to connect". Different keys now expire at different
+ * moments.
+ *
+ * Upward only: a page's window is the shortest one in its tree, so an entry
+ * kept for less than its base could shorten the window of a page that reads
+ * it. A hash, not Math.random: one key gets the same window on every
+ * instance and after every deploy.
+ */
+export function jitteredRevalidateSeconds(
+  baseSeconds: number,
+  keyParts: readonly string[],
+  args: readonly unknown[],
+): number {
+  const maxOffset = Math.floor(baseSeconds * REVALIDATE_JITTER_SHARE);
+  if (!Number.isFinite(maxOffset) || maxOffset < 1) return baseSeconds;
+  const key = `${keyParts.join(',')}-${JSON.stringify(args)}`;
+  return baseSeconds + (fnv1a32(key) % (maxOffset + 1));
 }
 
 /** Reads under way in this instance, by cache key parts and arguments. */
@@ -81,9 +122,10 @@ export interface SharedCachedRead<A extends unknown[], R> {
 }
 
 /**
- * `read`, cached for `revalidateSeconds` under `keyParts` plus its arguments
- * (which must be JSON-serializable, as must the value it resolves to: a Date
- * comes back as a string). Outside a Next.js request it reads directly.
+ * `read`, cached for `revalidateSeconds` (plus the entry's own offset, see
+ * jitteredRevalidateSeconds) under `keyParts` plus its arguments (which must
+ * be JSON-serializable, as must the value it resolves to: a Date comes back
+ * as a string). Outside a Next.js request it reads directly.
  *
  * The key is `keyParts` and the arguments, nothing else, and the data cache
  * outlives a deploy. So `keyParts` is a name and then a version of the
@@ -97,10 +139,15 @@ export function sharedCachedRead<A extends unknown[], R>(
   revalidateSeconds: number,
 ): SharedCachedRead<A, R> {
   const fresh = singleFlight(keyParts.join(','), read);
-  const cached = unstable_cache(fresh, [...keyParts], { revalidate: revalidateSeconds });
+  // unstable_cache fixes its window when it is made, and each entry's window
+  // depends on its arguments, so it is made per call. It keys an entry on the
+  // function, the key parts and the arguments, never the window, so a call
+  // still finds what an earlier call with the same arguments stored.
+  const cachedFor = (args: A) =>
+    unstable_cache(fresh, [...keyParts], { revalidate: jitteredRevalidateSeconds(revalidateSeconds, keyParts, args) });
   const throughCache = async (...args: A): Promise<R> => {
     try {
-      return await cached(...args);
+      return await cachedFor(args)(...args);
     } catch (error) {
       if (!isDataCacheUnavailable(error)) throw error;
       warnNoDataCache(keyParts);

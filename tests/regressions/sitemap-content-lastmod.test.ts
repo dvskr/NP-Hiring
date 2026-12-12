@@ -242,11 +242,12 @@ const guidePageDay = (slug: string): string => (getGuidePreview(slug) ? GUIDE_PR
 /**
  * The UTC day the AI app connector was rebuilt on PMHNP Hiring's design, and
  * the page whose copy it changed: the privacy policy's sections 11 and 17
- * and its "Last updated" line. /privacy left the guides follow-ups group.
+ * and its "Last updated" line. /privacy left the guides follow-ups group,
+ * and left this group for the analytics wording (2026-12-12).
  * Same rule: move the constant and these entries together if it ships later.
  */
 const CONNECTOR_REBUILD_DAY = '2026-11-23';
-const CONNECTOR_REBUILD_PAGES: readonly string[] = ['/privacy'];
+const CONNECTOR_REBUILD_PAGES: readonly string[] = [];
 
 /**
  * The UTC day the NP salary build ships, and the pages whose copy it
@@ -353,11 +354,25 @@ const ANSWER_PAGES: readonly string[] = ['/resources', ...ANSWER_PAGES_GUIDES.ma
  * The UTC day the email chains that were not worth sending were removed, and
  * the page whose copy that changed: /sub-processors, whose Inngest entry no
  * longer lists the weekly recommendation digest and describes the functions
- * Inngest runs today. The page prints the day as its "Last updated" date.
+ * Inngest runs today. The page printed the day as its "Last updated" date
+ * until it left this group for the analytics wording (2026-12-12).
  * Same rule: move the constant and these entries together if it ships later.
  */
 const EMAIL_CHAINS_DAY = '2026-12-10';
-const EMAIL_CHAINS_PAGES: readonly string[] = ['/sub-processors'];
+const EMAIL_CHAINS_PAGES: readonly string[] = [];
+
+/**
+ * The UTC day the analytics wording was corrected, and the pages whose copy
+ * that changed: /privacy (sections 3 and 4), /security (Privacy by default)
+ * and /sub-processors (the Google Analytics entry) now say the Google tag
+ * loads for every visitor and sends only cookieless pings until analytics
+ * is allowed. Each prints the day as its "Last updated" date. /privacy left
+ * the connector rebuild group, /sub-processors the email chains group and
+ * /security the content release.
+ * Same rule: move the constant and these entries together if it ships later.
+ */
+const ANALYTICS_WORDING_DAY = '2026-12-12';
+const ANALYTICS_WORDING_PAGES: readonly string[] = ['/privacy', '/security', '/sub-processors'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
@@ -547,7 +562,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -571,11 +586,14 @@ describe('lastmod helpers', () => {
             ...RANK_ONE_BUILD_PAGES,
             ...ANSWER_PAGES,
             ...EMAIL_CHAINS_PAGES,
+            ...ANALYTICS_WORDING_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = EMAIL_CHAINS_PAGES.includes(pagePath)
+            const expected = ANALYTICS_WORDING_PAGES.includes(pagePath)
+                ? ANALYTICS_WORDING_DAY
+                : EMAIL_CHAINS_PAGES.includes(pagePath)
                 ? EMAIL_CHAINS_DAY
                 : ANSWER_PAGES.includes(pagePath)
                 ? ANSWER_PAGES_DAY
@@ -614,9 +632,21 @@ describe('lastmod helpers', () => {
         }
     });
 
-    it('email chains removal: /sub-processors carries the ship day, and its "Last updated" line says the same day', () => {
-        expect(PAGE_CONTENT_DATES['/sub-processors']).toBe(EMAIL_CHAINS_DAY);
-        expect(fs.readFileSync(path.join(ROOT, 'app/sub-processors/page.tsx'), 'utf8')).toContain(`Last updated: ${EMAIL_CHAINS_DAY}</p>`);
+    it('analytics wording: /privacy, /security and /sub-processors carry the ship day, and each "Last updated" line says the same day', () => {
+        const longDay = new Date(`${ANALYTICS_WORDING_DAY}T00:00:00.000Z`).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+        });
+        // The privacy policy prints the long form, the other two the ISO day.
+        const printed: Record<string, string> = {
+            '/privacy': longDay,
+            '/security': ANALYTICS_WORDING_DAY,
+            '/sub-processors': ANALYTICS_WORDING_DAY,
+        };
+        for (const pagePath of ANALYTICS_WORDING_PAGES) {
+            expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(ANALYTICS_WORDING_DAY);
+            const source = fs.readFileSync(path.join(ROOT, `app${pagePath}/page.tsx`), 'utf8');
+            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${printed[pagePath]}\\s*</p>`));
+        }
     });
 
     it('2027 re-price: /terms carries the ship day, and its "Last updated" line says the same day', () => {
@@ -630,14 +660,6 @@ describe('lastmod helpers', () => {
         for (const at of [PROMO_RUNNING, AFTER_SWITCH]) {
             expect(pageContentDate('/terms', at)).toEqual(new Date(`${PRICING_RELEASE_DAY}T00:00:00.000Z`));
         }
-    });
-
-    it('connector rebuild: /privacy carries the ship day, and its "Last updated" line says the same day', () => {
-        expect(PAGE_CONTENT_DATES['/privacy']).toBe(CONNECTOR_REBUILD_DAY);
-        const longDay = new Date(`${CONNECTOR_REBUILD_DAY}T00:00:00.000Z`).toLocaleDateString('en-US', {
-            year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
-        });
-        expect(fs.readFileSync(path.join(ROOT, 'app/privacy/page.tsx'), 'utf8')).toContain(`Last updated: ${longDay}</p>`);
     });
 
     it('content release: /for-programs carries its ship day, and /resources the answer pages release, on both sides of the promo end', () => {

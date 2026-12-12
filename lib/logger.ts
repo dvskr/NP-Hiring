@@ -1,3 +1,4 @@
+import { errorSummary, maskSendableText, scrubLogValue } from '@/lib/log-scrub';
 import { maskPrivateTokens } from '@/lib/private-url';
 
 /**
@@ -71,6 +72,21 @@ function formatError(error: unknown): LogEntry['error'] | undefined {
 }
 
 /**
+ * The entry as a production line may carry it: the message scrubbed, the
+ * context without email addresses, tokens or a person's own text, and the
+ * error as its one-line summary with no stack (lib/log-scrub.ts).
+ */
+function scrubbedEntry(entry: LogEntry, error: unknown): LogEntry {
+    return {
+        timestamp: entry.timestamp,
+        level: entry.level,
+        message: maskSendableText(entry.message),
+        ...(entry.context ? { context: scrubLogValue(entry.context) as LogContext } : {}),
+        ...(error ? { error: { message: errorSummary(error) } } : {}),
+    };
+}
+
+/**
  * One log line, with guide library tokens and checkout session ids masked
  * (lib/private-url.ts) wherever they sit: the message, the context, the error.
  */
@@ -93,10 +109,12 @@ function formatLogUnmasked(level: LogLevel, message: string, context?: LogContex
         entry.error = formatError(error);
     }
 
-    // JSON in production, pretty in development
+    // JSON in production, pretty in development. The production line is the
+    // scrubbed one, since it is what reaches the Vercel log.
     if (process.env.NODE_ENV === 'production') {
+        const scrubbed = scrubbedEntry(entry, error);
         try {
-            return JSON.stringify(entry);
+            return JSON.stringify(scrubbed);
         } catch (err) {
             // Fallback for circular references or other serialization errors
             try {
@@ -113,8 +131,8 @@ function formatLogUnmasked(level: LogLevel, message: string, context?: LogContex
                         return value;
                     };
                 };
-                return JSON.stringify(entry, getCircularReplacer());
-            } catch (fallbackErr) {
+                return JSON.stringify(scrubbed, getCircularReplacer());
+            } catch {
                 // Ultimate fallback
                 return `{"timestamp":"${entry.timestamp}","level":"error","message":"Failed to serialize log entry","error":"${String(err)}"}`;
             }
@@ -249,12 +267,14 @@ function forwardErrorToSentry(message: string, error: unknown, context?: LogCont
         const forward = loadSentry().then((Sentry) => {
             if (!Sentry) return;
             try {
+                // The context goes as a log line carries it: a person's own
+                // text left out, addresses masked (lib/log-scrub.ts).
                 Sentry.captureException(toCapture, {
                     extra: {
                         logMessage: message,
-                        ...(context ?? {}),
+                        ...(context ? (scrubLogValue(context) as LogContext) : {}),
                         ...(error !== undefined && !(error instanceof Error)
-                            ? { originalValue: String(error) }
+                            ? { originalValue: errorSummary(error) }
                             : {}),
                     },
                 });
