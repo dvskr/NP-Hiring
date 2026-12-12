@@ -229,6 +229,18 @@ function dataUri(relPublicPath: string, mime: string): string {
     return `data:${mime};base64,${fs.readFileSync(abs).toString('base64')}`;
 }
 
+/**
+ * The six factor icons are used only by this PDF. The pages stopped showing
+ * them and public/images/salary-guide was retired on 2026-12-08, so the
+ * 96px files now live beside this script and are never served by the site.
+ */
+const FACTOR_ICON_DIR = path.join(process.cwd(), 'scripts', 'assets', 'salary-guide');
+
+function factorIconUri(name: string): string {
+    const abs = path.join(FACTOR_ICON_DIR, `${name}-96.webp`);
+    return `data:image/webp;base64,${fs.readFileSync(abs).toString('base64')}`;
+}
+
 function statCard(value: string, label: string, source: string): string {
     return `<div class="stat-card">
       <div class="stat-value">${value}</div>
@@ -315,7 +327,7 @@ function buildPayByLocationSection(live: LiveInventory | null): string {
 function buildHtml(live: LiveInventory | null): string {
     const logo = dataUri('android-chrome-192x192.png', 'image/png');
     const icons = Object.fromEntries(
-        factorCards.map((c) => [c.img, dataUri(`images/salary-guide/${c.img}-96.webp`, 'image/webp')]),
+        factorCards.map((c) => [c.img, factorIconUri(c.img)]),
     );
 
     const postingsLine = live

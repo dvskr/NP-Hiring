@@ -95,7 +95,8 @@ iconography. For aesthetics: no close-up needles and no before-and-after.
 
 **1.7 Re-render undersized art.** The 13 images in `PENDING_RERENDER` (contact and terms heroes, 3 employer
 bentos, 3 job-seeker bentos and the CTA card, 4 job-seeker scenes at 400x300) and the 6 salary-guide factor
-icons (location, experience, setting, employment, specialty, negotiate in `public/images/salary-guide/`; the
+icons (location, experience, setting, employment, specialty, negotiate; since 2026-12-08 only the salary guide
+PDF uses them, from `scripts/assets/salary-guide/`; the
 sources are 96px, and they need at least 144px, ideally 1024px). The script rebuilds their 48 to 96px size
 files. Optional, from the August wishlist: per-benefit and explore-card icon sets, homepage hero art, an
 /about employer scene.
