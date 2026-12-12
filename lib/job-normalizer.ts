@@ -16,6 +16,7 @@ import { statedMinimumYears } from './stated-years';
 import { interpretJobTypeValue, resolveJobType as resolveJobTypeFromSources } from './job-type-detection';
 import { detectMode, detectAtsRemoteType, mapAtsWorkMode, withoutNegatedModeStatements } from './work-mode-detection';
 import { resolveLocationFallback, storedLocality } from './location-fallback';
+import { upgradeAtsLinkToHttps } from './ats-https';
 
 type NormalizedJob = Omit<Job, 'id' | 'createdAt' | 'updatedAt' | 'viewCount' | 'applyClickCount'> & {
   originalPostedAt?: Date | null;
@@ -1065,7 +1066,9 @@ export function normalizeJobWithReason(rawJob: Record<string, unknown>, source: 
     const employer = extractField(rawJob, config.employer, config.defaultEmployer);
     const location = extractField(rawJob, config.location, config.defaultLocation);
     const description = extractField(rawJob, config.description, '');
-    const applyLink = extractField(rawJob, config.applyLink, '');
+    // An http:// link on an applicant tracking host is stored as its https
+    // address, the same page (lib/ats-https.ts); any other link as it came.
+    const applyLink = upgradeAtsLinkToHttps(extractField(rawJob, config.applyLink, ''));
     const externalId = rawExternalId(rawJob, source);
     let salaryMin = extractNumericField(rawJob, config.salaryMin);
     let salaryMax = extractNumericField(rawJob, config.salaryMax);

@@ -29,6 +29,14 @@
  * dead-link threshold (normally at 3 or 4 misses, with their expiry still
  * ahead): the cron sends each once, and reads the unpublish cron's threshold
  * the same way that cron does.
+ *
+ * Section 7 covers the stall of December 2026: one expiry sweep stamped
+ * hundreds of jobs with one updatedAt, a run in a warm instance found the
+ * lane already spent and sent nothing, and the cursor crossed the lookback
+ * floor with most of the sweep unsent. The cron used to jump to the floor and
+ * drop them. It now keeps the cursor wherever it is, sends each run's share
+ * oldest first, rewinds once over what the old code dropped, and reports a
+ * cause it cannot fix at error level.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
@@ -43,7 +51,7 @@ vi.mock('@/lib/prisma', () => ({
         // renewal reads and writes (section 4 runs it).
         job: { findMany: vi.fn(), count: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
         jobHealthCheck: { findFirst: vi.fn() },
-        cronRun: { create: vi.fn(), update: vi.fn(), findFirst: vi.fn() },
+        cronRun: { create: vi.fn(), update: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
     },
 }));
 vi.mock('@/lib/auth/verify-cron-or-admin', () => ({ verifyCronOrAdmin: vi.fn() }));
@@ -51,6 +59,7 @@ vi.mock('@/lib/discord-notifier', () => ({ sendCronFailureAlert: vi.fn() }));
 
 import { prisma } from '@/lib/prisma';
 import { brand } from '@/config/brand';
+import { logger } from '@/lib/logger';
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
 import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import {
@@ -61,6 +70,7 @@ import {
     resetGoogleIndexingBudget,
 } from '@/lib/search-indexing';
 import {
+    CURSOR_VERSION,
     DEFAULT_PRESENCE_UNPUBLISH_MIN_MISSES,
     MAX_LOOKBACK_MS,
     MAX_REMEMBERED_DEAD_LINKS,
@@ -214,14 +224,30 @@ function installFakeDatabase(): void {
         const hit = sortRows(runs.filter((row) => matches(row, args.where)), args.orderBy)[0];
         return hit ? project(hit, args.select) : null;
     }) as never);
+    vi.mocked(prisma.cronRun.findMany).mockImplementation((async (args: QueryArgs) => {
+        const hits = sortRows(runs.filter((row) => matches(row, args.where)), args.orderBy);
+        return hits.slice(0, args.take ?? hits.length).map((row) => project(row, args.select));
+    }) as never);
 }
 
-/** A successful run from before the ones under test, holding `cursor`. */
-function seedSuccessfulRun(startedAt: Date, cursor: DeindexCursor | null): void {
+/**
+ * A successful run from before the ones under test, holding `cursor`. With no
+ * `extra` metrics it is a run of the code that dropped a stale cursor at the
+ * lookback floor (no cursorVersion), which reported what it dropped as
+ * passedOver.
+ */
+function seedSuccessfulRun(startedAt: Date, cursor: DeindexCursor | null, extra: Record<string, unknown> = {}): void {
     runs = [
         ...runs,
-        { id: `seed-${runs.length + 1}`, name: 'deindex-expired', startedAt, success: true, metrics: { cursor } },
+        { id: `seed-${runs.length + 1}`, name: 'deindex-expired', startedAt, success: true, metrics: { cursor, ...extra } },
     ];
+}
+
+/** The metrics the newest successful run recorded. */
+function newestMetrics(): Record<string, unknown> | undefined {
+    return sortRows(runs.filter((row) => row.success), { startedAt: 'desc' })[0]?.metrics as
+        | Record<string, unknown>
+        | undefined;
 }
 
 /** The cursor the newest successful run recorded, as the next run will read it. */
@@ -381,13 +407,14 @@ interface RunOutcome {
 }
 
 /**
- * Fire the cron at `when`. Each firing is its own serverless invocation, so the
- * in-process Google grant starts full, unless a test is modelling a warm
- * instance that already spent it.
+ * Fire the cron at `when`. By default the process-wide Google grant record
+ * starts empty, as in a cold instance. `warmInstance` keeps it, as when Vercel
+ * Fluid compute hands the firing to an instance that already served an
+ * earlier one the same UTC day.
  */
-async function runCron(when: Date, options: { sameInvocation?: boolean } = {}): Promise<RunOutcome> {
+async function runCron(when: Date, options: { warmInstance?: boolean } = {}): Promise<RunOutcome> {
     vi.setSystemTime(when);
-    if (!options.sameInvocation) resetGoogleIndexingBudget();
+    if (!options.warmInstance) resetGoogleIndexingBudget();
     const before = fetchMock.mock.calls.length;
 
     const { GET } = await import('@/app/api/cron/deindex-expired/route');
@@ -431,19 +458,23 @@ describe('the deindex-expired resume point', () => {
         expect(cursorFromMetrics(null)).toBeNull();
     });
 
-    it('reaches back to the cursor inside the lookback, and to the floor otherwise', () => {
+    it('resumes from the stored cursor wherever it is, and starts at the floor only without one', () => {
         const fresh = planWindow(cursor, NOW);
         expect(fresh.resumeAfter).toEqual(cursor);
-        expect(fresh.staleCursor).toBeNull();
+        expect(fresh.behindLookback).toBe(false);
         expect(fresh.floor.getTime()).toBe(NOW.getTime() - MAX_LOOKBACK_MS);
         expect(fresh.ceiling.getTime()).toBe(NOW.getTime() - SETTLE_MS);
 
-        expect(planWindow(null, NOW).resumeAfter).toBeNull();
+        const first = planWindow(null, NOW);
+        expect(first.resumeAfter).toBeNull();
+        expect(first.behindLookback).toBe(false);
 
+        // A cursor older than the lookback is kept: dropping it skipped every
+        // removal between it and the floor for good.
         const old: DeindexCursor = { updatedAt: at(-MAX_LOOKBACK_MS - HOUR).toISOString(), id: jobUuid(1) };
-        const stale = planWindow(old, NOW);
-        expect(stale.resumeAfter).toBeNull();
-        expect(stale.staleCursor).toEqual(old);
+        const behind = planWindow(old, NOW);
+        expect(behind.resumeAfter).toEqual(old);
+        expect(behind.behindLookback).toBe(true);
     });
 
     it('keeps the lookback a sane bound: longer than the old window, at most a few weeks', () => {
@@ -644,43 +675,43 @@ describe('deindex-expired sends each expired job once, oldest first', () => {
         expect((await runCron(at(DAY))).google).toEqual([]);
     });
 
-    it('carries the whole batch over when a warm instance already spent the lane', async () => {
+    it('sends its full share when a warm instance already served the run before it the same day', async () => {
+        // Vercel Fluid compute reuses an instance across invocations. The
+        // 18:10 firing can land in the instance that served the 12:10 one, and
+        // the process-wide grant record used to read the lane as spent: the
+        // run sent nothing, said nothing, and halved the lane.
         jobs = Array.from({ length: LANE_CAP + 10 }, (_, i) => expiredJob(i + 1, at(-DAY + i * 60_000)));
         const expected = oldestFirst(jobs).map(urlOf);
 
         const first = await runCron(NOW);
-        // Same process and same UTC day: the in-process grant is already spent.
-        const second = await runCron(at(6 * HOUR), { sameInvocation: true });
-        const third = await runCron(at(DAY));
+        const second = await runCron(at(6 * HOUR), { warmInstance: true });
 
         expect(first.google).toEqual(expected.slice(0, LANE_CAP));
-        expect(second.google).toEqual([]);
-        expect(second.body.hold).toBe('google-not-asked');
-        expect(second.body.completed).toBe(0);
-        expect(third.google).toEqual(expected.slice(LANE_CAP));
+        expect(second.google).toEqual(expected.slice(LANE_CAP));
+        expect(second.body.hold).toBeNull();
+        expect(second.body.completed).toBe(10);
 
-        const everything = [...first.google, ...second.google, ...third.google];
+        const everything = [...first.google, ...second.google];
         expect(everything).toEqual(expected);
         expect(duplicates(everything)).toEqual([]);
     });
 
-    it('carries over exactly the jobs a partly spent lane could not reach', async () => {
-        jobs = Array.from({ length: LANE_CAP }, (_, i) => expiredJob(i + 1, at(-DAY + i * 60_000)));
+    it('does not let publishes spent elsewhere in the same process shrink a run, nor let a run pass its share', async () => {
+        jobs = Array.from({ length: LANE_CAP + 5 }, (_, i) => expiredJob(i + 1, at(-DAY + i * 60_000)));
         const expected = oldestFirst(jobs).map(urlOf);
 
         resetGoogleIndexingBudget();
-        const spent = 12;
         await pingAllSearchEnginesBatchDeleted(
-            Array.from({ length: spent }, (_, i) => urlOf(expiredJob(900 + i, NOW))),
+            Array.from({ length: 12 }, (_, i) => urlOf(expiredJob(900 + i, NOW))),
             'expired-job-removal',
         );
-        const partial = await runCron(NOW, { sameInvocation: true });
-        const next = await runCron(at(6 * HOUR));
+        const run = await runCron(NOW, { warmInstance: true });
+        const next = await runCron(at(6 * HOUR), { warmInstance: true });
 
-        expect(partial.google).toEqual(expected.slice(0, LANE_CAP - spent));
-        expect(partial.body.completed).toBe(LANE_CAP - spent);
-        expect(next.google).toEqual(expected.slice(LANE_CAP - spent));
-        expect(duplicates([...partial.google, ...next.google])).toEqual([]);
+        expect(run.google).toEqual(expected.slice(0, LANE_CAP));
+        expect(run.body.completed).toBe(LANE_CAP);
+        expect(next.google).toEqual(expected.slice(LANE_CAP));
+        expect(duplicates([...run.google, ...next.google])).toEqual([]);
     });
 
     it('offers a batch again while Google refuses every removal, then sends it once', async () => {
@@ -790,16 +821,16 @@ describe('deindex-expired sends each expired job once, oldest first', () => {
         expect((await runCron(NOW)).google).toEqual(inside.map(urlOf));
     });
 
-    it('reports the expiries a stale cursor fell behind on, then resumes inside the window', async () => {
+    it('keeps a cursor that fell behind the lookback, and still sends what lies behind the floor', async () => {
         seedSuccessfulRun(at(-10 * DAY), { updatedAt: at(-10 * DAY).toISOString(), id: jobUuid(0) });
-        const lost = expiredJob(1, at(-9 * DAY));
-        const kept = expiredJob(2, at(-2 * DAY));
-        jobs = [lost, kept];
+        const behind = expiredJob(1, at(-9 * DAY));
+        const inside = expiredJob(2, at(-2 * DAY));
+        jobs = [behind, inside];
 
         const run = await runCron(NOW);
-        expect(run.google).toEqual([urlOf(kept)]);
-        expect(run.body.passedOver).toBe(1);
-        expect(lastRecordedCursor()).toEqual({ updatedAt: kept.updatedAt.toISOString(), id: kept.id });
+        expect(run.google).toEqual([behind, inside].map(urlOf));
+        expect(run.body.behindLookback).toBe(1);
+        expect(lastRecordedCursor()).toEqual({ updatedAt: inside.updatedAt.toISOString(), id: inside.id });
     });
 
     it('leaves a job flipped in the last few minutes for the next run', async () => {
@@ -1250,5 +1281,121 @@ describe('deindex-expired sends each job source-presence-unpublish took down onc
             expect(res.status).toBe(200);
             expect(body.threshold, `source-presence-unpublish, ${label}`).toBe(expected);
         }
+    });
+});
+
+// ─── 7. The cursor cannot stall, and nothing is dropped ─────────────────────
+
+describe('the deindex-expired cursor cannot stall', () => {
+    const cursorOf = (job: JobRow): DeindexCursor => ({ updatedAt: job.updatedAt.toISOString(), id: job.id });
+
+    it('drains a sweep that crosses the lookback floor before the lane can send it, dropping none', async () => {
+        // One updateMany stamps every row of an expiry sweep with one
+        // updatedAt, so the cursor's updatedAt stays put while it walks the
+        // sweep by id, and the whole unsent remainder crosses the floor at
+        // the same moment.
+        const stamp = at(-MAX_LOOKBACK_MS + 2 * HOUR);
+        jobs = Array.from({ length: 2 * LANE_CAP + 10 }, (_, i) => expiredJob(i + 1, stamp));
+        const expected = oldestFirst(jobs).map(urlOf);
+
+        const outcomes: RunOutcome[] = [];
+        for (const when of [NOW, at(6 * HOUR), at(DAY), at(DAY + 6 * HOUR)]) outcomes.push(await runCron(when));
+
+        expect(outcomes.map((o) => o.google)).toEqual([
+            expected.slice(0, LANE_CAP),
+            expected.slice(LANE_CAP, 2 * LANE_CAP),
+            expected.slice(2 * LANE_CAP),
+            [],
+        ]);
+        // From the second run on, what is left of the sweep sits behind the
+        // floor, and it is still sent, one run's share at a time.
+        expect(outcomes.map((o) => o.body.behindLookback)).toEqual([0, LANE_CAP + 10, 10, 0]);
+        expect(duplicates(outcomes.flatMap((o) => o.google))).toEqual([]);
+    });
+
+    it('rewinds once over the removals an older run dropped at the floor, and sends them first', async () => {
+        // History as the code before this fix left it. R0 recorded a cursor
+        // inside a sweep. R1 found that cursor behind the floor, jumped to the
+        // floor, sent what lay after it and reported the rest as passedOver.
+        // R2 carried on from R1.
+        const sweep = [1, 2, 3, 4, 5, 6].map((i) => expiredJob(i, at(-8 * DAY - 10_000)));
+        const sentByR1 = [11, 12].map((i) => expiredJob(i, at(-7 * DAY - 12 * HOUR)));
+        const sentByR2 = [expiredJob(21, at(-3 * DAY))];
+        const waiting = [expiredJob(31, at(-DAY))];
+        jobs = [...sweep, ...sentByR1, ...sentByR2, ...waiting];
+        seedSuccessfulRun(at(-DAY - 6 * HOUR), cursorOf(sweep[2]));
+        seedSuccessfulRun(at(-DAY), cursorOf(sentByR1[1]), { passedOver: 3 });
+        seedSuccessfulRun(at(-18 * HOUR), cursorOf(sentByR2[0]), { passedOver: 0 });
+
+        const run = await runCron(NOW);
+        // The three R1 dropped come first. What R1 and R2 sent goes out once
+        // more, which costs lane and never skips a removal.
+        expect(run.google).toEqual([...sweep.slice(3), ...sentByR1, ...sentByR2, ...waiting].map(urlOf));
+        expect(run.body.rewound).toBe(true);
+        expect(newestMetrics()?.cursorVersion).toBe(CURSOR_VERSION);
+
+        // A run of this version recorded its cursor, so nothing rewinds again.
+        const next = await runCron(at(6 * HOUR));
+        expect(next.google).toEqual([]);
+        expect(next.body.rewound).toBe(false);
+    });
+
+    it('does not rewind when no older run dropped anything', async () => {
+        const sent = expiredJob(1, at(-3 * DAY));
+        const waiting = expiredJob(2, at(-DAY));
+        jobs = [sent, waiting];
+        seedSuccessfulRun(at(-3 * DAY + HOUR), cursorOf(sent), { passedOver: 0 });
+
+        const run = await runCron(NOW);
+        expect(run.google).toEqual([urlOf(waiting)]);
+        expect(run.body.rewound).toBe(false);
+    });
+
+    it('reports a Google refusal at error level once per run, and holds the cursor where it was', async () => {
+        const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+        const sent = expiredJob(1, at(-2 * DAY));
+        jobs = [sent, expiredJob(2, at(-DAY)), expiredJob(3, at(-HOUR))];
+        seedSuccessfulRun(at(-2 * DAY + HOUR), cursorOf(sent));
+        fetchMock.mockRestore();
+        fetchMock = mockNetwork({ googleStatus: () => 403 });
+
+        const refused = await runCron(NOW);
+        expect(refused.status).toBe(200);
+        expect(refused.body.hold).toBe('google-rejected-every-url');
+        expect(lastRecordedCursor()).toEqual(cursorOf(sent));
+        expect(errors).toHaveBeenCalledTimes(1);
+        expect(errors.mock.calls[0][2]).toMatchObject({ hold: 'google-rejected-every-url' });
+    });
+
+    it('reports a quota that ran out partway through a batch at error level once', async () => {
+        const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+        jobs = [1, 2, 3, 4].map((i) => expiredJob(i, at(-DAY + i * HOUR)));
+        let quotaLeft = 2;
+        fetchMock.mockRestore();
+        fetchMock = mockNetwork({ googleStatus: () => (quotaLeft-- > 0 ? 200 : 429) });
+
+        const run = await runCron(NOW);
+        expect(run.body.hold).toBe('google-failed-after-last-success');
+        expect(run.body.completed).toBe(2);
+        expect(errors).toHaveBeenCalledTimes(1);
+        expect(errors.mock.calls[0][2]).toMatchObject({ hold: 'google-failed-after-last-success' });
+    });
+
+    it('reports a missing Google key at error level once per run', async () => {
+        const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+        delete process.env.GOOGLE_INDEXING_CREDENTIALS;
+
+        const run = await runCron(NOW);
+        expect(run.body.hold).toBe('google-not-configured');
+        expect(errors).toHaveBeenCalledTimes(1);
+        expect(errors.mock.calls[0][2]).toMatchObject({ hold: 'google-not-configured' });
+    });
+
+    it('logs no error on a run that sent its share', async () => {
+        const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+        jobs = [expiredJob(1, at(-DAY))];
+
+        expect((await runCron(NOW)).google).toEqual([urlOf(jobs[0])]);
+        expect(errors).not.toHaveBeenCalled();
     });
 });

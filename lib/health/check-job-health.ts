@@ -149,31 +149,36 @@ export interface CheckJobHealthOptions {
     externalId?: string | null;
 }
 
-export async function checkJobHealth(
+/**
+ * Ask the source's own API about the job (Greenhouse, Lever, SmartRecruiters),
+ * by the (slug, id) pair its externalId or apply link names, and return the
+ * decision when the API gives a definite answer. Null for a source with no
+ * API, a job with no pair to ask by, or an API that could not answer.
+ *
+ * Each API lives on a fixed https host and takes the pair as encoded path
+ * segments, so this never fetches `applyUrl` itself. That is why the
+ * dead-link cron may still call it for an apply link its SSRF guard refuses.
+ */
+export async function checkJobHealthViaSourceApi(
     applyUrl: string,
     sourceProvider: string | null,
     options: CheckJobHealthOptions = {},
-): Promise<HealthDecision> {
+): Promise<HealthDecision | null> {
     const {
-        probeImpl = probeUrl,
         greenhouseProbeImpl = probeGreenhouseApi,
         leverProbeImpl = probeLeverApi,
         smartRecruitersProbeImpl = probeSmartRecruitersApi,
-        timeoutMs,
-        maxRedirects,
         externalId,
     } = options;
 
     const sourceKey = sourceProvider?.toLowerCase() ?? null;
 
-    // 1. Source-specific direct-API probe (preferred when available).
     if (sourceKey === 'greenhouse') {
         const ref = resolveGreenhouseRef(applyUrl, externalId);
         if (ref) {
             const apiResult = await greenhouseProbeImpl(ref);
             if (apiResult.status === 'dead') return decisionFromGreenhouseApi(apiResult, /*alive*/ false);
             if (apiResult.status === 'alive') return decisionFromGreenhouseApi(apiResult, /*alive*/ true);
-            // 'unknown' falls through to the generic probe below.
         }
     } else if (sourceKey === 'lever') {
         const ref = resolveLeverRef(applyUrl, externalId);
@@ -181,7 +186,6 @@ export async function checkJobHealth(
             const apiResult = await leverProbeImpl(ref);
             if (apiResult.status === 'dead') return decisionFromLeverApi(apiResult, /*alive*/ false);
             if (apiResult.status === 'alive') return decisionFromLeverApi(apiResult, /*alive*/ true);
-            // 'unknown' falls through.
         }
     } else if (sourceKey === 'smartrecruiters') {
         const ref = resolveSmartRecruitersRef(applyUrl, externalId);
@@ -189,9 +193,29 @@ export async function checkJobHealth(
             const apiResult = await smartRecruitersProbeImpl(ref);
             if (apiResult.status === 'dead') return decisionFromSmartRecruitersApi(apiResult, /*alive*/ false);
             if (apiResult.status === 'alive') return decisionFromSmartRecruitersApi(apiResult, /*alive*/ true);
-            // 'unknown' falls through.
         }
     }
+    // 'unknown', no pair, or no API: the caller decides what comes next.
+    return null;
+}
+
+export async function checkJobHealth(
+    applyUrl: string,
+    sourceProvider: string | null,
+    options: CheckJobHealthOptions = {},
+): Promise<HealthDecision> {
+    const {
+        probeImpl = probeUrl,
+        timeoutMs,
+        maxRedirects,
+    } = options;
+
+    const sourceKey = sourceProvider?.toLowerCase() ?? null;
+
+    // 1. Source-specific direct-API probe (preferred when available). An
+    //    'unknown' answer falls through to the generic probe below.
+    const viaSourceApi = await checkJobHealthViaSourceApi(applyUrl, sourceProvider, options);
+    if (viaSourceApi) return viaSourceApi;
 
     // 2. Known-403 host bypass — return inconclusive_403 directly without
     //    probing. Same downstream effect (treated as alive, dead-link cron

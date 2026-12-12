@@ -37,9 +37,20 @@
  * already sent again (at or after). Ordering by (updatedAt, id) and resuming
  * strictly after the pair does neither.
  *
+ * A CURSOR BEHIND THE LOOKBACK IS KEPT (December 2026). A run used to drop a
+ * cursor older than MAX_LOOKBACK_MS and start again at the floor, reporting
+ * what lay between as passedOver. One expiry sweep stamps hundreds of rows
+ * with one updatedAt, the lane sends 30 a run, and a run in a warm instance
+ * used to send none (lib/search-indexing.ts, withGoogleIndexingInvocation), so
+ * a sweep could cross the floor half sent and its remainder was never sent.
+ * A run now resumes from the cursor wherever it is,
+ * oldest first, one lane share a run, and reports how many waiting removals
+ * are older than the lookback (behindLookback). The runs of the old code
+ * recorded no cursorVersion; the first run of this version rewinds once over
+ * what they dropped (rewindPoint).
+ *
  * WHAT IS STILL LEFT OUT, ON PURPOSE:
- *  - Anything older than MAX_LOOKBACK_MS. After an outage longer than that, the
- *    run starts at the floor and reports how many expiries it passed over.
+ *  - On a first run with no cursor at all, anything older than MAX_LOOKBACK_MS.
  *  - Anything updated within the last SETTLE_MS, which the next run picks up.
  *  - A job check-dead-links unpublished before presence counted it gone, since
  *    fp-recovery may still put it back (expiredJobFilter explains). It answers
@@ -93,10 +104,11 @@
  * dead-link jobs it moved past (removedDeadLinks, in the same metrics), and
  * later runs leave those ids out. An id leaves the list when its row stops
  * qualifying (the source lists it again, so the counter resets and a later
- * death is a new removal) or falls behind the lookback floor (no run could
- * offer it again unless another write brings it back, and then it is sent once
- * more). MAX_REMEMBERED_DEAD_LINKS bounds the list. Presence closed rows below
- * the dead-link threshold are not remembered: nothing rewrites them.
+ * death is a new removal) or falls behind both the lookback floor and the
+ * cursor (no run could offer it again unless another write brings it back,
+ * and then it is sent once more). MAX_REMEMBERED_DEAD_LINKS bounds the list.
+ * Presence closed rows below the dead-link threshold are not remembered:
+ * nothing rewrites them.
  *
  * LANE VOLUME. Every aggregated job leaves the board once, so over time
  * expiries, presence closures and dead links together match the rate new jobs
@@ -105,7 +117,7 @@
  * carries over to the next runs through the cursor, inside the lookback. Each
  * run reports how many jobs it offered (expiredCount), how many of those were
  * gone at their source (deadLinkCount, presenceClosedCount), its backlog, and
- * anything the lookback passed over.
+ * how much of it is older than the lookback (behindLookback).
  */
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -121,12 +133,12 @@ import {
 export const DEINDEX_EXPIRED_CRON = 'deindex-expired';
 
 /**
- * How far back a run reaches when the stored cursor is older, or absent.
+ * How far back a first run reaches, with no cursor to resume from, and the age
+ * past which a waiting removal counts as behind (behindLookback, reported).
  *
- * It bounds the catch up after an outage: a week is fourteen missed twice daily
- * runs. Past it, a removal is old enough that Google has usually recrawled the
- * dead page itself, and a longer reach would only spend the lane on the stalest
- * expiries while fresh ones wait.
+ * It no longer moves a stored cursor forward. A run that did that skipped
+ * every removal between the cursor and the floor for good, and a removal
+ * Google never hears about keeps a dead job page in its index for weeks.
  */
 export const MAX_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -183,16 +195,71 @@ export function removedDeadLinksFromMetrics(metrics: unknown): string[] {
     return [...new Set(ids)].slice(-MAX_REMEMBERED_DEAD_LINKS);
 }
 
+/**
+ * The version every run records beside its cursor (cursorVersion in its
+ * metrics). Runs without it were made by the code that dropped a cursor
+ * behind the lookback floor.
+ */
+export const CURSOR_VERSION = 2;
+
+/** The cursorVersion a run recorded, or 1 for a run that recorded none. */
+export function cursorVersionFromMetrics(metrics: unknown): number {
+    if (typeof metrics !== 'object' || metrics === null || Array.isArray(metrics)) return 1;
+    const version = (metrics as Record<string, unknown>).cursorVersion;
+    return typeof version === 'number' && Number.isInteger(version) && version > 1 ? version : 1;
+}
+
+/** How many removals an old run reported dropping at the floor; 0 when none. */
+function passedOverFromMetrics(metrics: unknown): number {
+    if (typeof metrics !== 'object' || metrics === null || Array.isArray(metrics)) return 0;
+    const value = (metrics as Record<string, unknown>).passedOver;
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/**
+ * How many recent successful runs the first run of this version reads to find
+ * what the old code dropped: two weeks of twice daily runs. A drop older than
+ * that stays dropped.
+ */
+export const REWIND_SCAN_RUNS = 28;
+
+/**
+ * Where to resume so that nothing an old run dropped stays dropped, given the
+ * metrics of recent successful runs, newest first. Null when none of them
+ * dropped anything.
+ *
+ * An old run that found its cursor behind the floor sent from the floor on and
+ * reported the removals in between as passedOver. Its predecessor's cursor is
+ * the cursor it dropped, so resuming after that sends them, oldest first. The
+ * oldest such drop in the scan wins, which covers the later ones too. What the
+ * old runs sent after their drop is offered once more on the way: that costs
+ * lane share and never skips a removal. The scan stops at a run of this
+ * version, because such a run dropped nothing.
+ */
+export function rewindPoint(metricsNewestFirst: readonly unknown[]): DeindexCursor | null {
+    let point: DeindexCursor | null = null;
+    for (let i = 0; i + 1 < metricsNewestFirst.length; i++) {
+        if (cursorVersionFromMetrics(metricsNewestFirst[i]) >= CURSOR_VERSION) break;
+        if (passedOverFromMetrics(metricsNewestFirst[i]) === 0) continue;
+        point = cursorFromMetrics(metricsNewestFirst[i + 1]) ?? point;
+    }
+    return point;
+}
+
 /** What the newest successful run left for the next one. */
 export interface DeindexResumeState {
     readonly cursor: DeindexCursor | null;
     /** Dead-link jobs already sent, so later runs leave them out. */
     readonly removedDeadLinks: readonly string[];
+    /** True when the cursor was moved back over removals an old run dropped. */
+    readonly rewound: boolean;
 }
 
 /**
  * The resume state of the newest successful run, or an empty one on the first
- * run.
+ * run. When that run is one of the old code's, the cursor is rewound over any
+ * removals the old code dropped (rewindPoint); the first run of this version
+ * records CURSOR_VERSION, so that happens once.
  *
  * The row withCronTracking opened for the current run is still marked
  * unsuccessful, so it is never its own predecessor. A read that fails throws on
@@ -200,38 +267,51 @@ export interface DeindexResumeState {
  * removals a second time, while failing the run only defers them.
  */
 export async function readLastRun(): Promise<DeindexResumeState> {
+    const where = { name: DEINDEX_EXPIRED_CRON, success: true };
     const lastSuccess = await prisma.cronRun.findFirst({
-        where: { name: DEINDEX_EXPIRED_CRON, success: true },
+        where,
         orderBy: { startedAt: 'desc' },
         select: { metrics: true },
     });
-    return {
+    const state: DeindexResumeState = {
         cursor: lastSuccess ? cursorFromMetrics(lastSuccess.metrics) : null,
         removedDeadLinks: lastSuccess ? removedDeadLinksFromMetrics(lastSuccess.metrics) : [],
+        rewound: false,
     };
+    if (!lastSuccess || cursorVersionFromMetrics(lastSuccess.metrics) >= CURSOR_VERSION) return state;
+
+    const recent = await prisma.cronRun.findMany({
+        where,
+        orderBy: { startedAt: 'desc' },
+        take: REWIND_SCAN_RUNS,
+        select: { metrics: true },
+    });
+    const point = rewindPoint(recent.map((run) => run.metrics));
+    return point ? { ...state, cursor: point, rewound: true } : state;
 }
 
 export interface DeindexWindow {
-    /** Oldest updatedAt a run may reach back to. */
+    /**
+     * Oldest updatedAt a first run reaches back to, and the age past which a
+     * waiting removal counts as behind the lookback.
+     */
     readonly floor: Date;
     /** Newest updatedAt a run may take; anything later waits for the next run. */
     readonly ceiling: Date;
     /** Where this run resumes, or null to start at the floor. */
     readonly resumeAfter: DeindexCursor | null;
-    /** The stored cursor when it had fallen behind the floor, otherwise null. */
-    readonly staleCursor: DeindexCursor | null;
+    /** True when the cursor is older than the floor: the run is catching up. */
+    readonly behindLookback: boolean;
 }
 
 export function planWindow(cursor: DeindexCursor | null, now: Date): DeindexWindow {
     const floor = new Date(now.getTime() - MAX_LOOKBACK_MS);
     const ceiling = new Date(now.getTime() - SETTLE_MS);
-    const withinLookback =
-        cursor !== null && new Date(cursor.updatedAt).getTime() >= floor.getTime();
     return {
         floor,
         ceiling,
-        resumeAfter: withinLookback ? cursor : null,
-        staleCursor: cursor !== null && !withinLookback ? cursor : null,
+        resumeAfter: cursor,
+        behindLookback: cursor !== null && new Date(cursor.updatedAt).getTime() < floor.getTime(),
     };
 }
 
@@ -359,8 +439,9 @@ function notAlreadyRemoved(removedDeadLinks: readonly string[]): Prisma.JobWhere
 
 /**
  * Jobs this run may send: expired or gone at their source, after the resume
- * point, inside the window, and not a dead-link job an earlier run already
- * sent.
+ * point (the floor on a first run), settled, and not a dead-link job an
+ * earlier run already sent. A resume point behind the floor is kept, so
+ * nothing between it and the floor is skipped.
  */
 export function pendingJobsWhere(
     window: DeindexWindow,
@@ -370,48 +451,44 @@ export function pendingJobsWhere(
     return {
         AND: [
             removalCandidateWhere(now),
-            { updatedAt: { gte: window.floor, lte: window.ceiling } },
-            ...(window.resumeAfter ? [strictlyAfter(window.resumeAfter)] : []),
+            window.resumeAfter
+                ? strictlyAfter(window.resumeAfter)
+                : { updatedAt: { gte: window.floor } },
+            { updatedAt: { lte: window.ceiling } },
             ...notAlreadyRemoved(removedDeadLinks),
         ],
     };
 }
 
-/**
- * Jobs a stale cursor never reached before they fell behind the floor. The run
- * cannot send them any more, so it counts them for its report.
- */
-export function passedOverWhere(
-    staleCursor: DeindexCursor,
+/** Of the jobs this run may send, those older than the lookback floor. */
+export function behindLookbackWhere(
     window: DeindexWindow,
     now: Date,
     removedDeadLinks: readonly string[] = [],
 ): Prisma.JobWhereInput {
     return {
-        AND: [
-            removalCandidateWhere(now),
-            strictlyAfter(staleCursor),
-            { updatedAt: { lt: window.floor } },
-            ...notAlreadyRemoved(removedDeadLinks),
-        ],
+        AND: [pendingJobsWhere(window, now, removedDeadLinks), { updatedAt: { lt: window.floor } }],
     };
 }
 
 /**
  * The remembered dead-link ids that can still matter: rows that still qualify
- * and sit inside the lookback window. Order is kept, oldest first.
+ * and that a run could offer again, because they sit inside the lookback
+ * window or after the resume point. Order is kept, oldest first.
  */
 export async function stillRemovedDeadLinks(
     removedDeadLinks: readonly string[],
     window: DeindexWindow,
 ): Promise<string[]> {
     if (removedDeadLinks.length === 0) return [];
+    const reachable: Prisma.JobWhereInput[] = [{ updatedAt: { gte: window.floor } }];
+    if (window.resumeAfter) reachable.push(strictlyAfter(window.resumeAfter));
     const rows = await prisma.job.findMany({
         where: {
             AND: [
                 { id: { in: [...removedDeadLinks] } },
                 deadLinkJobFilter(),
-                { updatedAt: { gte: window.floor } },
+                { OR: reachable },
             ],
         },
         select: { id: true },

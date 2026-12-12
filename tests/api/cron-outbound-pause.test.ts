@@ -116,15 +116,19 @@ describe('sender crons while OUTBOUND_MESSAGING_PAUSED=1', () => {
 });
 
 describe('push-notifications without VAPID keys, brake off', () => {
-    it('records a failed run with the reason and answers 500 as before, with no failure alert of its own', async () => {
+    it('records a skipped run and answers 200, reading nothing and sending nothing', async () => {
         runTrackedBodies();
 
         const res = await pushNotifications(cronRequest('push-notifications'));
 
-        expect(res.status).toBe(500);
-        expect(await res.json()).toEqual({ error: 'VAPID keys not configured' });
-        expect(mocks.runs).toEqual([{ name: 'push-notifications', error: 'VAPID keys not configured' }]);
+        // Not configured is a state, not a failure: it used to answer 500 every
+        // day. tests/api/push-notifications-not-configured.test.ts pins the
+        // rest, and that a real failure still answers 500.
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({ success: true, skipped: 'not configured', sent: 0 });
+        expect(mocks.runs).toEqual([{ name: 'push-notifications', metrics: { skipped: 'not configured', sent: 0 } }]);
         expect(mocks.prismaCalls).toEqual([]);
+        expect(mocks.sendNotification).not.toHaveBeenCalled();
         expect(mocks.sendCronFailureAlert).not.toHaveBeenCalled();
     });
 });

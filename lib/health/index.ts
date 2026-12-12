@@ -2,6 +2,7 @@ export { probeUrl, type ProbeResult, type ProbeOptions, type RedirectHop, type P
 export { detectSoft404, listPatterns, SOFT_404_CHECKER_VERSION, type SoftMatch } from './soft-404-detector';
 export {
     checkJobHealth,
+    checkJobHealthViaSourceApi,
     decide,
     type HealthDecision,
     type HealthReason,

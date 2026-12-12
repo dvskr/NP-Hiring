@@ -7,6 +7,7 @@
  *  - IndexNow (Bing, Yandex, Seznam, Naver, all at once)
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import * as crypto from 'crypto';
 import { brand } from '@/config/brand';
 import { logger } from '@/lib/logger';
@@ -157,12 +158,21 @@ export function isGooglePolicyRefusal(result: IndexResult): boolean {
  * would clear a backlog faster; revisit the split if daily expiries outrun 60.
  *
  * WHY THE BUDGET IS A STATIC ALLOCATION RATHER THAN A LIVE COUNTER: every
- * cron firing is its own serverless invocation with its own memory, and the
- * batch dispatcher invokes its targets over HTTP, so nothing in this process
- * can see what another invocation already spent. The budget is therefore
- * expressed as fixed daily reservations that sum below the quota, each one
- * divided by the number of scheduled firings that land in the lane. The
- * arithmetic is pinned by tests/regressions/indexing-safety.test.ts.
+ * cron firing is its own serverless invocation, and the batch dispatcher
+ * invokes its targets over HTTP, so nothing in this process can see what
+ * another instance already spent. The budget is therefore expressed as fixed
+ * daily reservations that sum below the quota, each one divided by the number
+ * of scheduled firings that land in the lane. The arithmetic is pinned by
+ * tests/regressions/indexing-safety.test.ts.
+ *
+ * That arithmetic holds only if each scheduled firing gets its own share. An
+ * invocation does not get its own memory: Vercel Fluid compute serves many
+ * invocations, one after another and at once, from one warm instance. So a
+ * cron that spends a scheduled lane runs inside withGoogleIndexingInvocation,
+ * which counts its grants apart from every other invocation's. Before that, a
+ * firing that landed in the instance of an earlier one the same UTC day found
+ * the lane spent and published nothing, and app/api/cron/deindex-expired's
+ * cursor stood still on it (December 2026).
  *
  * The one part this cannot bound exactly is the per post fire and forget
  * publish from the employer post and paid activation paths, which has no
@@ -329,12 +339,45 @@ interface LaneLedger {
     spent: Map<GoogleIndexingLane, number>;
 }
 
+/**
+ * The grants of a caller outside any invocation scope: a one off script, a
+ * per post publish, the ingest path. A script that loops cannot reset its cap
+ * by calling again.
+ */
 let ledger: LaneLedger | null = null;
 let warnedUnreserved = false;
+
+/** The grants of the invocation each withGoogleIndexingInvocation call opened. */
+const invocationLedgers = new AsyncLocalStorage<LaneLedger>();
 
 /** Date key, so a warm lambda that survives midnight starts a fresh budget. */
 function budgetDayKey(): string {
     return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Run `body` as one invocation for the Google budget: every grant made inside
+ * it, however deep, is counted against a record of its own, so the lane's
+ * perInvocation cap applies to this run alone. Grants made before it, after
+ * it, or beside it in the same warm instance neither shrink nor stretch it.
+ *
+ * Each cron that spends a scheduled lane wraps its run in this (pinned by
+ * tests/lib/search-indexing-invocation-budget.test.ts), because the static
+ * allocation above gives every scheduled firing exactly one share.
+ */
+export function withGoogleIndexingInvocation<T>(body: () => Promise<T>): Promise<T> {
+    return invocationLedgers.run({ day: budgetDayKey(), spent: new Map() }, body);
+}
+
+/** The record a grant is counted against: this invocation's, else the process's. */
+function currentLedger(): LaneLedger {
+    const scoped = invocationLedgers.getStore();
+    if (scoped) return scoped;
+    const day = budgetDayKey();
+    if (!ledger || ledger.day !== day) {
+        ledger = { day, spent: new Map() };
+    }
+    return ledger;
 }
 
 /**
@@ -361,20 +404,17 @@ function laneBudget(lane: GoogleIndexingLane): GoogleIndexingLaneBudget {
 
 /**
  * Reserve up to `want` publishes in `lane` and return how many were granted.
- * Grants are recorded per invocation, so a caller that loops (a script, or
- * ingestion calling both batch helpers in one process) cannot reset its cap by
- * calling again.
+ * Grants are recorded per invocation (withGoogleIndexingInvocation), or per
+ * process outside one, so a caller that loops (a script, or ingestion calling
+ * both batch helpers in one process) cannot reset its cap by calling again.
  */
 function takeGoogleBudget(lane: GoogleIndexingLane, want: number): number {
     const budget = laneBudget(lane);
 
-    const day = budgetDayKey();
-    if (!ledger || ledger.day !== day) {
-        ledger = { day, spent: new Map() };
-    }
-    const already = ledger.spent.get(lane) ?? 0;
+    const book = currentLedger();
+    const already = book.spent.get(lane) ?? 0;
     const granted = Math.max(0, Math.min(want, budget.perInvocation - already));
-    if (granted > 0) ledger.spent.set(lane, already + granted);
+    if (granted > 0) book.spent.set(lane, already + granted);
 
     if (lane === 'unreserved' && !warnedUnreserved) {
         warnedUnreserved = true;
@@ -394,9 +434,10 @@ function budgetRefusalError(lane: GoogleIndexingLane): string {
 }
 
 /**
- * Clears the in process grant record. For tests, and for a long lived script
- * that deliberately starts a new invocation's worth of budget. It does not and
- * cannot restore quota that Google has already counted.
+ * Clears the process-wide grant record (an open withGoogleIndexingInvocation
+ * keeps its own). For tests, and for a long lived script that deliberately
+ * starts a new invocation's worth of budget. It does not and cannot restore
+ * quota that Google has already counted.
  */
 export function resetGoogleIndexingBudget(): void {
     ledger = null;

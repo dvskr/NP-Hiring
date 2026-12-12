@@ -50,6 +50,8 @@ vi.mock('@/lib/search-indexing', () => ({
         bing: [],
         indexNow: [],
     }),
+    // The route counts its Google grants in an invocation of its own.
+    withGoogleIndexingInvocation: (body: () => Promise<unknown>) => body(),
 }));
 
 const ROOT = process.cwd();

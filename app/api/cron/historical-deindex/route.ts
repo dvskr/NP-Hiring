@@ -5,6 +5,7 @@ import {
     googleWasNotAsked,
     isGoogleIndexingEligibleUrl,
     pingAllSearchEnginesBatchDeleted,
+    withGoogleIndexingInvocation,
 } from '@/lib/search-indexing';
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
 import { sendCronFailureAlert } from '@/lib/discord-notifier';
@@ -112,7 +113,9 @@ export async function GET(request: NextRequest) {
     console.log('[CRON:historical-deindex] Starting backlog drainage');
 
     try {
-        return await withCronTracking('historical-deindex', async () => {
+        // Its own share of the backlog-removal lane, even in a warm instance
+        // that already served an earlier firing today (lib/search-indexing.ts).
+        return await withGoogleIndexingInvocation(() => withCronTracking('historical-deindex', async () => {
         // The queue is frozen on purpose until the key arms this cron.
         //
         // Removing a URL from Google is the entire point of the queue, and only
@@ -388,7 +391,7 @@ export async function GET(request: NextRequest) {
                 headFailed: retry.length,
             },
         };
-        });
+        }));
     } catch (error) {
         await sendCronFailureAlert('historical-deindex', error);
         console.error('[CRON:historical-deindex] Error:', error);

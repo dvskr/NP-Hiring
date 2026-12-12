@@ -78,7 +78,12 @@ describe('route wiring pin', () => {
             'utf-8'
         );
         expect(source).toMatch(/import\s*\{\s*assessApplyLinkSafety\s*\}\s*from\s*'\.\/url-guard'/);
-        expect(source).toMatch(/assessApplyLinkSafety\(job\.applyLink\)/);
+        // The link the guard judges is the link the probe gets: the stored one,
+        // or its https address on an applicant tracking host (lib/ats-https.ts).
+        // tests/regressions/check-dead-links-http-apply-links.test.ts drives it.
+        expect(source).toMatch(/const applyLink = upgradeAtsLinkToHttps\(job\.applyLink\)/);
+        expect(source).toMatch(/assessApplyLinkSafety\(applyLink\)/);
+        expect(source).toMatch(/checkJobHealth\(applyLink,/);
         // Guard rejections must stay non-destructive (inconclusive, alive).
         expect(source).toContain('ssrf_guard_blocked');
     });

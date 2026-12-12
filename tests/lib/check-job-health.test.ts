@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { decide, checkJobHealth } from '../../lib/health/check-job-health';
+import { decide, checkJobHealth, checkJobHealthViaSourceApi } from '../../lib/health/check-job-health';
 import type { ProbeResult } from '../../lib/health/probe';
 
 function probe(partial: Partial<ProbeResult> = {}): ProbeResult {
@@ -173,5 +173,50 @@ describe('checkJobHealth', () => {
         expect(d.reason).toBe('alive_2xx');
         expect(greenhouseProbeImpl).not.toHaveBeenCalled();
         expect(probeImpl).toHaveBeenCalledOnce();
+    });
+});
+
+/**
+ * The source API alone, for an apply link the dead-link cron's SSRF guard
+ * refuses: the source is asked by the job's id on its own fixed https host,
+ * and the stored link is never fetched, whatever the source answers.
+ */
+describe('checkJobHealthViaSourceApi', () => {
+    const GUARDED = 'http://careers.example-clinic.org/openings?gh_jid=123';
+    const apiResult = (status: 'alive' | 'dead' | 'unknown') => ({
+        status,
+        reason: status === 'alive' ? ('api_200' as const) : status === 'dead' ? ('api_404' as const) : ('api_unreachable' as const),
+        apiUrl: 'https://boards-api.greenhouse.io/v1/boards/acme/jobs/123',
+        httpStatus: status === 'alive' ? 200 : status === 'dead' ? 404 : 503,
+        elapsedMs: 5,
+        errorMessage: null,
+    });
+
+    it('returns the API decision for a source that has one, and never runs the generic probe', async () => {
+        for (const [status, reason] of [['dead', 'greenhouse_api_404'], ['alive', 'alive_greenhouse_api']] as const) {
+            const probeImpl = vi.fn();
+            const greenhouseProbeImpl = vi.fn().mockResolvedValue(apiResult(status));
+            const d = await checkJobHealthViaSourceApi(GUARDED, 'greenhouse', {
+                greenhouseProbeImpl,
+                probeImpl,
+                externalId: 'greenhouse-acme-123',
+            });
+            expect(d?.reason).toBe(reason);
+            expect(greenhouseProbeImpl).toHaveBeenCalledWith({ boardSlug: 'acme', jobId: '123' });
+            expect(probeImpl).not.toHaveBeenCalled();
+        }
+    });
+
+    it('returns null, still without the generic probe, when the API cannot answer', async () => {
+        const probeImpl = vi.fn();
+        const greenhouseProbeImpl = vi.fn().mockResolvedValue(apiResult('unknown'));
+        expect(
+            await checkJobHealthViaSourceApi(GUARDED, 'greenhouse', { greenhouseProbeImpl, probeImpl, externalId: 'greenhouse-acme-123' }),
+        ).toBeNull();
+        // No id to ask by.
+        expect(await checkJobHealthViaSourceApi(GUARDED, 'greenhouse', { greenhouseProbeImpl, probeImpl })).toBeNull();
+        // A source with no API of its own.
+        expect(await checkJobHealthViaSourceApi(GUARDED, 'jazzhr', { probeImpl, externalId: 'jazzhr-1' })).toBeNull();
+        expect(probeImpl).not.toHaveBeenCalled();
     });
 });
