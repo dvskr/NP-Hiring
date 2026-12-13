@@ -8,6 +8,7 @@ import { brand } from '@/config/brand';
 // The sample titles print as the real job cards print them (lib/utils/render-job-card.ts).
 import { displayJobTitle } from '@/lib/display-job-title';
 import { SALARY_GUIDE_EDITION_YEAR } from '@/app/api/salary-guide/pdf-availability';
+import { promoEndPreviewHtml } from '@/lib/promo-end-notice/copy';
 
 // (brand.assets.storageBase is no longer referenced here — the salary-guide
 // preview was the last template pointing at the donor board's storage
@@ -513,6 +514,19 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
       ${spacerV2(48)}
       ${closeContentV2()}`, unsubscribeFooterV2('sample'),
       'Your monthly hiring performance report is ready.'),
+  },
+
+  // 19. Promo end notice and reminder (lib/promo-end-notice): built off, sent
+  // only once the owner approves these texts (lib/promo-end-notice/settings.ts).
+  'promo-end-notice': {
+    label: 'Promo End Notice',
+    desc: 'Sent once to employers by the promo-end-notice cron, after the owner approves it',
+    fn: () => promoEndPreviewHtml('notice'),
+  },
+  'promo-end-reminder': {
+    label: 'Promo End Reminder',
+    desc: 'Sent once in the last free days to employers who have not posted since the notice',
+    fn: () => promoEndPreviewHtml('reminder'),
   },
 
 };
