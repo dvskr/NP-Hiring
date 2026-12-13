@@ -498,3 +498,44 @@ describe('the takedown and republish laps', () => {
         expect(table.updates).toEqual([]);
     });
 });
+
+describe('renewExistingJob: an undated posting its own board still lists', () => {
+    const jazz = (over: Partial<Row> = {}): Row =>
+        row({
+            sourceProvider: 'jazzhr',
+            externalId: 'jazzhr_acme_1',
+            applyLink: 'https://acme.applytojob.com/apply/1/np',
+            originalPostedAt: daysFromNow(-25),
+            expiresAt: daysFromNow(5),
+            ...over,
+        });
+    const jazzListing = (): RenewalListing =>
+        listing({
+            source: 'jazzhr',
+            externalId: 'jazzhr_acme_1',
+            applyLink: 'https://acme.applytojob.com/apply/1/np',
+            listedThisRun: new Set(['jazzhr_acme_1']),
+        });
+
+    it('moves the 30-day expiry on instead of letting it come down at day 30', async () => {
+        const table = installTable([jazz()]);
+        expect(await renew(table, jazzListing(), { expiresAt: daysFromNow(30) })).toEqual({ outcome: 'renewed' });
+        expect(table.rows[0].expiresAt).toEqual(daysFromNow(30));
+    });
+
+    it('stops at 60 days from first sighting', async () => {
+        const table = installTable([jazz({ originalPostedAt: daysFromNow(-50), expiresAt: daysFromNow(2) })]);
+        await renew(table, jazzListing(), { expiresAt: daysFromNow(30) });
+        expect(table.rows[0].expiresAt).toEqual(daysFromNow(10));
+    });
+
+    it('a look-alike that is not the stored posting does not move it', async () => {
+        const table = installTable([jazz()]);
+        await renew(
+            table,
+            listing({ source: 'jazzhr', externalId: 'jazzhr_acme_2', applyLink: 'https://acme.applytojob.com/apply/2/np', listedThisRun: new Set(['jazzhr_acme_2']) }),
+            { expiresAt: daysFromNow(30) },
+        );
+        expect(table.rows[0].expiresAt).toEqual(daysFromNow(5));
+    });
+});
