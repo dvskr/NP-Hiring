@@ -1047,7 +1047,10 @@ const DEFAULT_JOB_LIFETIME_DAYS = 60;
  * dead-posting signal is the posting dropping out of the daily fetch, and
  * that check is skipped whenever a run uses its whole time budget. Fourteen
  * days bounds how long a posting nobody can verify stays listed. Owner
- * decision, 2026-11-12.
+ * decision, 2026-11-12. Since the fetch reads only the newest postings, the
+ * presence check strikes only jobs newer than what a run reached
+ * (adzunaCoveredSince in lib/aggregators/adzuna.ts), so for most Adzuna jobs
+ * this lifetime is what takes them down.
  */
 const SOURCE_LIFETIME_DAYS: Readonly<Record<string, number>> = {
   adzuna: 14,

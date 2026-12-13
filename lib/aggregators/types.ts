@@ -70,6 +70,17 @@ export interface FetchOptions {
      * that answers 404 or 410 is gone and is not reported.
      */
     onUnavailable?: (externalIdPrefix: string) => void;
+    /**
+     * Called by a source whose fetch only reaches recent postings (a search
+     * API with a date window and a call budget, such as Adzuna), with the
+     * moment the run covered back to: every posting published after it that
+     * the source still lists was returned. A published job posted at or
+     * before that moment and not returned says nothing about the posting,
+     * so the presence check leaves its miss counter alone
+     * (lib/health/source-presence.ts coveredSince). A source that reads
+     * whole boards does not call it.
+     */
+    onCoverage?: (coveredSince: Date) => void;
 }
 
 export interface Aggregator {

@@ -463,7 +463,12 @@ export function mergeLlmIntoNormalized(job: any, llm: LLMExtractResult): any {
  */
 async function fetchFromSource(
   source: JobSource,
-  options?: { chunk?: number; fantasticEndpoint?: '24h' | '7d' | '6m'; onUnavailable?: FetchOptions['onUnavailable'] },
+  options?: {
+    chunk?: number;
+    fantasticEndpoint?: '24h' | '7d' | '6m';
+    onUnavailable?: FetchOptions['onUnavailable'];
+    onCoverage?: FetchOptions['onCoverage'];
+  },
 ): Promise<Array<Record<string, unknown>>> {
   const aggregator = aggregators[source];
   if (!aggregator) {
@@ -474,6 +479,7 @@ async function fetchFromSource(
   if (options?.chunk !== undefined) fetchOpts.chunk = options.chunk;
   if (options?.fantasticEndpoint !== undefined) fetchOpts.endpoint = options.fantasticEndpoint;
   if (options?.onUnavailable) fetchOpts.onUnavailable = options.onUnavailable;
+  if (options?.onCoverage) fetchOpts.onCoverage = options.onCoverage;
   return (await aggregator.fetch(fetchOpts)) as unknown as Array<Record<string, unknown>>;
 }
 
@@ -531,9 +537,14 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
     // tenant that errored) is named here, and the presence check below leaves
     // its postings alone.
     const unavailablePrefixes = new Set<string>();
+    // A source that only reaches recent postings (Adzuna) names how far back
+    // this run reached. The presence check below strikes only jobs posted
+    // after that: an older posting not returned may well still be open.
+    let coveredSince: Date | undefined;
     const rawJobs = await fetchFromSource(source, {
       ...options,
       onUnavailable: (prefix) => unavailablePrefixes.add(prefix),
+      onCoverage: (since) => { coveredSince = since; },
     });
     fetched = rawJobs.length;
     if (source === 'fantastic-jobs-db') {
@@ -1206,6 +1217,7 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
               fetchedCount: fetched,
               historicalAvgFetched: baseline,
               unavailableExternalIdPrefixes: [...unavailablePrefixes],
+              coveredSince,
               recorder,
             });
             await recorder.flush();
