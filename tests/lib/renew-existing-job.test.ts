@@ -538,4 +538,21 @@ describe('renewExistingJob: an undated posting its own board still lists', () =>
         );
         expect(table.rows[0].expiresAt).toEqual(daysFromNow(5));
     });
+
+    it('a look-alike matched while the stored id is listed beside it does not move it', async () => {
+        const table = installTable([jazz()]);
+        expect(
+            await renew(
+                table,
+                listing({
+                    source: 'jazzhr',
+                    externalId: 'jazzhr_acme_2',
+                    applyLink: 'https://acme.applytojob.com/apply/2/np',
+                    listedThisRun: new Set(['jazzhr_acme_1', 'jazzhr_acme_2']),
+                }),
+                { expiresAt: daysFromNow(30) },
+            ),
+        ).toEqual({ outcome: 'renewed' });
+        expect(table.rows[0].expiresAt).toEqual(daysFromNow(5));
+    });
 });

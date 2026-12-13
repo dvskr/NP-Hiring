@@ -1465,8 +1465,8 @@ const MAX_JOB_AGE_MS = 60 * 24 * 60 * 60 * 1000;
  * Without this, an undated posting came down 30 days after it was first
  * seen even though its board still listed it. The later of the two wins,
  * never past MAX_JOB_AGE_MS from the stored posting date, and never earlier
- * than the stored expiry. Only a revive calls it: the source returned the
- * stored job's own posting this run. Exported for tests.
+ * than the stored expiry. Called only for a revive on the stored job's own
+ * posting (same source, same external id). Exported for tests.
  */
 export function renewedExpiresAt(
   storedExpiresAt: Date | null,
@@ -1676,7 +1676,13 @@ export async function renewExistingJob(
     ...renewalWrite(action, listing, now),
     ...delta,
   };
-  if (action === 'revive') {
+  // Only on the stored posting's own listing: a revive also happens when a
+  // look-alike is matched while the stored id is listed beside it, and the
+  // look-alike's fresh expiry is not this posting's.
+  const ownPosting = existing.sourceProvider === listing.source &&
+    existing.externalId !== null &&
+    existing.externalId === listing.externalId;
+  if (action === 'revive' && ownPosting) {
     const nextExpiry = renewedExpiresAt(existing.expiresAt, existingPostedAt, fresh?.expiresAt);
     if (nextExpiry) update.expiresAt = nextExpiry;
   }
