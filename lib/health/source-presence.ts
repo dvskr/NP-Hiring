@@ -25,7 +25,7 @@ import type { PrismaClient } from '@prisma/client';
 import { logger } from '@/lib/logger';
 import type { HealthRecorder } from './recorder';
 
-export const PRESENCE_CHECKER_VERSION = 'v1.1.0';
+export const PRESENCE_CHECKER_VERSION = 'v1.2.0';
 
 /** Default minimum ratio of fetched/historicalAvg required to trust the run. */
 export const DEFAULT_MIN_FETCH_RATIO = 0.5;
@@ -69,6 +69,17 @@ export interface PresenceCheckInput {
      */
     unavailableExternalIdPrefixes?: ReadonlyArray<string>;
     /**
+     * For a source whose fetch only reaches recent postings (Adzuna: a
+     * three-day date window and a per-run call budget), the moment this run
+     * covered back to (FetchOptions.onCoverage). A published job posted at
+     * or before it that was not fetched is left as it is, neither struck nor
+     * reset: it was outside what the run could see, so its absence says
+     * nothing. Its listing lifetime takes it down instead. A job that was
+     * fetched is still reset, whatever its date. Unset for sources that read
+     * whole boards, where every published job is in reach.
+     */
+    coveredSince?: Date;
+    /**
      * Optional audit recorder. When supplied, a single summary row is
      * staged per run, anchored to a representative job_id from this
      * source (chosen deterministically for traceability). Skip-path runs
@@ -108,7 +119,9 @@ export interface PresenceCheckResult {
  *   3. For jobs whose `external_id` is in `fetchedExternalIds`:
  *      reset `health_consecutive_missing=0`, bump `health_last_seen_at=NOW()`.
  *   4. For jobs whose `external_id` is NOT in `fetchedExternalIds`:
- *      `health_consecutive_missing += 1`.
+ *      `health_consecutive_missing += 1`, unless the job was posted at or
+ *      before `coveredSince` (a windowed source that could not see it) or
+ *      sits on a part of the source this run could not read.
  *   5. Sprint 2 stops here — no `is_published` flip.
  */
 export async function recordSourcePresence(
@@ -192,17 +205,24 @@ export async function recordSourcePresence(
             isPublished: true,
             externalId: { not: null },
         },
-        select: { id: true, externalId: true, healthLastSeenAt: true, createdAt: true },
+        select: { id: true, externalId: true, healthLastSeenAt: true, createdAt: true, originalPostedAt: true },
     });
+
+    const coveredSinceMs = input.coveredSince && !Number.isNaN(input.coveredSince.getTime())
+        ? input.coveredSince.getTime()
+        : null;
 
     const unavailable = input.unavailableExternalIdPrefixes ?? [];
     const seenAgainIds: string[] = [];
     const missingIds: string[] = [];
     let heldBack = 0;
     let unreadableTooLong = 0;
+    let outsideCoverage = 0;
     for (const job of published) {
         if (job.externalId && fetchedSet.has(job.externalId)) {
             seenAgainIds.push(job.id);
+        } else if (coveredSinceMs !== null && !postedAfter(job, coveredSinceMs)) {
+            outsideCoverage++;
         } else if (job.externalId && unavailable.some((prefix) => job.externalId!.startsWith(prefix))) {
             const lastSighting = job.healthLastSeenAt ?? job.createdAt ?? null;
             if (lastSighting && start - new Date(lastSighting).getTime() > UNREADABLE_PART_GRACE_MS) {
@@ -252,6 +272,8 @@ export async function recordSourcePresence(
         seenAgain: result.seenAgain,
         missing: result.missingThisRun,
         heldBackUnreadable: heldBack,
+        leftAloneOutsideCoverage: outsideCoverage,
+        coveredSince: input.coveredSince?.toISOString() ?? null,
         struckUnreadableTooLong: unreadableTooLong,
         unreadableParts: unavailable.length,
         updates: result.updatesIssued,
@@ -267,6 +289,22 @@ export async function recordSourcePresence(
     }
 
     return result;
+}
+
+/**
+ * True when a job's posting date (the source's own date, else when the row
+ * was made) is after `sinceMs`. A job with neither date is treated as in
+ * reach, so it keeps the ordinary check.
+ */
+function postedAfter(
+    job: { originalPostedAt?: Date | null; createdAt?: Date | null },
+    sinceMs: number,
+): boolean {
+    const posted = job.originalPostedAt ?? job.createdAt ?? null;
+    if (!posted) return true;
+    const ms = new Date(posted).getTime();
+    if (Number.isNaN(ms)) return true;
+    return ms > sinceMs;
 }
 
 /**

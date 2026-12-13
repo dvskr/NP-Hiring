@@ -55,13 +55,49 @@ const ADZUNA_RESULTS_PER_PAGE = 50;
 // Daily run, so three days covers a missed run and keeps a posting in the
 // fetch long enough for the presence check to see it more than once.
 const ADZUNA_MAX_DAYS_OLD = '3';
+const DAY_MS = 24 * 60 * 60 * 1000;
 const ADZUNA_PAGE_GAP_MS = 2_200;
 // 150s: must stay well under the orchestrator's MAX_INGESTION_MS (240s,
 // measured from BEFORE fetch) so the per-job insert loop keeps ~90s.
 const ADZUNA_TIME_BUDGET_MS = 150_000;
 
+/**
+ * How far back one run of the search reached, as a moment: every posting
+ * published after it that Adzuna still lists was returned by the run.
+ *
+ * The fetch reads only the newest postings (a date window and a call
+ * budget), so a stored job missing from it is usually just older than what
+ * the run read, not closed. The presence check strikes only jobs posted
+ * after this moment (lib/health/source-presence.ts coveredSince).
+ *
+ * Each search term is read newest first. A term read to its end covers the
+ * whole date window, taken one day short because Adzuna counts the window
+ * in days. A term cut short (call budget, page cap, time budget, an error,
+ * a refused key) covers only back to the oldest posting it returned, and a
+ * term never read covers nothing. A stored job matched at least one term,
+ * so only a job posted after every term's reach is sure to have been seen:
+ * the coverage is the latest of the terms' reaches.
+ */
+export function adzunaCoveredSince(
+  terms: ReadonlyArray<{ complete: boolean; oldestPostedMs: number | null }>,
+  runStartMs: number,
+  windowDays: number = Number(ADZUNA_MAX_DAYS_OLD),
+): Date {
+  const windowStartMs = runStartMs - Math.max(0, windowDays - 1) * DAY_MS;
+  let covered = Number.NEGATIVE_INFINITY;
+  for (const term of terms) {
+    const reach = term.complete
+      ? windowStartMs
+      : (term.oldestPostedMs ?? runStartMs);
+    covered = Math.max(covered, Math.max(reach, windowStartMs));
+  }
+  if (covered === Number.NEGATIVE_INFINITY) covered = runStartMs;
+  return new Date(covered);
+}
+
 export async function fetchAdzunaJobs(
   pageGapMs: number = ADZUNA_PAGE_GAP_MS,
+  onCoverage?: (coveredSince: Date) => void,
 ): Promise<Array<Record<string, unknown>>> {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
@@ -84,7 +120,14 @@ export async function fetchAdzunaJobs(
 
   console.log(`[Adzuna] Starting fetch with ${SEARCH_QUERIES.length} title searches...`);
 
-  queries: for (const query of SEARCH_QUERIES) {
+  // One entry per search term, in order: whether the term was read to its
+  // end and the oldest posting date it returned. Terms the run never reached
+  // count as read to nowhere (see adzunaCoveredSince).
+  const termReach: Array<{ complete: boolean; oldestPostedMs: number | null }> =
+    SEARCH_QUERIES.map(() => ({ complete: false, oldestPostedMs: null }));
+
+  queries: for (const [termIndex, query] of SEARCH_QUERIES.entries()) {
+    const reach = termReach[termIndex];
     for (let page = 1; page <= ADZUNA_MAX_PAGES_PER_QUERY; page++) {
       if (refused) break queries;
       if (calls >= ADZUNA_MAX_CALLS_PER_RUN) {
@@ -131,10 +174,20 @@ export async function fetchAdzunaJobs(
         console.log(`[Adzuna] "${query}" page ${page}: ${jobs.length} jobs (total available: ${data.count})`);
 
         if (jobs.length === 0) {
+          reach.complete = true;
           break; // No more results for this query
         }
 
         for (const job of jobs) {
+          // Before the duplicate skip: a posting another term returned first
+          // still shows how far back this term read.
+          const postedMs = Date.parse(job.created);
+          if (!Number.isNaN(postedMs)) {
+            reach.oldestPostedMs = reach.oldestPostedMs === null
+              ? postedMs
+              : Math.min(reach.oldestPostedMs, postedMs);
+          }
+
           // Skip duplicates
           if (seenIds.has(job.id)) continue;
           seenIds.add(job.id);
@@ -171,6 +224,7 @@ export async function fetchAdzunaJobs(
 
         // A short page is the last page.
         if (jobs.length < ADZUNA_RESULTS_PER_PAGE) {
+          reach.complete = true;
           break;
         }
 
@@ -181,6 +235,11 @@ export async function fetchAdzunaJobs(
     }
   }
 
+  const coveredSince = adzunaCoveredSince(termReach, startTime);
+  console.log(`[Adzuna] Covered postings after ${coveredSince.toISOString()} ` +
+    `(${termReach.filter((t) => t.complete).length}/${termReach.length} terms read to the end)`);
+  onCoverage?.(coveredSince);
+
   console.log(`[Adzuna] VALIDATION STATS:`);
   console.log(`    API calls: ${calls}`);
   console.log(`    Total Raw Jobs Fetched: ${totalRawJobs}`);
@@ -189,14 +248,14 @@ export async function fetchAdzunaJobs(
   return allJobs;
 }
 
-import type { Aggregator, RawJobData } from './types';
+import type { Aggregator, FetchOptions, RawJobData } from './types';
 import { checkJobHealth, type HealthDecision } from '@/lib/health/check-job-health';
 
 export const adzunaAggregator: Aggregator = {
     key: 'adzuna',
     chunkCount: 1,
-    async fetch(): Promise<RawJobData[]> {
-        return (await fetchAdzunaJobs()) as unknown as RawJobData[];
+    async fetch(opts?: FetchOptions): Promise<RawJobData[]> {
+        return (await fetchAdzunaJobs(ADZUNA_PAGE_GAP_MS, opts?.onCoverage)) as unknown as RawJobData[];
     },
     async probeJob(externalId: string, applyLink: string): Promise<HealthDecision | null> {
         return checkJobHealth(applyLink, 'adzuna', { externalId });
