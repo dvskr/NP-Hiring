@@ -1448,10 +1448,38 @@ export function buildRenewalEnrichmentDelta(
 
 /**
  * Hard lifetime cap for an aggregated job: 60 days from originalPostedAt.
- * No renewal extends it. expiresAt = originalPostedAt + 60d is set once and
- * stays there.
+ * No renewal goes past it. A posting the source dated gets
+ * expiresAt = originalPostedAt + its lifetime once, and it stays there. A
+ * posting the source gave no date for is stamped with the time it was first
+ * seen and a 30-day expiry; while its own source keeps listing it, each
+ * renewal moves that expiry on (renewedExpiresAt), up to this cap.
  */
 const MAX_JOB_AGE_MS = 60 * 24 * 60 * 60 * 1000;
+
+/**
+ * The expiry a revive writes, or null to leave the stored one as it is.
+ *
+ * The fresh normalized copy carries the expiry the normalizer would give the
+ * posting today: for a dated posting that is the same date as before, and
+ * for an undated one (JazzHR, most Ashby boards) it is 30 days from now.
+ * Without this, an undated posting came down 30 days after it was first
+ * seen even though its board still listed it. The later of the two wins,
+ * never past MAX_JOB_AGE_MS from the stored posting date, and never earlier
+ * than the stored expiry. Called only for a revive on the stored job's own
+ * posting (same source, same external id). Exported for tests.
+ */
+export function renewedExpiresAt(
+  storedExpiresAt: Date | null,
+  storedPostedAt: Date | null | undefined,
+  freshExpiresAt: unknown,
+): Date | null {
+  if (!storedPostedAt) return null;
+  if (!(freshExpiresAt instanceof Date) || Number.isNaN(freshExpiresAt.getTime())) return null;
+  const capMs = new Date(storedPostedAt).getTime() + MAX_JOB_AGE_MS;
+  const candidateMs = Math.min(freshExpiresAt.getTime(), capMs);
+  if (storedExpiresAt && candidateMs <= storedExpiresAt.getTime()) return null;
+  return new Date(candidateMs);
+}
 
 /**
  * The posting a source just listed, as the renewal needs it: its identity
@@ -1639,13 +1667,25 @@ export async function renewExistingJob(
   if (action === 'leave') return { outcome: 'left-unpublished' };
   if (action === 'separate') return { outcome: 'separate' };
 
-  // Within window. expiresAt is intentionally NOT extended: the original
-  // window from originalPostedAt is the absolute clock.
+  // Within window. A dated posting keeps its expiry: the window from
+  // originalPostedAt is the absolute clock. An undated posting its own source
+  // still lists moves its expiry on, up to the same 60-day cap
+  // (renewedExpiresAt).
   const delta = fresh ? buildRenewalEnrichmentDelta(existing, fresh) : {};
   const update: Record<string, unknown> = {
     ...renewalWrite(action, listing, now),
     ...delta,
   };
+  // Only on the stored posting's own listing: a revive also happens when a
+  // look-alike is matched while the stored id is listed beside it, and the
+  // look-alike's fresh expiry is not this posting's.
+  const ownPosting = existing.sourceProvider === listing.source &&
+    existing.externalId !== null &&
+    existing.externalId === listing.externalId;
+  if (action === 'revive' && ownPosting) {
+    const nextExpiry = renewedExpiresAt(existing.expiresAt, existingPostedAt, fresh?.expiresAt);
+    if (nextExpiry) update.expiresAt = nextExpiry;
+  }
   // contentChangedAt (sitemap lastmod, the page's "Last updated") moves
   // only when the visible posting changes: a non-empty enrichment delta,
   // or a row coming back from unpublished. A plain "still listed"

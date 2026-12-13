@@ -1239,7 +1239,9 @@ export function normalizeJobWithReason(rawJob: Record<string, unknown>, source: 
     //   Source provided a date  → expiresAt = originalPostedAt + 60 days
     //   Source did NOT          → expiresAt = now + 30 days  (shorter half-life
     //                              for jobs we don't actually know the age of)
-    // Single clock — no renewal extensions. Once set, expiresAt stays.
+    // A dated posting has a single clock: no renewal extends it. An undated
+    // one is moved on by renewal while its own source lists it, up to 60 days
+    // from first sighting (renewedExpiresAt in lib/ingestion-service.ts).
     // A source listed in SOURCE_LIFETIME_DAYS uses its own, shorter number
     // for both cases (see jobLifetimeDays).
     const DAY_MS = 24 * 60 * 60 * 1000;
