@@ -36,7 +36,8 @@ import { WORKDAY_TOTAL_CHUNKS } from '@/lib/aggregators/workday';
 // consolidated into 3 batch dispatcher entries (see CRON_BATCHES in
 // config/cron-schedule.ts) to fit Vercel Pro's 40-cron limit.
 // 2026-11-12: 22 → 24 when usajobs and adzuna were scheduled once a day.
-const NON_CHUNKED_CRON_COUNT = 24;
+// 2026-12-14: 24 to 25 for the daily promo-end notice (lib/promo-end-notice).
+const NON_CHUNKED_CRON_COUNT = 25;
 
 const INGEST_PREFIX = '/api/cron/ingest?';
 

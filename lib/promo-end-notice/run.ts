@@ -1,0 +1,285 @@
+/**
+ * One run of the promo-end notice: start the step that is due, then mail the
+ * recipients of every started step that is not finished, then send the team
+ * its copy of each finished step.
+ *
+ * Nothing at all happens (no read, no write, no send) while the owner's
+ * approval is off (./settings.ts), once the promo is over, or while automated
+ * sending is paused (lib/outbound-kill-switch.ts).
+ *
+ * Who is written to is the admin broadcast's 'employers' segment
+ * (lib/admin/broadcast-recipients.ts: accounts not suppressed or deleted,
+ * less anyone who unsubscribed), each address checked against the
+ * suppression list right before its send, with its own unsubscribe link and
+ * List-Unsubscribe header (sendBroadcastEmail in lib/email-service.ts). The
+ * ledger is the broadcast's: an EmailBroadcast per step with its
+ * EmailBroadcastRecipient rows, and EmailSend rows for the sends and claims.
+ *
+ * Once only, whatever reruns, retries or overlaps (tests/lib/promo-end-notice-run.test.ts):
+ *   - a step starts as one claim on a unique key, so a second start finds it
+ *     taken (./store.ts);
+ *   - a recipient is taken out of 'pending' before its send, in one
+ *     conditional write, and never goes back once its send was tried. A run
+ *     that dies after a send leaves the recipient taken: it may miss a
+ *     record, never get a second email;
+ *   - the team copy is a claim of its own, released only when its send failed.
+ *
+ * Never after the free period: the promo clock is read again before every
+ * recipient and the email is rendered at send time (./copy.ts returns null
+ * from config.promoEndsAt on). The broadcast row stays 'scheduled', not
+ * 'sending', so the generic stuck-broadcast sweep and the History tab's
+ * Resume, which do not read the promo clock, never continue it.
+ */
+import { config } from '@/lib/config';
+import { logger } from '@/lib/logger';
+import type { BroadcastRecipient } from '@/lib/admin/broadcast-recipients';
+import { PROMO_END_NOTICE_APPROVED } from './settings';
+import { PROMO_END_STEPS, stepToStart, type PromoEndStep } from './schedule';
+import { promoEndContent, promoEndLedgerBody, renderPromoEndEmail } from './copy';
+
+/** Recipients read per query. */
+const CHUNK_SIZE = 25;
+/** The provider allows about 10 a second; one every 150 ms stays well under it. */
+const EMAIL_DELAY_MS = 150;
+/** Attempts per recipient when the provider answers that it is rate limited. */
+const MAX_ATTEMPTS = 3;
+/**
+ * How long a run keeps taking recipients. The route may run 300 seconds; a
+ * run stops taking new recipients after this and the next daily run goes on
+ * with the rest.
+ */
+export const PROMO_END_TIME_BUDGET_MS = 240_000;
+
+export interface PromoEndRecipient {
+    readonly id: string;
+    readonly email: string;
+}
+
+export type RecipientOutcome =
+    | { readonly status: 'sent' }
+    | { readonly status: 'failed'; readonly error: string }
+    | { readonly status: 'skipped'; readonly error: string };
+
+export interface StartedStep {
+    readonly broadcastId: string;
+    readonly startedAt: Date;
+    /** No recipient is pending and the broadcast has its final status. */
+    readonly finished: boolean;
+    /** The team copy has been claimed (sent, or being sent). */
+    readonly copyClaimed: boolean;
+}
+
+export type StartedSteps = Partial<Record<PromoEndStep, StartedStep>>;
+
+/** The ledger (./store.ts in production). */
+export interface PromoEndStore {
+    readSteps(): Promise<StartedSteps>;
+    /** The broadcast, its recipients and the step's claim, all or nothing; false when another run holds the claim. */
+    startStep(step: PromoEndStep, ledger: { subject: string; body: string }, recipients: readonly BroadcastRecipient[], now: Date): Promise<boolean>;
+    pendingRecipients(broadcastId: string, limit: number): Promise<readonly PromoEndRecipient[]>;
+    /** True only for the one run that moved the recipient out of 'pending'. */
+    takeRecipient(recipientId: string): Promise<boolean>;
+    /** Puts a taken recipient back to 'pending' (stopped before its send). */
+    returnRecipient(recipientId: string): Promise<void>;
+    recordOutcome(recipientId: string, broadcastId: string, outcome: RecipientOutcome, at: Date): Promise<void>;
+    /** Gives the broadcast its final status once no recipient is pending; false while any is. */
+    finishIfDone(broadcastId: string): Promise<boolean>;
+    countSent(broadcastId: string): Promise<number>;
+    claimCopy(step: PromoEndStep, to: string): Promise<boolean>;
+    releaseCopy(step: PromoEndStep): Promise<void>;
+    /** Of `emails`, the lower-cased ones whose account published a post at or after `since`. */
+    publishedSince(emails: readonly string[], since: Date): Promise<ReadonlySet<string>>;
+}
+
+/** The broadcast's send path (lib/email-service.ts in production). */
+export interface PromoEndMailer {
+    isSuppressed(email: string): Promise<boolean>;
+    unsubscribeToken(email: string): Promise<string>;
+    send(to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }>;
+}
+
+export interface PromoEndDeps {
+    readonly store: PromoEndStore;
+    readonly mailer: PromoEndMailer;
+    /** The employers segment as it stands (buildSegmentRecipients('employers')). */
+    readonly audience: () => Promise<readonly BroadcastRecipient[]>;
+    readonly clock: () => Date;
+    readonly isPaused: () => boolean;
+    /** Where the team copy of each email goes. */
+    readonly teamInbox: string;
+    readonly sleep: (ms: number) => Promise<void>;
+    readonly timeBudgetMs?: number;
+    readonly chunkSize?: number;
+}
+
+export type StopReason = 'promo-over' | 'paused' | 'time';
+
+export interface StepReport {
+    readonly step: PromoEndStep;
+    readonly sent: number;
+    readonly failed: number;
+    readonly skipped: number;
+    readonly finished: boolean;
+    readonly copySent: boolean;
+    readonly stoppedBy: StopReason | null;
+}
+
+export type PromoEndRun =
+    | { readonly outcome: 'not-approved' | 'promo-over' | 'paused' }
+    | { readonly outcome: 'ran'; readonly started: PromoEndStep | null; readonly steps: readonly StepReport[] };
+
+const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const isRateLimited = (error: string | undefined): boolean => /429|rate|too many/i.test(error ?? '');
+
+/** Why this run must stop taking recipients now, or null. */
+function stopReason(deps: PromoEndDeps, runStartedAt: Date): StopReason | null {
+    const now = deps.clock();
+    if (!config.isPromoActive(now)) return 'promo-over';
+    if (deps.isPaused()) return 'paused';
+    if (now.getTime() - runStartedAt.getTime() >= (deps.timeBudgetMs ?? PROMO_END_TIME_BUDGET_MS)) return 'time';
+    return null;
+}
+
+/** Sends once, retrying only a rate-limited answer. */
+async function sendWithRetry(deps: PromoEndDeps, to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }> {
+    let result: { success: boolean; error?: string } = { success: false, error: 'not sent' };
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        result = await deps.mailer.send(to, subject, html);
+        if (result.success || !isRateLimited(result.error) || attempt === MAX_ATTEMPTS) return result;
+        await deps.sleep(EMAIL_DELAY_MS * 2 ** attempt);
+    }
+    return result;
+}
+
+type Delivery = 'sent' | 'failed' | 'skipped' | 'gone' | StopReason;
+
+/** One recipient: taken, checked, rendered and sent at most once. */
+async function deliver(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string, recipient: PromoEndRecipient): Promise<Delivery> {
+    if (!(await deps.store.takeRecipient(recipient.id))) return 'gone';
+    let tried = false;
+    try {
+        if (await deps.mailer.isSuppressed(recipient.email)) {
+            await deps.store.recordOutcome(recipient.id, broadcastId, { status: 'skipped', error: 'suppressed' }, deps.clock());
+            return 'skipped';
+        }
+        const token = await deps.mailer.unsubscribeToken(recipient.email);
+        const email = renderPromoEndEmail(step, deps.clock(), token);
+        if (email === null) {
+            await deps.store.returnRecipient(recipient.id);
+            return 'promo-over';
+        }
+        tried = true;
+        const result = await sendWithRetry(deps, recipient.email, email.subject, email.html);
+        if (!result.success && deps.isPaused()) {
+            // Refused by the brake inside the send path: nothing left, so it may go after the pause.
+            await deps.store.returnRecipient(recipient.id);
+            return 'paused';
+        }
+        const outcome: RecipientOutcome = result.success ? { status: 'sent' } : { status: 'failed', error: result.error ?? 'send failed' };
+        await deps.store.recordOutcome(recipient.id, broadcastId, outcome, deps.clock());
+        return outcome.status;
+    } catch (err) {
+        // Once a send was tried the recipient stays taken, recorded or not:
+        // a missed record is better than a second email.
+        logger.error('[PromoEndNotice] a recipient could not be completed', err, { step, broadcastId, recipientId: recipient.id });
+        if (!tried) {
+            await deps.store
+                .recordOutcome(recipient.id, broadcastId, { status: 'failed', error: errorText(err) }, deps.clock())
+                .catch((recordErr: unknown) => logger.error('[PromoEndNotice] could not record a failed recipient', recordErr, { recipientId: recipient.id }));
+        }
+        return 'failed';
+    }
+}
+
+/** The team's copy of a finished step, sent once. */
+async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string): Promise<boolean> {
+    if (!(await deps.store.claimCopy(step, deps.teamInbox))) return false;
+    try {
+        const reached = await deps.store.countSent(broadcastId);
+        const token = await deps.mailer.unsubscribeToken(deps.teamInbox);
+        const email = renderPromoEndEmail(step, deps.clock(), token);
+        const result = email === null
+            ? { success: false }
+            : await deps.mailer.send(deps.teamInbox, `Copy, sent to ${reached} ${reached === 1 ? 'employer' : 'employers'}: ${email.subject}`, email.html);
+        if (result.success) return true;
+    } catch (err) {
+        logger.error('[PromoEndNotice] the team copy could not be sent', err, { step });
+    }
+    await deps.store.releaseCopy(step);
+    return false;
+}
+
+type Tally = { sent: number; failed: number; skipped: number };
+
+/** Mails the step's pending recipients until none is left or the run must stop; returns why it stopped. */
+async function sendPending(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string, runStartedAt: Date, tally: Tally): Promise<StopReason | null> {
+    for (;;) {
+        const batch = await deps.store.pendingRecipients(broadcastId, deps.chunkSize ?? CHUNK_SIZE);
+        if (batch.length === 0) return null;
+        for (const recipient of batch) {
+            const reason = stopReason(deps, runStartedAt);
+            if (reason !== null) return reason;
+            const delivery = await deliver(deps, step, broadcastId, recipient);
+            if (delivery === 'promo-over' || delivery === 'paused' || delivery === 'time') return delivery;
+            if (delivery !== 'gone') {
+                tally[delivery] += 1;
+                await deps.sleep(EMAIL_DELAY_MS);
+            }
+        }
+    }
+}
+
+/** Mails the pending recipients of one started step, then finishes it and sends the team copy. */
+async function driveStep(deps: PromoEndDeps, step: PromoEndStep, started: StartedStep, runStartedAt: Date): Promise<StepReport> {
+    const tally: Tally = { sent: 0, failed: 0, skipped: 0 };
+    const stoppedBy = started.finished ? null : await sendPending(deps, step, started.broadcastId, runStartedAt, tally);
+    const finished = started.finished || (stoppedBy === null && (await deps.store.finishIfDone(started.broadcastId)));
+    const copySent = finished && !started.copyClaimed && stopReason(deps, runStartedAt) === null
+        ? await sendTeamCopy(deps, step, started.broadcastId)
+        : false;
+    return { step, ...tally, finished, copySent, stoppedBy };
+}
+
+/** Starts `step`: its content now, its recipients from the segment, all in one claim. */
+async function startStep(deps: PromoEndDeps, step: PromoEndStep, steps: StartedSteps, now: Date): Promise<boolean> {
+    const content = promoEndContent(step, now);
+    if (content === null) return false;
+    const employers = await deps.audience();
+    let recipients = employers;
+    const notice = steps.notice;
+    if (step === 'reminder' && notice) {
+        const posted = await deps.store.publishedSince(employers.map((e) => e.email), notice.startedAt);
+        recipients = employers.filter((e) => !posted.has(e.email.toLowerCase()));
+    }
+    return deps.store.startStep(step, { subject: content.subject, body: promoEndLedgerBody(content) }, recipients, now);
+}
+
+export async function runPromoEndNotice(deps: PromoEndDeps): Promise<PromoEndRun> {
+    if (!PROMO_END_NOTICE_APPROVED) return { outcome: 'not-approved' };
+    const runStartedAt = deps.clock();
+    if (!config.isPromoActive(runStartedAt)) return { outcome: 'promo-over' };
+    if (deps.isPaused()) return { outcome: 'paused' };
+
+    const before = await deps.store.readSteps();
+    const due = stepToStart(
+        {
+            noticeStartedAt: before.notice?.startedAt ?? null,
+            noticeFinished: before.notice?.finished ?? false,
+            reminderStarted: before.reminder !== undefined,
+        },
+        runStartedAt,
+    );
+    const started = due !== null && (await startStep(deps, due, before, runStartedAt)) ? due : null;
+    // Read again after any start, won or lost: a run that lost the claim helps send the step another run started.
+    const steps = due !== null ? await deps.store.readSteps() : before;
+
+    const reports: StepReport[] = [];
+    for (const step of PROMO_END_STEPS) {
+        const current = steps[step];
+        if (!current) continue;
+        const report = await driveStep(deps, step, current, runStartedAt);
+        reports.push(report);
+        if (report.stoppedBy !== null) break;
+    }
+    return { outcome: 'ran', started, steps: reports };
+}
