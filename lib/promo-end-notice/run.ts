@@ -22,7 +22,9 @@
  *     conditional write, and never goes back once its send was tried. A run
  *     that dies after a send leaves the recipient taken: it may miss a
  *     record, never get a second email;
- *   - the team copy is a claim of its own, released only when its send failed.
+ *   - the team copy is a claim of its own, given back only when no copy can
+ *     have left: the run failed before the send, or the provider itself
+ *     refused it.
  *
  * Never after the free period: the promo clock is read again before every
  * recipient and the email is rendered at send time (./copy.ts returns null
@@ -246,21 +248,40 @@ async function deliver(deps: PromoEndDeps, step: PromoEndStep, broadcastId: stri
     }
 }
 
-/** The team's copy of a finished step, sent once. */
-async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string): Promise<boolean> {
-    if (!(await deps.store.claimCopy(step, deps.teamInbox))) return false;
+/** The team copy, ready to send: or null when it cannot be made now. */
+async function prepareTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string): Promise<{ subject: string; html: string; token: string } | null> {
     try {
         const reached = await deps.store.countSent(broadcastId);
         const token = await deps.mailer.unsubscribeToken(deps.teamInbox);
         const email = renderPromoEndEmail(step, deps.clock(), token, renderOptions(deps));
-        const outcome = email === null
-            ? null
-            : await deps.mailer.send(deps.teamInbox, `Copy, sent to ${reached} ${reached === 1 ? 'employer' : 'employers'}: ${email.subject}`, email.html, token);
-        if (outcome?.status === 'accepted') return true;
+        if (email === null) return null;
+        return { subject: `Copy, sent to ${reached} ${reached === 1 ? 'employer' : 'employers'}: ${email.subject}`, html: email.html, token };
     } catch (err) {
-        logger.error('[PromoEndNotice] the team copy could not be sent', err, { step });
+        logger.error('[PromoEndNotice] the team copy could not be prepared', err, { step });
+        return null;
     }
-    await deps.store.releaseCopy(step);
+}
+
+/**
+ * The team's copy of a finished step, sent once. Its claim is given back only
+ * when no copy can have left, so a later run sends it: the run failed before
+ * the send, or the provider itself refused it. A copy whose outcome is
+ * uncertain keeps its claim and is never sent again.
+ */
+async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string): Promise<boolean> {
+    if (!(await deps.store.claimCopy(step, deps.teamInbox))) return false;
+    const copy = await prepareTeamCopy(deps, step, broadcastId);
+    if (copy === null) {
+        await deps.store.releaseCopy(step);
+        return false;
+    }
+    const outcome = await deps.mailer.send(deps.teamInbox, copy.subject, copy.html, copy.token);
+    if (outcome.status === 'accepted') return true;
+    if (outcome.status === 'refused') {
+        await deps.store.releaseCopy(step);
+    } else {
+        logger.warn('[PromoEndNotice] the team copy may have gone, so it is not sent again', { step, error: outcome.error });
+    }
     return false;
 }
 
