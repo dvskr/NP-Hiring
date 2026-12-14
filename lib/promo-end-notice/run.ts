@@ -55,6 +55,15 @@ const MAX_ATTEMPTS = 3;
  */
 export const MAX_NOT_ACCEPTED_IN_A_ROW = 5;
 /**
+ * Uncertain outcomes in a row after which the run stops and alerts. Each one
+ * is recorded as possibly sent and never mailed, so an outage costs a run at
+ * most two employers. Both rows count since the last accepted send: a refusal
+ * between two uncertain outcomes does not break this row, since only an
+ * accepted send shows the provider is taking mail again
+ * (tests/lib/promo-end-notice-uncertain-stop.test.ts).
+ */
+export const MAX_UNCERTAIN_IN_A_ROW = 2;
+/**
  * Refusals of one address (at most one a run) after which it is failed for
  * good, so an address the provider will never take cannot hold its step open.
  */
@@ -153,7 +162,7 @@ export interface PromoEndDeps {
     readonly chunkSize?: number;
 }
 
-export type StopReason = 'promo-over' | 'paused' | 'time' | 'off-hours' | 'provider-refusing';
+export type StopReason = 'promo-over' | 'paused' | 'time' | 'off-hours' | 'provider-refusing' | 'provider-uncertain';
 
 export interface StepReport {
     readonly step: PromoEndStep;
@@ -296,7 +305,7 @@ async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId:
 
 type Tally = { sent: number; failed: number; skipped: number; refused: number };
 
-const STOPS: ReadonlySet<Delivery> = new Set<Delivery>(['promo-over', 'paused', 'time', 'off-hours', 'provider-refusing']);
+const STOPS: ReadonlySet<Delivery> = new Set<Delivery>(['promo-over', 'paused', 'time', 'off-hours', 'provider-refusing', 'provider-uncertain']);
 /** Outcomes that say the provider did not take a send. */
 const NOT_ACCEPTED: ReadonlySet<Delivery> = new Set<Delivery>(['refused', 'refused-out', 'uncertain']);
 
@@ -310,12 +319,13 @@ function count(tally: Tally, delivery: Delivery): void {
 /**
  * Mails the step's pending recipients until none is left or the run must stop;
  * returns why it stopped. Each recipient is tried at most once a run: one the
- * provider refused waits for a later run. Five sends in a row the provider did
- * not take stop the run.
+ * provider refused waits for a later run. Two uncertain outcomes, or five
+ * sends the provider did not take, since the last accepted send stop the run.
  */
 async function sendPending(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string, runStartedAt: Date, tally: Tally): Promise<StopReason | null> {
     const tried = new Set<string>();
     let notAcceptedInARow = 0;
+    let uncertainInARow = 0;
     for (;;) {
         const batch = await deps.store.pendingRecipients(broadcastId, deps.chunkSize ?? CHUNK_SIZE, tried);
         if (batch.length === 0) return null;
@@ -327,8 +337,13 @@ async function sendPending(deps: PromoEndDeps, step: PromoEndStep, broadcastId: 
             if (STOPS.has(delivery)) return delivery as StopReason;
             if (delivery === 'gone') continue;
             count(tally, delivery);
-            if (delivery === 'sent') notAcceptedInARow = 0;
+            if (delivery === 'sent') {
+                notAcceptedInARow = 0;
+                uncertainInARow = 0;
+            }
             if (NOT_ACCEPTED.has(delivery)) notAcceptedInARow += 1;
+            if (delivery === 'uncertain') uncertainInARow += 1;
+            if (uncertainInARow >= MAX_UNCERTAIN_IN_A_ROW) return 'provider-uncertain';
             if (notAcceptedInARow >= MAX_NOT_ACCEPTED_IN_A_ROW) return 'provider-refusing';
             await deps.sleep(EMAIL_DELAY_MS);
         }
@@ -378,6 +393,17 @@ async function closeCutOffSteps(deps: PromoEndDeps): Promise<PromoEndStep[]> {
     return closed;
 }
 
+/** What the team is told when the provider stopped a step's run; null for any other end. */
+function providerStopAlert(report: StepReport): string | null {
+    if (report.stoppedBy === 'provider-refusing') {
+        return `The email provider refused or did not answer ${MAX_NOT_ACCEPTED_IN_A_ROW} sends in a row, so the ${report.step} run stopped. Refused employers stay pending and a later run sends to them; check the provider key, quota and status.`;
+    }
+    if (report.stoppedBy === 'provider-uncertain') {
+        return `The email provider gave no clear answer to ${MAX_UNCERTAIN_IN_A_ROW} sends in a row (a server error, a timeout or no answer), so the ${report.step} run stopped. Those employers are recorded as possibly sent and are not mailed again; the others stay pending for a later run. Check the provider status.`;
+    }
+    return null;
+}
+
 export async function runPromoEndNotice(deps: PromoEndDeps): Promise<PromoEndRun> {
     if (!PROMO_END_NOTICE_APPROVED) return { outcome: 'not-approved' };
     const runStartedAt = deps.clock();
@@ -405,11 +431,9 @@ export async function runPromoEndNotice(deps: PromoEndDeps): Promise<PromoEndRun
         reports.push(report);
         if (report.stoppedBy !== null) break;
     }
-    const refusing = reports.find((report) => report.stoppedBy === 'provider-refusing');
-    if (refusing) {
-        await deps.alert(
-            `The email provider refused or did not answer ${MAX_NOT_ACCEPTED_IN_A_ROW} sends in a row, so the ${refusing.step} run stopped. Refused employers stay pending and a later run sends to them; check the provider key, quota and status.`,
-        );
+    for (const report of reports) {
+        const message = providerStopAlert(report);
+        if (message !== null) await deps.alert(message);
     }
     return { outcome: 'ran', started, steps: reports };
 }

@@ -15,7 +15,8 @@
  * good after three refusals, so one address the provider will never take
  * cannot hold the step open). Five sends in a row that are not accepted stop
  * the run with their own reason, and the run alerts as the crons do. An
- * uncertain send is recorded as possibly sent and never retried.
+ * uncertain send is recorded as possibly sent and never retried; two in a row
+ * stop the run sooner (tests/lib/promo-end-notice-uncertain-stop.test.ts).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -33,7 +34,7 @@ vi.mock('@/lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 
 import { sendAndLog } from '@/lib/email-service';
 import { prisma } from '@/lib/prisma';
-import { MAX_NOT_ACCEPTED_IN_A_ROW, MAX_REFUSALS_PER_RECIPIENT, runPromoEndNotice } from '@/lib/promo-end-notice/run';
+import { MAX_NOT_ACCEPTED_IN_A_ROW, MAX_REFUSALS_PER_RECIPIENT, MAX_UNCERTAIN_IN_A_ROW, runPromoEndNotice } from '@/lib/promo-end-notice/run';
 import { sendPromoEndEmail } from '@/lib/promo-end-notice/mailer';
 import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
 import { MAILABLE, NOTICE_DAY, REFUSED, TEAM, UNCERTAIN, at, harness } from '../helpers/promo-end-notice-fakes';
@@ -149,19 +150,19 @@ describe('an uncertain send', () => {
         expect(h.ledger.recipientOf(lost, 'notice')?.error).toMatch(/^possibly sent/);
     });
 
-    it('five uncertain sends in a row stop the run too, and alert; none of them is tried again', async () => {
+    it('uncertain sends in a row stop the run too, and alert; none of them is tried again', async () => {
         const h = harness();
         h.audience.mockResolvedValue(SEVEN);
         h.mailer.outcomeFor = () => UNCERTAIN;
         const run = await runPromoEndNotice(h.deps(NOTICE_DAY));
-        expect(run).toMatchObject({ outcome: 'ran', steps: [expect.objectContaining({ stoppedBy: 'provider-refusing' })] });
+        expect(run).toMatchObject({ outcome: 'ran', steps: [expect.objectContaining({ stoppedBy: 'provider-uncertain' })] });
         expect(h.alert).toHaveBeenCalledTimes(1);
 
         h.mailer.outcomeFor = null;
         await runPromoEndNotice(h.deps(at('2026-12-16T17:00:00.000Z')));
         const tried = SEVEN.map(({ email }) => h.mailer.attemptsTo(email).length);
         expect(tried.filter((n) => n === 1)).toHaveLength(SEVEN.length);
-        expect(SEVEN.filter(({ email }) => h.ledger.statusOf(email, 'notice') === 'failed')).toHaveLength(MAX_NOT_ACCEPTED_IN_A_ROW);
+        expect(SEVEN.filter(({ email }) => h.ledger.statusOf(email, 'notice') === 'failed')).toHaveLength(MAX_UNCERTAIN_IN_A_ROW);
     });
 });
 

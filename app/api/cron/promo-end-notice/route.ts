@@ -25,7 +25,8 @@ import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
  *
  * The run stops taking recipients after PROMO_END_TIME_BUDGET_MS, inside
  * this limit; the next run goes on with the rest. A run that the email
- * provider stops (five sends in a row not taken) alerts like a failed cron.
+ * provider stops (five sends in a row not taken, or two with an uncertain
+ * outcome) alerts like a failed cron.
  */
 export const maxDuration = 300;
 
