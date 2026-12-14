@@ -9,7 +9,7 @@
  * text by reading it (the admin email preview); the commit that sets the
  * constant true also fills in the day he said yes.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
 const session = vi.hoisted(() => ({ status: 'signed_out' as 'signed_out' | 'admin' | 'not_admin' }));
 vi.mock('@/lib/auth/admin-session', () => ({
@@ -47,6 +47,11 @@ function request(authorization?: string): Request {
 async function route() {
     return import('@/app/api/cron/promo-end-notice/route');
 }
+
+// The first import of the route is a cold transform of its module graph.
+beforeAll(async () => {
+    await route();
+}, 120_000);
 
 beforeEach(() => {
     process.env.CRON_SECRET = SECRET;

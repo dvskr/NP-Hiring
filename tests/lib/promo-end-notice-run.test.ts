@@ -45,6 +45,7 @@ import {
     harness,
     spied,
     spiesCalled,
+    yieldTurn,
     type FakeLedger,
     type FakeMailer,
     type Harness,

@@ -77,8 +77,10 @@ describe('the wait counts from the notice\'s finish', () => {
     it('waits the full interval from the finish, across the day boundary', () => {
         const finishedAtNine: StepState = { noticeStartedAt: NOTICE_DAY, noticeFinishedAt: at('2026-12-29T21:04:00.000Z'), reminderStarted: false };
         expect(MIN_HOURS_NOTICE_TO_REMINDER).toBe(20);
+        // 21:04 plus 20 hours is 17:04 the next day: the 17:00 run is four minutes early.
         expect(stepToStart(finishedAtNine, at('2026-12-30T15:00:00.000Z'))).toBeNull();
-        expect(stepToStart(finishedAtNine, at('2026-12-30T17:00:00.000Z'))).toBe('reminder');
+        expect(stepToStart(finishedAtNine, at('2026-12-30T17:00:00.000Z'))).toBeNull();
+        expect(stepToStart(finishedAtNine, at('2026-12-30T19:00:00.000Z'))).toBe('reminder');
     });
 
     it('waits for the notice to finish at all', () => {

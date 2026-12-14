@@ -45,6 +45,7 @@ describe('the first run after the free period', () => {
 
         spied(h.ledger);
         const run = await runPromoEndNotice(h.deps(JAN_1));
+        const called = spiesCalled(h.ledger).sort();
         expect(run).toMatchObject({ outcome: 'promo-over', closed: ['notice'] });
 
         const broadcast = h.ledger.broadcastOf('notice');
@@ -55,7 +56,7 @@ describe('the first run after the free period', () => {
         for (const address of cutOff) expect(h.ledger.recipientOf(address, 'notice')?.error).toBe(PROMO_ENDED_REASON);
         expect(h.mailer.sent).toHaveLength(sentBefore);
         expect(h.audience).toHaveBeenCalledTimes(1);
-        expect(spiesCalled(h.ledger).sort()).toEqual(['closeStep', 'finalize', 'readSteps']);
+        expect(called).toEqual(['closeStep', 'finalize', 'readSteps']);
     });
 
     it('later runs read the ledger and change nothing', async () => {
