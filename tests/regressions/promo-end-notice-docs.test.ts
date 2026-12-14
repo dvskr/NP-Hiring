@@ -58,14 +58,16 @@ describe('docs/pricing-system.md: the promo-end notice', () => {
     it('section 1c quotes each sentence of its own with its tokens, and each is what the emails print', () => {
         const templates = quotedTemplates();
         expect(templates.length).toBeGreaterThanOrEqual(4);
-        const notice = promoEndContent('notice', NOTICE_DAY);
-        const reminder = promoEndContent('reminder', DEC_29);
-        const lastDay = promoEndContent('reminder', DEC_31_LATE_HAWAII);
+        const notice = promoEndContent('notice', NOTICE_DAY, { renewalOpen: true });
+        const reminder = promoEndContent('reminder', DEC_29, { renewalOpen: true });
+        const lastDay = promoEndContent('reminder', DEC_31_LATE_HAWAII, { renewalOpen: true });
         if (!notice || !reminder || !lastDay) throw new Error('both emails render while the promo runs');
         const printed = [notice, reminder, lastDay].flatMap((email) => [email.subject, email.preheader, ...email.paragraphs]).join('\n');
         for (const template of templates) {
             expect(printed, template).toContain(evaluated(template));
         }
+        // The renewal is quoted with the check that decides it.
+        expect(lineWith(section1c, 'a post from the free period can be renewed')).toContain('isRenewalCheckoutOpen()');
         // No figure is typed into the quotes: each is a token.
         for (const template of templates) {
             expect(template.replace(/\$\{[^}]*\}/g, ''), template).not.toMatch(/\d/);

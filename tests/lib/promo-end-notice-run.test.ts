@@ -263,6 +263,7 @@ function deps(now: Date | (() => Date), overrides: Partial<PromoEndDeps> = {}): 
         audience: audience as unknown as PromoEndDeps['audience'],
         clock: typeof now === 'function' ? now : () => now,
         isPaused: () => false,
+        renewalCheckoutOpen: () => false,
         teamInbox: TEAM,
         sleep: async () => undefined,
         ...overrides,

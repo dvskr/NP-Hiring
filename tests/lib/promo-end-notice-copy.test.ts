@@ -21,7 +21,11 @@ import {
     type PromoEndContent,
 } from '@/lib/promo-end-notice/copy';
 import { V2 } from '@/lib/email-templates-v2';
+import { isRenewalCheckoutOpen } from '@/lib/promo-end-notice/renewal-open';
 import { rowStructureFaults } from '../helpers/email-html';
+
+/** A renewal can be bought: the notice prints every sentence it has. */
+const OPEN = { renewalOpen: true } as const;
 
 const PROMO_END = Date.parse(config.promoEndsAt);
 const NOTICE_DAY = new Date('2026-12-16T15:00:00.000Z');
@@ -81,7 +85,7 @@ function contrast(a: string, b: string): number {
 }
 
 function content(step: 'notice' | 'reminder', now: Date): PromoEndContent {
-    const built = promoEndContent(step, now);
+    const built = promoEndContent(step, now, OPEN);
     if (!built) throw new Error(`no ${step} content at ${now.toISOString()}`);
     return built;
 }
@@ -98,9 +102,9 @@ describe('the notice', () => {
         expect(notice.preheader).toBe(`A post you publish by ${config.promoEndsLabel} runs its full ${config.durationDays} days at no cost.`);
     });
 
-    it('states the 2027 prices with the ladder sentence every page prints, then the pack term and the renewal', () => {
+    it('states the 2027 prices with the ladder sentence every page prints, the renewal joined to it while one can be bought, then the pack term', () => {
         expect(notice.paragraphs[1]).toBe(
-            `${ladderLine(NOTICE_DAY)} The posts in a pack can be used for ${config.packValidityMonths} months from the day it is bought. A post from the free period can be renewed for ${config.durationDays} more days for $${config.renewalPrice}.`,
+            `${ladderLine(NOTICE_DAY).replace(/\.$/, '')}; a post from the free period can be renewed for ${config.durationDays} more days for $${config.renewalPrice}. The posts in a pack can be used for ${config.packValidityMonths} months from the day it is bought.`,
         );
     });
 
@@ -219,7 +223,7 @@ describe('the frame', () => {
     });
 
     it('renderPromoEndEmail is the content and its frame, for one recipient', () => {
-        const rendered = renderPromoEndEmail('notice', NOTICE_DAY, TOKEN);
+        const rendered = renderPromoEndEmail('notice', NOTICE_DAY, TOKEN, OPEN);
         const notice = content('notice', NOTICE_DAY);
         expect(rendered).toEqual({ subject: notice.subject, html: promoEndEmailHtml(notice, TOKEN) });
     });
@@ -236,34 +240,36 @@ describe('the frame', () => {
 describe('once the promo is over', () => {
     it('neither email renders, from the promo end on', () => {
         for (const now of [new Date(PROMO_END), JAN_1]) {
-            expect(promoEndContent('notice', now)).toBeNull();
-            expect(promoEndContent('reminder', now)).toBeNull();
-            expect(renderPromoEndEmail('notice', now, TOKEN)).toBeNull();
-            expect(renderPromoEndEmail('reminder', now, TOKEN)).toBeNull();
+            expect(promoEndContent('notice', now, OPEN)).toBeNull();
+            expect(promoEndContent('reminder', now, OPEN)).toBeNull();
+            expect(renderPromoEndEmail('notice', now, TOKEN, OPEN)).toBeNull();
+            expect(renderPromoEndEmail('reminder', now, TOKEN, OPEN)).toBeNull();
         }
     });
 
     it('both still render in the last millisecond of the free period', () => {
-        expect(promoEndContent('notice', new Date(PROMO_END - 1))).not.toBeNull();
-        expect(promoEndContent('reminder', new Date(PROMO_END - 1))).not.toBeNull();
+        expect(promoEndContent('notice', new Date(PROMO_END - 1), OPEN)).not.toBeNull();
+        expect(promoEndContent('reminder', new Date(PROMO_END - 1), OPEN)).not.toBeNull();
     });
 });
 
 describe('the admin email preview', () => {
     it('renders both emails at an instant inside the promo, whatever the date today', () => {
         for (const step of ['notice', 'reminder'] as const) {
-            const html = promoEndPreviewHtml(step);
+            const html = promoEndPreviewHtml(step, OPEN);
             expect(html).toMatch(/<h1\b/);
             expect(rowStructureFaults(html)).toEqual([]);
             expect(buttonsIn(html)).toBe(1);
         }
-        expect(promoEndPreviewHtml('notice')).toContain(PROMO_HEADLINE);
-        expect(promoEndPreviewHtml('reminder')).toContain('3 days left to post free');
+        expect(promoEndPreviewHtml('notice', OPEN)).toContain(PROMO_HEADLINE);
+        expect(promoEndPreviewHtml('reminder', OPEN)).toContain('3 days left to post free');
     });
 
     it('lists both in the preview index', async () => {
         const { v2Templates } = await import('@/app/api/email-preview/v2-templates');
-        expect(v2Templates['promo-end-notice']?.fn()).toBe(promoEndPreviewHtml('notice'));
-        expect(v2Templates['promo-end-reminder']?.fn()).toBe(promoEndPreviewHtml('reminder'));
+        // As a send would read it now: this suite sets no paid posting, so the renewal sentence is out.
+        expect(isRenewalCheckoutOpen()).toBe(false);
+        expect(v2Templates['promo-end-notice']?.fn()).toBe(promoEndPreviewHtml('notice', { renewalOpen: false }));
+        expect(v2Templates['promo-end-reminder']?.fn()).toBe(promoEndPreviewHtml('reminder', { renewalOpen: false }));
     }, 120_000);
 });

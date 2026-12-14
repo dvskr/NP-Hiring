@@ -9,6 +9,7 @@ import { brand } from '@/config/brand';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { SALARY_GUIDE_EDITION_YEAR } from '@/app/api/salary-guide/pdf-availability';
 import { promoEndPreviewHtml } from '@/lib/promo-end-notice/copy';
+import { isRenewalCheckoutOpen } from '@/lib/promo-end-notice/renewal-open';
 
 // (brand.assets.storageBase is no longer referenced here — the salary-guide
 // preview was the last template pointing at the donor board's storage
@@ -518,15 +519,17 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
 
   // 19. Promo end notice and reminder (lib/promo-end-notice): built off, sent
   // only once the owner approves these texts (lib/promo-end-notice/settings.ts).
+  // Rendered as a send would be now: the renewal sentence only while a
+  // renewal can be bought.
   'promo-end-notice': {
     label: 'Promo End Notice',
     desc: 'Sent once to employers by the promo-end-notice cron, after the owner approves it',
-    fn: () => promoEndPreviewHtml('notice'),
+    fn: () => promoEndPreviewHtml('notice', { renewalOpen: isRenewalCheckoutOpen() }),
   },
   'promo-end-reminder': {
     label: 'Promo End Reminder',
     desc: 'Sent once in the last free days to employers who have not posted since the notice',
-    fn: () => promoEndPreviewHtml('reminder'),
+    fn: () => promoEndPreviewHtml('reminder', { renewalOpen: isRenewalCheckoutOpen() }),
   },
 
 };

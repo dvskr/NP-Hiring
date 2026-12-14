@@ -35,7 +35,7 @@ import { logger } from '@/lib/logger';
 import type { BroadcastRecipient } from '@/lib/admin/broadcast-recipients';
 import { PROMO_END_NOTICE_APPROVED } from './settings';
 import { PROMO_END_STEPS, stepToStart, type PromoEndStep } from './schedule';
-import { promoEndContent, promoEndLedgerBody, renderPromoEndEmail } from './copy';
+import { promoEndContent, promoEndLedgerBody, renderPromoEndEmail, type PromoEndRenderOptions } from './copy';
 
 /** Recipients read per query. */
 const CHUNK_SIZE = 25;
@@ -105,6 +105,8 @@ export interface PromoEndDeps {
     readonly audience: () => Promise<readonly BroadcastRecipient[]>;
     readonly clock: () => Date;
     readonly isPaused: () => boolean;
+    /** A renewal can be bought right now (./renewal-open.ts); read at each render. */
+    readonly renewalCheckoutOpen: () => boolean;
     /** Where the team copy of each email goes. */
     readonly teamInbox: string;
     readonly sleep: (ms: number) => Promise<void>;
@@ -129,6 +131,9 @@ export type PromoEndRun =
     | { readonly outcome: 'ran'; readonly started: PromoEndStep | null; readonly steps: readonly StepReport[] };
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
+/** What an email's words depend on besides the clock, read again for each render. */
+const renderOptions = (deps: PromoEndDeps): PromoEndRenderOptions => ({ renewalOpen: deps.renewalCheckoutOpen() });
 const isRateLimited = (error: string | undefined): boolean => /429|rate|too many/i.test(error ?? '');
 
 /** Why this run must stop taking recipients now, or null. */
@@ -163,7 +168,7 @@ async function deliver(deps: PromoEndDeps, step: PromoEndStep, broadcastId: stri
             return 'skipped';
         }
         const token = await deps.mailer.unsubscribeToken(recipient.email);
-        const email = renderPromoEndEmail(step, deps.clock(), token);
+        const email = renderPromoEndEmail(step, deps.clock(), token, renderOptions(deps));
         if (email === null) {
             await deps.store.returnRecipient(recipient.id);
             return 'promo-over';
@@ -197,7 +202,7 @@ async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId:
     try {
         const reached = await deps.store.countSent(broadcastId);
         const token = await deps.mailer.unsubscribeToken(deps.teamInbox);
-        const email = renderPromoEndEmail(step, deps.clock(), token);
+        const email = renderPromoEndEmail(step, deps.clock(), token, renderOptions(deps));
         const result = email === null
             ? { success: false }
             : await deps.mailer.send(deps.teamInbox, `Copy, sent to ${reached} ${reached === 1 ? 'employer' : 'employers'}: ${email.subject}`, email.html);
@@ -242,7 +247,7 @@ async function driveStep(deps: PromoEndDeps, step: PromoEndStep, started: Starte
 
 /** Starts `step`: its content now, its recipients from the segment, all in one claim. */
 async function startStep(deps: PromoEndDeps, step: PromoEndStep, steps: StartedSteps, now: Date): Promise<boolean> {
-    const content = promoEndContent(step, now);
+    const content = promoEndContent(step, now, renderOptions(deps));
     if (content === null) return false;
     const employers = await deps.audience();
     let recipients = employers;

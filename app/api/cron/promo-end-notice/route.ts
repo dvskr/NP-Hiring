@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger';
 import { isOutboundPaused } from '@/lib/outbound-kill-switch';
 import { buildSegmentRecipients } from '@/lib/admin/broadcast-recipients';
 import { getOrCreateUnsubToken, isEmailSuppressed, sendBroadcastEmail } from '@/lib/email-service';
+import { isRenewalCheckoutOpen } from '@/lib/promo-end-notice/renewal-open';
 import { runPromoEndNotice } from '@/lib/promo-end-notice/run';
 import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
 
@@ -44,6 +45,7 @@ export async function GET(request: NextRequest) {
                 audience: () => buildSegmentRecipients('employers'),
                 clock: () => new Date(),
                 isPaused: isOutboundPaused,
+                renewalCheckoutOpen: isRenewalCheckoutOpen,
                 teamInbox: brand.email.support,
                 sleep,
             });

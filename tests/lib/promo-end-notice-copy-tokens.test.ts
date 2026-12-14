@@ -45,7 +45,7 @@ function visibleText(html: string): string {
 }
 
 function bodyOf(step: 'notice' | 'reminder', now: Date): string {
-    const content = promoEndContent(step, now);
+    const content = promoEndContent(step, now, { renewalOpen: true });
     if (!content) throw new Error(`no ${step} content`);
     const html = promoEndEmailHtml(content, 'tok-fictional-0002');
     // The text a recipient reads, and what the HTML shows between the heading

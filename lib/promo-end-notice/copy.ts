@@ -62,20 +62,41 @@ function freePeriodSentences(now: Date): { opening: string; preheader: string } 
     };
 }
 
+/** What decides an email's words besides the promo clock, read at send time. */
+export interface PromoEndRenderOptions {
+    /**
+     * A renewal can be bought right now (isRenewalCheckoutOpen in
+     * ./renewal-open.ts, the expiry emails' check). Only then does the notice
+     * offer the renewal of a free-period post.
+     */
+    readonly renewalOpen: boolean;
+}
+
+/**
+ * The 2027 prices: the ladder sentence every page prints, with the renewal of
+ * a free-period post joined to its dated clause while a renewal can be bought
+ * (left out entirely while it cannot: the renewal checkout would answer 503),
+ * then the pack's term. Null once the promo is over.
+ */
+function pricesParagraph(now: Date, renewalOpen: boolean): string | null {
+    if (!config.isPromoActive(now)) return null;
+    const ladder = renewalOpen
+        ? `${ladderLine(now).replace(/\.$/, '')}; a post from the free period can be renewed for ${config.durationDays} more days for $${config.renewalPrice}.`
+        : ladderLine(now);
+    return `${ladder} The posts in a pack can be used for ${config.packValidityMonths} months from the day it is bought.`;
+}
+
 /** The notice: the free period, the 2027 prices, the package. Null once the promo is over. */
-function noticeContent(now: Date): PromoEndContent | null {
+function noticeContent(now: Date, options: PromoEndRenderOptions): PromoEndContent | null {
     if (!config.isPromoActive(now)) return null;
     const free = freePeriodSentences(now);
-    if (free === null) return null;
+    const prices = pricesParagraph(now, options.renewalOpen);
+    if (free === null || prices === null) return null;
     return {
         subject: `Free job posts on ${brand.name} end ${config.promoEndsLabel}`,
         preheader: free.preheader,
         heading: PROMO_HEADLINE,
-        paragraphs: [
-            free.opening,
-            `${ladderLine(now)} The posts in a pack can be used for ${config.packValidityMonths} months from the day it is bought. A post from the free period can be renewed for ${config.durationDays} more days for $${config.renewalPrice}.`,
-            FULL_PACKAGE,
-        ],
+        paragraphs: [free.opening, prices, FULL_PACKAGE],
         button: POST_A_JOB,
         footnote: SALES_FINAL_LINE,
         signOff: `${brand.name} Team`,
@@ -107,8 +128,8 @@ function reminderContent(now: Date): PromoEndContent | null {
 }
 
 /** What `step` says at `now`, or null once the promo is over. */
-export function promoEndContent(step: PromoEndStep, now: Date): PromoEndContent | null {
-    return step === 'notice' ? noticeContent(now) : reminderContent(now);
+export function promoEndContent(step: PromoEndStep, now: Date, options: PromoEndRenderOptions): PromoEndContent | null {
+    return step === 'notice' ? noticeContent(now, options) : reminderContent(now);
 }
 
 /**
@@ -140,8 +161,13 @@ export function promoEndEmailHtml(content: PromoEndContent, unsubscribeToken: st
 }
 
 /** One recipient's email for `step` at `now`, or null once the promo is over. */
-export function renderPromoEndEmail(step: PromoEndStep, now: Date, unsubscribeToken: string): { subject: string; html: string } | null {
-    const content = promoEndContent(step, now);
+export function renderPromoEndEmail(
+    step: PromoEndStep,
+    now: Date,
+    unsubscribeToken: string,
+    options: PromoEndRenderOptions,
+): { subject: string; html: string } | null {
+    const content = promoEndContent(step, now, options);
     if (content === null) return null;
     return { subject: content.subject, html: promoEndEmailHtml(content, unsubscribeToken) };
 }
@@ -162,9 +188,10 @@ export function promoEndLedgerBody(content: PromoEndContent): string {
  * (two weeks before its end for the notice, the first instant the reminder
  * may go for the reminder), so the owner can read both whatever the date.
  * The placeholder token shows where the recipient's unsubscribe link sits.
+ * The caller says whether a renewal can be bought, as a send would read it.
  */
-export function promoEndPreviewHtml(step: PromoEndStep): string {
+export function promoEndPreviewHtml(step: PromoEndStep, options: PromoEndRenderOptions): string {
     const end = Date.parse(config.promoEndsAt);
     const at = new Date(step === 'notice' ? end - 14 * DAY_MS : end - REMINDER_FREE_DAYS_LEFT * DAY_MS);
-    return renderPromoEndEmail(step, at, 'preview')?.html ?? '';
+    return renderPromoEndEmail(step, at, 'preview', options)?.html ?? '';
 }
