@@ -117,14 +117,15 @@ describe('reading the steps', () => {
             { dedupeKey: promoEndCopyKey('notice'), createdAt: noticeAt, metadata: { step: 'notice' } },
             { dedupeKey: promoEndClaimKey('reminder'), createdAt: reminderAt, metadata: { step: 'reminder', broadcastId: 'bc-2' } },
         ] as never);
+        const noticeFinishedAt = new Date('2026-12-16T15:03:00.000Z');
         vi.mocked(prisma.emailBroadcast.findMany).mockResolvedValue([
-            { id: 'bc-1', status: 'sent' },
-            { id: 'bc-2', status: 'scheduled' },
+            { id: 'bc-1', status: 'sent', sentAt: noticeFinishedAt },
+            { id: 'bc-2', status: 'scheduled', sentAt: null },
         ] as never);
 
         expect(await store.readSteps()).toEqual({
-            notice: { broadcastId: 'bc-1', startedAt: noticeAt, finished: true, copyClaimed: true },
-            reminder: { broadcastId: 'bc-2', startedAt: reminderAt, finished: false, copyClaimed: false },
+            notice: { broadcastId: 'bc-1', startedAt: noticeAt, finishedAt: noticeFinishedAt, copyClaimed: true },
+            reminder: { broadcastId: 'bc-2', startedAt: reminderAt, finishedAt: null, copyClaimed: false },
         });
     });
 

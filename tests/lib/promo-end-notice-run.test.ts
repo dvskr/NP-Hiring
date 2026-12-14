@@ -70,6 +70,7 @@ interface LedgerBroadcast {
     body: string;
     status: string;
     createdAt: Date;
+    finishedAt: Date | null;
     sentCount: number;
     failedCount: number;
 }
@@ -89,6 +90,8 @@ class FakeLedger implements PromoEndStore {
     readonly recipients: LedgerRecipient[] = [];
     /** Posts published, by account address. */
     readonly posts: Array<{ email: string; createdAt: Date }> = [];
+    /** The database's clock: deps() points it at the run's. */
+    clock: () => Date = () => NOTICE_DAY;
     /** Test hooks. */
     failPendingReadAfter = Infinity;
     failRecordFor: string | null = null;
@@ -106,7 +109,7 @@ class FakeLedger implements PromoEndStore {
             steps[step] = {
                 broadcastId: broadcast.id,
                 startedAt: claim.createdAt,
-                finished: broadcast.status === 'sent' || broadcast.status === 'failed',
+                finishedAt: broadcast.finishedAt,
                 copyClaimed: this.claims.has(`copy:${step}`),
             };
         }
@@ -123,7 +126,7 @@ class FakeLedger implements PromoEndStore {
         // The unique claim and the rows are one transaction: all or nothing.
         if (this.claims.has(`step:${step}`)) return false;
         const id = `b${this.nextId++}`;
-        this.broadcasts.push({ id, step, ...ledger, status: 'scheduled', createdAt: now, sentCount: 0, failedCount: 0 });
+        this.broadcasts.push({ id, step, ...ledger, status: 'scheduled', createdAt: now, finishedAt: null, sentCount: 0, failedCount: 0 });
         for (const r of recipients) {
             this.recipients.push({ id: `r${this.nextId++}`, broadcastId: id, email: r.email, status: 'pending', error: null });
         }
@@ -174,7 +177,10 @@ class FakeLedger implements PromoEndStore {
         await yieldTurn();
         if (this.recipients.some((r) => r.broadcastId === broadcastId && r.status === 'pending')) return false;
         const broadcast = this.broadcasts.find((b) => b.id === broadcastId);
-        if (broadcast) broadcast.status = broadcast.failedCount > 0 && broadcast.sentCount === 0 ? 'failed' : 'sent';
+        if (broadcast) {
+            broadcast.status = broadcast.failedCount > 0 && broadcast.sentCount === 0 ? 'failed' : 'sent';
+            broadcast.finishedAt = this.clock();
+        }
         return true;
     }
 
@@ -257,11 +263,13 @@ let mailer: FakeMailer;
 let audience: ReturnType<typeof vi.fn>;
 
 function deps(now: Date | (() => Date), overrides: Partial<PromoEndDeps> = {}): PromoEndDeps {
+    const clock = typeof now === 'function' ? now : () => now;
+    ledger.clock = clock;
     return {
         store: ledger,
         mailer,
         audience: audience as unknown as PromoEndDeps['audience'],
-        clock: typeof now === 'function' ? now : () => now,
+        clock,
         isPaused: () => false,
         renewalCheckoutOpen: () => false,
         teamInbox: TEAM,
@@ -505,9 +513,12 @@ describe('the reminder', () => {
         expect(ledger.broadcasts.map((b) => b.step)).toEqual(['notice', 'reminder']);
     });
 
-    it('goes late on December 31 in Hawaii when no earlier run sent it', async () => {
+    it('goes at the last run on December 31 when no earlier run sent it', async () => {
         await noticeSent();
+        // Late on December 31 in Hawaii is night in the East: no reminder then.
         await runPromoEndNotice(deps(DEC_31_LATE_HAWAII));
+        expect(mailer.sent).toEqual([]);
+        await runPromoEndNotice(deps(new Date('2026-12-31T21:00:00.000Z')));
         expect(mailer.employerSends()).toHaveLength(MAILABLE.length);
         for (const sent of mailer.employerSends()) expect(sent.subject).toBe(`Last day to post free on ${brand.name}`);
     });

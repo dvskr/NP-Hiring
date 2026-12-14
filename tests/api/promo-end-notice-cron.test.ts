@@ -124,15 +124,14 @@ describe('as shipped, it sends nothing', () => {
 });
 
 describe('its schedule', () => {
-    it('runs once a day, at a US morning hour', () => {
+    it('runs four times every day, inside US working hours', () => {
         const entries = CRON_ENTRIES.filter((entry) => entry.path === PATH);
         expect(entries).toHaveLength(1);
-        const [minute, hour, dayOfMonth, month, dayOfWeek] = entries[0].schedule.split(' ');
+        const [minute, hours, dayOfMonth, month, dayOfWeek] = entries[0].schedule.split(' ');
         expect([dayOfMonth, month, dayOfWeek]).toEqual(['*', '*', '*']);
-        expect(Number(minute)).toBeGreaterThanOrEqual(0);
-        // 13:00 to 17:00 UTC in winter: 8 am to noon Eastern, 5 am to 9 am Pacific.
-        expect(Number(hour)).toBeGreaterThanOrEqual(13);
-        expect(Number(hour)).toBeLessThanOrEqual(17);
+        expect(Number(minute)).toBe(0);
+        // 15 to 21 UTC in winter: 10 am to 4 pm Eastern, 7 am to 1 pm Pacific.
+        expect(hours.split(',').map(Number)).toEqual([15, 17, 19, 21]);
     });
 
     it('stops sending well inside the time the platform gives the route', async () => {

@@ -258,7 +258,7 @@
     },
     {
       "path": "/api/cron/promo-end-notice",
-      "schedule": "0 15 * * *"
+      "schedule": "0 15,17,19,21 * * *"
     }
   ],
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh",

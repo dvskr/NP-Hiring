@@ -70,18 +70,20 @@ export const prismaPromoEndStore: PromoEndStore = {
 
         const broadcasts = await prisma.emailBroadcast.findMany({
             where: { id: { in: started.map((s) => s.broadcastId) } },
-            select: { id: true, status: true },
+            select: { id: true, status: true, sentAt: true },
         });
-        const statusOf = new Map(broadcasts.map((b) => [b.id, b.status]));
+        const broadcastOf = new Map(broadcasts.map((b) => [b.id, b]));
 
         const steps: StartedSteps = {};
         for (const { step, claim, broadcastId } of started) {
-            const status = statusOf.get(broadcastId);
-            if (status === undefined) throw new Error(`Promo-end claim ${promoEndClaimKey(step)} names a broadcast that does not exist`);
+            const broadcast = broadcastOf.get(broadcastId);
+            if (broadcast === undefined) throw new Error(`Promo-end claim ${promoEndClaimKey(step)} names a broadcast that does not exist`);
+            const final = broadcast.status === 'sent' || broadcast.status === 'failed';
             steps[step] = {
                 broadcastId,
                 startedAt: claim.createdAt,
-                finished: status === 'sent' || status === 'failed',
+                // finalizeBroadcast stamps sentAt as it sets the final status.
+                finishedAt: final ? (broadcast.sentAt ?? claim.createdAt) : null,
                 copyClaimed: byKey.has(promoEndCopyKey(step)),
             };
         }

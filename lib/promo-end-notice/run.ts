@@ -34,7 +34,7 @@ import { config } from '@/lib/config';
 import { logger } from '@/lib/logger';
 import type { BroadcastRecipient } from '@/lib/admin/broadcast-recipients';
 import { PROMO_END_NOTICE_APPROVED } from './settings';
-import { PROMO_END_STEPS, stepToStart, type PromoEndStep } from './schedule';
+import { PROMO_END_STEPS, isReminderHour, stepToStart, type PromoEndStep } from './schedule';
 import { promoEndContent, promoEndLedgerBody, renderPromoEndEmail, type PromoEndRenderOptions } from './copy';
 
 /** Recipients read per query. */
@@ -45,8 +45,8 @@ const EMAIL_DELAY_MS = 150;
 const MAX_ATTEMPTS = 3;
 /**
  * How long a run keeps taking recipients. The route may run 300 seconds; a
- * run stops taking new recipients after this and the next daily run goes on
- * with the rest.
+ * run stops taking new recipients after this and the next run (there are
+ * four a day) goes on with the rest.
  */
 export const PROMO_END_TIME_BUDGET_MS = 240_000;
 
@@ -63,8 +63,11 @@ export type RecipientOutcome =
 export interface StartedStep {
     readonly broadcastId: string;
     readonly startedAt: Date;
-    /** No recipient is pending and the broadcast has its final status. */
-    readonly finished: boolean;
+    /**
+     * When the broadcast got its final status, no recipient being pending any
+     * more; null while it is still going out.
+     */
+    readonly finishedAt: Date | null;
     /** The team copy has been claimed (sent, or being sent). */
     readonly copyClaimed: boolean;
 }
@@ -114,7 +117,7 @@ export interface PromoEndDeps {
     readonly chunkSize?: number;
 }
 
-export type StopReason = 'promo-over' | 'paused' | 'time';
+export type StopReason = 'promo-over' | 'paused' | 'time' | 'off-hours';
 
 export interface StepReport {
     readonly step: PromoEndStep;
@@ -136,11 +139,13 @@ const errorText = (err: unknown): string => (err instanceof Error ? err.message 
 const renderOptions = (deps: PromoEndDeps): PromoEndRenderOptions => ({ renewalOpen: deps.renewalCheckoutOpen() });
 const isRateLimited = (error: string | undefined): boolean => /429|rate|too many/i.test(error ?? '');
 
-/** Why this run must stop taking recipients now, or null. */
-function stopReason(deps: PromoEndDeps, runStartedAt: Date): StopReason | null {
+/** Why this run must stop taking `step`'s recipients now, or null. */
+function stopReason(deps: PromoEndDeps, runStartedAt: Date, step: PromoEndStep): StopReason | null {
     const now = deps.clock();
     if (!config.isPromoActive(now)) return 'promo-over';
     if (deps.isPaused()) return 'paused';
+    // The reminder's day count is only true for every US zone inside these hours.
+    if (step === 'reminder' && !isReminderHour(now)) return 'off-hours';
     if (now.getTime() - runStartedAt.getTime() >= (deps.timeBudgetMs ?? PROMO_END_TIME_BUDGET_MS)) return 'time';
     return null;
 }
@@ -222,7 +227,7 @@ async function sendPending(deps: PromoEndDeps, step: PromoEndStep, broadcastId: 
         const batch = await deps.store.pendingRecipients(broadcastId, deps.chunkSize ?? CHUNK_SIZE);
         if (batch.length === 0) return null;
         for (const recipient of batch) {
-            const reason = stopReason(deps, runStartedAt);
+            const reason = stopReason(deps, runStartedAt, step);
             if (reason !== null) return reason;
             const delivery = await deliver(deps, step, broadcastId, recipient);
             if (delivery === 'promo-over' || delivery === 'paused' || delivery === 'time') return delivery;
@@ -237,9 +242,10 @@ async function sendPending(deps: PromoEndDeps, step: PromoEndStep, broadcastId: 
 /** Mails the pending recipients of one started step, then finishes it and sends the team copy. */
 async function driveStep(deps: PromoEndDeps, step: PromoEndStep, started: StartedStep, runStartedAt: Date): Promise<StepReport> {
     const tally: Tally = { sent: 0, failed: 0, skipped: 0 };
-    const stoppedBy = started.finished ? null : await sendPending(deps, step, started.broadcastId, runStartedAt, tally);
-    const finished = started.finished || (stoppedBy === null && (await deps.store.finishIfDone(started.broadcastId)));
-    const copySent = finished && !started.copyClaimed && stopReason(deps, runStartedAt) === null
+    const alreadyFinished = started.finishedAt !== null;
+    const stoppedBy = alreadyFinished ? null : await sendPending(deps, step, started.broadcastId, runStartedAt, tally);
+    const finished = alreadyFinished || (stoppedBy === null && (await deps.store.finishIfDone(started.broadcastId)));
+    const copySent = finished && !started.copyClaimed && stopReason(deps, runStartedAt, step) === null
         ? await sendTeamCopy(deps, step, started.broadcastId)
         : false;
     return { step, ...tally, finished, copySent, stoppedBy };
@@ -269,7 +275,7 @@ export async function runPromoEndNotice(deps: PromoEndDeps): Promise<PromoEndRun
     const due = stepToStart(
         {
             noticeStartedAt: before.notice?.startedAt ?? null,
-            noticeFinished: before.notice?.finished ?? false,
+            noticeFinishedAt: before.notice?.finishedAt ?? null,
             reminderStarted: before.reminder !== undefined,
         },
         runStartedAt,
