@@ -21,14 +21,23 @@
  *    contract.cashAfterTax by construction.
  *  - Employer-paid health premium never appears as income on either side. It
  *    shows up as the 1099 column paying its own premium out of pocket.
+ *
+ * TAX YEAR
+ *  - computeTakeHome takes the tax year as its second argument and uses that
+ *    one year's tables for every figure. A caller that prints a tax year
+ *    passes the year it printed (the page does, through the calculator's
+ *    taxYear prop), so the label and the arithmetic cannot disagree. Left
+ *    out, it is the year in force today (taxModelYearFor).
  */
 import {
-  STANDARD_DEDUCTION,
+  STANDARD_DEDUCTION_BY_YEAR,
   employeePayrollTax,
   federalIncomeTax,
   marginalRate,
   selfEmploymentTax,
+  taxModelYearFor,
   type FilingStatus,
+  type TaxModelYear,
 } from './federal-tax-model';
 
 /** A standard work year in days, used to convert days off into hours off. */
@@ -123,14 +132,14 @@ export function billableHours(hoursPerWeek: number, paidDaysOff: number): number
   return Math.max(0, hoursPerWeek * WEEKS_PER_YEAR - paidDaysOff * hoursPerDay);
 }
 
-function computeW2(input: TakeHomeInputs): W2Result {
+function computeW2(input: TakeHomeInputs, taxYear: TaxModelYear): W2Result {
   const gross = Math.max(0, input.w2Salary);
   const employeePremium = Math.min(Math.max(0, input.w2EmployeePremium), gross);
   // Section 125 pre-tax premium: reduces both FICA wages and taxable income.
   const ficaWages = gross - employeePremium;
-  const payroll = employeePayrollTax(ficaWages, input.filingStatus);
-  const taxableIncome = Math.max(0, ficaWages - STANDARD_DEDUCTION[input.filingStatus]);
-  const federalTax = federalIncomeTax(taxableIncome, input.filingStatus);
+  const payroll = employeePayrollTax(ficaWages, input.filingStatus, taxYear);
+  const taxableIncome = Math.max(0, ficaWages - STANDARD_DEDUCTION_BY_YEAR[taxYear][input.filingStatus]);
+  const federalTax = federalIncomeTax(taxableIncome, input.filingStatus, taxYear);
   const cashAfterTax = gross - employeePremium - payroll.total - federalTax;
   const employerMatch = gross * (Math.max(0, input.w2EmployerMatchPct) / 100);
   return {
@@ -139,19 +148,19 @@ function computeW2(input: TakeHomeInputs): W2Result {
     payrollTax: payroll.total,
     taxableIncome,
     federalTax,
-    marginalRate: marginalRate(taxableIncome, input.filingStatus),
+    marginalRate: marginalRate(taxableIncome, input.filingStatus, taxYear),
     cashAfterTax,
     employerMatch,
     netPosition: cashAfterTax + employerMatch,
   };
 }
 
-function computeContract(input: TakeHomeInputs, hourlyRate: number): ContractResult {
+function computeContract(input: TakeHomeInputs, hourlyRate: number, taxYear: TaxModelYear): ContractResult {
   const hours = billableHours(input.hoursPerWeek, input.paidDaysOff);
   const gross = Math.max(0, hourlyRate) * hours;
   const businessExpenses = Math.max(0, input.contractBusinessExpenses);
   const netProfit = Math.max(0, gross - businessExpenses);
-  const se = selfEmploymentTax(netProfit, input.filingStatus);
+  const se = selfEmploymentTax(netProfit, input.filingStatus, taxYear);
   const healthPremium = Math.max(0, input.contractHealthPremium);
   const retirement = Math.max(0, input.contractRetirement);
 
@@ -162,9 +171,9 @@ function computeContract(input: TakeHomeInputs, hourlyRate: number): ContractRes
 
   const taxableIncome = Math.max(
     0,
-    netProfit - se.halfDeduction - healthPremiumDeduction - STANDARD_DEDUCTION[input.filingStatus],
+    netProfit - se.halfDeduction - healthPremiumDeduction - STANDARD_DEDUCTION_BY_YEAR[taxYear][input.filingStatus],
   );
-  const federalTax = federalIncomeTax(taxableIncome, input.filingStatus);
+  const federalTax = federalIncomeTax(taxableIncome, input.filingStatus, taxYear);
   // Same basis as the W-2 column: before retirement is set aside. The
   // retirement contribution is shown separately as a call on this cash.
   const cashAfterTax = gross - businessExpenses - se.total - federalTax - healthPremium;
@@ -179,7 +188,7 @@ function computeContract(input: TakeHomeInputs, hourlyRate: number): ContractRes
     healthPremiumDeduction,
     taxableIncome,
     federalTax,
-    marginalRate: marginalRate(taxableIncome, input.filingStatus),
+    marginalRate: marginalRate(taxableIncome, input.filingStatus, taxYear),
     healthPremium,
     retirement,
     cashAfterTax,
@@ -196,25 +205,29 @@ const BREAK_EVEN_ITERATIONS = 60;
  * Net position rises monotonically with the hourly rate, so bisection is
  * exact to within a cent for the iteration count above.
  */
-function findBreakEvenRate(input: TakeHomeInputs, target: number): number | null {
-  const atMax = computeContract(input, BREAK_EVEN_MAX_RATE).netPosition;
+function findBreakEvenRate(input: TakeHomeInputs, target: number, taxYear: TaxModelYear): number | null {
+  const atMax = computeContract(input, BREAK_EVEN_MAX_RATE, taxYear).netPosition;
   if (atMax < target) return null;
-  const atZero = computeContract(input, 0).netPosition;
+  const atZero = computeContract(input, 0, taxYear).netPosition;
   if (atZero >= target) return 0;
 
   let low = 0;
   let high = BREAK_EVEN_MAX_RATE;
   for (let i = 0; i < BREAK_EVEN_ITERATIONS; i += 1) {
     const mid = (low + high) / 2;
-    if (computeContract(input, mid).netPosition < target) low = mid;
+    if (computeContract(input, mid, taxYear).netPosition < target) low = mid;
     else high = mid;
   }
   return high;
 }
 
-export function computeTakeHome(input: TakeHomeInputs): TakeHomeResult {
-  const w2 = computeW2(input);
-  const contract = computeContract(input, input.contractHourlyRate);
+/**
+ * Both columns, computed with one tax year's tables. Pass the year the page
+ * or message prints; left out, it is the year in force today.
+ */
+export function computeTakeHome(input: TakeHomeInputs, taxYear: TaxModelYear = taxModelYearFor()): TakeHomeResult {
+  const w2 = computeW2(input, taxYear);
+  const contract = computeContract(input, input.contractHourlyRate, taxYear);
   const hours = contract.billableHours;
   return {
     billableHours: hours,
@@ -223,6 +236,6 @@ export function computeTakeHome(input: TakeHomeInputs): TakeHomeResult {
     netPositionDelta: contract.netPosition - w2.netPosition,
     w2EffectiveHourly: hours > 0 ? w2.netPosition / hours : 0,
     contractEffectiveHourly: hours > 0 ? contract.netPosition / hours : 0,
-    breakEvenHourlyRate: findBreakEvenRate(input, w2.netPosition),
+    breakEvenHourlyRate: findBreakEvenRate(input, w2.netPosition, taxYear),
   };
 }

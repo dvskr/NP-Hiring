@@ -9,9 +9,34 @@ interface EditorialToolbarProps {
   slug: string;
   title: string;
   url: string;
+  /**
+   * The post's own review date, or its publish date when it has no review
+   * (ISO text, the dates the page prints as "Last Reviewed" and "Published").
+   * The "Cite This" line takes its year from here.
+   */
+  citationDate: string | null;
 }
 
-export default function EditorialToolbar({ slug, title, url }: EditorialToolbarProps) {
+/**
+ * The year a citation of a post carries: the year its own review or publish
+ * date starts with ("2026-12-02" or "2026-12-02T10:00:00.000Z"). Read from
+ * the ISO text, never from the clock and never through a Date: the clock
+ * cited every 2026 post as 2027 from January 1, and a Date moves a January 1
+ * or December 31 date into the neighbouring year in some time zones. Null
+ * for a missing or unreadable date, and the citation then prints no year.
+ */
+export function citationYear(isoDate: string | null | undefined): string | null {
+  const match = /^(\d{4})-\d{2}-\d{2}/.exec(isoDate ?? '');
+  return match ? match[1] : null;
+}
+
+/** The "Cite This" line for a post, dated by the post and not by the day it is copied. */
+export function buildCitation(post: { title: string; url: string; date: string | null | undefined }): string {
+  const year = citationYear(post.date);
+  return `${brand.name} Editorial Team. "${post.title}". ${brand.name}${year ? `, ${year}` : ''}. ${post.url}`;
+}
+
+export default function EditorialToolbar({ slug, title, url, citationDate }: EditorialToolbarProps) {
   const [bookmarked, setBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [cited, setCited] = useState(false);
@@ -45,7 +70,7 @@ export default function EditorialToolbar({ slug, title, url }: EditorialToolbarP
   }, [url]);
 
   const handleCite = useCallback(async () => {
-    const citation = `${brand.name} Editorial Team. "${title}". ${brand.name}, ${new Date().getFullYear()}. ${url}`;
+    const citation = buildCitation({ title, url, date: citationDate });
     try {
       await navigator.clipboard.writeText(citation);
     } catch {
@@ -58,7 +83,7 @@ export default function EditorialToolbar({ slug, title, url }: EditorialToolbarP
     }
     setCited(true);
     setTimeout(() => setCited(false), 2000);
-  }, [title, url]);
+  }, [title, url, citationDate]);
 
   // Toggle font on the prose element
   const handleFont = useCallback((f: 'serif' | 'sans') => {

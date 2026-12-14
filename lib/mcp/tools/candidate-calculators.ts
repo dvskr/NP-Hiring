@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { computeTakeHome } from '@/components/tools/take-home-model';
-import { TAX_MODEL_YEAR } from '@/components/tools/federal-tax-model';
+import { taxModelYearFor } from '@/components/tools/federal-tax-model';
 import { BENCHMARK_FULL_MIN_EMPLOYERS, classifyOffer, type OfferStanding } from '@/components/tools/benchmark-model';
 import { getStatesByAuthority, type PracticeAuthority } from '@/lib/state-practice-authority';
 import { getPracticeEnvironment, nlcSentence } from '@/lib/pseo/practice-environment';
@@ -76,6 +76,8 @@ export const compareW2And1099 = defineTool({
   invoked: 'Comparison ready',
   async run(args, ctx) {
     const hours = args.hours_per_week ?? DEFAULT_HOURS_PER_WEEK;
+    // Decided once per call: the figures and the note that names the tax year use the same tables.
+    const taxYear = taxModelYearFor(new Date());
     const result = computeTakeHome({
       filingStatus: args.filing_status === 'married_joint' ? 'marriedJoint' : 'single',
       hoursPerWeek: hours,
@@ -88,7 +90,7 @@ export const compareW2And1099 = defineTool({
       contractHealthPremium: args.contractor_insurance_premium_yearly ?? 0,
       // Money moved from the cash in hand, not a cost: it does not change the comparison.
       contractRetirement: 0,
-    });
+    }, taxYear);
     const unstated = [
       args.paid_days_off === undefined ? 'paid days off' : '',
       args.employer_match_percent === undefined ? 'employer retirement match' : '',
@@ -142,7 +144,7 @@ export const compareW2And1099 = defineTool({
       notes: [
         ...(unstated.length > 0 ? [`Not given, so counted as zero: ${unstated.join(', ')}. Add them for a fair comparison.`] : []),
         `Both sides work ${hours} hours a week; days off are paid on W-2 and unpaid on 1099.`,
-        `${TAX_MODEL_YEAR} federal income tax and payroll or self-employment tax. State and local tax are not included. An estimate, not tax advice.`,
+        `${taxYear} federal income tax and payroll or self-employment tax. State and local tax are not included. An estimate, not tax advice.`,
       ],
       links: [{ label: 'Open the calculator', url: `${ctx.baseUrl}/tools/1099-vs-w2-calculator` }],
     };

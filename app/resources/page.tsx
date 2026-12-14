@@ -404,8 +404,6 @@ export default async function ResourcesPage() {
   const guidesFiledElsewhere = blogPosts.filter(p => p.category !== 'state_spotlight' && isLicenseGuide(p)).length;
   const articleCount = Math.max(0, postCount - stateSpotlightCount - guidesFiledElsewhere);
 
-  const currentYear = new Date().getFullYear();
-
   return (
     <>
       <VideoJsonLd pathname="/resources" />
@@ -422,11 +420,14 @@ export default async function ResourcesPage() {
           guide hub, not a blog index. Now lists the actual featured guide
           URLs. No numberOfItems: schema.org defines it on ItemList, not on
           CollectionPage, and the site audit of 2026-11-29 reported it as a
-          validation error; hasPart carries the list. */}
+          validation error; hasPart carries the list. The name carries no
+          year: it used to end with the clock's year, which would have
+          relabelled the same hub "2027" on January 1 with nothing on the
+          page changed (the page's own title and H1 name no year either). */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: `${brand.niche.short} Resources & Career Guides ${currentYear}`,
+        name: `${brand.niche.short} Resources & Career Guides`,
         description: `Free career resources for ${brand.niche.descriptor}s.`,
         url: `${brand.baseUrl}/resources`,
         publisher: { '@type': 'Organization', '@id': `${brand.baseUrl}/#organization`, name: brand.name, url: brand.baseUrl },

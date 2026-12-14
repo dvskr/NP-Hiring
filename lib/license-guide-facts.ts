@@ -82,10 +82,10 @@ export const LICENSE_GUIDE_FACTS: Record<string, LicenseGuideStateFacts> = {
             checkedOn: "2026-09-28",
         },
         renewalCycle: {
-            value: "Every 2 years. All APRN licences expire on November 30 of even-numbered years, whatever the issue date. A licence issued within 90 days of that date runs to the following biennial expiration. Current licences expire November 30, 2026, and a renewed licence runs December 1, 2026 to November 30, 2028. There is no grace period.",
+            value: "Every 2 years. All APRN licences expire on November 30 of even-numbered years, whatever the issue date. A licence issued within 90 days of that date runs to the following biennial expiration. The licensing period on the renewal form runs December 1, 2026 to November 30, 2028. There is no grace period.",
             sourceUrl: "https://www.commerce.alaska.gov/web/portals/5/pub/nur0081.pdf",
             sourceName: "Alaska Board of Nursing, Advanced Practice Registered Nurse Renewal Application, form 08-0081 (Rev. 08/25/2026)",
-            checkedOn: "2026-09-28",
+            checkedOn: "2026-12-14",
         },
         ceRequirement: {
             value: "12 AAC 44.470 sets no separate contact hour total for APRN renewal. The APRN must hold current national certification for each role and population focus being renewed. To renew prescriptive authority, the APRN must hold a current national certification that shows completion of the continuing education the certifying body requires. An APRN with a DEA registration and controlled substance prescriptive authority must also complete at least 2 hours of continuing education in pain management and opioid use and addiction during the licensing cycle (December 1, 2024 to November 30, 2026 for this renewal) and be registered with the PDMP. A current Alaska RN licence in good standing is also required.",
@@ -1583,10 +1583,10 @@ export const LICENSE_GUIDE_FACTS: Record<string, LicenseGuideStateFacts> = {
             checkedOn: "2026-09-28",
         },
         applicationRoute: {
-            value: "Online through the HELMS Portal (https://wahelms.my.site.com/), signed in with a SecureAccess Washington (SAW) account. The certifying body sends national certification directly to WABONlicensing@doh.wa.gov. The nursing program sends the official transcript directly to the Board, either electronically through Parchment or Student Clearing House to WABONlicensing@doh.wa.gov, or by mail to WABON Licensing, 111 Israel Road SE, Mail Stop 47864, Olympia, WA 98504.",
+            value: "Online through the HELMS Portal (https://wahelms.my.site.com/), signed in with a SecureAccess Washington (SAW) account. The certifying body sends national certification directly to WABONlicensing@doh.wa.gov. The nursing program sends the official transcript directly to the Board, either electronically through Parchment or Student Clearing House to WABONlicensing@doh.wa.gov, or by mail to WABON Licensing, 111 Israel Road SE, Mail Stop 47864, Olympia, WA 98504. The title becomes APRN (advanced practice registered nurse) on June 30, 2027; until then the Board says to use ARNP on legal documents and prescriptions (see its ARNP title change page, https://nursing.wa.gov/laws-rules-and-statements/laws/arnp-title-change).",
             sourceUrl: "https://nursing.wa.gov/licensing/licensure-requirements/arnp-license",
             sourceName: "Washington State Board of Nursing, Advanced Registered Nurse Practitioner (ARNP) License",
-            checkedOn: "2026-09-29",
+            checkedOn: "2026-12-14",
         },
         verified: true,
     },

@@ -13,6 +13,10 @@
  *  - The tax-year model, its sources, and its exclusions render on the page
  *    (see AssumptionsPanel on the route) and come from the same module the
  *    math uses.
+ *  - The tax year is the `taxYear` prop, chosen by the page on the server
+ *    (taxModelYearFor). The label and the arithmetic both use it, so the
+ *    server HTML, the hydrated state and the rest of the page agree on one
+ *    year even while a visitor's clock is already past New Year.
  */
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -21,8 +25,8 @@ import { salaryConfig } from '@/config/niche/salary';
 import { brand } from '@/config/brand';
 import {
   FILING_STATUS_LABELS,
-  TAX_MODEL_YEAR,
   type FilingStatus,
+  type TaxModelYear,
 } from './federal-tax-model';
 import { computeTakeHome, type TakeHomeInputs } from './take-home-model';
 import ToolStyles from './ToolStyles';
@@ -156,7 +160,7 @@ const DEFAULT_RAW: RawFields = NUMERIC_KEYS.reduce((acc, key) => {
   return acc;
 }, {} as RawFields);
 
-export default function TakeHomeCalculator() {
+export default function TakeHomeCalculator({ taxYear }: { taxYear: TaxModelYear }) {
   const [filingStatus, setFilingStatus] = useState<FilingStatus>(DEFAULTS.filingStatus);
   const [raw, setRaw] = useState<RawFields>(DEFAULT_RAW);
 
@@ -168,7 +172,7 @@ export default function TakeHomeCalculator() {
     return { filingStatus, ...parsed };
   }, [filingStatus, raw]);
 
-  const result = useMemo(() => computeTakeHome(values), [values]);
+  const result = useMemo(() => computeTakeHome(values, taxYear), [values, taxYear]);
 
   const setNumeric = (key: NumericField, next: string) =>
     setRaw((prev) => ({ ...prev, [key]: next }));
@@ -250,7 +254,7 @@ export default function TakeHomeCalculator() {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
         <div>
           <span style={{ fontSize: '11px', fontWeight: 700, color: TOOL_ACCENT, textTransform: 'uppercase', letterSpacing: '0.12em' }}>
-            Tax Year {TAX_MODEL_YEAR} · Federal Model
+            Tax Year {taxYear} · Federal Model
           </span>
           <h2 className="font-lora" style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1F1A1D', margin: '4px 0 4px' }}>
             Your numbers
@@ -442,7 +446,7 @@ export default function TakeHomeCalculator() {
             { label: 'Self-employed health premium deduction', amount: -result.contract.healthPremiumDeduction, tone: 'minus' },
             { label: 'Taxable income after standard deduction', amount: result.contract.taxableIncome, kind: 'total' },
           ]}
-          foot={`Federal only, tax year ${TAX_MODEL_YEAR}. State and local income tax are not included. Read the assumptions below before you rely on any figure here.`}
+          foot={`Federal only, tax year ${taxYear}. State and local income tax are not included. Read the assumptions below before you rely on any figure here.`}
         />
 
         <div style={{ padding: '18px 20px', borderRadius: '18px', background: '#FAF5F0', border: '1px solid #ECE2DA' }}>

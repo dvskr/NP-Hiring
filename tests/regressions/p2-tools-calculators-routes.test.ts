@@ -164,10 +164,31 @@ describe('1099 vs W-2 calculator (P2 #4)', () => {
   const src = read(routeFile('/tools/1099-vs-w2-calculator'));
 
   it('states the tax-year model from the module the math uses', () => {
-    expect(src).toContain("from '@/components/tools/federal-tax-model'");
-    expect(src).toContain('TAX_MODEL_YEAR');
-    expect(src).toContain('TAX_MODEL_SOURCES');
-    expect(src).toContain('TAX_MODEL_EXCLUSIONS');
+    // 2027 refresh (2026-12-14): the model holds one table per tax year and
+    // picks the year by date, so the page reads the year, its sources and its
+    // review date through the model's own selector instead of the old
+    // TAX_MODEL_YEAR, TAX_MODEL_SOURCES and TAX_MODEL_REVIEWED constants.
+    const code = readCode(routeFile('/tools/1099-vs-w2-calculator'));
+    expect(code).toContain("from '@/components/tools/federal-tax-model'");
+    expect(code).toContain('const taxYear = taxModelYearFor(new Date());');
+    expect(code).toContain('sources={taxModelSources(taxYear)}');
+    expect(code).toContain('reviewedOn={TAX_MODEL_REVIEWED_BY_YEAR[taxYear]}');
+    expect(code).toContain('TAX_MODEL_EXCLUSIONS');
+  });
+
+  it('decides the tax year per render and hands that one year to the calculator', () => {
+    const code = readCode(routeFile('/tools/1099-vs-w2-calculator'));
+    // Never a module-scope year: a static build or a warm server outlives New Year.
+    expect(code).not.toMatch(/^(export )?const \w+ = taxModelYearFor\(/m);
+    expect(code).not.toMatch(/export const metadata\b/);
+    expect(code).toMatch(/export function generateMetadata\(\)/);
+    expect(code).toContain('export const revalidate = 3600;');
+    expect(code).toContain('<TakeHomeCalculator taxYear={taxYear} />');
+    // The calculator labels and computes with the year it was handed.
+    const component = readCode('components/tools/TakeHomeCalculator.tsx');
+    expect(component).toContain('computeTakeHome(values, taxYear)');
+    expect(component).toContain('Tax Year {taxYear}');
+    expect(component).not.toMatch(/taxModelYearFor|new Date\(/);
   });
 
   it('says on the page that state income tax is excluded', () => {

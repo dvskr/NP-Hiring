@@ -287,7 +287,7 @@ export const HOMEPAGE_FEATURED_POSTS: FeaturedBlogPost[] = [
     {
         category: 'Remote Work',
         title: 'Remote and Telehealth NP Jobs: Licensure, Rules and Pay',
-        description: 'Why you need an APRN license in each state where patients are, the Medicare and DEA telehealth rules as of October 2026, and how virtual roles pay.',
+        description: 'Why you need an APRN license in each state where patients are, the Medicare and DEA telehealth rules for 2027, and how virtual roles pay.',
         href: '/blog/remote-telehealth-np-jobs-guide',
     },
     {

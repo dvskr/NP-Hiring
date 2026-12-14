@@ -354,8 +354,11 @@ test.describe('/tools hub', () => {
 // ── 1099 vs W-2 take-home calculator ────────────────────────────────────────
 
 /**
- * WORKED EXAMPLE — recomputed by hand from federal-tax-model.ts (TY2026,
- * single) and take-home-model.ts.
+ * WORKED EXAMPLE — recomputed by hand from federal-tax-model.ts (single) and
+ * take-home-model.ts, once for each tax year the model holds. The page
+ * computes with the tax year it prints (2026 through December 31, 2026, 2027
+ * from January 1, 2027), so these tests read the year off the page and check
+ * that year's hand figures (WORKED_EXAMPLE below). TY2026 first:
  *
  * Inputs: 40 h/wk, 25 days off, W-2 $140,000 + 3% match + $2,400 premium;
  *         1099 $82/h, $6,000 expenses, $9,000 health, $6,000 retirement.
@@ -374,7 +377,53 @@ test.describe('/tools hub', () => {
  * Delta 98,605.38 − 109,515.60 = −10,910.22 → "W-2 comes out ahead", $10,910
  * Per hour: 109,515.60/1,880 = $58; 98,605.38/1,880 = $52
  * Break-even (bisection on the same model): ≈ $91.13/h → "$91/hr"
+ *
+ * TY2027, same inputs (standard deduction 16,600; brackets 12,800 / 52,025 /
+ * 109,125; wage base 192,300, above both sides' earnings, so FICA and SE tax
+ * do not move):
+ * W-2:  taxable 137,600 − 16,600 = 121,000
+ *       tax 1,280 + 4,707 + 12,562 + 11,875×0.24 (2,850) = 21,399
+ *       cash 140,000 − 2,400 − 10,526.40 − 21,399 = 105,674.60 → $105,675
+ *       match 4,200 → net position 109,874.60 → $109,875; 24% bracket
+ * 1099: taxable 148,160 − 10,467.17 − 9,000 − 16,600 = 112,092.83 → $112,093
+ *       tax 18,549 + 2,967.83×0.24 (712.28) = 19,261.28
+ *       cash 154,160 − 6,000 − 20,934.34 − 19,261.28 − 9,000 = 98,964.38 → $98,964
+ * Delta 98,964.38 − 109,874.60 = −10,910.22 (each side pays $359 less) → $10,910
+ * Per hour: 109,874.60/1,880 = $58; 98,964.38/1,880 = 52.64 → $53
+ * Break-even: ≈ $91.13/h → "$91/hr" (both sides stay in the 24% bracket)
+ * Married joint: taxable 137,600 − 33,200 = 104,400 → 2,560 + 9,414 + 350×0.22 (77) = 12,051
  */
+const WORKED_EXAMPLE = {
+    2026: {
+        w2Net: '$109,516',
+        w2Tax: '-$21,758',
+        w2Cash: '$105,316',
+        contractNet: '$98,605',
+        contractTax: '-$19,620',
+        contractHourly: '$52/hr',
+        contractTaxable: '$112,593',
+        w2TaxMarriedJoint: '-$12,612',
+    },
+    2027: {
+        w2Net: '$109,875',
+        w2Tax: '-$21,399',
+        w2Cash: '$105,675',
+        contractNet: '$98,964',
+        contractTax: '-$19,261',
+        contractHourly: '$53/hr',
+        contractTaxable: '$112,093',
+        w2TaxMarriedJoint: '-$12,051',
+    },
+} as const;
+
+/** The hand figures for the tax year the calculator says it is using ("Tax Year NNNN · Federal Model"). */
+async function workedExampleForPage(page: Page): Promise<(typeof WORKED_EXAMPLE)[keyof typeof WORKED_EXAMPLE]> {
+    const label = (await page.getByText(/Tax Year \d{4} · Federal Model/i).first().textContent()) ?? '';
+    const year = Number(/Tax Year (\d{4})/i.exec(label)?.[1]);
+    if (year === 2026 || year === 2027) return WORKED_EXAMPLE[year];
+    throw new Error(`The calculator names a tax year this test has no hand figures for: "${label}". Add that year to WORKED_EXAMPLE.`);
+}
+
 test.describe('/tools/1099-vs-w2-calculator', () => {
     const PATH = '/tools/1099-vs-w2-calculator';
 
@@ -393,6 +442,7 @@ test.describe('/tools/1099-vs-w2-calculator', () => {
 
     test('worked example matches the hand-computed model output', async ({ page }) => {
         await gotoOk(page, PATH);
+        const expected = await workedExampleForPage(page);
         await fillWorkedExample(page);
 
         await expect(page.getByRole('heading', { name: 'W-2 comes out ahead' })).toBeVisible();
@@ -402,37 +452,39 @@ test.describe('/tools/1099-vs-w2-calculator', () => {
         await expect(page.getByText(/Break-even contract rate:/)).toContainText('$91/hr');
 
         const w2 = cardWith(page, 'W-2 employee', 'FICA withheld');
-        await expect(w2).toContainText('$109,516');
+        await expect(w2).toContainText(expected.w2Net);
         await expect(w2).toContainText('-$10,526'); // FICA
-        await expect(w2).toContainText('-$21,758'); // federal income tax
-        await expect(w2).toContainText('$105,316'); // cash after tax
+        await expect(w2).toContainText(expected.w2Tax); // federal income tax
+        await expect(w2).toContainText(expected.w2Cash); // cash after tax
         await expect(w2).toContainText('+$4,200');
         await expect(w2).toContainText('24%');
         await expect(w2).toContainText('$58/hr');
 
         const c = cardWith(page, '1099 contractor', 'Self-employment tax');
-        await expect(c).toContainText('$98,605');
+        await expect(c).toContainText(expected.contractNet);
         await expect(c).toContainText('$154,160');
         await expect(c).toContainText('-$20,934'); // SE tax
-        await expect(c).toContainText('-$19,620'); // federal income tax
+        await expect(c).toContainText(expected.contractTax); // federal income tax
         await expect(c).toContainText('-$9,000');
         await expect(c).toContainText('($6,000)');
-        await expect(c).toContainText('$52/hr');
+        await expect(c).toContainText(expected.contractHourly);
 
         const detail = cardWith(page, 'Where the 1099 deductions land', 'Net profit after business expenses');
         await expect(detail).toContainText('$148,160');
         await expect(detail).toContainText('-$10,467');
         await expect(detail).toContainText('-$9,000');
-        await expect(detail).toContainText('$112,593');
+        await expect(detail).toContainText(expected.contractTaxable);
     });
 
     test('filing status changes the bracket table (married joint lowers W-2 tax)', async ({ page }) => {
         await gotoOk(page, PATH);
+        const expected = await workedExampleForPage(page);
         await fillWorkedExample(page);
-        // Married joint: taxable 137,600 − 32,200 = 105,400 → 2,480 + 9,120 + 4,600×0.22 (1,012) = 12,612
+        // Married joint, TY2026: taxable 137,600 − 32,200 = 105,400 → 2,480 + 9,120 + 4,600×0.22 (1,012) = 12,612
+        // (TY2027: 12,051, worked above WORKED_EXAMPLE.)
         await page.selectOption('#takehome-filing', 'marriedJoint');
         const w2 = cardWith(page, 'W-2 employee', 'FICA withheld');
-        await expect(w2).toContainText('-$12,612');
+        await expect(w2).toContainText(expected.w2TaxMarriedJoint);
         await expect(w2).toContainText('22%');
     });
 
@@ -499,7 +551,13 @@ test.describe('/tools/1099-vs-w2-calculator', () => {
     test('assumptions panel names the tax year, exclusions and IRS/SSA sources', async ({ page }) => {
         await gotoOk(page, PATH);
         const panel = page.locator('section[aria-labelledby="tool-assumptions-heading"]');
-        await expect(panel).toContainText('2026');
+        // The panel names the same tax year the calculator labels itself with
+        // (2026 through December 31, 2026, 2027 from January 1, 2027).
+        const label = (await page.getByText(/Tax Year \d{4} · Federal Model/i).first().textContent()) ?? '';
+        const taxYear = /Tax Year (\d{4})/i.exec(label)?.[1] ?? '';
+        expect(taxYear, `calculator label "${label}"`).toMatch(/^\d{4}$/);
+        await expect(panel).toContainText(`tax year ${taxYear}`);
+        await expect(panel).toContainText(`IRS: ${taxYear} inflation-adjusted brackets and standard deduction`);
         await expect(panel.getByRole('heading', { name: 'What it does not include' })).toBeVisible();
         await expect(panel).toContainText('State and local income tax');
         await expect(panel.locator('a[href*="irs.gov"]').first()).toBeVisible();

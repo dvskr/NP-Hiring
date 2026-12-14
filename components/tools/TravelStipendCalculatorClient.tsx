@@ -10,7 +10,7 @@ import {
   computeTravelStipend,
   evaluateIrsTaxHome,
 } from './clinician-comp-models';
-import { FILING_STATUS_LABELS, type FilingStatus } from './federal-tax-model';
+import { FILING_STATUS_LABELS, type FilingStatus, type TaxModelYear } from './federal-tax-model';
 import {
   NpBigFigure,
   NpReceiptSlip,
@@ -21,7 +21,18 @@ import {
 } from './receipt-ruler/ReceiptRulerKit';
 import { TOOL_ACCENT, formatUsd, labelStyle, selectStyle } from './tool-theme';
 
-export default function TravelStipendCalculatorClient({ nicheShort = 'NP' }: { nicheShort?: string }) {
+/**
+ * `taxYear` is the tax year the page names in its method notes, chosen by the
+ * page on the server (taxModelYearFor). The federal tax figures here use that
+ * same year's tables, so the page and the calculator agree on one year.
+ */
+export default function TravelStipendCalculatorClient({
+  nicheShort = 'NP',
+  taxYear,
+}: {
+  nicheShort?: string;
+  taxYear: TaxModelYear;
+}) {
   const [filingStatus, setFilingStatus] = useState<FilingStatus>('single');
   const [presetId, setPresetId] = useState<string>('mid-metro');
   const [taxedHourlyRate, setTaxedHourlyRate] = useState(58);
@@ -86,7 +97,7 @@ export default function TravelStipendCalculatorClient({ nicheShort = 'NP' }: { n
         monthlyDuplicatedHousingCost,
         roundTripTravelReimbursement: taxHomeResult.eligibleForTaxFreeStipends ? roundTripTravelReimbursement : 0,
         permanentW2ComparisonSalary,
-      }),
+      }, taxYear),
     [
       filingStatus,
       taxedHourlyRate,
@@ -99,6 +110,7 @@ export default function TravelStipendCalculatorClient({ nicheShort = 'NP' }: { n
       roundTripTravelReimbursement,
       permanentW2ComparisonSalary,
       taxHomeResult.eligibleForTaxFreeStipends,
+      taxYear,
     ],
   );
 

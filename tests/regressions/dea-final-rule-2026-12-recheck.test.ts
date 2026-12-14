@@ -81,8 +81,10 @@ describe('DEA final rule re-check: the controlled substances post', () => {
         expect(answer).toMatch(/special registration/i);
     });
 
-    it('asks what changes on January 1, 2027, with a registration table and a dated timeline', () => {
-        expect(MAIN.body).toMatch(/^## What changes on January 1, 2027\?$/m);
+    it('asks what the final rule changes from January 1, 2027, with a registration table and a dated timeline', () => {
+        // 2027 refresh (2026-12-14): the heading was "What changes on January 1, 2027?".
+        // It now reads the same before and after that day.
+        expect(MAIN.body).toMatch(/^## What does DEA's final rule change from January 1, 2027\?$/m);
         expect(MAIN.body).toMatch(/^\| Registration \| Schedules \|/m);
         for (const name of ['Telemedicine Prescribing Registration', 'Advanced Telemedicine Prescribing Registration', 'State Telemedicine Registration']) {
             expect(MAIN.body).toMatch(new RegExp(`^\\| ${name} \\|`, 'm'));
@@ -139,10 +141,16 @@ describe('DEA final rule re-check: every surface drops the pending framing', () 
     });
 
     it('the llms-full summaries of both posts carry the 2027 dates', () => {
+        // 2027 refresh (2026-12-14): both summaries stated the 2026 temporary
+        // rule as current ("flexibilities run through December 31, 2026").
+        // They now give the final rule by its dates, as the posts do, so they
+        // read the same before and after January 1, 2027.
         const llms = read('public/llms-full.txt').split(/\r?\n/);
         for (const slug of ['can-nurse-practitioners-prescribe-controlled-substances', 'remote-telehealth-np-jobs-guide']) {
             const line = llms.find((l) => l.startsWith(`- /blog/${slug}:`)) ?? '';
+            expect(line, slug).toContain(`DEA final rule effective ${EFFECTIVE}`);
             expect(line, slug).toContain(BRIDGE_END);
+            expect(line, slug).not.toMatch(/run through December 31, 2026/);
             for (const pattern of PENDING_FRAMING) expect(line, `${slug}: ${pattern}`).not.toMatch(pattern);
         }
     });

@@ -7,13 +7,19 @@
  *  4. Locum & Travel FY2026 GSA Per Diem Stipend + Tax-Home Screener
  *  5. 10-Year Student Loan Repayment & Net Wealth Modeler (PSLF vs NHSC vs NURSE Corps vs Private)
  *
- * Pure TypeScript: reuses federal-tax-model.ts for statutory TY2026 federal tax math.
+ * Pure TypeScript: reuses federal-tax-model.ts for the statutory federal tax
+ * math, with the tables of the tax year in force (taxModelYearFor: 2026
+ * through December 31, 2026, 2027 from January 1, 2027). The travel stipend
+ * and loan models take the tax year as an optional second argument, so a
+ * page that names the year can pass the one it printed.
  */
 import {
-  STANDARD_DEDUCTION,
+  STANDARD_DEDUCTION_BY_YEAR,
   employeePayrollTax,
   federalIncomeTax,
+  taxModelYearFor,
   type FilingStatus,
+  type TaxModelYear,
 } from './federal-tax-model';
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -430,15 +436,22 @@ export interface TravelStipendResult {
   lowTaxedBaseWarning: boolean;
 }
 
-function w2NetAfterFederalTax(grossWages: number, status: FilingStatus): { net: number; tax: number } {
-  const fica = employeePayrollTax(grossWages, status).total;
-  const taxable = Math.max(0, grossWages - STANDARD_DEDUCTION[status]);
-  const incomeTax = federalIncomeTax(taxable, status);
+function w2NetAfterFederalTax(
+  grossWages: number,
+  status: FilingStatus,
+  taxYear: TaxModelYear,
+): { net: number; tax: number } {
+  const fica = employeePayrollTax(grossWages, status, taxYear).total;
+  const taxable = Math.max(0, grossWages - STANDARD_DEDUCTION_BY_YEAR[taxYear][status]);
+  const incomeTax = federalIncomeTax(taxable, status, taxYear);
   const totalTax = fica + incomeTax;
   return { net: grossWages - totalTax, tax: totalTax };
 }
 
-export function computeTravelStipend(raw: TravelStipendInputs): TravelStipendResult {
+export function computeTravelStipend(
+  raw: TravelStipendInputs,
+  taxYear: TaxModelYear = taxModelYearFor(),
+): TravelStipendResult {
   const hourly = Math.max(0, raw.taxedHourlyRate);
   const hrsWk = Math.max(0, raw.weeklyHours);
   const daysStipend = Math.min(7, Math.max(0, raw.stipendDaysPerWeek));
@@ -453,21 +466,21 @@ export function computeTravelStipend(raw: TravelStipendInputs): TravelStipendRes
   const annualTaxFreeStipends = weeklyTaxFreeStipend * weeksYr + Math.max(0, raw.roundTripTravelReimbursement);
   const annualGrossPackage = annualTaxedWages + annualTaxFreeStipends;
 
-  const travelTax = w2NetAfterFederalTax(annualTaxedWages, raw.filingStatus);
+  const travelTax = w2NetAfterFederalTax(annualTaxedWages, raw.filingStatus, taxYear);
   const monthsOnAssignment = (weeksYr / 52) * 12;
   const annualDuplicatedHousingOutlay = Math.max(0, raw.monthlyDuplicatedHousingCost) * monthsOnAssignment;
 
   const travelNetTakeHomeAfterHousing =
     annualTaxedWages - travelTax.tax + annualTaxFreeStipends - annualDuplicatedHousingOutlay;
 
-  const permEval = w2NetAfterFederalTax(Math.max(0, raw.permanentW2ComparisonSalary), raw.filingStatus);
+  const permEval = w2NetAfterFederalTax(Math.max(0, raw.permanentW2ComparisonSalary), raw.filingStatus, taxYear);
 
   // Solve via binary search for the W-2 gross salary that yields `travelNetTakeHomeAfterHousing`
   let lo = 0;
   let hi = 800_000;
   for (let i = 0; i < 40; i += 1) {
     const mid = (lo + hi) / 2;
-    if (w2NetAfterFederalTax(mid, raw.filingStatus).net < travelNetTakeHomeAfterHousing) lo = mid;
+    if (w2NetAfterFederalTax(mid, raw.filingStatus, taxYear).net < travelNetTakeHomeAfterHousing) lo = mid;
     else hi = mid;
   }
 
@@ -589,7 +602,10 @@ export interface LoanStrategyResult {
  * Models 10-year (120-month) cumulative net cash after federal tax and loan
  * payments across PSLF, HRSA NHSC, HRSA NURSE Corps, and Private Practice payoff.
  */
-export function computeLoanStrategies(raw: LoanRepaymentInputs): LoanStrategyResult[] {
+export function computeLoanStrategies(
+  raw: LoanRepaymentInputs,
+  taxYear: TaxModelYear = taxModelYearFor(),
+): LoanStrategyResult[] {
   const startPrincipal = Math.max(0, raw.loanBalance);
   const annualRate = Math.max(0, raw.interestRatePct) / 100;
   const monthlyRate = annualRate / 12;
@@ -613,7 +629,7 @@ export function computeLoanStrategies(raw: LoanRepaymentInputs): LoanStrategyRes
       const sal = baseYr1 * Math.pow(1 + growth, yr);
       annualSalaries.push(sal);
       gross += sal;
-      tax += w2NetAfterFederalTax(sal, raw.filingStatus).tax;
+      tax += w2NetAfterFederalTax(sal, raw.filingStatus, taxYear).tax;
     }
     return { gross, tax, annualSalaries };
   };
@@ -652,8 +668,8 @@ export function computeLoanStrategies(raw: LoanRepaymentInputs): LoanStrategyRes
   const ncTotalPaid = postNurseCorpsPrincipal > 0 ? ncMonthly * 120 : 0;
   // Approximate federal income + FICA tax hit on the taxable NURSE Corps grant spread across 3 years
   const annualGrantSlice = nurseCorpsAward / 3;
-  const taxWithGrant = w2NetAfterFederalTax(fqhcStart + annualGrantSlice, raw.filingStatus).tax;
-  const taxWithoutGrant = w2NetAfterFederalTax(fqhcStart, raw.filingStatus).tax;
+  const taxWithGrant = w2NetAfterFederalTax(fqhcStart + annualGrantSlice, raw.filingStatus, taxYear).tax;
+  const taxWithoutGrant = w2NetAfterFederalTax(fqhcStart, raw.filingStatus, taxYear).tax;
   const nurseCorpsTaxCost = Math.max(0, (taxWithGrant - taxWithoutGrant) * 3);
 
   // 4. Higher-Paying Private Clinic (10-year standard amortization, 0 forgiveness)

@@ -10,7 +10,7 @@ import {
   computeLoanStrategies,
   type NhscTierKey,
 } from './clinician-comp-models';
-import { FILING_STATUS_LABELS, type FilingStatus } from './federal-tax-model';
+import { FILING_STATUS_LABELS, type FilingStatus, type TaxModelYear } from './federal-tax-model';
 import {
   NpBigFigure,
   NpResultPaper,
@@ -20,7 +20,18 @@ import {
 } from './receipt-ruler/ReceiptRulerKit';
 import { TOOL_ACCENT, formatUsd, labelStyle, selectStyle } from './tool-theme';
 
-export default function LoanRepaymentCalculatorClient({ nicheShort = 'NP' }: { nicheShort?: string }) {
+/**
+ * `taxYear` is chosen by the page on the server (taxModelYearFor) and the
+ * federal tax figures here use that year's tables, so the server HTML and
+ * the hydrated state compute with the same year across New Year.
+ */
+export default function LoanRepaymentCalculatorClient({
+  nicheShort = 'NP',
+  taxYear,
+}: {
+  nicheShort?: string;
+  taxYear: TaxModelYear;
+}) {
   const [loanBalance, setLoanBalance] = useState(115000);
   const [interestRatePct, setInterestRatePct] = useState(6.5);
   const [filingStatus, setFilingStatus] = useState<FilingStatus>('single');
@@ -57,8 +68,8 @@ export default function LoanRepaymentCalculatorClient({ nicheShort = 'NP' }: { n
         privateClinicSalary,
         nhscTier,
         annualSalaryGrowthPct,
-      }),
-    [loanBalance, interestRatePct, filingStatus, nonprofitOrFqhcSalary, privateClinicSalary, nhscTier, annualSalaryGrowthPct],
+      }, taxYear),
+    [loanBalance, interestRatePct, filingStatus, nonprofitOrFqhcSalary, privateClinicSalary, nhscTier, annualSalaryGrowthPct, taxYear],
   );
 
   const ranked = useMemo(

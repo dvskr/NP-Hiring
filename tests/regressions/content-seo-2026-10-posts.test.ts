@@ -106,6 +106,8 @@ const POSTS: Record<string, readonly AllowedFigure[]> = {
         { figure: '$257,500', source: FSA_LOAN_FAQ },
         { figure: '$138,500', source: FSA_LOAN_FAQ },
         { figure: '$5,250', source: 'https://www.irs.gov/newsroom/updates-to-frequently-asked-questions-about-educational-assistance-programs' },
+        // The section 127 exclusion for taxable years beginning in 2027 (Rev. Proc. 2026-35, section 3.17), read 2026-12-14.
+        { figure: '$5,400', source: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf' },
         { figure: '6.8%', source: AACN_ENROLLMENT_2025 },
         { figure: '5.9%', source: AACN_ENROLLMENT_2025 },
         { figure: '78%', source: 'https://www.aacnnursing.org/Portals/0/PDFs/Data/AACN-Data-Loan-Cap-Survey-Report-December-2025.pdf' },

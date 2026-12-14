@@ -808,7 +808,16 @@ export default async function BlogPostPage({ params }: Props) {
 
                 {/* Right rail - Toolbar + Newsletter */}
                 <aside className="ed-col-right">
-                    <EditorialToolbar slug={slug} title={post.title} url={currentUrl} />
+                    {/* The citation is dated by the post: the "Last Reviewed"
+                        date printed above, or the publish date without one.
+                        Never by the clock, which cited every 2026 post as
+                        2027 from January 1. */}
+                    <EditorialToolbar
+                        slug={slug}
+                        title={post.title}
+                        url={currentUrl}
+                        citationDate={post.reviewed_at || post.updated_at || post.publish_date || post.created_at}
+                    />
                 </aside>
             </div>
             </div>

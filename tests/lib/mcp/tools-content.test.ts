@@ -248,6 +248,38 @@ describe('compare_w2_and_1099', () => {
     expect(out.text).not.toContain('counted as zero');
     expect((out.structured as FactsViewData).subtitle).toBe('After federal income tax, married filing jointly');
   });
+
+  // 2027 refresh (2026-12-14): the tax model holds one table per tax year and
+  // picks the year by date. The note names the year, so it has to be the year
+  // the figures were computed with, on each side of January 1.
+  it('names the tax year its figures were computed with, before and after January 1, 2027', async () => {
+    const inputs = {
+      filingStatus: 'single',
+      hoursPerWeek: 40,
+      paidDaysOff: 0,
+      w2Salary: 140_000,
+      w2EmployerMatchPct: 0,
+      w2EmployeePremium: 0,
+      contractHourlyRate: 95,
+      contractBusinessExpenses: 0,
+      contractHealthPremium: 0,
+      contractRetirement: 0,
+    } as const;
+    const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const inHand: string[] = [];
+    for (const [now, year] of [['2026-12-31T12:00:00Z', 2026], ['2027-01-01T12:00:00Z', 2027]] as const) {
+      vi.setSystemTime(new Date(now));
+      const out = await compareW2And1099.run({ w2_annual_salary: 140_000, contractor_hourly_rate: 95 }, ctx);
+      const expected = computeTakeHome(inputs, year);
+      expect(out.text).toContain(`${year} federal income tax and payroll or self-employment tax.`);
+      expect(value(out, 'In hand, with the match', 0)).toBe(dollars(expected.w2.netPosition));
+      expect(value(out, 'In hand', 1)).toBe(dollars(expected.contract.netPosition));
+      inHand.push(String(value(out, 'In hand, with the match', 0)));
+    }
+    // The two years' tables give different figures, so the year named matters.
+    expect(inHand[0]).not.toBe(inHand[1]);
+  });
 });
 
 describe('get_practice_authority', () => {

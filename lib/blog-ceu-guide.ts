@@ -110,6 +110,18 @@ export const CEU_GUIDE_DESCRIPTION =
 const NP = brand.niche.short; // 'NP'
 const NP_PROSE = brand.niche.descriptor; // 'nurse practitioner'
 
+/**
+ * ANCC Certification Renewal Handbook, the edition "effective February 1,
+ * 2027" (read 2026-12-14): a certificant completes "one professional
+ * development pathway in its entirety", and the pathways are Additional
+ * Continuing Education, Practice and Scholarship. The one sentence that
+ * links it names the pathways and the effective date only: the handbook's
+ * hour counts stay out of this page (TRUTH RULES above), and the wording
+ * carries no tense, so it reads the same before and after February 1, 2027.
+ */
+const ANCC_RENEWAL_HANDBOOK_2027_URL =
+    'https://www.nursingworld.org/globalassets/certification/renewals/ancc-certification-renewal-handbook_2027.pdf';
+
 /** Human label for an AANP practice-authority classification. */
 function authorityLabel(s: LicenseGuideState): string {
     switch (s.authority) {
@@ -220,7 +232,7 @@ export function buildCeuGuideMarkdown(): string {
 The single most expensive CE mistake is treating renewal as one deadline.
 
 - **Your state APRN license** renews with the board of nursing (or equivalent agency) in each state where you hold a license. The board sets the hours, the cycle, which topics are mandatory, which accrediting organizations it recognizes, and the audit rules.
-- **Your national certification** renews with the body that issued it: AANPCB or ANCC for ${NP}s, NBCRNA for nurse anesthetists through its Continued Professional Certification program, and AMCB for certified nurse-midwives. Each has its own cycle, its own category rules, and its own documentation standards.
+- **Your national certification** renews with the body that issued it: AANPCB or ANCC for ${NP}s, NBCRNA for nurse anesthetists through its Continued Professional Certification program, and AMCB for certified nurse-midwives. Each has its own cycle, its own category rules, and its own documentation standards. ANCC's [renewal handbook](${ANCC_RENEWAL_HANDBOOK_2027_URL}) effective February 1, 2027 regroups its professional development options into three pathways: additional continuing education, practice or scholarship.
 
 The two overlap but are not interchangeable. Most boards require current national certification as a *condition* of license renewal, which means a lapsed certification can jeopardize a license that is otherwise in good standing. And hours that satisfy a certifying body's category rules will not necessarily satisfy a board's mandatory-topic requirement. Plan the certification cycle first, since it is usually the longer one, and then map the state requirements onto it.
 

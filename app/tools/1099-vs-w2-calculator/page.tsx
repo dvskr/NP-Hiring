@@ -13,6 +13,16 @@
  *  - FAQPage JSON-LD derives from the same FAQS array the visible accordion
  *    renders (repo pattern: app/for-employers/resources/how-to-hire).
  *  - Salary bands quoted in copy derive from config/niche/salary.ts.
+ *
+ * TAX YEAR CLOCK
+ * The model holds one table per tax year and taxModelYearFor picks the one
+ * in force (2026 through December 31, 2026, 2027 from January 1, 2027). The
+ * page decides the year per render, never at module load, prints it in the
+ * hero, the assumptions, the FAQ, the JSON-LD and the meta description, and
+ * hands the same year to the client calculator, so everything a reader sees
+ * and every figure the calculator computes use one year. It re-renders
+ * hourly, so the switch needs no deploy (the cost-per-hire page follows the
+ * launch-promo clock the same way).
  */
 import { brand } from '@/config/brand';
 import { salaryConfig } from '@/config/niche/salary';
@@ -26,46 +36,59 @@ import GuidePromo from '@/components/guides/GuidePromo';
 import TakeHomeCalculator from '@/components/tools/TakeHomeCalculator';
 import {
   TAX_MODEL_EXCLUSIONS,
-  TAX_MODEL_REVIEWED,
-  TAX_MODEL_SOURCES,
-  TAX_MODEL_YEAR,
+  TAX_MODEL_REVIEWED_BY_YEAR,
+  taxModelSources,
+  taxModelYearFor,
+  type TaxModelYear,
 } from '@/components/tools/federal-tax-model';
 import { TOOL_ACCENT, TOOL_PAGE_CSS, TOOL_HERO_BG, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
+
+// The tax year this page prints and computes with follows the calendar
+// (taxModelYearFor): re-render hourly so it moves to the next year's tables
+// on January 1 without a deploy.
+export const revalidate = 3600;
 
 const PAGE_PATH = '/tools/1099-vs-w2-calculator';
 const PAGE_URL = `${brand.baseUrl}${PAGE_PATH}`;
 const PAGE_TITLE = `1099 vs W2 Take-Home Calculator for ${brand.niche.short}s`;
 // Under 160 characters, front-loaded with the query and every audience the
 // rate inputs serve (research/seo-tools.md, 2026-10-06).
-const PAGE_DESCRIPTION = `Free 1099 vs W-2 calculator for ${brand.niche.short}s, CRNAs and other APRNs: self-employment tax, brackets, expenses and self-funded benefits. Federal only, tax year ${TAX_MODEL_YEAR}.`;
+const pageDescription = (taxYear: TaxModelYear): string =>
+  `Free 1099 vs W-2 calculator for ${brand.niche.short}s, CRNAs and other APRNs: self-employment tax, brackets, expenses and self-funded benefits. Federal only, tax year ${taxYear}.`;
 const OG_IMAGE = `${brand.baseUrl}/api/og?title=${encodeURIComponent(`1099 vs W2 Take-Home Calculator`)}&type=page`;
 
 const TYPICAL_BAND = `$${Math.round(salaryConfig.normalizer.typical.min / 1000)}K to $${Math.round(salaryConfig.normalizer.typical.max / 1000)}K`;
 
-export const metadata: Metadata = {
-  // P7 runtime fix D7: root layout template appends `| ${brand.name}`.
-  title: PAGE_TITLE,
-  description: PAGE_DESCRIPTION,
-  keywords: [
-    `1099 vs w2 calculator ${brand.niche.short.toLowerCase()}`,
-    `${brand.niche.descriptor} take home pay calculator`,
-    `1099 ${brand.niche.short.toLowerCase()} self employment tax`,
-    `locum tenens ${brand.niche.short.toLowerCase()} pay calculator`,
-    `contract ${brand.niche.descriptor} hourly rate`,
-  ],
-  openGraph: {
+// A module-scope `metadata` export is evaluated once per server instance (and
+// once at build), so it would keep naming last year's tax year after January
+// 1. The description names the year, so the metadata is built per render.
+export function generateMetadata(): Metadata {
+  const description = pageDescription(taxModelYearFor(new Date()));
+  return {
+    // P7 runtime fix D7: root layout template appends `| ${brand.name}`.
     title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    type: 'website',
-    url: PAGE_URL,
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: PAGE_TITLE }],
-  },
-  twitter: { card: 'summary_large_image', title: PAGE_TITLE, images: [OG_IMAGE] },
-  alternates: { canonical: PAGE_URL },
-};
+    description,
+    keywords: [
+      `1099 vs w2 calculator ${brand.niche.short.toLowerCase()}`,
+      `${brand.niche.descriptor} take home pay calculator`,
+      `1099 ${brand.niche.short.toLowerCase()} self employment tax`,
+      `locum tenens ${brand.niche.short.toLowerCase()} pay calculator`,
+      `contract ${brand.niche.descriptor} hourly rate`,
+    ],
+    openGraph: {
+      title: PAGE_TITLE,
+      description,
+      type: 'website',
+      url: PAGE_URL,
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: PAGE_TITLE }],
+    },
+    twitter: { card: 'summary_large_image', title: PAGE_TITLE, images: [OG_IMAGE] },
+    alternates: { canonical: PAGE_URL },
+  };
+}
 
-const ASSUMPTIONS: readonly string[] = [
-  `Federal tax only, tax year ${TAX_MODEL_YEAR}: the ordinary-income brackets and standard deduction for your filing status, plus statutory payroll tax (Social Security to the annual wage base, uncapped Medicare, and the Additional Medicare Tax above $200,000 single / $250,000 joint).`,
+const assumptionsFor = (taxYear: TaxModelYear): readonly string[] => [
+  `Federal tax only, tax year ${taxYear}: the ordinary-income brackets and standard deduction for your filing status, plus statutory payroll tax (Social Security to the annual wage base, uncapped Medicare, and the Additional Medicare Tax above $200,000 single / $250,000 joint).`,
   'Both columns work the same number of hours. Days off are paid on the W-2 side and unpaid on the 1099 side, where they reduce billable hours.',
   'Self-employment tax is computed on 92.35% of net profit, and one half of it (the Social Security and Medicare portions, not the Additional Medicare Tax) is deducted above the line.',
   'The health premium you buy as a contractor is deducted above the line, capped at your earned income from the business.',
@@ -75,7 +98,7 @@ const ASSUMPTIONS: readonly string[] = [
   'Every input starts on a placeholder, not a benchmark. The two pay placeholders come from this board’s typical W-2 band of ' + TYPICAL_BAND + '. Replace them with your actual offers.',
 ];
 
-const FAQS = [
+const faqsFor = (taxYear: TaxModelYear) => [
   {
     q: `How much more should a 1099 rate be than a W-2 ${brand.niche.short} salary?`,
     a: `There is no single multiplier. It depends on what the W-2 offer actually includes. The calculator answers it directly with a break-even hourly rate: enter the W-2 salary, employer retirement match, premium share, and days off, and it solves for the contract rate at which the two net positions are equal. Anything above that rate leaves you ahead. Anything below it does not, no matter how much larger the gross looks.`,
@@ -98,7 +121,7 @@ const FAQS = [
   },
   {
     q: 'Is this tax advice?',
-    a: `No. It is a planning estimate built from published federal rates for tax year ${TAX_MODEL_YEAR}, and it excludes the qualified business income deduction, itemized deductions, credits, dependents, other income, entity choice, and state tax. Take the output to a CPA before you sign anything or set aside estimated payments.`,
+    a: `No. It is a planning estimate built from published federal rates for tax year ${taxYear}, and it excludes the qualified business income deduction, itemized deductions, credits, dependents, other income, entity choice, and state tax. Take the output to a CPA before you sign anything or set aside estimated payments.`,
   },
 ] as const;
 
@@ -125,6 +148,12 @@ const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
 export default function TakeHomeCalculatorPage() {
+  // Decided per render, never at module load, and handed to the client
+  // calculator so its server HTML, its hydrated state and every year this
+  // page prints agree. One FAQS list feeds the accordion and the JSON-LD.
+  const taxYear = taxModelYearFor(new Date());
+  const ASSUMPTIONS = assumptionsFor(taxYear);
+  const FAQS = faqsFor(taxYear);
   return (
     <>
       <script
@@ -134,7 +163,7 @@ export default function TakeHomeCalculatorPage() {
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
             name: PAGE_TITLE,
-            description: PAGE_DESCRIPTION,
+            description: pageDescription(taxYear),
             url: PAGE_URL,
             applicationCategory: toolApplicationCategory(PAGE_PATH),
             operatingSystem: 'Any',
@@ -188,7 +217,7 @@ export default function TakeHomeCalculatorPage() {
 
           <div style={{ maxWidth: '760px' }}>
             <p style={{ fontSize: '13px', fontWeight: 600, color: TOOL_ACCENT, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '10px' }}>
-              Free Tool · Tax Year {TAX_MODEL_YEAR}
+              Free Tool · Tax Year {taxYear}
             </p>
             <h1 className="font-lora" style={{ fontSize: 'clamp(2rem, 4.4vw, 2.9rem)', fontWeight: 800, lineHeight: 1.12, color: '#1A2E35', margin: '0 0 16px' }}>
               1099 vs W-2 take-home calculator
@@ -206,7 +235,7 @@ export default function TakeHomeCalculatorPage() {
       {/* ─── Calculator ─── */}
       <section style={{ background: TOOL_PANEL_BG, padding: '48px 20px 56px' }}>
         <div style={{ maxWidth: '1180px', margin: '0 auto' }}>
-          <TakeHomeCalculator />
+          <TakeHomeCalculator taxYear={taxYear} />
         </div>
       </section>
 
@@ -258,8 +287,8 @@ export default function TakeHomeCalculatorPage() {
             title="How this estimate is built"
             assumptions={ASSUMPTIONS}
             exclusions={TAX_MODEL_EXCLUSIONS}
-            sources={TAX_MODEL_SOURCES}
-            reviewedOn={TAX_MODEL_REVIEWED}
+            sources={taxModelSources(taxYear)}
+            reviewedOn={TAX_MODEL_REVIEWED_BY_YEAR[taxYear]}
           />
         </div>
       </section>

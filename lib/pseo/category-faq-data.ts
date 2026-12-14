@@ -274,9 +274,12 @@ function noSeparateBlsPay(series: string): string {
 /**
  * Dated telehealth-rules answer shared by the remote, telehealth and psych
  * specialty hubs. The Medicare and fourth extension dates were verified at
- * their primary sources on 2026-10-06, the DEA final rule on 2026-12-02.
- * Every date is stated outright, so re-verify when one passes (the next is
- * 2026-12-31, then 2027-08-15).
+ * their primary sources on 2026-10-06, the DEA final rule on 2026-12-02 and
+ * again on 2026-12-14. Since 2026-12-14 the answer is worded to hold on both
+ * sides of 2027-01-01: it no longer states the fourth extension (which ends
+ * 2026-12-31, the day before the final rule's bridge starts), only the final
+ * rule's dates. Every date is stated outright, so re-verify when one passes
+ * (the next is 2027-08-15, then 2027-12-31).
  *   - Medicare: Consolidated Appropriations Act, 2026 (Public Law 119-75,
  *     approved February 3, 2026), Sec. 6209 "Extension of certain
  *     telehealth flexibilities" replaces "January 30, 2026" with
@@ -302,8 +305,8 @@ function noSeparateBlsPay(series: string): string {
  *     https://www.govinfo.gov/content/pkg/FR-2026-12-02/html/2026-24421.htm
  */
 const TELEHEALTH_RULES_FAQ: FAQItem = {
-    question: `Which telehealth rules apply to ${NP}s in 2026 and 2027?`,
-    answer: `Three sets of rules apply. Medicare's telehealth flexibilities, including visits with patients at home and audio-only visits, are extended through December 31, 2027 by Section 6209 of the Consolidated Appropriations Act, 2026 (Public Law 119-75, signed February 3, 2026). For controlled substances, the DEA and HHS telemedicine flexibilities run through December 31, 2026 (Federal Register document 2025-24123). The DEA's final rule (Federal Register document 2026-24421, published December 2, 2026) then allows prescribing over real-time audio and video without an in-person evaluation from January 1 to August 15, 2027. After August 15, 2027, prescribing without an in-person evaluation generally requires a DEA special registration, plus a state telemedicine registration for each state where patients are located; Schedule II needs the advanced registration, open to ${NP}s with a qualifying specialty certification or a physician practice agreement. In every case, you need an active license in the state where the patient is located at the time of the visit, which is why telehealth listings name the states where they require licensure. This is general information, not legal advice.`,
+    question: `Which telehealth rules apply to ${NP}s in 2027?`,
+    answer: `Three sets of rules apply. Medicare's telehealth flexibilities, including visits with patients at home and audio-only visits, are extended through December 31, 2027 by Section 6209 of the Consolidated Appropriations Act, 2026 (Public Law 119-75, signed February 3, 2026). For controlled substances, under a DEA final rule effective January 1, 2027 (Federal Register document 2026-24421, published December 2, 2026), DEA-registered practitioners can keep prescribing Schedule II to V controlled substances by audio-video visit without a prior in-person evaluation through August 15, 2027. After that date, this generally requires a DEA special registration, or an application filed by August 15, 2027; a special registrant also needs a state telemedicine registration for each state where patients are located, and Schedule II needs the advanced registration, open to ${NP}s with a qualifying specialty certification or a physician practice agreement. In every case, you need an active license in the state where the patient is located at the time of the visit, which is why telehealth listings name the states where they require licensure. This is general information, not legal advice.`,
 };
 
 /**

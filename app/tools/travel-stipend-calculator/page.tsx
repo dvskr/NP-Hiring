@@ -6,6 +6,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import TravelStipendCalculatorClient from '@/components/tools/TravelStipendCalculatorClient';
+import { taxModelYearFor, type TaxModelYear } from '@/components/tools/federal-tax-model';
 import { TOOL_ACCENT, TOOL_HERO_BG, TOOL_PAGE_CSS, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
 
 export const revalidate = 86400;
@@ -37,9 +38,12 @@ export const metadata: Metadata = {
   alternates: { canonical: PAGE_URL },
 };
 
-const ASSUMPTIONS: readonly string[] = [
+// The tax year named here is the one the calculator computes with: the page
+// picks it per render (taxModelYearFor: 2026 through December 31, 2026, 2027
+// from January 1, 2027) and hands the same year to the client calculator.
+const assumptionsFor = (taxYear: TaxModelYear): readonly string[] => [
   'Standard CONUS GSA per diem preset uses the official FY2026 baseline ($110/night lodging and $68/day Meals & Incidental Expenses, effective Oct 1, 2025 through Sep 30, 2026); metro presets provide editable starting tiers that you can match to gsa.gov zip-code ceilings.',
-  'Federal income and employee FICA taxes are computed using statutory TY2026 federal brackets and standard deductions on taxed W-2 base wages only when your IRS tax-home screener indicates eligibility.',
+  `Federal income and employee FICA taxes are computed using statutory TY${taxYear} federal brackets and standard deductions on taxed W-2 base wages only when your IRS tax-home screener indicates eligibility.`,
   'Primary-home duplicated housing costs are deducted during active assignment months so you see true spendable cash rather than an inflated gross stipend figure.',
 ];
 
@@ -71,6 +75,10 @@ const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
 export default function TravelStipendCalculatorPage() {
+  // Decided per render, never at module load, so the method note and the
+  // calculator's arithmetic use one tax year.
+  const taxYear = taxModelYearFor(new Date());
+  const ASSUMPTIONS = assumptionsFor(taxYear);
   return (
     <>
       <script
@@ -132,7 +140,7 @@ export default function TravelStipendCalculatorPage() {
 
       <section style={{ background: TOOL_PANEL_BG, padding: '44px 20px 56px' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <TravelStipendCalculatorClient nicheShort={brand.niche.short} />
+          <TravelStipendCalculatorClient nicheShort={brand.niche.short} taxYear={taxYear} />
         </div>
       </section>
 

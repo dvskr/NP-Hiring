@@ -7,6 +7,7 @@ import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import LoanRepaymentCalculatorClient from '@/components/tools/LoanRepaymentCalculatorClient';
 import { NHSC_AWARD_AMOUNTS } from '@/components/tools/clinician-comp-models';
+import { taxModelYearFor } from '@/components/tools/federal-tax-model';
 import { TOOL_ACCENT, TOOL_HERO_BG, TOOL_PAGE_CSS, TOOL_PANEL_BG, clayCard } from '@/components/tools/tool-theme';
 
 export const revalidate = 86400;
@@ -75,6 +76,10 @@ const jsonLd = (obj: object): string =>
   JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
 export default function LoanRepaymentCalculatorPage() {
+  // The federal tax tables follow the calendar (taxModelYearFor). Decided per
+  // render and handed to the client calculator, so its server HTML and its
+  // hydrated state compute with the same tax year across New Year.
+  const taxYear = taxModelYearFor(new Date());
   return (
     <>
       <script
@@ -136,7 +141,7 @@ export default function LoanRepaymentCalculatorPage() {
 
       <section style={{ background: TOOL_PANEL_BG, padding: '44px 20px 56px' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <LoanRepaymentCalculatorClient nicheShort={brand.niche.short} />
+          <LoanRepaymentCalculatorClient nicheShort={brand.niche.short} taxYear={taxYear} />
         </div>
       </section>
 
