@@ -186,6 +186,14 @@ export const prismaPromoEndStore: PromoEndStore = {
         return true;
     },
 
+    async closeStep(broadcastId, reason) {
+        await prisma.emailBroadcastRecipient.updateMany({
+            where: { broadcastId, status: 'pending' },
+            data: { status: 'skipped', error: reason },
+        });
+        await finalizeBroadcast(broadcastId);
+    },
+
     async countSent(broadcastId) {
         return prisma.emailBroadcastRecipient.count({ where: { broadcastId, status: 'sent' } });
     },

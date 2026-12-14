@@ -78,14 +78,14 @@ describe('runs that do nothing at all', () => {
         expect(ledger.claims.size + ledger.broadcasts.length + ledger.recipients.length).toBe(0);
     });
 
-    it('once the promo is over: nothing, from its last instant on', async () => {
+    it('once the promo is over: no audience, no mail, and with nothing started only a read of the ledger, from its last instant on', async () => {
         spied(ledger);
         spied(mailer);
         for (const now of [new Date(PROMO_END), JAN_1]) {
-            expect(await runPromoEndNotice(deps(now))).toEqual({ outcome: 'promo-over' });
+            expect(await runPromoEndNotice(deps(now))).toEqual({ outcome: 'promo-over', closed: [] });
         }
         expect(audience).not.toHaveBeenCalled();
-        expect(spiesCalled(ledger)).toEqual([]);
+        expect(spiesCalled(ledger)).toEqual(['readSteps']);
         expect(spiesCalled(mailer)).toEqual([]);
     });
 
@@ -243,7 +243,7 @@ describe('never after the free period', () => {
         expect(mailer.employerSends()).toHaveLength(2);
         expect(mailer.to(TEAM)).toEqual([]);
 
-        expect(await runPromoEndNotice(deps(JAN_1))).toEqual({ outcome: 'promo-over' });
+        expect(await runPromoEndNotice(deps(JAN_1))).toEqual({ outcome: 'promo-over', closed: ['notice'] });
         expect(mailer.employerSends()).toHaveLength(2);
         expect(mailer.to(TEAM)).toEqual([]);
     });
@@ -298,7 +298,7 @@ describe('the reminder', () => {
 
     it('does not go on January 1', async () => {
         await noticeSent();
-        expect(await runPromoEndNotice(deps(JAN_1))).toEqual({ outcome: 'promo-over' });
+        expect(await runPromoEndNotice(deps(JAN_1))).toEqual({ outcome: 'promo-over', closed: [] });
         expect(mailer.sent).toEqual([]);
     });
 

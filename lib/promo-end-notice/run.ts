@@ -4,8 +4,11 @@
  * its copy of each finished step.
  *
  * Nothing at all happens (no read, no write, no send) while the owner's
- * approval is off (./settings.ts), once the promo is over, or while automated
- * sending is paused (lib/outbound-kill-switch.ts).
+ * approval is off (./settings.ts) or while automated sending is paused
+ * (lib/outbound-kill-switch.ts). Once the promo is over a run sends nothing
+ * and reads no audience: it only gives a step the promo end cut off its final
+ * status, its pending recipients marked skipped, so admin History does not
+ * show it as scheduled for ever.
  *
  * Who is written to is the admin broadcast's 'employers' segment
  * (lib/admin/broadcast-recipients.ts: accounts not suppressed or deleted,
@@ -56,6 +59,8 @@ export const MAX_NOT_ACCEPTED_IN_A_ROW = 5;
  * good, so an address the provider will never take cannot hold its step open.
  */
 export const MAX_REFUSALS_PER_RECIPIENT = 3;
+/** Why a recipient still pending when the free period ended was never mailed. */
+export const PROMO_ENDED_REASON = 'free period ended';
 /** How an uncertain send is recorded: it may have gone, so it is never tried again. */
 const POSSIBLY_SENT = 'possibly sent';
 /**
@@ -113,6 +118,8 @@ export interface PromoEndStore {
     recordOutcome(recipientId: string, broadcastId: string, outcome: RecipientOutcome, at: Date): Promise<void>;
     /** Gives the broadcast its final status once no recipient is pending; false while any is. */
     finishIfDone(broadcastId: string): Promise<boolean>;
+    /** Marks every pending recipient skipped with `reason`, then gives the broadcast its final status. */
+    closeStep(broadcastId: string, reason: string): Promise<void>;
     countSent(broadcastId: string): Promise<number>;
     claimCopy(step: PromoEndStep, to: string): Promise<boolean>;
     releaseCopy(step: PromoEndStep): Promise<void>;
@@ -161,7 +168,9 @@ export interface StepReport {
 }
 
 export type PromoEndRun =
-    | { readonly outcome: 'not-approved' | 'promo-over' | 'paused' }
+    | { readonly outcome: 'not-approved' | 'paused' }
+    /** The steps this run closed: the ones the promo end cut off. */
+    | { readonly outcome: 'promo-over'; readonly closed: readonly PromoEndStep[] }
     | { readonly outcome: 'ran'; readonly started: PromoEndStep | null; readonly steps: readonly StepReport[] };
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
@@ -352,10 +361,27 @@ async function startStep(deps: PromoEndDeps, step: PromoEndStep, steps: StartedS
     return deps.store.startStep(step, { subject: content.subject, body: promoEndLedgerBody(content) }, recipients, now);
 }
 
+/**
+ * After the free period: each step the promo end cut off gets its final
+ * status, with its pending recipients marked skipped. Reads the ledger only;
+ * no audience, no mail. A closed step is finished, so later runs read and pass.
+ */
+async function closeCutOffSteps(deps: PromoEndDeps): Promise<PromoEndStep[]> {
+    const steps = await deps.store.readSteps();
+    const closed: PromoEndStep[] = [];
+    for (const step of PROMO_END_STEPS) {
+        const current = steps[step];
+        if (!current || current.finishedAt !== null) continue;
+        await deps.store.closeStep(current.broadcastId, PROMO_ENDED_REASON);
+        closed.push(step);
+    }
+    return closed;
+}
+
 export async function runPromoEndNotice(deps: PromoEndDeps): Promise<PromoEndRun> {
     if (!PROMO_END_NOTICE_APPROVED) return { outcome: 'not-approved' };
     const runStartedAt = deps.clock();
-    if (!config.isPromoActive(runStartedAt)) return { outcome: 'promo-over' };
+    if (!config.isPromoActive(runStartedAt)) return { outcome: 'promo-over', closed: await closeCutOffSteps(deps) };
     if (deps.isPaused()) return { outcome: 'paused' };
 
     const before = await deps.store.readSteps();

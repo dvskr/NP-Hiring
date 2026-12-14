@@ -18,8 +18,9 @@ import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
  *
  * Built off: until the owner approves both texts
  * (PROMO_END_NOTICE_APPROVED in lib/promo-end-notice/settings.ts) a run reads
- * nothing and sends nothing, and it does nothing once the promo is over or
- * while automated sending is paused. Every run is recorded as a cron run, so
+ * nothing and sends nothing, and it does nothing while automated sending is
+ * paused. Once the promo is over it sends nothing and only gives a step the
+ * end cut off its final status in the ledger. Every run is recorded as a cron run, so
  * the cron watchdog sees it succeed each day.
  *
  * The run stops taking recipients after PROMO_END_TIME_BUDGET_MS, inside
@@ -49,9 +50,7 @@ export async function GET(request: NextRequest) {
                 sleep,
             });
             logger.info('promo-end-notice complete', { outcome: run.outcome });
-            const metrics = run.outcome === 'ran'
-                ? { outcome: run.outcome, started: run.started, steps: run.steps }
-                : { outcome: run.outcome };
+            const metrics = { ...run };
             return { response: NextResponse.json({ success: true, ...metrics }), metrics };
         });
     } catch (error) {
