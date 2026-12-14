@@ -16,6 +16,8 @@ vi.mock('@/lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 import { config } from '@/lib/config';
 import { promoEndTestSendRefusal } from '@/lib/promo-end-notice/copy';
 
+/** The two versions of the notice (with and without the renewal line) and the reminder. */
+const PROMO_END_TEMPLATES = ['promo-end-notice-with-renewal-line', 'promo-end-notice-without-renewal-line', 'promo-end-reminder'];
 const PROMO_END = Date.parse(config.promoEndsAt);
 const DURING = new Date(PROMO_END - 5 * 24 * 60 * 60 * 1000);
 const AFTER = new Date(PROMO_END + 60 * 60 * 1000);
@@ -50,18 +52,18 @@ describe('POST /api/admin/email/test', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(DURING);
         const { POST } = await import('@/app/api/admin/email/test/route');
-        for (const template of ['promo-end-notice', 'promo-end-reminder']) {
+        for (const template of PROMO_END_TEMPLATES) {
             const res = await POST(post(template) as never);
             expect(res.status, template).toBe(200);
         }
-        expect(resendSend).toHaveBeenCalledTimes(2);
+        expect(resendSend).toHaveBeenCalledTimes(PROMO_END_TEMPLATES.length);
     }, 120_000);
 
     it('refuses them once the free period is over, and sends nothing', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(AFTER);
         const { POST } = await import('@/app/api/admin/email/test/route');
-        for (const template of ['promo-end-notice', 'promo-end-reminder']) {
+        for (const template of PROMO_END_TEMPLATES) {
             const res = await POST(post(template) as never);
             expect(res.status, template).toBe(409);
             expect((await res.json()).error).toBe(promoEndTestSendRefusal(AFTER));

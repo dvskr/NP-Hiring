@@ -525,12 +525,19 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
 
   // 19. Promo end notice and reminder (lib/promo-end-notice): built off, sent
   // only once the owner approves these texts (lib/promo-end-notice/settings.ts).
-  // Rendered as a send would be now: the renewal sentence only while a
-  // renewal can be bought.
-  'promo-end-notice': {
-    label: 'Promo End Notice',
-    desc: 'Sent once to employers by the promo-end-notice cron, after the owner approves it',
-    fn: () => promoEndPreviewHtml('notice', { renewalOpen: isRenewalCheckoutOpen() }),
+  // The notice is listed twice, with and without its renewal sentence, each
+  // forced, so both versions are read before approval: which one an employer
+  // gets is decided at send time (lib/promo-end-notice/renewal-open.ts).
+  'promo-end-notice-with-renewal-line': {
+    label: 'Promo End Notice, with the renewal line',
+    desc: 'Sent once to employers after the owner approves it, in this form while a renewal can be bought at send time: paid posting on and Stripe fully set up',
+    fn: () => promoEndPreviewHtml('notice', { renewalOpen: true }),
+    testSendRefusal: promoEndTestSendRefusal,
+  },
+  'promo-end-notice-without-renewal-line': {
+    label: 'Promo End Notice, without the renewal line',
+    desc: 'Sent once to employers after the owner approves it, in this form while a renewal cannot be bought at send time: paid posting off or Stripe not fully set up',
+    fn: () => promoEndPreviewHtml('notice', { renewalOpen: false }),
     testSendRefusal: promoEndTestSendRefusal,
   },
   'promo-end-reminder': {

@@ -265,11 +265,33 @@ describe('the admin email preview', () => {
         expect(promoEndPreviewHtml('reminder', OPEN)).toContain('3 days left to post free');
     });
 
-    it('lists both in the preview index', async () => {
+    // Second review, finding 4: the owner reads both versions of the notice
+    // before approving it, whatever the settings are today.
+    it('lists the notice twice, with and without the renewal line, each forced, and the reminder once', async () => {
         const { v2Templates } = await import('@/app/api/email-preview/v2-templates');
-        // As a send would read it now: this suite sets no paid posting, so the renewal sentence is out.
+        const withLine = v2Templates['promo-end-notice-with-renewal-line'];
+        const withoutLine = v2Templates['promo-end-notice-without-renewal-line'];
+        const renewal = `a post from the free period can be renewed for ${config.durationDays} more days for $${config.renewalPrice}`;
+
+        // Forced: this suite sets no paid posting, so a preview that read the settings would leave the line out of both.
         expect(isRenewalCheckoutOpen()).toBe(false);
-        expect(v2Templates['promo-end-notice']?.fn()).toBe(promoEndPreviewHtml('notice', { renewalOpen: false }));
+        expect(withLine?.fn()).toBe(promoEndPreviewHtml('notice', OPEN));
+        expect(withLine?.fn()).toContain(renewal);
+        expect(withoutLine?.fn()).toBe(promoEndPreviewHtml('notice', { renewalOpen: false }));
+        expect(withoutLine?.fn()).not.toMatch(/renew/i);
+
+        expect(withLine?.label).toBe('Promo End Notice, with the renewal line');
+        expect(withoutLine?.label).toBe('Promo End Notice, without the renewal line');
+        // One line each, saying when that version goes out.
+        expect(withLine?.desc).toMatch(/while a renewal can be bought at send time/);
+        expect(withoutLine?.desc).toMatch(/while a renewal cannot be bought at send time/);
+        for (const desc of [withLine?.desc ?? '', withoutLine?.desc ?? '']) {
+            expect(desc).not.toMatch(/\n/);
+            expect(desc).not.toMatch(LONG_DASH);
+        }
+
+        const keys = Object.keys(v2Templates).filter((key) => key.startsWith('promo-end'));
+        expect(keys.sort()).toEqual(['promo-end-notice-with-renewal-line', 'promo-end-notice-without-renewal-line', 'promo-end-reminder']);
         expect(v2Templates['promo-end-reminder']?.fn()).toBe(promoEndPreviewHtml('reminder', { renewalOpen: false }));
     }, 120_000);
 });
