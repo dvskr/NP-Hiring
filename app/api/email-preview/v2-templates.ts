@@ -8,6 +8,8 @@ import { brand } from '@/config/brand';
 // The sample titles print as the real job cards print them (lib/utils/render-job-card.ts).
 import { displayJobTitle } from '@/lib/display-job-title';
 import { SALARY_GUIDE_EDITION_YEAR } from '@/app/api/salary-guide/pdf-availability';
+import { promoEndPreviewHtml, promoEndTestSendRefusal } from '@/lib/promo-end-notice/copy';
+import { isRenewalCheckoutOpen } from '@/lib/promo-end-notice/renewal-open';
 
 // (brand.assets.storageBase is no longer referenced here — the salary-guide
 // preview was the last template pointing at the donor board's storage
@@ -78,6 +80,12 @@ export interface V2TemplateEntry {
   label: string;
   desc: string;
   fn: () => string;
+  /**
+   * Why a real test send of this template is refused at `now`, or null while
+   * it may be sent (app/api/admin/email/test/route.ts). The preview is always
+   * shown.
+   */
+  testSendRefusal?: (now: Date) => string | null;
 }
 
 export const v2Templates: Record<string, V2TemplateEntry> = {
@@ -513,6 +521,30 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
       ${spacerV2(48)}
       ${closeContentV2()}`, unsubscribeFooterV2('sample'),
       'Your monthly hiring performance report is ready.'),
+  },
+
+  // 19. Promo end notice and reminder (lib/promo-end-notice): built off, sent
+  // only once the owner approves these texts (lib/promo-end-notice/settings.ts).
+  // The notice is listed twice, with and without its renewal sentence, each
+  // forced, so both versions are read before approval: which one an employer
+  // gets is decided at send time (lib/promo-end-notice/renewal-open.ts).
+  'promo-end-notice-with-renewal-line': {
+    label: 'Promo End Notice, with the renewal line',
+    desc: 'Sent once to employers after the owner approves it, in this form while a renewal can be bought at send time: paid posting on and Stripe fully set up',
+    fn: () => promoEndPreviewHtml('notice', { renewalOpen: true }),
+    testSendRefusal: promoEndTestSendRefusal,
+  },
+  'promo-end-notice-without-renewal-line': {
+    label: 'Promo End Notice, without the renewal line',
+    desc: 'Sent once to employers after the owner approves it, in this form while a renewal cannot be bought at send time: paid posting off or Stripe not fully set up',
+    fn: () => promoEndPreviewHtml('notice', { renewalOpen: false }),
+    testSendRefusal: promoEndTestSendRefusal,
+  },
+  'promo-end-reminder': {
+    label: 'Promo End Reminder',
+    desc: 'Sent once in the last free days to employers who have not posted since the notice',
+    fn: () => promoEndPreviewHtml('reminder', { renewalOpen: isRenewalCheckoutOpen() }),
+    testSendRefusal: promoEndTestSendRefusal,
   },
 
 };

@@ -329,8 +329,12 @@ export async function sendAndLog(
     logger.error('Resend send failed', result.error, { emailType, to: params.to });
     // resendErrorName lets a caller tell a refusal no retry can fix
     // (validation_error) from a provider outage (lib/guides/email.ts).
+    // resendStatusCode is the HTTP status the provider answered with, null
+    // when none came back: only a 4xx proves it kept nothing
+    // (lib/promo-end-notice/mailer.ts).
     throw Object.assign(new Error(`Email send failed (${emailType}): ${errMsg}`), {
       resendErrorName: result.error.name ?? null,
+      resendStatusCode: typeof result.error.statusCode === 'number' ? result.error.statusCode : null,
     });
   }
 

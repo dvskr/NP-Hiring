@@ -27,7 +27,7 @@
  *    with no per-team cap, since 2026-01-20 (vercel.com/changelog/
  *    cron-jobs-now-support-100-per-project-on-every-plan; checked
  *    2026-11-12). The 40 this file used to cite was the old Pro per-team
- *    cap. This board schedules 64 entries: 56 ingestion-wave entries + 8
+ *    cap. This board schedules 65 entries: 56 ingestion-wave entries + 9
  *    housekeeping entries. The B106 consolidation (21 low-frequency
  *    housekeeping crons folded into 3 sequential batch dispatchers, see
  *    CRON_BATCHES below) stays: it serializes their database load.
@@ -302,6 +302,13 @@ const HOUSEKEEPING: readonly CronEntry[] = [
     { path: '/api/cron/historical-deindex', schedule: '0 1,7,19 * * *' },
     { path: '/api/cron/expiry-warnings', schedule: '0 22 * * *' },
     { path: '/api/cron/refresh-site-stats', schedule: '15 * * * *' },
+    // Four times a day inside US working hours, 15, 17, 19 and 21 UTC (10 am
+    // to 4 pm Eastern, 7 am to 1 pm Pacific): the promo-end notice and its
+    // reminder (lib/promo-end-notice), so a long employer list goes out the
+    // same day. Its own entry, not a batch target: a send can run for minutes.
+    // It sends nothing until the owner approves the texts, and nothing once
+    // the promo is over.
+    { path: '/api/cron/promo-end-notice', schedule: '0 15,17,19,21 * * *' },
 ];
 
 /**
