@@ -8,7 +8,7 @@ import { brand } from '@/config/brand';
 // The sample titles print as the real job cards print them (lib/utils/render-job-card.ts).
 import { displayJobTitle } from '@/lib/display-job-title';
 import { SALARY_GUIDE_EDITION_YEAR } from '@/app/api/salary-guide/pdf-availability';
-import { promoEndPreviewHtml } from '@/lib/promo-end-notice/copy';
+import { promoEndPreviewHtml, promoEndTestSendRefusal } from '@/lib/promo-end-notice/copy';
 import { isRenewalCheckoutOpen } from '@/lib/promo-end-notice/renewal-open';
 
 // (brand.assets.storageBase is no longer referenced here — the salary-guide
@@ -80,6 +80,12 @@ export interface V2TemplateEntry {
   label: string;
   desc: string;
   fn: () => string;
+  /**
+   * Why a real test send of this template is refused at `now`, or null while
+   * it may be sent (app/api/admin/email/test/route.ts). The preview is always
+   * shown.
+   */
+  testSendRefusal?: (now: Date) => string | null;
 }
 
 export const v2Templates: Record<string, V2TemplateEntry> = {
@@ -525,11 +531,13 @@ export const v2Templates: Record<string, V2TemplateEntry> = {
     label: 'Promo End Notice',
     desc: 'Sent once to employers by the promo-end-notice cron, after the owner approves it',
     fn: () => promoEndPreviewHtml('notice', { renewalOpen: isRenewalCheckoutOpen() }),
+    testSendRefusal: promoEndTestSendRefusal,
   },
   'promo-end-reminder': {
     label: 'Promo End Reminder',
     desc: 'Sent once in the last free days to employers who have not posted since the notice',
     fn: () => promoEndPreviewHtml('reminder', { renewalOpen: isRenewalCheckoutOpen() }),
+    testSendRefusal: promoEndTestSendRefusal,
   },
 
 };

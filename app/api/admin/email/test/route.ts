@@ -194,6 +194,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // A template that must no longer go out says why (the promo-end emails
+    // once the free period is over); its preview stays readable above.
+    const refusal = entry.testSendRefusal?.(new Date()) ?? null;
+    if (refusal) {
+      return NextResponse.json({ error: refusal }, { status: 409 });
+    }
+
     // Import Resend to send the test email directly
     const { Resend } = await import('resend');
     const resend = new Resend(process.env.RESEND_API_KEY);

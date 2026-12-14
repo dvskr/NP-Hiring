@@ -184,6 +184,17 @@ export function promoEndLedgerBody(content: PromoEndContent): string {
 }
 
 /**
+ * Why a real test send of either email is refused at `now`, or null while it
+ * may be sent. Both say "free through", so from the promo end the admin test
+ * send (app/api/admin/email/test/route.ts) refuses them; until then it is how
+ * the owner reads them in his inbox. The preview stays readable either way.
+ */
+export function promoEndTestSendRefusal(now: Date): string | null {
+    if (config.isPromoActive(now)) return null;
+    return 'The free posting period is over, so this email is no longer sent and cannot be sent as a test. Its preview stays here to read.';
+}
+
+/**
  * The admin preview of `step`: rendered at a fixed instant inside the promo
  * (two weeks before its end for the notice, the first instant the reminder
  * may go for the reminder), so the owner can read both whatever the date.
