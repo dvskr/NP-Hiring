@@ -166,14 +166,14 @@ describe('taking and recording a recipient', () => {
         });
     });
 
-    it('reads the next pending recipients, oldest first', async () => {
-        vi.mocked(prisma.emailBroadcastRecipient.findMany).mockResolvedValue([{ id: 'r-1', email: 'ana@clinic-one.example' }] as never);
-        expect(await store.pendingRecipients('bc-1', 25)).toEqual([{ id: 'r-1', email: 'ana@clinic-one.example' }]);
+    it('reads the next pending recipients this run has not tried, never refused first', async () => {
+        vi.mocked(prisma.emailBroadcastRecipient.findMany).mockResolvedValue([{ id: 'r-1', email: 'ana@clinic-one.example', error: null }] as never);
+        expect(await store.pendingRecipients('bc-1', 25, new Set())).toEqual([{ id: 'r-1', email: 'ana@clinic-one.example', refusals: 0 }]);
         expect(prisma.emailBroadcastRecipient.findMany).toHaveBeenCalledWith({
-            where: { broadcastId: 'bc-1', status: 'pending' },
-            orderBy: { id: 'asc' },
+            where: { broadcastId: 'bc-1', status: 'pending', id: { notIn: [] } },
+            orderBy: [{ error: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }],
             take: 25,
-            select: { id: true, email: true },
+            select: { id: true, email: true, error: true },
         });
     });
 

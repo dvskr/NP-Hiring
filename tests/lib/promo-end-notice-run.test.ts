@@ -1,7 +1,8 @@
 /**
- * The promo-end notice run (lib/promo-end-notice/run.ts), against an
- * in-memory ledger that keeps the two guarantees the database gives the real
- * store (tests/lib/promo-end-notice-store.test.ts pins those):
+ * The promo-end notice run (lib/promo-end-notice/run.ts), against the
+ * in-memory ledger and mailer in tests/helpers/promo-end-notice-fakes.ts,
+ * which keep the two guarantees the database gives the real store
+ * (tests/lib/promo-end-notice-store.test.ts pins those):
  *   - starting a step is one claim on a unique key: a second start of the
  *     same step finds it taken, however the two runs interleave;
  *   - taking a recipient moves it out of 'pending' in one conditional write:
@@ -19,8 +20,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { brand } from '@/config/brand';
 import { config } from '@/lib/config';
-import type { BroadcastRecipient } from '@/lib/admin/broadcast-recipients';
-import type { PromoEndStep } from '@/lib/promo-end-notice/schedule';
 
 const approval = vi.hoisted(() => ({ approved: true }));
 vi.mock('@/lib/promo-end-notice/settings', () => ({
@@ -31,275 +30,38 @@ vi.mock('@/lib/promo-end-notice/settings', () => ({
 }));
 vi.mock('@/lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
+import { runPromoEndNotice } from '@/lib/promo-end-notice/run';
 import {
-    runPromoEndNotice,
-    type PromoEndDeps,
-    type PromoEndMailer,
-    type PromoEndRecipient,
-    type PromoEndStore,
-    type RecipientOutcome,
-    type StartedSteps,
-} from '@/lib/promo-end-notice/run';
+    DEC_28,
+    DEC_29,
+    DEC_30,
+    JAN_1,
+    MAILABLE,
+    NOTICE_DAY,
+    REFUSED,
+    SUPPRESSED,
+    TEAM,
+    UNCERTAIN,
+    harness,
+    spied,
+    spiesCalled,
+    type FakeLedger,
+    type FakeMailer,
+    type Harness,
+} from '../helpers/promo-end-notice-fakes';
 
 const PROMO_END = Date.parse(config.promoEndsAt);
-const NOTICE_DAY = new Date('2026-12-16T15:00:00.000Z');
 const DEC_20 = new Date('2026-12-20T15:00:00.000Z');
-const DEC_28 = new Date('2026-12-28T15:00:00.000Z');
-const DEC_29 = new Date('2026-12-29T15:00:00.000Z');
-const DEC_30 = new Date('2026-12-30T15:00:00.000Z');
 const DEC_31_LATE_HAWAII = new Date('2027-01-01T09:30:00.000Z');
-const JAN_1 = new Date('2027-01-01T15:00:00.000Z');
-
-const TEAM = 'team@board.example';
-const EMPLOYERS: readonly BroadcastRecipient[] = [
-    { email: 'ana@clinic-one.example', firstName: 'Ana' },
-    { email: 'ben@clinic-two.example', firstName: null },
-    { email: 'cara@clinic-three.example', firstName: 'Cara' },
-    { email: 'dev@clinic-four.example', firstName: 'Dev' },
-    { email: 'eli@clinic-five.example', firstName: 'Eli' },
-];
-const SUPPRESSED = 'eli@clinic-five.example';
-const MAILABLE = EMPLOYERS.map((e) => e.email).filter((e) => e !== SUPPRESSED);
-
-const yieldTurn = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
-
-interface LedgerBroadcast {
-    id: string;
-    step: PromoEndStep;
-    subject: string;
-    body: string;
-    status: string;
-    createdAt: Date;
-    finishedAt: Date | null;
-    sentCount: number;
-    failedCount: number;
-}
-
-interface LedgerRecipient {
-    id: string;
-    broadcastId: string;
-    email: string;
-    status: string;
-    error: string | null;
-}
-
-/** An in-memory ledger with the database's two guarantees, every call a turn of its own. */
-class FakeLedger implements PromoEndStore {
-    readonly claims = new Map<string, { createdAt: Date; broadcastId?: string }>();
-    readonly broadcasts: LedgerBroadcast[] = [];
-    readonly recipients: LedgerRecipient[] = [];
-    /** Posts published, by account address. */
-    readonly posts: Array<{ email: string; createdAt: Date }> = [];
-    /** The database's clock: deps() points it at the run's. */
-    clock: () => Date = () => NOTICE_DAY;
-    /** Test hooks. */
-    failPendingReadAfter = Infinity;
-    failRecordFor: string | null = null;
-    private pendingReads = 0;
-    private nextId = 1;
-
-    async readSteps(): Promise<StartedSteps> {
-        await yieldTurn();
-        const steps: StartedSteps = {};
-        for (const step of ['notice', 'reminder'] as const) {
-            const claim = this.claims.get(`step:${step}`);
-            if (!claim?.broadcastId) continue;
-            const broadcast = this.broadcasts.find((b) => b.id === claim.broadcastId);
-            if (!broadcast) continue;
-            steps[step] = {
-                broadcastId: broadcast.id,
-                startedAt: claim.createdAt,
-                finishedAt: broadcast.finishedAt,
-                copyClaimed: this.claims.has(`copy:${step}`),
-            };
-        }
-        return steps;
-    }
-
-    async startStep(
-        step: PromoEndStep,
-        ledger: { subject: string; body: string },
-        recipients: readonly BroadcastRecipient[],
-        now: Date,
-    ): Promise<boolean> {
-        await yieldTurn();
-        // The unique claim and the rows are one transaction: all or nothing.
-        if (this.claims.has(`step:${step}`)) return false;
-        const id = `b${this.nextId++}`;
-        this.broadcasts.push({ id, step, ...ledger, status: 'scheduled', createdAt: now, finishedAt: null, sentCount: 0, failedCount: 0 });
-        for (const r of recipients) {
-            this.recipients.push({ id: `r${this.nextId++}`, broadcastId: id, email: r.email, status: 'pending', error: null });
-        }
-        this.claims.set(`step:${step}`, { createdAt: now, broadcastId: id });
-        return true;
-    }
-
-    async pendingRecipients(broadcastId: string, limit: number): Promise<readonly PromoEndRecipient[]> {
-        await yieldTurn();
-        this.pendingReads += 1;
-        if (this.pendingReads > this.failPendingReadAfter) throw new Error('connection lost');
-        return this.recipients
-            .filter((r) => r.broadcastId === broadcastId && r.status === 'pending')
-            .slice(0, limit)
-            .map((r) => ({ id: r.id, email: r.email }));
-    }
-
-    async takeRecipient(recipientId: string): Promise<boolean> {
-        await yieldTurn();
-        const row = this.recipients.find((r) => r.id === recipientId);
-        if (!row || row.status !== 'pending') return false;
-        row.status = 'sending';
-        return true;
-    }
-
-    async returnRecipient(recipientId: string): Promise<void> {
-        await yieldTurn();
-        const row = this.recipients.find((r) => r.id === recipientId);
-        if (row?.status === 'sending') row.status = 'pending';
-    }
-
-    async recordOutcome(recipientId: string, broadcastId: string, outcome: RecipientOutcome): Promise<void> {
-        await yieldTurn();
-        const row = this.recipients.find((r) => r.id === recipientId);
-        if (!row) throw new Error('no such recipient');
-        if (row.email === this.failRecordFor) {
-            this.failRecordFor = null;
-            throw new Error('connection lost');
-        }
-        row.status = outcome.status;
-        row.error = outcome.status === 'sent' ? null : outcome.error;
-        const broadcast = this.broadcasts.find((b) => b.id === broadcastId);
-        if (broadcast && outcome.status === 'sent') broadcast.sentCount += 1;
-        if (broadcast && outcome.status === 'failed') broadcast.failedCount += 1;
-    }
-
-    async finishIfDone(broadcastId: string): Promise<boolean> {
-        await yieldTurn();
-        if (this.recipients.some((r) => r.broadcastId === broadcastId && r.status === 'pending')) return false;
-        const broadcast = this.broadcasts.find((b) => b.id === broadcastId);
-        if (broadcast) {
-            broadcast.status = broadcast.failedCount > 0 && broadcast.sentCount === 0 ? 'failed' : 'sent';
-            broadcast.finishedAt = this.clock();
-        }
-        return true;
-    }
-
-    async countSent(broadcastId: string): Promise<number> {
-        await yieldTurn();
-        return this.recipients.filter((r) => r.broadcastId === broadcastId && r.status === 'sent').length;
-    }
-
-    async claimCopy(step: PromoEndStep): Promise<boolean> {
-        await yieldTurn();
-        if (this.claims.has(`copy:${step}`)) return false;
-        this.claims.set(`copy:${step}`, { createdAt: new Date() });
-        return true;
-    }
-
-    async releaseCopy(step: PromoEndStep): Promise<void> {
-        await yieldTurn();
-        this.claims.delete(`copy:${step}`);
-    }
-
-    async publishedSince(emails: readonly string[], since: Date): Promise<ReadonlySet<string>> {
-        await yieldTurn();
-        const wanted = new Set(emails.map((e) => e.toLowerCase()));
-        return new Set(
-            this.posts
-                .filter((p) => p.createdAt.getTime() >= since.getTime() && wanted.has(p.email.toLowerCase()))
-                .map((p) => p.email.toLowerCase()),
-        );
-    }
-
-    statusOf(email: string, step: PromoEndStep): string | undefined {
-        const broadcast = this.broadcasts.find((b) => b.step === step);
-        return this.recipients.find((r) => r.broadcastId === broadcast?.id && r.email === email)?.status;
-    }
-}
-
-interface Sent {
-    to: string;
-    subject: string;
-    html: string;
-}
-
-class FakeMailer implements PromoEndMailer {
-    readonly sent: Sent[] = [];
-    failNextSendTo: string | null = null;
-    onSend: ((count: number) => void) | null = null;
-
-    async isSuppressed(email: string): Promise<boolean> {
-        await yieldTurn();
-        return email === SUPPRESSED;
-    }
-
-    async unsubscribeToken(email: string): Promise<string> {
-        await yieldTurn();
-        return `tok-${email.split('@')[0]}`;
-    }
-
-    async send(to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }> {
-        await yieldTurn();
-        if (this.failNextSendTo === to) {
-            this.failNextSendTo = null;
-            return { success: false, error: 'provider refused' };
-        }
-        this.sent.push({ to, subject, html });
-        this.onSend?.(this.sent.length);
-        return { success: true };
-    }
-
-    to(address: string): Sent[] {
-        return this.sent.filter((s) => s.to === address);
-    }
-
-    employerSends(): Sent[] {
-        return this.sent.filter((s) => s.to !== TEAM);
-    }
-}
 
 let ledger: FakeLedger;
 let mailer: FakeMailer;
-let audience: ReturnType<typeof vi.fn>;
-
-function deps(now: Date | (() => Date), overrides: Partial<PromoEndDeps> = {}): PromoEndDeps {
-    const clock = typeof now === 'function' ? now : () => now;
-    ledger.clock = clock;
-    return {
-        store: ledger,
-        mailer,
-        audience: audience as unknown as PromoEndDeps['audience'],
-        clock,
-        isPaused: () => false,
-        renewalCheckoutOpen: () => false,
-        teamInbox: TEAM,
-        sleep: async () => undefined,
-        ...overrides,
-    };
-}
-
-/** Wraps every method of an object in a spy, so a test can assert none was called. */
-function spied<T extends object>(target: T): T {
-    for (const key of Object.getOwnPropertyNames(Object.getPrototypeOf(target)) as Array<keyof T>) {
-        const value = target[key];
-        if (key !== 'constructor' && typeof value === 'function') {
-            (target as Record<keyof T, unknown>)[key] = vi.fn((value as (...a: unknown[]) => unknown).bind(target));
-        }
-    }
-    return target;
-}
-
-function spiesCalled(target: object): string[] {
-    return Object.entries(target)
-        .filter(([, value]) => vi.isMockFunction(value) && (value as ReturnType<typeof vi.fn>).mock.calls.length > 0)
-        .map(([key]) => key);
-}
+let audience: Harness['audience'];
+let deps: Harness['deps'];
 
 beforeEach(() => {
     approval.approved = true;
-    ledger = new FakeLedger();
-    mailer = new FakeMailer();
-    audience = vi.fn(async () => EMPLOYERS);
+    ({ ledger, mailer, audience, deps } = harness());
 });
 
 describe('runs that do nothing at all', () => {
@@ -411,12 +173,22 @@ describe('the notice', () => {
         for (const address of MAILABLE) expect(mailer.to(address), address).toHaveLength(1);
     });
 
-    it('a send the provider refuses is recorded as failed and not retried', async () => {
-        mailer.failNextSendTo = 'cara@clinic-three.example';
+    it('a send whose outcome is uncertain is recorded as possibly sent and not retried', async () => {
+        mailer.outcomeFor = (to) => (to === 'cara@clinic-three.example' ? UNCERTAIN : null);
         await runPromoEndNotice(deps(NOTICE_DAY));
+        mailer.outcomeFor = null;
         await runPromoEndNotice(deps(new Date('2026-12-17T15:00:00.000Z')));
-        expect(mailer.to('cara@clinic-three.example')).toEqual([]);
+        expect(mailer.attemptsTo('cara@clinic-three.example')).toHaveLength(1);
         expect(ledger.statusOf('cara@clinic-three.example', 'notice')).toBe('failed');
+    });
+
+    it('a send the provider refuses goes back to pending, and the next run mails it once', async () => {
+        mailer.outcomeFor = (to) => (to === 'cara@clinic-three.example' ? REFUSED : null);
+        await runPromoEndNotice(deps(NOTICE_DAY));
+        expect(ledger.statusOf('cara@clinic-three.example', 'notice')).toBe('pending');
+        mailer.outcomeFor = null;
+        await runPromoEndNotice(deps(new Date('2026-12-16T17:00:00.000Z')));
+        expect(mailer.to('cara@clinic-three.example')).toHaveLength(1);
     });
 
     it('the time budget leaves the rest for the next daily run, which sends each of them once', async () => {
@@ -451,10 +223,11 @@ describe('the notice', () => {
         expect(mailer.to(TEAM)).toHaveLength(1);
     });
 
-    it('a team copy that failed is sent by the next run, once', async () => {
-        mailer.failNextSendTo = TEAM;
+    it('a team copy the provider refused is sent by the next run, once', async () => {
+        mailer.outcomeFor = (to) => (to === TEAM ? REFUSED : null);
         await runPromoEndNotice(deps(NOTICE_DAY));
         expect(mailer.to(TEAM)).toEqual([]);
+        mailer.outcomeFor = null;
         await runPromoEndNotice(deps(new Date('2026-12-17T15:00:00.000Z')));
         await runPromoEndNotice(deps(new Date('2026-12-18T15:00:00.000Z')));
         expect(mailer.to(TEAM)).toHaveLength(1);

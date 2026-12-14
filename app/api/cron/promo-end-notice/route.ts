@@ -6,15 +6,15 @@ import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { logger } from '@/lib/logger';
 import { isOutboundPaused } from '@/lib/outbound-kill-switch';
 import { buildSegmentRecipients } from '@/lib/admin/broadcast-recipients';
-import { getOrCreateUnsubToken, isEmailSuppressed, sendBroadcastEmail } from '@/lib/email-service';
+import { promoEndMailer } from '@/lib/promo-end-notice/mailer';
 import { isRenewalCheckoutOpen } from '@/lib/promo-end-notice/renewal-open';
 import { runPromoEndNotice } from '@/lib/promo-end-notice/run';
 import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
 
 /**
- * Daily: tells this board's employers that free posting ends on
- * config.promoEndsLabel, once, and reminds those who have not posted since,
- * once, from December 29 (lib/promo-end-notice/run.ts).
+ * Four times a day (15, 17, 19 and 21 UTC): tells this board's employers that
+ * free posting ends on config.promoEndsLabel, once, and reminds those who
+ * have not posted since, once, from December 29 (lib/promo-end-notice/run.ts).
  *
  * Built off: until the owner approves both texts
  * (PROMO_END_NOTICE_APPROVED in lib/promo-end-notice/settings.ts) a run reads
@@ -23,7 +23,8 @@ import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
  * the cron watchdog sees it succeed each day.
  *
  * The run stops taking recipients after PROMO_END_TIME_BUDGET_MS, inside
- * this limit; the next day's run goes on with the rest.
+ * this limit; the next run goes on with the rest. A run that the email
+ * provider stops (five sends in a row not taken) alerts like a failed cron.
  */
 export const maxDuration = 300;
 
@@ -37,16 +38,14 @@ export async function GET(request: NextRequest) {
         return await withCronTracking('promo-end-notice', async () => {
             const run = await runPromoEndNotice({
                 store: prismaPromoEndStore,
-                mailer: {
-                    isSuppressed: isEmailSuppressed,
-                    unsubscribeToken: getOrCreateUnsubToken,
-                    send: sendBroadcastEmail,
-                },
+                mailer: promoEndMailer,
                 audience: () => buildSegmentRecipients('employers'),
                 clock: () => new Date(),
                 isPaused: isOutboundPaused,
                 renewalCheckoutOpen: isRenewalCheckoutOpen,
                 teamInbox: brand.email.support,
+                // A run the provider stopped alerts as a failed cron does.
+                alert: (message) => sendCronFailureAlert('promo-end-notice', new Error(message)),
                 sleep,
             });
             logger.info('promo-end-notice complete', { outcome: run.outcome });

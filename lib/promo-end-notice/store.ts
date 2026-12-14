@@ -48,6 +48,17 @@ const CLAIM_TRANSACTION = { maxWait: 10_000, timeout: 60_000 } as const;
 
 const isUniqueViolation = (err: unknown): boolean => (err as { code?: unknown } | null)?.code === 'P2002';
 
+/**
+ * The refusal count a pending recipient carries, in its error column (no schema
+ * change): 'refused (2): <the provider's reason>'.
+ */
+const REFUSAL_NOTE = /^refused \((\d+)\): /;
+const refusalNote = (count: number, error: string): string => `refused (${count}): ${error}`;
+function refusalsIn(error: string | null): number {
+    const match = error === null ? null : REFUSAL_NOTE.exec(error);
+    return match ? Number(match[1]) : 0;
+}
+
 function broadcastIdOf(metadata: unknown, key: string): string {
     const id = (metadata as { broadcastId?: unknown } | null)?.broadcastId;
     if (typeof id !== 'string' || id === '') throw new Error(`Promo-end claim ${key} names no broadcast`);
@@ -127,13 +138,16 @@ export const prismaPromoEndStore: PromoEndStore = {
         }
     },
 
-    async pendingRecipients(broadcastId, limit): Promise<readonly PromoEndRecipient[]> {
-        return prisma.emailBroadcastRecipient.findMany({
-            where: { broadcastId, status: 'pending' },
-            orderBy: { id: 'asc' },
+    async pendingRecipients(broadcastId, limit, exclude): Promise<readonly PromoEndRecipient[]> {
+        const rows = await prisma.emailBroadcastRecipient.findMany({
+            where: { broadcastId, status: 'pending', id: { notIn: [...exclude] } },
+            // A pending row's error is empty until the provider refuses it, then
+            // 'refused (n): ...': never refused first, then the fewest refusals.
+            orderBy: [{ error: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }],
             take: limit,
-            select: { id: true, email: true },
+            select: { id: true, email: true, error: true },
         });
+        return rows.map((row) => ({ id: row.id, email: row.email, refusals: refusalsIn(row.error) }));
     },
 
     async takeRecipient(recipientId) {
@@ -144,10 +158,10 @@ export const prismaPromoEndStore: PromoEndStore = {
         return taken.count === 1;
     },
 
-    async returnRecipient(recipientId) {
+    async returnRecipient(recipientId, refusal) {
         await prisma.emailBroadcastRecipient.updateMany({
             where: { id: recipientId, status: 'sending' },
-            data: { status: 'pending' },
+            data: refusal ? { status: 'pending', error: refusalNote(refusal.count, refusal.error) } : { status: 'pending' },
         });
     },
 

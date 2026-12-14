@@ -44,6 +44,19 @@ const EMAIL_DELAY_MS = 150;
 /** Attempts per recipient when the provider answers that it is rate limited. */
 const MAX_ATTEMPTS = 3;
 /**
+ * Sends in a row the provider did not accept (refused, or with an uncertain
+ * outcome) after which the run stops and alerts, so a bad key, a spent quota
+ * or an outage cannot run through the list.
+ */
+export const MAX_NOT_ACCEPTED_IN_A_ROW = 5;
+/**
+ * Refusals of one address (at most one a run) after which it is failed for
+ * good, so an address the provider will never take cannot hold its step open.
+ */
+export const MAX_REFUSALS_PER_RECIPIENT = 3;
+/** How an uncertain send is recorded: it may have gone, so it is never tried again. */
+const POSSIBLY_SENT = 'possibly sent';
+/**
  * How long a run keeps taking recipients. The route may run 300 seconds; a
  * run stops taking new recipients after this and the next run (there are
  * four a day) goes on with the rest.
@@ -53,7 +66,17 @@ export const PROMO_END_TIME_BUDGET_MS = 240_000;
 export interface PromoEndRecipient {
     readonly id: string;
     readonly email: string;
+    /** How many runs the provider refused this recipient in. */
+    readonly refusals: number;
 }
+
+/** What a send came to (./mailer.ts says how each is told apart). */
+export type SendOutcome =
+    | { readonly status: 'accepted' }
+    /** The provider answered with an error of its own: it took nothing. */
+    | { readonly status: 'refused'; readonly error: string; readonly rateLimited: boolean }
+    /** No answer, or an error with none from the provider: the email may have gone. */
+    | { readonly status: 'uncertain'; readonly error: string };
 
 export type RecipientOutcome =
     | { readonly status: 'sent' }
@@ -79,11 +102,12 @@ export interface PromoEndStore {
     readSteps(): Promise<StartedSteps>;
     /** The broadcast, its recipients and the step's claim, all or nothing; false when another run holds the claim. */
     startStep(step: PromoEndStep, ledger: { subject: string; body: string }, recipients: readonly BroadcastRecipient[], now: Date): Promise<boolean>;
-    pendingRecipients(broadcastId: string, limit: number): Promise<readonly PromoEndRecipient[]>;
+    /** Pending recipients not in `exclude` (the ones this run tried): never refused first, then the fewest refusals. */
+    pendingRecipients(broadcastId: string, limit: number, exclude: ReadonlySet<string>): Promise<readonly PromoEndRecipient[]>;
     /** True only for the one run that moved the recipient out of 'pending'. */
     takeRecipient(recipientId: string): Promise<boolean>;
-    /** Puts a taken recipient back to 'pending' (stopped before its send). */
-    returnRecipient(recipientId: string): Promise<void>;
+    /** Puts a taken recipient back to 'pending': stopped before its send, or refused (with its new refusal count). */
+    returnRecipient(recipientId: string, refusal?: { count: number; error: string }): Promise<void>;
     recordOutcome(recipientId: string, broadcastId: string, outcome: RecipientOutcome, at: Date): Promise<void>;
     /** Gives the broadcast its final status once no recipient is pending; false while any is. */
     finishIfDone(broadcastId: string): Promise<boolean>;
@@ -98,7 +122,8 @@ export interface PromoEndStore {
 export interface PromoEndMailer {
     isSuppressed(email: string): Promise<boolean>;
     unsubscribeToken(email: string): Promise<string>;
-    send(to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }>;
+    /** Never throws: every failure is an outcome. */
+    send(to: string, subject: string, html: string, unsubscribeToken: string): Promise<SendOutcome>;
 }
 
 export interface PromoEndDeps {
@@ -112,18 +137,22 @@ export interface PromoEndDeps {
     readonly renewalCheckoutOpen: () => boolean;
     /** Where the team copy of each email goes. */
     readonly teamInbox: string;
+    /** Tells the team a run stopped on its own (sendCronFailureAlert in production). */
+    readonly alert: (message: string) => Promise<void>;
     readonly sleep: (ms: number) => Promise<void>;
     readonly timeBudgetMs?: number;
     readonly chunkSize?: number;
 }
 
-export type StopReason = 'promo-over' | 'paused' | 'time' | 'off-hours';
+export type StopReason = 'promo-over' | 'paused' | 'time' | 'off-hours' | 'provider-refusing';
 
 export interface StepReport {
     readonly step: PromoEndStep;
     readonly sent: number;
     readonly failed: number;
     readonly skipped: number;
+    /** Refused by the provider and put back to pending for a later run. */
+    readonly refused: number;
     readonly finished: boolean;
     readonly copySent: boolean;
     readonly stoppedBy: StopReason | null;
@@ -137,7 +166,6 @@ const errorText = (err: unknown): string => (err instanceof Error ? err.message 
 
 /** What an email's words depend on besides the clock, read again for each render. */
 const renderOptions = (deps: PromoEndDeps): PromoEndRenderOptions => ({ renewalOpen: deps.renewalCheckoutOpen() });
-const isRateLimited = (error: string | undefined): boolean => /429|rate|too many/i.test(error ?? '');
 
 /** Why this run must stop taking `step`'s recipients now, or null. */
 function stopReason(deps: PromoEndDeps, runStartedAt: Date, step: PromoEndStep): StopReason | null {
@@ -150,18 +178,32 @@ function stopReason(deps: PromoEndDeps, runStartedAt: Date, step: PromoEndStep):
     return null;
 }
 
-/** Sends once, retrying only a rate-limited answer. */
-async function sendWithRetry(deps: PromoEndDeps, to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }> {
-    let result: { success: boolean; error?: string } = { success: false, error: 'not sent' };
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        result = await deps.mailer.send(to, subject, html);
-        if (result.success || !isRateLimited(result.error) || attempt === MAX_ATTEMPTS) return result;
+/** Sends once, retrying only a rate-limited refusal. */
+async function sendWithRetry(deps: PromoEndDeps, to: string, subject: string, html: string, unsubscribeToken: string): Promise<SendOutcome> {
+    for (let attempt = 1; ; attempt++) {
+        const outcome = await deps.mailer.send(to, subject, html, unsubscribeToken);
+        if (outcome.status !== 'refused' || !outcome.rateLimited || attempt >= MAX_ATTEMPTS) return outcome;
         await deps.sleep(EMAIL_DELAY_MS * 2 ** attempt);
     }
-    return result;
 }
 
-type Delivery = 'sent' | 'failed' | 'skipped' | 'gone' | StopReason;
+/**
+ * What became of one recipient: 'refused' went back to pending, 'refused-out'
+ * was failed for good after its last allowed refusal, 'uncertain' was recorded
+ * as possibly sent.
+ */
+type Delivery = 'sent' | 'uncertain' | 'failed' | 'skipped' | 'refused' | 'refused-out' | 'gone' | StopReason;
+
+/** A recipient the provider refused: back to pending with its count, or failed once it has had its last chance. */
+async function refusedRecipient(deps: PromoEndDeps, broadcastId: string, recipient: PromoEndRecipient, error: string): Promise<'refused' | 'refused-out'> {
+    const count = recipient.refusals + 1;
+    if (count >= MAX_REFUSALS_PER_RECIPIENT) {
+        await deps.store.recordOutcome(recipient.id, broadcastId, { status: 'failed', error: `refused ${count} times: ${error}` }, deps.clock());
+        return 'refused-out';
+    }
+    await deps.store.returnRecipient(recipient.id, { count, error });
+    return 'refused';
+}
 
 /** One recipient: taken, checked, rendered and sent at most once. */
 async function deliver(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string, recipient: PromoEndRecipient): Promise<Delivery> {
@@ -179,15 +221,18 @@ async function deliver(deps: PromoEndDeps, step: PromoEndStep, broadcastId: stri
             return 'promo-over';
         }
         tried = true;
-        const result = await sendWithRetry(deps, recipient.email, email.subject, email.html);
-        if (!result.success && deps.isPaused()) {
+        const outcome = await sendWithRetry(deps, recipient.email, email.subject, email.html, token);
+        if (outcome.status !== 'accepted' && deps.isPaused()) {
             // Refused by the brake inside the send path: nothing left, so it may go after the pause.
             await deps.store.returnRecipient(recipient.id);
             return 'paused';
         }
-        const outcome: RecipientOutcome = result.success ? { status: 'sent' } : { status: 'failed', error: result.error ?? 'send failed' };
-        await deps.store.recordOutcome(recipient.id, broadcastId, outcome, deps.clock());
-        return outcome.status;
+        if (outcome.status === 'refused') return await refusedRecipient(deps, broadcastId, recipient, outcome.error);
+        const recorded: RecipientOutcome = outcome.status === 'accepted'
+            ? { status: 'sent' }
+            : { status: 'failed', error: `${POSSIBLY_SENT}: ${outcome.error}` };
+        await deps.store.recordOutcome(recipient.id, broadcastId, recorded, deps.clock());
+        return outcome.status === 'accepted' ? 'sent' : 'uncertain';
     } catch (err) {
         // Once a send was tried the recipient stays taken, recorded or not:
         // a missed record is better than a second email.
@@ -208,10 +253,10 @@ async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId:
         const reached = await deps.store.countSent(broadcastId);
         const token = await deps.mailer.unsubscribeToken(deps.teamInbox);
         const email = renderPromoEndEmail(step, deps.clock(), token, renderOptions(deps));
-        const result = email === null
-            ? { success: false }
-            : await deps.mailer.send(deps.teamInbox, `Copy, sent to ${reached} ${reached === 1 ? 'employer' : 'employers'}: ${email.subject}`, email.html);
-        if (result.success) return true;
+        const outcome = email === null
+            ? null
+            : await deps.mailer.send(deps.teamInbox, `Copy, sent to ${reached} ${reached === 1 ? 'employer' : 'employers'}: ${email.subject}`, email.html, token);
+        if (outcome?.status === 'accepted') return true;
     } catch (err) {
         logger.error('[PromoEndNotice] the team copy could not be sent', err, { step });
     }
@@ -219,29 +264,50 @@ async function sendTeamCopy(deps: PromoEndDeps, step: PromoEndStep, broadcastId:
     return false;
 }
 
-type Tally = { sent: number; failed: number; skipped: number };
+type Tally = { sent: number; failed: number; skipped: number; refused: number };
 
-/** Mails the step's pending recipients until none is left or the run must stop; returns why it stopped. */
+const STOPS: ReadonlySet<Delivery> = new Set<Delivery>(['promo-over', 'paused', 'time', 'off-hours', 'provider-refusing']);
+/** Outcomes that say the provider did not take a send. */
+const NOT_ACCEPTED: ReadonlySet<Delivery> = new Set<Delivery>(['refused', 'refused-out', 'uncertain']);
+
+function count(tally: Tally, delivery: Delivery): void {
+    if (delivery === 'sent') tally.sent += 1;
+    else if (delivery === 'skipped') tally.skipped += 1;
+    else if (delivery === 'refused') tally.refused += 1;
+    else tally.failed += 1;
+}
+
+/**
+ * Mails the step's pending recipients until none is left or the run must stop;
+ * returns why it stopped. Each recipient is tried at most once a run: one the
+ * provider refused waits for a later run. Five sends in a row the provider did
+ * not take stop the run.
+ */
 async function sendPending(deps: PromoEndDeps, step: PromoEndStep, broadcastId: string, runStartedAt: Date, tally: Tally): Promise<StopReason | null> {
+    const tried = new Set<string>();
+    let notAcceptedInARow = 0;
     for (;;) {
-        const batch = await deps.store.pendingRecipients(broadcastId, deps.chunkSize ?? CHUNK_SIZE);
+        const batch = await deps.store.pendingRecipients(broadcastId, deps.chunkSize ?? CHUNK_SIZE, tried);
         if (batch.length === 0) return null;
         for (const recipient of batch) {
             const reason = stopReason(deps, runStartedAt, step);
             if (reason !== null) return reason;
+            tried.add(recipient.id);
             const delivery = await deliver(deps, step, broadcastId, recipient);
-            if (delivery === 'promo-over' || delivery === 'paused' || delivery === 'time') return delivery;
-            if (delivery !== 'gone') {
-                tally[delivery] += 1;
-                await deps.sleep(EMAIL_DELAY_MS);
-            }
+            if (STOPS.has(delivery)) return delivery as StopReason;
+            if (delivery === 'gone') continue;
+            count(tally, delivery);
+            if (delivery === 'sent') notAcceptedInARow = 0;
+            if (NOT_ACCEPTED.has(delivery)) notAcceptedInARow += 1;
+            if (notAcceptedInARow >= MAX_NOT_ACCEPTED_IN_A_ROW) return 'provider-refusing';
+            await deps.sleep(EMAIL_DELAY_MS);
         }
     }
 }
 
 /** Mails the pending recipients of one started step, then finishes it and sends the team copy. */
 async function driveStep(deps: PromoEndDeps, step: PromoEndStep, started: StartedStep, runStartedAt: Date): Promise<StepReport> {
-    const tally: Tally = { sent: 0, failed: 0, skipped: 0 };
+    const tally: Tally = { sent: 0, failed: 0, skipped: 0, refused: 0 };
     const alreadyFinished = started.finishedAt !== null;
     const stoppedBy = alreadyFinished ? null : await sendPending(deps, step, started.broadcastId, runStartedAt, tally);
     const finished = alreadyFinished || (stoppedBy === null && (await deps.store.finishIfDone(started.broadcastId)));
@@ -291,6 +357,12 @@ export async function runPromoEndNotice(deps: PromoEndDeps): Promise<PromoEndRun
         const report = await driveStep(deps, step, current, runStartedAt);
         reports.push(report);
         if (report.stoppedBy !== null) break;
+    }
+    const refusing = reports.find((report) => report.stoppedBy === 'provider-refusing');
+    if (refusing) {
+        await deps.alert(
+            `The email provider refused or did not answer ${MAX_NOT_ACCEPTED_IN_A_ROW} sends in a row, so the ${refusing.step} run stopped. Refused employers stay pending and a later run sends to them; check the provider key, quota and status.`,
+        );
     }
     return { outcome: 'ran', started, steps: reports };
 }
