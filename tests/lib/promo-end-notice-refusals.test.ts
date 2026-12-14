@@ -5,11 +5,12 @@
  * lib/promo-end-notice/mailer.ts sends as sendBroadcastEmail does (sendAndLog,
  * type 'broadcast', the recipient's List-Unsubscribe link) and tells three
  * outcomes apart:
- *   - accepted;
- *   - refused: the provider answered with an error of its own (a bad key, a
- *     quota, a rate limit, an outage page), so it accepted no mail;
- *   - uncertain: anything else, a network failure after the request left
- *     included, so the mail may have gone.
+ *   - accepted: an answer with a message id;
+ *   - refused: an HTTP 4xx from the provider (a bad key, a quota, a rate
+ *     limit, a validation error), so it accepted no mail;
+ *   - uncertain: anything else, a 5xx or a network failure after the request
+ *     left included, so the mail may have gone. The full table is in
+ *     tests/lib/promo-end-notice-provider-answers.test.ts.
  * A refused recipient goes back to pending for a later run (and is failed for
  * good after three refusals, so one address the provider will never take
  * cannot hold the step open). Five sends in a row that are not accepted stop
@@ -33,13 +34,13 @@ vi.mock('@/lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 import { sendAndLog } from '@/lib/email-service';
 import { prisma } from '@/lib/prisma';
 import { MAX_NOT_ACCEPTED_IN_A_ROW, MAX_REFUSALS_PER_RECIPIENT, runPromoEndNotice } from '@/lib/promo-end-notice/run';
-import { classifySendError, sendPromoEndEmail } from '@/lib/promo-end-notice/mailer';
+import { sendPromoEndEmail } from '@/lib/promo-end-notice/mailer';
 import { prismaPromoEndStore } from '@/lib/promo-end-notice/store';
 import { MAILABLE, NOTICE_DAY, REFUSED, TEAM, UNCERTAIN, at, harness } from '../helpers/promo-end-notice-fakes';
 
 /** What sendAndLog throws when the provider answered with an error (lib/email-service.ts). */
-const providerError = (name: string, message: string): Error =>
-    Object.assign(new Error(`Email send failed (broadcast): ${message}`), { resendErrorName: name });
+const providerError = (statusCode: number | null, name: string, message: string): Error =>
+    Object.assign(new Error(`Email send failed (broadcast): ${message}`), { resendErrorName: name, resendStatusCode: statusCode });
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -53,22 +54,11 @@ describe('the mailer tells accepted, refused and uncertain apart', () => {
         expect(unsubscribeUrl).toMatch(/\/unsubscribe\?token=tok-ana$/);
     });
 
-    it('a provider error is a refusal, a rate limit is marked as one', () => {
-        expect(classifySendError(providerError('invalid_api_key', 'API key is invalid'))).toMatchObject({ status: 'refused', rateLimited: false });
-        expect(classifySendError(providerError('daily_quota_exceeded', 'quota'))).toMatchObject({ status: 'refused', rateLimited: false });
-        expect(classifySendError(providerError('rate_limit_exceeded', 'Too many requests'))).toMatchObject({ status: 'refused', rateLimited: true });
-    });
-
-    it('a network failure, a thrown error with no provider answer, or the brake is uncertain', () => {
-        // The SDK reports a failed fetch as application_error: the request may have left.
-        expect(classifySendError(providerError('application_error', 'Unable to fetch data. The request could not be resolved.')).status).toBe('uncertain');
-        expect(classifySendError(new Error('socket hang up')).status).toBe('uncertain');
-        expect(classifySendError('weird').status).toBe('uncertain');
-    });
-
     it('a send that threw comes back as an outcome, never as a throw', async () => {
-        vi.mocked(sendAndLog).mockRejectedValueOnce(providerError('invalid_api_key', 'API key is invalid'));
+        vi.mocked(sendAndLog).mockRejectedValueOnce(providerError(403, 'invalid_api_key', 'API key is invalid'));
         expect((await sendPromoEndEmail('ana@clinic-one.example', 'S', 'H', 'tok')).status).toBe('refused');
+        vi.mocked(sendAndLog).mockRejectedValueOnce(providerError(500, 'internal_server_error', 'Internal server error'));
+        expect((await sendPromoEndEmail('ana@clinic-one.example', 'S', 'H', 'tok')).status).toBe('uncertain');
         vi.mocked(sendAndLog).mockRejectedValueOnce(new Error('socket hang up'));
         expect((await sendPromoEndEmail('ana@clinic-one.example', 'S', 'H', 'tok')).status).toBe('uncertain');
     });

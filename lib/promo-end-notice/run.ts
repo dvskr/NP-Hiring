@@ -80,9 +80,9 @@ export interface PromoEndRecipient {
 /** What a send came to (./mailer.ts says how each is told apart). */
 export type SendOutcome =
     | { readonly status: 'accepted' }
-    /** The provider answered with an error of its own: it took nothing. */
+    /** The provider answered with an HTTP 4xx: it took nothing. */
     | { readonly status: 'refused'; readonly error: string; readonly rateLimited: boolean }
-    /** No answer, or an error with none from the provider: the email may have gone. */
+    /** Anything else (a 5xx, a timeout, no answer, no message id): the email may have gone. */
     | { readonly status: 'uncertain'; readonly error: string };
 
 export type RecipientOutcome =
