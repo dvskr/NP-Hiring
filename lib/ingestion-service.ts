@@ -1192,6 +1192,9 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
               chunkIndex: options.chunk,
               fetchedExternalIds,
               fetchedCount: fetched,
+              // A tenant this chunk could not read whole: its postings keep
+              // their miss counters (2026-12-16; dropped here before).
+              unavailableExternalIdPrefixes: [...unavailablePrefixes],
               recorder,
             });
             await recorder.flush();
