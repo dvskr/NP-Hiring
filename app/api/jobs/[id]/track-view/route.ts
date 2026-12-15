@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
-import { classifyViewBeacon } from '@/lib/bot-detection';
+import { MAX_VIEW_BEACON_LENGTH, classifyViewBeacon } from '@/lib/bot-detection';
 import { PUBLISHED_LISTING_WHERE } from '@/lib/pseo/listing-where';
 import { edgeCountry, storedUserAgent } from '@/lib/people-counting';
 
@@ -17,7 +17,9 @@ import { edgeCountry, storedUserAgent } from '@/lib/people-counting';
  * only when lib/bot-detection.ts classifyViewBeacon says a person: a browser
  * user agent and the people signal. Anything else is still recorded, as a
  * row with is_bot = true and the reason, to show crawl pressure, and no
- * counter moves. jobs.view_count is no longer written.
+ * counter moves. jobs.view_count is no longer written. The signal is the
+ * client's word, so a script that forges it still counts (lib/bot-detection.ts
+ * says what it does and does not stop).
  *
  * A row keeps the user agent (512 characters at most) and the edge's
  * two-letter country, to tell crawlers from people. No referrer, session id
@@ -68,8 +70,13 @@ export async function POST(
   }
 }
 
-/** The body as text; an unreadable one reads as no body, so no people signal. */
+/**
+ * The body as text, or null: a body that declares itself longer than any
+ * beacon is not read at all, and an unreadable one is dropped. Null reads as
+ * no people signal.
+ */
 async function bodyText(request: Request): Promise<string | null> {
+  if (Number(request.headers.get('content-length')) > MAX_VIEW_BEACON_LENGTH) return null;
   try {
     return await request.text();
   } catch {

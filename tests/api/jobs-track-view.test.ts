@@ -141,4 +141,23 @@ describe('POST /api/jobs/[id]/track-view, not a person', () => {
     const written = vi.mocked(prisma.job.updateMany).mock.calls.map(([args]) => Object.keys((args as { data: object }).data));
     expect(written).toEqual([['humanViewCount']]);
   });
+
+  it('does not read a body that declares itself longer than any beacon, and counts nothing', async () => {
+    const { POST } = await import('@/app/api/jobs/[id]/track-view/route');
+    const oversized = new Request('https://example.com/api/jobs/job-1/track-view', {
+      method: 'POST',
+      headers: { 'user-agent': BROWSER, 'content-length': '5000000' },
+      body: PERSON_BODY,
+    });
+    const read = vi.spyOn(oversized, 'text');
+
+    const res = await POST(oversized as never, { params: params() } as never);
+
+    expect(read).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ success: true, counted: false });
+    expect(prisma.job.updateMany).not.toHaveBeenCalled();
+    expect(prisma.jobViewEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ isBot: true, botReason: 'no-human-signal' }),
+    });
+  });
 });

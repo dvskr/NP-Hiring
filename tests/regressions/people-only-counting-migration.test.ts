@@ -44,7 +44,7 @@ describe(`migration ${FOLDER}`, () => {
         expect(statements).not.toMatch(/ALTER COLUMN/i);
     });
 
-    it('gives a default only to the counter, so every older event row reads NULL: not checked', () => {
+    it('gives a default only to the counter, so every older event row keeps is_bot NULL, which means never checked', () => {
         expect(statements.match(/\bDEFAULT\b/g)).toHaveLength(1);
         expect(statements).toMatch(/"human_view_count" INTEGER NOT NULL DEFAULT 0;/);
     });

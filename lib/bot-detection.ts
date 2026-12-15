@@ -22,6 +22,8 @@
  *       Server side: whether a posted view beacon is a person.
  *       reason: 'user-agent' | 'webdriver' | 'no-human-signal', or null for
  *       a person.
+ *   MAX_VIEW_BEACON_LENGTH
+ *       The longest body a beacon has; a longer one is not read.
  *
  * Why both halves: a user agent is only what the client says it is.
  * Automation driving a real browser sends an ordinary one (on 2026-12-15
@@ -29,6 +31,12 @@
  * rule may guess from browser versions, because people on managed computers
  * run old ones. What automation rarely does is scroll, tap or type on the
  * page, so a view counts only when the page reports one of those first.
+ *
+ * What it cannot stop: the signal is the client's word. A script that posts
+ * { human: true, via } itself, or a browser driven to scroll, tap or type,
+ * still counts. 'scroll' is the weakest of the five: a script that scrolls
+ * the page to load more of it fires it too. It keeps out the automation that
+ * only loads and renders pages, which is what filled the counts.
  */
 
 // ─── User agents ───
@@ -272,11 +280,14 @@ export interface ViewBeaconRequest {
     readonly body: string | null | undefined;
 }
 
-/** A beacon body is a few dozen bytes; anything far larger is not ours. */
-const MAX_BEACON_BODY_LENGTH = 1024;
+/**
+ * A beacon body is a few dozen bytes; anything far larger is not ours, and a
+ * server can decline to read it at all (its Content-Length says so).
+ */
+export const MAX_VIEW_BEACON_LENGTH = 1024;
 
 function parseBody(body: string | null | undefined): Record<string, unknown> | null {
-    if (!body || body.length > MAX_BEACON_BODY_LENGTH) return null;
+    if (!body || body.length > MAX_VIEW_BEACON_LENGTH) return null;
     try {
         const parsed: unknown = JSON.parse(body);
         return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)

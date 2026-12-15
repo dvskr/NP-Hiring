@@ -13,6 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     HUMAN_VIEW_SIGNALS,
+    MAX_VIEW_BEACON_LENGTH,
     classifyUserAgent,
     classifyViewBeacon,
     isHumanViewSignal,
@@ -185,5 +186,16 @@ describe('classifyViewBeacon: whether a posted view is a person', () => {
     it('accepts exactly what viewBeaconFor sends', () => {
         const sent = viewBeaconFor({ eventType: 'touchstart', visible: true, webdriver: false, alreadySent: false });
         expect(classifyViewBeacon({ userAgent: PERSON_UA, body: JSON.stringify(sent) }).isBot).toBe(false);
+    });
+
+    it('reads a body up to MAX_VIEW_BEACON_LENGTH, which every real beacon fits well inside', () => {
+        for (const signal of HUMAN_VIEW_SIGNALS) {
+            expect(JSON.stringify({ human: true, via: signal }).length).toBeLessThan(MAX_VIEW_BEACON_LENGTH / 10);
+        }
+        const atLimit = JSON.stringify({ human: true, via: 'scroll', pad: '' });
+        const padded = atLimit.replace('"pad":""', `"pad":"${'x'.repeat(MAX_VIEW_BEACON_LENGTH - atLimit.length)}"`);
+        expect(padded).toHaveLength(MAX_VIEW_BEACON_LENGTH);
+        expect(classifyViewBeacon({ userAgent: PERSON_UA, body: padded }).isBot).toBe(false);
+        expect(classifyViewBeacon({ userAgent: PERSON_UA, body: `${padded} ` })).toEqual({ isBot: true, reason: 'no-human-signal' });
     });
 });
