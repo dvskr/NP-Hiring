@@ -98,7 +98,7 @@ const APPLICATION_GUIDES: readonly SeekerGuide[] = [
 
 const NEW_GRAD_GUIDES: readonly SeekerGuide[] = [
   { slug: 'new-grad-np-first-job', title: 'How to Land Your First NP Job as a New Grad', covers: 'Where new grad roles come from, what a good first job looks like and how to apply.' },
-  { slug: 'np-fellowship-residency-programs', title: 'Nurse Practitioner Fellowship Programs: 2026 Residency Guide', covers: 'Who accredits programs, when applications open and how to judge one against a regular first job.' },
+  { slug: 'np-fellowship-residency-programs', title: 'Nurse Practitioner Fellowship Programs: 2027 Residency Guide', covers: 'Who accredits programs, when applications open and how to judge one against a regular first job.' },
 ];
 
 /** Ruled rows, each a link with an arrow in a circle; the application guides

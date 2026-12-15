@@ -117,10 +117,10 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /blog/np-salary-guide: NP pay moves with five factors (state, practice setting, specialty, employment structure and practice authority), and the guide shows how to spot each in a posting.
 - /blog/np-salary-negotiation-guide: Negotiate the whole package: get the employer's range first, anchor on state data, and treat CME, PTO, malpractice tail and productivity terms as negotiable.
 - /blog/np-1099-vs-w2: A 1099 NP offer is a business contract, so check payment terms, guaranteed volume, malpractice tail, termination and any noncompete before signing.
-- /blog/nurse-practitioner-noncompete-laws: As of October 2026 there is no federal noncompete ban, so enforceability depends on state law, and several states now void or limit noncompetes for NPs.
+- /blog/nurse-practitioner-noncompete-laws: As of December 2026 there is no federal noncompete ban, so enforceability depends on state law, and several states now void or limit noncompetes for NPs, with Washington's ban effective June 30, 2027.
 
 #### Licensure, prescribing and practice
-- /blog/aprn-compact-states: As of October 6, 2026, four states have enacted the APRN Compact and seven are needed, so no NP holds a multistate APRN license yet.
+- /blog/aprn-compact-states: As of December 15, 2026, four states have enacted the APRN Compact and seven are needed, so no NP holds a multistate APRN license yet.
 - /blog/can-nurse-practitioners-prescribe-controlled-substances: Yes, NPs can prescribe controlled substances when their state grants that authority and they hold a DEA registration for that state, within state limits.
 - /blog/np-credentialing-checklist: Credentialing, privileging and payer enrollment are three separate processes with three owners, and the checklist lists every document to assemble.
 - /blog/np-malpractice-insurance-guide: NP malpractice insurance answers claims about your care up to its limits; an occurrence policy keeps answering for its policy period after you leave, while a claims-made policy leaves a gap that tail or prior-acts coverage closes.
