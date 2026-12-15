@@ -165,8 +165,12 @@ export class HealthRecorder {
      * Used by the engagement-anomaly cron after probing a job that has
      * many views but zero apply clicks — indicating the underlying page
      * may be dead even though our last HTTP probe said alive.
+     *
+     * The views are people's views (jobs.human_view_count) since
+     * 2026-12-16, and the audit line says so: rows written before it read
+     * "viewCount=", which counted crawlers too.
      */
-    async stageEngagementAnomaly(jobId: string, decision: HealthDecision, viewCount: number): Promise<void> {
+    async stageEngagementAnomaly(jobId: string, decision: HealthDecision, humanViewCount: number): Promise<void> {
         const ev = decision.evidence;
         this.buffer.push({
             jobId,
@@ -180,7 +184,7 @@ export class HealthRecorder {
             softPatternId: ev.softMatch?.patternId ?? null,
             softMatchText: ev.softMatch?.matchText ?? null,
             errorKind: ev.errorKind,
-            errorMessage: `viewCount=${viewCount}, applyClicks=0; ${ev.errorMessage ?? ''}`.slice(0, 500),
+            errorMessage: `humanViewCount=${humanViewCount}, applyClicks=0; ${ev.errorMessage ?? ''}`.slice(0, 500),
             elapsedMs: ev.elapsedMs,
             checkerVersion: 'engagement-anomaly-v1.0.0',
         });
