@@ -1,10 +1,15 @@
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import { isBotUserAgent } from '@/lib/bot-user-agent';
 
+/**
+ * A published, unexpired job as JSON. A read of this API is not a page view:
+ * views are counted only from the job page, for a person
+ * (POST /api/jobs/[id]/track-view). Until 2026-12-16 every call here also
+ * counted one, with no rate limit. The retired view_count column is left out.
+ */
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -12,15 +17,15 @@ export async function GET(
     const jobId = resolvedParams.id;
 
     // Only expose PUBLISHED, non-expired jobs. Without this gate the endpoint
-    // returned the full row for unpublished/expired jobs (and counted a view on
-    // them), even though the /jobs/<id> page 410s those. Treat anything else as
-    // not found.
+    // returned the full row for unpublished/expired jobs, even though the
+    // /jobs/<id> page 410s those. Treat anything else as not found.
     const job = await prisma.job.findFirst({
       where: {
         id: jobId,
         isPublished: true,
         OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
+      omit: { viewCount: true },
     });
 
     if (!job) {
@@ -28,24 +33,6 @@ export async function GET(
         { error: 'Job not found' },
         { status: 404 }
       );
-    }
-
-    // Only count views from real users — filter out bots/crawlers
-    const userAgent = request.headers.get('user-agent');
-    if (!isBotUserAgent(userAgent)) {
-      await Promise.all([
-        prisma.job.update({
-          where: { id: job.id },
-          data: { viewCount: { increment: 1 } },
-        }),
-        prisma.jobViewEvent.create({
-          data: {
-            jobId: job.id,
-            referrer: request.headers.get('referer') || undefined,
-            userAgent: userAgent || undefined,
-          },
-        }),
-      ]);
     }
 
     return NextResponse.json(job);
@@ -57,4 +44,3 @@ export async function GET(
     );
   }
 }
-
