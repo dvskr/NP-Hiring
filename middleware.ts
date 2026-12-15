@@ -31,6 +31,7 @@ import {
 // Free copies of a confirmed employer's live paid post (lib/paid-post-twins.ts):
 // the job gate below sends a copy's URL to that post.
 import { TWIN_MARK_COLUMN, fetchTwinRedirect, twinRedirectUrl } from '@/lib/paid-post-twin-edge';
+import { edgeDbSignal } from '@/lib/edge-db-timeout';
 import {
     STATE_ELIGIBLE_CATEGORY_SLUGS,
     CITY_ELIGIBLE_CATEGORY_SLUGS,
@@ -356,6 +357,7 @@ async function isKnownCityHubNotFound(slug: string): Promise<boolean> {
     try {
         const res = await fetch(`${supabaseUrl}/rest/v1/jobs?${lookup.query}`, {
             headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}` },
+            signal: edgeDbSignal(),
         });
         if (!res.ok) {
             console.error('[middleware:city-404] Supabase non-OK response', { status: res.status, slug });
@@ -792,6 +794,11 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
                                 'apikey': supabaseKey,
                                 'Authorization': `Bearer ${supabaseKey}`,
                             },
+                            // A slow database used to hold the request (and a
+                            // crawler) until the platform limit. Now a lookup
+                            // past EDGE_DB_TIMEOUT_MS throws into the catch
+                            // below and answers 503 with Retry-After at once.
+                            signal: edgeDbSignal(),
                         }
                     );
                     if (res.ok) {
@@ -944,6 +951,7 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
                                 'apikey': supabaseKey,
                                 'Authorization': `Bearer ${supabaseKey}`,
                             },
+                            signal: edgeDbSignal(),
                         }
                     );
                     if (res.ok) {
@@ -964,6 +972,7 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
                                         'apikey': supabaseKey,
                                         'Authorization': `Bearer ${supabaseKey}`,
                                     },
+                                    signal: edgeDbSignal(),
                                 }
                             );
                             if (legacyRes.ok) {
@@ -1031,6 +1040,7 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
                                         'apikey': supabaseKey,
                                         'Authorization': `Bearer ${supabaseKey}`,
                                     },
+                                    signal: edgeDbSignal(),
                                 }
                             );
                             if (countRes.ok) {

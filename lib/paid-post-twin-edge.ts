@@ -18,6 +18,7 @@
  * EDGE-SAFE: plain data, pure functions and fetch only.
  */
 import { DEAD_LINK_MISS_THRESHOLD } from '@/lib/dead-link-threshold';
+import { edgeDbSignal } from '@/lib/edge-db-timeout';
 import { LISTING_GATE_SELECT, passesListingQuarantine, type ListingGateRow } from '@/lib/pseo/listing-gates-edge';
 
 /** The column the job gate adds to its select to see a copy's mark. */
@@ -76,6 +77,7 @@ export async function fetchTwinRedirect(input: {
     try {
         const res = await fetch(`${input.supabaseUrl}/rest/v1/jobs?id=eq.${input.twinId}&select=${TWIN_SELECT}`, {
             headers: { apikey: input.supabaseKey, Authorization: `Bearer ${input.supabaseKey}` },
+            signal: edgeDbSignal(),
         });
         if (!res.ok) {
             console.error('[middleware:job-twin] Supabase non-OK response', { status: res.status, twinId: input.twinId });
