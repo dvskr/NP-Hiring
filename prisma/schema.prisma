@@ -88,7 +88,14 @@ model Job {
   sourceProvider           String?                   @map("source_provider")
   sourceSite               String?                   @map("source_site")
   externalId               String?                   @map("external_id")
+  // History only: every page script's view, crawlers that run scripts
+  // included. Since migration 20261216000000 nothing writes or reads it.
   viewCount                Int                       @default(0) @map("view_count")
+  // People-only views, the figure every reader shows: POST
+  // /api/jobs/[id]/track-view adds one only when the job page reports a
+  // person scrolled, tapped or typed (lib/bot-detection.ts).
+  humanViewCount           Int                       @default(0) @map("human_view_count")
+  // Signed-in people's apply clicks on a live job (track-apply).
   applyClickCount          Int                       @default(0) @map("apply_click_count")
   qualityScore             Int                       @default(0) @map("quality_score")
   createdAt                DateTime                  @default(now()) @map("created_at")
@@ -757,6 +764,11 @@ model ApplyClick {
   sessionId String?  @map("session_id")
   referrer  String?
   userAgent String?  @map("user_agent")
+  // true: a bot's click, which no figure counts (botReason says why); false:
+  // a person's; NULL: recorded before migration 20261216000000, from a
+  // signed-in visitor's click, unchecked. Figures count every row but true.
+  isBot     Boolean? @map("is_bot")
+  botReason String?  @map("bot_reason") @db.VarChar(40)
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@index([jobId])
@@ -994,6 +1006,14 @@ model JobViewEvent {
   sessionId String?  @map("session_id")
   referrer  String?
   userAgent String?  @map("user_agent")
+  // false: a person (counted in jobs.human_view_count); true: a bot, kept to
+  // show crawl pressure (botReason: 'user-agent', 'webdriver' or
+  // 'no-human-signal'); NULL: recorded before migration 20261216000000, when
+  // crawlers were counted too. Figures count false rows only.
+  isBot     Boolean? @map("is_bot")
+  botReason String?  @map("bot_reason") @db.VarChar(40)
+  // Two-letter country the edge reported (x-vercel-ip-country).
+  country   String?  @db.VarChar(2)
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@index([jobId])
