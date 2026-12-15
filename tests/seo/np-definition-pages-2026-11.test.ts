@@ -104,6 +104,8 @@ const GUIDE_DIRS = [
 ];
 /** The four answer pages of 2026-12-07: each published and last changed that day. */
 const ANSWER_PAGE_DATES = { published: '2026-12-07', modified: '2026-12-07' } as const;
+/** The answer pages the top five refresh retitled: published 2026-12-07, last changed 2026-12-16. */
+const REFRESHED_ANSWER_PAGE_DATES = { published: '2026-12-07', modified: '2026-12-16' } as const;
 
 interface GuideCase {
     readonly name: string;
@@ -170,7 +172,7 @@ const CASES: readonly GuideCase[] = [
             '/salary-guide',
             '/jobs',
         ],
-        dates: ANSWER_PAGE_DATES,
+        dates: REFRESHED_ANSWER_PAGE_DATES,
         noteDays: [BLS_OEWS_READ_ON, ANSWER_FACTS_READ_ON],
     },
     {
@@ -185,7 +187,7 @@ const CASES: readonly GuideCase[] = [
             '/resources/fpa-guide',
             '/salary-guide',
         ],
-        dates: ANSWER_PAGE_DATES,
+        dates: REFRESHED_ANSWER_PAGE_DATES,
         noteDays: [ANSWER_FACTS_READ_ON],
     },
     {
@@ -219,8 +221,8 @@ const CASES: readonly GuideCase[] = [
     },
 ];
 
-/** The answer pages, for the checks only they carry. */
-const ANSWER_CASES = CASES.filter((item) => item.dates === ANSWER_PAGE_DATES);
+/** The answer pages, for the checks only they carry: the four published on 2026-12-07, refreshed or not. */
+const ANSWER_CASES = CASES.filter((item) => item.dates?.published === ANSWER_PAGE_DATES.published);
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -832,6 +834,17 @@ describe('np-vs-rn: the state pay table', () => {
             expect(questions).toContain(question);
         }
     });
+
+    it('top five refresh (2026-12-16): the bare search "np" reads what NP stands for first', () => {
+        // Search Console shows this page for "np" alone, so the title spells
+        // the abbreviation out, and the description and the quick answer
+        // open with its meaning before the comparison.
+        const meaning = `${NP} stands for ${brand.niche.descriptor}`;
+        expect(NP_VS_RN.title.startsWith(`${NP} vs RN: `)).toBe(true);
+        expect(NP_VS_RN.title).toContain(`${brand.niche.long} vs Registered Nurse`);
+        expect(NP_VS_RN.description.startsWith(meaning)).toBe(true);
+        expect(NP_VS_RN.quickAnswer.startsWith(`${meaning}.`)).toBe(true);
+    });
 });
 
 describe('dnp-vs-np: pay by occupation, never by degree', () => {
@@ -849,6 +862,19 @@ describe('dnp-vs-np: pay by occupation, never by degree', () => {
         const faq = DNP_VS_NP.faqs.find((item) => item.question === 'How much does a DNP make?');
         expect(plainText(faq?.answer ?? [])).toMatch(/^BLS does not publish pay by degree\. /);
         expect(DNP_VS_NP.quickAnswer).toContain('no BLS figure isolates DNP salary');
+    });
+
+    it('top five refresh (2026-12-16): says what a DNP is first, and names no pay figure but the NP median', () => {
+        // The searches are "dnp", "what is a dnp" and "dnp salary": the title
+        // asks the first, the quick answer and description define the degree
+        // first, and the one median they print is the NP median, which BLS
+        // reports for the role whatever the degree.
+        expect(DNP_VS_NP.title.startsWith('What Is a DNP? ')).toBe(true);
+        for (const text of [DNP_VS_NP.quickAnswer, DNP_VS_NP.description]) {
+            expect(text.startsWith('A DNP (Doctor of Nursing Practice) is a nursing doctorate')).toBe(true);
+            expect(new Set(text.match(/\$[\d,]+/g) ?? [])).toEqual(new Set([STAT_SOURCES.npMedianWageBls.formatted]));
+            expect(text).toContain(monthYear(STAT_SOURCES.npMedianWageBls.asOf));
+        }
     });
 
     it('rests on no source that refused automated reads on the read date', () => {

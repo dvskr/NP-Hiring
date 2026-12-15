@@ -216,7 +216,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // and NP vs PA guide cards.
   // 2026-12-07 (answer pages): the NP vs RN, DNP vs NP and NP certification
   // renewal cards and the NP license by state link under the checker.
-  '/resources': '2026-12-07',
+  // 2026-12-16 (top five refresh): the CollectionPage JSON-LD names each
+  // guide by its title, and the NP vs RN and DNP vs NP titles changed.
+  '/resources': '2026-12-16',
   // 2026-11-07 (guides store): a First-Year NP Playbook card. The page prints
   // this day as its "Last Updated" date and Article dateModified
   // (LAST_REVIEWED in the page); keep the two in step.
@@ -237,8 +239,12 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/resources/np-vs-doctor': '2026-12-04',
   // 2026-12-07 (answer pages): new. Each prints this day as its "Updated"
   // date (PAGE_MODIFIED in its content.ts); keep the two in step.
-  '/resources/np-vs-rn': '2026-12-07',
-  '/resources/dnp-vs-np': '2026-12-07',
+  // 2026-12-16 (top five refresh): the title, description and quick answer
+  // lead with what NP stands for.
+  '/resources/np-vs-rn': '2026-12-16',
+  // 2026-12-16 (top five refresh): the title, description and quick answer
+  // lead with what a DNP is and what BLS reports about pay.
+  '/resources/dnp-vs-np': '2026-12-16',
   '/resources/np-license-by-state': '2026-12-07',
   '/resources/np-certification-renewal': '2026-12-07',
   // 2026-12-04 (rank #1 build B13): new. PAGE_MODIFIED in its content.ts.
@@ -247,7 +253,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // an at-a-glance table of tiers and compact statuses, question headings
   // and the "practice or prescribe in another state" FAQ. The page prints
   // the same day as its review date (SOP_LAST_REVIEWED); keep the two in step.
-  '/scope-of-practice': '2026-12-03',
+  // 2026-12-16 (top five refresh): a new title and description, and the
+  // opening's second sentence names what the other two tiers limit.
+  '/scope-of-practice': '2026-12-16',
   // 2026-11-07 (guides store): a Career Bundle card under the tools.
   // 2026-11-26 (tools suite): interactive filter bar and 17 new clinician & employer tools.
   '/tools': '2026-11-26',
