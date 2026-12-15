@@ -315,10 +315,11 @@ const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-
  * AANPCB's credential AGNP-C. The listing pages the round also changed are
  * dated by their jobs. Same rule: move the constant and these entries
  * together if it ships later. The specialty salary template left this group
- * for the rank audit round (its titles and H1).
+ * for the rank audit round (its titles and H1), and /scope-of-practice for
+ * the top five refresh (2026-12-16).
  */
 const ANSWER_FIRST_ROUND_2_DAY = '2026-12-03';
-const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice'];
+const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = [];
 
 /**
  * The UTC day the rank audit's template round (2026-12-04) changed its
@@ -354,14 +355,19 @@ const ANSWER_PAGES: readonly string[] = ANSWER_PAGES_GUIDES.map((guide) => guide
 /**
  * The UTC day of the top five refresh, the five pages Search Console showed
  * most without a click: new titles, descriptions and quick answers. Each
- * refreshed guide prints the day as its "Updated" date, and /resources names
- * every guide by its title in its CollectionPage JSON-LD, so a retitled guide
- * changes it too. Same rule: move the constant and these entries together if
- * the refresh ships later.
+ * refreshed guide prints the day as its "Updated" date, /scope-of-practice
+ * prints it as its review date, and /resources names every guide by its title
+ * in its CollectionPage JSON-LD, so a retitled guide changes it too. /jobs is
+ * dated by its jobs, and the blog post by its own review date. Same rule:
+ * move the constant and these entries together if the refresh ships later.
  */
 const TOP_FIVE_REFRESH_DAY = '2026-12-16';
 const TOP_FIVE_REFRESH_GUIDES = [NP_VS_RN, DNP_VS_NP] as const;
-const TOP_FIVE_REFRESH_PAGES: readonly string[] = ['/resources', ...TOP_FIVE_REFRESH_GUIDES.map((guide) => guide.path)];
+const TOP_FIVE_REFRESH_PAGES: readonly string[] = [
+    '/resources',
+    '/scope-of-practice',
+    ...TOP_FIVE_REFRESH_GUIDES.map((guide) => guide.path),
+];
 
 /**
  * The UTC day the email chains that were not worth sending were removed, and

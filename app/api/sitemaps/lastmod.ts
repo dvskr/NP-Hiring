@@ -253,7 +253,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // an at-a-glance table of tiers and compact statuses, question headings
   // and the "practice or prescribe in another state" FAQ. The page prints
   // the same day as its review date (SOP_LAST_REVIEWED); keep the two in step.
-  '/scope-of-practice': '2026-12-03',
+  // 2026-12-16 (top five refresh): a new title and description, and the
+  // opening's second sentence names what the other two tiers limit.
+  '/scope-of-practice': '2026-12-16',
   // 2026-11-07 (guides store): a Career Bundle card under the tools.
   // 2026-11-26 (tools suite): interactive filter bar and 17 new clinician & employer tools.
   '/tools': '2026-11-26',
