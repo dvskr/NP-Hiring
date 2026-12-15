@@ -12,7 +12,7 @@
  *       portals like usajobs.gov/Application/Apply where 12 different jobs
  *       share one URL).
  *
- * For each dup cluster, pick a winner (max viewCount+applyClickCount,
+ * For each dup cluster, pick a winner (max humanViewCount+applyClickCount,
  * tiebreak by oldest createdAt) and SOFT-DELETE the others
  * (isPublished=false, archivedAt=now). Soft delete is reversible — a
  * follow-up cleanup can hard-DELETE archived rows after a quarantine.
@@ -35,7 +35,7 @@ interface JobRow {
     applyLink: string | null;
     createdAt: Date;
     originalPostedAt: Date | null;
-    viewCount: number;
+    humanViewCount: number;
     applyClickCount: number;
     slug: string | null;
     sourceProvider: string | null;
@@ -43,8 +43,8 @@ interface JobRow {
 
 function pickWinner(cluster: JobRow[]): JobRow {
     return cluster.reduce((best, curr) => {
-        const bestScore = best.viewCount + best.applyClickCount;
-        const currScore = curr.viewCount + curr.applyClickCount;
+        const bestScore = best.humanViewCount + best.applyClickCount;
+        const currScore = curr.humanViewCount + curr.applyClickCount;
         if (currScore !== bestScore) return currScore > bestScore ? curr : best;
         return curr.createdAt < best.createdAt ? curr : best;
     });
@@ -66,7 +66,7 @@ async function main() {
             applyLink: true,
             createdAt: true,
             originalPostedAt: true,
-            viewCount: true,
+            humanViewCount: true,
             applyClickCount: true,
             slug: true,
             sourceProvider: true,
@@ -143,8 +143,8 @@ async function main() {
         if (n++ >= 8) break;
         const a = jobs.find((j) => j.id === archiveId)!;
         const w = jobs.find((j) => j.id === winnerId)!;
-        console.log(`  ARCHIVE [${a.sourceProvider}] ${a.employer.slice(0, 25)} / ${a.title.slice(0, 40)} / views=${a.viewCount} clicks=${a.applyClickCount}`);
-        console.log(`  KEEP→   [${w.sourceProvider}] ${w.employer.slice(0, 25)} / ${w.title.slice(0, 40)} / views=${w.viewCount} clicks=${w.applyClickCount}`);
+        console.log(`  ARCHIVE [${a.sourceProvider}] ${a.employer.slice(0, 25)} / ${a.title.slice(0, 40)} / views=${a.humanViewCount} clicks=${a.applyClickCount}`);
+        console.log(`  KEEP→   [${w.sourceProvider}] ${w.employer.slice(0, 25)} / ${w.title.slice(0, 40)} / views=${w.humanViewCount} clicks=${w.applyClickCount}`);
     }
 
     // Engagement-loss check: are we archiving any jobs with non-zero clicks?

@@ -18,7 +18,7 @@ import { detectMode, detectAtsRemoteType, mapAtsWorkMode, withoutNegatedModeStat
 import { resolveLocationFallback, storedLocality } from './location-fallback';
 import { upgradeAtsLinkToHttps } from './ats-https';
 
-type NormalizedJob = Omit<Job, 'id' | 'createdAt' | 'updatedAt' | 'viewCount' | 'applyClickCount'> & {
+type NormalizedJob = Omit<Job, 'id' | 'createdAt' | 'updatedAt' | 'applyClickCount'> & {
   originalPostedAt?: Date | null;
 };
 

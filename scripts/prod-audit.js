@@ -97,8 +97,8 @@ async function audit() {
   // ─── BUG #13 & #14: APPLICATION TRACKING ───
   console.log('--- BUG #13 & #14: APPLICATION & FUNNEL ---');
   try {
-    const viewCount = await qv(`SELECT COUNT(*) FROM job_view_events`);
-    const clickCount = await qv(`SELECT COUNT(*) FROM apply_clicks`);
+    const viewCount = await qv(`SELECT COUNT(*) FROM job_view_events WHERE is_bot = false`);
+    const clickCount = await qv(`SELECT COUNT(*) FROM apply_clicks WHERE is_bot IS DISTINCT FROM true`);
     const appCount = await qv(`SELECT COUNT(*) FROM job_applications`);
     console.log(`  job_view_events:  ${viewCount}`);
     console.log(`  apply_clicks:     ${clickCount}`);

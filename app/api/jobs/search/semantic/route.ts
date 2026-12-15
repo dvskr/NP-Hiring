@@ -277,7 +277,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             applyLink: true, applyOnPlatform: true,
             isFeatured: true, isPublished: true, isVerifiedEmployer: true,
             sourceType: true, sourceProvider: true, sourceSite: true, externalId: true,
-            originalPostedAt: true, viewCount: true, applyClickCount: true,
+            originalPostedAt: true, applyClickCount: true,
             createdAt: true, updatedAt: true, expiresAt: true, companyId: true,
             employerJobs: { select: { companyLogoUrl: true } },
         },

@@ -343,7 +343,6 @@ export default function PreviewPage() {
     sourceSite: null,
     externalId: null,
     originalPostedAt: new Date(),
-    viewCount: 0,
     applyClickCount: 0,
     createdAt: new Date(),
     updatedAt: new Date(),
