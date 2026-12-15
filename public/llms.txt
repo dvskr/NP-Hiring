@@ -124,6 +124,7 @@ Canonical figures, as cited across the site (last verified 2026-10-06):
 - /blog/can-nurse-practitioners-prescribe-controlled-substances: Yes, NPs can prescribe controlled substances when their state grants that authority and they hold a DEA registration for that state, within state limits.
 - /blog/np-credentialing-checklist: Credentialing, privileging and payer enrollment are three separate processes with three owners, and the checklist lists every document to assemble.
 - /blog/np-malpractice-insurance-guide: NP malpractice insurance answers claims about your care up to its limits; an occurrence policy keeps answering for its policy period after you leave, while a claims-made policy leaves a gap that tail or prior-acts coverage closes.
+- /blog/what-changes-for-nurse-practitioners-in-2027: The dated 2027 changes for NPs in one table: DEA's telemedicine rule (January 1 to August 15), tax year figures, ANCC renewal (February 1), Washington's noncompete ban and APRN title (June 30) and Medicare telehealth through December 31, 2027.
 - /blog/np-license-<state>: A licensure guide for each state and DC: a short answer first (the board, AANP's classification, the state's own practice rule and compact status), an at-a-glance table, then how to apply for and renew an APRN license there, with fees and CE quoted only where checked at a named source.
 
 #### For employers

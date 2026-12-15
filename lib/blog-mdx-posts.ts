@@ -63,6 +63,7 @@ const MDX_COVER_IMAGES: Readonly<Record<string, string>> = {
     'nurse-practitioner-week-2026': '/images/categories/heroes/outpatient.webp',
     'remote-telehealth-np-jobs-guide': '/images/categories/heroes/telehealth.webp',
     'what-is-an-aprn': '/images/categories/bento/family-clinic.webp',
+    'what-changes-for-nurse-practitioners-in-2027': '/images/categories/bento/telehealth-multistate.webp',
 };
 
 const CATEGORY_COVER_FALLBACK: Readonly<Partial<Record<BlogCategory, string>>> = {
