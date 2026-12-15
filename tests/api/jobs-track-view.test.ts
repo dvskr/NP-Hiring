@@ -67,8 +67,10 @@ describe('POST /api/jobs/[id]/track-view, a person', () => {
         data: { humanViewCount: { increment: 1 } },
       }),
     );
+    // A person's row keeps the job id and the flag only: no user agent or
+    // country, so counting a person still needs no consent.
     expect(prisma.jobViewEvent.create).toHaveBeenCalledWith({
-      data: { jobId: 'job-1', userAgent: BROWSER, country: 'US', isBot: false },
+      data: { jobId: 'job-1', isBot: false },
     });
   });
 
@@ -87,12 +89,20 @@ describe('POST /api/jobs/[id]/track-view, a person', () => {
     expect(prisma.jobViewEvent.create).not.toHaveBeenCalled();
   });
 
-  it('keeps 512 characters of the user agent and only a two-letter country', async () => {
+  it('a bot\'s row keeps 512 characters of the user agent and only a two-letter country; a person\'s keeps neither', async () => {
     const longAgent = `${BROWSER} ${'x'.repeat(600)}`;
-    await post({ userAgent: longAgent, country: 'USA' });
-    const { data } = vi.mocked(prisma.jobViewEvent.create).mock.calls[0][0] as { data: { userAgent: string; country: string | null } };
-    expect(data.userAgent).toBe(longAgent.slice(0, 512));
-    expect(data.country).toBeNull();
+    vi.mocked(prisma.job.findFirst).mockResolvedValue({ id: 'job-1' } as never);
+    // No people signal: recorded as a bot, with the evidence.
+    await post({ userAgent: longAgent, country: 'USA', body: '{}' });
+    const { data: bot } = vi.mocked(prisma.jobViewEvent.create).mock.calls[0][0] as { data: { userAgent: string; country: string | null; isBot: boolean } };
+    expect(bot.isBot).toBe(true);
+    expect(bot.userAgent).toBe(longAgent.slice(0, 512));
+    expect(bot.country).toBeNull();
+
+    vi.mocked(prisma.jobViewEvent.create).mockClear();
+    await post({ userAgent: longAgent, country: 'US' });
+    const { data: person } = vi.mocked(prisma.jobViewEvent.create).mock.calls[0][0] as { data: Record<string, unknown> };
+    expect(person).toEqual({ jobId: 'job-1', isBot: false });
   });
 
   it('reports a failed write in the body without throwing', async () => {

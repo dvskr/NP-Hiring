@@ -21,9 +21,11 @@ import { edgeCountry, storedUserAgent } from '@/lib/people-counting';
  * client's word, so a script that forges it still counts (lib/bot-detection.ts
  * says what it does and does not stop).
  *
- * A row keeps the user agent (512 characters at most) and the edge's
- * two-letter country, to tell crawlers from people. No referrer, session id
- * or IP address.
+ * A person's row keeps the job id, the time and is_bot = false, nothing
+ * else: no user agent, country, referrer, session id or IP address, so the
+ * count still needs no consent. A bot's row also keeps the user agent (512
+ * characters at most) and the edge's two-letter country, the evidence for
+ * why it was not counted; a crawler's agent string is not a person's data.
  */
 export async function POST(
   request: NextRequest,
@@ -39,8 +41,6 @@ export async function POST(
 
   const userAgent = request.headers.get('user-agent');
   const verdict = classifyViewBeacon({ userAgent, body: await bodyText(request) });
-  const event = { jobId: id, userAgent: storedUserAgent(userAgent), country: edgeCountry(request.headers) };
-
   try {
     // Only a live listing gets a row or a count, by the same predicate the
     // page renders on.
@@ -49,7 +49,15 @@ export async function POST(
       if (!live) {
         return NextResponse.json({ success: false, reason: 'job_not_found' });
       }
-      await prisma.jobViewEvent.create({ data: { ...event, isBot: true, botReason: verdict.reason } });
+      await prisma.jobViewEvent.create({
+        data: {
+          jobId: id,
+          userAgent: storedUserAgent(userAgent),
+          country: edgeCountry(request.headers),
+          isBot: true,
+          botReason: verdict.reason,
+        },
+      });
       return NextResponse.json({ success: true, counted: false });
     }
 
@@ -60,7 +68,7 @@ export async function POST(
     if (count === 0) {
       return NextResponse.json({ success: false, reason: 'job_not_found' });
     }
-    await prisma.jobViewEvent.create({ data: { ...event, isBot: false } });
+    await prisma.jobViewEvent.create({ data: { jobId: id, isBot: false } });
     return NextResponse.json({ success: true, counted: true });
   } catch (error) {
     // Report the failure in the body, as track-apply does: the page never
