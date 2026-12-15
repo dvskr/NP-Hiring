@@ -104,6 +104,8 @@ const GUIDE_DIRS = [
 ];
 /** The four answer pages of 2026-12-07: each published and last changed that day. */
 const ANSWER_PAGE_DATES = { published: '2026-12-07', modified: '2026-12-07' } as const;
+/** The answer pages the top five refresh retitled: published 2026-12-07, last changed 2026-12-16. */
+const REFRESHED_ANSWER_PAGE_DATES = { published: '2026-12-07', modified: '2026-12-16' } as const;
 
 interface GuideCase {
     readonly name: string;
@@ -170,7 +172,7 @@ const CASES: readonly GuideCase[] = [
             '/salary-guide',
             '/jobs',
         ],
-        dates: ANSWER_PAGE_DATES,
+        dates: REFRESHED_ANSWER_PAGE_DATES,
         noteDays: [BLS_OEWS_READ_ON, ANSWER_FACTS_READ_ON],
     },
     {
@@ -219,8 +221,8 @@ const CASES: readonly GuideCase[] = [
     },
 ];
 
-/** The answer pages, for the checks only they carry. */
-const ANSWER_CASES = CASES.filter((item) => item.dates === ANSWER_PAGE_DATES);
+/** The answer pages, for the checks only they carry: the four published on 2026-12-07, refreshed or not. */
+const ANSWER_CASES = CASES.filter((item) => item.dates?.published === ANSWER_PAGE_DATES.published);
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -831,6 +833,17 @@ describe('np-vs-rn: the state pay table', () => {
         for (const question of [`Is an ${NP} higher than an RN?`, `What does an ${NP} do that an RN does not?`, 'Does the nurse compact cover nurse practitioners?']) {
             expect(questions).toContain(question);
         }
+    });
+
+    it('top five refresh (2026-12-16): the bare search "np" reads what NP stands for first', () => {
+        // Search Console shows this page for "np" alone, so the title spells
+        // the abbreviation out, and the description and the quick answer
+        // open with its meaning before the comparison.
+        const meaning = `${NP} stands for ${brand.niche.descriptor}`;
+        expect(NP_VS_RN.title.startsWith(`${NP} vs RN: `)).toBe(true);
+        expect(NP_VS_RN.title).toContain(`${brand.niche.long} vs Registered Nurse`);
+        expect(NP_VS_RN.description.startsWith(meaning)).toBe(true);
+        expect(NP_VS_RN.quickAnswer.startsWith(`${meaning}.`)).toBe(true);
     });
 });
 

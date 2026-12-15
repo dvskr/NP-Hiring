@@ -48,8 +48,12 @@ export const NP_VS_RN_PATH = '/resources/np-vs-rn';
 
 /** First publication: Article.datePublished. */
 export const PAGE_PUBLISHED = '2026-12-07';
-/** Last content change: Article.dateModified and the visible "Updated" date. Keep in step with lastmod.ts. */
-export const PAGE_MODIFIED = '2026-12-07';
+/**
+ * Last content change: Article.dateModified and the visible "Updated" date. Keep in step with lastmod.ts.
+ * 2026-12-16: the title, description and quick answer lead with what NP stands for, because Search Console
+ * shows the page for the bare search "np".
+ */
+export const PAGE_MODIFIED = '2026-12-16';
 
 const NP = brand.niche.short;
 const NP_TITLE = brand.niche.long;
@@ -77,10 +81,14 @@ const STATE_FILE_READ = formatGuideDate(BLS_OEWS_READ_ON);
 /** The day the RN state medians were re-read from the BLS API (the record is RN_STATE_API_CROSSCHECK). */
 const RN_API_READ = formatGuideDate(RN_STATE_API_CROSSCHECK.readOn);
 
+/**
+ * What the abbreviation means comes first: the page is shown for the bare search "np", so the first words under
+ * the H1 answer it before the comparison. Every fact here is in the sections and sources below.
+ */
 const QUICK_ANSWER =
-    `A registered nurse (RN) holds a state RN license after an approved nursing program and the NCLEX exam. A ${NP_PROSE} ` +
-    `(${NP}) is an RN who adds a graduate ${NP} program, national certification in a population focus and a state APRN ` +
-    `license, which lets ${NP}s diagnose, order tests and prescribe within state law.`;
+    `${NP} stands for ${NP_PROSE}. Every ${NP} is a registered nurse (RN) who has added a graduate ${NP} program, national ` +
+    `certification in a population focus and a state APRN license, so ${NP}s can diagnose, order tests and prescribe ` +
+    'within state law. An RN needs an approved nursing program, the NCLEX exam and a state RN license.';
 
 // ─── Pay by state: BLS OEWS state estimates, same release ───────────────────
 
@@ -553,10 +561,10 @@ export const NP_VS_RN: GuideContent = {
     path: NP_VS_RN_PATH,
     datePublished: PAGE_PUBLISHED,
     dateModified: PAGE_MODIFIED,
-    title: `${NP} vs RN: Education, License, Scope and Pay`,
+    title: `${NP} vs RN: ${NP_TITLE} vs Registered Nurse`,
     description:
-        `${NP_SENTENCE} vs registered nurse: how ${NP} and RN licenses, education, scope and exams compare, with BLS median ` +
-        'pay for both in every state.',
+        `${NP} stands for ${NP_PROSE}: a registered nurse with graduate ${NP} education, national certification and an APRN ` +
+        `license. See ${NP} vs RN scope and pay.`,
     keywords: [
         'np vs rn',
         'rn vs np',

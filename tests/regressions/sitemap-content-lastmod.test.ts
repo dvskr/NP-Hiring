@@ -344,11 +344,24 @@ const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/to
  * The UTC day of the answer pages: the four new guides, each printing the day
  * as its "Updated" date, and /resources, which gained three of their cards
  * and a link to the fourth under the licensure checker. Same rule: move the
- * constant and these entries together if they ship later.
+ * constant and these entries together if they ship later. NP vs RN and
+ * /resources left this group for the top five refresh (2026-12-16).
  */
 const ANSWER_PAGES_DAY = '2026-12-07';
-const ANSWER_PAGES_GUIDES = [NP_VS_RN, DNP_VS_NP, NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
-const ANSWER_PAGES: readonly string[] = ['/resources', ...ANSWER_PAGES_GUIDES.map((guide) => guide.path)];
+const ANSWER_PAGES_GUIDES = [DNP_VS_NP, NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
+const ANSWER_PAGES: readonly string[] = ANSWER_PAGES_GUIDES.map((guide) => guide.path);
+
+/**
+ * The UTC day of the top five refresh, the five pages Search Console showed
+ * most without a click: new titles, descriptions and quick answers. Each
+ * refreshed guide prints the day as its "Updated" date, and /resources names
+ * every guide by its title in its CollectionPage JSON-LD, so a retitled guide
+ * changes it too. Same rule: move the constant and these entries together if
+ * the refresh ships later.
+ */
+const TOP_FIVE_REFRESH_DAY = '2026-12-16';
+const TOP_FIVE_REFRESH_GUIDES = [NP_VS_RN] as const;
+const TOP_FIVE_REFRESH_PAGES: readonly string[] = ['/resources', ...TOP_FIVE_REFRESH_GUIDES.map((guide) => guide.path)];
 
 /**
  * The UTC day the email chains that were not worth sending were removed, and
@@ -562,7 +575,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES, TOP_FIVE_REFRESH_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -587,11 +600,14 @@ describe('lastmod helpers', () => {
             ...ANSWER_PAGES,
             ...EMAIL_CHAINS_PAGES,
             ...ANALYTICS_WORDING_PAGES,
+            ...TOP_FIVE_REFRESH_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = ANALYTICS_WORDING_PAGES.includes(pagePath)
+            const expected = TOP_FIVE_REFRESH_PAGES.includes(pagePath)
+                ? TOP_FIVE_REFRESH_DAY
+                : ANALYTICS_WORDING_PAGES.includes(pagePath)
                 ? ANALYTICS_WORDING_DAY
                 : EMAIL_CHAINS_PAGES.includes(pagePath)
                 ? EMAIL_CHAINS_DAY
@@ -662,13 +678,13 @@ describe('lastmod helpers', () => {
         }
     });
 
-    it('content release: /for-programs carries its ship day, and /resources the answer pages release, on both sides of the promo end', () => {
+    it('content release: /for-programs carries its ship day, and /resources the top five refresh, on both sides of the promo end', () => {
         // Both print post titles served from code (lib/blog.ts). The content
         // release added ten posts and retitled the two education guides, so
         // the article grids and the program guide card changed that day.
-        // /resources then gained the Complete Library card (2026-11-07), the two definition guide cards (2026-11-23)
-        // and the answer page cards and link (2026-12-07).
-        for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', ANSWER_PAGES_DAY]] as const) {
+        // /resources then gained the Complete Library card (2026-11-07), the two definition guide cards (2026-11-23),
+        // the answer page cards and link (2026-12-07), and its CollectionPage JSON-LD the refreshed guide titles (2026-12-16).
+        for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', TOP_FIVE_REFRESH_DAY]] as const) {
             expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(day);
             // Neither page's copy follows the promo clock (the guide card
             // prints no price), so the switch never dates it: the copy date
@@ -683,6 +699,14 @@ describe('lastmod helpers', () => {
     it('answer pages: each new guide carries the day it prints as its "Updated" date', () => {
         for (const guide of ANSWER_PAGES_GUIDES) {
             expect(guide.dateModified, guide.path).toBe(ANSWER_PAGES_DAY);
+            expect(PAGE_CONTENT_DATES[guide.path], guide.path).toBe(guide.dateModified);
+            expect(PROMO_SWITCH_PATHS.has(guide.path), guide.path).toBe(false);
+        }
+    });
+
+    it('top five refresh: each refreshed guide carries the day it prints as its "Updated" date', () => {
+        for (const guide of TOP_FIVE_REFRESH_GUIDES) {
+            expect(guide.dateModified, guide.path).toBe(TOP_FIVE_REFRESH_DAY);
             expect(PAGE_CONTENT_DATES[guide.path], guide.path).toBe(guide.dateModified);
             expect(PROMO_SWITCH_PATHS.has(guide.path), guide.path).toBe(false);
         }
@@ -1009,11 +1033,18 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         }
     });
 
-    it('content release: /for-programs is listed with its ship day and /resources with the answer pages release\'s, before and after the promo end', async () => {
+    it('top five refresh: each refreshed guide is listed with the refresh day', async () => {
+        const entries = await byUrl();
+        for (const guide of TOP_FIVE_REFRESH_GUIDES) {
+            expect(entries.get(`${BASE}${guide.path}`)?.lastModified, guide.path).toEqual(new Date(`${TOP_FIVE_REFRESH_DAY}T00:00:00.000Z`));
+        }
+    });
+
+    it('content release: /for-programs is listed with its ship day and /resources with the top five refresh\'s, before and after the promo end', async () => {
         for (const at of [PROMO_RUNNING, AFTER_SWITCH]) {
             vi.setSystemTime(at);
             const entries = await byUrl();
-            for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', ANSWER_PAGES_DAY]] as const) {
+            for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', TOP_FIVE_REFRESH_DAY]] as const) {
                 expect(entries.get(`${BASE}${pagePath}`)?.lastModified, pagePath).toEqual(new Date(`${day}T00:00:00.000Z`));
             }
         }
