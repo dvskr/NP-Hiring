@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { trackJobView, trackJobListView, buildJobItem, type JobItem } from '@/lib/analytics';
+import { HUMAN_VIEW_SIGNALS, viewBeaconFor, type ViewBeaconBody } from '@/lib/bot-detection';
 
 /**
  * The job fields a GA4 surface on this board can realistically supply.
@@ -107,25 +108,121 @@ export function buildTrackedJobItem(job: TrackedJob): JobItem {
  * Fire and forget. The job page is cached for a day, so the count is posted
  * from the browser rather than written during the render (2026-11-21).
  */
-function postJobView(jobId: string): void {
+function postJobView(jobId: string, beacon: ViewBeaconBody): void {
   try {
-    fetch(`/api/jobs/${encodeURIComponent(jobId)}/track-view`, { method: 'POST', keepalive: true }).catch(() => { });
+    fetch(`/api/jobs/${encodeURIComponent(jobId)}/track-view`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(beacon),
+    }).catch(() => { });
   } catch { }
+}
+
+/** What startJobViewBeacon needs from the browser. A test passes its own. */
+export interface ViewBeaconEnv {
+  /** Where the interactions are heard: the window. */
+  readonly target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+  /** The page is on screen (document.visibilityState is 'visible'). */
+  readonly isVisible: () => boolean;
+  /** Automation drives the browser (navigator.webdriver). */
+  readonly isAutomated: () => boolean;
+  /** The jobs this tab has already counted. */
+  readonly counted: { has(jobId: string): boolean; add(jobId: string): void };
+  readonly send: (jobId: string, beacon: ViewBeaconBody) => void;
+}
+
+/**
+ * How each interaction is heard. The input events in the capture phase, so
+ * a component that stops their propagation cannot hide them. scroll on the
+ * window itself only (it does not bubble from elements), so a list or a
+ * carousel scrolled by a script never reads as a person.
+ */
+const listenOptions = (type: string): AddEventListenerOptions => ({ capture: type !== 'scroll', passive: true });
+
+/**
+ * Sends the view beacon at the first interaction that shows a person on the
+ * page (lib/bot-detection.ts viewBeaconFor has the rules: once per job per
+ * tab, a page on screen, never under automation). Answers the cleanup that
+ * stops listening.
+ */
+export function startJobViewBeacon(jobId: string, env: ViewBeaconEnv): () => void {
+  const stop = () => {
+    for (const type of HUMAN_VIEW_SIGNALS) env.target.removeEventListener(type, onInteraction, listenOptions(type));
+  };
+  function onInteraction(event: Event) {
+    if (env.counted.has(jobId)) {
+      stop();
+      return;
+    }
+    const beacon = viewBeaconFor({
+      eventType: event.type,
+      visible: env.isVisible(),
+      webdriver: env.isAutomated(),
+      alreadySent: false,
+    });
+    // Null for a page not on screen: keep listening for the next one.
+    if (!beacon) return;
+    stop();
+    env.counted.add(jobId);
+    env.send(jobId, beacon);
+  }
+
+  if (env.isAutomated() || env.counted.has(jobId)) return () => { };
+  for (const type of HUMAN_VIEW_SIGNALS) env.target.addEventListener(type, onInteraction, listenOptions(type));
+  return stop;
+}
+
+const COUNTED_KEY_PREFIX = 'job-view-counted:';
+
+// Also kept in memory, for a browser that refuses sessionStorage: client
+// navigation between job pages then still counts each job once.
+const countedOnThisPage = new Set<string>();
+
+function readSession(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch { }
+}
+
+/** The browser behind startJobViewBeacon: sessionStorage is the tab's record. */
+function browserViewBeaconEnv(): ViewBeaconEnv {
+  return {
+    target: window,
+    isVisible: () => document.visibilityState === 'visible',
+    isAutomated: () => navigator.webdriver === true,
+    counted: {
+      has: (jobId) => countedOnThisPage.has(jobId) || readSession(COUNTED_KEY_PREFIX + jobId) !== null,
+      add: (jobId) => {
+        countedOnThisPage.add(jobId);
+        writeSession(COUNTED_KEY_PREFIX + jobId, '1');
+      },
+    },
+    send: postJobView,
+  };
 }
 
 /**
  * Fires `view_item` (GA4) when the job detail page mounts, and counts the
- * view for the employer's dashboard once per job id.
- * Drop this into any server-rendered job page — it's a zero-UI component.
+ * view for the employer's dashboard once the visitor scrolls, taps or types
+ * on the page: automated browsers run page scripts too, and were counted as
+ * people while the view was posted on mount (until 2026-12-16).
+ * Drop this into any server-rendered job page: it's a zero-UI component.
  */
 export function JobViewTracker({ job }: { job: TrackedJob }) {
   useEffect(() => {
     trackJobView(buildTrackedJobItem(job));
   }, [job]);
 
-  useEffect(() => {
-    postJobView(job.id);
-  }, [job.id]);
+  useEffect(() => startJobViewBeacon(job.id, browserViewBeaconEnv()), [job.id]);
 
   return null;
 }

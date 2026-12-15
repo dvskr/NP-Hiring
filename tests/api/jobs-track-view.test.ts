@@ -1,13 +1,17 @@
 /**
- * POST /api/jobs/[id]/track-view (2026-11-21): the job page's view count,
- * posted from the visitor's browser now that the page render (cached for a
- * day) no longer writes it. Counts live listings for real browsers only.
+ * POST /api/jobs/[id]/track-view: the job page's view count, posted from the
+ * visitor's browser (2026-11-21) once the visitor scrolls, taps or types on
+ * the page (2026-12-16). A view counts, in jobs.human_view_count and as a
+ * job_view_events row with is_bot false, only for a browser user agent that
+ * sends { human: true, via }. Anything else on a live listing is recorded
+ * with is_bot true and its reason, and counts nowhere. jobs.view_count is no
+ * longer written.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { prisma } from '@/lib/prisma';
 
 vi.mock('@/lib/prisma', () => ({
-  prisma: { job: { updateMany: vi.fn() }, jobViewEvent: { create: vi.fn() } },
+  prisma: { job: { updateMany: vi.fn(), findFirst: vi.fn() }, jobViewEvent: { create: vi.fn() } },
 }));
 vi.mock('@/lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/rate-limit', () => ({
@@ -15,65 +19,126 @@ vi.mock('@/lib/rate-limit', () => ({
   RATE_LIMITS: { telemetry: { limit: 60, windowSeconds: 60 } },
 }));
 
-const BROWSER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36';
+const BROWSER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+/** One of the automated browsers of 2026-12-15: an ordinary user agent, no people signal. */
+const AUTOMATED_CHROME = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36';
+const GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)';
+const PERSON_BODY = JSON.stringify({ human: true, via: 'scroll' });
 
-function req(userAgent: string | null = BROWSER): Request {
-  const headers: Record<string, string> = userAgent ? { 'user-agent': userAgent } : {};
-  return new Request('https://example.com/api/jobs/job-1/track-view', { method: 'POST', headers });
+interface Sent {
+  userAgent?: string | null;
+  body?: string | null;
+  country?: string;
+}
+
+function req({ userAgent = BROWSER, body = PERSON_BODY, country = 'us' }: Sent = {}): Request {
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (userAgent) headers['user-agent'] = userAgent;
+  if (country) headers['x-vercel-ip-country'] = country;
+  return new Request('https://example.com/api/jobs/job-1/track-view', {
+    method: 'POST',
+    headers,
+    ...(body === null ? {} : { body }),
+  });
 }
 const params = () => Promise.resolve({ id: 'job-1' });
 
-beforeEach(() => vi.clearAllMocks());
+async function post(sent?: Sent) {
+  const { POST } = await import('@/app/api/jobs/[id]/track-view/route');
+  return POST(req(sent) as never, { params: params() } as never);
+}
 
-describe('POST /api/jobs/[id]/track-view', () => {
-  it('counts a browser view of a live listing, job id only', async () => {
-    vi.mocked(prisma.job.updateMany).mockResolvedValue({ count: 1 } as never);
-    vi.mocked(prisma.jobViewEvent.create).mockResolvedValue({} as never);
-    const { POST } = await import('@/app/api/jobs/[id]/track-view/route');
-    const res = await POST(req() as never, { params: params() } as never);
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(prisma.job.updateMany).mockResolvedValue({ count: 1 } as never);
+  vi.mocked(prisma.job.findFirst).mockResolvedValue({ id: 'job-1' } as never);
+  vi.mocked(prisma.jobViewEvent.create).mockResolvedValue({} as never);
+});
+
+describe('POST /api/jobs/[id]/track-view, a person', () => {
+  it('counts the view in human_view_count only, for a live listing, and records it as a person', async () => {
+    const res = await post();
+
     expect(await res.json()).toEqual({ success: true, counted: true });
+    expect(prisma.job.updateMany).toHaveBeenCalledTimes(1);
     expect(prisma.job.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ id: 'job-1', isPublished: true }),
-        data: { viewCount: { increment: 1 } },
+        data: { humanViewCount: { increment: 1 } },
       }),
     );
-    expect(prisma.jobViewEvent.create).toHaveBeenCalledWith({ data: { jobId: 'job-1' } });
+    expect(prisma.jobViewEvent.create).toHaveBeenCalledWith({
+      data: { jobId: 'job-1', userAgent: BROWSER, country: 'US', isBot: false },
+    });
   });
 
-  it('ignores crawlers and requests without a user agent', async () => {
-    const { POST } = await import('@/app/api/jobs/[id]/track-view/route');
-    for (const ua of ['Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)', null]) {
-      const res = await POST(req(ua) as never, { params: params() } as never);
-      expect(await res.json()).toEqual({ success: true, counted: false });
+  it('accepts every interaction the page reports', async () => {
+    for (const via of ['scroll', 'wheel', 'pointerdown', 'touchstart', 'keydown']) {
+      const res = await post({ body: JSON.stringify({ human: true, via }) });
+      expect(await res.json()).toEqual({ success: true, counted: true });
     }
-    expect(prisma.job.updateMany).not.toHaveBeenCalled();
-    expect(prisma.jobViewEvent.create).not.toHaveBeenCalled();
+    expect(prisma.job.updateMany).toHaveBeenCalledTimes(5);
   });
 
   it('records no event for a job that is not a live listing', async () => {
     vi.mocked(prisma.job.updateMany).mockResolvedValue({ count: 0 } as never);
-    const { POST } = await import('@/app/api/jobs/[id]/track-view/route');
-    const res = await POST(req() as never, { params: params() } as never);
+    const res = await post();
     expect(await res.json()).toEqual({ success: false, reason: 'job_not_found' });
     expect(prisma.jobViewEvent.create).not.toHaveBeenCalled();
   });
 
+  it('keeps 512 characters of the user agent and only a two-letter country', async () => {
+    const longAgent = `${BROWSER} ${'x'.repeat(600)}`;
+    await post({ userAgent: longAgent, country: 'USA' });
+    const { data } = vi.mocked(prisma.jobViewEvent.create).mock.calls[0][0] as { data: { userAgent: string; country: string | null } };
+    expect(data.userAgent).toBe(longAgent.slice(0, 512));
+    expect(data.country).toBeNull();
+  });
+
   it('reports a failed write in the body without throwing', async () => {
     vi.mocked(prisma.job.updateMany).mockRejectedValue(new Error('timeout exceeded when trying to connect'));
-    const { POST } = await import('@/app/api/jobs/[id]/track-view/route');
-    const res = await POST(req() as never, { params: params() } as never);
+    const res = await post();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: false, reason: 'persist_failed' });
   });
 });
 
-describe('isBotUserAgent', () => {
-  it('passes real browsers (every one starts with "Mozilla/5.0") and catches Moz by name', async () => {
-    const { isBotUserAgent } = await import('@/lib/bot-user-agent');
-    expect(isBotUserAgent(BROWSER)).toBe(false);
-    expect(isBotUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1')).toBe(false);
-    expect(isBotUserAgent('Mozilla/5.0 (compatible; DotBot/1.2; +https://opensiteexplorer.org/dotbot)')).toBe(true);
-    expect(isBotUserAgent('rogerbot/1.2 (https://moz.com/help/guides/moz-procedures/what-is-rogerbot)')).toBe(true);
+describe('POST /api/jobs/[id]/track-view, not a person', () => {
+  it.each([
+    ['a known bot user agent, whatever its body says', { userAgent: GPTBOT }, 'user-agent'],
+    ['no user agent', { userAgent: null }, 'user-agent'],
+    ['no people signal (an automated browser, or a page script from before the release)', { userAgent: AUTOMATED_CHROME, body: null }, 'no-human-signal'],
+    ['a body without human: true', { body: JSON.stringify({ via: 'scroll' }) }, 'no-human-signal'],
+    ['an interaction the page never reports', { body: JSON.stringify({ human: true, via: 'load' }) }, 'no-human-signal'],
+    ['a body that reports automation', { body: JSON.stringify({ human: true, via: 'scroll', webdriver: true }) }, 'webdriver'],
+  ] as const)('records %s as a bot and counts nothing', async (_name, sent, reason) => {
+    const res = await post(sent);
+
+    expect(await res.json()).toEqual({ success: true, counted: false });
+    expect(prisma.job.updateMany).not.toHaveBeenCalled();
+    expect(prisma.jobViewEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ jobId: 'job-1', isBot: true, botReason: reason, country: 'US' }),
+    });
+  });
+
+  it('checks the listing is live before recording a bot, by the same predicate', async () => {
+    await post({ userAgent: GPTBOT });
+    expect(prisma.job.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ id: 'job-1', isPublished: true }) }),
+    );
+  });
+
+  it('records nothing for a bot on a job that is not a live listing', async () => {
+    vi.mocked(prisma.job.findFirst).mockResolvedValue(null as never);
+    const res = await post({ userAgent: GPTBOT });
+    expect(await res.json()).toEqual({ success: false, reason: 'job_not_found' });
+    expect(prisma.jobViewEvent.create).not.toHaveBeenCalled();
+  });
+
+  it('never writes the retired view_count', async () => {
+    await post();
+    await post({ userAgent: GPTBOT });
+    const written = vi.mocked(prisma.job.updateMany).mock.calls.map(([args]) => Object.keys((args as { data: object }).data));
+    expect(written).toEqual([['humanViewCount']]);
   });
 });
