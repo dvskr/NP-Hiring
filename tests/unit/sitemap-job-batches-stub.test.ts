@@ -156,8 +156,14 @@ describe('/api/sitemaps/jobs/[batch] (GFJ-04)', () => {
             if (args.select?.description) throw new Error('db blip');
             return [REAL, STUBBED];
         }) as never);
-        await expect(jobsSitemapGET(new Request('http://localhost/api/sitemaps/jobs/0'), {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        // Since 2026-12-16 the failure answers 503 "retry later" (no-store)
+        // instead of escaping as an unhandled 500; either way no URL is listed.
+        const res = await jobsSitemapGET(new Request('http://localhost/api/sitemaps/jobs/0'), {
             params: Promise.resolve({ batch: '0' }),
-        })).rejects.toThrow('db blip');
+        });
+        expect(res.status).toBe(503);
+        expect(res.headers.get('cache-control')).toBe('no-store');
+        expect(await res.text()).not.toContain(STUBBED.slug);
     });
 });

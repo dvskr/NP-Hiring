@@ -94,6 +94,47 @@ export async function readJobSitemapBatch(where: Prisma.JobWhereInput, batchInde
 }
 
 /**
+ * The new-jobs sitemap (/api/sitemaps/jobs-new): the postings this board
+ * first listed in the last NEW_JOBS_WINDOW_HOURS, newest first.
+ *
+ * Why it exists (2026-12-16): a job posting here lives days to weeks, and
+ * Google was finding most new ones too late. In one day of the request log
+ * Googlebot fetched 196 job pages, 132 of them already closed (410) and only
+ * 64 live, while the main job batch lists every live job in quality order,
+ * where a new posting is one URL among thousands. A small file of only the
+ * newest postings, whose index lastmod moves with every ingest, is the
+ * cheapest way to point the crawler at them first. The same URLs stay in
+ * their batch as well: a URL may sit in more than one sitemap.
+ */
+export const NEW_JOBS_WINDOW_HOURS = 72;
+
+/** Most URLs the new-jobs sitemap lists (far above a normal three days). */
+export const NEW_JOBS_SITEMAP_LIMIT = 5000;
+
+/** `where`, narrowed to the jobs first listed inside the new-jobs window. */
+export function newJobsWhere(where: Prisma.JobWhereInput, now: Date = new Date()): Prisma.JobWhereInput {
+  const since = new Date(now.getTime() - NEW_JOBS_WINDOW_HOURS * 60 * 60 * 1000);
+  return { AND: [where, { createdAt: { gte: since } }] };
+}
+
+/**
+ * The URLs the new-jobs sitemap lists: the jobs `where` selects that were
+ * first listed inside the window, newest first, minus the stub-description
+ * jobs the batches also leave out (GFJ-04). Allowed to throw.
+ */
+export async function readNewJobsSitemap(where: Prisma.JobWhereInput, now: Date = new Date()): Promise<JobSitemapRow[]> {
+  const rows: JobSitemapRow[] = await prisma.job.findMany({
+    where: newJobsWhere(where, now),
+    select: JOB_SITEMAP_ROW_SELECT,
+    orderBy: [{ createdAt: 'desc' }],
+    take: NEW_JOBS_SITEMAP_LIMIT,
+  });
+  const list = Array.isArray(rows) ? rows : [];
+  const stubs = await findStubJobIds(list.map((row) => row.id));
+  return stubs.size > 0 ? list.filter((row) => !stubs.has(row.id)) : list;
+}
+
+/**
  * The lastmod of each job batch: the newest content date among the jobs the
  * batch actually lists (readJobSitemapBatch, so a stub it leaves out can
  * never date it). Null for a batch with no dated row. Allowed to throw.

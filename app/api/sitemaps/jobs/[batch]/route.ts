@@ -54,17 +54,33 @@ export async function GET(
     // Published, not expired, and not a repeated dead link (S6).
     const activeJobWhere = activeIndexableJobWhere();
 
-    // Cheap count first to validate batch index without paying the full findMany.
-    const totalJobs = await prisma.job.count({ where: activeJobWhere });
-    const totalBatches = Math.max(1, Math.ceil(totalJobs / JOB_BATCH_SIZE));
+    // A failed database read used to escape as an unhandled 500 for the whole
+    // job sitemap. It now answers 503 with Retry-After and no-store: Google
+    // treats it as "try again later", and no cache keeps the failure.
+    let jobs: JobSitemapRow[];
+    try {
+        // Cheap count first to validate batch index without paying the full findMany.
+        const totalJobs = await prisma.job.count({ where: activeJobWhere });
+        const totalBatches = Math.max(1, Math.ceil(totalJobs / JOB_BATCH_SIZE));
 
-    if (batchIndex >= totalBatches) {
-        return NextResponse.json({ error: 'Invalid batch index' }, { status: 404 });
+        if (batchIndex >= totalBatches) {
+            return NextResponse.json({ error: 'Invalid batch index' }, { status: 404 });
+        }
+
+        // The batch's slice of the ordered pool, minus stub-description jobs
+        // (GFJ-04), the rows the index also dates this batch from.
+        jobs = await readJobSitemapBatch(activeJobWhere, batchIndex);
+    } catch (error) {
+        console.error('[sitemaps/jobs] database read failed; answering 503:', error);
+        return new NextResponse('Sitemap temporarily unavailable. Please retry.', {
+            status: 503,
+            headers: {
+                'Content-Type': 'text/plain',
+                'Retry-After': '300',
+                'Cache-Control': 'no-store',
+            },
+        });
     }
-
-    // The batch's slice of the ordered pool, minus stub-description jobs
-    // (GFJ-04), the rows the index also dates this batch from.
-    const jobs: JobSitemapRow[] = await readJobSitemapBatch(activeJobWhere, batchIndex);
 
     // CS-02 / TECH-04 / GFJ-10: lastmod is when the posting's published
     // content last changed (Job.contentChangedAt; createdAt for a row the
