@@ -100,6 +100,14 @@ export function jobViewsNote(since: string = HUMAN_VIEWS_SINCE): string {
     return viewsMeaning('Job Views', since);
 }
 
+/**
+ * The same, for employers: under the views figures of the dashboard and the
+ * analytics page, and in the emails that report views.
+ */
+export function employerViewsNote(since: string = HUMAN_VIEWS_SINCE): string {
+    return viewsMeaning('Views', since);
+}
+
 /** The Search Console line beside it. */
 export function googleClicksLine(google: GoogleClicks): string {
     const span = `${dayLabel(google.from, false)} to ${dayLabel(google.to, false)}`;

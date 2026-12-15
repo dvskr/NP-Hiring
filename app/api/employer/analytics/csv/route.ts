@@ -41,7 +41,8 @@ export async function GET() {
                 select: {
                     id: true,
                     title: true,
-                    viewCount: true,
+                    // People's views only (lib/people-counting.ts).
+                    humanViewCount: true,
                     applyClickCount: true,
                     isFeatured: true,
                     createdAt: true,
@@ -57,7 +58,7 @@ export async function GET() {
     const headers = ['Job Title', 'Job ID', 'Status', 'Featured', 'Views', 'Apply Clicks', 'CTR (%)', 'Posted Date', 'Expires Date'];
     const rows = employerJobs.map(ej => {
         const j = ej.job;
-        const views = j.viewCount || 0;
+        const views = j.humanViewCount || 0;
         const clicks = j.applyClickCount || 0;
         const ctr = views > 0 ? ((clicks / views) * 100).toFixed(1) : '0.0';
         const status = j.isPublished && (!j.expiresAt || new Date(j.expiresAt) > new Date()) ? 'Active' : 'Expired';

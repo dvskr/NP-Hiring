@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Eye, MousePointerClick, TrendingUp, BarChart3, Award, ArrowUp, ArrowDown, Minus, DollarSign, Lightbulb, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
 
 interface JobStat {
     id: string;
@@ -125,7 +126,7 @@ export default function AnalyticsTab() {
     return (
         <div>
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-3">
                 <div
                     className="rounded-xl p-5"
                     style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
@@ -177,6 +178,10 @@ export default function AnalyticsTab() {
                     </p>
                 </div>
             </div>
+            {/* What Total Views counts (lib/admin/job-views-context.ts). */}
+            <p className="text-xs leading-relaxed mb-8" style={{ color: 'var(--text-secondary)' }}>
+                {employerViewsNote()}
+            </p>
 
             {/* Simple Bar Chart — Apply Clicks over time */}
             <div

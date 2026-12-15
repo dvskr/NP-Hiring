@@ -31,6 +31,7 @@ import { config } from '@/lib/config';
 import { NEW_POST_CHARGE_SELECT } from '@/lib/pricing';
 import { LADDER_PRICES } from '@/lib/pricing-copy';
 import { rowStructureFaults } from '../helpers/email-html';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
 
 const sendExpiryWarningEmail = vi.fn();
 const sendAndLog = vi.fn();
@@ -86,7 +87,9 @@ function row(id: string, opts: RowOpts) {
         id,
         title: `Role ${id}`,
         expiresAt: new Date(Date.now() + opts.expiresInDays * DAY_MS),
-        viewCount: 10,
+        // The retired count, crawlers included: no email may show it.
+        viewCount: 999,
+        humanViewCount: 10,
         applyClickCount: 2,
         employerJobs: {
             id: `ej-${id}`,
@@ -523,5 +526,32 @@ describe('an unreadable paid-posting flag fails closed', () => {
         expect(body.warningsSent).toBe(1);
         expect(warningOptionsFor('a')).toMatchObject({ renewalPurchasable: false });
         expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('renewal offers withheld'), expect.any(Error));
+    });
+});
+
+describe("the views both emails report are people's views (2026-12-16)", () => {
+    it("hands the pre-expiry warning the job's human_view_count, never the retired view_count", async () => {
+        vi.setSystemTime(DURING_PROMO);
+        getPaidPostingStatus.mockReturnValue({ enabled: false, stripeConfigured: false, available: false });
+        seed([row('a', { status: 'promo', expiresInDays: 4 })]);
+
+        await runCron();
+
+        const call = sendExpiryWarningEmail.mock.calls.find((c) => c[1] === 'Role a');
+        expect(call?.[3]).toBe(10);
+    });
+
+    it('the post-expiry email reports them and says what they count, inside the content table', async () => {
+        vi.setSystemTime(DURING_PROMO);
+        getPaidPostingStatus.mockReturnValue({ enabled: false, stripeConfigured: false, available: false });
+        seed([], [row('gone', { status: 'promo', expiresInDays: -1 })]);
+
+        await runCron();
+
+        const html = postExpiryHtml('gone');
+        expect(html).toContain('it collected <strong>10</strong> views');
+        expect(html).not.toContain('<strong>999</strong>');
+        expect(html).toContain(employerViewsNote());
+        expect(rowStructureFaults(html)).toEqual([]);
     });
 });

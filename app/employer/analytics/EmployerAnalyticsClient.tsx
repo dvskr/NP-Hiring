@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Loader2, Download, BarChart3, Eye, ExternalLink } from 'lucide-react';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
 
 interface JobSummary {
   id: string;
@@ -144,7 +145,7 @@ export default function EmployerAnalyticsClient() {
 
       {!loading && !error && data && (
         <>
-          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: 18 }}>
+          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: 8 }}>
             <div style={statTile}>
               <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>Total views</span>
               <span style={{ fontSize: 28, fontWeight: 700, color: '#1A2E35' }}>{data.summary.totalViews.toLocaleString()}</span>
@@ -158,6 +159,8 @@ export default function EmployerAnalyticsClient() {
               <span style={{ fontSize: 28, fontWeight: 700, color: '#9D174D' }}>{data.summary.ctr}%</span>
             </div>
           </div>
+          {/* What Total views counts (lib/admin/job-views-context.ts). */}
+          <p style={{ fontSize: 12, color: '#6B7F8A', margin: '0 0 18px', lineHeight: 1.5 }}>{employerViewsNote()}</p>
 
           {data.upgradeHint && (
             <div style={{ ...card, background: '#FFFBEB', borderColor: '#FCD34D', marginBottom: 18 }}>

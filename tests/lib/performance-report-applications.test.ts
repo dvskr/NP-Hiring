@@ -20,6 +20,7 @@ vi.mock('resend', () => ({
 }));
 
 import { prisma } from '@/lib/prisma';
+import { rowStructureFaults } from '../helpers/email-html';
 
 const TO = 'reader@northfield.example';
 const LEAD_TOKEN = 'lead-unsub-token-report';
@@ -105,5 +106,21 @@ describe('the hiring report with applications', () => {
 
     expect(lastSent().subject).toMatch(/^[A-Za-z]/);
     expect(lastSent().subject).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});
+
+describe("the hiring report's views are people's views", () => {
+  it('says what its Views figure counts, right under the figures, inside the content table', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    const { employerViewsNote } = await import('@/lib/admin/job-views-context');
+    await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(120, 9, 0)], 'Monthly');
+    const { html } = lastSent();
+
+    const note = employerViewsNote();
+    expect(note).toMatch(/^Views count people who scrolled, tapped or typed on a job page, since [A-Z][a-z]{2} \d{1,2}, \d{4}\. Earlier views, which mixed in crawlers, are kept and not shown\.$/);
+    expect(html).toContain(note);
+    expect(html.indexOf(note)).toBeGreaterThan(html.indexOf('Apply Clicks'));
+    expect(html.indexOf(note)).toBeLessThan(html.indexOf('View Full Report'));
+    expect(rowStructureFaults(html)).toEqual([]);
   });
 });

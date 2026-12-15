@@ -161,7 +161,7 @@ const SITES: readonly Site[] = [
             vi.mocked(prisma.employerJob.findMany).mockImplementation((async (args: { where: Where }) =>
                 args.where.OR
                     ? []
-                    : [{ job: { viewCount: 3, applyClickCount: 1, isFeatured: false, createdAt: new Date(), normalizedMinSalary: null, normalizedMaxSalary: null, displaySalary: null } }]
+                    : [{ job: { humanViewCount: 3, applyClickCount: 1, isFeatured: false, createdAt: new Date(), normalizedMinSalary: null, normalizedMaxSalary: null, displaySalary: null } }]
             ) as never);
             return benchmarks();
         },
