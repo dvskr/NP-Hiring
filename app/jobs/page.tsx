@@ -172,7 +172,11 @@ export async function generateMetadata({ searchParams }: JobsPageProps): Promise
     : `${baseTitle}: ${jobCountDisplay} Openings`;
   let title = countedTitle !== null && countedTitle.length <= TITLE_PAGE_PART_MAX ? countedTitle : baseTitle;
   // SEO Fix #7: the default description stays within the SERP cap.
-  let description = `Search ${countLead}${brand.niche.descriptor} (${brand.niche.short}) jobs by state, specialty, salary and schedule: remote, telehealth, travel, locum and per diem. Updated daily.`;
+  // Top five refresh (2026-12-16): it answers the near me searches the page
+  // is shown for ("np jobs near me", "fnp jobs near me", "part time nurse
+  // practitioner jobs near me") with the roles a reader filters by. The title
+  // above already leads with the largest of them, so it is unchanged.
+  let description = `Search ${countLead}${brand.niche.descriptor} (${brand.niche.short}) jobs near you: FNP, part time, remote, telehealth and per diem roles by state and specialty. Updated daily.`;
 
   // Customize based on active filters
   const titleParts: string[] = [];
