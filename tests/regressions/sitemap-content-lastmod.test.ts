@@ -344,11 +344,11 @@ const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/to
  * The UTC day of the answer pages: the four new guides, each printing the day
  * as its "Updated" date, and /resources, which gained three of their cards
  * and a link to the fourth under the licensure checker. Same rule: move the
- * constant and these entries together if they ship later. NP vs RN and
- * /resources left this group for the top five refresh (2026-12-16).
+ * constant and these entries together if they ship later. NP vs RN, DNP vs
+ * NP and /resources left this group for the top five refresh (2026-12-16).
  */
 const ANSWER_PAGES_DAY = '2026-12-07';
-const ANSWER_PAGES_GUIDES = [DNP_VS_NP, NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
+const ANSWER_PAGES_GUIDES = [NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
 const ANSWER_PAGES: readonly string[] = ANSWER_PAGES_GUIDES.map((guide) => guide.path);
 
 /**
@@ -360,7 +360,7 @@ const ANSWER_PAGES: readonly string[] = ANSWER_PAGES_GUIDES.map((guide) => guide
  * the refresh ships later.
  */
 const TOP_FIVE_REFRESH_DAY = '2026-12-16';
-const TOP_FIVE_REFRESH_GUIDES = [NP_VS_RN] as const;
+const TOP_FIVE_REFRESH_GUIDES = [NP_VS_RN, DNP_VS_NP] as const;
 const TOP_FIVE_REFRESH_PAGES: readonly string[] = ['/resources', ...TOP_FIVE_REFRESH_GUIDES.map((guide) => guide.path)];
 
 /**

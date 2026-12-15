@@ -187,7 +187,7 @@ const CASES: readonly GuideCase[] = [
             '/resources/fpa-guide',
             '/salary-guide',
         ],
-        dates: ANSWER_PAGE_DATES,
+        dates: REFRESHED_ANSWER_PAGE_DATES,
         noteDays: [ANSWER_FACTS_READ_ON],
     },
     {
@@ -862,6 +862,19 @@ describe('dnp-vs-np: pay by occupation, never by degree', () => {
         const faq = DNP_VS_NP.faqs.find((item) => item.question === 'How much does a DNP make?');
         expect(plainText(faq?.answer ?? [])).toMatch(/^BLS does not publish pay by degree\. /);
         expect(DNP_VS_NP.quickAnswer).toContain('no BLS figure isolates DNP salary');
+    });
+
+    it('top five refresh (2026-12-16): says what a DNP is first, and names no pay figure but the NP median', () => {
+        // The searches are "dnp", "what is a dnp" and "dnp salary": the title
+        // asks the first, the quick answer and description define the degree
+        // first, and the one median they print is the NP median, which BLS
+        // reports for the role whatever the degree.
+        expect(DNP_VS_NP.title.startsWith('What Is a DNP? ')).toBe(true);
+        for (const text of [DNP_VS_NP.quickAnswer, DNP_VS_NP.description]) {
+            expect(text.startsWith('A DNP (Doctor of Nursing Practice) is a nursing doctorate')).toBe(true);
+            expect(new Set(text.match(/\$[\d,]+/g) ?? [])).toEqual(new Set([STAT_SOURCES.npMedianWageBls.formatted]));
+            expect(text).toContain(monthYear(STAT_SOURCES.npMedianWageBls.asOf));
+        }
     });
 
     it('rests on no source that refused automated reads on the read date', () => {

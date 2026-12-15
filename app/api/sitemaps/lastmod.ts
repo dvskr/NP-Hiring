@@ -217,7 +217,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-07 (answer pages): the NP vs RN, DNP vs NP and NP certification
   // renewal cards and the NP license by state link under the checker.
   // 2026-12-16 (top five refresh): the CollectionPage JSON-LD names each
-  // guide by its title, and the NP vs RN title changed.
+  // guide by its title, and the NP vs RN and DNP vs NP titles changed.
   '/resources': '2026-12-16',
   // 2026-11-07 (guides store): a First-Year NP Playbook card. The page prints
   // this day as its "Last Updated" date and Article dateModified
@@ -242,7 +242,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-16 (top five refresh): the title, description and quick answer
   // lead with what NP stands for.
   '/resources/np-vs-rn': '2026-12-16',
-  '/resources/dnp-vs-np': '2026-12-07',
+  // 2026-12-16 (top five refresh): the title, description and quick answer
+  // lead with what a DNP is and what BLS reports about pay.
+  '/resources/dnp-vs-np': '2026-12-16',
   '/resources/np-license-by-state': '2026-12-07',
   '/resources/np-certification-renewal': '2026-12-07',
   // 2026-12-04 (rank #1 build B13): new. PAGE_MODIFIED in its content.ts.

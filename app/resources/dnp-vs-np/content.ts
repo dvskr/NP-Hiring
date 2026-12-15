@@ -34,8 +34,12 @@ export const DNP_VS_NP_PATH = '/resources/dnp-vs-np';
 
 /** First publication: Article.datePublished. */
 export const PAGE_PUBLISHED = '2026-12-07';
-/** Last content change: Article.dateModified and the visible "Updated" date. Keep in step with lastmod.ts. */
-export const PAGE_MODIFIED = '2026-12-07';
+/**
+ * Last content change: Article.dateModified and the visible "Updated" date. Keep in step with lastmod.ts.
+ * 2026-12-16: the title, description and quick answer lead with what a DNP is and what BLS reports about pay,
+ * the two things the page's searches ("dnp", "what is a dnp", "dnp salary") ask.
+ */
+export const PAGE_MODIFIED = '2026-12-16';
 
 const NP = brand.niche.short;
 const NP_TITLE = brand.niche.long;
@@ -49,13 +53,14 @@ const CRNA_MEDIAN = APRN_ROLE_MEDIANS.nurseAnesthetists.formatted;
 const CNM_MEDIAN = APRN_ROLE_MEDIANS.nurseMidwives.formatted;
 const LAST_CHECKED = formatGuideDate(ANSWER_FACTS_READ_ON);
 
-/** The degree types both family NP boards accept: master's, post-graduate certificate, DNP. */
-const DEGREE_TYPES = 'three';
-
+/**
+ * What a DNP is comes first, then the license, then pay: the median it names is the NP median from
+ * lib/stats-sources.ts, for every NP whatever the degree, never a DNP figure.
+ */
 const QUICK_ANSWER =
-    `${NP} (${NP_PROSE}) is a licensed role, and DNP (Doctor of Nursing Practice) is a degree. You can become an ${NP} ` +
-    `with a master's, a post-graduate certificate or a DNP: both family ${NP} boards accept all ${DEGREE_TYPES}, and the ` +
-    'state license is the same. BLS reports pay by occupation, not degree, so no BLS figure isolates DNP salary.';
+    `A DNP (Doctor of Nursing Practice) is a nursing doctorate; ${NP} is a licensed role. Both family ${NP} boards accept ` +
+    "a master's, a post-graduate certificate or a DNP, and the state license is the same. BLS reports pay by " +
+    `occupation, not degree, so no BLS figure isolates DNP salary; the ${NP} median was ${NP_MEDIAN} in ${PAY_VINTAGE}.`;
 
 // ─── Sections ────────────────────────────────────────────────────────────────
 
@@ -326,7 +331,6 @@ const SOURCES: readonly SourceLink[] = [
 const FIGURES: readonly VerifiedFigure[] = [
     { text: CNM_MEDIAN, claim: `nurse midwife national median annual wage, ${PAY_VINTAGE}`, sourceUrl: APRN_ROLE_MEDIANS.nurseMidwives.sourceUrl },
     { text: CRNA_MEDIAN, claim: `nurse anesthetist national median annual wage, ${PAY_VINTAGE}`, sourceUrl: APRN_ROLE_MEDIANS.nurseAnesthetists.sourceUrl },
-    { text: DEGREE_TYPES, claim: "degree types both family NP boards accept (master's, post-graduate certificate, DNP)", sourceUrl: PRIMARY_SOURCES.anccFnp.url },
     { text: 'four', claim: 'APRN roles in the Consensus Model', sourceUrl: PRIMARY_SOURCES.consensusModel.url },
     { text: 'three', claim: 'APRN occupations whose medians the salary section prints', sourceUrl: PRIMARY_SOURCES.blsOohNp.url },
     { text: '500', claim: 'minimum faculty-supervised clinical hours for the ANCC family exam', sourceUrl: PRIMARY_SOURCES.anccFnp.url },
@@ -344,10 +348,10 @@ export const DNP_VS_NP: GuideContent = {
     path: DNP_VS_NP_PATH,
     datePublished: PAGE_PUBLISHED,
     dateModified: PAGE_MODIFIED,
-    title: `DNP vs ${NP}: Degree, License and Salary Compared`,
+    title: `What Is a DNP? DNP vs ${NP} Degree, Role and Salary`,
     description:
-        `DNP vs ${NP}: the DNP is a degree and ${NP} a licensed role. How MSN and DNP compare for certification and ` +
-        'licensure, and what BLS reports about DNP salary.',
+        `A DNP (Doctor of Nursing Practice) is a nursing doctorate and ${NP} a licensed role. BLS reports pay by ` +
+        `occupation, not degree: ${NP} median ${NP_MEDIAN} (${PAY_VINTAGE}).`,
     keywords: ['dnp vs np', 'dnp salary', 'msn vs dnp', 'dnp vs msn', 'do you need a dnp to be a nurse practitioner', 'is a dnp a doctor'],
     h1: `DNP vs ${NP}: Doctor of Nursing Practice vs ${NP_TITLE}`,
     crumb: `DNP vs ${NP}`,
