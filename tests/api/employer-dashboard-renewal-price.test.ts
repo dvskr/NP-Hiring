@@ -58,7 +58,7 @@ function record({ id, paymentStatus, pricingTier, bought = false, withoutCharges
             title: `Role ${id}`,
             isPublished: true,
             isFeatured: true,
-            viewCount: 4,
+            humanViewCount: 4,
             applyClickCount: 1,
             createdAt: new Date('2026-10-01T00:00:00.000Z'),
             expiresAt: new Date('2026-12-01T00:00:00.000Z'),

@@ -9,9 +9,10 @@ import {
   emailShellV2, headerBlockV2,
   primaryButtonV2, spacerV2, closeContentV2,
   unsubscribeFooterV2, contactFooterV2, bodyRowV2,
-  sectionLabelV2, infoCardV2,
+  sectionLabelV2, infoCardV2, mutedTextV2,
   V2, SANS as SANS_V2, SERIF as SERIF_V2,
 } from '@/lib/email-templates-v2';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
 // Every subject and body line that names a job prints the title as a reader
 // sees it (no feed breadcrumb, no separator dash); slugs, logs and the send
 // log keep the stored title.
@@ -83,6 +84,15 @@ function employerStatsRowV2(views: number, applyClicks: number, applications: nu
   return `<tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${blocks
     .map(([value, label]) => statBlockV2(value, label, width))
     .join('<td width="8"></td>')}</tr></table></td></tr>`;
+}
+
+/**
+ * Under a posting's figures: what Views count, people who scrolled, tapped or
+ * typed on a job page, since people-only counting began
+ * (lib/admin/job-views-context.ts has the words and the date).
+ */
+function viewsNoteRowV2(): string {
+  return `<tr><td class="content-pad" style="padding:0 40px;text-align:center;">${mutedTextV2(employerViewsNote())}</td></tr>`;
 }
 const SALARY_GUIDE_URL = process.env.SALARY_GUIDE_URL || brand.assets.salaryGuidePdf;
 
@@ -946,7 +956,8 @@ export async function sendExpiryWarningEmail(
   email: string,
   jobTitle: string,
   expiresAt: Date,
-  viewCount: number,
+  /** People's views (jobs.human_view_count). */
+  humanViews: number,
   applyClickCount: number,
   dashboardToken: string,
   unsubscribeToken: string | null,
@@ -974,7 +985,9 @@ export async function sendExpiryWarningEmail(
       ${spacerV2(12)}
       ${bodyRowV2(copy.lead)}
       ${spacerV2(24)}
-      <tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${statBlockV2(viewCount.toLocaleString(), 'Views', '50%')}<td width="8"></td>${statBlockV2(applyClickCount.toLocaleString(), 'Applies', '50%')}</tr></table></td></tr>
+      <tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${statBlockV2(humanViews.toLocaleString(), 'Views', '50%')}<td width="8"></td>${statBlockV2(applyClickCount.toLocaleString(), 'Applies', '50%')}</tr></table></td></tr>
+      ${spacerV2(10)}
+      ${viewsNoteRowV2()}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -1831,6 +1844,8 @@ export async function sendPerformanceReportEmail(
       ${simpleBlock('hero-performance.png', `Here is how your listings performed this ${periodNoun}. Use these insights to optimize your postings and attract stronger candidates.`)}
       ${spacerV2(24)}
       ${employerStatsRowV2(totalViews, totalClicks, totalApps)}
+      ${spacerV2(10)}
+      ${viewsNoteRowV2()}
       ${spacerV2(28)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
         ${primaryButtonV2('View Full Report', `${BASE_URL}/employer/dashboard`)}

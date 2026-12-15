@@ -1,0 +1,43 @@
+import type { Prisma } from '@prisma/client';
+
+/**
+ * What every view and apply click figure counts: people only, since
+ * migration 20261216000000_add_people_only_counting.
+ *
+ * Views. POST /api/jobs/[id]/track-view adds one to jobs.human_view_count,
+ * and writes a job_view_events row with is_bot = false, only for a person
+ * (lib/bot-detection.ts classifyViewBeacon). Anything else gets a row with
+ * is_bot = true and no count. Rows from before the release have is_bot NULL
+ * and mixed crawlers in: no figure reads them, and none reads the retired
+ * jobs.view_count.
+ *
+ * Apply clicks. POST /api/jobs/[id]/track-apply counts a signed-in person's
+ * click on a live job in jobs.apply_click_count, and with analytics consent
+ * writes an apply_clicks row. Rows before the release (is_bot NULL) came
+ * only from signed-in visitors' clicks, so they still count; a row flagged
+ * as a bot's never does.
+ */
+
+/** job_view_events rows that are a person's view. */
+export const PERSON_VIEW_EVENT_WHERE = { isBot: false } satisfies Prisma.JobViewEventWhereInput;
+
+/** apply_clicks rows that count: every row except one flagged as a bot's. */
+export const COUNTED_APPLY_CLICK_WHERE = {
+    OR: [{ isBot: false }, { isBot: null }],
+} satisfies Prisma.ApplyClickWhereInput;
+
+/** The longest user agent a view or click row keeps. */
+export const MAX_STORED_USER_AGENT_LENGTH = 512;
+
+/** The user agent as a row stores it: trimmed and cut to 512 characters, or null. */
+export function storedUserAgent(userAgent: string | null | undefined): string | null {
+    const trimmed = userAgent?.trim();
+    return trimmed ? trimmed.slice(0, MAX_STORED_USER_AGENT_LENGTH) : null;
+}
+
+/** The visitor's two-letter country as Vercel's edge reports it, or null. */
+export function edgeCountry(headers: Pick<Headers, 'get'>): string | null {
+    const value = headers.get('x-vercel-ip-country')?.trim();
+    // Shape first, so a longer value is refused rather than cut to two letters.
+    return value && /^[A-Za-z]{2}$/.test(value) ? value.toUpperCase() : null;
+}

@@ -8,6 +8,7 @@ import { employerJobOwnershipBranches } from '@/lib/employer-ownership';
 /**
  * GET /api/employer/analytics/benchmarks
  * Returns platform-wide benchmark data so employers can compare their job performance.
+ * Views are people's views only (jobs.human_view_count, lib/people-counting.ts).
  */
 export async function GET() {
     const supabase = await createClient();
@@ -36,7 +37,7 @@ export async function GET() {
             include: {
                 job: {
                     select: {
-                        viewCount: true,
+                        humanViewCount: true,
                         applyClickCount: true,
                         isFeatured: true,
                         createdAt: true,
@@ -65,7 +66,7 @@ export async function GET() {
             });
         }
 
-        const views = allEmployerJobs.map(j => j.job.viewCount || 0).sort((a, b) => a - b);
+        const views = allEmployerJobs.map(j => j.job.humanViewCount || 0).sort((a, b) => a - b);
         const clicks = allEmployerJobs.map(j => j.job.applyClickCount || 0).sort((a, b) => a - b);
 
         const sum = (arr: number[]) => arr.reduce((a, b) => a + b, 0);
@@ -101,7 +102,7 @@ export async function GET() {
                     select: {
                         id: true,
                         title: true,
-                        viewCount: true,
+                        humanViewCount: true,
                         applyClickCount: true,
                         isFeatured: true,
                         normalizedMinSalary: true,
@@ -123,7 +124,7 @@ export async function GET() {
         // Build per-job salary + suggestions
         const employerJobs = myJobs.map(ej => {
             const j = ej.job;
-            const jobViews = j.viewCount || 0;
+            const jobViews = j.humanViewCount || 0;
             const jobClicks = j.applyClickCount || 0;
             const jobCtr = jobViews > 0 ? Math.round((jobClicks / jobViews) * 1000) / 10 : 0;
 
@@ -180,9 +181,9 @@ export async function GET() {
                 avgCtr: avgCtrBenchmark,
                 medianViews: Math.round(median(views)),
                 medianClicks: Math.round(median(clicks)),
-                featuredAvgViews: featured.length > 0 ? Math.round(sum(featured.map(j => j.job.viewCount || 0)) / featured.length) : 0,
+                featuredAvgViews: featured.length > 0 ? Math.round(sum(featured.map(j => j.job.humanViewCount || 0)) / featured.length) : 0,
                 featuredAvgClicks: featured.length > 0 ? Math.round(sum(featured.map(j => j.job.applyClickCount || 0)) / featured.length) : 0,
-                standardAvgViews: standard.length > 0 ? Math.round(sum(standard.map(j => j.job.viewCount || 0)) / standard.length) : 0,
+                standardAvgViews: standard.length > 0 ? Math.round(sum(standard.map(j => j.job.humanViewCount || 0)) / standard.length) : 0,
                 standardAvgClicks: standard.length > 0 ? Math.round(sum(standard.map(j => j.job.applyClickCount || 0)) / standard.length) : 0,
                 totalJobsInPool: totalJobs,
                 platformMedianSalary: Math.round(platformMedianSalary),

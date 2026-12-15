@@ -16,9 +16,9 @@
 
 /**
  * Job columns that appear on the job page or in its JobPosting markup.
- * Bookkeeping columns (viewCount, applyClickCount, qualityScore,
- * lastLinkCheckedAt, lastEnrichedAt, healthLastSeenAt, updatedAt) are
- * deliberately absent.
+ * Bookkeeping columns (viewCount, humanViewCount, applyClickCount,
+ * qualityScore, lastLinkCheckedAt, lastEnrichedAt, healthLastSeenAt,
+ * updatedAt) are deliberately absent.
  */
 export const RENDERED_JOB_FIELDS = [
   'title',

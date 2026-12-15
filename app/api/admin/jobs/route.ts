@@ -70,7 +70,8 @@ export async function GET(request: NextRequest) {
         // Sort
         let orderBy: Record<string, unknown>[] = [{ createdAt: 'desc' }];
         if (sort === 'oldest') orderBy = [{ createdAt: 'asc' }];
-        else if (sort === 'views') orderBy = [{ viewCount: 'desc' }];
+        // People's views only (lib/people-counting.ts).
+        else if (sort === 'views') orderBy = [{ humanViewCount: 'desc' }];
         else if (sort === 'clicks') orderBy = [{ applyClickCount: 'desc' }];
         else if (sort === 'title') orderBy = [{ title: 'asc' }];
 
@@ -97,7 +98,7 @@ export async function GET(request: NextRequest) {
                     isPublished: true,
                     isFeatured: true,
                     isVerifiedEmployer: true,
-                    viewCount: true,
+                    humanViewCount: true,
                     applyClickCount: true,
                     qualityScore: true,
                     createdAt: true,

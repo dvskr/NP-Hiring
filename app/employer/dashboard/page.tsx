@@ -61,7 +61,8 @@ export default async function EmployerDashboardPage() {
         title: record.job.title,
         isPublished: record.job.isPublished,
         isFeatured: record.job.isFeatured,
-        viewCount: record.job.viewCount,
+        // People's views only (lib/people-counting.ts).
+        viewCount: record.job.humanViewCount,
         applyClickCount: record.job.applyClickCount,
         applicantCount: record.job._count.jobApplications,
         createdAt: record.job.createdAt.toISOString(),

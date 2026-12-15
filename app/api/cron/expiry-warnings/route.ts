@@ -3,9 +3,10 @@ import { prisma } from '@/lib/prisma'
 import type { EmployerJob, Job } from '@prisma/client'
 import { sendExpiryWarningEmail, sendAndLog, getOrCreateUnsubToken, escapeHtml } from '@/lib/email-service'
 import {
-  emailShellV2, headerBlockV2, bodyRowV2, primaryButtonV2,
+  emailShellV2, headerBlockV2, bodyRowV2, primaryButtonV2, mutedTextV2,
   spacerV2, closeContentV2, unsubscribeFooterV2, SANS, V2,
 } from '@/lib/email-templates-v2'
+import { employerViewsNote } from '@/lib/admin/job-views-context'
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
 import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { withCronTracking } from '@/lib/cron/track';
@@ -190,7 +191,9 @@ async function sendPostExpiryEmail(
     const html = emailShellV2(`
       ${headerBlockV2('Your Listing Has Expired', '')}
       ${spacerV2(12)}
-      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.viewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
+      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.humanViewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
+      ${spacerV2(10)}
+      <tr><td class="content-pad" style="padding:0 40px;">${mutedTextV2(employerViewsNote())}</td></tr>
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -284,7 +287,8 @@ export async function GET(request: NextRequest) {
               employerJob.contactEmail,
               job.title,
               job.expiresAt!,
-              job.viewCount || 0,
+              // People's views only (lib/people-counting.ts).
+              job.humanViewCount || 0,
               job.applyClickCount || 0,
               employerJob.dashboardToken,
               null, // unsubscribeToken — sendExpiryWarningEmail will mint one if null

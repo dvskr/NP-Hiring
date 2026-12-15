@@ -47,7 +47,8 @@ export interface EmployerJobRow {
     readonly job: {
         readonly isPublished: boolean;
         readonly expiresAt: Date | null;
-        readonly viewCount: number;
+        /** People's views only (lib/people-counting.ts). */
+        readonly humanViewCount: number;
         readonly applyClickCount: number;
     };
 }
@@ -227,7 +228,7 @@ function foldAccount(
         applications: posts
             .map((row) => applicationsByJob.get(row.jobId) ?? emptyApplicationCounts())
             .reduce(addApplicationCounts, emptyApplicationCounts()),
-        views: sumOf(posts, (row) => row.job.viewCount),
+        views: sumOf(posts, (row) => row.job.humanViewCount),
         applyClicks: sumOf(posts, (row) => row.job.applyClickCount),
         firstPostedAt: earliestPostedAt(posts),
         lastPostedAt: latestPost?.createdAt ?? null,

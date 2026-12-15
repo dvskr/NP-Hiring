@@ -36,7 +36,8 @@ export async function GET(request: NextRequest) {
                 job: {
                     select: {
                         title: true,
-                        viewCount: true,
+                        // People's views only (lib/people-counting.ts).
+                        humanViewCount: true,
                         applyClickCount: true,
                     },
                 },
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest) {
 
             existing.jobs.push({
                 title: ej.job.title,
-                views: ej.job.viewCount || 0,
+                views: ej.job.humanViewCount || 0,
                 applyClicks: ej.job.applyClickCount || 0,
                 applications: appCount,
                 dashboardToken: ej.dashboardToken,

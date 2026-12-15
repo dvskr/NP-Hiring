@@ -8,6 +8,7 @@ import { logAudit } from '@/lib/audit-log';
 import { contentChangeStamp } from '@/lib/job-content-change';
 import { revalidateJobPage } from '@/lib/job-page-revalidation';
 import { holdChange } from '@/lib/admin/job-hold';
+import { COUNTED_APPLY_CLICK_WHERE, PERSON_VIEW_EVENT_WHERE } from '@/lib/people-counting';
 import {
     UPDATE_FIELD_KINDS,
     patchAuditAction,
@@ -29,7 +30,8 @@ import {
 
 /**
  * GET /api/admin/jobs/:id
- * Full job detail with engagement stats.
+ * Full job detail with engagement stats. Views and apply clicks count
+ * people only (lib/people-counting.ts); the retired view_count is left out.
  */
 export async function GET(
     request: NextRequest,
@@ -43,12 +45,13 @@ export async function GET(
     try {
         const job = await prisma.job.findUnique({
             where: { id },
+            omit: { viewCount: true },
             include: {
                 _count: {
                     select: {
-                        applyClicks: true,
+                        applyClicks: { where: COUNTED_APPLY_CLICK_WHERE },
                         jobApplications: true,
-                        jobViewEvents: true,
+                        jobViewEvents: { where: PERSON_VIEW_EVENT_WHERE },
                         jobReports: true,
                     },
                 },
