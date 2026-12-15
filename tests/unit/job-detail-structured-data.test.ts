@@ -297,7 +297,7 @@ describe('GFJ-12: no experienceInPlaceOfEducation', () => {
   it('a new-grad-friendly posting with no minimum states 0 months and nothing else', () => {
     const schema = schemaFor(makeJob({ newGradFriendly: true }));
     expect('experienceInPlaceOfEducation' in schema).toBe(false);
-    expect(schema.experienceRequirements).toEqual({ '@type': 'OccupationalExperienceRequirements', monthsOfExperience: 0 });
+    expect(schema.experienceRequirements).toBe('no requirements');
   });
 
   it('a stated minimum wins', () => {
@@ -310,7 +310,7 @@ describe('GFJ-12: no experienceInPlaceOfEducation', () => {
     // effectiveExperienceLabel shows "New grad welcome" for this title
     // whatever minimum the row holds; the markup must not claim 5 years.
     const residency = makeJob({ title: 'Nurse Practitioner Residency Program', minYearsExperience: 5, experienceLabel: '5+ yrs' } as Partial<SchemaJob>);
-    expect(schemaFor(residency).experienceRequirements).toEqual({ '@type': 'OccupationalExperienceRequirements', monthsOfExperience: 0 });
+    expect(schemaFor(residency).experienceRequirements).toBe('no requirements');
   });
 
   it('nothing known, nothing claimed', () => {

@@ -263,26 +263,29 @@ function buildBaseSalary(job: JobStructuredDataProps['job']): Record<string, unk
 /**
  * JobPosting.experienceRequirements, or undefined. minYearsExperience
  * becomes months (x 12); a new-grad-friendly posting with no stated minimum
- * requires no prior experience, which is monthsOfExperience 0. A title that
+ * requires no prior experience, which is the value 'no requirements'. A title that
  * names a new-graduate program (residency, fellowship) shows the page's
  * "New grad welcome" chip whatever minimum the row holds
- * (effectiveExperienceLabel), so the markup says 0 months there too rather
+ * (effectiveExperienceLabel), so the markup says no requirements there too rather
  * than contradict the chip. GFJ-12: the former experienceInPlaceOfEducation:
  * true said the opposite ("experience accepted IN PLACE OF formal
  * education") and Google requires educationRequirements beside it, so it is
  * no longer emitted. With nothing known the block is omitted, so Google
  * never sees an empty container (lint-flagged in Rich Results Test).
  */
-function buildExperienceRequirements(job: JobStructuredDataProps['job']): Record<string, unknown> | undefined {
-  const requirement = (months: number): Record<string, unknown> => ({
-    '@type': 'OccupationalExperienceRequirements',
-    monthsOfExperience: months,
-  });
-  if (titleIndicatesNewGrad(job.title)) return requirement(0);
+function buildExperienceRequirements(job: JobStructuredDataProps['job']): Record<string, unknown> | string | undefined {
+  // Google rejects monthsOfExperience 0 ("must be positive", Search Console
+  // Dec 2026); its documented value for no experience requirement is the
+  // text 'no requirements'.
+  const NO_REQUIREMENTS = 'no requirements';
+  if (titleIndicatesNewGrad(job.title)) return NO_REQUIREMENTS;
   if (typeof job.minYearsExperience === 'number' && job.minYearsExperience > 0) {
-    return requirement(job.minYearsExperience * 12);
+    return {
+      '@type': 'OccupationalExperienceRequirements',
+      monthsOfExperience: job.minYearsExperience * 12,
+    };
   }
-  return job.newGradFriendly ? requirement(0) : undefined;
+  return job.newGradFriendly ? NO_REQUIREMENTS : undefined;
 }
 
 /**
