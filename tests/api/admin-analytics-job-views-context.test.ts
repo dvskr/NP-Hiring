@@ -1,9 +1,13 @@
 /**
- * GET /api/admin/analytics tells the page two things about its Job Views
- * figure (lib/admin/job-views-context.ts): whether the period on screen
- * reaches back before the day views began counting people only, and Search
- * Console's clicks over the newest seven final days the stored snapshots
- * hold, a figure whose meaning never changed.
+ * GET /api/admin/analytics counts people only (lib/people-counting.ts):
+ *   - views: job_view_events rows a person left (is_bot false) and
+ *     jobs.human_view_count, never the rows from before people-only counting
+ *     (is_bot NULL, crawlers mixed in) or the retired view_count;
+ *   - apply clicks: every apply_clicks row except a bot's (is_bot true).
+ * The page says what its Job Views figure counts in a fixed note
+ * (lib/admin/job-views-context.ts), so the route sends no period flag any
+ * more, only Search Console's clicks over the newest seven final days the
+ * stored snapshots hold, a figure whose meaning never changed.
  *
  * The clicks are an addition beside the page's own figures: snapshots that
  * cannot be read leave them out and the page still loads. Fictional figures.
@@ -15,16 +19,19 @@ const db = vi.hoisted(() => ({
     snapshots: [] as unknown[],
     snapshotError: null as Error | null,
     snapshotReads: [] as unknown[],
+    calls: [] as Array<{ model: string; method: string; args: { where?: Record<string, unknown>; orderBy?: unknown; select?: Record<string, unknown> } }>,
 }));
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/auth/require-api-admin', () => ({ requireApiAdmin: vi.fn().mockResolvedValue(null) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('@/lib/prisma', () => {
-    // Every model answers empty (counts 0, no average, lists []), except the snapshots.
+    // Every model answers empty (counts 0, no average, lists []), except the
+    // snapshots. Every call is recorded.
     const modelFor = (model: string) =>
         new Proxy({}, {
-            get: (_t, method: string) => async (args: unknown) => {
+            get: (_t, method: string) => async (args: never) => {
+                db.calls.push({ model, method, args: args ?? {} });
                 if (model === 'gscSnapshot' && method === 'findMany') {
                     db.snapshotReads.push(args);
                     if (db.snapshotError) throw db.snapshotError;
@@ -59,7 +66,10 @@ async function analytics(query: string) {
     return { res, body: await res.json() };
 }
 
-describe('GET /api/admin/analytics, what the Job Views figure counts', () => {
+const callsTo = (model: string, method?: string) =>
+    db.calls.filter((call) => call.model === model && (!method || call.method === method));
+
+describe('GET /api/admin/analytics', () => {
     let errorLog: ReturnType<typeof vi.spyOn>;
 
     beforeEach(() => {
@@ -68,6 +78,7 @@ describe('GET /api/admin/analytics, what the Job Views figure counts', () => {
         db.snapshots = WEEK;
         db.snapshotError = null;
         db.snapshotReads.length = 0;
+        db.calls.length = 0;
         errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     });
 
@@ -76,45 +87,79 @@ describe('GET /api/admin/analytics, what the Job Views figure counts', () => {
         errorLog.mockRestore();
     });
 
-    it('marks the 30 day period, which starts before views counted people only', async () => {
-        const { res, body } = await analytics('?days=30');
-        expect(res.status).toBe(200);
-        expect(body.jobViewsCounting).toEqual({ peopleOnlySince: '2026-11-22', periodIncludesEarlierDays: true });
+    describe('people only', () => {
+        it("counts only people's view rows, in every total and the sparkline", async () => {
+            await analytics('?days=30');
+            const reads = callsTo('jobViewEvent');
+            // 30 day, today and 7 day totals, and the sparkline.
+            expect(reads.map((call) => call.method)).toEqual(['count', 'count', 'count', 'findMany']);
+            for (const call of reads) expect(call.args.where).toMatchObject({ isBot: false });
+        });
+
+        it("counts every apply click row except a bot's", async () => {
+            await analytics('?days=30');
+            const reads = callsTo('applyClick');
+            expect(reads).toHaveLength(4);
+            for (const call of reads) {
+                expect(call.args.where).toMatchObject({ OR: [{ isBot: false }, { isBot: null }] });
+            }
+        });
+
+        it("ranks and shows the top jobs by people's views, never the retired view_count", async () => {
+            await analytics('?days=30');
+            const [top] = callsTo('job', 'findMany');
+            expect(top.args.orderBy).toEqual({ humanViewCount: 'desc' });
+            expect(top.args.select).toMatchObject({ humanViewCount: true, applyClickCount: true });
+            expect(top.args.select).not.toHaveProperty('viewCount');
+        });
+
+        it("counts people only in the per-job drill-down too", async () => {
+            await analytics('?days=30&jobId=job-fictional-1');
+            const [job] = callsTo('job', 'findUnique');
+            expect(job.args.select).toMatchObject({ humanViewCount: true });
+            expect(job.args.select).not.toHaveProperty('viewCount');
+            expect(callsTo('jobViewEvent', 'findMany')[0].args.where).toMatchObject({ jobId: 'job-fictional-1', isBot: false });
+            expect(callsTo('applyClick', 'findMany')[0].args.where).toMatchObject({
+                jobId: 'job-fictional-1',
+                OR: [{ isBot: false }, { isBot: null }],
+            });
+        });
+
+        it('sends no period flag: the page shows one fixed note', async () => {
+            const { body } = await analytics('?days=30');
+            expect(body).not.toHaveProperty('jobViewsCounting');
+        });
     });
 
-    it('does not mark the 7 day period, which counts people only', async () => {
-        const { body } = await analytics('?days=7');
-        expect(body.jobViewsCounting).toEqual({ peopleOnlySince: '2026-11-22', periodIncludesEarlierDays: false });
-    });
+    describe('Search Console clicks', () => {
+        it('sends the Google clicks of the newest seven snapshots', async () => {
+            const { body } = await analytics('?days=30');
+            expect(body.googleClicks).toEqual({ clicks: 280, from: '2026-11-27', to: '2026-12-03', days: 7, daysRead: 7 });
+            expect(db.snapshotReads).toEqual([
+                expect.objectContaining({ orderBy: { capturedOn: 'desc' }, take: 7 }),
+            ]);
+        });
 
-    it('sends the Google clicks of the newest seven snapshots', async () => {
-        const { body } = await analytics('?days=30');
-        expect(body.googleClicks).toEqual({ clicks: 280, from: '2026-11-27', to: '2026-12-03', days: 7, daysRead: 7 });
-        expect(db.snapshotReads).toEqual([
-            expect.objectContaining({ orderBy: { capturedOn: 'desc' }, take: 7 }),
-        ]);
-    });
+        it('sends no Google clicks when no snapshot is stored', async () => {
+            db.snapshots = [];
+            const { res, body } = await analytics('?days=30');
+            expect(res.status).toBe(200);
+            expect(body.googleClicks).toBeNull();
+        });
 
-    it('sends no Google clicks when no snapshot is stored', async () => {
-        db.snapshots = [];
-        const { res, body } = await analytics('?days=30');
-        expect(res.status).toBe(200);
-        expect(body.googleClicks).toBeNull();
-    });
+        it('still loads, without Google clicks, when the snapshots cannot be read, and logs why', async () => {
+            db.snapshotError = new Error('snapshot table unavailable');
+            const { res, body } = await analytics('?days=30');
+            expect(res.status).toBe(200);
+            expect(body.googleClicks).toBeNull();
+            expect(body.summary).toBeDefined();
+            expect(errorLog).toHaveBeenCalled();
+        });
 
-    it('still loads, without Google clicks, when the snapshots cannot be read, and logs why', async () => {
-        db.snapshotError = new Error('snapshot table unavailable');
-        const { res, body } = await analytics('?days=30');
-        expect(res.status).toBe(200);
-        expect(body.googleClicks).toBeNull();
-        expect(body.summary).toBeDefined();
-        expect(errorLog).toHaveBeenCalled();
-    });
-
-    it('reads no snapshot for a section that shows no Job Views total', async () => {
-        const { body } = await analytics('?section=reports');
-        expect(body.googleClicks).toBeUndefined();
-        expect(body.jobViewsCounting).toBeUndefined();
-        expect(db.snapshotReads).toHaveLength(0);
+        it('reads no snapshot for a section that shows no Job Views total', async () => {
+            const { body } = await analytics('?section=reports');
+            expect(body.googleClicks).toBeUndefined();
+            expect(db.snapshotReads).toHaveLength(0);
+        });
     });
 });

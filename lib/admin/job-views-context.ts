@@ -1,41 +1,25 @@
 /**
- * What the admin Analytics page says beside its Job Views figure.
+ * What the pages say about the views figure, and the Search Console clicks
+ * the admin Analytics page shows beside it.
  *
- * Until 2026-11-21 a view was written by the job page's render, so crawlers
- * and link checkers were counted with people. Since then the visitor's
- * browser reports it (POST /api/jobs/[id]/track-view), which counts people
- * only, and the daily figure fell sharply with no change in visits. A total
- * that reaches back past that day mixes the two counts and reads as lost
- * traffic.
+ * A view counts a person who scrolled, tapped or typed on a job page
+ * (POST /api/jobs/[id]/track-view, lib/bot-detection.ts), since
+ * HUMAN_VIEWS_SINCE. Before that day automated browsers that run page
+ * scripts were counted as people. Those older views are kept in the database
+ * (jobs.view_count, job_view_events rows with is_bot NULL) and no figure
+ * shows them, so a figure on any page counts from that day only, and each
+ * says so.
  *
- * So the page names the day the count changed, says when the period on screen
- * still includes the older count, and shows Search Console's clicks beside
- * it: a figure whose meaning never changed.
- *
- * No server imports: the pages (client components) and the route both use it.
+ * No server imports: the pages (client components), the routes and the
+ * emails all use it.
  */
 import { snapshotDay } from '@/lib/gsc-snapshot-days';
 
-/** The first full Central Time day counted from browsers only (the change went live mid afternoon on Nov 21). */
-export const JOB_VIEWS_PEOPLE_ONLY_SINCE = '2026-11-22';
-
-/** Midnight Central on that day. November is standard time, UTC-6. */
-const PEOPLE_ONLY_SINCE_MS = Date.parse(`${JOB_VIEWS_PEOPLE_ONLY_SINCE}T06:00:00Z`);
-
-export interface JobViewsCounting {
-    /** YYYY-MM-DD, a Central Time day. */
-    peopleOnlySince: string;
-    /** The period on screen starts before that day, so its total also holds crawler views. */
-    periodIncludesEarlierDays: boolean;
-}
-
-/** `periodStart` is the first instant of the period the page totals. */
-export function jobViewsCounting(periodStart: Date): JobViewsCounting {
-    return {
-        peopleOnlySince: JOB_VIEWS_PEOPLE_ONLY_SINCE,
-        periodIncludesEarlierDays: periodStart.getTime() < PEOPLE_ONLY_SINCE_MS,
-    };
-}
+/**
+ * The day views began to count people only (YYYY-MM-DD): the release day,
+ * set at merge. Every line below reads it.
+ */
+export const HUMAN_VIEWS_SINCE = '2026-12-16';
 
 /** How many days the Google figure spans. */
 export const GOOGLE_CLICKS_DAYS = 7;
@@ -106,12 +90,14 @@ function dayLabel(isoDate: string, withYear: boolean): string {
     return withYear ? `${label}, ${year}` : label;
 }
 
-/** The line under the funnel that says what Job Views count. */
-export function jobViewsNote(counting: JobViewsCounting): string {
-    const since = `Job Views count people only since ${dayLabel(counting.peopleOnlySince, true)}.`;
-    return counting.periodIncludesEarlierDays
-        ? `${since} This period starts before that date, so its total also includes crawler views.`
-        : since;
+/** What a view is, from `since` on, and what happened to the views before it. */
+function viewsMeaning(subject: string, since: string): string {
+    return `${subject} count people who scrolled, tapped or typed on a job page, since ${dayLabel(since, true)}. Earlier views, which mixed in crawlers, are kept and not shown.`;
+}
+
+/** The line under the admin funnel that says what Job Views count. */
+export function jobViewsNote(since: string = HUMAN_VIEWS_SINCE): string {
+    return viewsMeaning('Job Views', since);
 }
 
 /** The Search Console line beside it. */

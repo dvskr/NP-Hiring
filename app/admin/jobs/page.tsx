@@ -19,7 +19,8 @@ interface AdminJob {
   jobType: string | null; mode: string | null;
   displaySalary: string | null; sourceProvider: string | null;
   isPublished: boolean; isFeatured: boolean; isVerifiedEmployer: boolean;
-  viewCount: number; applyClickCount: number; applications: number;
+  /** People's views only (jobs.human_view_count). */
+  humanViewCount: number; applyClickCount: number; applications: number;
   qualityScore: number; createdAt: string; updatedAt: string;
   expiresAt: string | null; applyLink: string;
 }
@@ -410,7 +411,7 @@ export default function AdminJobsPage() {
                           : <StarOff size={16} style={{ color: '#94A3B8' }} />}
                       </button>
                     </td>
-                    <td style={{ ...s.td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{job.viewCount.toLocaleString()}</td>
+                    <td style={{ ...s.td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{job.humanViewCount.toLocaleString()}</td>
                     <td style={{ ...s.td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{job.applyClickCount.toLocaleString()}</td>
                     <td style={{ ...s.td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{job.applications}</td>
                     <td style={s.td}>
