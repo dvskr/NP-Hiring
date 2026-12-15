@@ -556,3 +556,71 @@ describe('renewExistingJob: an undated posting its own board still lists', () =>
         expect(table.rows[0].expiresAt).toEqual(daysFromNow(5));
     });
 });
+
+describe('renewExistingJob: an undated posting that expired while its own board listed it (2026-12-16)', () => {
+    // Before the renewal fix of 2026-12-13, an undated posting came down at
+    // day 30 even though its board still listed it, and an expired row was
+    // never looked at again: 89 postings of one telehealth board on
+    // 2026-12-12, all still listed when checked on 2026-12-16.
+    const undated = (over: Partial<Row> = {}): Row =>
+        row({
+            sourceProvider: 'ashby',
+            externalId: 'ashby-telehealth-1',
+            applyLink: 'https://jobs.ashbyhq.com/telehealth/1/application',
+            isPublished: false,
+            originalPostedAt: daysFromNow(-34),
+            expiresAt: daysFromNow(-4),
+            ...over,
+        });
+    const ownListing = (over: Partial<RenewalListing> = {}): RenewalListing =>
+        listing({
+            source: 'ashby',
+            externalId: 'ashby-telehealth-1',
+            applyLink: 'https://jobs.ashbyhq.com/telehealth/1/application',
+            listedThisRun: new Set(['ashby-telehealth-1']),
+            ...over,
+        });
+    const FRESH = { expiresAt: daysFromNow(30) };
+
+    it('comes back live, with the expiry its fresh copy gives, capped at 60 days from first sighting', async () => {
+        const table = installTable([undated()]);
+        expect(await renew(table, ownListing(), FRESH)).toEqual({ outcome: 'renewed' });
+        const job = table.rows[0];
+        expect(job.isPublished).toBe(true);
+        expect(job.expiresAt).toEqual(daysFromNow(26)); // first sighting 34 days ago + 60
+        expect(job.healthConsecutiveMissing).toBe(0);
+        expect(job.contentChangedAt).toEqual(NOW);
+        expect(identityKeys(table.updates[0].data)).toBe(false);
+    });
+
+    it('a dated posting keeps its single clock: its fresh expiry is the stored one', async () => {
+        const table = installTable([undated()]);
+        expect(await renew(table, ownListing(), { expiresAt: daysFromNow(-4) })).toEqual({ outcome: 'expired' });
+        expect(table.updates).toEqual([]);
+    });
+
+    it('a look-alike posting does not bring it back', async () => {
+        const table = installTable([undated()]);
+        const other = ownListing({ externalId: 'ashby-telehealth-2', listedThisRun: new Set(['ashby-telehealth-2']) });
+        expect(await renew(table, other, FRESH)).toEqual({ outcome: 'expired' });
+        expect(table.updates).toEqual([]);
+    });
+
+    it('a posting a link check found dead stays down', async () => {
+        const table = installTable([undated()], [LINK_DEAD]);
+        expect(await renew(table, ownListing(), FRESH)).toEqual({ outcome: 'expired' });
+        expect(table.updates).toEqual([]);
+    });
+
+    it('an employer\'s own post is never brought back this way', async () => {
+        const table = installTable([undated({ sourceType: 'employer' })]);
+        expect(await renew(table, ownListing(), FRESH)).toEqual({ outcome: 'expired' });
+        expect(table.updates).toEqual([]);
+    });
+
+    it('a person\'s takedown still wins', async () => {
+        const table = installTable([undated({ isManuallyUnpublished: true })]);
+        expect(await renew(table, ownListing(), FRESH)).toEqual({ outcome: 'manually-unpublished' });
+        expect(table.updates).toEqual([]);
+    });
+});

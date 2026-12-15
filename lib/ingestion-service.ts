@@ -1570,6 +1570,15 @@ async function takedownCauseOf(id: string, consecutiveMisses: number): Promise<T
  *    cleanupExpiredJobs would unpublish a revived row again, so a revive
  *    changes nothing a visitor sees. It would only move updatedAt, which
  *    deindex-expired reads as a new removal to send.
+ *    One exception (2026-12-16): an undated posting that its OWN board still
+ *    lists, whose fresh 30-day expiry still falls inside the 60-day cap
+ *    (renewedExpiresAt returns a later date), comes back with that expiry.
+ *    Before the e1fc16a6 renewal fix such postings came down at day 30 while
+ *    listed (89 of one telehealth board's on 2026-12-12, 11 of them among
+ *    the job pages that ranked in Google in November), and an expired row
+ *    was never looked at again. A dated posting's fresh expiry equals its
+ *    stored one, so it never qualifies; a dead-link takedown, an employer's
+ *    post and a look-alike posting never do either.
  */
 export async function renewExistingJob(
   id: string,
@@ -1642,7 +1651,35 @@ export async function renewExistingJob(
   }
 
   if (existing.expiresAt && existing.expiresAt.getTime() < now.getTime()) {
-    return { outcome: 'expired' };
+    // The one revival of an expired row (see the doc comment): the stored
+    // posting's own listing, an aggregated job, a later expiry the fresh copy
+    // can give inside the 60-day cap, and no dead-link verdict against it.
+    const ownListing = existing.sourceProvider === listing.source &&
+      existing.externalId !== null &&
+      existing.externalId === listing.externalId;
+    const revivedExpiry = ownListing && existing.sourceType === 'external'
+      ? renewedExpiresAt(existing.expiresAt, existingPostedAt, fresh?.expiresAt)
+      : null;
+    if (!revivedExpiry || revivedExpiry.getTime() <= now.getTime()) {
+      return { outcome: 'expired' };
+    }
+    if (!existing.isPublished &&
+      (await takedownCauseOf(id, existing.healthConsecutiveMissing ?? 0)) === 'dead-link') {
+      return { outcome: 'expired' };
+    }
+    const delta = fresh ? buildRenewalEnrichmentDelta(existing, fresh) : {};
+    const update: Record<string, unknown> = {
+      ...renewalWrite('revive', listing, now),
+      ...delta,
+      expiresAt: revivedExpiry,
+      // The page answers 200 again: its "Last updated" and sitemap lastmod
+      // move, and index-urls sends it to Google as changed content.
+      contentChangedAt: now,
+    };
+    const tags = renewalCategoryTags(existing, delta);
+    if (tags) update.categoryTags = tags;
+    await prisma.job.update({ where: { id }, data: update });
+    return { outcome: 'renewed' };
   }
 
   const consecutiveMisses = existing.healthConsecutiveMissing ?? 0;
