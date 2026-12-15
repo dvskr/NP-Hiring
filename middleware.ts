@@ -377,12 +377,17 @@ async function isKnownCityHubNotFound(slug: string): Promise<boolean> {
 
 function unavailable503(): NextResponse {
     return new NextResponse(
-        `<!DOCTYPE html><html><head><meta name="robots" content="noindex"><title>Service Unavailable</title></head><body><h1>503 Service Unavailable</h1><p>This URL's status could not be verified. Please retry.</p></body></html>`,
+        `<!DOCTYPE html><html><head><title>Service Unavailable</title></head><body><h1>503 Service Unavailable</h1><p>This URL's status could not be verified. Please retry.</p></body></html>`,
         {
             status: 503,
             headers: {
                 'Content-Type': 'text/html',
-                'X-Robots-Tag': 'noindex, nofollow',
+                // No noindex here. A 503 is never indexed anyway, and on the
+                // sister boards Google and Ahrefs both recorded the header
+                // against live postings that timed out once ("Excluded by
+                // 'noindex' tag" for URLs still in the sitemap). The status +
+                // Retry-After is the whole message: try again later, nothing
+                // is gone.
                 // Retry in 5 minutes — long enough for transient DB outages to
                 // clear, short enough that Googlebot doesn't park the URL.
                 'Retry-After': '300',
