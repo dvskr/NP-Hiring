@@ -467,6 +467,7 @@ async function fetchFromSource(
     chunk?: number;
     fantasticEndpoint?: '24h' | '7d' | '6m';
     onUnavailable?: FetchOptions['onUnavailable'];
+    onWalled?: FetchOptions['onWalled'];
     onCoverage?: FetchOptions['onCoverage'];
   },
 ): Promise<Array<Record<string, unknown>>> {
@@ -479,6 +480,7 @@ async function fetchFromSource(
   if (options?.chunk !== undefined) fetchOpts.chunk = options.chunk;
   if (options?.fantasticEndpoint !== undefined) fetchOpts.endpoint = options.fantasticEndpoint;
   if (options?.onUnavailable) fetchOpts.onUnavailable = options.onUnavailable;
+  if (options?.onWalled) fetchOpts.onWalled = options.onWalled;
   if (options?.onCoverage) fetchOpts.onCoverage = options.onCoverage;
   return (await aggregator.fetch(fetchOpts)) as unknown as Array<Record<string, unknown>>;
 }
@@ -537,6 +539,9 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
     // tenant that errored) is named here, and the presence check below leaves
     // its postings alone.
     const unavailablePrefixes = new Set<string>();
+    // An employer behind Workday's browser check (HTTP 429) is named here
+    // too: the presence check below holds its postings until they expire.
+    const walledPrefixes = new Set<string>();
     // A source that only reaches recent postings (Adzuna) names how far back
     // this run reached. The presence check below strikes only jobs posted
     // after that: an older posting not returned may well still be open.
@@ -544,6 +549,7 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
     const rawJobs = await fetchFromSource(source, {
       ...options,
       onUnavailable: (prefix) => unavailablePrefixes.add(prefix),
+      onWalled: (prefix) => walledPrefixes.add(prefix),
       onCoverage: (since) => { coveredSince = since; },
     });
     fetched = rawJobs.length;
@@ -1195,6 +1201,9 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
               // A tenant this chunk could not read whole: its postings keep
               // their miss counters (2026-12-16; dropped here before).
               unavailableExternalIdPrefixes: [...unavailablePrefixes],
+              // A tenant behind Workday's browser check: its postings are
+              // held until they expire.
+              walledExternalIdPrefixes: [...walledPrefixes],
               recorder,
             });
             await recorder.flush();
@@ -1220,6 +1229,7 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
               fetchedCount: fetched,
               historicalAvgFetched: baseline,
               unavailableExternalIdPrefixes: [...unavailablePrefixes],
+              walledExternalIdPrefixes: [...walledPrefixes],
               coveredSince,
               recorder,
             });

@@ -77,6 +77,12 @@ interface ChunkPayload {
      * before 2026-12-16, which read as none.
      */
     unavailableExternalIdPrefixes?: string[];
+    /**
+     * External-id prefixes of the employers this chunk found walled
+     * (FetchOptions.onWalled). Absent in payloads written before the Workday
+     * wall rule (2026-12-16), which read as none.
+     */
+    walledExternalIdPrefixes?: string[];
 }
 
 export type ChunkAggregateOutcome =
@@ -109,6 +115,12 @@ export interface RecordChunkInput {
      * tenant's bad read struck every one of its postings as missing.
      */
     unavailableExternalIdPrefixes?: ReadonlyArray<string>;
+    /**
+     * Employers this chunk found walled (FetchOptions.onWalled). Kept with the
+     * chunk and passed, for every chunk of the run, to the presence check,
+     * which holds their jobs until their own expiry.
+     */
+    walledExternalIdPrefixes?: ReadonlyArray<string>;
     /** Optional audit recorder. Forwarded to the presence check on aggregate. */
     recorder?: HealthRecorder;
     /** Override Redis (test seam). */
@@ -144,6 +156,7 @@ export async function recordChunkAndMaybeAggregate(
         fetchedCount: input.fetchedCount,
         completedAt: now,
         unavailableExternalIdPrefixes: Array.from(input.unavailableExternalIdPrefixes ?? []),
+        walledExternalIdPrefixes: Array.from(input.walledExternalIdPrefixes ?? []),
     };
     await redis.set(chunkKey, JSON.stringify(payload), { ex: KEY_TTL_SECONDS });
 
@@ -160,7 +173,7 @@ export async function recordChunkAndMaybeAggregate(
 
     // 3. All chunks complete — aggregate.
     log.info('All chunks complete — aggregating', { totalChunks });
-    const { unionIds, totalFetched, unavailablePrefixes } = await collectAllChunks(redis, runKey, totalChunks);
+    const { unionIds, totalFetched, unavailablePrefixes, walledPrefixes } = await collectAllChunks(redis, runKey, totalChunks);
 
     // 4. Run presence check against the aggregated set.
     const baseline = await loadHistoricalAvgFetched(input.prisma, input.source);
@@ -170,6 +183,7 @@ export async function recordChunkAndMaybeAggregate(
         fetchedCount: totalFetched,
         historicalAvgFetched: baseline,
         unavailableExternalIdPrefixes: Array.from(unavailablePrefixes),
+        walledExternalIdPrefixes: Array.from(walledPrefixes),
         recorder: input.recorder,
     });
 
@@ -210,9 +224,10 @@ async function collectAllChunks(
     redis: Redis,
     runKey: string,
     total: number,
-): Promise<{ unionIds: Set<string>; totalFetched: number; unavailablePrefixes: Set<string> }> {
+): Promise<{ unionIds: Set<string>; totalFetched: number; unavailablePrefixes: Set<string>; walledPrefixes: Set<string> }> {
     const union = new Set<string>();
     const unavailablePrefixes = new Set<string>();
+    const walledPrefixes = new Set<string>();
     let totalFetched = 0;
     for (let i = 0; i < total; i++) {
         const raw = await redis.get<string | ChunkPayload | null>(`${runKey}:chunk:${i}`);
@@ -220,9 +235,10 @@ async function collectAllChunks(
         const payload: ChunkPayload = typeof raw === 'string' ? JSON.parse(raw) as ChunkPayload : raw;
         for (const id of payload.fetchedExternalIds) union.add(id);
         for (const prefix of payload.unavailableExternalIdPrefixes ?? []) unavailablePrefixes.add(prefix);
+        for (const prefix of payload.walledExternalIdPrefixes ?? []) walledPrefixes.add(prefix);
         totalFetched += payload.fetchedCount;
     }
-    return { unionIds: union, totalFetched, unavailablePrefixes };
+    return { unionIds: union, totalFetched, unavailablePrefixes, walledPrefixes };
 }
 
 async function cleanupRun(redis: Redis, runKey: string, total: number): Promise<void> {

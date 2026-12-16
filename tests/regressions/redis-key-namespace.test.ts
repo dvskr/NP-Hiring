@@ -59,20 +59,22 @@ const NOW = new Date('2026-06-15T18:00:00Z');
 const IP = '203.0.113.9';
 const USER = 'user-fixture-1';
 const CACHE_PARTS = ['v1', 'job_fixture', 'cand_fixture'] as const;
+const WORKDAY_TENANT = 'tenant-fixture';
 
 async function loadModules() {
     vi.resetModules();
     vi.doMock('@upstash/redis', () => ({ Redis: RecordingRedis }));
     vi.doMock('@upstash/ratelimit', () => ({ Ratelimit: RecordingRatelimit }));
 
-    const [redisKeyModule, rateLimit, aiRateLimiter, aiCache, presence] = await Promise.all([
+    const [redisKeyModule, rateLimit, aiRateLimiter, aiCache, presence, workdayWall] = await Promise.all([
         import('@/lib/redis-key'),
         import('@/lib/rate-limit'),
         import('@/lib/ai/rate-limiter'),
         import('@/lib/ai/cache'),
         import('@/lib/health/chunked-presence'),
+        import('@/lib/aggregators/workday-wall'),
     ]);
-    return { redisKeyModule, rateLimit, aiRateLimiter, aiCache, presence };
+    return { redisKeyModule, rateLimit, aiRateLimiter, aiCache, presence, workdayWall };
 }
 
 /** Drive every Redis caller once, through its public entry point. */
@@ -110,6 +112,10 @@ async function exerciseEveryCaller(mods: Awaited<ReturnType<typeof loadModules>>
         nowMs: NOW.getTime(),
     });
     expect(result.outcome).toBe('chunk_recorded_waiting_for_more');
+
+    // The Workday wall marker: read before a tenant is asked, set on a 429.
+    await mods.workdayWall.isWorkdayWalled(WORKDAY_TENANT);
+    await mods.workdayWall.markWorkdayWalled(WORKDAY_TENANT);
 }
 
 /** The keys as they were before the namespace existed, built independently. */
@@ -163,7 +169,7 @@ describe('every key that reaches Redis carries the namespace', () => {
 
         // Each caller must have been heard from, or the sweep below would
         // pass on an empty list.
-        for (const fragment of ['ratelimit:contact', 'ratelimit:restore-account', 'ai:rl:', 'ai:cache:', 'presence:greenhouse']) {
+        for (const fragment of ['ratelimit:contact', 'ratelimit:restore-account', 'ai:rl:', 'ai:cache:', 'presence:greenhouse', 'workday-walled:']) {
             expect(seenKeys.some((k) => k.includes(fragment)), `no key seen for ${fragment}`).toBe(true);
         }
         expect(seenKeys.filter((k) => !k.startsWith(`${NAMESPACE}:`))).toEqual([]);
@@ -192,6 +198,7 @@ describe('every key that reaches Redis carries the namespace', () => {
         const built = [
             mods.aiCache.__testing.buildCacheKey('candidate_scoring', CACHE_PARTS),
             mods.presence.buildRunKey('greenhouse', NOW.getTime()),
+            mods.workdayWall.workdayWallKey(WORKDAY_TENANT),
         ];
         for (const key of built) {
             expect(key.startsWith(`${NAMESPACE}:`), key).toBe(true);
@@ -250,6 +257,7 @@ describe('no Redis caller can skip the namespace', () => {
                 'lib/ai/rate-limiter.ts',
                 'lib/ai/cache.ts',
                 'lib/health/chunked-presence.ts',
+                'lib/aggregators/workday-wall.ts',
             ]),
         );
     });

@@ -17,6 +17,7 @@ import {
     passesWorkdayTitlePrefilter,
 } from './search-terms/workday';
 import { WORKDAY_TENANTS, type WorkdayTenant } from './tenants/workday';
+import { isWorkdayWalled, markWorkdayWalled } from './workday-wall';
 import { parseLocation, resolveCountryValue } from '@/lib/location-parser';
 type WorkdayCompany = WorkdayTenant;
 const WORKDAY_COMPANIES: readonly WorkdayCompany[] = WORKDAY_TENANTS;
@@ -407,17 +408,41 @@ export function workdayExternalIdPrefix(tenantSlug: string): string {
  * tenant's postings' miss counters alone (lib/health/source-presence.ts
  * unavailableExternalIdPrefixes) instead of counting every posting it did not
  * reach as gone. A tenant that answers 404 or 410 is gone and is not reported.
+ *
+ * `onWalled` hears the prefix when a search request still answers HTTP 429
+ * after its retries (Workday's browser check), or when the tenant's wall
+ * marker from an earlier run is still set (lib/aggregators/workday-wall.ts).
+ * A walled tenant is asked nothing more this run, is reported unavailable
+ * too, and the presence check holds its postings until their own expiry
+ * (walledExternalIdPrefixes). A 429 on a posting's detail request is not a
+ * wall: that posting gets an empty description, as before.
  */
 export async function fetchCompanyJobs(
     company: WorkdayCompany,
     onUnavailable?: (externalIdPrefix: string) => void,
+    onWalled?: (externalIdPrefix: string) => void,
 ): Promise<WorkdayJobRaw[]> {
+    const prefix = workdayExternalIdPrefix(company.slug);
+    // Reported unavailable as well, so a reader that knows nothing of the
+    // wall still holds the postings for the grace period.
+    const reportWalled = (): void => {
+        onWalled?.(prefix);
+        onUnavailable?.(prefix);
+    };
+    // Walled on an earlier run: asked again once its marker expires.
+    if (await isWorkdayWalled(company.slug)) {
+        console.log(`[Workday] ${company.name}: walled, not asked until its marker expires`);
+        reportWalled();
+        return [];
+    }
+
     const baseUrl = `https://${company.slug}.wd${company.instance}.myworkdayjobs.com/wday/cxs/${company.slug}/${company.site}/jobs`;
     const applyBase = `https://${company.slug}.wd${company.instance}.myworkdayjobs.com/en-US/${company.site}`;
 
     const allJobs: WorkdayJobRaw[] = [];
     const seenPaths = new Set<string>();
     const tenantStart = Date.now();
+    let walled = false;
     let readWhole = true;
     const markIncomplete = (why: string): void => {
         if (readWhole) console.warn(`[Workday] ${company.name}: read incomplete this run (${why}); its postings are not counted missing`);
@@ -466,9 +491,12 @@ export async function fetchCompanyJobs(
 
                 if (!res.ok) {
                     console.warn(`[Workday] ${company.name}: HTTP ${res.status} for "${searchText}"`);
-                    // 404/410: the career site is gone. Anything else (403,
-                    // 429 after the retries, 5xx) is a bad read, not an answer.
-                    if (res.status !== 404 && res.status !== 410) markIncomplete(`HTTP ${res.status}`);
+                    // A 429 that outlasts the retries is Workday's browser
+                    // check: the tenant is walled, and nothing more is asked
+                    // of it this run. 404/410: the career site is gone.
+                    // Anything else (403, 5xx) is a bad read, not an answer.
+                    if (res.status === 429) walled = true;
+                    else if (res.status !== 404 && res.status !== 410) markIncomplete(`HTTP ${res.status}`);
                     break;
                 }
 
@@ -567,12 +595,19 @@ export async function fetchCompanyJobs(
             }
         }
 
+        if (walled) break;
         // Rate limiting between search terms
         await sleep(250);
     }
 
     console.log(`[Workday] ${company.name}: ${allJobs.length} candidate postings (${seenPaths.size} total searched)`);
-    if (!readWhole) onUnavailable?.(workdayExternalIdPrefix(company.slug));
+    if (walled) {
+        console.warn(`[Workday] ${company.name}: walled by its browser check (HTTP 429); its postings are held until they expire`);
+        reportWalled();
+        await markWorkdayWalled(company.slug);
+    } else if (!readWhole) {
+        onUnavailable?.(prefix);
+    }
     return allJobs;
 }
 
@@ -598,9 +633,15 @@ const WORKDAY_CHUNK_SIZE = Math.ceil(WORKDAY_COMPANIES.length / WORKDAY_TOTAL_CH
 /**
  * Fetch candidate NP/APRN postings from Workday companies (supports chunked execution)
  * @param options.chunk - Chunk index (0 to WORKDAY_TOTAL_CHUNKS - 1). If omitted, processes all companies.
+ * @param options.onUnavailable - Hears each tenant this run could not read whole (see fetchCompanyJobs).
+ * @param options.onWalled - Hears each tenant behind Workday's browser check (see fetchCompanyJobs).
  */
 export async function fetchWorkdayJobs(
-    options?: { chunk?: number; onUnavailable?: (externalIdPrefix: string) => void },
+    options?: {
+        chunk?: number;
+        onUnavailable?: (externalIdPrefix: string) => void;
+        onWalled?: (externalIdPrefix: string) => void;
+    },
 ): Promise<WorkdayJobRaw[]> {
     let companies = WORKDAY_COMPANIES;
 
@@ -629,7 +670,7 @@ export async function fetchWorkdayJobs(
                 const idx = cursor++;
                 if (idx >= companies.length) return;
                 try {
-                    perCompany[idx] = await fetchCompanyJobs(companies[idx], options?.onUnavailable);
+                    perCompany[idx] = await fetchCompanyJobs(companies[idx], options?.onUnavailable, options?.onWalled);
                 } catch {
                     perCompany[idx] = [];
                     failedCompanies.push(companies[idx].name);
@@ -664,7 +705,7 @@ export const workdayAggregator: Aggregator = {
     key: 'workday',
     chunkCount: WORKDAY_TOTAL_CHUNKS,
     async fetch(opts: FetchOptions = {}): Promise<RawJobData[]> {
-        return (await fetchWorkdayJobs({ chunk: opts.chunk, onUnavailable: opts.onUnavailable })) as unknown as RawJobData[];
+        return (await fetchWorkdayJobs({ chunk: opts.chunk, onUnavailable: opts.onUnavailable, onWalled: opts.onWalled })) as unknown as RawJobData[];
     },
     async probeJob(externalId: string, applyLink: string): Promise<HealthDecision | null> {
         // Workday has no clean per-posting JSON API; checkJobHealth's
