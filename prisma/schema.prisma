@@ -88,7 +88,14 @@ model Job {
   sourceProvider           String?                   @map("source_provider")
   sourceSite               String?                   @map("source_site")
   externalId               String?                   @map("external_id")
+  // History only: every page script's view, crawlers that run scripts
+  // included. Since migration 20261216000000 nothing writes or reads it.
   viewCount                Int                       @default(0) @map("view_count")
+  // People-only views, the figure every reader shows: POST
+  // /api/jobs/[id]/track-view adds one only when the job page reports a
+  // person scrolled, tapped or typed (lib/bot-detection.ts).
+  humanViewCount           Int                       @default(0) @map("human_view_count")
+  // Signed-in people's apply clicks on a live job (track-apply).
   applyClickCount          Int                       @default(0) @map("apply_click_count")
   qualityScore             Int                       @default(0) @map("quality_score")
   createdAt                DateTime                  @default(now()) @map("created_at")
@@ -757,6 +764,11 @@ model ApplyClick {
   sessionId String?  @map("session_id")
   referrer  String?
   userAgent String?  @map("user_agent")
+  // true: a bot's click, which no figure counts (botReason says why); false:
+  // a person's; NULL: recorded before migration 20261216000000, from a
+  // signed-in visitor's click, unchecked. Figures count every row but true.
+  isBot     Boolean? @map("is_bot")
+  botReason String?  @map("bot_reason") @db.VarChar(40)
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@index([jobId])
@@ -869,6 +881,18 @@ model UserProfile {
   openToOffers   Boolean @default(true) @map("open_to_offers")
   profileVisible Boolean @default(true) @map("profile_visible")
 
+  /// "Let employers call me about jobs" (Settings; lib/candidate-phone/consent.ts). Off until the
+  /// job seeker turns it on, and only with a US number in `phone`. While on, an employer who unlocked
+  /// the profile or received the person's application may press Show phone number
+  /// (lib/candidate-phone/reveal-rule.ts). Never read as "a phone is present": resume-filled numbers
+  /// and employers' own numbers sit in `phone` without it. Turned off by account deletion, a deletion
+  /// request, the inactive purge, an admin deactivation or role change, Clear profile, removing the
+  /// number, and a number changed by anything but the Settings save that carries the switch.
+  /// Migration 20261216000001.
+  phoneCallConsent   Boolean   @default(false) @map("phone_call_consent")
+  /// When it was turned on; null while it is off.
+  phoneCallConsentAt DateTime? @map("phone_call_consent_at")
+
   // ── Address ──
   addressLine1 String? @map("address_line_1")
   addressLine2 String? @map("address_line_2")
@@ -943,6 +967,9 @@ model UserProfile {
   candidateAlerts     EmployerCandidateAlert[]
   oauthGrants         OAuthGrant[]
   mcpPendingActions   McpPendingAction[]
+  /// Show phone number presses: as the employer who pressed, and as the job seeker shown. Both go with the account.
+  phoneRevealsMade    CandidatePhoneReveal[]   @relation("PhoneRevealViewer")
+  phoneRevealsOfMe    CandidatePhoneReveal[]   @relation("PhoneRevealCandidate")
 
   @@index([supabaseId])
   @@index([email])
@@ -994,6 +1021,14 @@ model JobViewEvent {
   sessionId String?  @map("session_id")
   referrer  String?
   userAgent String?  @map("user_agent")
+  // false: a person (counted in jobs.human_view_count); true: a bot, kept to
+  // show crawl pressure (botReason: 'user-agent', 'webdriver' or
+  // 'no-human-signal'); NULL: recorded before migration 20261216000000, when
+  // crawlers were counted too. Figures count false rows only.
+  isBot     Boolean? @map("is_bot")
+  botReason String?  @map("bot_reason") @db.VarChar(40)
+  // Two-letter country the edge reported (x-vercel-ip-country).
+  country   String?  @db.VarChar(2)
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@index([jobId])
@@ -1065,6 +1100,30 @@ model ProfileView {
   @@index([candidateId])
   @@index([employerJobId])
   @@map("profile_views")
+}
+
+/// One Show phone number press that showed a job seeker's number to an employer
+/// (lib/candidate-phone/reveal-log.ts): the audit trail, and what the daily cap counts. It never
+/// holds the number. Both ids are Supabase ids; the rows go when either account is erased.
+/// Migrations 20261216000001 (table) and 20261216000002 (row level security).
+model CandidatePhoneReveal {
+  id            String   @id @default(cuid())
+  /// The employer who pressed it.
+  viewerId      String   @map("viewer_id")
+  /// The job seeker whose number was shown.
+  candidateId   String   @map("candidate_id")
+  /// What allowed it: 'unlock' (a ProfileView row) or 'application' (an application sent here).
+  via           String   @db.VarChar(16)
+  /// The application that allowed it, when via is 'application'.
+  applicationId String?  @map("application_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  viewer    UserProfile @relation("PhoneRevealViewer", fields: [viewerId], references: [supabaseId], onDelete: Cascade)
+  candidate UserProfile @relation("PhoneRevealCandidate", fields: [candidateId], references: [supabaseId], onDelete: Cascade)
+
+  @@index([viewerId, createdAt])
+  @@index([candidateId, createdAt])
+  @@map("candidate_phone_reveals")
 }
 
 model BlogPost {

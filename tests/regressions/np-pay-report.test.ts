@@ -5,6 +5,8 @@
  *     is an empty string (never 0), and a cell cannot run as a formula;
  *   - the Dataset JSON-LD renders only with a snapshot, and its download
  *     points at the CSV route that exists;
+ *   - our own pay figures are CC BY 4.0 and the BLS columns public domain
+ *     (decided 2026-12-16), in the JSON-LD and in one line on the page;
  *   - the loader counts each employer once and keeps CRNA pay out of every
  *     NP figure;
  *   - the rendered page never says "earn" or "average".
@@ -25,6 +27,7 @@ import {
     NATIONAL_BLS,
     NP_PAY_CSV_COLUMNS,
     NP_PAY_CSV_PATH,
+    NP_PAY_DATA_LICENSE,
     npPayCsvFileName,
     scopeRow,
     stateRows,
@@ -165,12 +168,13 @@ describe('NP Pay Report Dataset JSON-LD', () => {
         expect(buildNpPayDataset(null, NP_PAY_REPORT.datePublished)).toBeNull();
     });
 
-    it('points its download at the CSV route, which exists, and declares no license yet', () => {
+    it('points its download at the CSV route, which exists, and declares CC BY 4.0 (decided 2026-12-16)', () => {
         const dataset = buildNpPayDataset(fixtureSnapshot(), NP_PAY_REPORT.datePublished)!;
         const distribution = dataset.distribution as Array<{ contentUrl: string; encodingFormat: string }>;
         expect(distribution[0]).toEqual({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${brand.baseUrl}${NP_PAY_CSV_PATH}` });
         expect(fs.existsSync(path.join(process.cwd(), 'app', ...NP_PAY_CSV_PATH.split('/').filter(Boolean), 'route.ts'))).toBe(true);
-        expect(dataset).not.toHaveProperty('license');
+        expect(dataset.license).toBe('https://creativecommons.org/licenses/by/4.0/');
+        expect(NP_PAY_DATA_LICENSE).toEqual({ name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' });
         expect(dataset.dateModified).toBe('2026-11-25');
         expect(JSON.stringify(dataset)).not.toMatch(/\bearn|average|[–—]/i);
     });
@@ -224,5 +228,20 @@ describe('NP Pay Report loader and page', () => {
         expect(text).not.toMatch(/\bearn/i);
         expect(text).not.toMatch(/average/i);
         expect(text).not.toMatch(/[–—]/);
+    }, IMPORT_TIMEOUT_MS);
+
+    it('carries one license line by the download: our figures under CC BY 4.0, the BLS columns public domain', async () => {
+        vi.mocked(prisma.job.findMany).mockResolvedValue(POOL as never);
+        const { default: NpPayReportPage } = await import('@/app/reports/np-pay/page');
+        const html = renderToStaticMarkup((await NpPayReportPage()) as ReactElement);
+        const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+
+        expect(html).toMatch(/<a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/" rel="license[^"]*"[^>]*>CC BY 4\.0<\/a>/);
+        expect(html.match(/rel="license/g)).toHaveLength(1);
+        expect(text).toContain(`The ${brand.name} pay figures are free to reuse under CC BY 4.0: credit ${brand.name} and link to this page.`);
+        expect(text).toContain('The BLS columns are U.S. government data in the public domain.');
+        // In the download and cite section: after the CSV link, before How to cite.
+        expect(html.indexOf('CC BY 4.0')).toBeGreaterThan(html.indexOf(`href="${NP_PAY_CSV_PATH}"`));
+        expect(html.indexOf('CC BY 4.0')).toBeLessThan(html.indexOf('How to cite'));
     }, IMPORT_TIMEOUT_MS);
 });

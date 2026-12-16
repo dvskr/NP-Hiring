@@ -100,7 +100,8 @@ describe('ensureProfileFromAuth: the relink needs a confirmed email', () => {
 
     expect(fake.userProfile.update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: OTHER_ACCOUNTS_PROFILE.id },
-      data: { supabaseId: 'auth-user-new' },
+      // Calls from employers go off with the relink: the new sign-in turns them on again itself.
+      data: { supabaseId: 'auth-user-new', phoneCallConsent: false, phoneCallConsentAt: null },
     }));
     expect(profile).toMatchObject({ id: OTHER_ACCOUNTS_PROFILE.id, supabaseId: 'auth-user-new' });
     expect(fake.userProfile.create).not.toHaveBeenCalled();

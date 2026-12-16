@@ -46,7 +46,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const past = () => new Date(Date.now() - DAY_MS);
 const future = () => new Date(Date.now() + DAY_MS);
 
-type JobShape = { isPublished: boolean; expiresAt: Date | null; viewCount: number; applyClickCount: number };
+type JobShape = { isPublished: boolean; expiresAt: Date | null; humanViewCount: number; applyClickCount: number };
 
 function employerJob(over: Partial<{
     userId: string | null; jobId: string; employerName: string; contactEmail: string; quotaDomain: string | null;
@@ -61,7 +61,7 @@ function employerJob(over: Partial<{
         paymentStatus: 'paid',
         createdAt: new Date('2026-07-01T00:00:00Z'),
         ...over,
-        job: { isPublished: true, expiresAt: null, viewCount: 0, applyClickCount: 0, ...(over.job ?? {}) },
+        job: { isPublished: true, expiresAt: null, humanViewCount: 0, applyClickCount: 0, ...(over.job ?? {}) },
     };
 }
 
@@ -159,27 +159,27 @@ describe('GET /api/admin/employers: aggregation', () => {
             employerJob({
                 userId: 'u-a', jobId: 'j2', employerName: 'Acme Family Health', contactEmail: 'hr@acme.com', quotaDomain: 'acme.com',
                 paymentStatus: 'pending', createdAt: new Date('2026-07-20T00:00:00Z'),
-                job: { isPublished: true, expiresAt: past(), viewCount: 5, applyClickCount: 1 },
+                job: { isPublished: true, expiresAt: past(), humanViewCount: 5, applyClickCount: 1 },
             }),
             employerJob({
                 userId: 'u-c', jobId: 'j5', employerName: 'Drifted Role Co', contactEmail: 'ops@drift.com', quotaDomain: 'drift.com',
                 paymentStatus: 'refunded', createdAt: new Date('2026-07-18T00:00:00Z'),
-                job: { isPublished: true, expiresAt: null, viewCount: 2, applyClickCount: 0 },
+                job: { isPublished: true, expiresAt: null, humanViewCount: 2, applyClickCount: 0 },
             }),
             employerJob({
                 userId: null, jobId: 'j4', employerName: 'Other Health', contactEmail: 'HR@Other.COM', quotaDomain: null,
                 paymentStatus: 'promo', createdAt: new Date('2026-07-15T00:00:00Z'),
-                job: { isPublished: true, expiresAt: future(), viewCount: 3, applyClickCount: 0 },
+                job: { isPublished: true, expiresAt: future(), humanViewCount: 3, applyClickCount: 0 },
             }),
             employerJob({
                 userId: null, jobId: 'j3', employerName: 'Legacy Clinic', contactEmail: 'jobs@legacy.org', quotaDomain: 'legacy.org',
                 paymentStatus: 'free', createdAt: new Date('2026-07-10T00:00:00Z'),
-                job: { isPublished: false, expiresAt: null, viewCount: 1, applyClickCount: 0 },
+                job: { isPublished: false, expiresAt: null, humanViewCount: 1, applyClickCount: 0 },
             }),
             employerJob({
                 userId: 'u-a', jobId: 'j1', employerName: 'Acme Family Health', contactEmail: 'hr@acme.com', quotaDomain: 'acme.com',
                 paymentStatus: 'paid', createdAt: new Date('2026-07-01T00:00:00Z'),
-                job: { isPublished: true, expiresAt: null, viewCount: 10, applyClickCount: 2 },
+                job: { isPublished: true, expiresAt: null, humanViewCount: 10, applyClickCount: 2 },
             }),
         ]);
         wireProfiles(
@@ -256,6 +256,13 @@ describe('GET /api/admin/employers: aggregation', () => {
                 expect(org.applications[field], `${org.id} applications.${field}`).toBe(sum(a => a.applications[field]));
             }
         }
+    });
+
+    it("sums people's views (human_view_count), never the retired view_count", async () => {
+        await callGet();
+        const jobSelect = db.employerJob.findMany.mock.calls[0][0].select.job.select;
+        expect(jobSelect).toMatchObject({ humanViewCount: true, applyClickCount: true });
+        expect(jobSelect).not.toHaveProperty('viewCount');
     });
 
     it('never issues a query per employer', async () => {

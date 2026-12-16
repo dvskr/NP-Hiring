@@ -17,7 +17,10 @@ import { withCronTracking } from '@/lib/cron/track';
  *
  * Selection criteria:
  *   - isPublished = true
- *   - viewCount  ≥ ENGAGEMENT_VIEW_THRESHOLD
+ *   - humanViewCount ≥ ENGAGEMENT_VIEW_THRESHOLD: people's views only
+ *     (lib/people-counting.ts). Until 2026-12-16 this read view_count, where
+ *     automated browsers that run page scripts were counted, so a job most
+ *     of whose "views" were crawlers looked like a broken apply link
  *   - applyClickCount = 0
  *   - job is at least ENGAGEMENT_AGE_MIN_DAYS old (let it attract clicks)
  *   - lastLinkCheckedAt is null or older than ENGAGEMENT_RECHECK_GAP_MS
@@ -44,7 +47,7 @@ interface JobToCheck {
     title: string;
     sourceProvider: string | null;
     externalId: string | null;
-    viewCount: number;
+    humanViewCount: number;
 }
 
 interface RunSummary {
@@ -109,7 +112,7 @@ async function loadAnomalyCandidates(): Promise<JobToCheck[]> {
             isPublished: true,
             sourceType: 'external',
             applyLink: { not: '' },
-            viewCount: { gte: ENGAGEMENT_VIEW_THRESHOLD },
+            humanViewCount: { gte: ENGAGEMENT_VIEW_THRESHOLD },
             applyClickCount: 0,
             createdAt: { lte: ageCutoff },
             OR: [
@@ -123,9 +126,9 @@ async function loadAnomalyCandidates(): Promise<JobToCheck[]> {
             title: true,
             sourceProvider: true,
             externalId: true,
-            viewCount: true,
+            humanViewCount: true,
         },
-        orderBy: { viewCount: 'desc' }, // probe loudest anomalies first
+        orderBy: { humanViewCount: 'desc' }, // probe loudest anomalies first
         take: MAX_JOBS_PER_RUN,
     });
     return jobs as JobToCheck[];
@@ -170,7 +173,7 @@ async function runSweep(
 
             const decision = r.value;
             pendingChecked.push(job.id);
-            await recorder.stageEngagementAnomaly(job.id, decision, job.viewCount);
+            await recorder.stageEngagementAnomaly(job.id, decision, job.humanViewCount);
 
             if (decision.alive) {
                 if (decision.reason === 'alive_2xx' || decision.reason.startsWith('alive_')) {
@@ -199,7 +202,7 @@ async function runSweep(
                 jobId: job.id,
                 source: src,
                 reason: decision.reason,
-                viewCount: job.viewCount,
+                humanViewCount: job.humanViewCount,
             });
         }
 

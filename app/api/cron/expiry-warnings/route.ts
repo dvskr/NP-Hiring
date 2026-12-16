@@ -3,15 +3,17 @@ import { prisma } from '@/lib/prisma'
 import type { EmployerJob, Job } from '@prisma/client'
 import { sendExpiryWarningEmail, sendAndLog, getOrCreateUnsubToken, escapeHtml } from '@/lib/email-service'
 import {
-  emailShellV2, headerBlockV2, bodyRowV2, primaryButtonV2,
+  emailShellV2, headerBlockV2, bodyRowV2, primaryButtonV2, mutedTextV2,
   spacerV2, closeContentV2, unsubscribeFooterV2, SANS, V2,
 } from '@/lib/email-templates-v2'
+import { employerViewsNote } from '@/lib/admin/job-views-context'
 import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
 import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { withCronTracking } from '@/lib/cron/track';
 import { config } from '@/lib/config'
 import { brand } from '@/config/brand'
 import { displayJobTitle } from '@/lib/display-job-title'
+import { pluralize } from '@/lib/display-text'
 import { getEnv, getPaidPostingStatus } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { getPackCreditStatus } from '@/lib/post-packs'
@@ -186,11 +188,22 @@ async function sendPostExpiryEmail(
     const inputs = await renewalInputsFor(employerJob, ctx)
     const offer = resolveRenewalOffer({ ...inputs, now: ctx.now })
     const { line: relistLine, ctaLabel, ctaUrl } = postExpiryOffer(offer, ctx, dashboardUrl)
+    // Views, and the line that says what they count, only when a person
+    // viewed the posting; apply clicks always (owner, 2026-12-16: "hide views
+    // when 0"). The employer pages show the real figure, zero included.
+    const views = job.humanViewCount || 0
+    const applyClicks = job.applyClickCount || 0
+    const viewsCollected = views > 0 ? `<strong>${views.toLocaleString()}</strong> ${pluralize(views, 'view')} and ` : ''
+    const viewsNoteRows = views > 0
+      ? `${spacerV2(10)}
+      <tr><td class="content-pad" style="padding:0 40px;">${mutedTextV2(employerViewsNote())}</td></tr>`
+      : ''
 
     const html = emailShellV2(`
       ${headerBlockV2('Your Listing Has Expired', '')}
       ${spacerV2(12)}
-      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.viewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
+      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected ${viewsCollected}<strong>${applyClicks.toLocaleString()}</strong> ${pluralize(applyClicks, 'apply click')}.`)}
+      ${viewsNoteRows}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -284,7 +297,8 @@ export async function GET(request: NextRequest) {
               employerJob.contactEmail,
               job.title,
               job.expiresAt!,
-              job.viewCount || 0,
+              // People's views only (lib/people-counting.ts).
+              job.humanViewCount || 0,
               job.applyClickCount || 0,
               employerJob.dashboardToken,
               null, // unsubscribeToken — sendExpiryWarningEmail will mint one if null

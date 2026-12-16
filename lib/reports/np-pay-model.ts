@@ -280,12 +280,25 @@ export function npPayCsvFileName(snapshot: Pick<NpPaySnapshot, 'asOf'>): string 
     return `${brand.domain.split('.')[0]}-np-pay-${snapshot.asOf.slice(0, 10)}.csv`;
 }
 
+/* ── License ────────────────────────────────────────────────────────── */
+
+/**
+ * The license of our own pay figures, decided 2026-12-16 (the owner's
+ * "approve all"): CC BY 4.0, so anyone may reuse them with credit and a
+ * link, which is what gets data cited. The BLS columns are U.S. government
+ * data in the public domain and are not ours to license; the page says so
+ * beside the download.
+ */
+export const NP_PAY_DATA_LICENSE = {
+    name: 'CC BY 4.0',
+    url: 'https://creativecommons.org/licenses/by/4.0/',
+} as const;
+
 /* ── JSON-LD ────────────────────────────────────────────────────────── */
 
 /**
  * The Dataset schema, or null when no snapshot rendered: schema for data the
- * page is not showing would be a false claim. No license is declared yet
- * (an owner decision), so the key is left out rather than guessed.
+ * page is not showing would be a false claim. It declares NP_PAY_DATA_LICENSE.
  */
 export function buildNpPayDataset(snapshot: NpPaySnapshot | null, datePublished: string): Record<string, unknown> | null {
     if (!snapshot) return null;
@@ -307,6 +320,7 @@ export function buildNpPayDataset(snapshot: NpPaySnapshot | null, datePublished:
         temporalCoverage: asOf,
         spatialCoverage: { '@type': 'Place', name: 'United States' },
         isAccessibleForFree: true,
+        license: NP_PAY_DATA_LICENSE.url,
         variableMeasured: [
             { '@type': 'PropertyValue', name: 'Median advertised annual pay', unitText: 'USD' },
             { '@type': 'PropertyValue', name: 'Employers disclosing pay' },

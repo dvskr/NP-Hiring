@@ -10,18 +10,26 @@ import {
   DeskSheet,
   DeskStage,
 } from '@/components/employer/desk/EmployerDeskKit';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
+import { brand } from '@/config/brand';
 
+/**
+ * A rate (ctr) is null where there is none: a post that went live before
+ * people-only counting, a post with no views yet, or a summary with no such
+ * post (lib/admin/job-views-context.ts). Where there is no number the page
+ * says nothing.
+ */
 interface JobSummary {
   id: string;
   title: string;
   views: number;
   clicks: number;
-  ctr: number;
+  ctr: number | null;
 }
 
 interface AnalyticsResponse {
   tier: string;
-  summary: { totalViews: number; totalClicks: number; ctr: number };
+  summary: { totalViews: number; totalClicks: number; ctr: number | null };
   jobs?: JobSummary[];
   upgradeHint?: string;
 }
@@ -29,8 +37,32 @@ interface AnalyticsResponse {
 function nextStepHint(j: JobSummary): string {
   if (j.views === 0) return 'Share your job link or check live status';
   if (j.clicks === 0) return 'Add clear pay & setting to lift clicks';
-  if (j.ctr >= 5) return 'Strong click rate. Review your applicants';
+  if (j.ctr !== null && j.ctr >= 5) return 'Strong click rate. Review your applicants';
   return 'Refresh title or add screening questions';
+}
+
+/**
+ * The per-job breakdown as a CSV download, named for this site: a post with
+ * no rate has an empty CTR cell.
+ */
+export function perJobCsv(jobs: readonly JobSummary[], today: Date): { csv: string; fileName: string } {
+  const rows = [
+    ['Job ID', 'Title', 'Views', 'Clicks', 'CTR %'],
+    ...jobs.map((j) => [j.id, j.title, String(j.views), String(j.clicks), j.ctr === null ? '' : String(j.ctr)]),
+  ];
+  return {
+    csv: rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n'),
+    fileName: `${brand.domain.split('.')[0]}-job-analytics-${today.toISOString().slice(0, 10)}.csv`,
+  };
+}
+
+/** Highest first; a post with no rate sorts last. */
+function byKeyDescending(key: 'views' | 'clicks' | 'ctr'): (a: JobSummary, b: JobSummary) => number {
+  return (a, b) => {
+    const av = a[key] ?? Number.NEGATIVE_INFINITY;
+    const bv = b[key] ?? Number.NEGATIVE_INFINITY;
+    return av === bv ? 0 : bv > av ? 1 : -1;
+  };
 }
 
 export default function EmployerAnalyticsClient() {
@@ -67,22 +99,16 @@ export default function EmployerAnalyticsClient() {
     };
   }, [days]);
 
-  const sortedJobs = (data?.jobs ?? []).slice().sort((a, b) => b[sortKey] - a[sortKey]);
+  const sortedJobs = (data?.jobs ?? []).slice().sort(byKeyDescending(sortKey));
 
   const exportCsv = () => {
     if (!data?.jobs) return;
-    const rows = [
-      ['Job ID', 'Title', 'Views', 'Clicks', 'CTR %'],
-      ...data.jobs.map((j) => [j.id, j.title, String(j.views), String(j.clicks), String(j.ctr)]),
-    ];
-    const csv = rows
-      .map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(','))
-      .join('\n');
+    const { csv, fileName } = perJobCsv(data.jobs, new Date());
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `np-job-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -126,7 +152,9 @@ export default function EmployerAnalyticsClient() {
             <>
               <DeskRing value={data.summary.totalViews} max={0} label="Total views" tone="primary" />
               <DeskRing value={data.summary.totalClicks} max={0} label="Apply clicks" tone="leaf" />
-              <DeskRing value={Math.round(data.summary.ctr)} max={100} label="Click rate (%)" tone="warm" />
+              {data.summary.ctr !== null && (
+                <DeskRing value={Math.round(data.summary.ctr)} max={100} label="Click rate (%)" tone="warm" />
+              )}
             </>
           ) : undefined
         }
@@ -150,6 +178,10 @@ export default function EmployerAnalyticsClient() {
 
         {!loading && !error && data && (
           <>
+            <p style={{ fontSize: 12.5, color: 'var(--dk-muted)', margin: '0 0 14px', lineHeight: 1.5 }}>
+              {employerViewsNote()}
+            </p>
+
             {data.upgradeHint && (
               <DeskSheet>
                 <div style={{ background: 'var(--dk-apricot-tint)', border: '1px solid var(--dk-apricot-line)', borderRadius: 14, padding: '12px 16px', color: 'var(--dk-apricot-ink)', fontSize: 14, fontWeight: 600 }}>
@@ -208,7 +240,7 @@ export default function EmployerAnalyticsClient() {
                           <td style={{ padding: '12px', fontWeight: 700, color: 'var(--dk-ink)', borderRadius: '12px 0 0 12px' }}>{j.title}</td>
                           <td style={{ padding: '12px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{j.views.toLocaleString()}</td>
                           <td style={{ padding: '12px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{j.clicks.toLocaleString()}</td>
-                          <td style={{ padding: '12px', textAlign: 'right', fontWeight: 700, color: 'var(--dk-action)', fontVariantNumeric: 'tabular-nums' }}>{j.ctr}%</td>
+                          <td style={{ padding: '12px', textAlign: 'right', fontWeight: 700, color: 'var(--dk-action)', fontVariantNumeric: 'tabular-nums' }}>{j.ctr !== null && `${j.ctr}%`}</td>
                           <td style={{ padding: '12px', fontSize: 12.5, color: 'var(--dk-ink-soft)' }}>{nextStepHint(j)}</td>
                           <td style={{ padding: '12px', textAlign: 'right', borderRadius: '0 12px 12px 0', whiteSpace: 'nowrap' }}>
                             <Link href={`/employer/jobs/${j.id}`} style={{ color: 'var(--dk-leaf)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 700, marginRight: 12 }}>

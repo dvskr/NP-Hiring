@@ -25,6 +25,7 @@ import {
 } from '@/components/ScopeOfPracticeData';
 import { getAanpTierDefinition, getAuthorityLabel, type PracticeAuthority } from '@/lib/state-practice-authority';
 import { buildFullPracticeAnswer, buildFullPracticeFaq } from '@/lib/full-practice-states';
+import { STAT_SOURCES } from '@/lib/stats-sources';
 // Audit CQ-12: visible byline and Article schema authorship both derive from
 // brand.editorial.author and .reviewer (config/brand.ts), the same wiring as
 // app/blog/[slug]/page.tsx and the /resources guides.
@@ -89,14 +90,18 @@ const MAP_QUALITY = 90;
 
 /*
  * Absolute title: the root layout template appends " | NP Hiring", which
- * would push the title past 60 characters. It leads with the query sites
- * disagree on ("full practice authority states").
+ * would push the title past 60 characters. Top five refresh (2026-12-16):
+ * it leads with the search the page is shown for most ("nurse practitioner
+ * scope of practice by state") and answers "full practice states" with the
+ * count from lib/stats-sources.ts, never typed. No year: the classification
+ * carries its own map date on the page, and a year in the title goes stale
+ * on January 1.
  */
-const PAGE_TITLE = `Full Practice Authority States 2026: ${brand.niche.short} Scope by State`;
+const PAGE_TITLE = `${brand.niche.short} Scope of Practice by State: ${STAT_SOURCES.fullPracticeStates.value} Full Practice States${FULL_PRACTICE_ANSWER.includesDc ? ' + DC' : ''}`;
 
 export const metadata: Metadata = {
     title: { absolute: PAGE_TITLE },
-    description: `AANP lists ${FULL_PRACTICE_ANSWER.count} full practice states${FULL_PRACTICE_ANSWER.includesDc ? ' plus DC' : ''} for ${brand.niche.short}s. See every state's practice rule, any transition period and board of nursing link.`,
+    description: `AANP classifies ${STAT_SOURCES.fullPracticeStates.formatted} as Full Practice for ${brand.niche.short}s, ${SOP_COUNTS.reduced} as Reduced and ${SOP_COUNTS.restricted} as Restricted. See each state's rule, any transition period and board link.`,
     keywords: [
         `full practice authority states`,
         `${brand.niche.short} full practice authority states`,
@@ -204,7 +209,8 @@ export default function ScopeOfPracticePage() {
                     __html: ldJson({
                         '@context': 'https://schema.org',
                         '@type': 'Article',
-                        headline: `${brand.niche.short} Scope of Practice by State 2026: All 50 States + DC`,
+                        // The page title, so the headline names no year that goes stale.
+                        headline: PAGE_TITLE,
                         description: `Interactive state-by-state scope-of-practice explorer for ${brand.niche.descriptor}s.`,
                         datePublished: SOP_PUBLISHED_AT,
                         dateModified: SOP_LAST_REVIEWED,

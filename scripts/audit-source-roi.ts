@@ -52,14 +52,14 @@ async function main(): Promise<void> {
             },
             select: {
                 isPublished: true,
-                viewCount: true,
+                humanViewCount: true,
                 applyClickCount: true,
                 qualityScore: true,
             },
         });
         const live = liveJobs.length;
         const livePub = liveJobs.filter((j) => j.isPublished).length;
-        const views = liveJobs.reduce((acc, j) => acc + j.viewCount, 0);
+        const views = liveJobs.reduce((acc, j) => acc + j.humanViewCount, 0);
         const clicks = liveJobs.reduce((acc, j) => acc + j.applyClickCount, 0);
         const avgQ = liveJobs.length > 0
             ? liveJobs.reduce((acc, j) => acc + j.qualityScore, 0) / liveJobs.length

@@ -9,6 +9,7 @@ import { employerJobOwnershipBranches, isEmployerJobOwner } from '@/lib/employer
 import { scopeJobIdsToOwned } from './scope';
 import { isActivePostingJob } from '@/lib/active-posting';
 import { signAvatarUrls } from '@/lib/avatar-url';
+import { isOpenApplication, mayOfferPhone } from '@/lib/candidate-phone/reveal-rule';
 
 /**
  * GET /api/employer/applicants
@@ -93,6 +94,15 @@ export async function GET(req: NextRequest) {
                     specialties: true,
                     bio: true,
                     skills: true,
+                    // What the reveal rule reads to say whether to offer Show
+                    // phone number (lib/candidate-phone/reveal-rule.ts). Read
+                    // for that flag only, never sent. The switch only: this
+                    // list never reads the number.
+                    role: true,
+                    deletedAt: true,
+                    profileVisible: true,
+                    openToOffers: true,
+                    phoneCallConsent: true,
                     education: { orderBy: { graduationDate: 'desc' }, take: 3 },
                     workExperience: { orderBy: { startDate: 'desc' }, take: 3 },
                     certificationRecords: { take: 5 },
@@ -175,6 +185,15 @@ export async function GET(req: NextRequest) {
                 name: [app.user.firstName, app.user.lastName].filter(Boolean).join(' ') || 'PMHNP Candidate',
                 initials: `${(app.user.firstName || 'P').charAt(0)}${(app.user.lastName || 'C').charAt(0)}`.toUpperCase(),
                 avatarUrl: photos[i],
+                // Whether to offer Show phone number on this application: the
+                // application, sent here to one of the employer's own posts, is
+                // the access while it is open (consent given, not withdrawn),
+                // and the applicant's switch is on. Never the number: the
+                // button's own POST decides again and returns it.
+                canShowPhone: mayOfferPhone(profile.role, app.user, {
+                    unlocked: false,
+                    openApplicationId: isOpenApplication(app) ? app.id : null,
+                }),
                 headline: app.user.headline,
                 yearsExperience: app.user.yearsExperience,
                 certifications: app.user.certifications,

@@ -315,10 +315,11 @@ const DEA_FINAL_RULE_PAGES: readonly string[] = ['/tools/prescriptive-authority-
  * AANPCB's credential AGNP-C. The listing pages the round also changed are
  * dated by their jobs. Same rule: move the constant and these entries
  * together if it ships later. The specialty salary template left this group
- * for the rank audit round (its titles and H1).
+ * for the rank audit round (its titles and H1), and /scope-of-practice for
+ * the top five refresh (2026-12-16).
  */
 const ANSWER_FIRST_ROUND_2_DAY = '2026-12-03';
-const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = ['/scope-of-practice'];
+const ANSWER_FIRST_ROUND_2_PAGES: readonly string[] = [];
 
 /**
  * The UTC day the rank audit's template round (2026-12-04) changed its
@@ -344,11 +345,29 @@ const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/to
  * The UTC day of the answer pages: the four new guides, each printing the day
  * as its "Updated" date, and /resources, which gained three of their cards
  * and a link to the fourth under the licensure checker. Same rule: move the
- * constant and these entries together if they ship later.
+ * constant and these entries together if they ship later. NP vs RN, DNP vs
+ * NP and /resources left this group for the top five refresh (2026-12-16).
  */
 const ANSWER_PAGES_DAY = '2026-12-07';
-const ANSWER_PAGES_GUIDES = [NP_VS_RN, DNP_VS_NP, NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
-const ANSWER_PAGES: readonly string[] = ['/resources', ...ANSWER_PAGES_GUIDES.map((guide) => guide.path)];
+const ANSWER_PAGES_GUIDES = [NP_LICENSE_BY_STATE, NP_CERTIFICATION_RENEWAL] as const;
+const ANSWER_PAGES: readonly string[] = ANSWER_PAGES_GUIDES.map((guide) => guide.path);
+
+/**
+ * The UTC day of the top five refresh, the five pages Search Console showed
+ * most without a click: new titles, descriptions and quick answers. Each
+ * refreshed guide prints the day as its "Updated" date, /scope-of-practice
+ * prints it as its review date, and /resources names every guide by its title
+ * in its CollectionPage JSON-LD, so a retitled guide changes it too. /jobs is
+ * dated by its jobs, and the blog post by its own review date. Same rule:
+ * move the constant and these entries together if the refresh ships later.
+ */
+const TOP_FIVE_REFRESH_DAY = '2026-12-16';
+const TOP_FIVE_REFRESH_GUIDES = [NP_VS_RN, DNP_VS_NP] as const;
+const TOP_FIVE_REFRESH_PAGES: readonly string[] = [
+    '/resources',
+    '/scope-of-practice',
+    ...TOP_FIVE_REFRESH_GUIDES.map((guide) => guide.path),
+];
 
 /**
  * The UTC day the email chains that were not worth sending were removed, and
@@ -368,11 +387,22 @@ const EMAIL_CHAINS_PAGES: readonly string[] = [];
  * loads for every visitor and sends only cookieless pings until analytics
  * is allowed. Each prints the day as its "Last updated" date. /privacy left
  * the connector rebuild group, /sub-processors the email chains group and
- * /security the content release.
+ * /security the content release. /privacy then left this group for calls
+ * from employers (2026-12-16).
  * Same rule: move the constant and these entries together if it ships later.
  */
 const ANALYTICS_WORDING_DAY = '2026-12-12';
-const ANALYTICS_WORDING_PAGES: readonly string[] = ['/privacy', '/security', '/sub-processors'];
+const ANALYTICS_WORDING_PAGES: readonly string[] = ['/security', '/sub-processors'];
+
+/**
+ * The UTC day calls from employers shipped, and the page whose copy that
+ * changed: /privacy, whose sections 1, 2, 3 and 11 say who can see a job
+ * seeker's phone number, what is recorded and how calls are turned off. It
+ * prints the day as its "Last updated" date.
+ * Same rule: move the constant and these entries together if it ships later.
+ */
+const PHONE_CALLS_DAY = '2026-12-16';
+const PHONE_CALLS_PAGES: readonly string[] = ['/privacy'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
@@ -562,7 +592,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES, TOP_FIVE_REFRESH_PAGES, PHONE_CALLS_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -587,11 +617,17 @@ describe('lastmod helpers', () => {
             ...ANSWER_PAGES,
             ...EMAIL_CHAINS_PAGES,
             ...ANALYTICS_WORDING_PAGES,
+            ...TOP_FIVE_REFRESH_PAGES,
+            ...PHONE_CALLS_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = ANALYTICS_WORDING_PAGES.includes(pagePath)
+            const expected = PHONE_CALLS_PAGES.includes(pagePath)
+                ? PHONE_CALLS_DAY
+                : TOP_FIVE_REFRESH_PAGES.includes(pagePath)
+                ? TOP_FIVE_REFRESH_DAY
+                : ANALYTICS_WORDING_PAGES.includes(pagePath)
                 ? ANALYTICS_WORDING_DAY
                 : EMAIL_CHAINS_PAGES.includes(pagePath)
                 ? EMAIL_CHAINS_DAY
@@ -632,20 +668,24 @@ describe('lastmod helpers', () => {
         }
     });
 
-    it('analytics wording: /privacy, /security and /sub-processors carry the ship day, and each "Last updated" line says the same day', () => {
-        const longDay = new Date(`${ANALYTICS_WORDING_DAY}T00:00:00.000Z`).toLocaleDateString('en-US', {
-            year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
-        });
-        // The privacy policy prints the long form, the other two the ISO day.
-        const printed: Record<string, string> = {
-            '/privacy': longDay,
-            '/security': ANALYTICS_WORDING_DAY,
-            '/sub-processors': ANALYTICS_WORDING_DAY,
-        };
+    it('analytics wording: /security and /sub-processors carry the ship day, and each "Last updated" line says the same day', () => {
+        // Both print the ISO day. /privacy moved on to calls from employers (below).
         for (const pagePath of ANALYTICS_WORDING_PAGES) {
             expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(ANALYTICS_WORDING_DAY);
             const source = fs.readFileSync(path.join(ROOT, `app${pagePath}/page.tsx`), 'utf8');
-            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${printed[pagePath]}\\s*</p>`));
+            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${ANALYTICS_WORDING_DAY}\\s*</p>`));
+        }
+    });
+
+    it('calls from employers: /privacy carries the ship day, and its "Last updated" line says the same day', () => {
+        // The privacy policy prints the long form.
+        const longDay = new Date(`${PHONE_CALLS_DAY}T00:00:00.000Z`).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+        });
+        for (const pagePath of PHONE_CALLS_PAGES) {
+            expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(PHONE_CALLS_DAY);
+            const source = fs.readFileSync(path.join(ROOT, `app${pagePath}/page.tsx`), 'utf8');
+            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${longDay}\\s*</p>`));
         }
     });
 
@@ -662,13 +702,13 @@ describe('lastmod helpers', () => {
         }
     });
 
-    it('content release: /for-programs carries its ship day, and /resources the answer pages release, on both sides of the promo end', () => {
+    it('content release: /for-programs carries its ship day, and /resources the top five refresh, on both sides of the promo end', () => {
         // Both print post titles served from code (lib/blog.ts). The content
         // release added ten posts and retitled the two education guides, so
         // the article grids and the program guide card changed that day.
-        // /resources then gained the Complete Library card (2026-11-07), the two definition guide cards (2026-11-23)
-        // and the answer page cards and link (2026-12-07).
-        for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', ANSWER_PAGES_DAY]] as const) {
+        // /resources then gained the Complete Library card (2026-11-07), the two definition guide cards (2026-11-23),
+        // the answer page cards and link (2026-12-07), and its CollectionPage JSON-LD the refreshed guide titles (2026-12-16).
+        for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', TOP_FIVE_REFRESH_DAY]] as const) {
             expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(day);
             // Neither page's copy follows the promo clock (the guide card
             // prints no price), so the switch never dates it: the copy date
@@ -683,6 +723,14 @@ describe('lastmod helpers', () => {
     it('answer pages: each new guide carries the day it prints as its "Updated" date', () => {
         for (const guide of ANSWER_PAGES_GUIDES) {
             expect(guide.dateModified, guide.path).toBe(ANSWER_PAGES_DAY);
+            expect(PAGE_CONTENT_DATES[guide.path], guide.path).toBe(guide.dateModified);
+            expect(PROMO_SWITCH_PATHS.has(guide.path), guide.path).toBe(false);
+        }
+    });
+
+    it('top five refresh: each refreshed guide carries the day it prints as its "Updated" date', () => {
+        for (const guide of TOP_FIVE_REFRESH_GUIDES) {
+            expect(guide.dateModified, guide.path).toBe(TOP_FIVE_REFRESH_DAY);
             expect(PAGE_CONTENT_DATES[guide.path], guide.path).toBe(guide.dateModified);
             expect(PROMO_SWITCH_PATHS.has(guide.path), guide.path).toBe(false);
         }
@@ -1009,11 +1057,18 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         }
     });
 
-    it('content release: /for-programs is listed with its ship day and /resources with the answer pages release\'s, before and after the promo end', async () => {
+    it('top five refresh: each refreshed guide is listed with the refresh day', async () => {
+        const entries = await byUrl();
+        for (const guide of TOP_FIVE_REFRESH_GUIDES) {
+            expect(entries.get(`${BASE}${guide.path}`)?.lastModified, guide.path).toEqual(new Date(`${TOP_FIVE_REFRESH_DAY}T00:00:00.000Z`));
+        }
+    });
+
+    it('content release: /for-programs is listed with its ship day and /resources with the top five refresh\'s, before and after the promo end', async () => {
         for (const at of [PROMO_RUNNING, AFTER_SWITCH]) {
             vi.setSystemTime(at);
             const entries = await byUrl();
-            for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', ANSWER_PAGES_DAY]] as const) {
+            for (const [pagePath, day] of [['/for-programs', CONTENT_RELEASE_DAY], ['/resources', TOP_FIVE_REFRESH_DAY]] as const) {
                 expect(entries.get(`${BASE}${pagePath}`)?.lastModified, pagePath).toEqual(new Date(`${day}T00:00:00.000Z`));
             }
         }

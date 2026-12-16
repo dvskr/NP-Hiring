@@ -467,6 +467,7 @@ async function fetchFromSource(
     chunk?: number;
     fantasticEndpoint?: '24h' | '7d' | '6m';
     onUnavailable?: FetchOptions['onUnavailable'];
+    onWalled?: FetchOptions['onWalled'];
     onCoverage?: FetchOptions['onCoverage'];
   },
 ): Promise<Array<Record<string, unknown>>> {
@@ -479,6 +480,7 @@ async function fetchFromSource(
   if (options?.chunk !== undefined) fetchOpts.chunk = options.chunk;
   if (options?.fantasticEndpoint !== undefined) fetchOpts.endpoint = options.fantasticEndpoint;
   if (options?.onUnavailable) fetchOpts.onUnavailable = options.onUnavailable;
+  if (options?.onWalled) fetchOpts.onWalled = options.onWalled;
   if (options?.onCoverage) fetchOpts.onCoverage = options.onCoverage;
   return (await aggregator.fetch(fetchOpts)) as unknown as Array<Record<string, unknown>>;
 }
@@ -537,6 +539,9 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
     // tenant that errored) is named here, and the presence check below leaves
     // its postings alone.
     const unavailablePrefixes = new Set<string>();
+    // An employer behind Workday's browser check (HTTP 429) is named here
+    // too: the presence check below holds its postings until they expire.
+    const walledPrefixes = new Set<string>();
     // A source that only reaches recent postings (Adzuna) names how far back
     // this run reached. The presence check below strikes only jobs posted
     // after that: an older posting not returned may well still be open.
@@ -544,6 +549,7 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
     const rawJobs = await fetchFromSource(source, {
       ...options,
       onUnavailable: (prefix) => unavailablePrefixes.add(prefix),
+      onWalled: (prefix) => walledPrefixes.add(prefix),
       onCoverage: (since) => { coveredSince = since; },
     });
     fetched = rawJobs.length;
@@ -1192,6 +1198,12 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
               chunkIndex: options.chunk,
               fetchedExternalIds,
               fetchedCount: fetched,
+              // A tenant this chunk could not read whole: its postings keep
+              // their miss counters (2026-12-16; dropped here before).
+              unavailableExternalIdPrefixes: [...unavailablePrefixes],
+              // A tenant behind Workday's browser check: its postings are
+              // held until they expire.
+              walledExternalIdPrefixes: [...walledPrefixes],
               recorder,
             });
             await recorder.flush();
@@ -1217,6 +1229,7 @@ async function ingestFromSource(source: JobSource, options?: { chunk?: number; f
               fetchedCount: fetched,
               historicalAvgFetched: baseline,
               unavailableExternalIdPrefixes: [...unavailablePrefixes],
+              walledExternalIdPrefixes: [...walledPrefixes],
               coveredSince,
               recorder,
             });
@@ -1567,6 +1580,15 @@ async function takedownCauseOf(id: string, consecutiveMisses: number): Promise<T
  *    cleanupExpiredJobs would unpublish a revived row again, so a revive
  *    changes nothing a visitor sees. It would only move updatedAt, which
  *    deindex-expired reads as a new removal to send.
+ *    One exception (2026-12-16): an undated posting that its OWN board still
+ *    lists, whose fresh 30-day expiry still falls inside the 60-day cap
+ *    (renewedExpiresAt returns a later date), comes back with that expiry.
+ *    Before the e1fc16a6 renewal fix such postings came down at day 30 while
+ *    listed (89 of one telehealth board's on 2026-12-12, 11 of them among
+ *    the job pages that ranked in Google in November), and an expired row
+ *    was never looked at again. A dated posting's fresh expiry equals its
+ *    stored one, so it never qualifies; a dead-link takedown, an employer's
+ *    post and a look-alike posting never do either.
  */
 export async function renewExistingJob(
   id: string,
@@ -1639,7 +1661,35 @@ export async function renewExistingJob(
   }
 
   if (existing.expiresAt && existing.expiresAt.getTime() < now.getTime()) {
-    return { outcome: 'expired' };
+    // The one revival of an expired row (see the doc comment): the stored
+    // posting's own listing, an aggregated job, a later expiry the fresh copy
+    // can give inside the 60-day cap, and no dead-link verdict against it.
+    const ownListing = existing.sourceProvider === listing.source &&
+      existing.externalId !== null &&
+      existing.externalId === listing.externalId;
+    const revivedExpiry = ownListing && existing.sourceType === 'external'
+      ? renewedExpiresAt(existing.expiresAt, existingPostedAt, fresh?.expiresAt)
+      : null;
+    if (!revivedExpiry || revivedExpiry.getTime() <= now.getTime()) {
+      return { outcome: 'expired' };
+    }
+    if (!existing.isPublished &&
+      (await takedownCauseOf(id, existing.healthConsecutiveMissing ?? 0)) === 'dead-link') {
+      return { outcome: 'expired' };
+    }
+    const delta = fresh ? buildRenewalEnrichmentDelta(existing, fresh) : {};
+    const update: Record<string, unknown> = {
+      ...renewalWrite('revive', listing, now),
+      ...delta,
+      expiresAt: revivedExpiry,
+      // The page answers 200 again: its "Last updated" and sitemap lastmod
+      // move, and index-urls sends it to Google as changed content.
+      contentChangedAt: now,
+    };
+    const tags = renewalCategoryTags(existing, delta);
+    if (tags) update.categoryTags = tags;
+    await prisma.job.update({ where: { id }, data: update });
+    return { outcome: 'renewed' };
   }
 
   const consecutiveMisses = existing.healthConsecutiveMissing ?? 0;

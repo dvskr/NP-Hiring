@@ -6,6 +6,11 @@
  * the questions people search, and the People Also Ask question "Can an NP
  * prescribe in a different state?" joins the one FAQ array that feeds both
  * the visible FAQ and the FAQPage JSON-LD.
+ *
+ * Top five refresh (2026-12-16): the title leads with "NP Scope of Practice
+ * by State" and carries the full practice count from lib/stats-sources.ts,
+ * with no year; the opening's second sentence names what the other two tiers
+ * limit, by AANP's own examples; the review date moved to the refresh day.
  */
 import { describe, it, expect } from 'vitest';
 import React from 'react';
@@ -21,7 +26,8 @@ import {
 import { STATE_PRACTICE_AUTHORITY, getStatesByAuthority } from '@/lib/state-practice-authority';
 import { LICENSE_GUIDE_NLC_ENACTED_PENDING, LICENSE_GUIDE_NLC_NON_MEMBERS } from '@/lib/blog-license-guides';
 import { getAanpMapVintage } from '@/lib/full-practice-states';
-import ScopeOfPracticePage from '@/app/scope-of-practice/page';
+import { STAT_SOURCES } from '@/lib/stats-sources';
+import ScopeOfPracticePage, { metadata } from '@/app/scope-of-practice/page';
 
 const NP = brand.niche.short;
 const DASHES = /[–—]| - /;
@@ -52,6 +58,35 @@ describe('the opening', () => {
         const full = DC_FULL ? `${FULL_STATES} states plus the District of Columbia` : `${FULL_STATES} states`;
         expect(opening.startsWith(`AANP classifies ${full} as Full Practice for ${NP}s, ${REDUCED} states as Reduced Practice and ${RESTRICTED} as Restricted Practice (map updated ${getAanpMapVintage()}).`)).toBe(true);
         expect(FULL_STATES + (DC_FULL ? 1 : 0) + REDUCED + RESTRICTED).toBe(JURISDICTIONS.length);
+    });
+
+    it('top five refresh: names what the other tiers limit, by example, never as a rule for every state', () => {
+        // The searches about restrictions and supervision by state get their
+        // answer in the opening, in AANP's own examples and hedged as examples.
+        expect(opening).toContain('the other tiers limit practice, for example through collaborative agreements or supervision.');
+        expect(opening).toContain('in many states after a transition period');
+        expect(opening).not.toMatch(/physician|require[sd]?\b|must\b|career[- ]long/i);
+    });
+});
+
+describe('the title and description', () => {
+    const title = (metadata.title as { absolute: string }).absolute;
+
+    it('lead with the searched phrase and carry the stats-sources count, with no year', () => {
+        expect(title.startsWith(`${NP} Scope of Practice by State: `)).toBe(true);
+        expect(title).toContain(`${STAT_SOURCES.fullPracticeStates.value} Full Practice States`);
+        expect(title).not.toMatch(/\b20\d\d\b/);
+        expect(title.length).toBeLessThanOrEqual(60);
+        expect(String(metadata.description)).toContain(`AANP classifies ${STAT_SOURCES.fullPracticeStates.formatted} as Full Practice for ${NP}s, ${REDUCED} as Reduced and ${RESTRICTED} as Restricted.`);
+        expect(String(metadata.description).length).toBeLessThanOrEqual(155);
+    });
+
+    it('the Article headline is the title', () => {
+        const html = renderToStaticMarkup(React.createElement(ScopeOfPracticePage));
+        const article = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+            .map((match) => JSON.parse(match[1].replace(/\\u003c/g, '<').replace(/\\u003e/g, '>')))
+            .find((graph) => graph['@type'] === 'Article');
+        expect(article.headline).toBe(title);
     });
 });
 
@@ -106,8 +141,8 @@ describe('the rendered page', () => {
     });
 
     it('shows the review date it carries in Article.dateModified', () => {
-        expect(SOP_LAST_REVIEWED).toBe('2026-12-03');
-        expect(html).toContain('Last reviewed: December 3, 2026');
-        expect(html).toContain('"dateModified":"2026-12-03"');
+        expect(SOP_LAST_REVIEWED).toBe('2026-12-16');
+        expect(html).toContain('Last reviewed: December 16, 2026');
+        expect(html).toContain('"dateModified":"2026-12-16"');
     });
 });

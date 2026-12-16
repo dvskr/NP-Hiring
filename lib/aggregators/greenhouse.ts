@@ -111,20 +111,39 @@ function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function fetchCompanyJobs(companySlug: string): Promise<GreenhouseJobRaw[]> {
+/**
+ * One board's postings. `onUnavailable` hears the board's external-id prefix
+ * when the board could not be read (an HTTP error other than 404/410, or a
+ * thrown fetch), so the source-presence check leaves its postings' miss
+ * counters alone instead of counting every one of them as gone (2026-12-16).
+ * A board that answers 404 or 410 is gone and is not reported.
+ */
+async function fetchCompanyJobs(
+  companySlug: string,
+  onUnavailable?: (externalIdPrefix: string) => void,
+): Promise<GreenhouseJobRaw[]> {
   const url = `https://boards-api.greenhouse.io/v1/boards/${companySlug}/jobs?content=true`;
   const companyName = formatCompanyName(companySlug);
+  const reportUnavailable = () => onUnavailable?.(`greenhouse-${companySlug}-`);
 
   try {
     const response = await fetch(url);
 
     if (!response.ok) {
       console.warn(`[Greenhouse] ${companySlug}: API error ${response.status}`);
+      if (response.status !== 404 && response.status !== 410) reportUnavailable();
       return [];
     }
 
     const data: GreenhouseResponse = await response.json();
-    const jobs = data.jobs || [];
+    // A 200 without a job list is an answer this reader cannot read, not an
+    // empty board; an empty list is a real "no openings".
+    if (!Array.isArray(data?.jobs)) {
+      console.warn(`[Greenhouse] ${companySlug}: answer had no job list`);
+      reportUnavailable();
+      return [];
+    }
+    const jobs = data.jobs;
     const totalJobs = jobs.length;
 
     console.log(`[Greenhouse] ${companySlug}: ${totalJobs} jobs fetched`);
@@ -152,6 +171,7 @@ async function fetchCompanyJobs(companySlug: string): Promise<GreenhouseJobRaw[]
     return relevantJobs;
   } catch (error) {
     console.error(`[Greenhouse] ${companySlug}: Error -`, error);
+    reportUnavailable();
     return [];
   }
 }
@@ -170,7 +190,9 @@ async function fetchCompanyJobs(companySlug: string): Promise<GreenhouseJobRaw[]
 export const GREENHOUSE_TOTAL_CHUNKS = 4;
 const GREENHOUSE_CHUNK_SIZE = Math.ceil(GREENHOUSE_COMPANIES.length / GREENHOUSE_TOTAL_CHUNKS);
 
-export async function fetchGreenhouseJobs(options?: { chunk?: number }): Promise<GreenhouseJobRaw[]> {
+export async function fetchGreenhouseJobs(
+  options?: { chunk?: number; onUnavailable?: (externalIdPrefix: string) => void },
+): Promise<GreenhouseJobRaw[]> {
   let companies = GREENHOUSE_COMPANIES;
 
   if (options?.chunk !== undefined) {
@@ -191,7 +213,7 @@ export async function fetchGreenhouseJobs(options?: { chunk?: number }): Promise
       const batch = companies.slice(i, i + BATCH_SIZE);
 
       const results = await Promise.allSettled(
-        batch.map(companySlug => fetchCompanyJobs(companySlug))
+        batch.map(companySlug => fetchCompanyJobs(companySlug, options?.onUnavailable))
       );
 
       for (let j = 0; j < results.length; j++) {
@@ -201,6 +223,7 @@ export async function fetchGreenhouseJobs(options?: { chunk?: number }): Promise
         } else {
           failedCompanies.push(batch[j]);
           console.error(`[Greenhouse] Failed to fetch from ${batch[j]}`);
+          options?.onUnavailable?.(`greenhouse-${batch[j]}-`);
         }
       }
 
@@ -230,7 +253,7 @@ export const greenhouseAggregator: Aggregator = {
     key: 'greenhouse',
     chunkCount: GREENHOUSE_TOTAL_CHUNKS,
     async fetch(opts: FetchOptions = {}): Promise<RawJobData[]> {
-        return (await fetchGreenhouseJobs({ chunk: opts.chunk })) as unknown as RawJobData[];
+        return (await fetchGreenhouseJobs({ chunk: opts.chunk, onUnavailable: opts.onUnavailable })) as unknown as RawJobData[];
     },
     async probeJob(externalId: string, applyLink: string): Promise<HealthDecision | null> {
         // Routes through checkJobHealth, which dispatches to the

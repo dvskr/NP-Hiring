@@ -165,7 +165,7 @@ export interface AdminOrganizationRow {
     /** Exact sum over `accounts`. Withdrawn stays out of `total`. */
     readonly applications: EmployerApplicationCounts;
     readonly hiringStatus: EmployerHiringStatus;
-    /** Sum of Job.viewCount across every post in the organization. */
+    /** Sum of Job.humanViewCount (people's views only) across every post in the organization. */
     readonly views: number;
     /** Sum of Job.applyClickCount. Zero for jobs that take applications on the board. */
     readonly applyClicks: number;

@@ -68,10 +68,10 @@ async function main(): Promise<void> {
                 isPublished: true,
                 qualityScore: { gte: b.from, lt: b.to },
             },
-            select: { viewCount: true, applyClickCount: true },
+            select: { humanViewCount: true, applyClickCount: true },
         });
         if (rows.length === 0) continue;
-        const totalViews = rows.reduce((acc, r) => acc + r.viewCount, 0);
+        const totalViews = rows.reduce((acc, r) => acc + r.humanViewCount, 0);
         const totalClicks = rows.reduce((acc, r) => acc + r.applyClickCount, 0);
         const avgViews = totalViews / rows.length;
         const avgClicks = totalClicks / rows.length;

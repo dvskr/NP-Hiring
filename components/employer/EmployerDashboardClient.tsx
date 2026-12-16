@@ -11,6 +11,7 @@ import { config } from '@/lib/config';
 import { renewalSavingsLine } from '@/lib/renewal-offer';
 import { applyArchiveResult, archiveRequestBody, shouldOfferRenew } from '@/lib/employer-dashboard-rules';
 import { ADMIN_HOLD_MESSAGE } from '@/lib/admin/job-hold';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
 import { useRerenderAtPromoEnd } from '@/lib/hooks/useRerenderAtPromoEnd';
 import { trackBeginCheckout } from '@/lib/analytics';
 import ApplicantsTab from '@/components/employer/ApplicantsTab';
@@ -29,6 +30,7 @@ interface Job {
     title: string;
     isPublished: boolean;
     isFeatured: boolean;
+    /** People's views only (jobs.human_view_count). */
     viewCount: number;
     applyClickCount: number;
     applicantCount?: number;
@@ -530,7 +532,7 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
             <div>
 
                 {/* ═══ Summary Stats ═══ */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '8px' }}>
                     {[
                         { label: 'Live Jobs', value: liveCount, icon: <Rocket size={16} />, color: '#059669', bg: '#D1FAE5' },
                         { label: 'Total Views', value: totalViews, icon: <Eye size={16} />, color: '#BE185D', bg: '#FCE7F3' },
@@ -554,6 +556,8 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
                         </div>
                     ))}
                 </div>
+                {/* What Total Views and each post's views count (lib/admin/job-views-context.ts). */}
+                <p style={{ fontSize: '12px', color: '#6B7F8A', margin: '0 0 20px', lineHeight: 1.5 }}>{employerViewsNote()}</p>
 
                 {/* ═══ Quick Access Row ═══
                     Stack the two CTA cards on phones — at 1fr 1fr the icon +

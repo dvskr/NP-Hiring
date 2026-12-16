@@ -25,7 +25,7 @@ import type { PrismaClient } from '@prisma/client';
 import { logger } from '@/lib/logger';
 import type { HealthRecorder } from './recorder';
 
-export const PRESENCE_CHECKER_VERSION = 'v1.2.0';
+export const PRESENCE_CHECKER_VERSION = 'v1.3.0';
 
 /** Default minimum ratio of fetched/historicalAvg required to trust the run. */
 export const DEFAULT_MIN_FETCH_RATIO = 0.5;
@@ -68,6 +68,17 @@ export interface PresenceCheckInput {
      * sighting it is struck after all.
      */
     unavailableExternalIdPrefixes?: ReadonlyArray<string>;
+    /**
+     * External-id prefixes of the employers that walled the importer this run
+     * (an HTTP 429 from Workday's browser check, or a marker still set from an
+     * earlier one). Real visitors pass the wall, so a published job under one
+     * of them that was not fetched is held, with no miss counted, whatever its
+     * last sighting. Its expires_at is not moved: once it passes, the normal
+     * expiry retires the job (app/api/cron/cleanup-expired). Checked before
+     * the unreadable prefixes, which a walled employer is reported under too.
+     * See FetchOptions.onWalled.
+     */
+    walledExternalIdPrefixes?: ReadonlyArray<string>;
     /**
      * For a source whose fetch only reaches recent postings (Adzuna: a
      * three-day date window and a per-run call budget), the moment this run
@@ -120,8 +131,10 @@ export interface PresenceCheckResult {
  *      reset `health_consecutive_missing=0`, bump `health_last_seen_at=NOW()`.
  *   4. For jobs whose `external_id` is NOT in `fetchedExternalIds`:
  *      `health_consecutive_missing += 1`, unless the job was posted at or
- *      before `coveredSince` (a windowed source that could not see it) or
- *      sits on a part of the source this run could not read.
+ *      before `coveredSince` (a windowed source that could not see it),
+ *      sits on a part of the source that walled the importer (held until
+ *      its own expiry), or sits on a part of the source this run could not
+ *      read.
  *   5. Sprint 2 stops here — no `is_published` flip.
  */
 export async function recordSourcePresence(
@@ -213,9 +226,11 @@ export async function recordSourcePresence(
         : null;
 
     const unavailable = input.unavailableExternalIdPrefixes ?? [];
+    const walled = input.walledExternalIdPrefixes ?? [];
     const seenAgainIds: string[] = [];
     const missingIds: string[] = [];
     let heldBack = 0;
+    let heldWalled = 0;
     let unreadableTooLong = 0;
     let outsideCoverage = 0;
     for (const job of published) {
@@ -223,6 +238,9 @@ export async function recordSourcePresence(
             seenAgainIds.push(job.id);
         } else if (coveredSinceMs !== null && !postedAfter(job, coveredSinceMs)) {
             outsideCoverage++;
+        } else if (job.externalId && walled.some((prefix) => job.externalId!.startsWith(prefix))) {
+            // Walled, not gone: no grace limit, and no update at all.
+            heldWalled++;
         } else if (job.externalId && unavailable.some((prefix) => job.externalId!.startsWith(prefix))) {
             const lastSighting = job.healthLastSeenAt ?? job.createdAt ?? null;
             if (lastSighting && start - new Date(lastSighting).getTime() > UNREADABLE_PART_GRACE_MS) {
@@ -276,6 +294,8 @@ export async function recordSourcePresence(
         coveredSince: input.coveredSince?.toISOString() ?? null,
         struckUnreadableTooLong: unreadableTooLong,
         unreadableParts: unavailable.length,
+        heldBackWalled: heldWalled,
+        walledParts: walled.length,
         updates: result.updatesIssued,
         elapsedMs: result.elapsedMs,
     });

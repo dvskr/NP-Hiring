@@ -71,6 +71,19 @@ export interface FetchOptions {
      */
     onUnavailable?: (externalIdPrefix: string) => void;
     /**
+     * Called when an employer turned the importer away with HTTP 429 this
+     * run (Workday's browser check), or is still marked walled from an
+     * earlier run (lib/aggregators/workday-wall.ts), with the external-id
+     * prefix of its postings. Real visitors pass the wall, so the presence
+     * check holds those postings with no miss counted, whatever their last
+     * sighting, until their own expiry retires them
+     * (lib/health/source-presence.ts walledExternalIdPrefixes). A walled
+     * employer is reported unavailable too, so a reader that knows nothing
+     * of the wall still holds its postings for the grace period. Only the
+     * Workday adapter reports it.
+     */
+    onWalled?: (externalIdPrefix: string) => void;
+    /**
      * Called by a source whose fetch only reaches recent postings (a search
      * API with a date window and a call budget, such as Adzuna), with the
      * moment the run covered back to: every posting published after it that

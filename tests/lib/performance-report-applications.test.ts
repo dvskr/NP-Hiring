@@ -1,11 +1,17 @@
 /**
- * The employer hiring report names applications only when there are some.
+ * The employer hiring report names applications only when there are some,
+ * and views only when there are some.
  *
  * Most applicants apply on the employer's own site, which the apply clicks
  * count, so a report that says "0 applications" beside real clicks reads as a
  * failure it is not. With no applications the report shows views and apply
  * clicks alone: in the figures, the preview line and the subject. The subject
  * carries no emoji.
+ *
+ * Views count people only since 2026-12-16, so a quiet posting can have none:
+ * with no views the report leaves out the Views figure, the line that says
+ * what Views count, and views in the preview line and the subject (owner,
+ * 2026-12-16: "hide views when 0"). Apply clicks always show.
  *
  * The REAL email service runs (the global setup mocks it); Resend is mocked to
  * capture what would be sent. Every address and name is fictional.
@@ -20,6 +26,7 @@ vi.mock('resend', () => ({
 }));
 
 import { prisma } from '@/lib/prisma';
+import { rowStructureFaults } from '../helpers/email-html';
 
 const TO = 'reader@northfield.example';
 const LEAD_TOKEN = 'lead-unsub-token-report';
@@ -105,5 +112,77 @@ describe('the hiring report with applications', () => {
 
     expect(lastSent().subject).toMatch(/^[A-Za-z]/);
     expect(lastSent().subject).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});
+
+describe("the hiring report's views are people's views", () => {
+  it('says what its Views figure counts, right under the figures, inside the content table', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    const { employerViewsNote } = await import('@/lib/admin/job-views-context');
+    await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(120, 9, 0)], 'Monthly');
+    const { html } = lastSent();
+
+    const note = employerViewsNote();
+    expect(note).toMatch(/^Views count people who scrolled, tapped or typed on a job page, since [A-Z][a-z]{2} \d{1,2}, \d{4}\. Earlier views, which mixed in crawlers, are kept and not shown\.$/);
+    expect(html).toContain(note);
+    expect(html.indexOf(note)).toBeGreaterThan(html.indexOf('Apply Clicks'));
+    expect(html.indexOf(note)).toBeLessThan(html.indexOf('View Full Report'));
+    expect(rowStructureFaults(html)).toEqual([]);
+  });
+});
+
+describe('the hiring report with no views', () => {
+  it('leaves out the Views figure and its line, and keeps apply clicks on a row of their own', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    const { employerViewsNote } = await import('@/lib/admin/job-views-context');
+    const result = await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(0, 9, 0), job(0, 2, 0)], 'Monthly');
+    const { html, subject } = lastSent();
+
+    expect(result.success).toBe(true);
+    expect(html).not.toContain('>Views<');
+    expect(html).not.toContain(employerViewsNote());
+    expect(html).toContain('>Apply Clicks<');
+    expect(html).toContain('>11<');
+    expect(statWidths(html)).toEqual(['100%']);
+    expect(rowStructureFaults(html)).toEqual([]);
+    expect(subject).toBe('Monthly Report for Northfield Example Group: 11 apply clicks');
+  });
+
+  it('leaves views out of the preview line', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(0, 9, 0), job(0, 2, 0)], 'Monthly');
+    const { html } = lastSent();
+
+    expect(html).toContain('Your monthly report: 11 clicks');
+    expect(html).not.toMatch(/\b0 views\b/);
+  });
+
+  it('with applications: apply clicks and applications share the row, and the subject names applications', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(0, 9, 3)], 'Monthly');
+    const { html, subject } = lastSent();
+
+    expect(html).not.toContain('>Views<');
+    expect(statWidths(html)).toEqual(['50%', '50%']);
+    expect(html).toContain('Your monthly report: 9 clicks, 3 applications');
+    expect(subject).toBe('Monthly Report for Northfield Example Group: 3 applications');
+  });
+});
+
+describe('the hiring report reads one of each in the singular', () => {
+  it('says 1 view, 1 click and 1 application', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(1, 1, 1)], 'Monthly');
+    const { html, subject } = lastSent();
+
+    expect(html).toContain('Your monthly report: 1 view, 1 click, 1 application');
+    expect(subject).toBe('Monthly Report for Northfield Example Group: 1 view, 1 application');
+  });
+
+  it('says 1 apply click in the subject when there are no applications', async () => {
+    const { sendPerformanceReportEmail } = await import('@/lib/email-service');
+    await sendPerformanceReportEmail(TO, 'Northfield Example Group', [job(4, 1, 0)], 'Monthly');
+
+    expect(lastSent().subject).toBe('Monthly Report for Northfield Example Group: 4 views, 1 apply click');
   });
 });

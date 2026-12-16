@@ -33,7 +33,7 @@ import { LICENSE_GUIDE_SLUG_REGEX } from '@/config/niche/content-map';
 import { COMPARE_REVIEW_DATE } from '@/lib/compare-data';
 import { latestJobContentDate, latestOf, lastmodTag, newestPageContentDate } from '@/app/api/sitemaps/lastmod';
 import { listingContentDates, type ListingUrlKey } from '@/app/api/sitemaps/listing-lastmod';
-import { JOB_BATCH_SIZE, jobBatchContentDates } from '@/app/api/sitemaps/job-batches';
+import { JOB_BATCH_SIZE, jobBatchContentDates, newJobsWhere } from '@/app/api/sitemaps/job-batches';
 import { SITEMAP_CACHE_CONTROL } from '@/app/api/sitemaps/cache-control';
 
 // Category set comes from the drift-guarded registry and MUST be the same
@@ -212,17 +212,30 @@ export async function GET() {
 
   // Each child's lastmod: the newest lastmod inside it. A failed read omits
   // the child's lastmod; it never degrades the index or drops a child.
-  const [primaryLastmod, cityLastmods, jobLastmods] = await Promise.all([
+  const [primaryLastmod, cityLastmods, jobLastmods, newJobsLastmod] = await Promise.all([
     primarySitemapLastmod(),
     citiesBatchLastmods(cityKeys, totalBatches),
     jobBatchContentDates(activeJobWhere, totalJobBatches).catch((error: unknown) => {
       console.error('[sitemaps/index] job batch lastmods unavailable; omitting them:', error);
       return [] as Array<Date | null>;
     }),
+    // The new-jobs sitemap (job-batches.ts): listed only while it has a job
+    // in its window, dated by the newest one, so its lastmod moves with each
+    // ingest and Google is told when there is something new to fetch.
+    totalJobBatches > 0
+      ? latestJobContentDate(newJobsWhere(activeJobWhere)).catch((error: unknown) => {
+        console.error('[sitemaps/index] new-jobs lastmod unavailable; omitting the new-jobs sitemap:', error);
+        return null;
+      })
+      : Promise.resolve(null),
   ]);
 
-  // Build sitemap entries: 1 primary + N city batches + M job batches
+  // Build sitemap entries: 1 primary + the new jobs + N city batches + M job batches
   const sitemaps = [sitemapEntry(`${BASE_URL}/sitemap.xml`, primaryLastmod)];
+
+  if (newJobsLastmod) {
+    sitemaps.push(sitemapEntry(`${BASE_URL}/api/sitemaps/jobs-new`, newJobsLastmod));
+  }
 
   for (let i = 0; i < totalBatches; i++) {
     sitemaps.push(sitemapEntry(`${BASE_URL}/api/sitemaps/cities/${i}`, cityLastmods[i] ?? null));

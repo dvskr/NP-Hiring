@@ -79,7 +79,7 @@ async function loadEmployerJobs(): Promise<EmployerJobRow[]> {
                 select: {
                     isPublished: true,
                     expiresAt: true,
-                    viewCount: true,
+                    humanViewCount: true,
                     applyClickCount: true,
                 },
             },

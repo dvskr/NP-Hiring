@@ -6,6 +6,8 @@ import { PricingTier } from '@/lib/config';
 import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { employerJobOwnershipBranches } from '@/lib/employer-ownership';
 import { scopeJobIdsToOwned } from '@/app/api/employer/applicants/scope';
+import { COUNTED_APPLY_CLICK_WHERE } from '@/lib/people-counting';
+import { clickThroughRatePercent, postClickThroughRate } from '@/lib/admin/job-views-context';
 
 /** The chart window in days: DEFAULT_DAYS unless asked, never more than MAX_DAYS. */
 const DEFAULT_DAYS = 30;
@@ -26,7 +28,8 @@ function parseDays(raw: string | null): number {
 
 /**
  * GET /api/employer/analytics
- * Return view + apply-click time-series data for an employer's jobs.
+ * Return view + apply-click time-series data for an employer's jobs. Views
+ * and clicks count people only (lib/people-counting.ts).
  * Query params: jobId (optional, one of the caller's own jobs unless admin),
  * days (default 30, at most 365)
  *
@@ -72,7 +75,7 @@ export async function GET(req: NextRequest) {
         where: {
             OR: employerJobOwnershipBranches(user),
         },
-        select: { jobId: true, job: { select: { id: true, title: true, viewCount: true, applyClickCount: true } } },
+        select: { jobId: true, job: { select: { id: true, title: true, humanViewCount: true, applyClickCount: true, createdAt: true } } },
     });
 
     // SECURITY (docs/PENDING_WORK.md 2.19): the jobId filter replaced the owned
@@ -93,25 +96,31 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({
             tier,
             views: [], clicks: [],
-            summary: { totalViews: 0, totalClicks: 0, ctr: 0 },
+            summary: { totalViews: 0, totalClicks: 0, ctr: null },
             jobs: [],
         });
     }
 
-    // Build per-job summary (all tiers get this)
+    // Build per-job summary (all tiers get this). A rate only for a post whose
+    // views and apply clicks cover the same days (went live at
+    // PEOPLE_RATES_FROM or later) and that has views; an older post's
+    // whole-run clicks over its since-release views would read far above any
+    // real rate, so it gets null, and the summary rate counts only the posts
+    // that have one (lib/admin/job-views-context.ts).
     const jobSummaries = employerJobs.map(ej => ({
         id: ej.job.id,
         title: ej.job.title,
-        views: ej.job.viewCount,
+        views: ej.job.humanViewCount,
         clicks: ej.job.applyClickCount,
-        ctr: ej.job.viewCount > 0
-            ? Math.round((ej.job.applyClickCount / ej.job.viewCount) * 1000) / 10
-            : 0,
+        ctr: postClickThroughRate(ej.job.createdAt, ej.job.applyClickCount, ej.job.humanViewCount),
     }));
 
     const totalViews = jobSummaries.reduce((sum, j) => sum + j.views, 0);
     const totalClicks = jobSummaries.reduce((sum, j) => sum + j.clicks, 0);
-    const ctr = totalViews > 0 ? Math.round((totalClicks / totalViews) * 1000) / 10 : 0;
+    const rated = jobSummaries.filter((j) => j.ctr !== null);
+    const ctr = rated.length > 0
+        ? clickThroughRatePercent(rated.reduce((sum, j) => sum + j.clicks, 0), rated.reduce((sum, j) => sum + j.views, 0))
+        : null;
 
     // ── No active posting: summary totals only ──
     if (!hasActivePosting) {
@@ -129,6 +138,7 @@ export async function GET(req: NextRequest) {
     const recentClicks = await prisma.applyClick.findMany({
         where: {
             jobId: { in: jobIds },
+            ...COUNTED_APPLY_CLICK_WHERE,
             timestamp: { gte: since },
         },
         select: { timestamp: true },

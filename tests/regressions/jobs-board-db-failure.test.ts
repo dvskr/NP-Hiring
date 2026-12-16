@@ -32,6 +32,7 @@ vi.mock('@/lib/prisma', () => ({
 import { prisma } from '@/lib/prisma';
 import JobsPage, { generateMetadata } from '@/app/jobs/page';
 import { JOBS_BOARD_PAGE_SIZE, clearBoardMemo } from '@/lib/jobs-board-data';
+import { DESCRIPTION_MAX } from '@/lib/pseo/category-metadata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = prisma as any;
@@ -124,6 +125,22 @@ describe('/jobs metadata survives a failed job count', () => {
         // P7 D6: the title never repeats a niche token ("NP & NP").
         expect(String(metadata.title)).not.toMatch(/(\b\w+\b) & \1\b/);
         expect(String(metadata.description)).toContain('Search 638 ');
+    });
+
+    it('top five refresh (2026-12-16): the description answers near me within the SERP cap, at any count or none', async () => {
+        const descriptions: string[] = [];
+        for (const count of [638, 12_345, 123_456]) {
+            clearBoardMemo();
+            db.job.count.mockResolvedValue(count);
+            descriptions.push(String((await generateMetadata(board())).description));
+        }
+        clearBoardMemo();
+        db.job.count.mockRejectedValue(new Error(POOL_TIMEOUT));
+        descriptions.push(String((await generateMetadata(board())).description));
+        for (const description of descriptions) {
+            expect(description).toContain(' jobs near you: ');
+            expect(description.length, description).toBeLessThanOrEqual(DESCRIPTION_MAX);
+        }
     });
 });
 

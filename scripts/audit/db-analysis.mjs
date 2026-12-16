@@ -73,8 +73,8 @@ await q('pSEO — city combos by job-count bucket', `
   WITH c AS (SELECT city, state_code, count(*) n FROM jobs WHERE is_published AND city IS NOT NULL GROUP BY city, state_code)
   SELECT count(*) total, count(*) FILTER (WHERE n>=3) indexable_ge3, count(*) FILTER (WHERE n<3) thin_lt3 FROM c`);
 await q('Engagement — views vs apply clicks (published)', `
-  SELECT sum(view_count) views, sum(apply_click_count) apply_clicks,
-    round(100.0*sum(apply_click_count)/NULLIF(sum(view_count),0),3) ctr_pct,
+  SELECT sum(human_view_count) views, sum(apply_click_count) apply_clicks,
+    round(100.0*sum(apply_click_count)/NULLIF(sum(human_view_count),0),3) ctr_pct,
     count(*) FILTER (WHERE apply_click_count=0) zero_click_jobs FROM jobs WHERE is_published`);
 await q('User profiles by role', `SELECT role, count(*), count(*) FILTER (WHERE deleted_at IS NOT NULL) soft_deleted FROM user_profiles GROUP BY role ORDER BY count(*) DESC`);
 await q('Employer jobs (payment_status / tier)', `SELECT payment_status, pricing_tier, count(*) FROM employer_jobs GROUP BY payment_status, pricing_tier`);

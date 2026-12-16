@@ -8,9 +8,10 @@ import { MAILING_LIST_LEADS, NEWSLETTER_LEADS } from '@/lib/admin/broadcast-audi
 import {
     GOOGLE_CLICKS_DAYS,
     googleClicksFromSnapshots,
-    jobViewsCounting,
+    liveSincePeopleCounting,
     type GoogleClicks,
 } from '@/lib/admin/job-views-context';
+import { COUNTED_APPLY_CLICK_WHERE, PERSON_VIEW_EVENT_WHERE } from '@/lib/people-counting';
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 365;
@@ -18,6 +19,10 @@ const MAX_DAYS = 365;
 /**
  * GET /api/admin/analytics
  * Comprehensive engagement analytics for the admin dashboard.
+ *
+ * Views and apply clicks count people only (lib/people-counting.ts): view
+ * rows a person left since people-only counting began, jobs.human_view_count,
+ * and every apply click row except a bot's.
  *
  * Query params:
  *  - days: lookback window (default 30, max 365)
@@ -62,18 +67,18 @@ export async function GET(request: NextRequest) {
                     where: { id: jobId },
                     select: {
                         id: true, title: true, employer: true, location: true,
-                        viewCount: true, applyClickCount: true,
+                        humanViewCount: true, applyClickCount: true,
                         createdAt: true, isPublished: true, isFeatured: true,
                         sourceProvider: true,
                     },
                 }),
                 prisma.jobViewEvent.findMany({
-                    where: { jobId, timestamp: { gte: since } },
+                    where: { jobId, ...PERSON_VIEW_EVENT_WHERE, timestamp: { gte: since } },
                     select: { timestamp: true, referrer: true, sessionId: true },
                     orderBy: { timestamp: 'desc' },
                 }),
                 prisma.applyClick.findMany({
-                    where: { jobId, timestamp: { gte: since } },
+                    where: { jobId, ...COUNTED_APPLY_CLICK_WHERE, timestamp: { gte: since } },
                     select: { timestamp: true, source: true, sessionId: true },
                     orderBy: { timestamp: 'desc' },
                 }),
@@ -137,13 +142,13 @@ export async function GET(request: NextRequest) {
                 activeJobs, employerPostedJobs,
                 totalEmployerLeads,
             ] = await Promise.all([
-                prisma.jobViewEvent.count({ where: { timestamp: { gte: since } } }),
-                prisma.applyClick.count({ where: { timestamp: { gte: since } } }),
+                prisma.jobViewEvent.count({ where: { ...PERSON_VIEW_EVENT_WHERE, timestamp: { gte: since } } }),
+                prisma.applyClick.count({ where: { ...COUNTED_APPLY_CLICK_WHERE, timestamp: { gte: since } } }),
                 prisma.jobApplication.count({ where: { appliedAt: { gte: since } } }),
-                prisma.jobViewEvent.count({ where: { timestamp: { gte: oneDayAgo } } }),
-                prisma.jobViewEvent.count({ where: { timestamp: { gte: sevenDaysAgo } } }),
-                prisma.applyClick.count({ where: { timestamp: { gte: oneDayAgo } } }),
-                prisma.applyClick.count({ where: { timestamp: { gte: sevenDaysAgo } } }),
+                prisma.jobViewEvent.count({ where: { ...PERSON_VIEW_EVENT_WHERE, timestamp: { gte: oneDayAgo } } }),
+                prisma.jobViewEvent.count({ where: { ...PERSON_VIEW_EVENT_WHERE, timestamp: { gte: sevenDaysAgo } } }),
+                prisma.applyClick.count({ where: { ...COUNTED_APPLY_CLICK_WHERE, timestamp: { gte: oneDayAgo } } }),
+                prisma.applyClick.count({ where: { ...COUNTED_APPLY_CLICK_WHERE, timestamp: { gte: sevenDaysAgo } } }),
                 prisma.jobApplication.count({ where: { appliedAt: { gte: oneDayAgo } } }),
                 prisma.jobApplication.count({ where: { appliedAt: { gte: sevenDaysAgo } } }),
                 prisma.userProfile.count(),
@@ -209,20 +214,19 @@ export async function GET(request: NextRequest) {
                 },
             };
 
-            // What the Job Views total counts, and Search Console's clicks to
-            // read beside it (lib/admin/job-views-context.ts has the reason).
-            result.jobViewsCounting = jobViewsCounting(since);
+            // Search Console's clicks, to read beside the Job Views total
+            // (lib/admin/job-views-context.ts has the reason).
             result.googleClicks = await latestGoogleClicks();
         }
 
         // VIEWS BY DAY (sparkline data)
         if (!section || section === 'summary' || section === 'views') {
             const viewEvents = await prisma.jobViewEvent.findMany({
-                where: { timestamp: { gte: sevenDaysAgo } },
+                where: { ...PERSON_VIEW_EVENT_WHERE, timestamp: { gte: sevenDaysAgo } },
                 select: { timestamp: true },
             });
             const clickEvents = await prisma.applyClick.findMany({
-                where: { timestamp: { gte: sevenDaysAgo } },
+                where: { ...COUNTED_APPLY_CLICK_WHERE, timestamp: { gte: sevenDaysAgo } },
                 select: { timestamp: true },
             });
             const appEvents = await prisma.jobApplication.findMany({
@@ -241,11 +245,11 @@ export async function GET(request: NextRequest) {
         if (!section || section === 'summary' || section === 'jobs') {
             const topViewedJobs = await prisma.job.findMany({
                 where: { isPublished: true },
-                orderBy: { viewCount: 'desc' },
+                orderBy: { humanViewCount: 'desc' },
                 take: 10,
                 select: {
                     id: true, title: true, employer: true,
-                    viewCount: true, applyClickCount: true,
+                    humanViewCount: true, applyClickCount: true,
                     createdAt: true, sourceProvider: true,
                     _count: { select: { jobApplications: true } },
                 },
@@ -255,10 +259,15 @@ export async function GET(request: NextRequest) {
                 id: j.id,
                 title: j.title,
                 employer: j.employer,
-                views: j.viewCount,
+                views: j.humanViewCount,
                 clicks: j.applyClickCount,
                 applications: j._count.jobApplications,
-                viewToClickRate: j.viewCount > 0 ? +(j.applyClickCount / j.viewCount * 100).toFixed(2) : 0,
+                // No rate for a job that went live before PEOPLE_RATES_FROM (its
+                // clicks cover its whole run, its views only the days since the
+                // release) or with no views: null, and the table says nothing.
+                viewToClickRate: liveSincePeopleCounting(j.createdAt) && j.humanViewCount > 0
+                    ? +(j.applyClickCount / j.humanViewCount * 100).toFixed(2)
+                    : null,
                 source: j.sourceProvider,
                 createdAt: j.createdAt,
             }));
@@ -391,8 +400,10 @@ async function latestGoogleClicks(): Promise<GoogleClicks | null> {
 }
 
 /**
- * The referrer's hostname for the drill-down breakdown. A stored referrer is
- * the raw Referer header GET /api/jobs/[id] saved, so it need not be a URL:
+ * The referrer's hostname for the drill-down breakdown. Only GET
+ * /api/jobs/[id] ever stored one, and it stopped writing view rows on
+ * 2026-12-16; a person's view row stores none, so it reads 'direct'. A stored
+ * referrer is the raw Referer header, so it need not be a URL:
  * new URL() threw on one forged value and the whole drill-down answered 500
  * (tests/regressions/admin-query-params.test.ts).
  */

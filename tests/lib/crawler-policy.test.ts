@@ -58,8 +58,8 @@ describe('robots.txt', () => {
         expect(asList(blocked[0].allow)).toEqual([]);
     });
 
-    it('asks Meta\'s AI crawler and ShapBot to wait between requests, and keeps their access', () => {
-        expect(THROTTLED_CRAWLERS).toEqual(['meta-externalagent', 'ShapBot']);
+    it('asks Meta\'s two AI crawlers and ShapBot to wait between requests, and keeps their access', () => {
+        expect(THROTTLED_CRAWLERS).toEqual(['meta-externalagent', 'ShapBot', 'meta-webindexer']);
         for (const agent of THROTTLED_CRAWLERS) {
             const found = rulesFor(agent);
             expect(found, agent).toHaveLength(1);
@@ -130,6 +130,8 @@ describe('throttledCrawlerOf', () => {
         expect(throttledCrawlerOf('meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)')).toBe('meta-externalagent');
         expect(throttledCrawlerOf('Meta-ExternalAgent/1.1')).toBe('meta-externalagent');
         expect(throttledCrawlerOf('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0')).toBe('ShapBot');
+        // Seen 8,294 times in six hours on 2026-12-15: a browser string with Meta's indexer tag at the end.
+        expect(throttledCrawlerOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))')).toBe('meta-webindexer');
         expect(throttledCrawlerOf('facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)')).toBeNull();
         expect(throttledCrawlerOf('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).toBeNull();
         expect(throttledCrawlerOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36')).toBeNull();

@@ -12,6 +12,7 @@ import { disclosedPhoto, showsPhoto } from '@/app/api/conversations/_lib/surname
 import { signAvatarUrl } from '@/lib/avatar-url'
 import { brand } from '@/config/brand'
 import { findOwnApplication } from '@/lib/employer/applicant-access'
+import { mayOfferPhone } from '@/lib/candidate-phone/reveal-rule'
 
 /**
  * GET /api/employer/candidates/[id]: a candidate's page. An employer's first
@@ -214,6 +215,19 @@ export async function GET(
         response.licenseStates = candidate.licenseStates ? candidate.licenseStates.split(',').map(s => s.trim()) : []
         response.availableDate = candidate.availableDate?.toISOString() || null
         response.hasResume = !!candidate.resumeUrl
+
+        // Whether to offer Show phone number: every gate of the reveal rule
+        // but the number, which this route never sends; only the button's own
+        // POST returns it (lib/candidate-phone/reveal-rule.ts). The unlock is
+        // the row read above or the one this request just recorded: a refused
+        // or failed unlock answered before this point, so no locked answer
+        // carries the flag. The profile was read from the talent pool, so the
+        // unlock reaches it and an application could not change the answer.
+        // An admin is not an employer to the rule, so an admin gets false.
+        response.canShowPhone = mayOfferPhone(viewerProfile.role, candidate, {
+            unlocked: hasUnlockRow,
+            openApplicationId: null,
+        })
 
         // Salary range — never show exact, round to nearest 5k
         if (candidate.desiredSalaryMin || candidate.desiredSalaryMax) {

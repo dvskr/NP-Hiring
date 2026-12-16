@@ -8,7 +8,7 @@ import {
   Briefcase, Target, TrendingUp, ArrowRight, Users, BarChart3,
   Eye, MousePointerClick, FileCheck, Zap, UserPlus, Mail, Bell, Activity,
 } from 'lucide-react';
-import type { GoogleClicks, JobViewsCounting } from '@/lib/admin/job-views-context';
+import type { GoogleClicks } from '@/lib/admin/job-views-context';
 import JobViewsContext from './analytics/JobViewsContext';
 
 /* ─── Types ─── */
@@ -30,7 +30,8 @@ interface SparklinePoint { date: string; count: number }
 interface TopJob {
   id: string; title: string; employer: string;
   views: number; clicks: number; applications: number;
-  viewToClickRate: number; source: string | null;
+  /** Null for a job with no rate (went live before people-only counting, or no views). */
+  viewToClickRate: number | null; source: string | null;
 }
 interface RecentApp {
   id: string; appliedAt: string; status: string;
@@ -46,8 +47,6 @@ interface RecentSub {
 }
 interface AnalyticsData {
   summary: Summary;
-  /** What the Job Views total counts in the 30 days on screen. */
-  jobViewsCounting?: JobViewsCounting;
   /** Search Console's clicks from the stored snapshots; null when none could be read. */
   googleClicks?: GoogleClicks | null;
   sparklines: { views: SparklinePoint[]; clicks: SparklinePoint[]; applications: SparklinePoint[] };
@@ -241,7 +240,7 @@ export default function AdminDashboard() {
           <FunnelStep icon={<MousePointerClick size={22} style={{ color: '#A855F7' }} />} label="Apply Clicks" value={s.totalClicks} rate={s.conversionRates.viewToClick} color="#A855F7" />
           <FunnelStep icon={<FileCheck size={22} style={{ color: '#22C55E' }} />} label="Applications" value={s.totalApplications} rate={s.conversionRates.clickToApply} color="#22C55E" isLast />
         </div>
-        <JobViewsContext counting={analytics.jobViewsCounting} googleClicks={analytics.googleClicks} />
+        <JobViewsContext googleClicks={analytics.googleClicks} />
       </div>
 
       {/* ─── Hero Stat Cards ─── */}
@@ -356,14 +355,16 @@ export default function AdminDashboard() {
                     {job.applications}
                   </td>
                   <td style={{ padding: '14px 16px', fontSize: '13px', borderBottom: '1px solid #F0F3F2', textAlign: 'right' }}>
-                    <span style={{
-                      padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-                      backgroundColor: job.viewToClickRate >= 5 ? 'rgba(34,197,94,0.10)' : job.viewToClickRate >= 2 ? 'rgba(234,179,8,0.10)' : 'rgba(148,163,184,0.10)',
-                      color: job.viewToClickRate >= 5 ? '#22C55E' : job.viewToClickRate >= 2 ? '#EAB308' : '#94A3B8',
-                      boxShadow: 'inset 1px 1px 3px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.03)',
-                    }}>
-                      {job.viewToClickRate}%
-                    </span>
+                    {job.viewToClickRate !== null && (
+                      <span style={{
+                        padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
+                        backgroundColor: job.viewToClickRate >= 5 ? 'rgba(34,197,94,0.10)' : job.viewToClickRate >= 2 ? 'rgba(234,179,8,0.10)' : 'rgba(148,163,184,0.10)',
+                        color: job.viewToClickRate >= 5 ? '#22C55E' : job.viewToClickRate >= 2 ? '#EAB308' : '#94A3B8',
+                        boxShadow: 'inset 1px 1px 3px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.03)',
+                      }}>
+                        {job.viewToClickRate}%
+                      </span>
+                    )}
                   </td>
                   <td style={{ padding: '14px 16px', fontSize: '13px', color: '#94A3B8', borderBottom: '1px solid #F0F3F2', textTransform: 'capitalize' }}>
                     {job.source || 'None'}

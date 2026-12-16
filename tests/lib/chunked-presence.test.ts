@@ -155,4 +155,71 @@ describe('recordChunkAndMaybeAggregate', () => {
         // does a $queryRaw call.
         expect(queryRaw).toHaveBeenCalled();
     });
+
+    it('holds back the postings of a tenant any chunk could not read whole (2026-12-16)', async () => {
+        // One chunk of the cycle had a Workday tenant it could not read whole.
+        // Its postings must keep their miss counters; a posting of a tenant
+        // that was read and no longer lists it is still counted missing.
+        const { prisma, updateMany, findMany } = fakePrisma();
+        const recent = new Date('2026-12-16T09:00:00Z');
+        findMany.mockResolvedValue([
+            { id: 'held', externalId: 'workday-acmehealth-R1', healthLastSeenAt: recent, createdAt: recent, originalPostedAt: recent },
+            { id: 'gone', externalId: 'workday-otherhealth-R2', healthLastSeenAt: recent, createdAt: recent, originalPostedAt: recent },
+        ]);
+        const total = CHUNKED_SOURCE_TOTAL_CHUNKS.workday;
+        const last = total - 1;
+        const now = new Date('2026-12-16T11:30:00Z').getTime();
+        const runKey = buildRunKey('workday', now);
+        const initial = new Map<string, string>();
+        for (let i = 0; i < last; i++) {
+            initial.set(`${runKey}:chunk:${i}`, JSON.stringify({
+                fetchedExternalIds: [`workday-t${i}-a`],
+                // Above the partial-fetch floor (half the 1,500 baseline), so the check runs.
+                fetchedCount: 1000,
+                completedAt: now,
+                ...(i === 3 ? { unavailableExternalIdPrefixes: ['workday-acmehealth-'] } : {}),
+            }));
+        }
+        const { redis, store } = fakeRedis(initial);
+
+        const r = await recordChunkAndMaybeAggregate({
+            prisma,
+            source: 'workday',
+            chunkIndex: last,
+            fetchedExternalIds: ['workday-tlast-a'],
+            fetchedCount: 1000,
+            unavailableExternalIdPrefixes: [],
+            redis,
+            nowMs: now,
+        });
+
+        expect(r.outcome).toBe('aggregated_and_checked');
+        expect(r.presenceResult?.outcome).toBe('completed');
+        const struck = updateMany.mock.calls
+            .map(([args]) => args as { where: { id: { in: string[] } }; data: Record<string, unknown> })
+            .filter((args) => 'healthConsecutiveMissing' in args.data && typeof args.data.healthConsecutiveMissing === 'object')
+            .flatMap((args) => args.where.id.in);
+        expect(struck).toEqual(['gone']);
+        expect(store.size).toBe(0); // the run's keys are cleaned up
+    });
+
+    it('keeps the unreadable parts with the chunk it records', async () => {
+        const { prisma } = fakePrisma();
+        const { redis, store } = fakeRedis();
+        const now = new Date('2026-12-16T10:30:00Z').getTime();
+
+        await recordChunkAndMaybeAggregate({
+            prisma,
+            source: 'workday',
+            chunkIndex: 0,
+            fetchedExternalIds: ['workday-a-1'],
+            fetchedCount: 1,
+            unavailableExternalIdPrefixes: ['workday-slowhealth-'],
+            redis,
+            nowMs: now,
+        });
+
+        const saved = JSON.parse(store.get(`${buildRunKey('workday', now)}:chunk:0`) ?? '{}');
+        expect(saved.unavailableExternalIdPrefixes).toEqual(['workday-slowhealth-']);
+    });
 });

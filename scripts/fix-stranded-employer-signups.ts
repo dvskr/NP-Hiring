@@ -17,6 +17,7 @@
  *   npx tsx scripts/fix-stranded-employer-signups.ts --email=<e>    # one row
  */
 import { config as dotenvConfig } from 'dotenv';
+import { PHONE_CALLS_OFF } from '../lib/candidate-phone/consent';
 dotenvConfig({ path: '.env.prod' });
 if (process.env.PROD_DATABASE_URL && !process.env.DATABASE_URL) process.env.DATABASE_URL = process.env.PROD_DATABASE_URL;
 if (process.env.PROD_DIRECT_DATABASE_URL && !process.env.DIRECT_URL) process.env.DIRECT_URL = process.env.PROD_DIRECT_DATABASE_URL;
@@ -118,6 +119,9 @@ async function main(): Promise<void> {
                     data: {
                         role: 'employer',
                         company: s.metadataCompany ?? undefined,
+                        // An employer is never called about jobs: calls go
+                        // off with the role (lib/candidate-phone/consent.ts).
+                        ...PHONE_CALLS_OFF,
                     },
                 });
                 // Backfill EmployerLead if not present

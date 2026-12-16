@@ -12,6 +12,7 @@ import { ensureProfileFromAuth } from '@/lib/auth/ensure-profile'
 import { toOwnResumePath } from '@/lib/resume-storage'
 import { getAvatarUrl, toOwnAvatarPath } from '@/lib/supabase-storage'
 import { withSignedAvatar } from '@/lib/avatar-url'
+import { planPhoneSave, type PhoneSaveFields } from '@/lib/candidate-phone/consent'
 
 // Shared include for _count used by completeness scoring
 const profileInclude = {
@@ -108,7 +109,11 @@ export async function POST(request: NextRequest) {
     const firstName = rawFirstName ? sanitizeText(rawFirstName, 50) : null
     const lastName = rawLastName ? sanitizeText(rawLastName, 50) : null
     const company = rawCompany ? sanitizeText(rawCompany, 100) : null
-    const phone = rawPhone ? sanitizeText(rawPhone, 20) : null
+    // The sign-up form sends no phone, so a re-call with a session wrote null
+    // over the stored number. A phone counts only as non-empty text; removing
+    // a number is done in Settings.
+    const typedPhone = typeof rawPhone === 'string' ? sanitizeText(rawPhone, 20) : ''
+    const phone = typedPhone === '' ? undefined : typedPhone
 
     // Allow-list role. Anything else (including the literal 'admin')
     // collapses to the safe default.
@@ -139,6 +144,22 @@ export async function POST(request: NextRequest) {
       where: { supabaseId }
     })
 
+    // The number as Settings stores it (E.164 when it is a US number), written
+    // only when the request carries one. Sign-up never turns "Let employers
+    // call me about jobs" on, and a re-call that changes the number beside a
+    // switch that is on turns it off (lib/candidate-phone/consent.ts).
+    const phoneWrite = planPhoneSave(
+      {
+        role: existingProfile?.role ?? role,
+        phone: existingProfile?.phone ?? null,
+        phoneCallConsent: existingProfile?.phoneCallConsent === true,
+        phoneCallConsentAt: existingProfile?.phoneCallConsentAt ?? null,
+      },
+      { phone },
+      new Date(),
+    )
+    const phoneFields: PhoneSaveFields = phoneWrite.ok ? phoneWrite.data : {}
+
     // On UPDATE we deliberately omit `role` so an existing profile (who may
     // have been promoted to admin manually) can never be demoted via a
     // re-call of the signup endpoint.
@@ -148,7 +169,7 @@ export async function POST(request: NextRequest) {
         firstName,
         lastName,
         company,
-        phone,
+        ...phoneFields,
       },
       create: {
         supabaseId,
@@ -157,7 +178,7 @@ export async function POST(request: NextRequest) {
         lastName,
         role,
         company,
-        phone,
+        phone: phoneFields.phone ?? null,
       }
     })
 
@@ -290,7 +311,18 @@ export async function PATCH(request: NextRequest) {
     // the stale DB value.
     const firstName = body.firstName !== undefined ? (body.firstName ? sanitizeText(body.firstName, 50) : null) : undefined
     const lastName = body.lastName !== undefined ? (body.lastName ? sanitizeText(body.lastName, 50) : null) : undefined
+    // A phone that is not text (a number, an object) threw inside
+    // sanitizeText and answered 500.
+    if (body.phone !== undefined && body.phone !== null && typeof body.phone !== 'string') {
+      return NextResponse.json({ error: 'Enter the phone number as text.' }, { status: 400 })
+    }
     const phone = body.phone !== undefined ? (body.phone ? sanitizeText(body.phone, 20) : null) : undefined
+    // "Let employers call me about jobs": sent by the Settings save beside the
+    // phone it is for. Left out, it is left alone; anything but on or off is refused.
+    if (body.phoneCallConsent !== undefined && typeof body.phoneCallConsent !== 'boolean') {
+      return NextResponse.json({ error: 'Letting employers call you must be turned on or off.' }, { status: 400 })
+    }
+    const phoneCallConsent: boolean | undefined = body.phoneCallConsent
     const company = body.company !== undefined ? (body.company ? sanitizeText(body.company, 100) : null) : undefined
 
     // SECURITY (AUTH-PROFILE-1): avatarUrl and resumeUrl used to be stored as
@@ -351,12 +383,36 @@ export async function PATCH(request: NextRequest) {
     // with deletedAt still set. Switching on waits for a restore; switching
     // off still saves. tests/api/profile-patch-deleted-visibility.test.ts
     const switchesVisibilityOn = requestedOpenToOffers === true || requestedProfileVisible === true
-    const lifecycle = switchesVisibilityOn
-      ? await prisma.userProfile.findUnique({ where: { supabaseId: user.id }, select: { deletedAt: true } })
+    // One read of the stored row serves this check and the phone below, and
+    // only when the save needs it.
+    const phoneTouched = phone !== undefined || phoneCallConsent !== undefined
+    const stored = switchesVisibilityOn || phoneTouched
+      ? await prisma.userProfile.findUnique({
+          where: { supabaseId: user.id },
+          select: { deletedAt: true, role: true, phone: true, phoneCallConsent: true, phoneCallConsentAt: true },
+        })
       : null
-    const isDeleted = Boolean(lifecycle?.deletedAt)
+    const isDeleted = Boolean(stored?.deletedAt)
     const openToOffers = isDeleted && requestedOpenToOffers === true ? undefined : requestedOpenToOffers
     const profileVisible = isDeleted && requestedProfileVisible === true ? undefined : requestedProfileVisible
+
+    // The phone and its call switch, decided before anything is written
+    // (lib/candidate-phone/consent.ts): a US number is stored as E.164, the
+    // switch goes on only for a job seeker with a valid US number, removing
+    // the number always works and turns it off, and a number changed without
+    // the switch in the same save turns it off.
+    if (phoneTouched && !stored) {
+      return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
+    }
+    // Like visibility, calls go on only once a deleted account is restored;
+    // turning them off, and the number itself, still save.
+    const consent = isDeleted && phoneCallConsent === true ? undefined : phoneCallConsent
+    const phoneWrite = stored && phoneTouched
+      ? planPhoneSave(stored, { phone, consent }, new Date())
+      : { ok: true as const, data: {} }
+    if (!phoneWrite.ok) {
+      return NextResponse.json(phoneWrite.body, { status: phoneWrite.status })
+    }
 
     // DateTime field
     const availableDate = body.availableDate !== undefined
@@ -368,7 +424,7 @@ export async function PATCH(request: NextRequest) {
       data: {
         ...(firstName !== undefined && { firstName }),
         ...(lastName !== undefined && { lastName }),
-        ...(phone !== undefined && { phone }),
+        ...phoneWrite.data,
         ...(company !== undefined && { company }),
         ...(avatarUrl !== undefined && { avatarUrl }),
         ...(resumeUrl !== undefined && { resumeUrl }),

@@ -142,6 +142,20 @@ export function isGooglePolicyRefusal(result: IndexResult): boolean {
  *     is invisible, and rows stay pending and are retried.
  *  4. unreserved. Zero, by design. See below.
  *
+ * THE 2026-12-16 SPLIT (owner: "fix all the issues that causing seo down").
+ * Priority stays as above; the sizes moved. "Deferring costs latency, not
+ * correctness" underrated the latency: a posting here lives days to weeks, and
+ * one day of the request log showed what Google's own crawl reaches. Googlebot
+ * fetched 196 job pages, 132 already closed (410) and only 64 live, against
+ * thousands of live jobs, and Search Console showed job pages with impressions
+ * falling from about 130 a day to about 45 as the November postings closed
+ * and new ones were not picked up in their place. So new-content goes from
+ * 60 a day (40 per run) to 120 (100 per run, 20 left for employer posts), and
+ * backlog-removal, whose URLs already answer 410 to every crawl and whose
+ * queue drains over months either way, goes from 75 to 15. Raise both again
+ * if Google grants this project a higher quota (an owner request in the
+ * Google Cloud console); GOOGLE_DAILY_PUBLISH_QUOTA is the number to change.
+ *
  * WHERE THE OLD PROGRAMMATIC LANE WENT. A fourth lane, 'programmatic', used to
  * hold 30 publishes a day for index-pseo's landings and the one off scripts.
  * Once the scope rule refuses those landings, no in-policy caller is left to
@@ -240,17 +254,19 @@ export const GOOGLE_INDEXING_LANES: Readonly<
     },
     'new-content': {
         priority: 2,
-        dailyReservation: 60,
-        perInvocation: 40,
+        // 60 a day and 40 per run until 2026-12-16; see THE 2026-12-16 SPLIT above.
+        dailyReservation: 120,
+        perInvocation: 100,
         scheduledInvocationsPerDay: 1,
         callers:
             'app/api/cron/index-urls, one publish per posted or activated job, and scripts/google-index.ts when run by hand',
     },
     'backlog-removal': {
         priority: 3,
-        // 45 until the programmatic lane was retired; see the note above.
-        dailyReservation: 75,
-        perInvocation: 25,
+        // 45 until the programmatic lane was retired, then 75 until
+        // 2026-12-16; see THE 2026-12-16 SPLIT above.
+        dailyReservation: 15,
+        perInvocation: 5,
         scheduledInvocationsPerDay: 3,
         callers: 'app/api/cron/historical-deindex',
     },

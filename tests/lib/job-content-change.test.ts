@@ -35,7 +35,7 @@ describe('changedRenderedFields', () => {
 
     it('never counts bookkeeping columns', () => {
         const bookkeeping = {
-            viewCount: 9, applyClickCount: 3, qualityScore: 70, lastLinkCheckedAt: NOW,
+            viewCount: 9, humanViewCount: 4, applyClickCount: 3, qualityScore: 70, lastLinkCheckedAt: NOW,
             lastEnrichedAt: NOW, healthLastSeenAt: NOW, healthConsecutiveMissing: 0, updatedAt: NOW,
             isFeatured: true, isPublished: true,
         };

@@ -8,7 +8,9 @@
  * employers, a median at 5 or more, nothing below); a withheld figure is a
  * sentence, never 0; BLS figures carry their source and vintage; the copy
  * never says "earn" and never "average". The Dataset JSON-LD renders only
- * with the live data, and declares no license until the owner picks one.
+ * with the live data. Our own figures are CC BY 4.0 (NP_PAY_DATA_LICENSE,
+ * decided 2026-12-16) and the BLS columns public domain: the JSON-LD and
+ * one line beside the download say so.
  *
  * Revalidates daily (Vercel usage policy), like the CSV route beside it.
  *
@@ -35,6 +37,7 @@ import {
     liveMedianCell,
     liveMiddleHalfCell,
     NP_PAY_CSV_PATH,
+    NP_PAY_DATA_LICENSE,
     usd,
     type NpPayScopeRow,
 } from '@/lib/reports/np-pay-model';
@@ -343,6 +346,9 @@ export default async function NpPayReportPage() {
                         <Section icon="document" title="Download and cite" id="download">
                             <p>
                                 <a href={NP_PAY_CSV_PATH} className="slr-link" download>Download the data as a CSV</a>: one row per scope, with the tier, the employers behind each figure and the BLS columns for the national and state rows. A withheld figure is an empty cell.
+                            </p>
+                            <p className="rpx-aside">
+                                The {brand.name} pay figures are free to reuse under <a href={NP_PAY_DATA_LICENSE.url} rel="license noopener noreferrer" className="slr-link">{NP_PAY_DATA_LICENSE.name}</a>: credit {brand.name} and link to this page. The BLS columns are U.S. government data in the public domain.
                             </p>
                             <div className="rpx-cite">
                                 <h3 className="rpx-cite-title">How to cite</h3>

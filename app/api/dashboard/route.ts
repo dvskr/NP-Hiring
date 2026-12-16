@@ -282,7 +282,6 @@ const RECOMMENDATION_SELECT = {
     updatedAt: true,
     expiresAt: true,
     originalPostedAt: true,
-    viewCount: true,
     applyClickCount: true,
     isFeatured: true,
     isVerifiedEmployer: true,

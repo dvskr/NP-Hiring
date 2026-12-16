@@ -11,6 +11,7 @@ import { checkAutofillAiFeature, aiGatewayErrorResponse } from '../_lib/guard';
 import { fetchResumeTextFromSignedUrl } from '../_lib/resume-text';
 import { parseClassifyRequest, type FieldToClassify } from '../_lib/classify-input';
 import { PROFILE_PROMPT_ROWS } from '../_lib/profile-rows';
+import { phoneForForms } from '@/lib/candidate-phone/normalize';
 
 interface ClassifiedField {
     index: number;
@@ -311,7 +312,8 @@ export function buildProfileContext(profile: any): string {
         parts.push(`Name: ${profile.firstName || ''} ${profile.lastName || ''}`.trim());
     }
     if (profile.email) parts.push(`Email: ${profile.email}`);
-    if (profile.phone) parts.push(`Phone: ${profile.phone}`);
+    // A US number reads as forms expect it, (212) 555-0123, not as stored (E.164).
+    if (profile.phone) parts.push(`Phone: ${phoneForForms(String(profile.phone))}`);
     if (profile.linkedinUrl) parts.push(`LinkedIn: ${profile.linkedinUrl}`);
 
     // Address (audit F30/V5): street lines are direct PII — they are NOT

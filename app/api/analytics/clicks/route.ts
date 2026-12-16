@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
+import { COUNTED_APPLY_CLICK_WHERE } from '@/lib/people-counting';
 
 type ClickBySourceGroup = { source: string | null; _count: { id: number } };
 type SourceStat = { source: string; clicks: number; jobs: number; avgPerJob: number };
@@ -68,19 +70,14 @@ export async function GET(request: NextRequest) {
     startDate.setDate(startDate.getDate() - days);
     startDate.setHours(0, 0, 0, 0);
 
-    // Build where clause
-    const whereClause: {
-      timestamp: { gte: Date };
-      source?: string;
-    } = {
+    // Every apply click row except a bot's (lib/people-counting.ts).
+    const whereClause = {
+      ...COUNTED_APPLY_CLICK_WHERE,
       timestamp: {
         gte: startDate,
       },
-    };
-
-    if (sourceFilter) {
-      whereClause.source = sourceFilter;
-    }
+      ...(sourceFilter ? { source: sourceFilter } : {}),
+    } satisfies Prisma.ApplyClickWhereInput;
 
     // 1. Summary Statistics
     const totalClicks = await prisma.applyClick.count({

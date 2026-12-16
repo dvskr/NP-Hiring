@@ -30,6 +30,8 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import type { ExpiryWarningOptions } from '@/lib/email-service';
 import { LADDER_PRICES } from '@/lib/pricing-copy';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
+import { rowStructureFaults } from '../helpers/email-html';
 
 vi.unmock('@/lib/email-service');
 
@@ -358,6 +360,57 @@ describe('expiry warning: every variant renders and keeps house style', () => {
         const sent = resendSendMock.mock.calls.at(-1)![0] as Sent;
         expect(sent.subject).toContain('expires in 1 day');
         expect(sent.html).toMatch(/Your Listing Expires in 1 Day\s*</);
+    });
+});
+
+/**
+ * Views count people only since 2026-12-16, so a quiet posting can have none.
+ * The warning shows Views, with the line that says what they count, only when
+ * a person viewed the posting; Applies always shows (owner, 2026-12-16: "hide
+ * views when 0").
+ */
+describe('expiry warning: the Views figure', () => {
+    /** The width of each figure block in the stats row, in order. */
+    const statWidths = (html: string): string[] =>
+        [...html.matchAll(/<td width="(\d+%)" style="padding:16px 12px;/g)].map((m) => m[1]);
+
+    async function sendWithFigures(views: number, applies: number): Promise<Sent> {
+        const { sendExpiryWarningEmail } = await import('@/lib/email-service');
+        const expiresAt = new Date(DURING_PROMO.getTime() + 5 * DAY_MS);
+        const result = await sendExpiryWarningEmail('employer@clinic.example', TITLE, expiresAt, views, applies, 'dash-token', null, { paymentStatus: 'promo', now: DURING_PROMO });
+        expect(result.success).toBe(true);
+        return resendSendMock.mock.calls.at(-1)![0] as Sent;
+    }
+
+    it('shows Views beside Applies, with the line that says what Views count under them', async () => {
+        const sent = await sendWithFigures(120, 8);
+
+        expect(sent.html).toContain('>Views<');
+        expect(sent.html).toContain('>Applies<');
+        expect(statWidths(sent.html)).toEqual(['50%', '50%']);
+        expect(sent.html).toContain(employerViewsNote());
+        expect(sent.html.indexOf(employerViewsNote())).toBeGreaterThan(sent.html.indexOf('>Applies<'));
+        expect(rowStructureFaults(sent.html)).toEqual([]);
+    });
+
+    it('leaves out Views and its line when no person viewed the posting, and keeps Applies', async () => {
+        const sent = await sendWithFigures(0, 3);
+
+        expect(sent.html).not.toContain('>Views<');
+        expect(sent.html).not.toContain(employerViewsNote());
+        expect(sent.text).not.toContain('Views count people');
+        expect(sent.html).toContain('>Applies<');
+        expect(sent.html).toContain('>3<');
+        expect(statWidths(sent.html)).toEqual(['100%']);
+        expect(rowStructureFaults(sent.html)).toEqual([]);
+    });
+
+    it('shows a single view', async () => {
+        const sent = await sendWithFigures(1, 0);
+
+        expect(sent.html).toContain('>Views<');
+        expect(sent.html).toContain(employerViewsNote());
+        expect(statWidths(sent.html)).toEqual(['50%', '50%']);
     });
 });
 

@@ -3,20 +3,26 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Eye, MousePointerClick, TrendingUp, BarChart3, Award, ArrowUp, ArrowDown, Minus, DollarSign, Lightbulb, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
+import { employerViewsNote } from '@/lib/admin/job-views-context';
 
+/**
+ * Rates (ctr, avgCtr) are null where there is none: a post that went live
+ * before people-only counting, a post with no views yet, a summary with no
+ * such post, or a typical rate from too few posts (lib/admin/job-views-context.ts).
+ */
 interface JobStat {
     id: string;
     title: string;
     views: number;
     clicks: number;
-    ctr: number;
+    ctr: number | null;
 }
 
 interface AnalyticsData {
     summary: {
         totalViews: number;
         totalClicks: number;
-        ctr: number;
+        ctr: number | null;
     };
     jobs: JobStat[];
     chart: {
@@ -28,7 +34,7 @@ interface AnalyticsData {
 interface Benchmarks {
     avgViews: number;
     avgClicks: number;
-    avgCtr: number;
+    avgCtr: number | null;
     medianViews: number;
     medianClicks: number;
     featuredAvgViews: number;
@@ -46,7 +52,7 @@ interface EmployerJobInsight {
     title: string;
     views: number;
     clicks: number;
-    ctr: number;
+    ctr: number | null;
     isFeatured: boolean;
     displaySalary: string | null;
     midSalary: number | null;
@@ -69,13 +75,13 @@ export default function AnalyticsTab() {
             const res = await fetch('/api/employer/analytics');
             if (!res.ok) {
                 setError(true);
-                setData({ summary: { totalViews: 0, totalClicks: 0, ctr: 0 }, jobs: [], chart: { labels: [], clicks: [] } });
+                setData({ summary: { totalViews: 0, totalClicks: 0, ctr: null }, jobs: [], chart: { labels: [], clicks: [] } });
                 return;
             }
             const text = await res.text();
             if (!text) {
                 setError(true);
-                setData({ summary: { totalViews: 0, totalClicks: 0, ctr: 0 }, jobs: [], chart: { labels: [], clicks: [] } });
+                setData({ summary: { totalViews: 0, totalClicks: 0, ctr: null }, jobs: [], chart: { labels: [], clicks: [] } });
                 return;
             }
             const json = JSON.parse(text);
@@ -83,7 +89,7 @@ export default function AnalyticsTab() {
         } catch (err) {
             console.error('Error fetching analytics:', err);
             setError(true);
-            setData({ summary: { totalViews: 0, totalClicks: 0, ctr: 0 }, jobs: [], chart: { labels: [], clicks: [] } });
+            setData({ summary: { totalViews: 0, totalClicks: 0, ctr: null }, jobs: [], chart: { labels: [], clicks: [] } });
         } finally {
             setLoading(false);
         }
@@ -115,7 +121,11 @@ export default function AnalyticsTab() {
 
     if (!data) return null;
 
-    const summary = data.summary || { totalViews: 0, totalClicks: 0, ctr: 0 };
+    const summary = data.summary || { totalViews: 0, totalClicks: 0, ctr: null };
+    // A rate only where there is one (null: older posts, or no views yet;
+    // lib/admin/job-views-context.ts). Where there is no number the tab says nothing.
+    const hasRate = summary.ctr !== null;
+    const comparesRate = hasRate && benchmarks !== null && benchmarks.avgCtr !== null;
 
     const chart = data.chart || null;
     const chartClicks = chart && chart.clicks ? chart.clicks : [];
@@ -125,7 +135,7 @@ export default function AnalyticsTab() {
     return (
         <div>
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div className={`grid grid-cols-1 ${hasRate ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4 mb-3`}>
                 <div
                     className="rounded-xl p-5"
                     style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
@@ -160,23 +170,29 @@ export default function AnalyticsTab() {
                     </p>
                 </div>
 
-                <div
-                    className="rounded-xl p-5"
-                    style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                >
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'rgba(168,85,247,0.1)' }}>
-                            <TrendingUp size={18} style={{ color: '#A855F7' }} />
+                {hasRate && (
+                    <div
+                        className="rounded-xl p-5"
+                        style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
+                    >
+                        <div className="flex items-center gap-3 mb-2">
+                            <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'rgba(168,85,247,0.1)' }}>
+                                <TrendingUp size={18} style={{ color: '#A855F7' }} />
+                            </div>
+                            <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+                                Click-through Rate
+                            </span>
                         </div>
-                        <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-                            Click-through Rate
-                        </span>
+                        <p className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
+                            {summary.ctr}%
+                        </p>
                     </div>
-                    <p className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                        {summary.ctr}%
-                    </p>
-                </div>
+                )}
             </div>
+            {/* What Total Views counts (lib/admin/job-views-context.ts). */}
+            <p className="text-xs leading-relaxed mb-8" style={{ color: 'var(--text-secondary)' }}>
+                {employerViewsNote()}
+            </p>
 
             {/* Simple Bar Chart — Apply Clicks over time */}
             <div
@@ -239,8 +255,8 @@ export default function AnalyticsTab() {
                                     <td className="p-4 text-right tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                                         {job.clicks.toLocaleString()}
                                     </td>
-                                    <td className="p-4 text-right tabular-nums font-semibold" style={{ color: job.ctr >= 5 ? '#10B981' : 'var(--text-secondary)' }}>
-                                        {job.ctr}%
+                                    <td className="p-4 text-right tabular-nums font-semibold" style={{ color: job.ctr !== null && job.ctr >= 5 ? '#10B981' : 'var(--text-secondary)' }}>
+                                        {job.ctr !== null && `${job.ctr}%`}
                                     </td>
                                 </tr>
                             ))}
@@ -265,27 +281,32 @@ export default function AnalyticsTab() {
                         </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div className={`grid grid-cols-1 ${comparesRate ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4 mb-6`}>
                         {[
                             {
                                 label: 'Views',
                                 yours: summary.totalViews,
                                 avg: benchmarks.avgViews,
                                 color: '#3B82F6',
+                                suffix: '',
                             },
                             {
                                 label: 'Clicks',
                                 yours: summary.totalClicks,
                                 avg: benchmarks.avgClicks,
                                 color: '#10B981',
+                                suffix: '',
                             },
-                            {
-                                label: 'CTR',
-                                yours: summary.ctr,
-                                avg: benchmarks.avgCtr,
-                                color: '#A855F7',
-                                suffix: '%',
-                            },
+                            // The rate only when both it and the typical rate exist.
+                            ...(summary.ctr !== null && benchmarks.avgCtr !== null
+                                ? [{
+                                    label: 'CTR',
+                                    yours: summary.ctr,
+                                    avg: benchmarks.avgCtr,
+                                    color: '#A855F7',
+                                    suffix: '%',
+                                }]
+                                : []),
                         ].map((m) => {
                             const diff = m.avg > 0 ? ((m.yours - m.avg) / m.avg) * 100 : 0;
                             const isAbove = diff > 5;

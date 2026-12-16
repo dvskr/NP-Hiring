@@ -20,6 +20,12 @@
  * "FNP-C vs FNP-BC" and "AANP vs ANCC" after it, and the quick answer defines
  * FNP-C first.
  *
+ * Refreshed 2026-12-16 (top five refresh): the title names them credentials,
+ * and the description and quick answer give both meanings. FNP-C is the family
+ * letter before AANPCB's registered NP-C mark, as NPCB's 2025 annual report
+ * explains the letters; FNP-BC is ANCC's Family Nurse Practitioner-Board
+ * Certified. The post was reviewed again that day.
+ *
  * Both posts are read through the repo's own loader (lib/blog-mdx-posts.ts),
  * the same code that serves them when no blog_posts row exists, so the FAQ
  * asserted here is the faq_json the FAQPage JSON-LD is built from.
@@ -90,7 +96,7 @@ const GUIDES: readonly GuideSpec[] = [
         slug: 'fnp-certification-aanp-vs-ancc',
         leadQuery: 'FNP-C Meaning',
         publishedIso: '2026-08-06T00:00:00.000Z',
-        reviewedIso: '2026-12-02T00:00:00.000Z',
+        reviewedIso: '2026-12-16T00:00:00.000Z',
         requiredLinks: ['/blog/how-to-become-a-nurse-practitioner', '/blog/np-certification-overview', '/jobs/family-practice'],
     },
 ];
@@ -277,5 +283,27 @@ describe.each(GUIDES)('$slug', (guide) => {
         for (const url of urls) {
             expect(url.startsWith('https://'), `${guide.slug}: non-https source ${url}`).toBe(true);
         }
+    });
+});
+
+describe('fnp-certification-aanp-vs-ancc: top five refresh (2026-12-16)', () => {
+    const { data, content } = parseMdxFrontmatter(readRaw('fnp-certification-aanp-vs-ancc'));
+    const body = content.trim();
+    const quickAnswer = body.split(/\r?\n/).find((line) => line.trim().length > 0) ?? '';
+
+    it('gives both meanings in the description and the quick answer, FNP-C first', () => {
+        // The searches split between the two credentials ("fnp-c meaning",
+        // "fnp-bc", "fnp bc meaning"), so both carry their meaning up front.
+        for (const text of [String(data.description), quickAnswer]) {
+            expect(text.indexOf('FNP-C is the family')).toBeGreaterThan(-1);
+            expect(text).toMatch(/FNP-BC (?:means|stands for) Family Nurse Practitioner-Board Certified/);
+            expect(text.indexOf('FNP-C is the family')).toBeLessThan(text.indexOf('FNP-BC'));
+        }
+    });
+
+    it('lists the source for how the FNP-C letters are built', () => {
+        // NPCB's annual report: the population focus precedes the NP-C credential.
+        expect(quickAnswer).toContain('NP-C mark');
+        expect(sectionAfter(body, /^## Sources\s*$/m)).toContain('(https://www.aanpcert.org/wp-content/uploads/2025-Annual-Report.pdf) (accessed December 16, 2026)');
     });
 });

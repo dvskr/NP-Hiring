@@ -49,7 +49,8 @@ export interface Job {
   sourceSite: string | null;
   externalId: string | null;
   originalPostedAt: Date | null;
-  viewCount: number;
+  // No view count here: views are an employer and admin figure, read from
+  // jobs.human_view_count where shown (lib/people-counting.ts).
   applyClickCount: number;
   createdAt: Date;
   updatedAt: Date;

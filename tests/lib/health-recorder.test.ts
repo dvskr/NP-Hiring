@@ -228,7 +228,7 @@ describe('HealthRecorder', () => {
     });
 
     // Gap G3 (2026-05-06)
-    it('stageEngagementAnomaly captures viewCount + probe outcome', async () => {
+    it("stageEngagementAnomaly captures people's views (humanViewCount) + probe outcome", async () => {
         const { prisma, createMany } = fakePrisma();
         const r = new HealthRecorder(prisma, 1);
         await r.stageEngagementAnomaly('job-y', decision({
@@ -251,7 +251,7 @@ describe('HealthRecorder', () => {
         expect(row.checkType).toBe('engagement_anomaly');
         expect(row.outcome).toBe('http_404');
         expect(row.alive).toBe(false);
-        expect(row.errorMessage).toContain('viewCount=200');
+        expect(row.errorMessage).toContain('humanViewCount=200');
         expect(row.errorMessage).toContain('applyClicks=0');
     });
 });

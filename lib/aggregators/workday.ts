@@ -17,6 +17,7 @@ import {
     passesWorkdayTitlePrefilter,
 } from './search-terms/workday';
 import { WORKDAY_TENANTS, type WorkdayTenant } from './tenants/workday';
+import { isWorkdayWalled, markWorkdayWalled } from './workday-wall';
 import { parseLocation, resolveCountryValue } from '@/lib/location-parser';
 type WorkdayCompany = WorkdayTenant;
 const WORKDAY_COMPANIES: readonly WorkdayCompany[] = WORKDAY_TENANTS;
@@ -392,16 +393,61 @@ async function fetchDetailsConcurrent(
     return results;
 }
 
+/** The start every external id of one tenant's postings shares. */
+export function workdayExternalIdPrefix(tenantSlug: string): string {
+    return `workday-${tenantSlug}-`;
+}
+
 /**
- * Search one Workday company site with every search term
+ * Search one Workday company site with every search term.
+ *
+ * `onUnavailable` hears the tenant's external-id prefix when this run could
+ * not read the tenant whole: an HTTP error other than 404/410, a thrown
+ * fetch, or paging cut short by the tenant time budget or the page cap while
+ * Workday still had results. The source-presence check then leaves that
+ * tenant's postings' miss counters alone (lib/health/source-presence.ts
+ * unavailableExternalIdPrefixes) instead of counting every posting it did not
+ * reach as gone. A tenant that answers 404 or 410 is gone and is not reported.
+ *
+ * `onWalled` hears the prefix when a search request still answers HTTP 429
+ * after its retries (Workday's browser check), or when the tenant's wall
+ * marker from an earlier run is still set (lib/aggregators/workday-wall.ts).
+ * A walled tenant is asked nothing more this run, is reported unavailable
+ * too, and the presence check holds its postings until their own expiry
+ * (walledExternalIdPrefixes). A 429 on a posting's detail request is not a
+ * wall: that posting gets an empty description, as before.
  */
-async function fetchCompanyJobs(company: WorkdayCompany): Promise<WorkdayJobRaw[]> {
+export async function fetchCompanyJobs(
+    company: WorkdayCompany,
+    onUnavailable?: (externalIdPrefix: string) => void,
+    onWalled?: (externalIdPrefix: string) => void,
+): Promise<WorkdayJobRaw[]> {
+    const prefix = workdayExternalIdPrefix(company.slug);
+    // Reported unavailable as well, so a reader that knows nothing of the
+    // wall still holds the postings for the grace period.
+    const reportWalled = (): void => {
+        onWalled?.(prefix);
+        onUnavailable?.(prefix);
+    };
+    // Walled on an earlier run: asked again once its marker expires.
+    if (await isWorkdayWalled(company.slug)) {
+        console.log(`[Workday] ${company.name}: walled, not asked until its marker expires`);
+        reportWalled();
+        return [];
+    }
+
     const baseUrl = `https://${company.slug}.wd${company.instance}.myworkdayjobs.com/wday/cxs/${company.slug}/${company.site}/jobs`;
     const applyBase = `https://${company.slug}.wd${company.instance}.myworkdayjobs.com/en-US/${company.site}`;
 
     const allJobs: WorkdayJobRaw[] = [];
     const seenPaths = new Set<string>();
     const tenantStart = Date.now();
+    let walled = false;
+    let readWhole = true;
+    const markIncomplete = (why: string): void => {
+        if (readWhole) console.warn(`[Workday] ${company.name}: read incomplete this run (${why}); its postings are not counted missing`);
+        readWhole = false;
+    };
 
     for (const searchText of SEARCH_TERMS) {
         if (Date.now() - tenantStart > WORKDAY_TENANT_BUDGET_MS) {
@@ -409,6 +455,7 @@ async function fetchCompanyJobs(company: WorkdayCompany): Promise<WorkdayJobRaw[
                 `[Workday] ${company.name}: tenant time budget spent before "${searchText}"; ` +
                 'remaining search terms skipped this run',
             );
+            markIncomplete('time budget spent before every term ran');
             break;
         }
         let offset = 0;
@@ -416,6 +463,15 @@ async function fetchCompanyJobs(company: WorkdayCompany): Promise<WorkdayJobRaw[
         let hasMore = true;
         let pagesFetched = 0;
         let emptyPagesInARow = 0;
+        // Workday reports the result total on the first page only; every
+        // later page says `total: 0`. Reading the total from each page ended
+        // the paging after page 2, so a term never saw past its 40 newest
+        // results, and every older posting still open at the employer read as
+        // missing and was taken down after three runs (2026-12-16: 1,552
+        // postings first listed since Nov 1, among them most of the pages
+        // that ranked in Google in November). The first page's total holds
+        // for the whole term.
+        let termTotal = 0;
 
         while (hasMore) {
             try {
@@ -435,12 +491,26 @@ async function fetchCompanyJobs(company: WorkdayCompany): Promise<WorkdayJobRaw[
 
                 if (!res.ok) {
                     console.warn(`[Workday] ${company.name}: HTTP ${res.status} for "${searchText}"`);
+                    // A 429 that outlasts the retries is Workday's browser
+                    // check: the tenant is walled, and nothing more is asked
+                    // of it this run. 404/410: the career site is gone.
+                    // Anything else (403, 5xx) is a bad read, not an answer.
+                    if (res.status === 429) walled = true;
+                    else if (res.status !== 404 && res.status !== 410) markIncomplete(`HTTP ${res.status}`);
                     break;
                 }
 
                 const data: WorkdaySearchResponse = await res.json();
-                const postings = data.jobPostings || [];
-                const total = data.total || 0;
+                // A 200 without a job list is not an empty board: it is an
+                // answer this reader cannot read (an error body, a changed
+                // shape). An empty list is a real "no results".
+                if (!Array.isArray(data?.jobPostings)) {
+                    markIncomplete(`no job list in the answer for "${searchText}"`);
+                    break;
+                }
+                const postings = data.jobPostings;
+                if ((data.total || 0) > termTotal) termTotal = data.total || 0;
+                const total = termTotal;
 
                 if (postings.length === 0) break;
 
@@ -479,7 +549,7 @@ async function fetchCompanyJobs(company: WorkdayCompany): Promise<WorkdayJobRaw[
                         || parsePostedAgoText(posting.postedOn)
                         || undefined;
                     allJobs.push({
-                        externalId: `workday-${company.slug}-${jobId}`,
+                        externalId: `${workdayExternalIdPrefix(company.slug)}${jobId}`,
                         title: posting.title,
                         company: company.name,
                         // "2 Locations" / "United States" name no place;
@@ -500,27 +570,44 @@ async function fetchCompanyJobs(company: WorkdayCompany): Promise<WorkdayJobRaw[
                 }
 
                 offset += limit;
-                hasMore =
+                // Results the term still has that this page did not end on
+                // its own (a short page, the end of the total, or two pages
+                // with no NP title all mean the relevant results are read).
+                const moreRelevantRemain =
                     offset < total &&
                     postings.length === limit &&
+                    emptyPagesInARow < WORKDAY_EMPTY_PAGES_BEFORE_STOP;
+                const withinCaps =
                     pagesFetched < WORKDAY_MAX_PAGES_PER_TERM &&
-                    emptyPagesInARow < WORKDAY_EMPTY_PAGES_BEFORE_STOP &&
                     Date.now() - tenantStart <= WORKDAY_TENANT_BUDGET_MS;
+                hasMore = moreRelevantRemain && withinCaps;
+                if (moreRelevantRemain && !withinCaps) {
+                    markIncomplete(`paging for "${searchText}" stopped at a cap with results left`);
+                }
 
                 // Rate limiting between pages — trimmed from 300ms now that
                 // descriptions are fetched in parallel.
                 await sleep(150);
             } catch (error) {
                 console.warn(`[Workday] ${company.name}: Error fetching "${searchText}" at offset ${offset}:`, error);
+                markIncomplete(`fetch error for "${searchText}"`);
                 break;
             }
         }
 
+        if (walled) break;
         // Rate limiting between search terms
         await sleep(250);
     }
 
     console.log(`[Workday] ${company.name}: ${allJobs.length} candidate postings (${seenPaths.size} total searched)`);
+    if (walled) {
+        console.warn(`[Workday] ${company.name}: walled by its browser check (HTTP 429); its postings are held until they expire`);
+        reportWalled();
+        await markWorkdayWalled(company.slug);
+    } else if (!readWhole) {
+        onUnavailable?.(prefix);
+    }
     return allJobs;
 }
 
@@ -546,8 +633,16 @@ const WORKDAY_CHUNK_SIZE = Math.ceil(WORKDAY_COMPANIES.length / WORKDAY_TOTAL_CH
 /**
  * Fetch candidate NP/APRN postings from Workday companies (supports chunked execution)
  * @param options.chunk - Chunk index (0 to WORKDAY_TOTAL_CHUNKS - 1). If omitted, processes all companies.
+ * @param options.onUnavailable - Hears each tenant this run could not read whole (see fetchCompanyJobs).
+ * @param options.onWalled - Hears each tenant behind Workday's browser check (see fetchCompanyJobs).
  */
-export async function fetchWorkdayJobs(options?: { chunk?: number }): Promise<WorkdayJobRaw[]> {
+export async function fetchWorkdayJobs(
+    options?: {
+        chunk?: number;
+        onUnavailable?: (externalIdPrefix: string) => void;
+        onWalled?: (externalIdPrefix: string) => void;
+    },
+): Promise<WorkdayJobRaw[]> {
     let companies = WORKDAY_COMPANIES;
 
     // Support chunked execution for Vercel cron timeout limits
@@ -575,11 +670,13 @@ export async function fetchWorkdayJobs(options?: { chunk?: number }): Promise<Wo
                 const idx = cursor++;
                 if (idx >= companies.length) return;
                 try {
-                    perCompany[idx] = await fetchCompanyJobs(companies[idx]);
+                    perCompany[idx] = await fetchCompanyJobs(companies[idx], options?.onUnavailable, options?.onWalled);
                 } catch {
                     perCompany[idx] = [];
                     failedCompanies.push(companies[idx].name);
                     console.error(`[Workday] Failed to fetch from ${companies[idx].name}`);
+                    // Nothing was read: its postings are not counted missing.
+                    options?.onUnavailable?.(workdayExternalIdPrefix(companies[idx].slug));
                 }
             }
         };
@@ -608,7 +705,7 @@ export const workdayAggregator: Aggregator = {
     key: 'workday',
     chunkCount: WORKDAY_TOTAL_CHUNKS,
     async fetch(opts: FetchOptions = {}): Promise<RawJobData[]> {
-        return (await fetchWorkdayJobs({ chunk: opts.chunk })) as unknown as RawJobData[];
+        return (await fetchWorkdayJobs({ chunk: opts.chunk, onUnavailable: opts.onUnavailable, onWalled: opts.onWalled })) as unknown as RawJobData[];
     },
     async probeJob(externalId: string, applyLink: string): Promise<HealthDecision | null> {
         // Workday has no clean per-posting JSON API; checkJobHealth's

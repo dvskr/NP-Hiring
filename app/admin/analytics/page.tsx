@@ -6,7 +6,7 @@ import {
     Eye, MousePointerClick, FileCheck, TrendingUp, Activity, Users,
     BarChart3, MessageSquare, AlertTriangle, Zap, Globe,
 } from 'lucide-react';
-import type { GoogleClicks, JobViewsCounting } from '@/lib/admin/job-views-context';
+import type { GoogleClicks } from '@/lib/admin/job-views-context';
 import JobViewsContext from './JobViewsContext';
 
 /* ─── Types ─── */
@@ -14,7 +14,8 @@ interface DayPoint { date: string; count: number }
 interface TopJob {
     id: string; title: string; employer: string;
     views: number; clicks: number; applications: number;
-    viewToClickRate: number; source: string | null; createdAt: string;
+    /** Null for a job with no rate (went live before people-only counting, or no views). */
+    viewToClickRate: number | null; source: string | null; createdAt: string;
 }
 interface FeedbackItem { id: string; rating: number; message: string | null; page: string | null; createdAt: string }
 interface ReportItem {
@@ -39,8 +40,6 @@ interface Summary {
 interface UserGrowthData { users: DayPoint[]; subscribers: DayPoint[] }
 interface AnalyticsData {
     summary?: Summary;
-    /** What the Job Views total counts in the period on screen. */
-    jobViewsCounting?: JobViewsCounting;
     /** Search Console's clicks from the stored snapshots; null when none could be read. */
     googleClicks?: GoogleClicks | null;
     sparklines?: { views: DayPoint[]; clicks: DayPoint[]; applications: DayPoint[] };
@@ -216,7 +215,7 @@ export default function AnalyticsPage() {
                                 Overall: {s.conversionRates.viewToApply}% view-to-application rate
                             </span>
                         </div>
-                        <JobViewsContext counting={data.jobViewsCounting} googleClicks={data.googleClicks} />
+                        <JobViewsContext googleClicks={data.googleClicks} />
                     </div>
 
                     {/* Platform Health + Audience */}
@@ -378,11 +377,13 @@ export default function AnalyticsPage() {
                                                 <td style={{ ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{job.clicks.toLocaleString()}</td>
                                                 <td style={{ ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{job.applications}</td>
                                                 <td style={{ ...td, textAlign: 'right' }}>
-                                                    <span style={{
-                                                        padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-                                                        backgroundColor: job.viewToClickRate >= 5 ? 'rgba(34,197,94,0.12)' : job.viewToClickRate >= 2 ? 'rgba(234,179,8,0.12)' : 'rgba(148,163,184,0.12)',
-                                                        color: job.viewToClickRate >= 5 ? '#22C55E' : job.viewToClickRate >= 2 ? '#EAB308' : '#94A3B8',
-                                                    }}>{job.viewToClickRate}%</span>
+                                                    {job.viewToClickRate !== null && (
+                                                        <span style={{
+                                                            padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
+                                                            backgroundColor: job.viewToClickRate >= 5 ? 'rgba(34,197,94,0.12)' : job.viewToClickRate >= 2 ? 'rgba(234,179,8,0.12)' : 'rgba(148,163,184,0.12)',
+                                                            color: job.viewToClickRate >= 5 ? '#22C55E' : job.viewToClickRate >= 2 ? '#EAB308' : '#94A3B8',
+                                                        }}>{job.viewToClickRate}%</span>
+                                                    )}
                                                 </td>
                                                 <td style={{ ...td, textTransform: 'capitalize' }}>{job.source || 'None'}</td>
                                             </tr>

@@ -20,6 +20,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getEmployerActivePostings, getEmployerTier } from '@/lib/tier-limits';
+import { PEOPLE_RATES_FROM } from '@/lib/admin/job-views-context';
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), applyClickFindMany: vi.fn() }));
 
@@ -45,9 +46,12 @@ const OWN_A = 'job-own-a';
 const OWN_B = 'job-own-b';
 const SOMEONE_ELSES = 'job-of-another-employer';
 
+/** Both went live after PEOPLE_RATES_FROM, so each has a rate (tests/api/employer-analytics-rates.test.ts covers older posts). */
+const WENT_LIVE = new Date(Date.parse(PEOPLE_RATES_FROM) + 24 * 60 * 60 * 1000);
+
 const OWNED_ROWS = [
-    { jobId: OWN_A, job: { id: OWN_A, title: 'FNP, Clinic A', viewCount: 40, applyClickCount: 4 } },
-    { jobId: OWN_B, job: { id: OWN_B, title: 'PNP, Clinic B', viewCount: 10, applyClickCount: 1 } },
+    { jobId: OWN_A, job: { id: OWN_A, title: 'FNP, Clinic A', humanViewCount: 40, applyClickCount: 4, createdAt: WENT_LIVE } },
+    { jobId: OWN_B, job: { id: OWN_B, title: 'PNP, Clinic B', humanViewCount: 10, applyClickCount: 1, createdAt: WENT_LIVE } },
 ];
 
 function request(query: string): NextRequest {
@@ -160,5 +164,29 @@ describe('GET /api/employer/analytics: the day window is bounded', () => {
         const spanDays = (before - args.where.timestamp.gte.getTime()) / 86_400_000;
         expect(spanDays).toBeGreaterThan(364);
         expect(spanDays).toBeLessThan(366);
+    });
+});
+
+describe("GET /api/employer/analytics: people only (2026-12-16)", () => {
+    it("sums people's views (human_view_count) and never reads the retired view_count", async () => {
+        signedIn();
+        const res = await analytics(request(''));
+        const body = await res.json();
+
+        expect(body.summary).toEqual({ totalViews: 50, totalClicks: 5, ctr: 10 });
+        expect(body.jobs).toEqual([
+            { id: OWN_A, title: 'FNP, Clinic A', views: 40, clicks: 4, ctr: 10 },
+            { id: OWN_B, title: 'PNP, Clinic B', views: 10, clicks: 1, ctr: 10 },
+        ]);
+        const [args] = vi.mocked(prisma.employerJob.findMany).mock.calls[0] as unknown as [{ select: { job: { select: Record<string, unknown> } } }];
+        expect(args.select.job.select).toMatchObject({ humanViewCount: true, applyClickCount: true });
+        expect(args.select.job.select).not.toHaveProperty('viewCount');
+    });
+
+    it("leaves a bot's apply clicks out of the daily series", async () => {
+        signedIn();
+        await analytics(request(''));
+        const [args] = mocks.applyClickFindMany.mock.calls[0] as [{ where: Record<string, unknown> }];
+        expect(args.where).toMatchObject({ OR: [{ isBot: false }, { isBot: null }] });
     });
 });

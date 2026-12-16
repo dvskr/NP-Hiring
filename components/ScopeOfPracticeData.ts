@@ -59,8 +59,10 @@ import { buildFullPracticeAnswer } from '@/lib/full-practice-states';
  * lib/state-practice-authority.ts changes or a legislature acts.
  * Feeds the visible "Last reviewed" line AND Article.dateModified, so the
  * page can never claim freshness its schema contradicts.
+ * 2026-12-16 (top five refresh): the title, description and opening were
+ * rewritten; the classifications and their sources did not change.
  */
-export const SOP_LAST_REVIEWED = '2026-12-03';
+export const SOP_LAST_REVIEWED = '2026-12-16';
 
 /** First publish date of /scope-of-practice (fixed literal). */
 export const SOP_PUBLISHED_AT = '2026-08-06';
@@ -182,17 +184,22 @@ export const SOP_OPENING_WORDS = { min: 40, max: 60 } as const;
 
 /**
  * The first text under the H1: how many jurisdictions sit in each AANP tier
- * and what full practice means, in 40 to 60 words. Every count is counted
- * from the dataset (SOP_COUNTS and lib/full-practice-states.ts), the map's
- * vintage is read from the stats source, and the full practice meaning is
- * AANP's own definition, shortened, with the transition caveat the hub's
- * quick answer already prints.
+ * and what the tiers mean, in 40 to 60 words. Every count is counted from
+ * the dataset (SOP_COUNTS and lib/full-practice-states.ts), the map's
+ * vintage is read from the stats source, and the tier meanings are AANP's
+ * own definitions (getAanpTierDefinition), shortened: full practice with the
+ * transition caveat the hub's quick answer already prints, and the other two
+ * tiers by AANP's own examples, collaborative agreements and supervision,
+ * never as a rule for every state in them.
+ *
+ * 2026-12-16 (top five refresh): the second sentence names what the other
+ * tiers limit, for the searches about restrictions and supervision by state.
  */
 export function buildSopOpening(): string {
     const NP = brand.niche.short;
     const { count, includesDc, vintage } = buildFullPracticeAnswer();
     const full = includesDc ? `${count} states plus the District of Columbia` : `${count} states`;
-    return `AANP classifies ${full} as Full Practice for ${NP}s, ${SOP_COUNTS.reduced} states as Reduced Practice and ${SOP_COUNTS.restricted} as Restricted Practice (map updated ${vintage}). In AANP's terms, full practice means ${NP}s diagnose, treat and prescribe under the board of nursing's exclusive licensure authority; many of these states first require a transition period.`;
+    return `AANP classifies ${full} as Full Practice for ${NP}s, ${SOP_COUNTS.reduced} states as Reduced Practice and ${SOP_COUNTS.restricted} as Restricted Practice (map updated ${vintage}). Full Practice means ${NP}s diagnose, treat and prescribe under the board of nursing, in many states after a transition period; the other tiers limit practice, for example through collaborative agreements or supervision.`;
 }
 
 /** One row of the hub's at-a-glance table. */

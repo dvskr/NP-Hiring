@@ -1,19 +1,17 @@
 /**
- * The admin Analytics page's Job Views figure changed its meaning on
- * 2026-11-21: until then the page render wrote a view, so crawlers were
- * counted with people; since then the visitor's browser reports it (POST
- * /api/jobs/[id]/track-view), so the figure counts people only. A total that reaches back past that day mixes
- * the two counts and reads as a collapse in traffic that never happened.
- *
- * So the page says which count it is showing, and puts Search Console's
- * clicks beside it. These are the words and the figures it uses. Fictional
- * figures throughout.
+ * Views count people only since HUMAN_VIEWS_SINCE: a person who scrolled,
+ * tapped or typed on a job page (POST /api/jobs/[id]/track-view). Before
+ * that day automated browsers that run page scripts were counted too; those
+ * views are kept and no figure shows them. So the admin funnel says what its
+ * Job Views figure counts and from when, and puts Search Console's clicks,
+ * a figure whose meaning never changed, beside it. These are the words and
+ * the figures it uses. Fictional figures throughout.
  */
 import { describe, expect, it } from 'vitest';
 import {
+    HUMAN_VIEWS_SINCE,
     googleClicksFromSnapshots,
     googleClicksLine,
-    jobViewsCounting,
     jobViewsNote,
 } from '@/lib/admin/job-views-context';
 
@@ -41,35 +39,22 @@ const WEEK = [
     row('2026-12-03', 10),
 ];
 
-describe('jobViewsCounting', () => {
-    it('marks a period that starts before the first day views counted people only', () => {
-        // The 30 day period on 2026-12-10 starts at Central midnight on Nov 11.
-        expect(jobViewsCounting(new Date('2026-11-11T06:00:00Z'))).toEqual({
-            peopleOnlySince: '2026-11-22',
-            periodIncludesEarlierDays: true,
-        });
-    });
-
-    it('does not mark a period that starts on that day', () => {
-        expect(jobViewsCounting(new Date('2026-11-22T06:00:00Z')).periodIncludesEarlierDays).toBe(false);
-    });
-
-    it('does not mark a later period', () => {
-        expect(jobViewsCounting(new Date('2026-12-04T06:00:00Z')).periodIncludesEarlierDays).toBe(false);
+describe('HUMAN_VIEWS_SINCE', () => {
+    it('is one calendar day, written YYYY-MM-DD', () => {
+        expect(HUMAN_VIEWS_SINCE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(new Date(`${HUMAN_VIEWS_SINCE}T00:00:00Z`).toISOString().slice(0, 10)).toBe(HUMAN_VIEWS_SINCE);
     });
 });
 
 describe('jobViewsNote', () => {
-    it('says the total also holds crawler views when the period reaches back past the change', () => {
-        expect(jobViewsNote({ peopleOnlySince: '2026-11-22', periodIncludesEarlierDays: true })).toBe(
-            'Job Views count people only since Nov 22, 2026. This period starts before that date, so its total also includes crawler views.',
+    it('says what a view is, from when, and that earlier views are kept and not shown', () => {
+        expect(jobViewsNote('2026-12-16')).toBe(
+            'Job Views count people who scrolled, tapped or typed on a job page, since Dec 16, 2026. Earlier views, which mixed in crawlers, are kept and not shown.',
         );
     });
 
-    it('is one sentence once the whole period counts people only', () => {
-        expect(jobViewsNote({ peopleOnlySince: '2026-11-22', periodIncludesEarlierDays: false })).toBe(
-            'Job Views count people only since Nov 22, 2026.',
-        );
+    it('reads the day from HUMAN_VIEWS_SINCE', () => {
+        expect(jobViewsNote()).toBe(jobViewsNote(HUMAN_VIEWS_SINCE));
     });
 });
 
@@ -145,7 +130,7 @@ describe('googleClicksLine', () => {
 describe('the words on the page', () => {
     it('carry no long dash', () => {
         const lines = [
-            jobViewsNote({ peopleOnlySince: '2026-11-22', periodIncludesEarlierDays: true }),
+            jobViewsNote(),
             googleClicksLine({ clicks: 220, from: '2026-11-27', to: '2026-12-03', days: 7, daysRead: 6 }),
         ];
         for (const line of lines) expect(line).not.toMatch(/[\u2013\u2014]/);

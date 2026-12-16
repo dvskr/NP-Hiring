@@ -16,7 +16,8 @@
  * board's keys, whichever database it is pointed at.
  *
  * Callers: lib/rate-limit.ts, lib/ai/rate-limiter.ts, lib/ai/cache.ts,
- * lib/health/chunked-presence.ts. A new Redis caller must go through here
+ * lib/health/chunked-presence.ts, lib/aggregators/workday-wall.ts (the
+ * Workday wall marker). A new Redis caller must go through here
  * too; tests/regressions/redis-key-namespace.test.ts drives every one of
  * them against a recording client and fails on a key without the prefix.
  */

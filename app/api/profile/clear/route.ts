@@ -32,6 +32,7 @@ import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { rateLimit } from '@/lib/rate-limit';
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent';
 
 export async function POST(request: NextRequest) {
   // Tight rate limit — this is destructive and idempotent enough that
@@ -96,6 +97,9 @@ export async function POST(request: NextRequest) {
           // ── Identity (clear all but firstName) ──────────────
           lastName: null,
           phone: null,
+          // The number goes, and "Let employers call me about jobs" with it
+          // (lib/candidate-phone/consent.ts).
+          ...PHONE_CALLS_OFF,
           company: null,
           headline: null,
           bio: null,
