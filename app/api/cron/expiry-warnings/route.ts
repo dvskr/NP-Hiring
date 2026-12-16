@@ -13,6 +13,7 @@ import { withCronTracking } from '@/lib/cron/track';
 import { config } from '@/lib/config'
 import { brand } from '@/config/brand'
 import { displayJobTitle } from '@/lib/display-job-title'
+import { pluralize } from '@/lib/display-text'
 import { getEnv, getPaidPostingStatus } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { getPackCreditStatus } from '@/lib/post-packs'
@@ -187,13 +188,22 @@ async function sendPostExpiryEmail(
     const inputs = await renewalInputsFor(employerJob, ctx)
     const offer = resolveRenewalOffer({ ...inputs, now: ctx.now })
     const { line: relistLine, ctaLabel, ctaUrl } = postExpiryOffer(offer, ctx, dashboardUrl)
+    // Views, and the line that says what they count, only when a person
+    // viewed the posting; apply clicks always (owner, 2026-12-16: "hide views
+    // when 0"). The employer pages show the real figure, zero included.
+    const views = job.humanViewCount || 0
+    const applyClicks = job.applyClickCount || 0
+    const viewsCollected = views > 0 ? `<strong>${views.toLocaleString()}</strong> ${pluralize(views, 'view')} and ` : ''
+    const viewsNoteRows = views > 0
+      ? `${spacerV2(10)}
+      <tr><td class="content-pad" style="padding:0 40px;">${mutedTextV2(employerViewsNote())}</td></tr>`
+      : ''
 
     const html = emailShellV2(`
       ${headerBlockV2('Your Listing Has Expired', '')}
       ${spacerV2(12)}
-      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected <strong>${(job.humanViewCount || 0).toLocaleString()}</strong> views and <strong>${(job.applyClickCount || 0).toLocaleString()}</strong> apply clicks.`)}
-      ${spacerV2(10)}
-      <tr><td class="content-pad" style="padding:0 40px;">${mutedTextV2(employerViewsNote())}</td></tr>
+      ${bodyRowV2(`Your posting for <strong>${escapeHtml(displayJobTitle(job.title))}</strong> has expired and is no longer visible to candidates. While it was live it collected ${viewsCollected}<strong>${applyClicks.toLocaleString()}</strong> ${pluralize(applyClicks, 'apply click')}.`)}
+      ${viewsNoteRows}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">

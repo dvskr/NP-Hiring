@@ -13,6 +13,7 @@ import {
   V2, SANS as SANS_V2, SERIF as SERIF_V2,
 } from '@/lib/email-templates-v2';
 import { employerViewsNote } from '@/lib/admin/job-views-context';
+import { formatCount } from '@/lib/display-text';
 // Every subject and body line that names a job prints the title as a reader
 // sees it (no feed breadcrumb, no separator dash); slugs, logs and the send
 // log keep the stored title.
@@ -68,31 +69,52 @@ function statBlockV2(value: string, label: string, width: string = '33%'): strin
   return `<td width="${width}" style="padding:16px 12px;background:#ffffff;text-align:center;border-radius:12px;border:1px solid #E8ECE9;box-shadow:0 2px 6px rgba(0,0,0,0.04);"><div style="font-family:${SANS_V2};font-size:30px;font-weight:800;color:${V2.teal};letter-spacing:-0.5px;">${value}</div><div style="font-family:${SANS_V2};font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px;">${label}</div></td>`;
 }
 
-/**
- * A posting's figures in an employer mail: views and apply clicks always,
- * applications only when there are some. Most applicants apply on the
- * employer's own site, which the apply clicks count, so a zero there reads as
- * a failure it is not. The blocks share the row: three at 33%, two at 50%.
- */
-function employerStatsRowV2(views: number, applyClicks: number, applications: number): string {
-  const blocks: Array<readonly [string, string]> = [
-    [views.toLocaleString(), 'Views'],
-    [applyClicks.toLocaleString(), 'Apply Clicks'],
-    ...(applications > 0 ? [[applications.toLocaleString(), 'Applications'] as const] : []),
-  ];
-  const width = `${Math.floor(100 / blocks.length)}%`;
-  return `<tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${blocks
+/** One figure in an employer mail: the value as printed, and its label. */
+type StatV2 = readonly [value: string, label: string];
+
+/** Figures sharing one row: three at 33%, two at 50%, one at 100%. */
+function statsRowV2(stats: readonly StatV2[]): string {
+  const width = `${Math.floor(100 / stats.length)}%`;
+  return `<tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${stats
     .map(([value, label]) => statBlockV2(value, label, width))
     .join('<td width="8"></td>')}</tr></table></td></tr>`;
 }
 
 /**
- * Under a posting's figures: what Views count, people who scrolled, tapped or
- * typed on a job page, since people-only counting began
- * (lib/admin/job-views-context.ts has the words and the date).
+ * The Views figure, only when a person viewed the posting. Views count
+ * people only since people-only counting began, so a quiet posting can have
+ * none, and a zero reads as a failure it is not (owner, 2026-12-16: "hide
+ * views when 0"). The employer pages show the real figure, zero included.
  */
-function viewsNoteRowV2(): string {
-  return `<tr><td class="content-pad" style="padding:0 40px;text-align:center;">${mutedTextV2(employerViewsNote())}</td></tr>`;
+function viewsStatV2(views: number): StatV2[] {
+  return views > 0 ? [[views.toLocaleString(), 'Views']] : [];
+}
+
+/**
+ * A posting's figures in an employer mail: apply clicks always, views and
+ * applications only when there are some. Most applicants apply on the
+ * employer's own site, which the apply clicks count, so a zero applications
+ * figure reads as a failure it is not, and so does a zero views figure.
+ */
+function employerStatsRowV2(views: number, applyClicks: number, applications: number): string {
+  return statsRowV2([
+    ...viewsStatV2(views),
+    [applyClicks.toLocaleString(), 'Apply Clicks'],
+    ...(applications > 0 ? [[applications.toLocaleString(), 'Applications'] as const] : []),
+  ]);
+}
+
+/**
+ * Under a posting's figures, with the space above it: what Views count,
+ * people who scrolled, tapped or typed on a job page, since people-only
+ * counting began (lib/admin/job-views-context.ts has the words and the date).
+ * Nothing when the Views figure is left out (viewsStatV2), so a mail never
+ * explains a figure it does not show.
+ */
+function viewsNoteRowsV2(views: number): string {
+  if (views <= 0) return '';
+  return `${spacerV2(10)}
+      <tr><td class="content-pad" style="padding:0 40px;text-align:center;">${mutedTextV2(employerViewsNote())}</td></tr>`;
 }
 const SALARY_GUIDE_URL = process.env.SALARY_GUIDE_URL || brand.assets.salaryGuidePdf;
 
@@ -985,9 +1007,8 @@ export async function sendExpiryWarningEmail(
       ${spacerV2(12)}
       ${bodyRowV2(copy.lead)}
       ${spacerV2(24)}
-      <tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${statBlockV2(humanViews.toLocaleString(), 'Views', '50%')}<td width="8"></td>${statBlockV2(applyClickCount.toLocaleString(), 'Applies', '50%')}</tr></table></td></tr>
-      ${spacerV2(10)}
-      ${viewsNoteRowV2()}
+      ${statsRowV2([...viewsStatV2(humanViews), [applyClickCount.toLocaleString(), 'Applies']])}
+      ${viewsNoteRowsV2(humanViews)}
       ${spacerV2(20)}
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
@@ -1828,8 +1849,12 @@ export async function sendPerformanceReportEmail(
     const totalViews = jobs.reduce((s, j) => s + j.views, 0);
     const totalClicks = jobs.reduce((s, j) => s + j.applyClicks, 0);
     const totalApps = jobs.reduce((s, j) => s + j.applications, 0);
-    // Applications only when there are some (employerStatsRowV2): views and apply clicks otherwise.
+    // Views and applications only when there are some, in the figures, the
+    // preview line and the subject (employerStatsRowV2); apply clicks always.
+    const viewsPart = totalViews > 0 ? [formatCount(totalViews, 'view')] : [];
     const showApps = totalApps > 0;
+    const preview = [...viewsPart, formatCount(totalClicks, 'click'), ...(showApps ? [formatCount(totalApps, 'application')] : [])].join(', ');
+    const subjectFigures = [...viewsPart, showApps ? formatCount(totalApps, 'application') : formatCount(totalClicks, 'apply click')].join(', ');
     const unsubToken = await getOrCreateUnsubToken(email);
     // Convert adverb form to noun for "this {period}" prose. "Monthly"
     // → "month" reads natural ("performed this month"), avoids the
@@ -1844,8 +1869,7 @@ export async function sendPerformanceReportEmail(
       ${simpleBlock('hero-performance.png', `Here is how your listings performed this ${periodNoun}. Use these insights to optimize your postings and attract stronger candidates.`)}
       ${spacerV2(24)}
       ${employerStatsRowV2(totalViews, totalClicks, totalApps)}
-      ${spacerV2(10)}
-      ${viewsNoteRowV2()}
+      ${viewsNoteRowsV2(totalViews)}
       ${spacerV2(28)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
         ${primaryButtonV2('View Full Report', `${BASE_URL}/employer/dashboard`)}
@@ -1853,13 +1877,13 @@ export async function sendPerformanceReportEmail(
       ${spacerV2(48)}
       ${closeContentV2()}`,
       unsubscribeFooterV2(unsubToken),
-      `Your ${periodLabel.toLowerCase()} report: ${totalViews} views, ${totalClicks} clicks${showApps ? `, ${totalApps} applications` : ''}`
+      `Your ${periodLabel.toLowerCase()} report: ${preview}`
     );
 
     await sendAndLog({
       from: EMAIL_FROM,
       to: email,
-      subject: `${periodLabel} Report for ${employerName}: ${totalViews} views, ${showApps ? `${totalApps} applications` : `${totalClicks} apply clicks`}`,
+      subject: `${periodLabel} Report for ${employerName}: ${subjectFigures}`,
       html,
     }, 'performance_report', { employerName, totalViews, totalApps }, `${BASE_URL}/unsubscribe?token=${unsubToken}`);
 

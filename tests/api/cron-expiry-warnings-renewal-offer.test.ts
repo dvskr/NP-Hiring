@@ -554,4 +554,32 @@ describe("the views both emails report are people's views (2026-12-16)", () => {
         expect(html).toContain(employerViewsNote());
         expect(rowStructureFaults(html)).toEqual([]);
     });
+
+    // Owner, 2026-12-16: "hide views when 0". Apply clicks always show.
+    it('the post-expiry email leaves out views and their line when no person viewed the posting', async () => {
+        vi.setSystemTime(DURING_PROMO);
+        getPaidPostingStatus.mockReturnValue({ enabled: false, stripeConfigured: false, available: false });
+        seed([], [{ ...row('quiet', { status: 'promo', expiresInDays: -1 }), humanViewCount: 0 }]);
+
+        await runCron();
+
+        const html = postExpiryHtml('quiet');
+        expect(html).toContain('While it was live it collected <strong>2</strong> apply clicks.');
+        expect(html).not.toContain('</strong> views');
+        expect(html).not.toContain('<strong>999</strong>');
+        expect(html).not.toContain(employerViewsNote());
+        expect(rowStructureFaults(html)).toEqual([]);
+    });
+
+    it('the post-expiry email reads one view and one apply click in the singular', async () => {
+        vi.setSystemTime(DURING_PROMO);
+        getPaidPostingStatus.mockReturnValue({ enabled: false, stripeConfigured: false, available: false });
+        seed([], [{ ...row('single', { status: 'promo', expiresInDays: -1 }), humanViewCount: 1, applyClickCount: 1 }]);
+
+        await runCron();
+
+        const html = postExpiryHtml('single');
+        expect(html).toContain('While it was live it collected <strong>1</strong> view and <strong>1</strong> apply click.');
+        expect(html).toContain(employerViewsNote());
+    });
 });

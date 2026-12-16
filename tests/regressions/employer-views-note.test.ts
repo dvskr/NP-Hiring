@@ -106,3 +106,37 @@ describe('the views note on employer pages', () => {
         expect(html.indexOf(NOTE)).toBeLessThan(html.indexOf('Per-job breakdown'));
     });
 });
+
+/**
+ * The emails leave out a zero views figure and its line (owner, 2026-12-16:
+ * "hide views when 0"). The pages do not: they show the real figure, zero
+ * included, with the line under it.
+ */
+describe('the employer pages with no views yet', () => {
+    const NO_VIEWS = { totalViews: 0, totalClicks: 9, ctr: 0 };
+    const NO_VIEW_JOBS = [{ ...JOBS[0], views: 0, ctr: 0 }];
+
+    it('the dashboard shows Total Views at 0, with the line', () => {
+        const state = { jobs: [jobRow({ id: 'job-quiet', expiresAt: RUNS_UNTIL, viewCount: 0 })], paidPostingAvailable: true };
+        const html = render(React.createElement(EmployerDashboardClient, dashboardProps(state)), dashboardSeeds(state));
+
+        expect(html).toMatch(/>0<\/p><p[^>]*>Total Views</);
+        expect(html).toContain(NOTE);
+    });
+
+    it('the Analytics tab shows Total Views at 0, with the line', () => {
+        const data = { summary: NO_VIEWS, jobs: NO_VIEW_JOBS, chart: { labels: [], clicks: [] } };
+        const html = render(React.createElement(AnalyticsTab), [data, null, [], false, false]);
+
+        expect(html).toMatch(/Total Views\s*<\/span><\/div><p[^>]*>\s*0\s*<\/p>/);
+        expect(html).toContain(NOTE);
+    });
+
+    it('/employer/analytics shows Total views at 0, with the line', () => {
+        const data = { tier: 'pro', summary: NO_VIEWS, jobs: NO_VIEW_JOBS };
+        const html = render(React.createElement(EmployerAnalyticsClient), [data, false, null, 30, 'views']);
+
+        expect(html).toMatch(/Total views<\/span><span[^>]*>0<\/span>/);
+        expect(html).toContain(NOTE);
+    });
+});

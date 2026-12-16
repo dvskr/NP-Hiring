@@ -95,9 +95,13 @@ export async function GET(request: NextRequest) {
         ))
 
         for (const [email, data] of employerMap) {
-            // Only send if there's meaningful activity (at least 1 view)
-            const totalViews = data.jobs.reduce((s, j) => s + j.views, 0)
-            if (totalViews === 0) continue
+            // Only send if there's meaningful activity: a view, an apply click
+            // or an application. Views count people only since 2026-12-16
+            // (lib/people-counting.ts), so a post with clicks or applications
+            // can have none; the report then leaves the zero views figure out
+            // (owner, 2026-12-16: "hide views when 0").
+            const hasActivity = data.jobs.some((j) => j.views > 0 || j.applyClicks > 0 || j.applications > 0)
+            if (!hasActivity) continue
 
             // The performance report goes out on the marketing sender, so the
             // suppression list applies: never mail bounced, complained, or
