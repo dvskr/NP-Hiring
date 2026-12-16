@@ -50,6 +50,7 @@ import EditorialByline, { editorialSchemaFields } from '@/components/EditorialBy
 import EditorialTOC from '@/components/blog/EditorialTOC';
 import EditorialToolbar from '@/components/blog/EditorialToolbar';
 import EditorialShare from '@/components/blog/EditorialShare';
+import PracticeOwnerCta from '@/components/blog/PracticeOwnerCta';
 import EditorialStickyFix from '@/components/blog/EditorialStickyFix';
 import VideoLightbox from '@/components/blog/VideoLightbox';
 import GuideMention from '@/components/guides/GuideMention';
@@ -756,6 +757,8 @@ export default async function BlogPostPage({ params }: Props) {
                     {guideMention && <GuideMention mention={guideMention} />}
 
                     {/* Share row */}
+                    {(/hiring|recruit|employer|practice-owner|clinic|staffing/i.test(`${slug} ${post.category ?? ''}`)) && <PracticeOwnerCta />}
+
                     <EditorialShare title={post.title} url={currentUrl} />
 
 
