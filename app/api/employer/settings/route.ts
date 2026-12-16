@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
 import { employerJobOwnershipBranches } from '@/lib/employer-ownership';
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent';
 import { buildEmployerJobUpdate, buildProfileUpdate, normalizeHttpUrl, parseEmployerSettings } from './validation';
 
 /**
@@ -102,7 +103,12 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const profileUpdate = buildProfileUpdate(parsed.data);
+    // An employer's own number carries no consent to be called about jobs
+    // (lib/candidate-phone/consent.ts): saving one here writes calls off, so
+    // an account later put back to job seeker starts with them off.
+    const profileUpdate = parsed.data.phone !== undefined
+        ? { ...buildProfileUpdate(parsed.data), ...PHONE_CALLS_OFF }
+        : buildProfileUpdate(parsed.data);
     const companyUpdate = buildEmployerJobUpdate(parsed.data);
 
     try {

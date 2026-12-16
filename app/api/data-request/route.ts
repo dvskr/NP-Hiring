@@ -6,6 +6,7 @@ import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { logAudit } from '@/lib/audit-log';
 import { createClient } from '@/lib/supabase/server';
 import { withSignedAvatar } from '@/lib/avatar-url';
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent';
 
 const PURGE_GRACE_DAYS = 30;
 
@@ -124,6 +125,9 @@ export async function POST(request: NextRequest) {
                     openToOffers: false,
                     emailSuppressed: true,
                     emailSuppressedAt: new Date(),
+                    // As /api/auth/delete-account: calls from employers end
+                    // here and a restore never turns them back on.
+                    ...PHONE_CALLS_OFF,
                 },
             });
             await prisma.dataRequest.update({
@@ -155,13 +159,20 @@ export async function POST(request: NextRequest) {
                     candidateReferences: true,
                 },
             });
+            // How many times an employer was shown this account's phone number
+            // (the Show phone number log, lib/candidate-phone/reveal-log.ts):
+            // a count only, never which employers or the number. The log holds
+            // Supabase ids, as ProfileView does.
+            const phoneRevealCount = profile
+                ? await prisma.candidatePhoneReveal.count({ where: { candidateId: user.id } })
+                : 0;
             await prisma.dataRequest.update({
                 where: { id: created.id },
                 data: { status: 'completed', completedAt: new Date() },
             });
             // The photo is in it as a link that expires, like every avatar the
             // app serves (lib/avatar-url.ts).
-            actionResult = { export: profile ? await withSignedAvatar(profile) : {} };
+            actionResult = { export: profile ? await withSignedAvatar(profile) : {}, phoneRevealCount };
         }
 
         logger.info('DSAR received and actioned', {

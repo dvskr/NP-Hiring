@@ -5,6 +5,7 @@ import { mintResumeReadUrl, extractRequestContext, toOwnResumePath } from '@/lib
 import { verifyExtensionToken } from '@/lib/verify-extension-token'
 import { logAudit } from '@/lib/audit-log'
 import { signAvatarUrl } from '@/lib/avatar-url'
+import { phoneForForms } from '@/lib/candidate-phone/normalize'
 
 function tryParseJson(val: string | null): string[] | null {
     if (!val) return null
@@ -73,7 +74,9 @@ export async function GET(req: NextRequest) {
                 firstName: profile.firstName,
                 lastName: profile.lastName,
                 email: profile.email,
-                phone: profile.phone,
+                // Stored as E.164 since 2026-12-16; forms get a US number as
+                // (212) 555-0123, as people typed it before (lib/candidate-phone/normalize.ts).
+                phone: phoneForForms(profile.phone),
                 yearsExperience: profile.yearsExperience,
                 specialties: tryParseJson(profile.specialties) || [],
                 address: {

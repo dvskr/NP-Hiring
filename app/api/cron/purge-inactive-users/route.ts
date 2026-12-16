@@ -6,6 +6,7 @@ import { verifyCronOrAdmin } from '@/lib/auth/verify-cron-or-admin';
 import { sendCronFailureAlert } from '@/lib/discord-notifier';
 import { withCronTracking } from '@/lib/cron/track';
 import { sendInactivityPurgeWarningEmail } from '@/lib/email-service';
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent';
 
 export const maxDuration = 300;
 
@@ -131,6 +132,9 @@ export async function GET(request: NextRequest) {
                         openToOffers: false,
                         emailSuppressed: true,
                         emailSuppressedAt: now,
+                        // A dormant account's phone is shown to no employer
+                        // (lib/candidate-phone/consent.ts).
+                        ...PHONE_CALLS_OFF,
                     },
                 });
                 await logAudit({

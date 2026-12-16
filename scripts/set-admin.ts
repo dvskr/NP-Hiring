@@ -1,6 +1,7 @@
 
 import 'dotenv/config';
 import { prisma } from '../lib/prisma';
+import { PHONE_CALLS_OFF } from '../lib/candidate-phone/consent';
 
 async function setAdminRole() {
     // Get email from command line args
@@ -38,7 +39,10 @@ async function setAdminRole() {
 
         const updated = await prisma.userProfile.update({
             where: { email },
-            data: { role: 'admin' },
+            // Only a job seeker is called about jobs: this role change turns
+            // calls off, as a role change in the admin panel does
+            // (lib/candidate-phone/consent.ts).
+            data: { role: 'admin', ...PHONE_CALLS_OFF },
         });
 
         console.log(`✅ User role updated to: ${updated.role}`);

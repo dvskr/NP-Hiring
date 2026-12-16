@@ -33,6 +33,7 @@ import type { PrismaClient } from '@prisma/client'
 import { logger } from '@/lib/logger'
 import { syncToBeehiiv } from '@/lib/beehiiv'
 import { sanitizeText } from '@/lib/sanitize'
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent'
 
 interface SupabaseAuthMetadata {
   role?: string
@@ -424,7 +425,10 @@ async function findOrRelinkProfile<T>(
     }
     const relinked = await prisma.userProfile.update({
       where: { id: byEmail.id },
-      data: { supabaseId: user.id },
+      // "Let employers call me about jobs" was a yes from the account the
+      // profile belonged to; the new sign-in turns it on again itself
+      // (lib/candidate-phone/consent.ts).
+      data: { supabaseId: user.id, ...PHONE_CALLS_OFF },
       ...(options.include ? { include: options.include } : {}),
     })
     logger.info('[ensureProfileFromAuth] relinked existing profile to new auth user', {

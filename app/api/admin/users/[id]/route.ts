@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import {
     limitHighImpactAdminAction,
-    requireApiAdmin,
     requireApiAdminActor,
     type ApiAdminActor,
 } from '@/lib/auth/require-api-admin';
 import { logAudit } from '@/lib/audit-log';
 import { logger } from '@/lib/logger';
 import { withSignedAvatar } from '@/lib/avatar-url';
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent';
 
 const VALID_ROLES = ['job_seeker', 'employer', 'admin'] as const;
 type UserRole = (typeof VALID_ROLES)[number];
@@ -95,7 +95,7 @@ export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const authError = await requireApiAdmin(request);
+    const { error: authError, actor } = await requireApiAdminActor(request);
     if (authError) return authError;
 
     const { id } = await params;
@@ -129,6 +129,18 @@ export async function GET(
 
         if (!user) {
             return jsonError('User not found', 404);
+        }
+
+        // The account modal shows the phone (app/admin/users/page.tsx). Every
+        // other reader of a job seeker's number is the employer's Show phone
+        // number press, logged row by row (lib/candidate-phone/reveal-log.ts),
+        // so an admin opening an account that holds one is logged too: by id,
+        // with whether calls are on, never the number. logAudit keeps a failed
+        // write to itself, so the account still opens.
+        if (typeof user.phone === 'string' && user.phone.trim() !== '') {
+            await auditUserAction(request, actor, 'admin.user.view_phone', user.id, {
+                phoneCallConsent: user.phoneCallConsent === true,
+            });
         }
 
         // An admin sees the photo too, as a link that expires (lib/avatar-url.ts).
@@ -177,13 +189,17 @@ export async function PATCH(
         });
         if (!before) return jsonError('User not found', 404);
 
+        // A role change ends calls from employers: only a job seeker is called
+        // about jobs, and an account put back to job seeker later turns them on
+        // again itself (lib/candidate-phone/consent.ts).
+        const roleChanges = data.role !== undefined && data.role !== before.role;
         const user = await prisma.userProfile.update({
             where: { id },
-            data,
+            data: roleChanges ? { ...data, ...PHONE_CALLS_OFF } : data,
             select: { id: true, email: true, role: true, openToOffers: true, profileVisible: true, updatedAt: true },
         });
 
-        if (data.role !== undefined && data.role !== before.role) {
+        if (roleChanges) {
             await auditUserAction(request, actor, 'role.change', id, { from: before.role, to: user.role });
         }
         const flagChanges = BOOLEAN_FIELDS.filter((f) => data[f] !== undefined && data[f] !== before[f]);
@@ -240,7 +256,9 @@ export async function DELETE(
 
         await prisma.userProfile.update({
             where: { id },
-            data: { profileVisible: false, openToOffers: false },
+            // A deactivated account's phone is shown to no employer; turning
+            // visibility back on later does not turn calls back on.
+            data: { profileVisible: false, openToOffers: false, ...PHONE_CALLS_OFF },
         });
         await auditUserAction(request, actor, 'admin.user.deactivate', id, { role: target.role });
 

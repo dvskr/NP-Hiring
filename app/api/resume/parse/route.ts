@@ -8,6 +8,7 @@ import { downloadResumeBytes, extractRequestContext, toBareResumePath } from '@/
 import { isOwnStoragePath } from '@/lib/supabase-storage';
 import { isAiFeatureEnabled } from '@/lib/ai/feature-flags';
 import { inngest } from '@/lib/inngest/client';
+import { planPhoneSave } from '@/lib/candidate-phone/consent';
 
 /**
  * POST /api/resume/parse
@@ -410,7 +411,14 @@ async function autoFillProfile(
 
   if (shouldWrite(profile.firstName, parsed.firstName)) update.firstName = parsed.firstName;
   if (shouldWrite(profile.lastName, parsed.lastName)) update.lastName = parsed.lastName;
-  if (shouldWrite(profile.phone, parsed.phone)) update.phone = parsed.phone;
+  if (shouldWrite(profile.phone, parsed.phone)) {
+    // A resume-filled number is never consent to calls: it is stored as E.164
+    // when it is a US number, and a different number beside a "Let employers
+    // call me about jobs" switch that is on turns the switch off; the same
+    // number written another way keeps it (lib/candidate-phone/consent.ts).
+    const phoneWrite = planPhoneSave(profile, { phone: parsed.phone }, new Date());
+    if (phoneWrite.ok) Object.assign(update, phoneWrite.data);
+  }
   if (shouldWrite(profile.linkedinUrl, parsed.linkedinUrl)) update.linkedinUrl = parsed.linkedinUrl;
   if (shouldWrite(profile.headline, parsed.headline)) update.headline = parsed.headline;
   // v2 prompt — verbatim "Professional Summary" paragraph from the

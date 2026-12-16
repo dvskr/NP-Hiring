@@ -33,6 +33,8 @@ const h = vi.hoisted(() => ({
         profileView: { count: vi.fn() },
         employerJob: { findMany: vi.fn() },
         dataRequest: { create: vi.fn(), update: vi.fn() },
+        // The data request's access answer counts the Show phone number log.
+        candidatePhoneReveal: { count: vi.fn() },
     },
 }));
 
@@ -147,6 +149,7 @@ beforeEach(() => {
     h.prisma.emailLead.findUnique.mockResolvedValue(null);
     h.prisma.employerMessage.count.mockResolvedValue(0);
     h.prisma.profileView.count.mockResolvedValue(0);
+    h.prisma.candidatePhoneReveal.count.mockResolvedValue(0);
     h.prisma.dataRequest.create.mockResolvedValue({ id: 'dsar-1', dueBy: new Date('2026-12-25T00:00:00Z'), type: 'access' });
     h.prisma.dataRequest.update.mockResolvedValue({});
 });

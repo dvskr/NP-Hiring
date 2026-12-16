@@ -23,6 +23,8 @@ vi.mock('@/lib/prisma', async (importOriginal) => {
       ...(original.prisma as object),
       dataRequest: { create: vi.fn(), update: vi.fn() },
       userProfile: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+      // The access answer counts the Show phone number log.
+      candidatePhoneReveal: { count: vi.fn().mockResolvedValue(0) },
     },
   };
 });

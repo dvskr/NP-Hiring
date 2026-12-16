@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rate-limit';
 import { verifyCsrf } from '@/lib/csrf';
+import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent';
 
 /**
  * DELETE /api/auth/delete-account — soft-delete the current user.
@@ -51,6 +52,10 @@ export async function DELETE(request: NextRequest) {
                 openToOffers: false,
                 emailSuppressed: true,
                 emailSuppressedAt: new Date(),
+                // No employer is shown the phone from now on, and a restore
+                // does not turn calls back on: the owner turns them on again
+                // (lib/candidate-phone/consent.ts).
+                ...PHONE_CALLS_OFF,
             },
             select: { id: true },
         });
