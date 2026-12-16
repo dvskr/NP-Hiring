@@ -113,6 +113,16 @@ describe('every talent pool read uses the shared rule', () => {
         expect(src).toContain('isInTalentPool(recipient)');
         expect(src).not.toMatch(/recipient\.role === 'job_seeker'/);
     });
+
+    // Show phone number (2026-12-16): an unlock reaches a job seeker's number
+    // only while the profile is in the pool, by the same rule. The candidate
+    // page's canShowPhone and the phone route both decide through this file.
+    it('the phone reveal rule checks an unlocked profile with the same rule', () => {
+        const src = read('lib/candidate-phone/reveal-rule.ts');
+        expect(src).toMatch(/import \{[^}]*\bisInTalentPool\b[^}]*\} from '@\/lib\/candidate-pool'/);
+        expect(src).toMatch(/access\.unlocked && isInTalentPool\(candidate\)/);
+        expect(src).not.toMatch(/candidate\.(profileVisible|openToOffers)\b/);
+    });
 });
 
 describe('candidate alert limits', () => {

@@ -6,6 +6,7 @@ import { ChevronDown, User, Clock, FileText, X, Mail, Download, Eye, EyeOff, Che
 import { formatDate } from '@/lib/utils';
 import { useToast } from '@/components/ui/ToastProvider';
 import ComposeMessageModal from './ComposeMessageModal';
+import { ShowPhoneButton, type ButtonLook } from './ShowPhoneButton';
 
 const STATUSES = [
     { value: 'applied', label: 'Applied', color: '#6B7280', bg: '#F3F4F6' },
@@ -46,6 +47,12 @@ interface Applicant {
         workExperience: { jobTitle: string; employerName: string; startDate: string | null; endDate: string | null; isCurrent: boolean; practiceSetting: string | null }[];
         certificationRecords: { name: string; body: string | null; expirationDate: string | null }[];
         licenses: { type: string; state: string; status: string }[];
+        /**
+         * Whether to offer Show phone number on this application (lib/candidate-phone/reveal-rule.ts):
+         * the candidate turned on calls from employers and the application is open. Never the number,
+         * and never a column of the CSV export.
+         */
+        canShowPhone?: boolean;
     };
     job: {
         id: string;
@@ -107,6 +114,13 @@ const selectBase: React.CSSProperties = {
     background: '#FFFFFF',
     color: '#374151',
     appearance: 'auto' as const,
+};
+
+/** Show phone number is a contact action, pink like the card's Message button; it sits among the row's buttons. */
+const PHONE_BUTTON_LOOK: ButtonLook = {
+    className: 'app-action-btn',
+    style: { ...clayBtn, background: '#FDF2F8', color: '#BE185D', border: '1px solid #FCE7F3' },
+    iconSize: 12,
 };
 
 export default function ApplicantsTab() {
@@ -475,6 +489,10 @@ export default function ApplicantsTab() {
                         </div>
                         {applicants.map(app => {
                             const statusInfo = getStatusInfo(app.status);
+                            // Show phone number: only when the candidate turned on calls from
+                            // employers and this application is open. The number comes from the
+                            // button's own POST, never from this list.
+                            const offersPhone = app.candidate.canShowPhone === true && app.status !== 'withdrawn';
                             return (
                                 <div
                                     key={app.id}
@@ -647,9 +665,14 @@ export default function ApplicantsTab() {
                                         </div>
                                     </div>
 
-                                    {/* Row 2: Resume & Cover Letter buttons */}
-                                    {(app.resumeUrl || app.coverLetter || app.coverLetterUrl) && (
-                                        <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid rgba(0,0,0,0.05)', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                    {/* Row 2: Show phone number, Resume & Cover Letter buttons. Tops aligned:
+                                        a shown number carries a line of small text under it. */}
+                                    {(offersPhone || app.resumeUrl || app.coverLetter || app.coverLetterUrl) && (
+                                        <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid rgba(0,0,0,0.05)', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '8px' }}>
+                                            {/* Keyed by the candidate, so a number shown for one never stays on screen for another. */}
+                                            {offersPhone && (
+                                                <ShowPhoneButton key={app.candidate.id} candidateId={app.candidate.id} look={PHONE_BUTTON_LOOK} />
+                                            )}
                                             {app.resumeUrl && (
                                                 <a
                                                     href={app.resumeUrl}

@@ -8,6 +8,7 @@ import {
     FileText, Mail, ExternalLink, Loader2, Shield, Clock, Linkedin, Lock, Plus,
 } from 'lucide-react';
 import ComposeMessageModal from './ComposeMessageModal';
+import { ShowPhoneButton, type ButtonLook } from './ShowPhoneButton';
 import { postingForMessage, type PostingUsage } from './inmail-posting';
 import { config } from '@/lib/config';
 import { useRerenderAtPromoEnd } from '@/lib/hooks/useRerenderAtPromoEnd';
@@ -33,6 +34,11 @@ interface CandidateProfile {
     hasFullAccess: boolean;
     contactEmail: string | null;
     resumeUrl: string | null;
+    /**
+     * Whether to offer Show phone number (lib/candidate-phone/reveal-rule.ts): sent with an unlocked
+     * profile only. Never the number: only the button's own POST returns it.
+     */
+    canShowPhone?: boolean;
 }
 
 // Visible ranges read "to", never a hyphen (house copy rule), matching the
@@ -84,6 +90,13 @@ const sectionLabel: React.CSSProperties = {
     fontSize: '10px', fontWeight: 700, color: '#B0C4BC',
     textTransform: 'uppercase', letterSpacing: '0.08em',
     marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px',
+};
+
+/** Show phone number wears the contact card's secondary button, as Download Resume does. */
+const PHONE_BUTTON_LOOK: ButtonLook = {
+    className: 'cp-action-btn',
+    style: { ...clayBtn, background: '#FFFFFF', color: '#2A4A5A' },
+    iconSize: 15,
 };
 
 type ErrorReason = 'no_posting' | 'posting_cap' | 'daily_cap' | 'not_found' | 'generic';
@@ -467,8 +480,9 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
                 )}
 
                 {/* ═══ Contact Actions (full access) ═══ */}
+                {/* Tops aligned: a shown phone number carries a line of small text under it. */}
                 {candidate.hasFullAccess ? (
-                    <div style={{ ...cardBase, padding: '20px 24px', marginBottom: '14px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div style={{ ...cardBase, padding: '20px 24px', marginBottom: '14px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
                         {!showContact ? (
                             <button onClick={() => setShowContact(true)} className="cp-action-btn" style={{
                                 ...clayBtn,
@@ -488,6 +502,12 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
                                     {candidate.contactEmail}
                                 </a>
                             </div>
+                        )}
+                        {/* Only when the candidate turned on calls from employers. The number comes from the
+                            button's own POST, never from this page's load; keyed by the candidate, so a
+                            number shown for one never stays on screen for another. */}
+                        {candidate.canShowPhone && (
+                            <ShowPhoneButton key={candidate.id} candidateId={candidate.id} look={PHONE_BUTTON_LOOK} />
                         )}
                         {candidate.hasResume && (
                             <a href={`/api/employer/candidates/${candidate.id}/resume`} target="_blank" rel="noopener noreferrer" className="cp-action-btn" style={{
