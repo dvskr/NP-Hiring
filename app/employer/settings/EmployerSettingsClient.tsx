@@ -1,4 +1,5 @@
 'use client';
+import { OwnAvatarPicker } from '@/components/avatars/OwnAvatarPicker';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -604,6 +605,11 @@ export default function EmployerSettingsClient() {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* Fallback Clay Avatar */}
+                    <div style={clayCard}>
+                        <OwnAvatarPicker role="employer" />
                     </div>
 
                     {/* Contact Info */}

@@ -71,7 +71,7 @@ function sortSavedJobs(jobsToSort: Job[], sortBy: SortOption): Job[] {
 
 /* ── Clay design tokens (matches dashboard) ── */
 const cardBase: React.CSSProperties = {
-    background: '#F7FBF8',
+    background: '#FFF8F2',
     border: '1px solid rgba(213, 232, 224, 0.5)',
     borderRadius: '20px',
     padding: '24px',
@@ -409,7 +409,7 @@ export default function SavedJobsPage() {
                             padding: '12px 16px', borderRadius: '12px',
                             fontSize: '14px', fontWeight: isActive ? 700 : 500,
                             color: isActive ? '#1A2E35' : '#6B7F8A',
-                            background: isActive ? '#F7FBF8' : 'transparent',
+                            background: isActive ? '#FFF8F2' : 'transparent',
                             border: isActive ? '1px solid rgba(213,232,224,0.5)' : '1px solid transparent',
                             boxShadow: isActive
                                 ? '4px 4px 10px rgba(0,60,50,0.06), -2px -2px 6px rgba(255,255,255,0.7), inset 0 1px 0 rgba(255,255,255,0.5)'
@@ -556,7 +556,7 @@ export default function SavedJobsPage() {
                     100% { background-position: 200% 0; }
                 }
                 .skeleton-shimmer {
-                    background: linear-gradient(90deg, #EDF5F0 25%, #F7FBF8 50%, #EDF5F0 75%) !important;
+                    background: linear-gradient(90deg, #EDF5F0 25%, #FFF8F2 50%, #EDF5F0 75%) !important;
                     background-size: 200% 100% !important;
                     animation: shimmer 1.5s ease-in-out infinite !important;
                 }
@@ -701,7 +701,7 @@ export default function SavedJobsPage() {
                                     width: '32px', height: '32px',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     borderRadius: '10px',
-                                    background: '#F7FBF8', border: '1px solid rgba(213,232,224,0.5)',
+                                    background: '#FFF8F2', border: '1px solid rgba(213,232,224,0.5)',
                                     boxShadow: '3px 3px 8px rgba(0,60,50,0.06), -1px -1px 4px rgba(255,255,255,0.7)',
                                     cursor: 'pointer', opacity: 0, transition: 'all 0.2s',
                                     color: '#EF4444',
@@ -862,7 +862,7 @@ function UnavailableJobPlaceholder({
         <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div
                 style={{
-                    background: '#F7FBF8',
+                    background: '#FFF8F2',
                     border: '1px solid rgba(213, 232, 224, 0.5)',
                     borderRadius: '20px',
                     padding: '24px',

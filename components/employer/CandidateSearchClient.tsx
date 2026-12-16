@@ -5,6 +5,7 @@ import { Search, Filter, Users, Loader2, X, ChevronLeft, ChevronRight, ChevronDo
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import CandidateCard from './CandidateCard';
+import { CandidatePreviewPane } from './search/CandidatePreviewPane';
 import { DeskStage } from '@/components/employer/desk/EmployerDeskKit';
 import { SPECIALTY_PRESETS } from '@/config/niche/credentials';
 import { brand } from '@/config/brand';
@@ -199,6 +200,9 @@ export default function CandidateSearchClient() {
         });
     }, []);
     const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
+    const [previewCandidateId, setPreviewCandidateId] = useState<string | null>(null);
+    const previewHeadRef = useRef<HTMLHeadingElement>(null);
+    const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
     const [unlockUsage, setUnlockUsage] = useState<{ used: number; limit: number | null; unlimited: boolean } | null>(null);
     const [postings, setPostings] = useState<{ id: string; jobId: string; jobTitle: string; tier: string; unlocks: { used: number; limit: number; remaining: number }; inmails: { used: number; limit: number; remaining: number } }[]>([]);
     const [selectedPostingId, setSelectedPostingId] = useState<string>(() => {
@@ -1255,13 +1259,21 @@ export default function CandidateSearchClient() {
                             with a 340px column. Wider screens still pack
                             two/three/four columns as before because the
                             same auto-fill logic just hands more tracks. */}
-                        <div style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                            gap: '14px',
-                            marginBottom: '28px',
-                        }}>
-                            {candidates.map((c: Candidate) => {
+                        {(() => {
+                            const activePreviewCandidate = candidates.find((c: Candidate) => c.id === previewCandidateId) ?? candidates[0] ?? null;
+                            const activePreviewId = activePreviewCandidate?.id ?? null;
+                            const stepPreview = (currentIdx: number, delta: number) => {
+                                const nextIdx = Math.max(0, Math.min(candidates.length - 1, currentIdx + delta));
+                                const nextCand = candidates[nextIdx];
+                                if (nextCand) {
+                                    setPreviewCandidateId(nextCand.id);
+                                    cardRefs.current.get(nextCand.id)?.focus();
+                                }
+                            };
+                            return (
+                        <div className="tp-split-workspace">
+                        <div className="tp-split-cards">
+                            {candidates.map((c: Candidate, idx: number) => {
                                 const selPosting = postings.find(p => p.id === selectedPostingId);
                                 const perPostingUsage = selPosting ? {
                                     used: selPosting.unlocks.used,
@@ -1269,8 +1281,32 @@ export default function CandidateSearchClient() {
                                     unlimited: selPosting.unlocks.limit === -1,
                                 } : (unlockUsage || undefined);
                                 return (
-                                    <CandidateCard
+                                    <div
                                         key={c.id}
+                                        ref={(el) => {
+                                            if (el) cardRefs.current.set(c.id, el);
+                                            else cardRefs.current.delete(c.id);
+                                        }}
+                                        tabIndex={0}
+                                        className="tp-card-shell"
+                                        data-active={activePreviewId === c.id ? 'true' : undefined}
+                                        onMouseEnter={() => setPreviewCandidateId(c.id)}
+                                        onKeyDown={(e) => {
+                                            if (e.target !== e.currentTarget) return;
+                                            if (e.key === 'ArrowDown') {
+                                                e.preventDefault();
+                                                stepPreview(idx, 1);
+                                            } else if (e.key === 'ArrowUp') {
+                                                e.preventDefault();
+                                                stepPreview(idx, -1);
+                                            } else if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                setPreviewCandidateId(c.id);
+                                                requestAnimationFrame(() => previewHeadRef.current?.focus());
+                                            }
+                                        }}
+                                    >
+                                    <CandidateCard
                                         {...c}
                                         isSaved={savedIds.has(c.id)}
                                         isViewed={viewedIds.has(c.id)}
@@ -1283,9 +1319,38 @@ export default function CandidateSearchClient() {
                                         isSelected={selectedIds.has(c.id)}
                                         onToggleSelect={toggleSelect}
                                     />
+                                    <button
+                                        type="button"
+                                        className="tp-preview-trigger"
+                                        data-active={activePreviewId === c.id ? 'true' : undefined}
+                                        onClick={() => {
+                                            setPreviewCandidateId(c.id);
+                                            requestAnimationFrame(() => previewHeadRef.current?.focus());
+                                        }}
+                                    >
+                                        {activePreviewId === c.id ? 'Inspecting' : 'Quick preview'}
+                                    </button>
+                                    </div>
                                 );
                             })}
                         </div>
+                        <CandidatePreviewPane
+                            candidate={activePreviewCandidate}
+                            isSaved={activePreviewId ? savedIds.has(activePreviewId) : false}
+                            isViewed={activePreviewId ? viewedIds.has(activePreviewId) : false}
+                            isSelected={activePreviewId ? selectedIds.has(activePreviewId) : false}
+                            fromPage={page}
+                            selectedPostingId={selectedPostingId}
+                            headRef={previewHeadRef}
+                            onToggleSave={toggleSave}
+                            onToggleSelect={toggleSelect}
+                            onEscape={() => {
+                                if (activePreviewId) cardRefs.current.get(activePreviewId)?.focus();
+                            }}
+                        />
+                        </div>
+                            );
+                        })()}
 
                         {/* Pagination — totalPages is forced to 1 when Smart Match
                             wins the result list (line ~214), and reflects real

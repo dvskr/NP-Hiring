@@ -1,0 +1,280 @@
+/* Board-native Talent Pool Split-Pane Workspace (np) */
+.tp-split-workspace {
+    --tp-ink: #3A1626;
+    --tp-soft: #6B4655;
+    --tp-accent: #B8185F;
+    --tp-accent-dark: #8E1249;
+    --tp-accent-tint: #FDEEF4;
+    --tp-accent-border: rgba(184, 24, 95, 0.22);
+    --tp-surface: #FFFFFF;
+    --tp-recessed: #FFF8F2;
+    --tp-head-top: #FFF5F8;
+    --tp-head-bottom: #FCE7F0;
+    --tp-radius: 24px;
+    --tp-btn-radius: 999px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 28px;
+}
+
+@media (min-width: 1100px) {
+    .tp-split-workspace {
+        grid-template-columns: minmax(0, 1fr) 384px;
+        gap: 22px;
+    }
+}
+
+.tp-split-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.tp-card-shell {
+    position: relative;
+    border-radius: 22px;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.tp-card-shell[data-active="true"] {
+    box-shadow: 0 0 0 2px var(--tp-accent), 0 18px 34px -22px var(--tp-accent-border);
+}
+
+.tp-card-shell:focus-visible {
+    outline: 3px solid var(--tp-accent);
+    outline-offset: 3px;
+}
+
+.tp-preview-trigger {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: var(--tp-btn-radius);
+    border: 1px solid var(--tp-accent-border);
+    background: var(--tp-accent-tint);
+    color: var(--tp-accent-dark);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+@media (min-width: 1100px) {
+    .tp-preview-trigger {
+        display: inline-flex;
+    }
+}
+
+.tp-preview-trigger[data-active="true"],
+.tp-preview-trigger:hover {
+    background: var(--tp-accent);
+    color: #ffffff;
+}
+
+.tp-preview-pane {
+    display: none;
+    position: sticky;
+    top: 96px;
+    border-radius: var(--tp-radius);
+    border: 1px solid var(--tp-accent-border);
+    background: var(--tp-surface);
+    overflow: hidden;
+    box-shadow: 0 24px 44px -32px rgba(15, 23, 42, 0.32), 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+@media (min-width: 1100px) {
+    .tp-preview-pane {
+        display: block;
+    }
+}
+
+.tp-preview-head {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--tp-head-top) 0%, var(--tp-head-bottom) 100%);
+    border-bottom: 1px solid var(--tp-accent-border);
+}
+
+.tp-preview-name {
+    margin: 0;
+    font-family: var(--font-young-serif), var(--font-lora), Georgia, serif;
+    font-style: normal;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--tp-ink);
+}
+
+.tp-preview-name:focus {
+    outline: 2px solid var(--tp-accent);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.tp-preview-headline {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--tp-soft);
+    max-width: 32ch;
+}
+
+.tp-preview-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.tp-preview-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #ffffff;
+    color: var(--tp-ink);
+    border: 1px solid var(--tp-accent-border);
+}
+
+.tp-preview-badge[data-tone="accent"] {
+    background: var(--tp-accent);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.tp-preview-body {
+    padding: 18px 20px 20px;
+    display: grid;
+    gap: 16px;
+}
+
+.tp-preview-reason {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--tp-recessed);
+    border: 1px solid var(--tp-accent-border);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--tp-ink);
+}
+
+.tp-preview-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.tp-preview-fact {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--tp-recessed);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.tp-preview-fact[data-wide="true"] {
+    grid-column: 1 / -1;
+}
+
+.tp-preview-fact dt {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tp-soft);
+    margin: 0 0 3px;
+}
+
+.tp-preview-fact dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tp-ink);
+    line-height: 1.35;
+}
+
+.tp-preview-actions {
+    display: grid;
+    gap: 8px;
+}
+
+.tp-preview-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: var(--tp-btn-radius);
+    background: var(--tp-accent);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.tp-preview-primary:hover {
+    background: var(--tp-accent-dark);
+    transform: translateY(-1px);
+}
+
+.tp-preview-row-btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.tp-preview-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: var(--tp-btn-radius);
+    background: var(--tp-recessed);
+    color: var(--tp-ink);
+    border: 1px solid var(--tp-accent-border);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.tp-preview-secondary[data-active="true"] {
+    background: var(--tp-accent-tint);
+    color: var(--tp-accent-dark);
+}
+
+.tp-preview-hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--tp-soft);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-card-shell,
+    .tp-preview-trigger,
+    .tp-preview-primary {
+        transition: none;
+    }
+    .tp-preview-primary:hover {
+        transform: none;
+    }
+}

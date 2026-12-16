@@ -1,0 +1,16 @@
+export const AVATAR_COPY = {
+    heading: 'Your avatar',
+    whoSeesSeeker: 'Employers see your avatar. They see your photo only after you apply to their job or they unlock your profile.',
+    whoSeesEmployer: 'Job seekers see your company logo. Without a logo, they see this avatar.',
+    choose: 'Choose your avatar',
+    neutralGroup: 'Clay objects',
+    peopleGroup: 'Clay people',
+    characterGroup: '3D people',
+    currentAvatar: 'Your avatar now',
+    yourPhoto: 'Your photo',
+    save: 'Save avatar',
+    saving: 'Saving your avatar',
+    saved: 'Your avatar is saved.',
+    failed: 'Your avatar was not saved. Please try again.',
+    tooMany: 'Too many changes at once. Wait a minute and try again.',
+} as const;

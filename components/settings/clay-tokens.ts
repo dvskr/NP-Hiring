@@ -19,28 +19,28 @@ import type { CSSProperties } from 'react';
 
 export const clayPalette = {
     /** Top-level card background — warm mint cream. */
-    surface: '#F7FBF8',
+    surface: '#FFF8F2',
     /** Recessed/inset surface — slightly darker mint for depth. */
-    surfaceRecessed: '#EDF2EE',
+    surfaceRecessed: '#FBF0F4',
     /** Pure-white input/select fill so the inset shadow reads. */
     inputFill: '#FFFFFF',
 
     /** Subtle mint-tinted border. Pairs with the inset shadow on every
      *  field/card so edges read in light backgrounds. */
-    border: 'rgba(213, 232, 224, 0.6)',
-    borderStrong: 'rgba(213, 232, 224, 0.9)',
+    border: 'rgba(184, 24, 95, 0.14)',
+    borderStrong: 'rgba(184, 24, 95, 0.24)',
     borderHover: 'rgba(244,114,182, 0.5)',
 
     /** Deep mint-tinted ink for headings and primary text. */
-    textPrimary: '#1A2E35',
+    textPrimary: '#3A1626',
     /** Body text on cards. */
-    textSecondary: '#4A5E6A',
+    textSecondary: '#6B4655',
     /** Captions / placeholders. */
-    textMuted: '#6B7F8A',
+    textMuted: '#8B6574',
 
     /** Brand accents. */
-    accent: '#BE185D',          // teal — primary CTA
-    accentLight: '#F472B6',     // bright teal — highlights, active state
+    accent: '#BE185D',          // berry — primary CTA
+    accentLight: '#F472B6',     // rose — highlights, active state
     danger: '#B91C1C',
     dangerLight: '#EF4444',
     warning: '#F59E0B',

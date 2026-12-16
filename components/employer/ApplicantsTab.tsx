@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { ChevronDown, User, Clock, FileText, X, Mail, Download, Eye, EyeOff, CheckSquare, Square, AlertTriangle, RefreshCw, ExternalLink } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -146,6 +146,22 @@ export default function ApplicantsTab() {
     const [expandedScreening, setExpandedScreening] = useState<string | null>(null);
     const [expandedProfile, setExpandedProfile] = useState<string | null>(null);
     const [inspectedApplicantId, setInspectedApplicantId] = useState<string | null>(null);
+    const deepLinkAppliedRef = useRef(false);
+
+    useEffect(() => {
+        if (deepLinkAppliedRef.current || applicants.length === 0 || typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get('applicant') || params.get('applicationId');
+        if (!targetId) return;
+        const match = applicants.find((a) => a.id === targetId);
+        if (match) {
+            deepLinkAppliedRef.current = true;
+            setInspectedApplicantId(match.id);
+            requestAnimationFrame(() => {
+                document.getElementById(`applicant-row-${match.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
+    }, [applicants]);
     const [pendingStatusChange, setPendingStatusChange] = useState<{ app: Applicant; newStatus: string } | null>(null);
     const [savingPendingStatus, setSavingPendingStatus] = useState(false);
 
@@ -1061,7 +1077,7 @@ export default function ApplicantsTab() {
                         ? `Move ${pendingStatusChange.app.candidate.name} to ${getStatusInfo(pendingStatusChange.newStatus).label}?`
                         : ''
                 }
-                description="Choose whether to email the candidate about this stage update, or update your internal tracker silently."
+                description={pendingStatusChange ? `Email preview: "Update on your application for ${pendingStatusChange.app.job.title}". Choose whether to notify ${pendingStatusChange.app.candidate.name} by email or update silently.` : 'Choose whether to email the candidate about this stage update, or update your internal tracker silently.'}
                 actions={
                     <>
                         <button

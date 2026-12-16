@@ -12,10 +12,12 @@ import {
   CreditCard, Bell, Globe
 } from 'lucide-react'
 import AvatarUpload from '@/components/auth/AvatarUpload'
+import { AvatarPicker } from '@/components/avatars/AvatarPicker'
 import ResumeUpload from '@/components/auth/ResumeUpload'
 import ChipSelector from '@/components/profile/ChipSelector'
 import PillSelector from '@/components/profile/PillSelector'
 import { calculateCompleteness } from '@/lib/profile-completeness'
+import { CompletenessMeter } from '@/components/settings/CompletenessMeter'
 import LicensesSection from '@/components/settings/LicensesSection'
 import CertificationsSection from '@/components/settings/CertificationsSection'
 import SettingsTabs, { type TabKey } from '@/components/settings/SettingsTabs'
@@ -68,6 +70,7 @@ interface Profile {
   company: string | null
   role: string
   avatarUrl: string | null
+  avatarKey?: string | null
   resumeUrl: string | null
   resumeParseStatus: string | null
   resumeParsedAt: string | null
@@ -606,65 +609,14 @@ function SettingsPageInner() {
 
         <SettingsTabs activeTab={activeTab} onTabChange={handleTabChange} isJobSeeker={profile.role !== 'employer'} />
 
-        {/* ═══ Profile Completeness Bar ═══ */}
-        {profile.role !== 'employer' && (() => {
-          const { percentage, color, missingItems } = calculateCompleteness(profile)
-          return (
-            <div style={{ ...cardStyle, padding: '24px', marginBottom: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35' }}>
-                  Profile Completeness
-                </span>
-                <span style={{ fontSize: '22px', fontWeight: 800, color }}>
-                  {percentage}%
-                </span>
-              </div>
-              {/* Progress bar */}
-              <div style={{
-                width: '100%', height: '10px', borderRadius: '5px',
-                background: 'var(--bg-tertiary)', overflow: 'hidden',
-              }}>
-                <div style={{
-                  width: `${percentage}%`, height: '100%', borderRadius: '5px',
-                  background: color,
-                  transition: 'width 0.5s ease, background 0.5s ease',
-                }} />
-              </div>
-              {/* Missing items or celebration */}
-              {percentage >= 100 ? (
-                <p style={{
-                  marginTop: '14px', fontSize: '14px', fontWeight: 600,
-                  color: '#22C55E', display: 'flex', alignItems: 'center', gap: '8px',
-                }}>
-                  🎉 Your profile is complete. Employers can now find you.
-                </p>
-              ) : (
-                <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {missingItems.map((item) => (
-                    <button
-                      key={item.fieldId + item.label}
-                      type="button"
-                      onClick={() => {
-                        const el = document.getElementById(item.fieldId)
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                      }}
-                      style={{
-                        padding: '6px 14px', borderRadius: '20px',
-                        fontSize: '12px', fontWeight: 600,
-                        background: `${color}18`, color,
-                        border: `1px solid ${color}30`,
-                        cursor: 'pointer', transition: 'all 0.2s',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {item.label} (+{item.weight}%)
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )
-        })()}
+        {/* ═══ Profile Completeness Ring ═══ */}
+        {profile.role !== 'employer' && (
+          <CompletenessMeter
+            profile={profile}
+            cardStyle={cardStyle}
+            onSelectTab={handleTabChange}
+          />
+        )}
 
         {/* ═══ TAB: Personal ═══ */}
         {activeTab === 'personal' && (<div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -673,11 +625,19 @@ function SettingsPageInner() {
          ═════════════════════════════════════════════ */}
           <div id="section-name" style={cardStyle}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
-              <AvatarUpload
-                currentAvatarUrl={profile.avatarUrl}
-                userEmail={profile.email}
-                onUploadComplete={handleAvatarUpload}
-                onRemove={handleAvatarRemove}
+              <AvatarPicker
+                role={profile.role === 'employer' ? 'employer' : 'job_seeker'}
+                seed={profile.email}
+                avatarKey={profile.avatarKey}
+                onSaved={(key) => setProfile((prev) => prev ? { ...prev, avatarKey: key } : prev)}
+                photo={
+                  <AvatarUpload
+                    currentAvatarUrl={profile.avatarUrl}
+                    userEmail={profile.email}
+                    onUploadComplete={handleAvatarUpload}
+                    onRemove={handleAvatarRemove}
+                  />
+                }
               />
               <div style={{ textAlign: 'center' }}>
                 <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>

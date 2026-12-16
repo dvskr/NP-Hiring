@@ -11,6 +11,7 @@ import { inngest } from '@/lib/inngest/client'
 import { ensureProfileFromAuth } from '@/lib/auth/ensure-profile'
 import { toOwnResumePath } from '@/lib/resume-storage'
 import { getAvatarUrl, toOwnAvatarPath } from '@/lib/supabase-storage'
+import { isAvatarKey } from '@/lib/avatars/catalog'
 import { withSignedAvatar } from '@/lib/avatar-url'
 import { planPhoneSave, type PhoneSaveFields } from '@/lib/candidate-phone/consent'
 
@@ -54,7 +55,9 @@ export async function GET() {
     // The photo goes out as a link that expires (lib/avatar-url.ts), here and
     // in the POST and PATCH answers below. The settings page no longer sends
     // it back on save, so a link that failed to sign clears nothing.
-    return NextResponse.json(await withSignedAvatar(profile))
+    const signedProfile = await withSignedAvatar(profile)
+    const avatarKey = isAvatarKey(user.user_metadata?.avatarKey) ? user.user_metadata.avatarKey : null
+    return NextResponse.json({ ...signedProfile, avatarKey })
   } catch (error) {
     logger.error('Profile GET error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -472,7 +475,26 @@ export async function PATCH(request: NextRequest) {
       })
     }
 
-    return NextResponse.json(await withSignedAvatar(updatedProfile))
+    let savedAvatarKey: string | null = isAvatarKey(user.user_metadata?.avatarKey) ? user.user_metadata.avatarKey : null
+    if (body.avatarKey !== undefined) {
+      if (body.avatarKey !== null && !isAvatarKey(body.avatarKey)) {
+        return NextResponse.json({ error: 'Invalid avatar selection' }, { status: 400 })
+      }
+      const nextAvatarKey = body.avatarKey === null ? null : body.avatarKey
+      if (typeof supabase.auth.updateUser === 'function') {
+        const { error: metaErr } = await supabase.auth.updateUser({ data: { avatarKey: nextAvatarKey } })
+        if (metaErr) {
+          logger.warn('Failed to persist avatarKey in auth metadata', undefined, metaErr)
+        } else {
+          savedAvatarKey = nextAvatarKey
+        }
+      } else {
+        savedAvatarKey = nextAvatarKey
+      }
+    }
+
+    const signedUpdated = await withSignedAvatar(updatedProfile)
+    return NextResponse.json({ ...signedUpdated, avatarKey: savedAvatarKey })
   } catch (error) {
     logger.error('Profile PATCH error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

@@ -16,6 +16,7 @@ interface UserProfile {
   firstName?: string | null
   lastName?: string | null
   avatarUrl?: string | null
+  avatarKey?: string | null
 }
 
 interface HeaderAuthProps {
@@ -172,6 +173,7 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
         firstName: profileData.firstName,
         lastName: profileData.lastName,
         avatarUrl: profileData.avatarUrl,
+        avatarKey: (profileData as { avatarKey?: string | null }).avatarKey ?? null,
       })
       onRoleChange?.(profileData.role)
       setAuthRole(profileData.role)

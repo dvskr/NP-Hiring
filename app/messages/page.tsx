@@ -162,6 +162,7 @@ export default function MessagesPage() {
     const [deleting, setDeleting] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
     const [convMenuId, setConvMenuId] = useState<string | null>(null);
+    const [inboxFilter, setInboxFilter] = useState<'all' | 'unread' | 'jobs'>('all');
     // Synchronous double-submit guard: two Enter keydowns in one tick both see
     // `sending === false` because state has not re-rendered yet.
     const sendingRef = useRef(false);
@@ -661,7 +662,62 @@ export default function MessagesPage() {
                         overflowY: 'auto',
                         display: showMobileThread ? 'none' : 'block',
                     }} className="messages-list-panel hide-scrollbar">
-                        {conversations.map(conv => (
+                        {(() => {
+                            const unreadTotal = conversations.filter((c) => c.unreadCount > 0).length;
+                            const jobTotal = conversations.filter((c) => Boolean(c.jobTitle)).length;
+                            const visibleConversations = conversations.filter((c) => {
+                                if (inboxFilter === 'unread') return c.unreadCount > 0;
+                                if (inboxFilter === 'jobs') return Boolean(c.jobTitle);
+                                return true;
+                            });
+                            return (
+                                <>
+                                    <div
+                                        role="group"
+                                        aria-label="Filter conversations"
+                                        style={{
+                                            display: 'flex',
+                                            gap: '6px',
+                                            padding: '10px 12px',
+                                            borderBottom: '1px solid var(--border-color)',
+                                            background: '#FFF8F2',
+                                        }}
+                                    >
+                                        {([
+                                            { id: 'all', label: `All (${conversations.length})` },
+                                            { id: 'unread', label: `Unread (${unreadTotal})` },
+                                            { id: 'jobs', label: `Job threads (${jobTotal})` },
+                                        ] as const).map((tab) => {
+                                            const active = inboxFilter === tab.id;
+                                            return (
+                                                <button
+                                                    key={tab.id}
+                                                    type="button"
+                                                    aria-pressed={active}
+                                                    onClick={() => setInboxFilter(tab.id)}
+                                                    style={{
+                                                        padding: '5px 11px',
+                                                        borderRadius: '999px',
+                                                        fontSize: '12px',
+                                                        fontWeight: 700,
+                                                        cursor: 'pointer',
+                                                        border: active ? '1px solid #B8185F' : '1px solid rgba(184, 24, 95, 0.22)',
+                                                        background: active ? '#B8185F' : '#FFFFFF',
+                                                        color: active ? '#FFFFFF' : '#3A1626',
+                                                        transition: 'background-color 150ms ease, color 150ms ease',
+                                                    }}
+                                                >
+                                                    {tab.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {visibleConversations.length === 0 ? (
+                                        <p style={{ padding: '24px 16px', margin: 0, fontSize: '13px', color: '#6B4655', textAlign: 'center' }}>
+                                            No conversations match this filter.
+                                        </p>
+                                    ) : null}
+                                    {visibleConversations.map(conv => (
                             <div key={conv.id} style={{ position: 'relative' }}
                                 onMouseLeave={() => setConvMenuId(null)}
                             >
@@ -697,7 +753,7 @@ export default function MessagesPage() {
                                         cursor: 'pointer',
                                         transition: 'background-color 0.15s',
                                         borderBottom: '1px solid var(--border-color)',
-                                        borderLeft: activeConvId === conv.id ? '3px solid #F472B6' : '3px solid transparent',
+                                        outline: activeConvId === conv.id ? '1px solid rgba(184, 24, 95, 0.22)' : 'none',
                                     }}
                                 >
                                     <Avatar user={conv.otherUser} size={48} />
@@ -767,7 +823,7 @@ export default function MessagesPage() {
                                                 {conv.jobTitle && (
                                                     <span style={{
                                                         fontSize: '10px', padding: '1px 6px', borderRadius: '4px',
-                                                        backgroundColor: 'rgba(59,130,246,0.08)', color: '#60A5FA',
+                                                        backgroundColor: 'rgba(184,24,95,0.08)', color: '#9D174D',
                                                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                                                         maxWidth: '180px',
                                                     }}>
@@ -818,6 +874,9 @@ export default function MessagesPage() {
                                 )}
                             </div>
                         ))}
+                                </>
+                            );
+                        })()}
                     </div>
 
                     {/* ═══ Right Panel: Thread View (LinkedIn-style) ═══ */}

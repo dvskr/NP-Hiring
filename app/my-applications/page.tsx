@@ -32,7 +32,7 @@ interface Application {
    CLAY DESIGN TOKENS
    ═══════════════════════════════════════════ */
 const cardBase: React.CSSProperties = {
-    background: '#F7FBF8',
+    background: '#FFF8F2',
     borderRadius: '20px',
     border: '1px solid rgba(255,255,255,0.5)',
     boxShadow: '8px 8px 20px rgba(0,0,0,0.07), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.02)',
@@ -240,7 +240,7 @@ export default function MyApplicationsPage() {
                             100% { background-position: 200% 0; }
                         }
                         .skel-shimmer {
-                            background: linear-gradient(90deg, #EDF5F0 25%, #F7FBF8 50%, #EDF5F0 75%) !important;
+                            background: linear-gradient(90deg, #EDF5F0 25%, #FFF8F2 50%, #EDF5F0 75%) !important;
                             background-size: 200% 100% !important;
                             animation: shimmer 1.5s ease-in-out infinite !important;
                         }

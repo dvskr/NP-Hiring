@@ -900,11 +900,20 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
                                         {/* Actions */}
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', paddingTop: '12px', borderTop: '1px solid rgba(0,0,0,0.04)' }}>
                                             {!isTokenAccess && (
+                                                <>
                                                 <Link href={`/employer/jobs/${job.id}`} className="emp-action-btn" style={{
                                                     ...clayBtn, background: '#FBE3EC', color: '#9D174D',
                                                 }}>
                                                     <CheckCircle2 size={14} /> Checklist
                                                 </Link>
+                                                {job.isPublished && !isExpired(job) && (
+                                                    <Link href={`/employer/candidates?postingId=${job.id}`} className="emp-action-btn" style={{
+                                                        ...clayBtn, background: '#FDEEF4', color: '#8E1249', border: '1px solid rgba(184, 24, 95, 0.22)',
+                                                    }}>
+                                                        <Users size={14} /> Match candidates
+                                                    </Link>
+                                                )}
+                                                </>
                                             )}
                                             <Link href={`/jobs/edit/${job.editToken}`} className="emp-action-btn" style={{
                                                 ...clayBtn, background: '#FFFFFF', color: '#2A4A5A',

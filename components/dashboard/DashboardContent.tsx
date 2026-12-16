@@ -135,7 +135,7 @@ const RECOMMENDED_LIST_NAME = 'Dashboard Recommendations'
 
 /* ── Shared styles — Clay Design ── */
 const cardBase: React.CSSProperties = {
-    background: '#F7FBF8',
+    background: '#FFF8F2',
     border: '1px solid rgba(213, 232, 224, 0.5)',
     borderRadius: '20px',
     padding: '24px',
@@ -871,7 +871,7 @@ export default function DashboardContent() {
                         <Link key={action.label} href={action.href} className="clay-action-pill" style={{
                             display: 'inline-flex', alignItems: 'center', gap: '8px',
                             padding: '10px 16px', borderRadius: '14px',
-                            background: '#F7FBF8', border: '1px solid rgba(213, 232, 224, 0.6)',
+                            background: '#FFF8F2', border: '1px solid rgba(213, 232, 224, 0.6)',
                             boxShadow: '3px 3px 8px rgba(0, 60, 50, 0.05), -1px -1px 4px rgba(255, 255, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
                             fontSize: '13px', fontWeight: 600, color: '#2A4A5A',
                             textDecoration: 'none', transition: 'all 0.2s',
