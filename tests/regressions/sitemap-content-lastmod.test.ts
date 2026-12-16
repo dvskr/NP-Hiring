@@ -387,11 +387,22 @@ const EMAIL_CHAINS_PAGES: readonly string[] = [];
  * loads for every visitor and sends only cookieless pings until analytics
  * is allowed. Each prints the day as its "Last updated" date. /privacy left
  * the connector rebuild group, /sub-processors the email chains group and
- * /security the content release.
+ * /security the content release. /privacy then left this group for calls
+ * from employers (2026-12-16).
  * Same rule: move the constant and these entries together if it ships later.
  */
 const ANALYTICS_WORDING_DAY = '2026-12-12';
-const ANALYTICS_WORDING_PAGES: readonly string[] = ['/privacy', '/security', '/sub-processors'];
+const ANALYTICS_WORDING_PAGES: readonly string[] = ['/security', '/sub-processors'];
+
+/**
+ * The UTC day calls from employers shipped, and the page whose copy that
+ * changed: /privacy, whose sections 1, 2, 3 and 11 say who can see a job
+ * seeker's phone number, what is recorded and how calls are turned off. It
+ * prints the day as its "Last updated" date.
+ * Same rule: move the constant and these entries together if it ships later.
+ */
+const PHONE_CALLS_DAY = '2026-12-16';
+const PHONE_CALLS_PAGES: readonly string[] = ['/privacy'];
 
 /** The pages whose rendered copy follows the promo clock today (packages M1 and M2 of backlog 2.1). The guides store left on 2026-11-26. */
 const PROMO_SWITCH_PAGES = [
@@ -581,7 +592,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES, TOP_FIVE_REFRESH_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES, TOP_FIVE_REFRESH_PAGES, PHONE_CALLS_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -607,11 +618,14 @@ describe('lastmod helpers', () => {
             ...EMAIL_CHAINS_PAGES,
             ...ANALYTICS_WORDING_PAGES,
             ...TOP_FIVE_REFRESH_PAGES,
+            ...PHONE_CALLS_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = TOP_FIVE_REFRESH_PAGES.includes(pagePath)
+            const expected = PHONE_CALLS_PAGES.includes(pagePath)
+                ? PHONE_CALLS_DAY
+                : TOP_FIVE_REFRESH_PAGES.includes(pagePath)
                 ? TOP_FIVE_REFRESH_DAY
                 : ANALYTICS_WORDING_PAGES.includes(pagePath)
                 ? ANALYTICS_WORDING_DAY
@@ -654,20 +668,24 @@ describe('lastmod helpers', () => {
         }
     });
 
-    it('analytics wording: /privacy, /security and /sub-processors carry the ship day, and each "Last updated" line says the same day', () => {
-        const longDay = new Date(`${ANALYTICS_WORDING_DAY}T00:00:00.000Z`).toLocaleDateString('en-US', {
-            year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
-        });
-        // The privacy policy prints the long form, the other two the ISO day.
-        const printed: Record<string, string> = {
-            '/privacy': longDay,
-            '/security': ANALYTICS_WORDING_DAY,
-            '/sub-processors': ANALYTICS_WORDING_DAY,
-        };
+    it('analytics wording: /security and /sub-processors carry the ship day, and each "Last updated" line says the same day', () => {
+        // Both print the ISO day. /privacy moved on to calls from employers (below).
         for (const pagePath of ANALYTICS_WORDING_PAGES) {
             expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(ANALYTICS_WORDING_DAY);
             const source = fs.readFileSync(path.join(ROOT, `app${pagePath}/page.tsx`), 'utf8');
-            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${printed[pagePath]}\\s*</p>`));
+            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${ANALYTICS_WORDING_DAY}\\s*</p>`));
+        }
+    });
+
+    it('calls from employers: /privacy carries the ship day, and its "Last updated" line says the same day', () => {
+        // The privacy policy prints the long form.
+        const longDay = new Date(`${PHONE_CALLS_DAY}T00:00:00.000Z`).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+        });
+        for (const pagePath of PHONE_CALLS_PAGES) {
+            expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(PHONE_CALLS_DAY);
+            const source = fs.readFileSync(path.join(ROOT, `app${pagePath}/page.tsx`), 'utf8');
+            expect(source, pagePath).toMatch(new RegExp(`Last updated:\\s*${longDay}\\s*</p>`));
         }
     });
 

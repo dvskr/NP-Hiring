@@ -1,7 +1,7 @@
 "use client"
 
 import { brand } from '@/config/brand'
-import { useState, useEffect, useMemo, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import BreadcrumbSchema from '@/components/BreadcrumbSchema'
@@ -25,6 +25,9 @@ import ScreeningAnswersSection from '@/components/settings/ScreeningAnswersSecti
 import OpenEndedResponsesSection from '@/components/settings/OpenEndedResponsesSection'
 import NewsletterPreference from '@/components/settings/NewsletterPreference'
 import ConnectedAppsSection from '@/components/settings/ConnectedAppsSection'
+import ToggleRow from '@/components/settings/ToggleRow'
+import { PhoneCallSwitch, saveRefusalSentence } from '@/components/settings/PhoneCallFields'
+import { formatUsPhone } from '@/lib/candidate-phone/normalize'
 
 import ReferencesSection from '@/components/settings/ReferencesSection'
 // Niche specialty vocabulary — see config/niche/credentials.ts for FORK NOTEs.
@@ -33,6 +36,10 @@ import { SPECIALTY_PRESETS } from '@/config/niche/credentials'
 // Signed-out bounce keeps the return target: LoginContent honours ?next=
 // (validated by safeInternalPath), so the visitor lands back on /settings.
 const SETTINGS_LOGIN_PATH = '/login?next=/settings'
+
+// The most of a phone number PATCH /api/auth/profile keeps.
+const PHONE_MAX_LENGTH = 20
+const SAVE_FAILED = 'Failed to update profile. Please try again.'
 
 // ── Preset data ──
 
@@ -79,6 +86,11 @@ interface Profile {
   availableDate: string | null
   openToOffers: boolean
   profileVisible: boolean
+  // "Let employers call me about jobs" (lib/candidate-phone/consent.ts).
+  // Absent from an older answer, and read as off.
+  phoneCallConsent?: boolean
+  // When it was turned on; null while it is off.
+  phoneCallConsentAt?: string | null
   createdAt?: string
   // Address
   addressLine1: string | null
@@ -190,6 +202,11 @@ function SettingsPageInner() {
     window.history.replaceState({}, '', url.toString())
   }
   const [profile, setProfile] = useState<Profile | null>(null)
+  // Whether the phone or the call switch was changed on this page since it
+  // loaded or last saved. Save Changes sends the pair only then, so a tab
+  // left open cannot write an old number, or an old yes to calls, back over a
+  // change made since elsewhere (Clear profile, a resume fill, an admin).
+  const phonePairEdited = useRef(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [savingAddress, setSavingAddress] = useState(false)
@@ -415,7 +432,13 @@ function SettingsPageInner() {
         body: JSON.stringify({
           firstName: profile.firstName,
           lastName: profile.lastName,
-          phone: profile.phone,
+          // The phone and "Let employers call me about jobs" go together, and
+          // only when one of them was changed here (phonePairEdited): the
+          // server keeps calls on only with a US number, and a number changed
+          // without the switch turns them off (lib/candidate-phone/consent.ts).
+          ...(phonePairEdited.current
+            ? { phone: profile.phone, phoneCallConsent: profile.phoneCallConsent === true }
+            : {}),
           company: profile.company,
           // No avatarUrl: the photo changes only through its upload and its
           // Remove button, and what this page holds is a link that expires,
@@ -436,12 +459,18 @@ function SettingsPageInner() {
           profileVisible: profile.profileVisible,
         }),
       })
-      if (!res.ok) throw new Error('Failed to update profile')
+      if (!res.ok) {
+        // A refused save (400 or 403) says why in a plain sentence, such as
+        // the call switch needing a US number; "try again" would not help.
+        showMsg('error', (await saveRefusalSentence(res)) ?? SAVE_FAILED)
+        return
+      }
       const updated = await res.json()
       setProfile(updated)
+      phonePairEdited.current = false
       showMsg('success', 'Profile updated.')
     } catch {
-      showMsg('error', 'Failed to update profile. Please try again.')
+      showMsg('error', SAVE_FAILED)
     } finally {
       setSaving(false)
     }
@@ -735,14 +764,17 @@ function SettingsPageInner() {
                 />
               </div>
               <div>
-                <label style={labelStyle}>Phone <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>(optional)</span></label>
+                <label htmlFor="settings-phone" style={labelStyle}>Phone <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>(optional)</span></label>
                 <div style={{ position: 'relative' }}>
                   <Phone size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                  {/* A stored US number (E.164) reads as (212) 555-0123; anything else as it was typed. */}
                   <input
+                    id="settings-phone"
                     type="tel"
-                    value={profile.phone || ''}
-                    onChange={(e) => updateProfile({ phone: e.target.value })}
-                    placeholder="555-1234"
+                    value={formatUsPhone(profile.phone ?? '')}
+                    onChange={(e) => { phonePairEdited.current = true; updateProfile({ phone: e.target.value }) }}
+                    placeholder="(555) 555-0100"
+                    maxLength={PHONE_MAX_LENGTH}
                     style={{ ...inputStyle, paddingLeft: '36px' }}
                   />
                 </div>
@@ -765,6 +797,14 @@ function SettingsPageInner() {
                 </div>
                 <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>Email cannot be changed.</p>
               </div>
+
+              {/* "Let employers call me about jobs": job seekers only, a whole row under the phone and email. */}
+              <PhoneCallSwitch
+                accountRole={profile.role}
+                phone={profile.phone}
+                checked={profile.phoneCallConsent}
+                onChange={(v) => { phonePairEdited.current = true; updateProfile({ phoneCallConsent: v }) }}
+              />
 
               {/* Company (only for employers) */}
               {profile.role === 'employer' && (
@@ -1866,59 +1906,5 @@ export default function SettingsPage() {
     <Suspense fallback={<div style={{ maxWidth: '720px', margin: '0 auto', padding: '32px 16px', textAlign: 'center' }}>Loading...</div>}>
       <SettingsPageInner />
     </Suspense>
-  )
-}
-
-// ── Toggle row component ──
-// Label only: no description line under it (owner call, 2026-10-12).
-function ToggleRow({
-  label,
-  icon,
-  checked,
-  onChange,
-}: {
-  label: string
-  icon: React.ReactNode
-  checked: boolean
-  onChange: (value: boolean) => void
-}) {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      padding: '12px 16px',
-      borderRadius: '12px',
-      background: 'var(--bg-primary)',
-      border: '1px solid var(--border-color)',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        {icon}
-        <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>{label}</div>
-      </div>
-      <button
-        type="button"
-        onClick={() => onChange(!checked)}
-        style={{
-          width: '44px', height: '24px',
-          borderRadius: '12px',
-          border: 'none',
-          cursor: 'pointer',
-          position: 'relative',
-          transition: 'background 0.3s',
-          background: checked ? '#F472B6' : 'var(--border-color)',
-          flexShrink: 0,
-        }}
-      >
-        <div style={{
-          width: '18px', height: '18px',
-          borderRadius: '50%',
-          background: '#fff',
-          position: 'absolute',
-          top: '3px',
-          left: checked ? '23px' : '3px',
-          transition: 'left 0.3s',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-        }} />
-      </button>
-    </div>
   )
 }

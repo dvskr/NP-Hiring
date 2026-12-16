@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       ]} />
       <LegalHero icon={<BerryIcon name="lock" size={72} />} mat="leaf-tint" shape="arch">
         <h1 className="lg-h1">Privacy <em>Policy</em></h1>
-        <p className="lg-date">Last updated: December 12, 2026</p>
+        <p className="lg-date">Last updated: December 16, 2026</p>
       </LegalHero>
 
       <div className="lg-read">
@@ -90,6 +90,7 @@ export default function PrivacyPage() {
               <li><strong>Employer information:</strong> Company name, job posting details, contact information when posting jobs</li>
               <li><strong>Payment information:</strong> Processed securely through Stripe (we do not store credit card details)</li>
               <li><strong>Career guides:</strong> The email address you give to claim or buy a guide, and the guides it holds, so we can send you the link to your library</li>
+              <li><strong>Phone number:</strong> Optional. You can add it in Settings, and a resume you upload can fill it in. We keep a US number in one standard format. Employers are shown the number saved in your profile only if you turn on calls from employers (Section 3).</li>
             </ul>
             <h3>Automatically Collected Information</h3>
             <ul>
@@ -102,6 +103,7 @@ export default function PrivacyPage() {
             <ul>
               <li><strong>To send job alerts:</strong> Email notifications about jobs matching your criteria (only if you have subscribed)</li>
               <li><strong>To process job postings:</strong> Publish and manage job listings from employers</li>
+              <li><strong>To let employers call you:</strong> Show your phone number to an employer you can already be reached by, only if you turn on &quot;Let employers call me about jobs&quot; (Section 3 explains who can see it and how to stop it)</li>
               <li><strong>To improve our service:</strong> Analyze usage patterns to enhance user experience</li>
               <li><strong>To communicate with you:</strong> Send confirmation emails, dashboard links, renewal reminders</li>
               <li><strong>To process payments:</strong> Handle transactions through our payment processor</li>
@@ -123,6 +125,8 @@ export default function PrivacyPage() {
               <li><strong>Google Analytics 4:</strong> Site analytics: the pages you view and actions such as searches, saved jobs and apply clicks. The Google tag loads on every page, for every visitor. While analytics is allowed, it sets Google Analytics cookies and measures visits normally (Section 4 explains when analytics is allowed by default). Before you make a choice where a cookie banner is shown, and once analytics has been declined, by you or because your browser sends a Global Privacy Control (GPC) or Do Not Track signal (Section 4), it sets and reads no analytics cookies and sends Google only cookieless pings for those page views and actions. The page views we report have private links, such as a job edit link, masked. Google states that Google Analytics 4 does not log or store IP addresses, and Google Signals and ad personalization are turned off. When a payment completes, our server can also report the purchase to Google Analytics (the amount and what was bought, never your name or email address); it is linked to your visits only if you had allowed analytics.</li>
               <li><strong>Sentry:</strong> Application error monitoring (configured at build time; client-side reporting currently disabled).</li>
             </ul>
+            <h3>Employers You Let Call You</h3>
+            <p>No employer is shown the phone number in your profile unless you turn on &quot;Let employers call me about jobs&quot; in Settings. It is off until you turn it on, and it works only with a US number. While it is on, an employer can see your number only if it unlocked your profile or you applied to one of its jobs on {brand.name}, and only by pressing Show phone number on your profile or your application, where the number is marked for calls about jobs only. Withdrawing an application ends that employer&apos;s access unless it also unlocked your profile. Your number never appears on public pages, in search results, or in the applicant lists and spreadsheets employers download. Each time an employer shows your number we record which employer and when, never the number itself, and we limit how many numbers an employer can see each day; when our staff open an account that holds a phone number to help with it, that is recorded too. We never text your number or use it for marketing. You can turn the switch off or remove your number at any time in Settings. Deleting your account, asking us to delete your data, or clearing your profile also turns it off, and restoring a deleted account does not turn it back on.</p>
             <h3>Legal Requirements</h3>
             <p>We may disclose your information if required to do so by law or in response to valid requests by public authorities.</p>
             <h3>Business Transfers</h3>
@@ -200,6 +204,7 @@ export default function PrivacyPage() {
               <li><strong>Account deletion:</strong> on request, we soft-delete immediately and hard-purge after a 30-day grace period during which the deletion can be reversed.</li>
               <li><strong>AI assistant connections:</strong> the record of a connection is kept until you or the assistant remove it, and deleted 30 days later. Deleting your account stops every connection at once, and their records are deleted with the account at the end of its 30-day grace period. A sign-in left unfinished expires after 30 minutes and is then deleted, sign-in codes and tokens are deleted 7 days after they expire or are revoked, an assistant registration no one connected 30 days after it was made, and an application review a day after it expires. See section 17.</li>
               <li><strong>Career guides:</strong> kept while your library link works. Deleting your account removes the email address from guides claimed or bought while signed in or with your account&apos;s email address. For guides claimed or bought with another address, write to {brand.email.privacy} from that address and we will remove it.</li>
+              <li><strong>Phone number views:</strong> the record of each time an employer was shown a job seeker&apos;s phone number (which employer, which job seeker, when, and whether through an unlocked profile or an application) is kept while both accounts exist, and deleted when either account is permanently deleted. It never holds the number.</li>
             </ul>
 
             <h2 id="automated-decisions-and-ai" style={h2Style}>12. Automated Decision-Making and AI</h2>

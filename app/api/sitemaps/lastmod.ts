@@ -176,7 +176,9 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-12-12 (analytics wording): section 3 says the Google tag loads for
   // every visitor and sends only cookieless pings until analytics is allowed,
   // and section 4 says when analytics is on by default; "Last updated" moved.
-  '/privacy': '2026-12-12',
+  // 2026-12-16 (calls from employers): sections 1, 2, 3 and 11 say who can see
+  // a job seeker's phone number and how calls are turned off; "Last updated" moved.
+  '/privacy': '2026-12-16',
   // 2026-10-25 (2027 re-price): two ladder cards, the ladder and renewal lines, and no plan card, CTA or FAQ;
   // 2026-10-26 (Phase 3): the 5-post pack card and answer, and the all sales final refund answer.
   '/pricing': '2026-10-26',
