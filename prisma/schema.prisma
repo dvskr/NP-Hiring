@@ -881,6 +881,18 @@ model UserProfile {
   openToOffers   Boolean @default(true) @map("open_to_offers")
   profileVisible Boolean @default(true) @map("profile_visible")
 
+  /// "Let employers call me about jobs" (Settings; lib/candidate-phone/consent.ts). Off until the
+  /// job seeker turns it on, and only with a US number in `phone`. While on, an employer who unlocked
+  /// the profile or received the person's application may press Show phone number
+  /// (lib/candidate-phone/reveal-rule.ts). Never read as "a phone is present": resume-filled numbers
+  /// and employers' own numbers sit in `phone` without it. Turned off by account deletion, a deletion
+  /// request, the inactive purge, an admin deactivation or role change, Clear profile, removing the
+  /// number, and a number changed by anything but the Settings save that carries the switch.
+  /// Migration 20261216000001.
+  phoneCallConsent   Boolean   @default(false) @map("phone_call_consent")
+  /// When it was turned on; null while it is off.
+  phoneCallConsentAt DateTime? @map("phone_call_consent_at")
+
   // ── Address ──
   addressLine1 String? @map("address_line_1")
   addressLine2 String? @map("address_line_2")
@@ -955,6 +967,9 @@ model UserProfile {
   candidateAlerts     EmployerCandidateAlert[]
   oauthGrants         OAuthGrant[]
   mcpPendingActions   McpPendingAction[]
+  /// Show phone number presses: as the employer who pressed, and as the job seeker shown. Both go with the account.
+  phoneRevealsMade    CandidatePhoneReveal[]   @relation("PhoneRevealViewer")
+  phoneRevealsOfMe    CandidatePhoneReveal[]   @relation("PhoneRevealCandidate")
 
   @@index([supabaseId])
   @@index([email])
@@ -1085,6 +1100,30 @@ model ProfileView {
   @@index([candidateId])
   @@index([employerJobId])
   @@map("profile_views")
+}
+
+/// One Show phone number press that showed a job seeker's number to an employer
+/// (lib/candidate-phone/reveal-log.ts): the audit trail, and what the daily cap counts. It never
+/// holds the number. Both ids are Supabase ids; the rows go when either account is erased.
+/// Migrations 20261216000001 (table) and 20261216000002 (row level security).
+model CandidatePhoneReveal {
+  id            String   @id @default(cuid())
+  /// The employer who pressed it.
+  viewerId      String   @map("viewer_id")
+  /// The job seeker whose number was shown.
+  candidateId   String   @map("candidate_id")
+  /// What allowed it: 'unlock' (a ProfileView row) or 'application' (an application sent here).
+  via           String   @db.VarChar(16)
+  /// The application that allowed it, when via is 'application'.
+  applicationId String?  @map("application_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  viewer    UserProfile @relation("PhoneRevealViewer", fields: [viewerId], references: [supabaseId], onDelete: Cascade)
+  candidate UserProfile @relation("PhoneRevealCandidate", fields: [candidateId], references: [supabaseId], onDelete: Cascade)
+
+  @@index([viewerId, createdAt])
+  @@index([candidateId, createdAt])
+  @@map("candidate_phone_reveals")
 }
 
 model BlogPost {

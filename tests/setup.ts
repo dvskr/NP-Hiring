@@ -62,6 +62,13 @@ vi.mock('@/lib/prisma', () => {
                 upsert: vi.fn(),
                 create: vi.fn(),
             },
+            // The Show phone number log (lib/candidate-phone/reveal-log.ts):
+            // empty unless a test says otherwise.
+            candidatePhoneReveal: {
+                count: vi.fn().mockResolvedValue(0),
+                findMany: vi.fn().mockResolvedValue([]),
+                create: vi.fn(),
+            },
             conversation: {
                 count: vi.fn(),
                 findFirst: vi.fn(),
