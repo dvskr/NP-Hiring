@@ -46,41 +46,47 @@ export const SANS = "'Inter', system-ui, sans-serif";
 
 // ── V2 Color tokens ─────────────────────────────────────────────────────────
 export const V2 = {
-  // Backgrounds
-  bgBody: '#F3F2EF',         // warm off-white body
-  bgCard: '#FFF8EE',         // soft cream card
-  bgCardAlt: '#F3F2EF',      // muted card / info box
-  bgElevated: '#FFFFFF',     // pure white for elevated elements
-  bgPeach: '#F0C4A4',        // peach header bar
-  bgPeachLight: '#FBE8D8',   // light peach tint
-  bgAmberWarn: '#FFFBEB',    // amber warning card bg
-  bgGreenSuccess: '#ECFDF5', // green success card bg
+  // Surfaces (np board-native letter on cream frame)
+  bgBody: '#F8F2EC',
+  bgCard: '#FFFFFF',
+  bgCardAlt: '#FCF7F3',
+  bgElevated: '#FFFFFF',
+  bgPeach: '#FCE3ED',
+  bgPeachLight: '#FDF0F5',
+  bgNote: '#FDF0F5',
+  bgAmberWarn: '#FFF8E8',
+  bgGreenSuccess: '#ECF8F1',
 
-  // Text (Tailwind Gray scale, warm-shifted)
-  textHeading: '#2D3748',    // gray-800 — headings
-  textPrimary: '#1F2937',    // gray-800 — brand text in header
-  textBody: '#4A5568',       // gray-600 — body paragraphs
-  textSecondary: '#4A5568',  // gray-600 — alias
-  textMuted: '#718096',      // gray-500 — fallback links, security notes
-  textLabel: '#5A4A3A',      // warm brown — header tagline
-  textDimmed: '#718096',     // gray-500 — footer
-  textFaded: '#A0AEC0',      // gray-400 — very light accents
+  // Text (4.5:1+ accessible inks for np)
+  textHeading: '#3A1626',
+  textPrimary: '#3A1626',
+  textBody: '#4E3440',
+  textSecondary: '#4E3440',
+  textMuted: '#6B4E5B',
+  textLabel: '#7A2E4D',
+  textDimmed: '#6B4E5B',
+  textFaded: '#6B4E5B',
 
   // Brand
-  teal: '#BE185D',           // pink-700 — link color
-  tealButton: '#DB2777',     // pink-600 — button bg
-  emerald: '#059669',        // emerald-600 — success accent
-  amber: '#D97706',          // amber-600 — warning accent
-  amberDark: '#92400E',      // amber-900 — warning text
-  red: '#DC2626',            // red-600 — error
-  blue: '#2563EB',           // blue-600 — info
+  teal: '#B8185F',
+  tealDark: '#96124D',
+  tealDeep: '#7A0E3E',
+  tealButton: '#B8185F',
+  tealEdge: '#8E1249',
+  emerald: '#047857',
+  amber: '#B45309',
+  amberDark: '#7A4A0C',
+  red: '#B91C1C',
+  blue: '#96124D',
 
   // Borders
-  borderLight: '#EDF2F7',    // gray-100 — card/info box borders
-  borderMed: '#E2E8F0',      // gray-200
-  borderAmber: '#FDE68A',    // amber-200 — warning borders
-  borderGreen: '#A7F3D0',    // green-200 — success borders
-  borderPeach: '#F0C4A4',    // peach
+  borderLight: '#F0E4E9',
+  borderMed: '#E2CFD7',
+  borderAmber: '#F1D7A6',
+  borderGreen: '#C5E7D3',
+  borderPeach: '#F3C7DA',
+  borderNote: '#F3C7DA',
+  sheetEdge: '#EADBE1',
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -189,7 +195,7 @@ export function headerBlockV2(title: string, subtitle: string = ''): string {
       <tr>
         <td valign="middle" style="padding-right:6px;"><img src="${logoUrl}" alt="${brand.name} logo" width="48" height="55" style="display:block;width:48px;height:55px;border:0;background-color:${V2.bgPeach};color:${V2.textPrimary};font-family:${SERIF};font-size:13px;font-weight:700;text-align:center;line-height:55px;" /></td>
         <td valign="middle">
-          <p class="brand-text" style="margin:0;font-family:${SERIF};font-size:26px;font-weight:700;color:#1F2937;-webkit-text-fill-color:#1F2937;mso-line-height-rule:exactly;letter-spacing:-0.02em;line-height:1;text-align:center;">${brand.name}</p>
+          <p class="brand-text" style="margin:0;font-family:${SERIF};font-size:26px;font-weight:700;color:#3A1626;-webkit-text-fill-color:#3A1626;mso-line-height-rule:exactly;letter-spacing:-0.02em;line-height:1;text-align:center;">${brand.name}</p>
           <p class="tagline-text" style="margin:4px 0 0;font-family:${SANS};font-size:10px;font-weight:700;color:#BE185D;-webkit-text-fill-color:#BE185D;mso-line-height-rule:exactly;letter-spacing:0.08em;text-transform:uppercase;line-height:1;text-align:center;">${EMAIL_HEADER_TAGLINE}</p>
         </td>
       </tr>

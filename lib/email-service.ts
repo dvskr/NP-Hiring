@@ -1,6 +1,13 @@
 ﻿import { Resend } from 'resend';
 import { slugify } from '@/lib/utils';
 import { brand } from '@/config/brand';
+import {
+  employerDashboardUrl,
+  applicantReviewUrl,
+  employerConversationUrl,
+  postChecklistUrl,
+} from '@/lib/email/employer-deep-links';
+export { employerDashboardUrl, applicantReviewUrl, employerConversationUrl, postChecklistUrl };
 import { config } from '@/lib/config';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
@@ -1642,6 +1649,7 @@ export async function sendBroadcastEmail(
 // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 interface NewApplicationEmailParams {
+  applicationId?: string;
   employerEmail: string;
   employerName: string;
   jobTitle: string;
@@ -1674,7 +1682,7 @@ export async function sendNewApplicationEmail(params: NewApplicationEmailParams)
       ${simpleBlock('hero-new-application.png', `A new application has been submitted for <strong>${escapeHtml(displayJobTitle(jobTitle))}</strong>.${candidateHeadline ? ` The candidate ${escapeHtml(candidateHeadline)}.` : ''}${candidateExperience ? ` ${candidateExperience}+ years of experience.` : ''}`)}
       ${spacerV2(32)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
-        ${primaryButtonV2('Review Application', `${BASE_URL}/employer/dashboard`)}
+        ${primaryButtonV2('Review Application', applicantReviewUrl(params.applicationId, BASE_URL))}
       </td></tr>
       ${spacerV2(48)}
       ${closeContentV2()}`,
