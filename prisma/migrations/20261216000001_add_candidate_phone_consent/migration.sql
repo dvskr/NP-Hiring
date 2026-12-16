@@ -24,8 +24,11 @@
 -- long transaction fails and is retried, instead of stalling every read and
 -- write queued behind it. SET LOCAL, for this migration's transaction only: a
 -- session-level SET would outlive it on a pooled connection. user_profiles,
--- which every signed-in request reads, is altered last, so its lock is held
--- the shortest time.
+-- which every signed-in request reads, is locked only by the last three
+-- statements: each foreign key blocks writes to it (the new table is empty,
+-- so the key is checked at once), and the new columns, added last, block its
+-- reads as well. Both locks are held until the migration commits,
+-- milliseconds later.
 SET LOCAL lock_timeout = '5s';
 
 -- CreateTable
