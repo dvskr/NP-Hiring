@@ -8,6 +8,7 @@ import { MAILING_LIST_LEADS, NEWSLETTER_LEADS } from '@/lib/admin/broadcast-audi
 import {
     GOOGLE_CLICKS_DAYS,
     googleClicksFromSnapshots,
+    liveSincePeopleCounting,
     type GoogleClicks,
 } from '@/lib/admin/job-views-context';
 import { COUNTED_APPLY_CLICK_WHERE, PERSON_VIEW_EVENT_WHERE } from '@/lib/people-counting';
@@ -261,7 +262,12 @@ export async function GET(request: NextRequest) {
                 views: j.humanViewCount,
                 clicks: j.applyClickCount,
                 applications: j._count.jobApplications,
-                viewToClickRate: j.humanViewCount > 0 ? +(j.applyClickCount / j.humanViewCount * 100).toFixed(2) : 0,
+                // No rate for a job that went live before PEOPLE_RATES_FROM (its
+                // clicks cover its whole run, its views only the days since the
+                // release) or with no views: null, and the table says nothing.
+                viewToClickRate: liveSincePeopleCounting(j.createdAt) && j.humanViewCount > 0
+                    ? +(j.applyClickCount / j.humanViewCount * 100).toFixed(2)
+                    : null,
                 source: j.sourceProvider,
                 createdAt: j.createdAt,
             }));

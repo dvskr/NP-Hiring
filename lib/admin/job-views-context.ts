@@ -21,6 +21,41 @@ import { snapshotDay } from '@/lib/gsc-snapshot-days';
  */
 export const HUMAN_VIEWS_SINCE = '2026-12-16';
 
+/**
+ * The first moment a rate may set apply clicks beside views: midnight Central
+ * (06:00 UTC) on the day after HUMAN_VIEWS_SINCE, the first full day after
+ * the release. Apply clicks keep a post's whole history while its views count
+ * from the release, so only a post that went live from here has both over the
+ * same days. An older post gets no click-through rate, and no typical rate
+ * counts it. If the release moves to another day, move this with
+ * HUMAN_VIEWS_SINCE (tests/lib/people-rates.test.ts holds them together).
+ */
+export const PEOPLE_RATES_FROM = '2026-12-17T06:00:00.000Z';
+
+/** Fewer posts with a rate than this make no typical rate: it would say too much about each one. */
+export const MIN_RATED_POSTS = 5;
+
+/** Went live at PEOPLE_RATES_FROM or later, so its views and apply clicks cover the same days. An unknown date: false. */
+export function liveSincePeopleCounting(wentLive: Date | string | null | undefined): boolean {
+    if (wentLive == null) return false;
+    const at = wentLive instanceof Date ? wentLive.getTime() : Date.parse(wentLive);
+    return !Number.isNaN(at) && at >= Date.parse(PEOPLE_RATES_FROM);
+}
+
+/** Apply clicks per 100 views, to one decimal; 0 with no views. Only for posts whose views and clicks cover the same days. */
+export function clickThroughRatePercent(clicks: number, views: number): number {
+    return views > 0 ? Math.round((clicks / views) * 1000) / 10 : 0;
+}
+
+/**
+ * A post's click-through rate, or null where there is none: a post that went
+ * live before PEOPLE_RATES_FROM, or one with no views yet. Where there is no
+ * number the screens say nothing.
+ */
+export function postClickThroughRate(wentLive: Date | string | null | undefined, clicks: number, views: number): number | null {
+    return liveSincePeopleCounting(wentLive) && views > 0 ? clickThroughRatePercent(clicks, views) : null;
+}
+
 /** How many days the Google figure spans. */
 export const GOOGLE_CLICKS_DAYS = 7;
 

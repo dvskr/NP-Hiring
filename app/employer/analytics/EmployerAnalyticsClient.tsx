@@ -3,20 +3,51 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Download, BarChart3, Eye, ExternalLink } from 'lucide-react';
 import { employerViewsNote } from '@/lib/admin/job-views-context';
+import { brand } from '@/config/brand';
 
+/**
+ * A rate (ctr) is null where there is none: a post that went live before
+ * people-only counting, a post with no views yet, or a summary with no such
+ * post (lib/admin/job-views-context.ts). Where there is no number the page
+ * says nothing.
+ */
 interface JobSummary {
   id: string;
   title: string;
   views: number;
   clicks: number;
-  ctr: number;
+  ctr: number | null;
 }
 
 interface AnalyticsResponse {
   tier: string;
-  summary: { totalViews: number; totalClicks: number; ctr: number };
+  summary: { totalViews: number; totalClicks: number; ctr: number | null };
   jobs?: JobSummary[];
   upgradeHint?: string;
+}
+
+/**
+ * The per-job breakdown as a CSV download, named for this site: a post with
+ * no rate has an empty CTR cell.
+ */
+export function perJobCsv(jobs: readonly JobSummary[], today: Date): { csv: string; fileName: string } {
+  const rows = [
+    ['Job ID', 'Title', 'Views', 'Clicks', 'CTR %'],
+    ...jobs.map((j) => [j.id, j.title, String(j.views), String(j.clicks), j.ctr === null ? '' : String(j.ctr)]),
+  ];
+  return {
+    csv: rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n'),
+    fileName: `${brand.domain.split('.')[0]}-job-analytics-${today.toISOString().slice(0, 10)}.csv`,
+  };
+}
+
+/** Highest first; a post with no rate sorts last. */
+function byKeyDescending(key: 'views' | 'clicks' | 'ctr'): (a: JobSummary, b: JobSummary) => number {
+  return (a, b) => {
+    const av = a[key] ?? Number.NEGATIVE_INFINITY;
+    const bv = b[key] ?? Number.NEGATIVE_INFINITY;
+    return av === bv ? 0 : bv > av ? 1 : -1;
+  };
 }
 
 const card: React.CSSProperties = {
@@ -74,22 +105,16 @@ export default function EmployerAnalyticsClient() {
     };
   }, [days]);
 
-  const sortedJobs = (data?.jobs ?? []).slice().sort((a, b) => b[sortKey] - a[sortKey]);
+  const sortedJobs = (data?.jobs ?? []).slice().sort(byKeyDescending(sortKey));
 
   const exportCsv = () => {
     if (!data?.jobs) return;
-    const rows = [
-      ['Job ID', 'Title', 'Views', 'Clicks', 'CTR %'],
-      ...data.jobs.map((j) => [j.id, j.title, String(j.views), String(j.clicks), String(j.ctr)]),
-    ];
-    const csv = rows
-      .map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(','))
-      .join('\n');
+    const { csv, fileName } = perJobCsv(data.jobs, new Date());
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pmhnp-job-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -154,10 +179,12 @@ export default function EmployerAnalyticsClient() {
               <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>Apply clicks</span>
               <span style={{ fontSize: 28, fontWeight: 700, color: '#1A2E35' }}>{data.summary.totalClicks.toLocaleString()}</span>
             </div>
-            <div style={statTile}>
-              <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>CTR</span>
-              <span style={{ fontSize: 28, fontWeight: 700, color: '#9D174D' }}>{data.summary.ctr}%</span>
-            </div>
+            {data.summary.ctr !== null && (
+              <div style={statTile}>
+                <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>CTR</span>
+                <span style={{ fontSize: 28, fontWeight: 700, color: '#9D174D' }}>{data.summary.ctr}%</span>
+              </div>
+            )}
           </div>
           {/* What Total views counts (lib/admin/job-views-context.ts). */}
           <p style={{ fontSize: 12, color: '#6B7F8A', margin: '0 0 18px', lineHeight: 1.5 }}>{employerViewsNote()}</p>
@@ -208,7 +235,7 @@ export default function EmployerAnalyticsClient() {
                         <td style={{ padding: '10px 12px', fontWeight: 600, color: '#1A2E35' }}>{j.title}</td>
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>{j.views.toLocaleString()}</td>
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>{j.clicks.toLocaleString()}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: '#9D174D' }}>{j.ctr}%</td>
+                        <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: '#9D174D' }}>{j.ctr !== null && `${j.ctr}%`}</td>
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                           <a href={`/jobs/${j.id}`} style={{ color: '#BE185D', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}>
                             View <ExternalLink size={12} />

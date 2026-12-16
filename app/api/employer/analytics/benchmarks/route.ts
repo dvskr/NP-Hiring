@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getEmployerTier } from '@/lib/tier-limits';
 import { config } from '@/lib/config';
 import { employerJobOwnershipBranches } from '@/lib/employer-ownership';
+import { clickThroughRatePercent, MIN_RATED_POSTS, postClickThroughRate } from '@/lib/admin/job-views-context';
 
 /**
  * GET /api/employer/analytics/benchmarks
@@ -53,7 +54,7 @@ export async function GET() {
         if (totalJobs === 0) {
             return NextResponse.json({
                 benchmarks: {
-                    avgViews: 0, avgClicks: 0, avgCtr: 0,
+                    avgViews: 0, avgClicks: 0, avgCtr: null,
                     medianViews: 0, medianClicks: 0,
                     featuredAvgViews: 0, featuredAvgClicks: 0,
                     standardAvgViews: 0, standardAvgClicks: 0,
@@ -112,6 +113,7 @@ export async function GET() {
                         description: true,
                         mode: true,
                         isRemote: true,
+                        createdAt: true,
                     },
                 },
             },
@@ -119,14 +121,27 @@ export async function GET() {
 
         const avgViewsBenchmark = Math.round(totalViews / totalJobs);
         const avgClicksBenchmark = Math.round(totalClicks / totalJobs);
-        const avgCtrBenchmark = totalViews > 0 ? Number(((totalClicks / totalViews) * 100).toFixed(1)) : 0;
+        // The typical rate counts only posts with a rate of their own (went
+        // live at PEOPLE_RATES_FROM or later, with views): older posts'
+        // whole-run clicks over their since-release views would lift it far
+        // above any real rate, and every newer post would then read as low.
+        // Fewer than MIN_RATED_POSTS such posts make no typical rate.
+        const ratedPool = allEmployerJobs.filter(
+            (ej) => postClickThroughRate(ej.job.createdAt, ej.job.applyClickCount || 0, ej.job.humanViewCount || 0) !== null,
+        );
+        const avgCtrBenchmark = ratedPool.length >= MIN_RATED_POSTS
+            ? clickThroughRatePercent(
+                sum(ratedPool.map((ej) => ej.job.applyClickCount || 0)),
+                sum(ratedPool.map((ej) => ej.job.humanViewCount || 0)),
+            )
+            : null;
 
         // Build per-job salary + suggestions
         const employerJobs = myJobs.map(ej => {
             const j = ej.job;
             const jobViews = j.humanViewCount || 0;
             const jobClicks = j.applyClickCount || 0;
-            const jobCtr = jobViews > 0 ? Math.round((jobClicks / jobViews) * 1000) / 10 : 0;
+            const jobCtr = postClickThroughRate(j.createdAt, jobClicks, jobViews);
 
             // Salary competitiveness
             const jobMidSalary = j.normalizedMinSalary && j.normalizedMinSalary > 0
@@ -147,7 +162,8 @@ export async function GET() {
             if (salaryRating === 'below') {
                 suggestions.push('Your salary is below market median. Consider increasing to attract more candidates.');
             }
-            if (jobViews > 0 && jobCtr < avgCtrBenchmark * 0.7) {
+            // Rate advice only where both rates exist (no rate: no advice about it).
+            if (jobCtr !== null && avgCtrBenchmark !== null && jobCtr < avgCtrBenchmark * 0.7) {
                 suggestions.push('Low click-through rate. Try a more specific title or add benefits details.');
             }
             if (jobViews < avgViewsBenchmark * 0.5) {

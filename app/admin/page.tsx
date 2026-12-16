@@ -30,7 +30,8 @@ interface SparklinePoint { date: string; count: number }
 interface TopJob {
   id: string; title: string; employer: string;
   views: number; clicks: number; applications: number;
-  viewToClickRate: number; source: string | null;
+  /** Null for a job with no rate (went live before people-only counting, or no views). */
+  viewToClickRate: number | null; source: string | null;
 }
 interface RecentApp {
   id: string; appliedAt: string; status: string;
@@ -354,14 +355,16 @@ export default function AdminDashboard() {
                     {job.applications}
                   </td>
                   <td style={{ padding: '14px 16px', fontSize: '13px', borderBottom: '1px solid #F0F3F2', textAlign: 'right' }}>
-                    <span style={{
-                      padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-                      backgroundColor: job.viewToClickRate >= 5 ? 'rgba(34,197,94,0.10)' : job.viewToClickRate >= 2 ? 'rgba(234,179,8,0.10)' : 'rgba(148,163,184,0.10)',
-                      color: job.viewToClickRate >= 5 ? '#22C55E' : job.viewToClickRate >= 2 ? '#EAB308' : '#94A3B8',
-                      boxShadow: 'inset 1px 1px 3px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.03)',
-                    }}>
-                      {job.viewToClickRate}%
-                    </span>
+                    {job.viewToClickRate !== null && (
+                      <span style={{
+                        padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
+                        backgroundColor: job.viewToClickRate >= 5 ? 'rgba(34,197,94,0.10)' : job.viewToClickRate >= 2 ? 'rgba(234,179,8,0.10)' : 'rgba(148,163,184,0.10)',
+                        color: job.viewToClickRate >= 5 ? '#22C55E' : job.viewToClickRate >= 2 ? '#EAB308' : '#94A3B8',
+                        boxShadow: 'inset 1px 1px 3px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.03)',
+                      }}>
+                        {job.viewToClickRate}%
+                      </span>
+                    )}
                   </td>
                   <td style={{ padding: '14px 16px', fontSize: '13px', color: '#94A3B8', borderBottom: '1px solid #F0F3F2', textTransform: 'capitalize' }}>
                     {job.source || 'None'}

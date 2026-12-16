@@ -16,6 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
 const db = vi.hoisted(() => ({
+    /** What the top jobs read (published jobs by people's views) answers. */
+    topJobs: [] as unknown[],
     snapshots: [] as unknown[],
     snapshotError: null as Error | null,
     snapshotReads: [] as unknown[],
@@ -37,6 +39,9 @@ vi.mock('@/lib/prisma', () => {
                     if (db.snapshotError) throw db.snapshotError;
                     return db.snapshots;
                 }
+                if (model === 'job' && method === 'findMany' && (args as { orderBy?: { humanViewCount?: string } } | undefined)?.orderBy?.humanViewCount === 'desc') {
+                    return db.topJobs;
+                }
                 if (method === 'count') return 0;
                 if (method === 'aggregate') return { _avg: { rating: null } };
                 return [];
@@ -46,6 +51,7 @@ vi.mock('@/lib/prisma', () => {
 });
 
 import { GET } from '@/app/api/admin/analytics/route';
+import { PEOPLE_RATES_FROM } from '@/lib/admin/job-views-context';
 
 /** A row as the snapshot job stores it: the day six days before its capture, read. */
 function row(capturedOn: string, weekAgoClicks: number) {
@@ -79,12 +85,35 @@ describe('GET /api/admin/analytics', () => {
         db.snapshotError = null;
         db.snapshotReads.length = 0;
         db.calls.length = 0;
+        db.topJobs = [];
         errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     });
 
     afterEach(() => {
         vi.useRealTimers();
         errorLog.mockRestore();
+    });
+
+    describe('top jobs', () => {
+        it('give a view-to-click rate only where views and clicks cover the same days', async () => {
+            const DAY_MS = 24 * 60 * 60 * 1000;
+            const before = new Date(Date.parse(PEOPLE_RATES_FROM) - 7 * DAY_MS);
+            const after = new Date(Date.parse(PEOPLE_RATES_FROM) + 3 * DAY_MS);
+            const job = (id: string, views: number, clicks: number, createdAt: Date) => ({
+                id, title: `Nurse Practitioner (${id}, fictional)`, employer: 'Fictional Clinic', humanViewCount: views,
+                applyClickCount: clicks, createdAt, sourceProvider: 'employer', _count: { jobApplications: 0 },
+            });
+            db.topJobs = [job('older', 2, 12, before), job('newer', 40, 3, after), job('quiet', 0, 0, after)];
+
+            const { res, body } = await analytics('?section=jobs');
+
+            expect(res.status).toBe(200);
+            expect((body.topJobs as Array<{ id: string; viewToClickRate: number | null }>).map((j) => [j.id, j.viewToClickRate])).toEqual([
+                ['older', null],
+                ['newer', 7.5],
+                ['quiet', null],
+            ]);
+        });
     });
 
     describe('people only', () => {

@@ -20,6 +20,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getEmployerActivePostings, getEmployerTier } from '@/lib/tier-limits';
+import { PEOPLE_RATES_FROM } from '@/lib/admin/job-views-context';
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), applyClickFindMany: vi.fn() }));
 
@@ -45,9 +46,12 @@ const OWN_A = 'job-own-a';
 const OWN_B = 'job-own-b';
 const SOMEONE_ELSES = 'job-of-another-employer';
 
+/** Both went live after PEOPLE_RATES_FROM, so each has a rate (tests/api/employer-analytics-rates.test.ts covers older posts). */
+const WENT_LIVE = new Date(Date.parse(PEOPLE_RATES_FROM) + 24 * 60 * 60 * 1000);
+
 const OWNED_ROWS = [
-    { jobId: OWN_A, job: { id: OWN_A, title: 'FNP, Clinic A', humanViewCount: 40, applyClickCount: 4 } },
-    { jobId: OWN_B, job: { id: OWN_B, title: 'PNP, Clinic B', humanViewCount: 10, applyClickCount: 1 } },
+    { jobId: OWN_A, job: { id: OWN_A, title: 'FNP, Clinic A', humanViewCount: 40, applyClickCount: 4, createdAt: WENT_LIVE } },
+    { jobId: OWN_B, job: { id: OWN_B, title: 'PNP, Clinic B', humanViewCount: 10, applyClickCount: 1, createdAt: WENT_LIVE } },
 ];
 
 function request(query: string): NextRequest {
