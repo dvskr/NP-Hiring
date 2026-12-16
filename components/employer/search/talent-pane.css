@@ -1,0 +1,519 @@
+/*
+ * The talent pool as a sourcing workspace (unit T1, redesign of 2026-12-13), second sheet: the preview pane, the
+ * list's states (loading rows, no results, failed), the bulk bar, the sheets and the bulk question, the phone's
+ * layout, and the motion. talent-pool.css holds the band's own parts. The band's entrance, the gauges' rolling
+ * numbers, the token, the padlock and its shake, the loading bones and their shimmer, and the bulk question's card are
+ * the employer desk's (components/employer/desk/desk.css).
+ *
+ * Motion, each with a job: rows rise in with a short stagger once per answer (ResultsList keys the list by answer, and
+ * data-enter is set only by the live page); chips and keys sink when pressed; the pane crossfades to a newly chosen
+ * person; the key in the open padlock pops when an unlock is done, the contact rows sliding in after it; a saved
+ * bookmark pops; the bulk bar and the sheets slide in. Transform, opacity and stroke only. Under reduced motion nothing
+ * moves and everything is visible at rest (the block at the end, and the kit's own).
+ */
+
+/* ── The preview pane ──────────────────────────────────────────────── */
+
+/* The pane itself (hidden under 1100px, sticky beside the list from 1100px, stopping above the bulk bar while people
+   are picked) is the desk's side pane (.dk-pane); what is inside it is the talent pool's own. */
+
+/* The head (the person centred on their tint) is the desk's pane head (.dk-pane-head), the Applicants file's too. */
+
+.emp .tp-pane-who {
+    min-width: 0;
+}
+
+.emp .tp-pane-name {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+/* Enter on a row puts focus on the name (it is not a control): a ring the keyboard can see, none for a pointer. */
+.emp .tp-pane-name:focus {
+    outline: none;
+}
+
+.emp .tp-pane-name:focus-visible {
+    outline: 3px solid var(--emp-focus);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+.emp .tp-pane-exp {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tok-ink, var(--emp-ink-soft));
+}
+
+.emp .tp-pane-headline {
+    margin: 2px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3d4757;
+    overflow-wrap: anywhere;
+}
+
+.emp .tp-pane-head .tp-signals {
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.emp .tp-pane-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px 20px 20px;
+}
+
+/* The unlock: a warm panel with the padlock, the cost and one key. */
+.emp .tp .tp-unlock {
+    padding: 16px;
+    border: 1px solid #f3d5b5;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fff8f0 0%, #fff2e3 100%);
+    box-shadow: none;
+}
+
+.emp .tp-unlock-head {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+}
+
+.emp .tp .tp-unlock .ek-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #4a3b2c;
+}
+
+.emp .tp .tp-unlock .ek-btn {
+    width: 100%;
+}
+
+.emp .tp-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.emp .tp-contact[data-tone='applied'] {
+    padding: 14px 16px;
+    border: 1px solid #a8e2c4;
+    border-radius: 20px;
+    background: #ecf9f2;
+}
+
+.emp .tp-applied {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.emp .tp-contact-actions {
+    display: grid;
+    gap: 8px;
+}
+
+.emp .tp-contact-actions > * {
+    width: 100%;
+}
+
+.emp .tp-opened {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 8px;
+    border: 1px solid #9fd6cf;
+    border-radius: 18px;
+    background: #e9f7f4;
+}
+
+.emp .tp-opened-art {
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 64px;
+}
+
+.emp .tp-opened-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.emp .tp-opened-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #8e1148;
+}
+
+.emp .tp-opened-text {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--emp-ink-soft);
+}
+
+.emp .tp-pane-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--emp-ink-soft);
+}
+
+.emp .tp-pane-note > svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+/* The employer's own words on a saved person: a lilac sheet, read only. */
+.emp .tp-saved {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px 4px;
+    border: 1px solid #ddd0f3;
+    border-radius: 18px;
+    background: #f7f2fd;
+}
+
+.emp .tp-saved-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #c4661c;
+}
+
+.emp .tp-saved-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #4a2b7a;
+    overflow-wrap: anywhere;
+}
+
+.emp .tp-saved-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.emp .tp-saved-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--emp-ink-soft);
+}
+
+.emp .tp-saved-text {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--emp-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.emp .tp-pane-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--tp-line);
+}
+
+.emp .tp-pane-fact {
+    min-width: 0;
+}
+
+.emp .tp-pane-fact[data-wide='true'] {
+    grid-column: 1 / -1;
+}
+
+.emp .tp-pane-fact dt {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--emp-ink-soft);
+}
+
+.emp .tp-pane-fact dd {
+    margin: 3px 0 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .tp-pane-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* In the pane the way to the full profile stays in view while the facts scroll under it. */
+@media (min-width: 1100px) {
+    .emp .tp-pane .tp-pane-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        margin: 0 -20px -20px;
+        padding: 18px 20px 14px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0, #ffffff 16px);
+    }
+}
+
+.emp .tp-pane-hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--emp-ink-soft);
+    text-align: center;
+}
+
+/* No one chosen yet: the desk's empty state, a little tighter in the pane. */
+.emp .dk-empty.tp-pane-empty {
+    padding: 40px 28px;
+}
+
+.emp .tp-pane-notice .ek-notice {
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.emp .tp-pane-notice .ek-notice-action {
+    grid-column: 2;
+}
+
+/* ── The list's states ─────────────────────────────────────────────── */
+
+.emp .tp-outcome[data-tone='error'] .ek-notice {
+    width: 100%;
+    max-width: 560px;
+    text-align: left;
+}
+
+/* Loading: rows in the rows' own shape, with a sheen that passes over them. */
+.emp .tp-skeleton {
+    padding: 10px 14px;
+}
+
+.emp .tp-bone-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 112px;
+    align-items: start;
+    gap: 14px;
+    padding: 14px 6px;
+}
+
+.emp .tp-bone-row + .tp-bone-row {
+    border-top: 1px solid var(--tp-line);
+}
+
+.emp .tp-bone-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-top: 2px;
+}
+
+.emp .tp-bones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* The bones are the desk's (.dk-bone); a row's chips line is the talent pool's own. */
+.emp .tp .dk-bone[data-shape='chips'] { height: 22px; }
+
+/* ── The bulk bar ──────────────────────────────────────────────────── */
+
+/* The bar is the desk's (DeskBulkBar, .dk-bulk), shared with Applicants. */
+
+/* ── The sheets (All filters, licensed states) and the bulk question ─ */
+
+.emp.tp-sheet {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(620px, 100%);
+    padding: 0;
+    overflow: auto;
+    border-radius: 26px;
+}
+
+.emp.tp-sheet .tp-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--tp-line);
+    background: linear-gradient(180deg, #f2faf7 0%, #ffffff 100%);
+}
+
+.emp.tp-sheet .tp-sheet-body {
+    padding: 18px 20px;
+}
+
+.emp.tp-sheet .tp-sheet-foot {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 20px 14px;
+    border-top: 1px solid var(--tp-line);
+    background: #ffffff;
+}
+
+.emp.tp-sheet .tp-sheet-selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 14px;
+}
+
+.emp.tp-sheet .tp-state-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1.5px solid var(--emp-control-line);
+    border-radius: 14px;
+    background: var(--emp-teal-tint);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--emp-teal-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.emp.tp-sheet .tp-state-field:focus-visible {
+    outline: 3px solid var(--emp-focus);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+
+.emp.tp-sheet .tp-sheet-count {
+    font-weight: 600;
+    color: var(--emp-teal-text);
+}
+
+.emp.tp-sheet .tp-state-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 6px;
+}
+
+.emp.tp-sheet .tp-state-chip {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 6px;
+}
+
+@media (max-width: 639px) {
+    .emp.tp-sheet {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: none;
+        border-radius: 26px 26px 0 0;
+    }
+
+    .emp.tp-sheet .tp-sheet-foot {
+        padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+    .emp .tp-console { animation: tp-rise 640ms var(--tp-ease) 260ms both; }
+    .emp .tp-search { animation: tp-rise 640ms var(--tp-ease) 320ms both; }
+    .emp .tp-quick > * { animation: tp-pop 480ms var(--tp-spring) both; animation-delay: calc(380ms + var(--n, 0) * 40ms); }
+    .emp .tp-quick > :nth-child(2) { --n: 1; }
+    .emp .tp-quick > :nth-child(3) { --n: 2; }
+    .emp .tp-quick > :nth-child(4) { --n: 3; }
+    .emp .tp-quick > :nth-child(5) { --n: 4; }
+    .emp .tp-quick > :nth-child(6) { --n: 5; }
+
+
+    /* Rows rise in, staggered, once per answer. */
+    .emp .tp-rows[data-enter='true'] > .tp-row {
+        animation: tp-row-in 520ms var(--tp-ease) both;
+        animation-delay: calc(var(--i, 0) * 45ms);
+    }
+
+    /* The pane crossfades to a newly chosen person (it is keyed by the person). */
+    .emp .tp-pane-inner { animation: tp-pane-in 280ms var(--tp-ease) both; }
+
+    /* The unlock: the key in the open padlock pops, the rows slide in (the padlock's shake is the desk's). */
+    .emp .tp-contact[data-arrive='true'] .tp-opened-art { animation: tp-art-in 720ms var(--tp-spring) both; }
+    .emp .tp-contact[data-arrive='true'] > *,
+    .emp .tp-contact[data-arrive='true'] .tp-contact-actions > * { animation: tp-row-in 460ms var(--tp-ease) both; }
+    .emp .tp-contact[data-arrive='true'] .tp-contact-actions > :nth-child(1) { animation-delay: 180ms; }
+    .emp .tp-contact[data-arrive='true'] .tp-contact-actions > :nth-child(2) { animation-delay: 250ms; }
+    .emp .tp-contact[data-arrive='true'] .tp-contact-actions > :nth-child(3) { animation-delay: 320ms; }
+    .emp .tp-contact[data-arrive='true'] .tp-contact-actions > :nth-child(4) { animation-delay: 390ms; }
+    .emp .tp-pane-fact[data-arrive='true'] { animation: tp-row-in 460ms var(--tp-ease) 420ms both; }
+    .emp .tp-badge[data-pop='true'] { animation: tp-pop 520ms var(--tp-spring) both; }
+
+    /* A saved bookmark pops (only on the press: SaveMark remounts the glyph). */
+    .emp .tp-save-glyph[data-pop='true'] { animation: tp-save-pop 460ms var(--tp-spring) both; }
+
+    /* The bulk bar and the sheets slide in. */
+    .emp.tp-sheet { animation: tp-card-in 300ms var(--tp-ease) both; }
+    .emp .tp-matches,
+    .emp .tp-notices > * { animation: tp-rise 420ms var(--tp-ease) both; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+    .emp.tp-sheet { animation: tp-sheet-up 380ms var(--tp-ease) both; }
+}
+
+@keyframes tp-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes tp-pop { from { opacity: 0; transform: scale(0.82); } }
+@keyframes tp-art-in { from { opacity: 0; transform: translateY(10px) scale(0.7) rotate(-8deg); } }
+@keyframes tp-row-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tp-pane-in { from { opacity: 0; transform: translateX(10px); } }
+@keyframes tp-save-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.4); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}
+@keyframes tp-card-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@keyframes tp-sheet-up { from { transform: translateY(100%); } }
+
+/* Under reduced motion nothing moves and everything shows at rest. */
+@media (prefers-reduced-motion: reduce) {
+    .emp .tp *,
+    .emp .tp *::before,
+    .emp .tp *::after,
+    .emp.tp-sheet {
+        animation: none !important;
+        transition: none !important;
+    }
+}

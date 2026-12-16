@@ -1,0 +1,755 @@
+/*
+ * The employer UI kit, second sheet: the parts built from the first one's
+ * tokens, type, surfaces and controls. Bars, the empty, loading and notice
+ * states, fields, next steps, checklist rows, details and tabs.
+ *
+ * The rules of employer.css hold here too (read its first comment): every
+ * rule starts at .emp and names an ek- part, no rule holds a colour, and
+ * !important appears only where the site's unlayered globals.css has to be
+ * beaten (fields). Hover, press, disabled and focus live in employer.css,
+ * with the reduced-motion block. EmpZone loads both sheets.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Bars: progress and usage ──────────────────────────────────────── */
+
+/* A track that clips its fill. The fill's place comes from --ek-p (0 to 1),
+   which the part sets on it. */
+.emp .ek-bar {
+    position: relative;
+    flex: 1 1 140px;
+    min-width: 0;
+    height: 10px;
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-track);
+    overflow: hidden;
+}
+
+.emp .ek-bar-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--emp-action);
+    transform: translateX(calc((var(--ek-p, 0) - 1) * 100%));
+    transition: transform var(--emp-dur) var(--emp-ease);
+}
+
+.emp .ek-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+}
+
+.emp .ek-progress-text {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--emp-ink-soft);
+}
+
+.emp .ek-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.emp .ek-usage-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--emp-ink-soft);
+}
+
+/* The count stays on one line: "25 of 25" never breaks in the middle. */
+.emp .ek-usage-text .ek-num {
+    font-weight: 700;
+    color: var(--emp-ink);
+    white-space: nowrap;
+}
+
+.emp .ek-usage .ek-bar {
+    flex: none;
+}
+
+/* Used up: the words say so, and the fill changes with them. */
+.emp .ek-usage[data-state='full'] .ek-bar-fill {
+    background: var(--emp-amber-text);
+}
+
+/* ── Empty state ───────────────────────────────────────────────────── */
+
+.emp .ek-empty {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--emp-teal-line);
+    border-radius: var(--emp-radius-panel);
+    background: var(--emp-teal-tint);
+    text-align: center;
+    color: var(--emp-ink);
+}
+
+.emp .ek-empty-picture {
+    max-width: 160px;
+    margin-bottom: var(--space-2);
+}
+
+.emp .ek-empty-picture > * {
+    max-width: 100%;
+    height: auto;
+}
+
+/* One sentence, at most 46 characters a line. */
+.emp .ek-empty-text {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--emp-ink-soft);
+    text-wrap: pretty;
+}
+
+.emp .ek-empty-action {
+    margin-top: var(--space-3);
+}
+
+/* ── Skeleton ──────────────────────────────────────────────────────── */
+
+/* Still shapes: nothing in the zone loops. */
+.emp .ek-skeleton {
+    min-width: 0;
+}
+
+.emp .ek-skeleton-shapes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--emp-gap-row);
+}
+
+.emp .ek-bone {
+    display: block;
+    max-width: 100%;
+    min-height: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--emp-track);
+}
+
+.emp .ek-bone[data-shape='line'] {
+    height: 14px;
+    border-radius: var(--emp-radius-pill);
+}
+
+.emp .ek-bone[data-shape='circle'] {
+    flex: none;
+    border-radius: 50%;
+}
+
+.emp .ek-bone[data-shape='pill'] {
+    border-radius: var(--emp-radius-pill);
+}
+
+.emp .ek-bone-row {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--emp-line);
+    border-radius: var(--emp-radius-panel);
+    background: var(--emp-card);
+}
+
+.emp .ek-bone-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+/* ── Notice ────────────────────────────────────────────────────────── */
+
+/* The icon, the words, then the action under them; in a row from 640px. */
+.emp .ek-notice {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--emp-teal-line);
+    border-radius: var(--emp-radius-panel);
+    background: var(--emp-teal-tint);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--emp-ink);
+}
+
+.emp .ek-notice[data-tone='warning'] {
+    border-color: var(--emp-amber-line);
+    background: var(--emp-amber-tint);
+}
+
+.emp .ek-notice[data-tone='error'] {
+    border-color: var(--emp-red-line);
+    background: var(--emp-red-tint);
+}
+
+.emp .ek-notice-icon {
+    display: inline-flex;
+    flex: none;
+    margin-top: 2px;
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-notice[data-tone='warning'] .ek-notice-icon {
+    color: var(--emp-amber-text);
+}
+
+.emp .ek-notice[data-tone='error'] .ek-notice-icon {
+    color: var(--emp-red-text);
+}
+
+.emp .ek-notice-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.emp .ek-notice-title {
+    margin: 0;
+    font-weight: 700;
+    color: var(--emp-ink);
+}
+
+.emp .ek-notice-text {
+    margin: 0;
+    color: var(--emp-ink-soft);
+}
+
+.emp .ek-notice-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-column: 2;
+}
+
+@media (min-width: 640px) {
+    .emp .ek-notice {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .emp .ek-notice-action {
+        grid-column: 3;
+        align-self: center;
+    }
+}
+
+/* ── Fields ────────────────────────────────────────────────────────── */
+
+.emp .ek-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.emp .ek-optional {
+    font-weight: 400;
+    color: var(--emp-ink-faint);
+}
+
+.emp .ek-hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--emp-ink-faint);
+}
+
+.emp .ek-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--emp-red-text);
+}
+
+.emp .ek-error > svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+/*
+ * A text field, a text area or a select. Text is 16px, so a phone does not
+ * zoom in when the field takes focus.
+ *
+ * The edge is --ek-edge wide and the padding gives that width back, so the
+ * words inside stay where they are when the edge thickens on focus. The
+ * site's globals.css styles every input unlayered (border, radius, ground,
+ * shadow, transition); !important is what lets a kit field look like one.
+ */
+.emp .ek-input {
+    --ek-edge: 1px;
+    --ek-pad-x: 16px;
+    --ek-pad-end: var(--ek-pad-x);
+    --ek-pad-y: 2px;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: calc(var(--ek-pad-y) - var(--ek-edge)) calc(var(--ek-pad-end) - var(--ek-edge)) calc(var(--ek-pad-y) - var(--ek-edge)) calc(var(--ek-pad-x) - var(--ek-edge));
+    border: var(--ek-edge) solid var(--emp-field-line) !important;
+    border-radius: var(--emp-radius-control) !important;
+    background: var(--emp-card) !important;
+    box-shadow: none !important;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--emp-ink) !important;
+    transition: border-color var(--emp-dur-fast) var(--emp-ease) !important;
+}
+
+.emp textarea.ek-input {
+    --ek-pad-y: 13px;
+    min-height: 120px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.emp .ek-input::placeholder {
+    color: var(--emp-ink-faint) !important;
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .emp .ek-input:hover {
+        border-color: var(--emp-ink-soft) !important;
+    }
+}
+
+/* Focus: the field's own edge turns teal and thickens inward. No ring
+   around a field while typing. */
+.emp .ek-input:focus,
+.emp .ek-input:focus-visible {
+    --ek-edge: 2px;
+    border-color: var(--emp-action) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.emp .ek-input[aria-invalid='true'] {
+    border-color: var(--emp-red-text) !important;
+    background: var(--emp-red-tint) !important;
+}
+
+/* A field marked invalid shows focus too: the teal edge every field takes,
+   over the invalid ground, while the message under it says what is wrong. */
+.emp .ek-input[aria-invalid='true']:focus,
+.emp .ek-input[aria-invalid='true']:focus-visible {
+    border-color: var(--emp-action) !important;
+}
+
+.emp .ek-select {
+    position: relative;
+    display: block;
+}
+
+.emp .ek-select > .ek-input {
+    --ek-pad-end: 44px;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.emp .ek-select-icon {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    color: var(--emp-ink-soft);
+    pointer-events: none;
+}
+
+.emp .ek-check-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* The whole row is the label, and the target. */
+.emp .ek-check {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-3);
+    min-height: 44px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--emp-ink);
+    cursor: pointer;
+}
+
+.emp .ek-check-input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--emp-action);
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.emp .ek-check-label {
+    min-width: 0;
+}
+
+.emp .ek-check-field > .ek-hint {
+    padding-left: calc(20px + var(--space-3));
+}
+
+/* ── Next steps ────────────────────────────────────────────────────── */
+
+.emp .ek-next {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+/* The heading, and across from it the progress the steps belong to. */
+.emp .ek-next-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.emp .ek-next-aside {
+    flex: 0 1 280px;
+    min-width: 0;
+}
+
+.emp .ek-next-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--emp-gap-row);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A number, the words, then the action under them; in a row from 768px. */
+.emp .ek-next-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3) var(--space-4);
+}
+
+.emp .ek-next-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.emp .ek-next-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-column: 2;
+    gap: var(--space-3);
+}
+
+.emp .ek-next-done {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-weight: 600;
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-tile {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--emp-teal-line);
+    border-radius: var(--emp-radius-tile);
+    background: var(--emp-teal-tint);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--emp-teal-text);
+}
+
+/* On a phone the action takes the card's full width, under the number too. */
+@media (max-width: 479px) {
+    .emp .ek-next-action {
+        grid-column: 1 / -1;
+    }
+
+    .emp .ek-next-action > .ek-btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media (min-width: 768px) {
+    .emp .ek-next-step {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .emp .ek-next-action {
+        grid-column: 3;
+        justify-content: flex-end;
+    }
+}
+
+/* ── Step rows ─────────────────────────────────────────────────────── */
+
+.emp .ek-steps {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .ek-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) 0;
+}
+
+.emp .ek-step + .ek-step {
+    border-top: 1px solid var(--emp-line);
+}
+
+/* The mark holds an icon: an open ring to do, a check when done. */
+.emp .ek-step-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--emp-line-strong);
+    border-radius: 50%;
+    background: var(--emp-card);
+    color: var(--emp-ink-faint);
+}
+
+.emp .ek-step[data-state='done'] .ek-step-mark {
+    border-color: var(--emp-teal-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.emp .ek-step-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .ek-step-trailing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-column: 2;
+    gap: var(--space-2) var(--space-3);
+}
+
+/* A done row's action is plain words: they start where the row's words do. */
+.emp .ek-step-trailing > .ek-btn[data-variant='ghost'] {
+    justify-content: flex-start;
+    text-align: start;
+}
+
+@media (max-width: 639px) {
+    .emp .ek-step-trailing > .ek-btn[data-variant='ghost'] {
+        margin-inline-start: calc(-1 * var(--space-3));
+    }
+}
+
+@media (min-width: 640px) {
+    .emp .ek-step {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .emp .ek-step-trailing {
+        grid-column: 3;
+        justify-content: flex-end;
+    }
+}
+
+/* ── Details: something that opens ─────────────────────────────────── */
+
+.emp .ek-details {
+    min-width: 0;
+}
+
+/* The summary is the thing to press: a full row, 44px tall. */
+.emp .ek-details-summary {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--emp-ink);
+    cursor: pointer;
+    list-style: none;
+}
+
+.emp .ek-details-summary::-webkit-details-marker {
+    display: none;
+}
+
+.emp .ek-details-icon {
+    flex: none;
+    color: var(--emp-ink-soft);
+    transition: transform var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .ek-details[open] > .ek-details-summary .ek-details-icon {
+    transform: rotate(180deg);
+}
+
+.emp .ek-details-body {
+    padding-top: var(--space-2);
+}
+
+/* ── Tabs ──────────────────────────────────────────────────────────── */
+
+.emp .ek-tabs {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* The tab list and any link beside it. Tabs wrap; none hides off screen. */
+.emp .ek-tabs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    border-bottom: 1px solid var(--emp-line);
+}
+
+.emp .ek-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.emp .ek-tab,
+.emp .ek-tab-link {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) 14px;
+    border: 0;
+    border-radius: var(--emp-radius-tile);
+    background: transparent;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--emp-ink-soft);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        color var(--emp-dur) var(--emp-ease);
+}
+
+/* The chosen tab: its colour, and an underline under its label. */
+.emp .ek-tab[aria-selected='true'] {
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-tab[aria-selected='true'] .ek-tab-label {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+}
+
+/* A tab link for the page on screen wears the chosen tab's look: its colour
+   and an underline under its words. An underline of the text, never a border
+   on one side. */
+.emp .ek-tab-link[aria-current='page'] {
+    color: var(--emp-teal-text);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+}
+
+.emp .ek-tab-count {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 6px;
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-neutral-tint);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--emp-ink-soft);
+}
+
+.emp .ek-tabpanel {
+    min-width: 0;
+    border-radius: var(--radius-sm);
+}
+
+/* When the system takes the colours over, a bar keeps an edge and a fill. */
+@media (forced-colors: active) {
+    .emp .ek-bar {
+        border: 1px solid CanvasText;
+    }
+
+    .emp .ek-bar-fill {
+        background: Highlight;
+    }
+}
+
+} /* @layer components */

@@ -324,6 +324,49 @@ export default function Footer({ categoryColumns }: FooterProps = {}) {
   ];
   const AUTH_ROUTES = ['/login', '/signup', '/forgot-password', '/reset-password', '/employer/login', '/employer/signup'];
   if (AUTH_ROUTES.some(r => pathname?.startsWith(r))) return null;
+
+  // Slim workspace footer inside the signed-in Employer Desk and Messages app
+  const IS_WORKSPACE_ROUTE = Boolean(pathname?.startsWith('/employer') || pathname?.startsWith('/messages'));
+  if (IS_WORKSPACE_ROUTE) {
+    return (
+      <footer
+        className="site-footer"
+        aria-label="Employer workspace footer"
+        style={{
+          backgroundColor: '#3A1626',
+          color: '#E7CFD9',
+          padding: '18px clamp(16px, 4vw, 40px)',
+          paddingBottom: 'calc(18px + var(--bottom-nav-h, 0px))',
+          borderTop: '1px solid rgba(246, 201, 218, 0.16)',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '1200px',
+            margin: '0 auto',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px 20px',
+            fontSize: '13px',
+          }}
+        >
+          <span style={{ fontWeight: 600, color: '#FFF8F2' }}>
+            {brand.name} · Employer Desk
+          </span>
+          <nav aria-label="Workspace links" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
+            <Link href="/employer/dashboard" style={{ color: '#E7CFD9', textDecoration: 'none' }}>Dashboard</Link>
+            <Link href="/pricing" style={{ color: '#E7CFD9', textDecoration: 'none' }}>Pricing</Link>
+            <Link href="/for-employers" style={{ color: '#E7CFD9', textDecoration: 'none' }}>For Employers</Link>
+            <Link href="/contact" style={{ color: '#E7CFD9', textDecoration: 'none' }}>Support</Link>
+            <Link href="/privacy" style={{ color: '#E7CFD9', textDecoration: 'none' }}>Privacy</Link>
+            <Link href="/terms" style={{ color: '#E7CFD9', textDecoration: 'none' }}>Terms</Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
   const moreBoards = sisterBoards();
 
   return (

@@ -1,0 +1,744 @@
+/*
+ * The employer UI kit's stylesheet (unit K1), first sheet: the tokens, the
+ * type scale, the page, cards and panels, buttons, links, pills and chips,
+ * and the states every control shares (hover, press, disabled, focus,
+ * reduced motion). The parts built from these are in employer-parts.css.
+ * EmpZone loads both. Read README.md beside them before you add to either.
+ *
+ * Scope. Everything is scoped under .emp, the class EmpZone puts on its
+ * element, and every part's class starts with ek-, so nothing here reaches a
+ * page outside the zone or an older class inside it (the older screens use
+ * emp-job-card, emp-tab-btn and the like; none starts with ek-). The zone's
+ * own rule sets tokens only: wrapping a page in the zone changes nothing
+ * until the page uses a part.
+ *
+ * Look. The site's own: paper ground, white clay cards, teal actions, Lora
+ * headings, Inter text, soft depth. The rules are Board Prep's: one token
+ * set, one type scale, a state as tint plus full border plus icon plus word,
+ * 44px targets, a visible focus outline, motion that stops when asked to.
+ *
+ * Cascade. Both sheets sit in Tailwind's "components" layer, so a utility on
+ * the same element still wins. The site's globals.css is unlayered and
+ * styles every input and every :focus-visible; a layered !important is what
+ * beats an unlayered rule, and that is the only reason !important appears
+ * (fields, the focus outline, a card inside a card, reduced motion). No rule
+ * depends on which sheet loads first: a state always outweighs the rule it
+ * changes.
+ *
+ * Tokens are declared once, in the first rule here. No other rule, in either
+ * sheet, holds a colour. tests/regressions/employer-ui-kit-static.test.ts
+ * holds both sheets to all of this, and tests/lib/employer-ui-contrast.test.ts
+ * measures every pair.
+ */
+
+@layer theme, base, components, utilities;
+
+/* A part's own shadow, read by the focus rule so a focused button keeps its
+   depth. Not inherited: a link inside a row of buttons never picks one up. */
+@property --ek-shadow {
+    syntax: '*';
+    inherits: false;
+}
+
+@layer components {
+
+/* ── Tokens ────────────────────────────────────────────────────────── */
+
+.emp {
+    /* Ground, surfaces and ink: the site's own tokens (app/globals.css). */
+    --emp-ground: var(--be-cream, #fff8f2);
+    --emp-card: #ffffff;
+    --emp-ink: #3a1626;
+    --emp-ink-soft: #5a3345;
+    --emp-ink-faint: #74495d;
+    --emp-ink-rgb: 58, 22, 38;
+
+    /* Teal: the action fill under white text, teal text, the focus outline,
+       and the outline of a secondary control. */
+    --emp-action: #b8185f;
+    --emp-action-hover: #9c134f;
+    --emp-on-action: #ffffff;
+    --emp-teal-text: #9c134f;
+    --emp-focus: #7e0f40;
+    --emp-control-line: #b8185f;
+
+    /* Panels: a tint, a full 1px line and a text colour each. */
+    --emp-teal-tint: #fdf0f5;
+    --emp-teal-line: rgba(184, 24, 95, 0.24);
+    /* The caution tone, "amber" by name: the clay apricot since 2026-12-16, as
+       the employer demo draws it, for no yellow tints (the owner's rule). */
+    --emp-amber-tint: #fff0e2;
+    --emp-amber-line: #f3c49b;
+    --emp-amber-text: #8a3a0c;
+    --emp-red-tint: #fef2f2;
+    --emp-red-line: #fecaca;
+    --emp-red-text: #b91c1c;
+    --emp-neutral-tint: var(--bg-secondary);
+    --emp-neutral-line: rgba(var(--emp-ink-rgb), 0.16);
+
+    /* Lines and fills drawn from the ink. A field's edge is the one line
+       that must read by itself: 3 to 1 on a card and on the page. */
+    --emp-line: rgba(var(--emp-ink-rgb), 0.1);
+    --emp-line-strong: rgba(var(--emp-ink-rgb), 0.3);
+    --emp-field-line: rgba(var(--emp-ink-rgb), 0.6);
+    --emp-track: rgba(var(--emp-ink-rgb), 0.1);
+    --emp-hover: rgba(var(--emp-ink-rgb), 0.06);
+
+    /* Type: Lora for headings, Inter for everything else. */
+    --emp-font-heading: var(--font-lora, 'Lora'), var(--font-heading);
+    --emp-font-text: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+    /* Shape. A card's own radius comes with the white clay card. */
+    --emp-radius-panel: var(--radius-lg);
+    --emp-radius-control: 14px;
+    --emp-radius-tile: var(--radius-md);
+    --emp-radius-pill: var(--radius-pill);
+
+    /* Rhythm */
+    --emp-page-width: 1120px;
+    --emp-page-narrow: 720px;
+    --emp-gutter: var(--space-4);
+    --emp-gap-section: var(--space-6);
+    --emp-gap-row: var(--space-3);
+    --emp-pad-card: var(--space-5);
+
+    /* Depth: soft, and tucked under the part. */
+    --emp-shadow-control: 0 10px 18px -12px rgba(var(--emp-ink-rgb), 0.45), 0 1px 2px rgba(var(--emp-ink-rgb), 0.1);
+    --emp-shadow-quiet: 0 8px 16px -12px rgba(var(--emp-ink-rgb), 0.3), 0 1px 2px rgba(var(--emp-ink-rgb), 0.06);
+
+    /* Motion: two durations, one easing. */
+    --emp-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --emp-dur-fast: 140ms;
+    --emp-dur: 240ms;
+}
+
+@media (min-width: 768px) {
+    .emp {
+        --emp-gutter: var(--space-5);
+    }
+}
+
+@media (max-width: 639px) {
+    .emp {
+        --emp-pad-card: var(--space-4);
+    }
+}
+
+/* ── Type ──────────────────────────────────────────────────────────── */
+
+.emp .ek-h1 {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(26px, 2vw + 18px, 34px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--emp-ink);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+/* One step larger, for a moment the screen is about ("Your post is live."). */
+.emp .ek-h1[data-size='display'] {
+    font-size: clamp(30px, 3vw + 18px, 44px);
+    line-height: 1.1;
+}
+
+.emp .ek-h2 {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--emp-ink);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.emp .ek-title {
+    margin: 0;
+    font-family: var(--emp-font-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .ek-body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.emp .ek-small {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.emp .ek-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-ink);
+}
+
+.emp .ek-eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--emp-ink-soft);
+}
+
+.emp .ek-lede {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--emp-ink-soft);
+    text-wrap: pretty;
+}
+
+.emp .ek-muted {
+    color: var(--emp-ink-soft);
+}
+
+/* The faintest ink the kit has. Nothing lighter carries words. */
+.emp .ek-faint {
+    color: var(--emp-ink-faint);
+}
+
+.emp .ek-num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+}
+
+/* For a screen reader only. */
+.emp .ek-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Page, header, section ─────────────────────────────────────────── */
+
+.emp .ek-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--emp-gap-section);
+    width: 100%;
+    max-width: calc(var(--emp-page-width) + 2 * var(--emp-gutter));
+    margin-inline: auto;
+    padding: var(--emp-gutter) var(--emp-gutter) var(--space-7);
+    font-family: var(--emp-font-text);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--emp-ink);
+}
+
+.emp .ek-page[data-width='narrow'] {
+    max-width: calc(var(--emp-page-narrow) + 2 * var(--emp-gutter));
+}
+
+.emp .ek-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.emp .ek-page-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-5);
+}
+
+.emp .ek-page-header-text {
+    display: flex;
+    flex: 1 1 280px;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+/* The mark of the state a screen is about sits over its headline. */
+.emp .ek-page-header-mark {
+    display: flex;
+    margin-bottom: var(--space-1);
+}
+
+.emp .ek-back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+    text-decoration: none;
+    transition: color var(--emp-dur) var(--emp-ease);
+}
+
+.emp .ek-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.emp .ek-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.emp .ek-section-head-text {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+/* Rows 12px apart, and a grid of cards that falls to one column by itself. */
+.emp .ek-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--emp-gap-row);
+    min-width: 0;
+}
+
+.emp .ek-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+/* ── Card and panel ────────────────────────────────────────────────── */
+
+/* The fill, edge, radius and shadow are the site's white clay card
+   (components/ui/white-clay.ts). The second selector is a card that is a
+   zone itself: a dialog's card, which opens outside the page. */
+.emp .ek-card,
+.emp.ek-card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--emp-pad-card);
+    font-family: var(--emp-font-text);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--emp-ink);
+}
+
+.emp .ek-card[data-pad='sm'],
+.emp.ek-card[data-pad='sm'] {
+    padding: var(--space-4);
+}
+
+.emp .ek-card[data-pad='none'],
+.emp.ek-card[data-pad='none'] {
+    padding: 0;
+}
+
+/* One level of card only: a card inside a card lies flat. Use a panel. */
+.emp .ek-card .ek-card,
+.emp.ek-card .ek-card {
+    box-shadow: none !important;
+}
+
+.emp .ek-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+}
+
+.emp .ek-card-head-text {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.emp .ek-card-head-trailing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* A tinted block with a full border. Never a stripe on one side. */
+.emp .ek-panel {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: var(--emp-radius-panel);
+    background: var(--emp-neutral-tint);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--emp-ink);
+}
+
+.emp .ek-panel[data-tone='teal'] {
+    border-color: var(--emp-teal-line);
+    background: var(--emp-teal-tint);
+}
+
+.emp .ek-panel[data-tone='amber'] {
+    border-color: var(--emp-amber-line);
+    background: var(--emp-amber-tint);
+}
+
+.emp .ek-panel[data-tone='red'] {
+    border-color: var(--emp-red-line);
+    background: var(--emp-red-tint);
+}
+
+/* ── Buttons and links ─────────────────────────────────────────────── */
+
+/* The base look is the primary one: solid teal, white label. One per view.
+   A label may wrap, so a long one never pushes past a card on a phone. */
+.emp .ek-btn {
+    --ek-shadow: var(--emp-shadow-control);
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    max-width: 100%;
+    padding: 10px 20px;
+    border: 1.5px solid transparent;
+    border-radius: var(--emp-radius-control);
+    background: var(--emp-action);
+    box-shadow: var(--ek-shadow);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    color: var(--emp-on-action);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease),
+        transform var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .ek-btn[data-variant='secondary'] {
+    --ek-shadow: var(--emp-shadow-quiet);
+    border-color: var(--emp-control-line);
+    background: var(--emp-card);
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-btn[data-variant='danger'] {
+    --ek-shadow: none;
+    border-color: var(--emp-red-line);
+    background: var(--emp-red-tint);
+    color: var(--emp-red-text);
+}
+
+.emp .ek-btn[data-size='sm'] {
+    min-height: 44px;
+    padding-block: var(--space-2);
+    padding-inline: var(--space-4);
+}
+
+/* Words only. After the size rule, so a small ghost keeps its narrow sides. */
+.emp .ek-btn[data-variant='ghost'] {
+    --ek-shadow: none;
+    padding-inline: var(--space-3);
+    background: transparent;
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-btn[data-block] {
+    display: flex;
+    width: 100%;
+}
+
+.emp .ek-btn-icon,
+.emp .ek-pill-icon {
+    display: inline-flex;
+    flex: none;
+}
+
+.emp .ek-icon-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--emp-radius-tile);
+    background: transparent;
+    color: var(--emp-ink-soft);
+    cursor: pointer;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        color var(--emp-dur) var(--emp-ease);
+}
+
+/* A text link is underlined: colour is never the only sign. */
+.emp .ek-link {
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--emp-teal-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.emp .ek-link[data-standalone] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+}
+
+.emp .ek-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.emp .ek-actions[data-align='end'] {
+    justify-content: flex-end;
+}
+
+/* On a phone a stacked row takes the full width, one button to a row. */
+@media (max-width: 479px) {
+    .emp .ek-actions[data-stack] {
+        width: 100%;
+    }
+
+    .emp .ek-actions[data-stack] > .ek-btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* ── Pills and chips ───────────────────────────────────────────────── */
+
+/* A state: a tint, a full border, an icon and a word. Not a control. */
+.emp .ek-pill {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 3px 10px;
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-neutral-tint);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--emp-ink-soft);
+}
+
+.emp .ek-pill[data-tone='teal'] {
+    border-color: var(--emp-teal-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-pill[data-tone='amber'] {
+    border-color: var(--emp-amber-line);
+    background: var(--emp-amber-tint);
+    color: var(--emp-amber-text);
+}
+
+.emp .ek-pill[data-tone='red'] {
+    border-color: var(--emp-red-line);
+    background: var(--emp-red-tint);
+    color: var(--emp-red-text);
+}
+
+/* The mark of a state a whole screen is about: a round tile with an icon.
+   A tint and a full border; the headline beside it is its word. */
+.emp .ek-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: 50%;
+    background: var(--emp-neutral-tint);
+    color: var(--emp-ink-soft);
+}
+
+.emp .ek-mark[data-tone='teal'] {
+    border-color: var(--emp-teal-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+.emp .ek-mark[data-tone='amber'] {
+    border-color: var(--emp-amber-line);
+    background: var(--emp-amber-tint);
+    color: var(--emp-amber-text);
+}
+
+.emp .ek-mark[data-tone='red'] {
+    border-color: var(--emp-red-line);
+    background: var(--emp-red-tint);
+    color: var(--emp-red-text);
+}
+
+/* A filter that is on or off. On is a tint, a teal edge and a check mark. */
+.emp .ek-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: var(--space-2) 14px;
+    border: 1.5px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-card);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--emp-ink-soft);
+    cursor: pointer;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease),
+        color var(--emp-dur) var(--emp-ease);
+}
+
+.emp .ek-chip[aria-pressed='true'] {
+    border-color: var(--emp-control-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+/* ── States shared by controls ─────────────────────────────────────── */
+
+@media (hover: hover) {
+    .emp .ek-btn:hover:not(:disabled) {
+        background: var(--emp-action-hover);
+    }
+
+    .emp .ek-btn[data-variant='secondary']:hover:not(:disabled),
+    .emp .ek-btn[data-variant='ghost']:hover:not(:disabled) {
+        background: var(--emp-teal-tint);
+    }
+
+    .emp .ek-btn[data-variant='danger']:hover:not(:disabled) {
+        border-color: var(--emp-red-text);
+        background: var(--emp-red-tint);
+    }
+
+    .emp .ek-icon-btn:hover:not(:disabled),
+    .emp .ek-tab[aria-selected='false']:hover:not(:disabled),
+    .emp .ek-tab-link:not([aria-current='page']):hover {
+        background: var(--emp-hover);
+        color: var(--emp-ink);
+    }
+
+    .emp .ek-chip:hover:not(:disabled) {
+        border-color: var(--emp-control-line);
+    }
+
+    .emp .ek-link:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    .emp .ek-back:hover {
+        color: var(--emp-teal-text);
+        text-decoration: underline;
+    }
+
+    .emp .ek-details-summary:hover {
+        color: var(--emp-teal-text);
+    }
+}
+
+/* A press sinks a button by 1px. */
+.emp .ek-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+/* Disabled keeps its size and reads at 60 percent. */
+.emp .ek-btn:disabled,
+.emp .ek-icon-btn:disabled,
+.emp .ek-chip:disabled,
+.emp .ek-tab:disabled,
+.emp .ek-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Busy: the label stays, and the pointer says to wait. */
+.emp .ek-btn[aria-busy='true'] {
+    cursor: progress;
+}
+
+/*
+ * Keyboard focus: a 3px outline, 3px off, on everything a keyboard reaches
+ * except a field, which changes its own edge. The site's globals.css draws a
+ * box-shadow ring on every :focus-visible, unlayered; here an outline takes
+ * its place and the shadow falls back to the part's own (--ek-shadow), so a
+ * button keeps its depth while it shows focus.
+ */
+.emp :is(.ek-btn, .ek-icon-btn, .ek-link, .ek-back, .ek-chip, .ek-tab, .ek-tab-link, .ek-tabpanel, .ek-check-input, .ek-details-summary):focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: 3px !important;
+    box-shadow: var(--ek-shadow, none) !important;
+}
+
+/* A heading the code moves focus to after a step or a result (tabindex -1)
+   is there for a screen reader, not chosen by the reader: it draws nothing. */
+.emp :is(.ek-h1, .ek-h2, .ek-title)[tabindex='-1']:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* One block stills everything in the zone for a reader who asks for it. */
+@media (prefers-reduced-motion: reduce) {
+    .emp *,
+    .emp *::before,
+    .emp *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+} /* @layer components */

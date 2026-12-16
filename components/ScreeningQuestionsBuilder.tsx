@@ -71,8 +71,8 @@ export default function ScreeningQuestionsBuilder() {
       type: preset.type,
       options: [],
       required: true,
-      knockout: preset.knockout || false,
-      knockoutAnswer: preset.knockoutAnswer || '',
+      knockout: false,
+      knockoutAnswer: '',
     };
     saveQuestions([...questions, newQ]);
   };

@@ -158,13 +158,13 @@ export default function LoginContent() {
     >
       <RoleSwitch role={role} onChange={switchRole} />
 
-      {/* Google: job seekers only */}
-      {role === 'seeker' && (
-        <>
-          <GoogleSignInButton mode="login" redirectTo={redirectTo} />
-          <OrDivider />
-        </>
-      )}
+      {/* Google sign-in — available for both job seekers and employers */}
+      <GoogleSignInButton
+        mode="login"
+        role={role}
+        redirectTo={redirectTo ?? (role === 'employer' ? '/employer/dashboard' : undefined)}
+      />
+      <OrDivider />
 
       <form onSubmit={handleSubmit} className="nb-form">
         {error && (

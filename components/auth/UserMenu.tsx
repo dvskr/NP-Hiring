@@ -4,7 +4,8 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Settings, LogOut, ChevronDown, Shield } from 'lucide-react'
+import { Settings, LogOut, ChevronDown, Shield, Briefcase } from 'lucide-react'
+import { PersonAvatar } from '@/components/avatars/PersonAvatar'
 
 interface UserMenuProps {
   user: {
@@ -78,27 +79,7 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
         }}
         className="um-trigger"
       >
-        {avatarUrl ? (
-          <Image
-            src={avatarUrl}
-            alt={displayName}
-            width={32}
-            height={32}
-            className="w-8 h-8 rounded-full object-cover"
-            // A one-hour signed link (lib/avatar-url.ts): not through the
-            // optimizer, whose cache would keep it for a year.
-            unoptimized
-          quality={90} />
-        ) : (
-          <div style={{
-            width: '32px', height: '32px', borderRadius: '50%',
-            background: '#B8185F',
-            color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '13px', fontWeight: 600,
-          }}>
-            {initials}
-          </div>
-        )}
+        <PersonAvatar seed={user.email} avatarUrl={avatarUrl} size="nav" />
         <span className="hidden md:block" style={{
           fontSize: '15px', fontWeight: 600,
           color: '#3A1626',
@@ -234,6 +215,18 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
                 >
                   <Shield style={{ width: '16px', height: '16px' }} />
                   Admin Panel
+                </Link>
+              )}
+
+              {user.role === 'employer' && (
+                <Link
+                  href="/jobs"
+                  onClick={() => setIsOpen(false)}
+                  className="um-menu-item"
+                  style={menuItemStyle}
+                >
+                  <Briefcase style={{ width: '16px', height: '16px' }} />
+                  View job board
                 </Link>
               )}
 

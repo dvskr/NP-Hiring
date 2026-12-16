@@ -1,0 +1,1639 @@
+/*
+ * The employer desk: the ONE set of shared parts every signed-in employer screen is built from (round of
+ * 2026-12-13, made one set in the consistency pass of 2026-12-14). Before that pass the same ideas lived in five
+ * places (the talent pool's originals, desk/, people/, account/ and messages/), each a little different. Now there
+ * is one of each, here, and every screen imports it:
+ *
+ *   the band and its head    .dk-stage, .dk-back, .dk-head (art, eyebrow, title, lede, keys)
+ *   the glass console         .dk-console, on the band, where figures stand
+ *   a ring that counts        .dk-ring (allowance gauge, count dial, steps ring), one size, one stroke
+ *   the person token          .dk-person, in the talent pool's seven clay tones (one person, one tone, everywhere)
+ *   the crowd                 .dk-tokens, discs with no names (a pool of people, never a person)
+ *   the ticket                .dk-ticket, where an offer or a balance is a fact
+ *   the page-level tab rail   .dk-rail, a white pill track on the band's lower edge
+ *   the sheet                 .dk-sheet, white: the product's own rows, its head centred
+ *   a head on paper           .dk-section-head
+ *   a note on the band        .dk-note, cream with its clay picture and one way on
+ *   an empty state on paper   .dk-empty, a clay picture, a title, a sentence, a next step
+ *   the quiet foot            .dk-foot
+ *   loading bones             .dk-bone
+ *   the padlock               .dk-lock
+ *   the dialog card           .dk-dialog, a white sheet with its clay picture, a centred question, the keys
+ *   the side pane             .dk-pane, the white pane that sticks beside a list from 1100px (talent pool, Applicants),
+ *                             and its head, .dk-pane-head: the person centred on their own tint
+ *   the bulk bar              .dk-bulk, a selection risen from the foot of the screen (talent pool, Applicants)
+ *
+ * A screen keeps its own object where it differs for a reason (the Applicants pipeline, the checklist route, the
+ * analytics charts, the dashboard's first-post route); its own sheet holds only that.
+ *
+ * Scope. Tokens sit on .emp (the employer zone) and on .dk (any wrapper outside it: the inbox a job seeker shares, a
+ * dialog in a portal). Parts are written `:is(.emp, .dk) .dk-<part>`, so nothing reaches a public page. Unlayered,
+ * so a rule here outweighs the kit's layered parts it restyles. Classes start dk-.
+ *
+ * Rules the owner set: one colour world per section. The employer's ground is MINT (the owner, 2026-12-14: "Mint,
+ * like the home hero"): the home page's sea room, #E5F6F1 to #CBEDE4, with its inks (#1A2E35 titles, #33504B body,
+ * #0F5F58 eyebrows and links, teal #0F766E for actions), copied here from components/home/home-world.css. The band
+ * runs edge to edge at every width, its content in a centred measure. Deep teal stays for actions and for at most one
+ * dark object on a screen (the post page's service tray, the bulk bar while people are picked). White only for the
+ * product's own surfaces, chips coloured by meaning, no accent bars or stripes (a tint or a full border), no dots or
+ * grain, every heading block centred. Only transform, opacity and clip-path animate (a ring's stroke may
+ * fade), and nothing moves under reduced motion (end of file).
+ */
+
+/* ── Tokens ────────────────────────────────────────────────────────── */
+
+.emp,
+.dk {
+    --dk-deep: #3a1626;
+    --dk-deep-top: #552139;
+    --dk-cream: #fff8f2;
+    --dk-cream-soft: #ebd4de;
+    --dk-mint: #f6b6cf;
+    --dk-mint-pale: #fce3ed;
+    --dk-mint-tint: #fdf0f5;
+    --dk-mint-line: #efb8ce;
+    --dk-apricot: #f6b47c;
+    --dk-apricot-pale: #ffd9b5;
+    --dk-apricot-tint: #fff5ea;
+    --dk-apricot-line: #f3d5b5;
+    --dk-on-apricot: #3f1f05;
+    --dk-glass: rgba(255, 255, 255, 0.06);
+    --dk-glass-hover: rgba(255, 255, 255, 0.1);
+    --dk-glass-line: rgba(255, 255, 255, 0.13);
+    --dk-track: rgba(255, 255, 255, 0.16);
+    --dk-paper-track: #e7dfd4;
+    --dk-teal: #b8185f;
+    --dk-teal-bright: #d42a76;
+    --dk-sheet: #ffffff;
+    --dk-ticket: #fff5e8;
+    --dk-ticket-ink: #3f1f05;
+    --dk-ticket-soft: #7a4a1e;
+    --dk-line: rgba(45, 55, 72, 0.1);
+    --dk-line-strong: rgba(45, 55, 72, 0.18);
+    --dk-hover: #faf7f3;
+    --dk-paper-deep: #ece4da;
+    --dk-ink: var(--emp-ink, var(--text-primary, #1f2937));
+    --dk-ink-soft: var(--emp-ink-soft, var(--text-secondary, #4b5563));
+    --dk-heading: var(--emp-font-heading, var(--font-lora), Georgia, serif);
+    --dk-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --dk-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* One measure for every band, head, sheet and note. */
+    --dk-pad: clamp(16px, 3.2vw, 40px);
+    --dk-radius: 28px;
+    --dk-sheet-radius: 26px;
+    --dk-sheet-shadow: 0 30px 50px -40px rgba(45, 55, 72, 0.5), 0 2px 8px rgba(45, 55, 72, 0.05);
+    --dk-inner-width: 1000px;
+    --dk-page-top: 16px;
+    /* The mint ground: the home hero's sea room (components/home/home-world.css, room 1), the same two values. */
+    --dk-ground: #fdeef4;
+    --dk-ground-deep: #f9d8e6;
+    --dk-band: linear-gradient(180deg, var(--dk-ground) 0%, var(--dk-ground-deep) 100%);
+    /* A ring's fills, by what it counts. On the mint band each holds 3 to 1 against the ground. */
+    --dk-ring-apricot: var(--dk-apricot);
+    --dk-ring-mint: var(--dk-mint);
+    --dk-ring-cream: var(--dk-cream);
+    --dk-token-edge: var(--dk-deep);
+    /* The band's content measure, and the measures of the grounds under it (wide screens, see the page block). */
+    --dk-band-measure: 1280px;
+    /* A side pane beside a list (the talent pool's preview, the Applicants file): one width on both screens. */
+    --dk-pane-width: 384px;
+}
+
+@media (min-width: 768px) {
+    .emp,
+    .dk {
+        --dk-page-top: 24px;
+    }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+    .emp,
+    .dk {
+        --dk-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 18.4%, 1.077 20.4%, 1.121 22.8%, 1.149 25.7%, 1.159 29.6%, 1.14 34.9%, 1.079 43%, 1.04 48.3%, 1.016 53.4%, 0.999 61.6%, 0.995 71.2%, 1);
+    }
+}
+
+/*
+ * The seven clay tones (search/workspace.ts tokenTone hashes a person's id to one), so one person wears one colour in
+ * the talent pool, the applicants list, the profile, the inbox, the composer and the invitations. A head tinted by
+ * its person (the pane's, the thread's) carries .dk-toned with the same data-tone. These rules set colours only, so
+ * they need no scope: a composer that opens in a portal reads them too.
+ */
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='0'] { --tok: #bfe9e1; --tok-ink: #0b4a44; --tok-tint: #e3f5f1; --tok-shade: rgba(11, 74, 68, 0.45); }
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='1'] { --tok: #ffd6b3; --tok-ink: #7a3c0b; --tok-tint: #fff0e2; --tok-shade: rgba(122, 60, 11, 0.4); }
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='2'] { --tok: #ddcdf6; --tok-ink: #4a2b7a; --tok-tint: #f2ebfc; --tok-shade: rgba(74, 43, 122, 0.4); }
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='3'] { --tok: #ffcabd; --tok-ink: #7d2a1b; --tok-tint: #ffede8; --tok-shade: rgba(125, 42, 27, 0.4); }
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='4'] { --tok: #c7e0f4; --tok-ink: #1c4a6c; --tok-tint: #e9f2fb; --tok-shade: rgba(28, 74, 108, 0.4); }
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='5'] { --tok: #c9efd5; --tok-ink: #1d5a34; --tok-tint: #e8f7ed; --tok-shade: rgba(29, 90, 52, 0.4); }
+/* The seventh is a warm sand, as the employer demo draws it, with the site's clay for its token: no yellow tints (2026-12-16). */
+:is(.dk-person, .dk-toned, .dk-token)[data-tone='6'] { --tok: #efe0d6; --tok-ink: #5a4632; --tok-tint: #f3ece2; --tok-shade: rgba(90, 70, 50, 0.4); }
+
+/* ── The page: the band right under the bar, the grounds under it in their own measures ─ */
+
+/*
+ * The band starts right under the site header's strip and runs edge to edge (below). Under it every employer screen
+ * uses one of two shared containers, so a wide screen looks composed rather than filled (the owner, 2026-12-14: "dont
+ * make it ugly if its uncessary follow the design principles"):
+ *
+ *   1120px     the standard container: the dashboard, a post's page, invitations, the profile, the plan, settings
+ *   1440px     the workspace container (dk-measure-wide): a list beside a pane (Applicants, the talent pool), the
+ *              Analytics tables, and the inbox (messages.css)
+ *
+ * The band's content keeps to its page's container, so its way back and its panels line up with what is under it.
+ * Rows, forms and tickets keep their shapes and lines their measures at every width; nothing widens because the
+ * screen does.
+ */
+.emp .ek-page.dk-page {
+    gap: 0;
+    padding-top: 0;
+}
+
+@media (min-width: 1440px) {
+    .emp .ek-page.dk-page { --dk-band-measure: 1120px; }
+    .emp .ek-page.dk-page.dk-measure-wide { --emp-page-width: 1440px; --dk-band-measure: 1440px; }
+}
+
+/* ── The band: a deep teal stage ───────────────────────────────────── */
+
+/*
+ * The band's own words and marks, for the mint ground: the names the parts already use (--dk-cream for the band's
+ * strongest words, --dk-cream-soft for its body, --dk-mint for eyebrows and links, the glass for panels standing on
+ * it) take the sea room's inks here, so every part on the band follows. A part that continues the band past the stage
+ * (the talent pool's search and chips) carries .dk-band-part to take them too.
+ */
+:is(.emp, .dk) :is(.dk-stage, .dk-band-part) {
+    --dk-cream: #3a1626;
+    --dk-cream-soft: #5a3445;
+    --dk-mint: #9c134f;
+    --dk-mint-pale: #ffffff;
+    --dk-apricot-pale: #9a3412;
+    /* Solid panels on the mint band (owner, 2026-12-15, after "do not use same bg twice"): see-through white over
+       mint read as the band again. A hover takes a breath of mint. */
+    --dk-glass: #ffffff;
+    --dk-glass-hover: #fef6f9;
+    --dk-glass-line: rgba(15, 95, 88, 0.16);
+    --dk-track: rgba(15, 95, 88, 0.14);
+    --dk-ring-apricot: #c2621a;
+    --dk-ring-mint: #b8185f;
+    --dk-ring-cream: #23704e;
+    --dk-token-edge: var(--dk-ground);
+    --emp-focus: #9c134f;
+    color: var(--dk-cream);
+}
+
+/* The band runs edge to edge at every width (the page's paper never shows down its sides), with no rounded outer
+   corners, and holds its content in a centred measure. The native scroll bar is hidden site-wide (app/globals.css),
+   so 100vw is the visible width and the band meets both edges exactly. */
+:is(.emp, .dk) .dk-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    margin-inline: calc(50% - 50vw);
+    padding: clamp(26px, 3.6vw, 44px) max(var(--dk-pad), calc(50vw - var(--dk-band-measure) / 2)) clamp(28px, 3.4vw, 44px);
+    border-radius: 0;
+    background: var(--dk-band);
+    color: var(--dk-cream);
+}
+
+/* A tab rail stands on the band's lower edge: the band leaves it room. */
+:is(.emp, .dk) .dk-stage[data-rail='true'] {
+    padding-bottom: calc(clamp(26px, 3.2vw, 40px) + 30px);
+}
+
+/* The way back, at the band's top left, in the band's own ink. */
+:is(.emp, .dk) .dk-back {
+    position: absolute;
+    top: clamp(12px, 2vw, 20px);
+    left: max(clamp(12px, 2.4vw, 24px), calc(50vw - var(--dk-band-measure) / 2));
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dk-mint);
+    text-decoration: none;
+    transition: background-color 200ms var(--dk-ease);
+}
+
+@media (hover: hover) {
+    :is(.emp, .dk) .dk-back:hover {
+        background: var(--dk-glass-hover);
+    }
+}
+
+:is(.emp, .dk) .dk-back:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* ── The head, centred ─────────────────────────────────────────────── */
+
+:is(.emp, .dk) .dk-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* Under 560px the way back has its own line, so the picture never sits under it. */
+@media (max-width: 559px) {
+    :is(.emp, .dk) .dk-stage:has(> .dk-back) .dk-head {
+        padding-top: 30px;
+    }
+}
+
+:is(.emp, .dk) .dk-head-art {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 124px;
+    height: 124px;
+    margin-bottom: 4px;
+}
+
+@media (max-width: 559px) {
+    :is(.emp, .dk) .dk-head-art {
+        width: 104px;
+        height: 104px;
+    }
+}
+
+/* A soft pool of light under the picture, so it stands on the band. */
+:is(.emp, .dk) .dk-head-art::before {
+    content: '';
+    position: absolute;
+    inset: 46% 8% -4%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+}
+
+:is(.emp, .dk) .dk-head-art img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 14px rgba(15, 95, 88, 0.2));
+}
+
+:is(.emp, .dk) .dk-head-figure {
+    position: relative;
+    display: block;
+    flex: none;
+    margin: 2px 0 12px;
+}
+
+:is(.emp, .dk) .dk-eyebrow {
+    max-width: 100%;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dk-mint);
+    overflow-wrap: anywhere;
+}
+
+:is(.emp, .dk) .dk-titleline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    margin-top: 6px;
+}
+
+:is(.emp, .dk) .dk-title {
+    margin: 6px 0 0;
+    font-family: var(--dk-heading);
+    font-size: clamp(32px, 2.4vw + 18px, 46px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--dk-cream);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+:is(.emp, .dk) .dk-titleline > .dk-title {
+    margin: 0;
+}
+
+/* A moment the screen is about ("Your post is live."): one step larger. */
+:is(.emp, .dk) .dk-title[data-size='display'] {
+    font-size: clamp(34px, 2.6vw + 20px, 50px);
+}
+
+:is(.emp, .dk) .dk-title:focus {
+    outline: none;
+}
+
+/* A count beside the title, in words ("2 unread"). */
+:is(.emp, .dk) .dk-count {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--dk-mint-pale);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #3a1626;
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.emp, .dk) .dk-lede {
+    max-width: 54ch;
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--dk-cream-soft);
+    text-wrap: balance;
+}
+
+/*
+ * The compact band: the inbox fills the screen between the bar and the bottom bar, so its band is one step smaller
+ * (a smaller picture and title) and gives the thread the room. The same parts, the same order, the same colours.
+ */
+:is(.emp, .dk) .dk-stage[data-size='compact'] {
+    padding-top: 18px;
+    padding-bottom: 20px;
+}
+
+:is(.emp, .dk) .dk-stage[data-size='compact'] .dk-head-art {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 2px;
+}
+
+:is(.emp, .dk) .dk-stage[data-size='compact'] .dk-title {
+    font-size: clamp(30px, 1.6vw + 22px, 40px);
+}
+
+:is(.emp, .dk) .dk-stage[data-size='compact'] .dk-lede {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* ── Keys on the band ──────────────────────────────────────────────── */
+
+:is(.emp, .dk) .dk-keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 14px;
+    margin-top: 18px;
+}
+
+/* On the mint band the keys are the kit's own: teal for the action, white with its teal edge for the ordinary one,
+   ink words for a quiet one. */
+:is(.emp, .dk) .dk-stage .ek-btn[data-variant='secondary'] {
+    background: #ffffff;
+}
+
+:is(.emp, .dk) .dk-stage .ek-btn[data-variant='ghost'] {
+    color: var(--dk-cream);
+}
+
+:is(.emp, .dk) .dk-stage .ek-link {
+    color: var(--dk-mint);
+}
+
+/* A link on the band: mint words, underlined, a 44px target. */
+:is(.emp, .dk) .dk-stage-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 2px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--dk-mint);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+@media (hover: hover) {
+    :is(.emp, .dk) .dk-stage-link:hover {
+        color: var(--dk-cream);
+    }
+}
+
+:is(.emp, .dk) .dk-stage-link:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* A state on the band: a pill in the band's own tints, an icon and a word. */
+:is(.emp, .dk) .dk-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid rgba(15, 118, 110, 0.3);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    font-weight: 700;
+    color: #9c134f;
+}
+
+:is(.emp, .dk) .dk-state[data-tone='amber'] {
+    border-color: #f1c389;
+    background: #fff4e5;
+    color: #92400e;
+}
+
+:is(.emp, .dk) .dk-state[data-tone='neutral'] {
+    border-color: rgba(45, 55, 72, 0.18);
+    background: rgba(255, 255, 255, 0.7);
+    color: #5a3445;
+}
+
+:is(.emp, .dk) .dk-state[data-tone='red'] {
+    border-color: #f0bfb7;
+    background: #fdecea;
+    color: #9b2c1c;
+}
+
+/* ── The glass console: figures stand on it ────────────────────────── */
+
+:is(.emp, .dk) .dk-console {
+    max-width: var(--dk-inner-width);
+    margin: clamp(20px, 2.6vw, 26px) auto 0;
+    padding: 16px clamp(14px, 2vw, 22px);
+    border: 1px solid var(--dk-glass-line);
+    border-radius: 22px;
+    background: var(--dk-glass);
+    box-shadow: 0 18px 32px -28px rgba(15, 95, 88, 0.45);
+}
+
+:is(.emp, .dk) .dk-console-foot {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--dk-glass-line);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--dk-cream-soft);
+    text-align: center;
+    text-wrap: balance;
+}
+
+:is(.emp, .dk) .dk-console-foot .ek-link {
+    color: var(--dk-mint);
+}
+
+/* A row of gauges on the console, centred. */
+:is(.emp, .dk) .dk-gauges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The dashboard's instruments: two to a row, four from 900px, each a ring over its words. */
+:is(.emp, .dk) .dk-instruments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 900px) {
+    :is(.emp, .dk) .dk-instruments {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px 20px;
+    }
+}
+
+@media (max-width: 379px) {
+    :is(.emp, .dk) .dk-instruments {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── A ring that counts ────────────────────────────────────────────── */
+
+/*
+ * One ring: 64px, a 6px stroke, a 2.2px gap between segments. On the band its track is glass and its fill apricot
+ * (what an unlock spends), mint (what a message spends) or cream; on paper (data-surface='paper') its track is sand
+ * and its fill teal or apricot.
+ */
+:is(.emp, .dk) .dk-ring {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+}
+
+:is(.emp, .dk) .dk-ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+:is(.emp, .dk) :is(.dk-ring-seg, .dk-ring-track, .dk-ring-arc) {
+    fill: none;
+}
+
+:is(.emp, .dk) :is(.dk-ring-seg, .dk-ring-track) {
+    stroke: var(--dk-track);
+}
+
+:is(.emp, .dk) .dk-ring-seg {
+    transition: stroke 520ms var(--dk-ease);
+}
+
+:is(.emp, .dk) .dk-ring-arc {
+    stroke-linecap: round;
+    transition: stroke-dashoffset 700ms var(--dk-ease);
+}
+
+:is(.emp, .dk) .dk-ring[data-tone='apricot'] :is(.dk-ring-seg[data-on='true'], .dk-ring-arc) { stroke: var(--dk-ring-apricot); }
+:is(.emp, .dk) .dk-ring[data-tone='mint'] :is(.dk-ring-seg[data-on='true'], .dk-ring-arc) { stroke: var(--dk-ring-mint); }
+:is(.emp, .dk) .dk-ring[data-tone='cream'] :is(.dk-ring-seg[data-on='true'], .dk-ring-arc) { stroke: var(--dk-ring-cream); }
+
+:is(.emp, .dk) .dk-ring[data-surface='paper'] :is(.dk-ring-seg, .dk-ring-track) { stroke: var(--dk-paper-track); }
+:is(.emp, .dk) .dk-ring[data-surface='paper'][data-tone='mint'] :is(.dk-ring-seg[data-on='true'], .dk-ring-arc) { stroke: var(--dk-teal-bright); }
+:is(.emp, .dk) .dk-ring[data-surface='paper'][data-tone='cream'] :is(.dk-ring-seg[data-on='true'], .dk-ring-arc) { stroke: var(--dk-teal); }
+:is(.emp, .dk) .dk-ring[data-surface='paper'][data-tone='apricot'] :is(.dk-ring-seg[data-on='true'], .dk-ring-arc) { stroke: #e8955a; }
+
+:is(.emp, .dk) .dk-ring-num {
+    position: relative;
+    font-family: var(--dk-heading);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dk-cream);
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.emp, .dk) .dk-ring[data-surface='paper'] .dk-ring-num { color: var(--dk-ink); }
+:is(.emp, .dk) .dk-ring[data-empty='true'] .dk-ring-num { color: var(--dk-apricot-pale); }
+:is(.emp, .dk) .dk-ring[data-surface='paper'][data-empty='true'] .dk-ring-num { color: var(--emp-amber-text, #92400e); }
+:is(.emp, .dk) .dk-ring[data-quiet='true'] .dk-ring-num { color: var(--dk-cream-soft); }
+
+/* The steps ring: a checklist's progress, the same ring drawn larger, the count and its words in the middle. */
+:is(.emp, .dk) .dk-ring[data-size='steps'] {
+    width: 104px;
+    height: 104px;
+}
+
+:is(.emp, .dk) .dk-ring-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+:is(.emp, .dk) .dk-ring-steps-done {
+    font-family: var(--dk-heading);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--dk-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.emp, .dk) .dk-ring-steps-of {
+    margin-top: 3px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--dk-ink-soft);
+}
+
+/* A gauge: the ring and its words. Beside them (row) on a console; over them (stack) in the instruments grid. */
+:is(.emp, .dk) .dk-gauge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+:is(.emp, .dk) .dk-gauge[data-layout='stack'] {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+}
+
+/* Two instruments to a row with room to spare: the ring beside its words. */
+@media (min-width: 640px) and (max-width: 899px) {
+    :is(.emp, .dk) .dk-gauge[data-layout='stack'] {
+        flex-direction: row;
+        gap: 14px;
+        text-align: left;
+    }
+}
+
+@media (max-width: 379px) {
+    :is(.emp, .dk) .dk-gauge[data-layout='stack'] {
+        flex-direction: row;
+        gap: 14px;
+        text-align: left;
+    }
+}
+
+:is(.emp, .dk) .dk-gauge-words {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
+}
+
+:is(.emp, .dk) .dk-gauge[data-layout='stack'] .dk-gauge-words {
+    text-align: inherit;
+}
+
+:is(.emp, .dk) .dk-gauge[data-layout='stack'] .dk-gauge-words > .dk-stage-link {
+    align-self: center;
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+    :is(.emp, .dk) .dk-gauge[data-layout='stack'] .dk-gauge-words { flex: 1; }
+    :is(.emp, .dk) .dk-gauge[data-layout='stack'] .dk-gauge-words > .dk-stage-link { align-self: flex-start; }
+}
+
+@media (max-width: 379px) {
+    :is(.emp, .dk) .dk-gauge[data-layout='stack'] .dk-gauge-words { flex: 1; }
+    :is(.emp, .dk) .dk-gauge[data-layout='stack'] .dk-gauge-words > .dk-stage-link { align-self: flex-start; }
+}
+
+:is(.emp, .dk) .dk-gauge-label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--dk-cream);
+}
+
+:is(.emp, .dk) .dk-gauge-line {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--dk-cream-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.emp, .dk) .dk-gauge[data-surface='paper'] .dk-gauge-label { color: var(--dk-ink); }
+:is(.emp, .dk) .dk-gauge[data-surface='paper'] .dk-gauge-line { color: var(--dk-ink-soft); }
+
+/* A gauge's name as a link: it may take two lines, never pushed past its column. */
+:is(.emp, .dk) .dk-stage-link.dk-gauge-label {
+    display: inline-block;
+    min-height: 0;
+    /* A 44px target round a 13px name on one line: 17px of line and 14px above and below. */
+    margin-block: -14px;
+    padding: 14px 0;
+    white-space: normal;
+    text-align: inherit;
+}
+
+/* ── The person token: the site's one avatar (components/avatars), with the person's clay tone in its shadow ─ */
+
+:is(.emp, .dk) .dk-person {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    box-shadow: 0 9px 14px -9px var(--tok-shade, rgba(0, 0, 0, 0.4));
+    transition: transform 260ms var(--dk-spring);
+}
+
+:is(.emp, .dk) .dk-person[data-size='xs'] { width: 30px; height: 30px; }
+:is(.emp, .dk) .dk-person[data-size='sm'] { width: 36px; height: 36px; }
+:is(.emp, .dk) .dk-person[data-size='lg'] { width: 76px; height: 76px; }
+:is(.emp, .dk) .dk-person[data-size='xl'] { width: 112px; height: 112px; }
+
+/* The avatar fills its token; its own fine ring (person-avatar.css) stands it off the mint and the white sheets. */
+:is(.emp, .dk) .dk-person > .pa {
+    width: 100%;
+    height: 100%;
+}
+
+/* ── The crowd: people as discs with no names or faces ─────────────── */
+
+:is(.emp, .dk) .dk-tokens {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+}
+
+:is(.emp, .dk) .dk-token {
+    position: relative;
+    display: inline-block;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 56%),
+        var(--tok, #e2e8f0);
+    box-shadow:
+        inset 0 -4px 7px rgba(0, 0, 0, 0.08),
+        inset 0 3px 5px rgba(255, 255, 255, 0.5),
+        0 0 0 2.5px var(--dk-token-edge),
+        0 9px 14px -9px var(--tok-shade, rgba(0, 0, 0, 0.4));
+}
+
+:is(.emp, .dk) .dk-token + .dk-token {
+    margin-left: -10px;
+}
+
+/* ── The ticket: a cream stub with notches, where an offer is a fact ─ */
+
+:is(.emp, .dk) .dk-ticket {
+    --emp-focus: var(--color-primary-dark);
+    --notch: 14px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 18px 22px;
+    border-radius: 22px;
+    background: var(--dk-ticket);
+    color: var(--dk-ticket-ink);
+    box-shadow: 0 22px 34px -24px rgba(15, 95, 88, 0.5), 0 0 0 1px rgba(122, 74, 30, 0.08);
+    -webkit-mask:
+        radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+    mask:
+        radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+@media (min-width: 640px) {
+    :is(.emp, .dk) .dk-ticket {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px 28px;
+        padding: 20px 34px;
+    }
+}
+
+:is(.emp, .dk) .dk-ticket-eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dk-ticket-soft);
+}
+
+:is(.emp, .dk) .dk-ticket-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 2px 0 0;
+}
+
+:is(.emp, .dk) .dk-ticket-price {
+    font-family: var(--dk-heading);
+    font-size: clamp(34px, 2vw + 22px, 44px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--dk-ticket-ink);
+}
+
+:is(.emp, .dk) .dk-ticket-was {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dk-ticket-soft);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+}
+
+:is(.emp, .dk) .dk-ticket-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 11px;
+    border: 1px solid rgba(15, 118, 110, 0.3);
+    border-radius: 999px;
+    background: #fce4ee;
+    font-size: 13px;
+    font-weight: 800;
+    color: #8a1146;
+}
+
+:is(.emp, .dk) .dk-ticket-text {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--dk-ticket-soft);
+    text-wrap: pretty;
+}
+
+:is(.emp, .dk) .dk-ticket-action {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+:is(.emp, .dk) .dk-ticket .ek-btn[data-size='lg'],
+:is(.emp, .dk) .dk-ticket-key {
+    min-height: 54px;
+    padding-inline: 28px;
+    border-radius: 999px;
+    font-size: 16.5px;
+}
+
+:is(.emp, .dk) .dk-ticket-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #8a1146;
+    text-align: center;
+}
+
+/* ── The page-level tab rail, on the band's lower edge ─────────────── */
+
+:is(.emp, .dk) .dk-rail {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    margin: -30px 0 0;
+    padding: 0 12px;
+}
+
+:is(.emp, .dk) .dk-rail .ek-tabs-row {
+    justify-content: center;
+    max-width: 100%;
+    border: 0;
+}
+
+:is(.emp, .dk) .dk-rail .ek-tablist {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    max-width: 100%;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    border: 1px solid var(--dk-line);
+    border-radius: 999px;
+    background: var(--dk-sheet);
+    box-shadow: 0 18px 30px -20px rgba(12, 54, 51, 0.55), 0 2px 6px rgba(12, 54, 51, 0.08);
+}
+
+:is(.emp, .dk) .dk-rail .ek-tablist::-webkit-scrollbar {
+    display: none;
+}
+
+:is(.emp, .dk) .dk-rail .ek-tab {
+    flex: none;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 clamp(14px, 3vw, 24px);
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dk-ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    scroll-snap-align: center;
+    transition: background-color 200ms var(--dk-ease), color 200ms var(--dk-ease);
+}
+
+@media (max-width: 379px) {
+    :is(.emp, .dk) .dk-rail .ek-tab {
+        padding: 0 12px;
+        font-size: 14px;
+    }
+}
+
+:is(.emp, .dk) .dk-rail .ek-tab::after {
+    display: none;
+}
+
+@media (hover: hover) {
+    :is(.emp, .dk) .dk-rail .ek-tab:hover:not([aria-selected='true']) {
+        background: rgba(12, 54, 51, 0.06);
+        color: var(--dk-ink);
+    }
+}
+
+:is(.emp, .dk) .dk-rail .ek-tab[aria-selected='true'] {
+    background: var(--dk-deep);
+    color: var(--dk-cream);
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.18);
+}
+
+:is(.emp, .dk) .dk-rail .ek-tab:focus-visible {
+    outline: 3px solid var(--color-primary-dark, #b8185f);
+    outline-offset: -3px;
+    box-shadow: none;
+}
+
+:is(.emp, .dk) .dk-rail .ek-tab-count {
+    display: inline-grid;
+    min-width: 24px;
+    height: 24px;
+    margin-left: 4px;
+    padding: 0 7px;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(12, 54, 51, 0.08);
+    font-size: 12.5px;
+    color: inherit;
+}
+
+:is(.emp, .dk) .dk-rail .ek-tab[aria-selected='true'] .ek-tab-count {
+    background: rgba(167, 236, 217, 0.22);
+    color: var(--dk-mint);
+}
+
+/* ── The sheet: white, the product's own rows ──────────────────────── */
+
+:is(.emp, .dk) .dk-sheet {
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--dk-line);
+    border-radius: var(--dk-sheet-radius);
+    background: var(--dk-sheet);
+    box-shadow: var(--dk-sheet-shadow);
+}
+
+:is(.emp, .dk) .dk-sheet-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 24px var(--dk-pad) 14px;
+    text-align: center;
+}
+
+/* ── A heading block on paper (and the sheet's own) ────────────────── */
+
+:is(.emp, .dk) .dk-section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+:is(.emp, .dk) .dk-section-eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--emp-teal-text, #b8185f);
+}
+
+:is(.emp, .dk) :is(.dk-section-title, .dk-sheet-title) {
+    margin: 0;
+    font-family: var(--dk-heading);
+    font-size: clamp(22px, 1vw + 18px, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--dk-ink);
+    text-wrap: balance;
+}
+
+:is(.emp, .dk) :is(.dk-section-title, .dk-sheet-title):focus {
+    outline: none;
+}
+
+:is(.emp, .dk) :is(.dk-section-lede, .dk-sheet-lede) {
+    max-width: 54ch;
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--dk-ink-soft);
+    text-wrap: balance;
+}
+
+/* ── A note on the band: cream with its clay picture ───────────────── */
+
+:is(.emp, .dk) .dk-note {
+    --emp-focus: var(--color-primary-dark, #b8185f);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    max-width: var(--dk-inner-width);
+    margin: 20px auto 0;
+    padding: 12px 18px 12px 12px;
+    border-radius: 22px;
+    background: #fbf3e6;
+    color: var(--dk-ink);
+    text-align: left;
+    box-shadow: 0 18px 30px -22px rgba(15, 95, 88, 0.45), 0 0 0 1px rgba(45, 55, 72, 0.06);
+}
+
+:is(.emp, .dk) .dk-note[data-tone='mint'] { background: #e8f5ed; }
+:is(.emp, .dk) .dk-note[data-tone='amber'] { background: #fff1df; }
+:is(.emp, .dk) .dk-note[data-tone='red'] { background: #fdeeee; }
+
+/* Without a picture the note's words take its first column. */
+:is(.emp, .dk) .dk-note:not(:has(> .dk-note-art)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-left: 18px;
+}
+
+:is(.emp, .dk) .dk-note-art {
+    display: block;
+    width: 80px;
+    height: 80px;
+}
+
+:is(.emp, .dk) .dk-note-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+:is(.emp, .dk) .dk-note-body {
+    min-width: 0;
+}
+
+:is(.emp, .dk) .dk-note-title {
+    margin: 0;
+    font-family: var(--dk-heading);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--dk-ink);
+}
+
+:is(.emp, .dk) .dk-note-text {
+    margin: 3px 0 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #3d4757;
+}
+
+:is(.emp, .dk) .dk-note-text .ek-link {
+    color: var(--emp-teal-text, #b8185f);
+}
+
+/* A kit notice inside a note: the note is its surface, so the notice drops its own. */
+:is(.emp, .dk) .dk-note .ek-notice {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+:is(.emp, .dk) .dk-note:has(> .dk-note-art) .ek-notice-icon {
+    display: none;
+}
+
+/* With the note's picture in place of the notice's icon, its words and its key share one line where there is room. */
+:is(.emp, .dk) .dk-note:has(> .dk-note-art) .ek-notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+:is(.emp, .dk) .dk-note:has(> .dk-note-art) .ek-notice-action {
+    grid-column: auto;
+}
+
+@media (max-width: 639px) {
+    :is(.emp, .dk) .dk-note {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    :is(.emp, .dk) .dk-note-art {
+        width: 60px;
+        height: 60px;
+    }
+
+    :is(.emp, .dk) .dk-note-action {
+        grid-column: 1 / -1;
+    }
+
+    :is(.emp, .dk) .dk-note-action > .ek-btn {
+        width: 100%;
+    }
+
+    :is(.emp, .dk) .dk-note:has(> .dk-note-art) .ek-notice {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── An empty state on paper: a picture, a title, a sentence, a next step ── */
+
+:is(.emp, .dk) .dk-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: clamp(24px, 4.5vw, 48px) 18px;
+    text-align: center;
+}
+
+:is(.emp, .dk) .dk-empty-art {
+    display: block;
+    width: 140px;
+    height: 140px;
+    margin-bottom: 4px;
+}
+
+:is(.emp, .dk) .dk-empty-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 18px rgba(12, 54, 51, 0.16));
+}
+
+:is(.emp, .dk) .dk-empty-title {
+    margin: 0;
+    font-family: var(--dk-heading);
+    font-size: clamp(20px, 0.8vw + 16px, 24px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dk-ink);
+    text-wrap: balance;
+}
+
+:is(.emp, .dk) .dk-empty-text {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--dk-ink-soft);
+    text-wrap: balance;
+}
+
+:is(.emp, .dk) .dk-empty-keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+/* ── The quiet foot: help and asks, on a deeper paper ──────────────── */
+
+:is(.emp, .dk) .dk-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1120px;
+    margin: 36px auto 0;
+    padding: 24px var(--dk-pad);
+    border-radius: var(--dk-sheet-radius);
+    background: var(--dk-paper-deep);
+}
+
+@media (min-width: 900px) {
+    :is(.emp, .dk) .dk-foot {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 22px 32px;
+    }
+}
+
+:is(.emp, .dk) .dk-foot-part {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    text-align: center;
+}
+
+:is(.emp, .dk) .dk-foot-art {
+    width: 56px;
+    height: 56px;
+}
+
+:is(.emp, .dk) .dk-foot-title {
+    margin: 0;
+    font-family: var(--dk-heading);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dk-ink);
+}
+
+:is(.emp, .dk) .dk-foot-text {
+    margin: 0;
+    max-width: 36ch;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--dk-ink-soft);
+}
+
+:is(.emp, .dk) .dk-foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 16px;
+}
+
+/* ── Loading bones, with a sheen that passes over them ─────────────── */
+
+:is(.emp, .dk) .dk-bone {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 12px;
+    border-radius: 999px;
+    background: #ece6df;
+}
+
+:is(.emp, .dk) .dk-stage .dk-bone {
+    background: rgba(15, 95, 88, 0.09);
+}
+
+:is(.emp, .dk) .dk-bone[data-shape='ring'] { width: 64px; height: 64px; border-radius: 50%; }
+:is(.emp, .dk) .dk-bone[data-shape='token'] { width: 48px; height: 48px; border-radius: 50%; }
+:is(.emp, .dk) .dk-bone[data-shape='token-lg'] { width: 76px; height: 76px; border-radius: 50%; }
+:is(.emp, .dk) .dk-bone[data-shape='key'] { height: 44px; border-radius: 14px; }
+:is(.emp, .dk) .dk-bone[data-shape='block'] { border-radius: 18px; }
+
+:is(.emp, .dk) .dk-bone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+    transform: translateX(-100%);
+}
+
+:is(.emp, .dk) .dk-stage .dk-bone::after {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+}
+
+/* ── The padlock: drawn, so it can shake while an unlock runs ──────── */
+
+:is(.emp, .dk) .dk-lock {
+    display: block;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    transform-origin: 50% 85%;
+}
+
+:is(.emp, .dk) .dk-lock svg {
+    display: block;
+    overflow: visible;
+}
+
+:is(.emp, .dk) .dk-lock-shackle {
+    stroke: #cfa5b6;
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+}
+
+:is(.emp, .dk) .dk-lock-body {
+    fill: #b8185f;
+}
+
+:is(.emp, .dk) .dk-lock-hole {
+    fill: #fbf3e6;
+}
+
+/* ── The dialog card: a confirmation, in the talent pool's look ────── */
+
+/*
+ * The card opens in a portal (the site's Dialog), so it is a zone itself (EmpCard zone): .emp.dk-dialog. A clay
+ * picture over a centred question and its sentence, then Cancel and the action. The kit's fields inside keep their
+ * own alignment.
+ */
+.emp.dk-dialog {
+    width: 100%;
+    max-width: 30rem;
+    border-radius: var(--dk-sheet-radius);
+}
+
+.emp.dk-dialog .dk-dialog-art {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: -6px auto 0;
+}
+
+.emp.dk-dialog .dk-dialog-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.emp.dk-dialog .dk-dialog-title {
+    margin: 0;
+    font-family: var(--dk-heading);
+    font-size: clamp(20px, 0.8vw + 16px, 24px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dk-ink);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.emp.dk-dialog .dk-dialog-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--dk-ink-soft);
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* ── The side pane: sticks beside a list from 1100px ────────────────── */
+
+/*
+ * The talent pool's preview and the Applicants file. Hidden under 1100px (a row opens its page or its file in place).
+ * It sticks 16px under the site's fixed header and stops 16px above the foot of the screen, and scrolls inside itself.
+ * While people are picked (the list's work area carries data-picking="true"), the bulk bar rises over the foot of the
+ * screen: the pane stops 140px higher, so its last part (the way to the full profile, the notes) stays in reach.
+ */
+:is(.emp, .dk) .dk-pane {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    :is(.emp, .dk) .dk-pane {
+        position: sticky;
+        top: calc(var(--site-header-height, 100px) + 16px);
+        display: block;
+        max-height: calc(100vh - var(--site-header-height, 100px) - 32px);
+        max-height: calc(100dvh - var(--site-header-height, 100px) - 32px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        border: 1px solid var(--dk-line);
+        border-radius: var(--dk-sheet-radius);
+        background: var(--dk-sheet);
+        box-shadow: var(--dk-sheet-shadow);
+    }
+
+    :is(.emp, .dk) [data-picking='true'] .dk-pane {
+        max-height: calc(100vh - var(--site-header-height, 100px) - 32px - 140px);
+        max-height: calc(100dvh - var(--site-header-height, 100px) - 32px - 140px);
+    }
+
+    /* The pane scrolls inside itself: a soft fade at its bottom edge says there is more. */
+    :is(.emp, .dk) .dk-pane::after {
+        content: '';
+        position: sticky;
+        bottom: 0;
+        display: block;
+        height: 32px;
+        margin-top: -32px;
+        border-radius: 0 0 var(--dk-sheet-radius) var(--dk-sheet-radius);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 90%);
+        pointer-events: none;
+    }
+}
+
+/* The pane's head: the person centred on their own tint (a heading block, so centred like every other), the token
+   over the name, then the lines and badges about them. The talent pool's preview and the Applicants file share it. */
+:is(.emp, .dk) .dk-pane-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 22px 22px 18px;
+    border-bottom: 1px solid var(--dk-line);
+    background:
+        radial-gradient(70% 90% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, var(--tok-tint, var(--dk-mint-tint)) 0%, #ffffff 100%);
+    text-align: center;
+}
+
+:is(.emp, .dk) .dk-pane-head > .dk-person {
+    margin-bottom: 6px;
+}
+
+/* ── The bulk bar: a selection risen from the foot of the screen ───── */
+
+/*
+ * One bar for the talent pool (unlock the selected profiles) and Applicants (move the selected applicants): the count
+ * and a line under it, then the bar's keys or its one field. Deep teal, cream words, the one warm key apricot. On a
+ * phone it stands 10px above the site's bottom bar (components/BottomNav.tsx says how tall it is, safe area included,
+ * and 0px where it is not fixed), never by a number of its own.
+ */
+:is(.emp, .dk) [data-picking='true'] {
+    padding-bottom: 132px;
+}
+
+:is(.emp, .dk) .dk-bulk {
+    --emp-focus: var(--dk-mint);
+    --emp-radius-control: 999px;
+    --emp-field-line: transparent;
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    width: min(760px, calc(100vw - 24px));
+    margin-inline: auto;
+    padding: 12px 14px 12px 22px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #522037 0%, var(--dk-deep) 100%);
+    box-shadow: 0 30px 50px -18px rgba(4, 24, 22, 0.62), 0 3px 8px rgba(4, 24, 22, 0.2);
+    color: var(--dk-cream);
+}
+
+:is(.emp, .dk) .dk-bulk-words {
+    min-width: 0;
+}
+
+:is(.emp, .dk) .dk-bulk-count {
+    margin: 0;
+    font-family: var(--dk-heading);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.emp, .dk) .dk-bulk-line {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--dk-cream-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.emp, .dk) .dk-bulk-actions {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 6px 10px;
+}
+
+/* A field in the bar (Applicants' status): a pill, its label in the bar's soft cream. */
+:is(.emp, .dk) .dk-bulk .ek-label {
+    padding-left: 14px;
+    font-size: 12.5px;
+    color: var(--dk-cream-soft);
+}
+
+:is(.emp, .dk) .dk-bulk .dk-bulk-field {
+    flex: 1 1 240px;
+}
+
+:is(.emp, .dk) .dk-bulk .dk-bulk-clear {
+    min-height: 48px;
+    color: var(--dk-cream);
+}
+
+@media (hover: hover) {
+    :is(.emp, .dk) .dk-bulk .dk-bulk-clear:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+    }
+}
+
+:is(.emp, .dk) .dk-bulk .dk-bulk-key {
+    --ek-shadow: 0 14px 22px -14px rgba(0, 0, 0, 0.6), inset 0 -3px 6px rgba(122, 60, 11, 0.18);
+    min-height: 48px;
+    border: 0;
+    background: linear-gradient(180deg, #ffe1c2 0%, var(--dk-apricot) 100%);
+    color: var(--dk-on-apricot);
+}
+
+@media (hover: hover) {
+    :is(.emp, .dk) .dk-bulk .dk-bulk-key:hover:not(:disabled) {
+        background: linear-gradient(180deg, #ffe9d2 0%, #f8c08f 100%);
+    }
+}
+
+@media (max-width: 767px) {
+    :is(.emp, .dk) .dk-bulk {
+        bottom: calc(var(--site-bottom-bar-height, calc(81px + env(safe-area-inset-bottom, 0px))) + 10px);
+        padding: 12px;
+    }
+
+    :is(.emp, .dk) .dk-bulk-words {
+        flex: 1 1 100%;
+        padding-left: 8px;
+    }
+
+    :is(.emp, .dk) .dk-bulk-actions {
+        flex: 1 1 100%;
+        justify-content: space-between;
+    }
+
+    /* The warm key takes the row beside the way out; a field takes a row of its own, and the way out the next. */
+    :is(.emp, .dk) .dk-bulk .dk-bulk-key {
+        flex: 1;
+    }
+
+    :is(.emp, .dk) .dk-bulk .dk-bulk-field,
+    :is(.emp, .dk) .dk-bulk-actions:has(.dk-bulk-field) .dk-bulk-clear {
+        flex: 1 1 100%;
+    }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The band settles once on arrival, on every employer screen. */
+    :is(.emp, .dk) :is(.dk-head-art, .dk-head-figure) { animation: dk-art-in 760ms var(--dk-spring) both; }
+    :is(.emp, .dk) .dk-head > :not(.dk-head-art, .dk-head-figure) { animation: dk-rise 620ms var(--dk-ease) both; }
+    :is(.emp, .dk) .dk-head > .dk-eyebrow { animation-delay: 90ms; }
+    :is(.emp, .dk) .dk-head > :is(.dk-title, .dk-titleline) { animation-delay: 150ms; }
+    :is(.emp, .dk) .dk-head > .dk-lede { animation-delay: 210ms; }
+    :is(.emp, .dk) .dk-head > .dk-keys { animation-delay: 270ms; }
+    :is(.emp, .dk) .dk-console { animation: dk-rise 640ms var(--dk-ease) 260ms both; }
+    :is(.emp, .dk) .dk-instruments > * { animation: dk-pop 520ms var(--dk-spring) both; animation-delay: calc(320ms + var(--i, 0) * 70ms); }
+    :is(.emp, .dk) .dk-ring-num { animation: dk-roll 520ms var(--dk-spring) both; animation-delay: calc(360ms + var(--i, 0) * 70ms); }
+    :is(.emp, .dk) .dk-ring-steps-done { animation: dk-roll 520ms var(--dk-spring) 200ms both; }
+    :is(.emp, .dk) .dk-ring-seg[data-on='true'] { animation: dk-seg-in 420ms var(--dk-ease) both; animation-delay: calc(300ms + var(--s, 0) * 22ms); }
+    :is(.emp, .dk) .dk-ticket { animation: dk-rise 640ms var(--dk-ease) 340ms both; }
+    :is(.emp, .dk) .dk-rail { animation: dk-rise 520ms var(--dk-ease) 300ms both; }
+    :is(.emp, .dk) .dk-token { animation: dk-pop 480ms var(--dk-spring) both; animation-delay: calc(460ms + var(--n, 0) * 60ms); }
+    :is(.emp, .dk) .dk-note { animation: dk-rise 560ms var(--dk-ease) 240ms both; }
+    :is(.emp, .dk) .dk-empty-art { animation: dk-art-in 700ms var(--dk-spring) both; }
+    :is(.emp, .dk) .dk-empty > :not(.dk-empty-art) { animation: dk-rise 520ms var(--dk-ease) 160ms both; }
+    :is(.emp, .dk) .dk-bone::after { animation: dk-sheen 1.5s ease-in-out infinite; }
+    :is(.emp, .dk) .dk-lock[data-state='busy'] { animation: dk-shake 560ms ease-in-out infinite; }
+    :is(.emp, .dk) .dk-lock[data-state='busy'] .dk-lock-shackle { animation: dk-shackle 560ms ease-in-out infinite; }
+    .emp.dk-dialog { animation: dk-card-in 300ms var(--dk-ease) both; }
+    :is(.emp, .dk) .dk-bulk { animation: dk-bar-in 460ms var(--dk-spring) both; }
+
+    /* Response: a ticket's key lifts under the pointer; a back link and a person settle into place. */
+    @media (hover: hover) {
+        :is(.emp, .dk) .dk-ticket .ek-btn { transition: transform 180ms var(--dk-ease), box-shadow 180ms var(--dk-ease); }
+        :is(.emp, .dk) .dk-ticket .ek-btn:hover { transform: translateY(-2px); }
+    }
+    :is(.emp, .dk) .dk-ticket .ek-btn:active { transform: translateY(1px) scale(0.98); }
+}
+
+@keyframes dk-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes dk-pop { from { opacity: 0; transform: scale(0.84); } }
+@keyframes dk-art-in { from { opacity: 0; transform: translateY(10px) scale(0.7) rotate(-8deg); } }
+@keyframes dk-roll { from { opacity: 0; transform: translateY(-55%); } }
+@keyframes dk-seg-in { from { opacity: 0.15; } }
+@keyframes dk-sheen { to { transform: translateX(100%); } }
+@keyframes dk-bar-in { from { opacity: 0; transform: translateY(130%); } }
+@keyframes dk-card-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@keyframes dk-shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-9deg); }
+    75% { transform: rotate(9deg); }
+}
+@keyframes dk-shackle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+/* Under reduced motion nothing moves and everything shows at rest. */
+@media (prefers-reduced-motion: reduce) {
+    :is(.emp, .dk) [class*='dk-'],
+    :is(.emp, .dk) [class*='dk-']::before,
+    :is(.emp, .dk) [class*='dk-']::after,
+    .emp.dk-dialog {
+        animation: none !important;
+        transition: none !important;
+    }
+}

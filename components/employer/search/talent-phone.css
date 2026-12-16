@@ -1,0 +1,173 @@
+/*
+ * The talent pool's band on a phone and a tablet (unit T1, redesign of 2026-12-13): under 1100px the band re-composes
+ * rather than shrinks. The search with a filters key stays at the top of the screen while the list scrolls, the quick
+ * filters become a row that swipes, the console stacks, and at 640px and under the search key is its icon and the AI
+ * key takes the row. Every selector starts .emp .tp-page, so these outweigh talent-pool.css whatever order the sheets
+ * load in.
+ */
+
+@media (max-width: 1099px) {
+    /* It sticks under the site's fixed header (components/Header.tsx sets the variable; 100px where it does not). */
+    .emp .tp-page .tp-dock {
+        position: sticky;
+        top: var(--site-header-height, 100px);
+        margin-bottom: -20px;
+        padding-block: 10px;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 14px 24px -20px rgba(15, 95, 88, 0.55);
+    }
+
+    .emp .tp-page .tp-dock-filters-count {
+        display: inline-grid;
+        place-items: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        /* Mint with a teal ring: the band's pale is white, and so is the Filters key it sits on (2026-12-15). */
+        background: #e0f5ef;
+        box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.3);
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #0b3b36;
+    }
+
+    .emp .tp-page .tp-dock-filters {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        min-height: 52px;
+        padding: 0 16px;
+        border: 1.5px solid var(--emp-control-line);
+        border-radius: 999px;
+        background: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--tp-cream);
+        cursor: pointer;
+    }
+
+    .emp .tp-page .tp-search {
+        min-height: 54px;
+        padding: 5px 5px 5px 16px;
+    }
+
+    .emp .tp-page .tp .tp-search-key {
+        min-height: 44px;
+        padding-inline: 16px;
+    }
+
+    /* The hint is a sentence for a screen reader here: the field says what it searches. */
+    .emp .tp-page .tp-search-hint {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* The band runs on behind the dock's round corners, so they show only once the dock is stuck. */
+    .emp .tp-page .tp-chips-band {
+        padding-top: 34px;
+    }
+
+    .emp .tp-page .tp-quick {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        width: calc(100% + 2 * var(--tp-stage-pad));
+        margin-inline: calc(-1 * var(--tp-stage-pad));
+        padding: 2px var(--tp-stage-pad) 4px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: var(--tp-stage-pad);
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent);
+    }
+
+    .emp .tp-page .tp-quick::-webkit-scrollbar {
+        display: none;
+    }
+
+    .emp .tp-page .tp-quick > * {
+        scroll-snap-align: start;
+    }
+
+    .emp .tp-page .dk-console.tp-console {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emp .tp-page .dk-gauges.tp-gauges {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+@media (max-width: 639px) {
+    .emp .tp-page .dk-console.tp-console {
+        padding: 14px 14px 10px;
+    }
+
+    .emp .tp-page .tp-post-title {
+        font-size: 18px;
+    }
+
+    .emp .tp-page .dk-gauges.tp-gauges {
+        gap: 12px;
+    }
+
+    /* Two gauges side by side: the ring over its words, centred, so neither label breaks a word a line. */
+    .emp .tp-page .tp-gauges .dk-gauge {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .emp .tp-page .tp-gauges .dk-gauge-words {
+        align-items: center;
+        text-align: center;
+    }
+
+    .emp .tp-page .tp-gauges .dk-gauge-line {
+        white-space: normal;
+    }
+
+    .emp .tp-page .dk-console.tp-console {
+        justify-items: stretch;
+    }
+
+    .emp .tp-page .tp-search-key-word {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .emp .tp-page .tp .tp-search-key {
+        width: 44px;
+        padding: 0;
+    }
+
+    .emp .tp-page .tp .tp-ai-key {
+        width: 100%;
+    }
+
+}
+
+/* On a phone the filters key is its icon and the count of filters on; its name stays for a screen reader. */
+@media (max-width: 479px) {
+    .emp .tp-page .tp-dock-filters-word {
+        display: none;
+    }
+
+    .emp .tp-page .tp-dock-filters {
+        min-width: 52px;
+        justify-content: center;
+        padding: 0 12px;
+    }
+}

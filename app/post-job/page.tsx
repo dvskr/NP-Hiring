@@ -21,6 +21,10 @@ import {
 } from '@/lib/pseo/category-tagger';
 import { categoryFilterLabel } from '@/lib/filters';
 import JdStarterPanel from '@/components/post-job/JdStarterPanel';
+import { LogIn } from 'lucide-react';
+import { EmpZone } from '@/components/employer/ui';
+import { StepWorldShell } from '@/components/post-job/StepWorldShell';
+import '@/components/employer/marketing/berry-editorial.css';
 import ConfirmDialog, { type ConfirmConfig } from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useRerenderAtPromoEnd } from '@/lib/hooks/useRerenderAtPromoEnd';
@@ -494,6 +498,26 @@ function PostJobContent() {
     };
 
     const loadFormData = async () => {
+      const repostId = searchParams.get('repost');
+      if (repostId && user && (userRole === 'employer' || userRole === 'admin')) {
+        try {
+          const response = await fetch(`/api/employer/jobs/${encodeURIComponent(repostId)}/as-draft`);
+          const result = await response.json();
+          if (response.ok && result.draft) {
+            const formData = result.draft;
+            Object.keys(formData).forEach((key: string) => {
+              setValue(key as keyof JobPostingFormData, formData[key as keyof JobPostingFormData]);
+            });
+            if (formData.companyLogoUrl) setLogoPreview(formData.companyLogoUrl);
+            markRestored(formData);
+            setDraftLoaded(true);
+            return;
+          }
+        } catch (err) {
+          console.error('Error loading repost draft:', err);
+        }
+      }
+
       const resumeToken = searchParams.get('resume');
 
       // Path 1 — legacy token-based resume
@@ -984,23 +1008,55 @@ function PostJobContent() {
   const pricingCopy = postJobPricingCopy();
 
   return (
-    <>
-      <div style={{ maxWidth: '720px', margin: '0 auto', padding: '16px 16px 120px' }}>
+    <EmpZone className="pj-zone np-ed">
+      <div className="ek-page" data-width="narrow" style={{ paddingTop: '14px', paddingBottom: '120px', maxWidth: 860 }}>
+        <header style={{ marginBottom: '16px' }}>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: 'var(--npe-serif)',
+              fontWeight: 400,
+              fontSize: 'clamp(28px, 3vw, 36px)',
+              lineHeight: 1.12,
+              color: '#3A1626',
+            }}
+          >
+            Post a {brand.niche.long} job
+          </h1>
+          <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.5, color: '#4E3440' }}>
+            {pricingCopy.subtitle}
+          </p>
+        </header>
 
-        {/* Live-review item 7-vii: single visible h1 above the wizard — the
-            page previously had no h1 at all (first heading was a step-title
-            h2). Step titles stay h2s. */}
-        <h1 style={{ fontSize: '26px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '8px 0 4px' }}>
-          Post a {brand.niche.long} Job
-        </h1>
-        {/* Pricing subtitle is time-aware: the launch promo (every post free)
-            runs through config.promoEndsLabel, after which the per-post ladder
-            applies. Both strings come from postJobPricingCopy, built from
-            lib/config tokens, so this cannot drift from what the preview /
-            checkout actually charge. */}
-        <p style={{ fontSize: '13px', color: '#5A6B73', margin: '0 0 20px' }}>
-          {pricingCopy.subtitle}
-        </p>
+        {signedOut && (
+          <div
+            role="note"
+            style={{
+              marginBottom: 14,
+              padding: '11px 16px',
+              borderRadius: 16,
+              background: '#FBE3EC',
+              border: '1px solid #EED0DC',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px 16px',
+            }}
+          >
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: '#4E3440', flex: '1 1 280px' }}>
+              <strong style={{ color: '#3A1626' }}>No account needed to start.</strong> Saved on this device as you type; create your employer account before publishing.
+            </p>
+            <Link
+              href="/login?next=/post-job"
+              className="np-ed-btn np-ed-btn-outline"
+              style={{ minHeight: 34, padding: '0 14px', fontSize: 12.5 }}
+            >
+              <LogIn size={13} aria-hidden="true" />
+              <span>I have an account: log in</span>
+            </Link>
+          </div>
+        )}
 
         {/* Resume banner — shown ONLY on initial hydration of an
             existing draft, and dismissed permanently after the first
@@ -1020,22 +1076,7 @@ function PostJobContent() {
 
         {/* Signed out: say plainly that no account is needed yet, where the
             draft is kept, and when the account comes in. */}
-        {signedOut && (
-          <div style={{
-            ...cardBase, padding: '14px 18px', marginBottom: '16px',
-            background: '#FDF2F8', border: '1px solid #FBCFE8',
-          }}>
-            <p style={{ fontSize: '14px', fontWeight: 700, color: '#BE185D', margin: '0 0 4px' }}>
-              No account needed to start
-            </p>
-            <p style={{ fontSize: '13px', color: '#9D174D', margin: 0, lineHeight: 1.5 }}>
-              Fill in your post and preview it. It is saved on this device as you type, and you create your employer account before you publish.{' '}
-              <Link href="/login?next=/post-job" style={{ color: '#BE185D', fontWeight: 600, textDecoration: 'underline' }}>
-                Already have an account? Log in
-              </Link>
-            </p>
-          </div>
-        )}
+
 
         {/* Saved indicator — always visible above the step bar. Never
             unmounts between saves; only the inner content (Saving… /
@@ -1055,10 +1096,7 @@ function PostJobContent() {
 
           {/* ═══ STEP 1: Company Info ═══ */}
           {currentStep === 1 && (
-            <div style={{ ...cardBase, padding: '28px 24px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 24px' }}>
-                Company Information
-              </h2>
+            <StepWorldShell step={1} title="The role and company" lede="The job title, clinic details, and contact email candidates look for first.">
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {/* Job Title */}
@@ -1134,7 +1172,7 @@ function PostJobContent() {
                   </div>
                 </div>
               </div>
-            </div>
+            </StepWorldShell>
           )}
 
           {/* ═══ STEP 2: Role Details ═══ */}
@@ -1631,7 +1669,7 @@ function PostJobContent() {
           onCancel={() => setConfirm(null)}
         />
       )}
-    </>
+    </EmpZone>
   );
 }
 

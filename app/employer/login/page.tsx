@@ -5,6 +5,16 @@ export const metadata = {
   description: 'Log in to your employer dashboard to manage your job postings.',
 }
 
-export default function EmployerLoginPage() {
-  redirect('/login?role=employer')
+export default async function EmployerLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string; next?: string }>
+}) {
+  const params = await searchParams
+  const target = params.redirectTo ?? params.next
+  redirect(
+    target
+      ? `/login?role=employer&redirectTo=${encodeURIComponent(target)}`
+      : '/login?role=employer'
+  )
 }

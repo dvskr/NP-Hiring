@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { EmpZone } from '@/components/employer/desk/EmployerDeskKit';
 import { Metadata } from 'next';
 
 /**
@@ -23,5 +24,5 @@ export default function JobEditLayout({
 }: {
     children: React.ReactNode;
 }) {
-    return children;
+    return <EmpZone>{children}</EmpZone>;
 }

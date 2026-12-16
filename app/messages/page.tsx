@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { normalizeDisplayText } from '@/lib/display-text';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
+import { PersonAvatar } from '@/components/avatars/PersonAvatar';
 
 /** Query param carrying the open thread, so browser Back closes it in place. */
 const THREAD_PARAM = 'c';
@@ -109,32 +110,12 @@ const borderVal = '1px solid rgba(213, 232, 224, 0.6)';
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  */
 
 function Avatar({ user, size = 40 }: { user: OtherUser; size?: number }) {
-    if (user.avatarUrl) {
-        return (
-            <img
-                src={user.avatarUrl}
-                alt={user.name}
-                style={{
-                    width: size, height: size, borderRadius: '50%', objectFit: 'cover',
-                    flexShrink: 0, border: '2px solid #D5E8E0',
-                    boxShadow: '3px 3px 8px rgba(0,0,0,0.06), -2px -2px 6px rgba(255,255,255,0.8)',
-                }}
-            />
-        );
-    }
     return (
-        <div
-            style={{
-                width: size, height: size, borderRadius: '50%', flexShrink: 0,
-                backgroundColor: '#D5F5F1',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: size * 0.4, fontWeight: 700, color: '#BE185D',
-                border: '2px solid rgba(190,24,93,0.15)',
-                boxShadow: '3px 3px 8px rgba(0,0,0,0.06), -2px -2px 6px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.7)',
-            }}
-        >
-            {user.initials}
-        </div>
+        <PersonAvatar
+            seed={user.supabaseId || user.id}
+            avatarUrl={user.avatarUrl}
+            size={size >= 46 ? 'md' : 'sm'}
+        />
     );
 }
 
@@ -696,6 +677,14 @@ export default function MessagesPage() {
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault();
                                             openConversation(conv.id);
+                                        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                                            e.preventDefault();
+                                            const idx = conversations.findIndex((c) => c.id === conv.id);
+                                            const nextIdx = e.key === 'ArrowDown'
+                                                ? Math.min(conversations.length - 1, idx + 1)
+                                                : Math.max(0, idx - 1);
+                                            const target = conversations[nextIdx];
+                                            if (target && target.id !== conv.id) openConversation(target.id);
                                         }
                                     }}
                                     style={{

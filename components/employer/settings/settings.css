@@ -1,0 +1,363 @@
+/*
+ * The employer's Settings (unit X2): the few layouts the employer UI kit
+ * leaves to a screen, and the switch the kit does not have. Every colour,
+ * radius, space and duration is a kit token (components/employer/ui), every
+ * rule sits inside the zone, and every class starts with es-.
+ */
+
+/*
+ * The band and the paper (round 2026-12-13, made one with the other employer screens on 2026-12-14). The band, its
+ * head and the tab rail on its lower edge are the desk's (components/employer/desk/desk.css: DeskBand, DeskRail),
+ * the same as the dashboard's. Under them the open section sits in a reading column, each part a centred heading
+ * (DeskSectionHead) over a white sheet (the desk's sheet) whose Save row is a sand band at its foot.
+ */
+.emp .es-page.ek-page.dk-page {
+    gap: clamp(28px, 4vw, 44px);
+}
+
+/* The band and the rail on its edge stay together: the page's gap comes after the rail. */
+.emp .es-top {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.emp .es-column {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.emp .es-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+/* The white sheet a section's form or list sits on (SettingsSheet): the desk's sheet, with a form's room inside. */
+.emp .es-sheet {
+    padding: var(--emp-pad-card);
+}
+
+/* An empty list on its sheet: the desk's empty state carries its own room. */
+.emp .es-sheet:has(> .dk-empty) {
+    padding: 0;
+}
+
+/* The Save row: a sand band across the sheet's foot. */
+.emp .es-sheet .es-save-row {
+    margin: var(--space-2) calc(-1 * var(--emp-pad-card)) calc(-1 * var(--emp-pad-card));
+    padding: var(--space-4) var(--emp-pad-card);
+    border-top: 1px solid var(--dk-line);
+    border-radius: 0 0 calc(var(--dk-sheet-radius) - 1px) calc(var(--dk-sheet-radius) - 1px);
+    background: var(--dk-paper-deep);
+}
+
+/*
+ * A tab's panel: its named sections (the kit's EmpSection, an h2 in the
+ * heading face over a white card), one under the other.
+ */
+.emp .es-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+/* Blocks inside one card, a little closer than the sections around it. */
+.emp .es-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+/* The name and the Verified line at the top of the company profile. */
+.emp .es-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* Not verified yet is not news and not a warning: a quiet panel, not teal. */
+.emp .es-unverified {
+    border-color: var(--emp-neutral-line);
+    background: var(--emp-neutral-tint);
+}
+
+.emp .es-unverified .ek-notice-icon {
+    color: var(--emp-ink-soft);
+}
+
+/* A form inside a card: its fields in a column, the Save row last. */
+.emp .es-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+}
+
+/* A field on its way: a label line over a field-sized block. */
+.emp .es-bone-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* A state chip holds a two-letter code: a steady width keeps it a 44px target and the rows even. */
+.emp .es-state-chip {
+    min-width: 56px;
+    justify-content: center;
+}
+
+/* Two fields side by side from 640px, one to a row on a phone. */
+.emp .es-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-4);
+}
+
+@media (min-width: 640px) {
+    .emp .es-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* A value that is shown, not edited: the company name, the sign-in email. */
+.emp .es-value {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+/* The Save row: the button, then what happened, under a hairline. */
+.emp .es-save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--emp-line);
+}
+
+.emp .es-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-teal-text);
+}
+
+.emp .es-status[data-tone='failed'] {
+    color: var(--emp-red-text);
+}
+
+.emp .es-status > svg {
+    flex-shrink: 0;
+}
+
+/* A line under a card's content: a block, so an empty one takes no room. */
+.emp .es-after {
+    display: flex;
+}
+
+.emp .es-after:not(:empty) {
+    margin-top: var(--space-4);
+}
+
+.emp .es-unsaved {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+}
+
+/* A group of fields that reads as one question, not as a box. */
+.emp .es-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.emp .es-legend {
+    padding: 0;
+}
+
+.emp .es-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+}
+
+/* Rows of a list (payments, credit packs, post emails), parted by hairlines. */
+.emp .es-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .es-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--emp-line);
+}
+
+.emp .es-row:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.emp .es-row:last-child {
+    padding-bottom: 0;
+}
+
+.emp .es-row-main {
+    display: flex;
+    flex: 1 1 240px;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.emp .es-row-title {
+    overflow-wrap: anywhere;
+}
+
+.emp .es-row > .es-switch-row {
+    flex: 1 1 100%;
+}
+
+.emp .es-row-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* A card's one action and what it said, under the card's heading. */
+.emp .es-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+}
+
+/*
+ * A switch: a real button with role="switch". The whole control is a 44px
+ * target; the track shows the state by its fill and the knob's side, and the
+ * word beside it says On or Off, so colour is never the only sign.
+ */
+.emp .es-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    min-width: 0;
+}
+
+.emp .es-switch-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.emp .es-switch-label {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.emp .es-switch {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--emp-radius-tile);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.emp .es-switch:focus-visible {
+    outline: 3px solid var(--emp-focus);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+
+.emp .es-switch[aria-busy='true'] {
+    cursor: progress;
+}
+
+.emp .es-switch-track {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+    border: 1.5px solid var(--emp-field-line);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-card);
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease);
+}
+
+.emp .es-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-ink-soft);
+    transition: transform var(--emp-dur) var(--emp-ease);
+}
+
+.emp .es-switch[aria-checked='true'] .es-switch-track {
+    border-color: var(--emp-action);
+    background: var(--emp-action);
+}
+
+.emp .es-switch[aria-checked='true'] .es-switch-knob {
+    background: var(--emp-on-action);
+    transform: translateX(20px);
+}
+
+.emp .es-switch-word {
+    min-width: 2.25em;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--emp-ink-soft);
+    text-align: left;
+}
+
+.emp .es-switch[aria-checked='true'] .es-switch-word {
+    color: var(--emp-teal-text);
+}
+
+@media (hover: hover) {
+    .emp .es-switch:hover .es-switch-track {
+        border-color: var(--emp-control-line);
+    }
+}

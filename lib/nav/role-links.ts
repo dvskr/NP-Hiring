@@ -3,7 +3,7 @@
  * desktop bar (components/Header.tsx) and at the top of the phone menu
  * (components/PhoneMenu.tsx). One list per role, so the two never differ.
  */
-import { Activity, Bookmark, Briefcase, FileText, LayoutDashboard, MessageSquare, Users, Workflow, type LucideIcon } from 'lucide-react';
+import { Activity, BarChart3, Bookmark, Briefcase, FileText, LayoutDashboard, MessageSquare, Users, Workflow, type LucideIcon } from 'lucide-react';
 
 export interface RoleLink {
     readonly href: string;
@@ -28,9 +28,10 @@ export const SEEKER_LINKS: readonly RoleLink[] = [
  */
 export const EMPLOYER_LINKS: readonly RoleLink[] = [
     { href: '/employer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/employer/candidates', label: 'Talent Pool', icon: Users },
     { href: '/employer/applicants', label: 'Applicants', icon: FileText },
+    { href: '/employer/candidates', label: 'Talent Pool', icon: Users },
     { href: '/messages', label: 'Messages', icon: MessageSquare },
+    { href: '/employer/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
 /** An admin: the admin surfaces, which beat the public defaults an admin rarely uses. */

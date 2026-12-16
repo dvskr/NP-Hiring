@@ -10,6 +10,8 @@ import { talentPoolWhere } from '@/lib/candidate-pool'
 import { recordCandidateUnlock } from '@/lib/candidate-unlock'
 import { disclosedPhoto, showsPhoto } from '@/app/api/conversations/_lib/surname-disclosure'
 import { signAvatarUrl } from '@/lib/avatar-url'
+import { brand } from '@/config/brand'
+import { findOwnApplication } from '@/lib/employer/applicant-access'
 
 /**
  * GET /api/employer/candidates/[id]: a candidate's page. An employer's first
@@ -65,9 +67,14 @@ export async function GET(
         },
     })
 
-    // Fetch candidate (privacy check: must be in the talent pool)
+    // Check if this candidate applied directly to one of the employer's postings (free to open)
+    const ownApplication = isAdmin ? null : await findOwnApplication(user, id)
+
+    // Fetch candidate (privacy check: must be in the talent pool OR an active applicant to our job)
     const candidate = await prisma.userProfile.findFirst({
-        where: { supabaseId: id, ...talentPoolWhere() },
+        where: ownApplication
+            ? { supabaseId: id, deletedAt: null }
+            : { supabaseId: id, ...talentPoolWhere() },
     })
 
     if (!candidate) {
@@ -77,7 +84,7 @@ export async function GET(
     let chargePostingId: string | undefined
     let hasUnlockRow = !!existingView
 
-    if (!existingView && !isAdmin) {
+    if (!existingView && !isAdmin && !ownApplication) {
         // This is a new unlock — check per-posting credit pool + daily cap
         const tier = await getEmployerTier(user.id)
         const unlockCheck = await canUnlockCandidate(user.id, tier)
@@ -164,18 +171,12 @@ export async function GET(
     // the cap as a new unlock. Every reader of viewedAt wants the first
     // unlock. tests/api/employer-unlock-daily-cap.test.ts
 
-    // Full access: an admin by role, an employer by the unlock row, which
-    // every employer request that reaches this point holds.
-    const hasFullAccess = isAdmin || hasUnlockRow
-    // SECURITY: the photo rule of every employer surface
-    // (conversations/_lib/surname-disclosure.ts). An application would also
-    // disclose it, but an employer reaches this response only with the unlock
-    // row, so that lookup could not change the answer.
-    // tests/api/candidate-photo-disclosure.test.ts
+    // Full access: an admin by role, an employer by unlock row, or an active applicant to employer's post.
+    const hasFullAccess = isAdmin || hasUnlockRow || !!ownApplication
     const photoShown = showsPhoto(viewerProfile.role, candidate.role, {
         counterpartHasWritten: false,
         viewerUnlocked: hasUnlockRow,
-        counterpartApplied: false,
+        counterpartApplied: !!ownApplication,
     })
 
     // Tier is informational only (always 'pro' in single-tier model). Real gates
@@ -185,14 +186,14 @@ export async function GET(
     // Privacy: full last name only for admins; everyone else sees first-initial only.
     const displayName = candidate.firstName
         ? `${candidate.firstName} ${isAdmin && candidate.lastName ? candidate.lastName : (candidate.lastName ? candidate.lastName.charAt(0) + '.' : '')}`.trim()
-        : 'PMHNP Candidate'
+        : `${brand.niche.short} Candidate`
 
     // Base fields — everyone sees these
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const response: Record<string, any> = {
         id: candidate.supabaseId,
         displayName,
-        initials: `${(candidate.firstName || 'P').charAt(0)}${(candidate.lastName || 'C').charAt(0)}`.toUpperCase(),
+        initials: `${(candidate.firstName || 'N').charAt(0)}${(candidate.lastName || 'P').charAt(0)}`.toUpperCase(),
         // A shown photo goes out as a link that expires (lib/avatar-url.ts).
         avatarUrl: await signAvatarUrl(disclosedPhoto(candidate.avatarUrl, photoShown), candidate.supabaseId),
         headline: candidate.headline,
@@ -202,6 +203,8 @@ export async function GET(
         joinedAt: candidate.createdAt.toISOString(),
         tier,
         hasFullAccess,
+        ownApplication,
+        isApplicantFreeAccess: !!ownApplication,
     }
 
     // Unlock-gated fields — certifications, license, salary, availability.

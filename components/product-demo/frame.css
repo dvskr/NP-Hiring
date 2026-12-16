@@ -1,0 +1,473 @@
+/*
+ * The frame of every product demo (DemoFrame.tsx), taken from Board Prep's
+ * landing demo (landing/demo/demo.css) and set under one root class, .pdx,
+ * with its own tokens: a big rounded stage with a backdrop, the mascot
+ * peeking over a window that holds the app itself (its rail, its top bar, one
+ * screen per place), a caption and the tour's controls beside the mascot, and
+ * a drawn cursor that plays the tour.
+ *
+ * The window is as tall as the open screen needs: nothing inside it scrolls
+ * and it shows no scroll bars. It is a size container: from 720px the rail
+ * stands at its left as icons, from 1040px with labels; narrower, the places
+ * are one even row of icons. While the stage holds the screen the site's own
+ * header slides away (the data-demo-focus mark), and a small player sits in
+ * the corner once the mascot has scrolled out of view.
+ *
+ * A demo sets the tokens below on its theme class to change the palette.
+ * Containers carry no ledge (no accent bars). Only transform, opacity and the
+ * screen's height animate. The app inside the window, the corner player and
+ * reduced motion are in frame-app.css.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+    .pdx {
+        --pdx-canvas: #f5f0eb;
+        --pdx-surface: #fffdfa;
+        --pdx-panel: #f3eee8;
+        --pdx-edge: #e4d9cc;
+        --pdx-edge-strong: #d2c4b4;
+        --pdx-chrome: #efe8df;
+        --pdx-ink: #3a1626;
+        --pdx-ink-soft: #5a4a42;
+        /* 4.5:1 on the window bar's #efe8df ("Sample practice", "Sample job seeker"). */
+        --pdx-ink-faint: #6a6158;
+        --pdx-teal: #b8185f;
+        --pdx-teal-deep: #b8185f;
+        --pdx-teal-ink: #8e1148;
+        --pdx-teal-tint: #fbe3ec;
+        --pdx-teal-line: #f1b3cb;
+        --pdx-stage: #5c1436;
+        --pdx-font-ui: var(--font-inter), 'Inter', system-ui, sans-serif;
+        --pdx-font-text: var(--font-inter), 'Inter', system-ui, sans-serif;
+        --pdx-font-head: var(--font-lora), Georgia, 'Times New Roman', serif;
+        --pdx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --pdx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --pdx-ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --pdx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+        --pdx-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --pdx-dur: 240ms;
+        /* The screen is never shorter than the rail beside it on a wide window. */
+        --pdx-screen-min: 592px;
+    }
+
+    /* ── The site's header gives way while the stage holds the screen ─ */
+
+    html [data-site-header] {
+        transition:
+            transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 240ms ease;
+    }
+
+    /* A keyboard reader who tabs into the header gets it back. */
+    html[data-demo-focus] [data-site-header]:not(:focus-within) {
+        transform: translateY(-104%);
+        opacity: 0;
+    }
+
+    /* ── The stage: a backdrop, rounded, nearly the window's width ───── */
+
+    .pdx .pdx-track {
+        margin-top: clamp(24px, 3.8vh, 38px);
+        padding: 0 clamp(8px, 1.2vw, 20px);
+    }
+
+    .pdx .pdx-stage {
+        --pdx-mascot-w: clamp(104px, 12vw, 176px);
+        position: relative;
+        isolation: isolate;
+        max-width: 1720px;
+        margin: 0 auto;
+        padding: 0 clamp(8px, 3.4vw, 60px) clamp(12px, 3vw, 46px);
+        border-radius: clamp(20px, 2.4vw, 34px);
+        background: var(--pdx-stage);
+        box-shadow: 0 46px 80px -56px rgba(31, 26, 22, 0.6);
+        overflow: clip;
+    }
+
+    .pdx .pdx-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+    }
+
+    /* The backdrop drifts a little slower than the page (--pdx-drift runs 0 to 1 as the stage crosses the screen). */
+    .pdx .pdx-backdrop-img {
+        object-fit: cover;
+        object-position: 50% 26%;
+        transform: translate3d(0, calc((var(--pdx-drift, 0.4) - 0.5) * -64px), 0) scale(1.12);
+    }
+
+    .pdx .pdx-backdrop::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(58, 22, 38, 0.08), rgba(58, 22, 38, 0) 30%, rgba(58, 22, 38, 0.26));
+    }
+
+    /* The band over the window: a caption, the mascot, the tour's controls. */
+    .pdx .pdx-band {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: calc(var(--pdx-mascot-w) * 0.91 + 22px);
+    }
+
+    .pdx .pdx-cap {
+        min-width: 0;
+        animation: pdx-enter 380ms var(--pdx-ease-out) both;
+    }
+
+    .pdx .pdx-controls {
+        display: flex;
+        align-items: center;
+    }
+
+    /*
+     * Narrow: the mascot stands at the window's left corner, and the place's
+     * name and one Play button sit beside it on the backdrop.
+     */
+    @media (max-width: 899px) {
+        .pdx .pdx-band {
+            align-items: flex-end;
+            gap: 10px;
+            padding: 0 2px 12px calc(var(--pdx-mascot-w) + 14px);
+        }
+
+        .pdx .pdx-wrap > .pdx-mascot {
+            left: calc(var(--pdx-mascot-w) / 2 + 6px);
+        }
+
+        .pdx .pdx-band .pdx-cap-count {
+            color: #fbd2e2;
+        }
+
+        .pdx .pdx-band .pdx-cap-title {
+            font-size: 18px;
+            color: #ffffff;
+            text-shadow: 0 1px 12px rgba(58, 22, 38, 0.5);
+        }
+
+        .pdx .pdx-band .pdx-cap-line,
+        .pdx .pdx-controls .pdx-steps,
+        .pdx .pdx-controls .pdx-ctl:not(.pdx-ctl-main),
+        .pdx .pdx-controls .pdx-ctl-main > span {
+            display: none;
+        }
+
+        .pdx .pdx-controls .pdx-ctl-main,
+        .pdx .pdx-controls .pdx-ctl-main:hover {
+            flex: none;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            justify-content: center;
+            background: rgba(255, 253, 250, 0.95);
+            color: var(--pdx-ink);
+            box-shadow: 0 14px 22px -14px rgba(58, 22, 38, 0.85);
+        }
+    }
+
+    @media (min-width: 900px) {
+        .pdx .pdx-cap {
+            max-width: min(430px, 36%);
+            padding: 12px 18px 14px;
+            border-radius: 20px;
+            background: rgba(255, 253, 250, 0.92);
+            backdrop-filter: blur(10px) saturate(1.2);
+            -webkit-backdrop-filter: blur(10px) saturate(1.2);
+            box-shadow: 0 20px 32px -22px rgba(58, 22, 38, 0.7);
+        }
+
+        .pdx .pdx-controls {
+            gap: 6px;
+            padding: 7px;
+            border-radius: 999px;
+            background: rgba(255, 253, 250, 0.92);
+            backdrop-filter: blur(10px) saturate(1.2);
+            -webkit-backdrop-filter: blur(10px) saturate(1.2);
+            box-shadow: 0 20px 32px -22px rgba(58, 22, 38, 0.7);
+        }
+    }
+
+    .pdx .pdx-cap-count {
+        font-family: var(--pdx-font-ui);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--pdx-teal-ink);
+    }
+
+    .pdx .pdx-cap-title {
+        margin-top: 2px;
+        font-family: var(--pdx-font-head);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+        color: var(--pdx-ink);
+    }
+
+    .pdx .pdx-cap-line {
+        margin-top: 3px;
+        font-family: var(--pdx-font-text);
+        font-size: 14.5px;
+        line-height: 1.45;
+        color: var(--pdx-ink-soft);
+    }
+
+    /* Where the tour is: one mark per place, the open one larger. */
+    .pdx .pdx-steps {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px 0 10px;
+    }
+
+    .pdx .pdx-steps > li {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--pdx-edge-strong);
+        transition:
+            transform 260ms var(--pdx-ease-back),
+            background-color 200ms;
+    }
+
+    .pdx .pdx-steps > li[data-on] {
+        background: var(--pdx-teal);
+        transform: scale(1.45);
+    }
+
+    .pdx .pdx-ctl {
+        display: inline-grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--pdx-ink);
+        cursor: pointer;
+    }
+
+    .pdx .pdx-ctl:hover {
+        background: var(--pdx-panel);
+    }
+
+    .pdx .pdx-ctl-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        width: auto;
+        padding: 0 16px 0 13px;
+        background: var(--pdx-ink);
+        color: #ffffff;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .pdx .pdx-ctl-main:hover {
+        background: #000000;
+    }
+
+    /* ── The mascot over the window's top edge ─────────────────────────── */
+
+    .pdx .pdx-wrap {
+        position: relative;
+    }
+
+    .pdx .pdx-mascot {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% - 3px);
+        z-index: 0;
+        width: var(--pdx-mascot-w);
+        transform: translateX(-50%);
+        pointer-events: none;
+    }
+
+    /* The mascot itself (its peekaboo) is styled in brio.css. */
+
+    /* ── The window ──────────────────────────────────────────────────────── */
+
+    .pdx .pdx-window {
+        container: pdxw / inline-size;
+        position: relative;
+        z-index: 1;
+        border-radius: 20px;
+        background: var(--pdx-canvas);
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        box-shadow:
+            0 56px 90px -44px rgba(58, 22, 38, 0.8),
+            0 20px 36px -24px rgba(58, 22, 38, 0.55);
+        overflow: clip;
+    }
+
+    .pdx .pdx-chrome {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 46px;
+        padding: 6px 10px 6px 16px;
+        background: var(--pdx-chrome);
+        border-bottom: 1px solid #e3d9cc;
+    }
+
+    .pdx .pdx-lights {
+        display: none;
+        gap: 7px;
+    }
+
+    .pdx .pdx-lights > span {
+        width: 11px;
+        height: 11px;
+        border-radius: 999px;
+        background: var(--pdx-edge-strong);
+    }
+
+    .pdx .pdx-url {
+        flex: 0 1 430px;
+        min-width: 0;
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--pdx-surface);
+        border: 1px solid #e3d9cc;
+        font-family: var(--pdx-font-ui);
+        font-size: 12.5px;
+        color: var(--pdx-ink-soft);
+    }
+
+    .pdx .pdx-url > svg {
+        flex: none;
+        color: var(--pdx-teal-deep);
+    }
+
+    .pdx .pdx-url > span {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* A phone's address bar shows the site alone; a wider window shows the whole address. */
+    .pdx .pdx-url-path {
+        display: none;
+    }
+
+    .pdx .pdx-sample {
+        display: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--pdx-ink-faint);
+        white-space: nowrap;
+    }
+
+    .pdx .pdx-live {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        background: var(--pdx-teal-tint);
+        color: var(--pdx-teal-ink);
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .pdx .pdx-live::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--pdx-teal);
+        animation: pdx-blink 1.8s var(--pdx-ease-in-out) infinite;
+    }
+
+    @keyframes pdx-blink {
+        50% {
+            opacity: 0.25;
+        }
+    }
+
+    .pdx .pdx-ctl:focus-visible,
+    .pdx .pdx-nav:focus-visible {
+        outline: 3px solid var(--pdx-teal);
+        outline-offset: 2px;
+    }
+
+    /* The tour's cursor: placed by director.ts through its transform. */
+    .pdx .pdx-cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+        width: 22px;
+        height: 26px;
+        margin: -2px 0 0 -2px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(120px, 120px);
+        transition:
+            transform 640ms cubic-bezier(0.3, 0.1, 0.2, 1),
+            opacity 220ms ease;
+    }
+
+    .pdx .pdx-cursor[data-on] {
+        opacity: 1;
+    }
+
+    .pdx .pdx-cursor > svg {
+        display: block;
+        transform-origin: 2px 2px;
+        transition: transform 140ms ease;
+    }
+
+    .pdx .pdx-cursor[data-press] > svg {
+        transform: scale(0.8);
+    }
+
+    /* The ring a press leaves behind. */
+    .pdx .pdx-cursor::after {
+        content: '';
+        position: absolute;
+        left: -14px;
+        top: -14px;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 2px solid var(--pdx-teal);
+        opacity: 0;
+    }
+
+    .pdx .pdx-cursor[data-ping]::after {
+        animation: pdx-ping 460ms ease-out both;
+    }
+
+    @keyframes pdx-ping {
+        from {
+            opacity: 0.9;
+            transform: scale(0.35);
+        }
+
+        to {
+            opacity: 0;
+            transform: scale(1.5);
+        }
+    }
+}

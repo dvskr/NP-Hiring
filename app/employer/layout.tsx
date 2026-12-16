@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 import { brand } from '@/config/brand';
+import { EmpZone } from '@/components/employer/ui';
+import '@/components/employer/desk/desk.css';
 
 export const metadata: Metadata = {
     title: {
@@ -10,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function EmployerLayout({ children }: { children: React.ReactNode }) {
-    return children;
+    return <EmpZone>{children}</EmpZone>;
 }

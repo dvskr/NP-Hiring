@@ -1,0 +1,894 @@
+/*
+ * The Applicants place (ScreenApplicants.tsx), as components/employer/
+ * applicants/desk-band.css and desk-list.css draw the real one: the pipeline
+ * on the band (a disc per status in its colour, a line through the route, the
+ * spur for Rejected, the people in each stop), the dock, the list on a white
+ * sheet (a row per applicant, the chosen one on mint with a teal edge), and
+ * the file beside it (its head tinted by the person, the status card in the
+ * status's tint, the keys, the match score with strengths and gaps). The
+ * status colours are the screen's own (components/employer/people/people.css).
+ * Classes start eda-.
+ */
+
+@layer components {
+    .pdx-emp .eda {
+        --st-solid: #a3adbb;
+        --st-bg: #f1f3f6;
+        --st-line: #d3d9e1;
+        --st-ink: #475569;
+    }
+
+    .pdx-emp :is(.eda-stop, .eda-status, .eda-badge, .eda-statuscard)[data-status='applied'] { --st-solid: #f0a35e; --st-bg: #fff0dc; --st-line: #f1c389; --st-ink: #74400d; }
+    .pdx-emp :is(.eda-stop, .eda-status, .eda-badge, .eda-statuscard)[data-status='screening'] { --st-solid: #a58ae0; --st-bg: #f1eafc; --st-line: #cdbbef; --st-ink: #4e2f82; }
+    .pdx-emp :is(.eda-stop, .eda-status, .eda-badge, .eda-statuscard)[data-status='interview'] { --st-solid: #6aa9df; --st-bg: #e5f1fb; --st-line: #aecff0; --st-ink: #184768; }
+    .pdx-emp :is(.eda-stop, .eda-status, .eda-badge, .eda-statuscard)[data-status='offered'] { --st-solid: #3fb3a5; --st-bg: #e0f4f1; --st-line: #98d5cd; --st-ink: #0f5a54; }
+    .pdx-emp :is(.eda-stop, .eda-status, .eda-badge, .eda-statuscard)[data-status='hired'] { --st-solid: #36b277; --st-bg: #dff6ea; --st-line: #9fdcbd; --st-ink: #0d5638; }
+    .pdx-emp :is(.eda-stop, .eda-status, .eda-badge, .eda-statuscard)[data-status='rejected'] { --st-solid: #e08a7b; --st-bg: #fdecea; --st-line: #f0bfb7; --st-ink: #7c2a1c; }
+
+    /* ── The pipeline on the band ── */
+
+    .pdx-emp .eda-pipeline {
+        max-width: 1000px;
+        margin: 10px auto 0;
+    }
+
+    .pdx-emp .eda-track {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .pdx-emp .eda-route {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        justify-content: space-between;
+        max-width: 620px;
+    }
+
+    /* The line through the route, disc centre to disc centre. */
+    .pdx-emp .eda-line {
+        position: absolute;
+        top: 30px;
+        right: 44px;
+        left: 44px;
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #f0a35e 0%, #a58ae0 28%, #6aa9df 52%, #3fb3a5 76%, #36b277 100%);
+        opacity: 0.7;
+    }
+
+    .pdx-emp .eda-spur {
+        display: flex;
+        gap: 2px;
+        margin-left: 8px;
+        padding-left: 8px;
+        border-left: 1px dashed rgba(15, 95, 88, 0.28);
+    }
+
+    .pdx-emp .eda-stop {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 86px;
+        padding: 5px 4px 8px;
+        border: 1.5px solid transparent;
+        border-radius: 20px;
+        background: transparent;
+        font-family: var(--pdx-font-ui);
+        cursor: pointer;
+        transition: background-color 200ms var(--edk-ease), border-color 200ms var(--edk-ease);
+    }
+
+    .pdx-emp .eda-stop[aria-pressed='true'] {
+        border-color: rgba(184, 24, 95, 0.35);
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    .pdx-emp .eda-disc {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background:
+            radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 58%),
+            var(--st-solid);
+        box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.12), inset 0 3px 6px rgba(255, 255, 255, 0.45), 0 14px 18px -12px rgba(15, 95, 88, 0.4);
+        font-family: var(--pdx-font-head);
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--st-ink);
+        font-variant-numeric: tabular-nums;
+        transition: transform 260ms var(--edk-spring);
+    }
+
+    .pdx-emp .eda-stop[data-status='all'] .eda-disc {
+        background:
+            radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 58%),
+            #ffffff;
+        box-shadow: inset 0 -5px 9px rgba(0, 0, 0, 0.06), 0 12px 18px -14px rgba(15, 95, 88, 0.45);
+        color: #3a1626;
+    }
+
+    .pdx-emp .eda-stop[data-empty] .eda-disc {
+        border: 2px dashed rgba(15, 95, 88, 0.32);
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow: none;
+    }
+
+    .pdx-emp .eda-stop[data-side] {
+        min-width: 74px;
+    }
+
+    .pdx-emp .eda-stop[data-side] .eda-disc {
+        width: 42px;
+        height: 42px;
+        margin-top: 5px;
+        font-size: 18px;
+    }
+
+    @media (hover: hover) {
+        .pdx-emp .eda-stop:hover .eda-disc {
+            transform: translateY(-3px);
+        }
+    }
+
+    .pdx-emp .eda-stop-word {
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        color: #3a1626;
+    }
+
+    .pdx-emp .eda-stop[data-empty] .eda-stop-word {
+        color: #5a3445;
+    }
+
+    .pdx-emp .eda-waiting {
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #ffe1c2;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.4;
+        color: #6b3409;
+    }
+
+    .pdx-emp .eda-stack {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .pdx-emp .eda-stack > span + span {
+        margin-left: -8px;
+    }
+
+    .pdx-emp .eda-stack .edk-person {
+        box-shadow: 0 0 0 2px #fdeef4, 0 9px 14px -9px var(--tok-shade, rgba(0, 0, 0, 0.4));
+    }
+
+    .pdx-emp .eda-more {
+        display: inline-grid;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 6px;
+        place-items: center;
+        border-radius: 999px;
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        color: #9c134f;
+    }
+
+    /* The dock under the pipeline: Job, Sort by, Export CSV. */
+    .pdx-emp .eda-dock {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 8px 12px;
+        max-width: 860px;
+        margin: 8px auto 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--edk-panel-line);
+    }
+
+    .pdx-emp .eda-dock .edk-field > span {
+        padding-left: 12px;
+        color: #5a3445;
+    }
+
+    .pdx-emp .eda-job {
+        flex: 1 1 260px;
+        max-width: 380px;
+    }
+
+    .pdx-emp .eda-sort {
+        flex: 0 1 200px;
+    }
+
+    .pdx-emp .eda-dock .edk-key[data-variant='ghost'] {
+        min-height: 40px;
+        color: #3a1626;
+    }
+
+    /* ── The work area: the list beside the file ── */
+
+    .pdx-emp .eda-work {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+    }
+
+    @container pdxw (min-width: 880px) {
+        .pdx-emp .eda-work {
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+        }
+    }
+
+    .pdx-emp .eda-list {
+        min-width: 0;
+        border: 1px solid var(--edk-line);
+        border-radius: 22px;
+        background: #ffffff;
+        box-shadow: var(--edk-sheet-shadow);
+        overflow: hidden;
+    }
+
+    .pdx-emp .eda-list-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 12px;
+        padding: 10px 14px 8px 16px;
+        border-bottom: 1px solid var(--edk-line);
+        background: linear-gradient(180deg, #fdf0f5, #ffffff);
+    }
+
+    .pdx-emp .eda-list-title b {
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eda-list-title span {
+        margin-left: 4px;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eda-list-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .pdx-emp .eda-how {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        min-height: 30px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .eda-how-text {
+        flex-basis: 100%;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eda-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 5px;
+        list-style: none;
+    }
+
+    .pdx-emp .eda-row {
+        display: grid;
+        grid-template-columns: 26px 48px minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 4px 10px;
+        padding: 9px 10px 9px 6px;
+        border: 1.5px solid transparent;
+        border-radius: 16px;
+        transition: background-color 200ms var(--edk-ease);
+    }
+
+    .pdx-emp .eda-row + .eda-row {
+        box-shadow: 0 -1px 2px var(--edk-line);
+    }
+
+    .pdx-emp .eda-row[data-active] {
+        border-color: #b8185f;
+        background: #eef9f6;
+        box-shadow: none;
+    }
+
+    .pdx-emp .eda-row[data-active] + .eda-row {
+        box-shadow: none;
+    }
+
+    .pdx-emp .eda-row[data-ticked] {
+        background: #fff6ec;
+    }
+
+    /* A checkbox: a box that fills teal with a check. */
+    .pdx-emp .eda-pick {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 26px;
+        margin-top: 12px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .eda-all,
+    .pdx-emp .eda-email-check {
+        margin-top: 0;
+    }
+
+    .pdx-emp .eda-box {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 19px;
+        height: 19px;
+        border: 1.5px solid rgba(45, 55, 72, 0.6);
+        border-radius: 6px;
+        background: #ffffff;
+        color: #ffffff;
+    }
+
+    .pdx-emp .eda-pick[aria-checked='true'] .eda-box {
+        border-color: #b8185f;
+        background: #b8185f;
+    }
+
+    .pdx-emp .eda-main {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .pdx-emp .eda-open {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .pdx-emp .eda-name b {
+        font-size: 15px;
+        font-weight: 600;
+        color: #8e1148;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    .pdx-emp .eda-name span {
+        margin-left: 4px;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eda-headline {
+        overflow: hidden;
+        font-size: 13px;
+        color: #3d4757;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .pdx-emp .eda-applied {
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eda-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .pdx-emp .eda-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 22px;
+        padding: 1px 9px;
+        border: 1px solid #ddd5ca;
+        border-radius: 999px;
+        background: #f4f1ec;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: nowrap;
+        color: #4a4237;
+    }
+
+    .pdx-emp .eda-chip[data-tone='strong'] { border-color: #93d2c8; background: #dff3ef; color: #0f5a54; }
+    .pdx-emp .eda-chip[data-tone='new'] { border-color: #f0a35e; background: #ffe4c4; color: #6b3409; }
+    .pdx-emp .eda-chip[data-tone='resume'] { border-color: #d2c2f0; background: #efe8fb; color: #563889; }
+    /* The real knockout badge is butter (people.css); the demo keeps to the clay apricot: no yellow tints. */
+    .pdx-emp .eda-chip[data-tone='declined'] { border-color: #f3c49b; background: #fff0e2; color: #7a3c0b; }
+
+    .pdx-emp .eda-reason {
+        font-size: 12.5px;
+        color: #6f4b06;
+    }
+
+    .pdx-emp .eda-note {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 6px;
+        padding: 5px 10px;
+        border: 1px solid rgba(184, 24, 95, 0.25);
+        border-radius: 12px;
+        background: #fdf2f6;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #8e1148;
+    }
+
+    .pdx-emp .eda-side {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 128px;
+    }
+
+    .pdx-emp .eda-status {
+        min-height: 38px;
+        padding: 0 30px 0 11px;
+        border: 1.5px solid var(--st-line);
+        border-radius: 12px;
+        background: var(--st-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232d3748' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+        font-family: var(--pdx-font-ui);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--st-ink);
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .pdx-emp .eda-message {
+        justify-content: center;
+    }
+
+    .pdx-emp .eda-badge {
+        display: grid;
+        place-items: center;
+        min-height: 34px;
+        border: 1.5px solid var(--st-line);
+        border-radius: 999px;
+        background: var(--st-bg);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--st-ink);
+    }
+
+    /* ── The file: the chosen applicant ── */
+
+    .pdx-emp .eda-pane {
+        min-width: 0;
+        border: 1px solid var(--edk-line);
+        border-radius: 22px;
+        background: #ffffff;
+        box-shadow: var(--edk-sheet-shadow);
+        overflow: hidden;
+    }
+
+    .pdx-emp .eda-pane-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+        padding: 12px 14px 10px;
+        text-align: center;
+    }
+
+    /* The person a size smaller than the real file's (56px, the avatar's own "pick" size), so the status stays above a 900px laptop's fold. */
+    .pdx-emp .eda-pane-head .edk-person {
+        margin-bottom: 3px;
+    }
+
+    .pdx-emp .eda-pane-name {
+        font-family: var(--pdx-font-head);
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eda-pane-years {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tok-ink, var(--edk-teal-text));
+    }
+
+    .pdx-emp .eda-pane-line {
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eda-pane-body {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding: 12px 14px 16px;
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .eda-statuscard {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--st-line);
+        border-radius: 16px;
+        background: var(--st-bg);
+    }
+
+    .pdx-emp .eda-statuscard-field {
+        display: grid;
+        gap: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+    }
+
+    /* The site's unlayered select rules outrank this layer (see employer-desk.css): the status colours hold as important. */
+    .pdx-emp .eda-status {
+        border: 1.5px solid var(--st-line) !important;
+        border-radius: 12px !important;
+        background-color: var(--st-bg) !important;
+        color: var(--st-ink) !important;
+        box-shadow: none !important;
+    }
+
+    .pdx-emp .eda-statuscard .eda-status {
+        background-color: #ffffff !important;
+    }
+
+    .pdx-emp .eda-statuscard-line {
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+        color: var(--st-ink);
+    }
+
+    .pdx-emp .eda-profile {
+        align-self: center;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .pdx-emp .eda-found {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eda-found::before,
+    .pdx-emp .eda-found::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--edk-line);
+    }
+
+    .pdx-emp .eda-found-chip {
+        display: flex;
+        justify-content: center;
+    }
+
+    .pdx-emp .eda-insight {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .pdx-emp .eda-insight-col {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 9px 10px;
+        border: 1px solid #b9e3d3;
+        border-radius: 14px;
+        background: #eef9f4;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eda-insight-col[data-tone='gap'] {
+        border-color: #f2d2ae;
+        background: #fff5ea;
+    }
+
+    .pdx-emp .eda-insight-col b {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--edk-ink-soft);
+    }
+
+    /* The bulk bar: a selection risen from the foot of the screen, deep teal. */
+    .pdx-emp .eda-bulk {
+        position: absolute;
+        right: 16px;
+        bottom: 14px;
+        left: 16px;
+        z-index: 3;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 14px;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 10px 16px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #521e36, #3a1626);
+        box-shadow: 0 24px 40px -20px rgba(12, 54, 51, 0.8);
+        animation: edk-rise 380ms var(--edk-ease) both;
+    }
+
+    .pdx-emp .eda-bulk-count {
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        font-weight: 700;
+        color: #fbf7f1;
+    }
+
+    .pdx-emp .eda-bulk-clear {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(251, 247, 241, 0.14);
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 700;
+        color: #fbf7f1;
+        cursor: pointer;
+    }
+
+    /* The confirmation's email line. */
+    .pdx-emp .eda-email {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--edk-line);
+        border-radius: 14px;
+        background: #faf7f3;
+    }
+
+    .pdx-emp .eda-email-hint {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eda-email-hint b {
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp :is(.eda-stop, .eda-pick, .eda-open, .eda-how, .eda-status, .eda-bulk-clear):focus-visible {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: 2px;
+    }
+
+    /* A phone: the pipeline's stops wrap onto a second line (nothing in the window scrolls), the row stacks its controls under the person. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .eda-track {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pdx-emp .eda-route {
+            flex: 0 1 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2px;
+            max-width: none;
+        }
+
+        .pdx-emp .eda-line {
+            display: none;
+        }
+
+        .pdx-emp .eda-spur {
+            margin-left: 0;
+            padding-left: 0;
+            border-left: 0;
+        }
+
+        .pdx-emp .eda-stop {
+            min-width: 76px;
+        }
+
+        .pdx-emp .eda-job,
+        .pdx-emp .eda-sort {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: none;
+        }
+
+        .pdx-emp .eda-row {
+            grid-template-columns: 26px 48px minmax(0, 1fr);
+        }
+
+        .pdx-emp .eda-side {
+            grid-column: 3;
+            flex-direction: row;
+            width: auto;
+        }
+
+        .pdx-emp .eda-side > * {
+            flex: 1 1 0;
+        }
+
+        .pdx-emp :is(.eda-stop, .eda-pick, .eda-status, .eda-how, .eda-bulk-clear) {
+            min-height: 44px;
+        }
+
+        .pdx-emp .eda-headline {
+            white-space: normal;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pdx-emp .eda-bulk {
+            animation: none;
+        }
+    }
+
+    /* The file's close key and the rows left: a phone's only. */
+    .pdx-emp .eda-pane-close {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        z-index: 1;
+        display: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .eda-pane-head {
+        position: relative;
+    }
+
+    .pdx-emp .eda-rest {
+        display: none;
+        margin: 0;
+        padding: 10px 16px 14px;
+        border-top: 1px solid var(--edk-line);
+        font-size: 13.5px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--edk-ink-soft);
+    }
+
+    /*
+     * A phone's own view of the desk: the pipeline a compact strip of its seven stops in two short rows (its people
+     * left to the list), the three rows the tour uses and how many more, and the file a sheet over the list once a
+     * person is opened, its status and keys only.
+     */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .eda-track {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 2px;
+        }
+
+        .pdx-emp :is(.eda-route, .eda-spur) {
+            display: contents;
+        }
+
+        .pdx-emp .eda-stop {
+            min-width: 0;
+            padding: 4px 2px 6px;
+            gap: 2px;
+        }
+
+        .pdx-emp .eda-disc {
+            width: 36px;
+            height: 36px;
+            font-size: 16px;
+        }
+
+        .pdx-emp :is(.eda-stack, .eda-waiting) {
+            display: none;
+        }
+
+        .pdx-emp .eda-rows > li:nth-child(n + 4) {
+            display: none;
+        }
+
+        .pdx-emp .eda-rest {
+            display: block;
+        }
+
+        .pdx-emp .eda-work {
+            position: relative;
+        }
+
+        .pdx-emp .eda-pane {
+            display: none;
+        }
+
+        .pdx-emp .eda-pane[data-open] {
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            z-index: 3;
+            display: block;
+            box-shadow: 0 30px 60px -24px rgba(15, 23, 42, 0.55);
+        }
+
+        .pdx-emp .eda-pane-close {
+            display: grid;
+        }
+
+        .pdx-emp :is(.eda-found, .eda-found-chip, .eda-insight) {
+            display: none;
+        }
+
+        /* The job and the order side by side; the export stays with the wide window. */
+        .pdx-emp .eda-dock > .edk-key {
+            display: none;
+        }
+
+        .pdx-emp .eda-chip {
+            white-space: normal;
+        }
+    }
+}

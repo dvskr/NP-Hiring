@@ -5,6 +5,7 @@ import { Search, Filter, Users, Loader2, X, ChevronLeft, ChevronRight, ChevronDo
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import CandidateCard from './CandidateCard';
+import { DeskStage } from '@/components/employer/desk/EmployerDeskKit';
 import { SPECIALTY_PRESETS } from '@/config/niche/credentials';
 import { brand } from '@/config/brand';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -496,9 +497,14 @@ export default function CandidateSearchClient() {
 
     return (
         <div style={{ background: 'var(--be-cream)' }}>
-            {/* Hero header removed — the top nav already labels this page
-                'Browse Talent Pool', and the count of available candidates
-                shows in the result-count line below the search bar. */}
+            <DeskStage
+                wide
+                eyebrow="Employer Desk"
+                title={`${brand.niche.short} Talent Pool`}
+                lede="Browse opted-in clinicians and unlock full contact info & resumes with your posting credits. Your own applicants are always free."
+                artSrc="/illustrations/talent/talent-pool.webp"
+                backHref="/employer/dashboard"
+            />
             <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '20px 16px 48px' }}>
 
                 {/* ═══ Posting Selector ═══

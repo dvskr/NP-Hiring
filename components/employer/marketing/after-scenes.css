@@ -1,0 +1,593 @@
+/*
+ * The scenes of "After you post" (./after-scenes.tsx): each act's window on its own backdrop, the product surface it
+ * plays on (white, as the product's own screens are), and its clay picture floating over the window's corner. The
+ * stage around them is ./after-you-post.css.
+ *
+ * At rest every scene shows finished: the profile unlocked, the link copied and counting, three applicants scored;
+ * ./after-scenes-motion.css plays each act from its start when it comes in front. Colours are declared once, in the
+ * first rule; every small word holds 4.5 to 1 or better on its ground. No accent bar, no dots or grain.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Tokens ────────────────────────────────────────────────────────── */
+
+.emk .emk-act-scene {
+    --scene-ink: #3a1626;
+    --scene-soft: #4a5560;
+    --scene-faint: #5f6b73;
+    --scene-line: rgba(26, 46, 53, 0.08);
+    --scene-surface: #ffffff;
+    --scene-well: #f5f2fa;
+    --scene-veil: linear-gradient(90deg, #ddd5e8, #ece6f4);
+    --scene-chip: #f1eef6;
+    --scene-chip-ink: #3f3a4a;
+    --scene-key: #b8185f;
+    --scene-key-deep: #b8185f;
+    --scene-key-quiet: #eef1ef;
+    --scene-key-quiet-ink: #374151;
+    --scene-bubble: #b8185f;
+    --scene-tag: #e3f6f2;
+    --scene-tag-ink: #9c134f;
+    --scene-ring-track: #ece7f3;
+    --scene-tone-teal: #b8185f;
+    --scene-tone-violet: #6d28d9;
+    --scene-tone-apricot: #c2410c;
+    --scene-sample: rgba(255, 255, 255, 0.92);
+}
+
+/* ── A scene's window ──────────────────────────────────────────────── */
+
+.emk .emk-act-scene {
+    display: grid;
+    place-items: center;
+    /* Under 1024px the window keeps a band over its screen for the clay picture (and the Pause key, while playing). */
+    padding: 76px 14px 18px;
+    border-radius: clamp(24px, 2.4vw, 32px);
+    background:
+        radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+        var(--act-tint);
+    box-shadow: 0 26px 50px -30px var(--act), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* The clay picture: the act's large object, in the band over the screen, a little over the window's edge. */
+.emk .emk-scene-art {
+    position: absolute;
+    top: -26px;
+    right: 4px;
+    z-index: 2;
+    width: 116px;
+    pointer-events: none;
+}
+
+.emk .emk-scene-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 18px rgba(26, 46, 53, 0.18));
+}
+
+/* ── The product surface ───────────────────────────────────────────── */
+
+.emk .emk-screen {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 460px);
+    overflow: hidden;
+    padding-bottom: 14px;
+    border-radius: 20px;
+    background: var(--scene-surface);
+    box-shadow: 0 30px 48px -26px var(--act), 0 2px 6px rgba(26, 46, 53, 0.06);
+    font-family: var(--emp-font-text);
+    color: var(--scene-ink);
+    text-align: left;
+}
+
+.emk .emk-screen-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--scene-line);
+}
+
+.emk .emk-screen-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.emk .emk-screen-sort {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--scene-faint);
+}
+
+.emk .emk-sample {
+    margin-left: auto;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--act-tint);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--act-ink);
+}
+
+.emk .emk-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background: var(--tone, var(--scene-tone-teal));
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.emk .emk-avatar[data-tone='violet'] {
+    --tone: var(--scene-tone-violet);
+}
+
+.emk .emk-avatar[data-tone='apricot'] {
+    --tone: var(--scene-tone-apricot);
+}
+
+.emk .emk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.emk .emk-chip {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--scene-chip);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--scene-chip-ink);
+}
+
+/* A key on a screen: the product's teal key, two faces stacked in one cell so one can turn into the other. */
+.emk .emk-key {
+    display: inline-grid;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--scene-key), var(--scene-key-deep));
+    box-shadow: 0 8px 14px -8px rgba(184, 24, 95, 0.7);
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #ffffff;
+}
+
+.emk .emk-key > span {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* What a key uses, after its word, as the talent pool's row says it ("1 of 25 left"). */
+.emk .emk-key-cost {
+    font-weight: 600;
+}
+
+.emk .emk-key-quiet {
+    background: var(--scene-key-quiet);
+    box-shadow: none;
+    color: var(--scene-key-quiet-ink);
+}
+
+/* At rest the second face shows. */
+.emk .emk-key-from,
+.emk .emk-swap-from {
+    opacity: 0;
+}
+
+.emk .emk-swap {
+    display: grid;
+}
+
+.emk .emk-swap > span {
+    grid-area: 1 / 1;
+}
+
+/* A rolling figure: a column of figures in a window one line tall, resting on the last. */
+.emk .emk-roll {
+    display: inline-block;
+    height: 1.15em;
+    overflow: hidden;
+    line-height: 1.15;
+    vertical-align: bottom;
+    font-variant-numeric: tabular-nums;
+}
+
+.emk .emk-roll-col {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(var(--rows) * -1.15em));
+}
+
+.emk .emk-roll-n {
+    display: block;
+    height: 1.15em;
+}
+
+/* ── Reach out: the talent pool card ───────────────────────────────── */
+
+.emk .emk-reach-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px;
+    padding: 16px 16px 12px;
+}
+
+.emk .emk-reach-who {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.emk .emk-reach-who b {
+    font-size: 15px;
+}
+
+.emk .emk-reach-who span,
+.emk .emk-review-who span {
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--scene-soft);
+}
+
+.emk .emk-reach-card .emk-chips,
+.emk .emk-reach-contact,
+.emk .emk-reach-key {
+    grid-column: 1 / -1;
+}
+
+.emk .emk-reach-contact {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--scene-well);
+}
+
+.emk .emk-lock {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    overflow: visible;
+}
+
+.emk .emk-lock-body {
+    fill: var(--act);
+}
+
+.emk .emk-lock-shackle {
+    fill: none;
+    stroke: var(--act);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+    /* At rest the shackle stands open. */
+    transform: translateY(-2px) rotate(28deg);
+}
+
+/* The hidden contact details, as a veiled bar; at rest it has gone and the address shows. */
+.emk .emk-reach-veil {
+    position: absolute;
+    left: 42px;
+    width: 58%;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--scene-veil);
+    opacity: 0;
+}
+
+.emk .emk-reach-email {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--scene-ink);
+}
+
+.emk .emk-reach-key {
+    justify-self: start;
+}
+
+.emk .emk-reach-thread {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    padding: 0 16px 12px;
+}
+
+.emk .emk-bubble {
+    max-width: 86%;
+    padding: 9px 13px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--scene-bubble);
+    font-size: 13px;
+    line-height: 1.4;
+    color: #ffffff;
+    transform-origin: 100% 100%;
+}
+
+.emk .emk-sent {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--scene-key-deep);
+}
+
+.emk .emk-meters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 16px;
+}
+
+.emk .emk-meter {
+    display: grid;
+    gap: 2px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--scene-well);
+}
+
+.emk .emk-meter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--scene-faint);
+}
+
+.emk .emk-meter-figure {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--scene-soft);
+}
+
+.emk .emk-meter-figure .emk-roll {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--scene-ink);
+}
+
+/* ── Share: the live page's share row ──────────────────────────────── */
+
+.emk .emk-share-row {
+    display: grid;
+    gap: 10px;
+    padding: 16px 16px 14px;
+}
+
+.emk .emk-share-title {
+    font-size: 15.5px;
+    font-weight: 700;
+}
+
+.emk .emk-share-link {
+    overflow: hidden;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--scene-well);
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--scene-soft);
+}
+
+.emk .emk-share-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.emk .emk-visits {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 6px 12px;
+    margin: 0 16px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--scene-well);
+}
+
+.emk .emk-visits-count {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--act);
+}
+
+.emk .emk-visits-words {
+    padding-bottom: 4px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--scene-soft);
+}
+
+.emk .emk-visits-bars {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-end;
+    gap: 6px;
+    height: 54px;
+}
+
+.emk .emk-visits-bar {
+    flex: 1;
+    height: calc(var(--h) * 100%);
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, var(--act-light), var(--act));
+    transform-origin: 50% 100%;
+}
+
+/* ── Review: the applicants list ───────────────────────────────────── */
+
+.emk .emk-review-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    list-style: none;
+}
+
+.emk .emk-review-row {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--scene-well);
+}
+
+.emk .emk-review-who {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.emk .emk-review-who b {
+    font-size: 14.5px;
+}
+
+.emk .emk-review-who span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.emk .emk-tag {
+    display: inline-flex;
+    grid-column: 2;
+    align-items: center;
+    justify-self: start;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--scene-tag);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--scene-tag-ink);
+}
+
+.emk .emk-review-score {
+    display: inline-flex;
+    grid-column: 2;
+    align-items: center;
+    gap: 8px;
+}
+
+.emk .emk-ring {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    transform: rotate(-90deg);
+}
+
+.emk .emk-ring circle {
+    fill: none;
+    stroke-width: 4.5;
+}
+
+.emk .emk-ring-track {
+    stroke: var(--scene-ring-track);
+}
+
+.emk .emk-ring-arc {
+    stroke: var(--act);
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--fill));
+}
+
+.emk .emk-review-words {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--scene-ink);
+}
+
+/* From 520px a row holds its tag and its score on the name's line. */
+@media (min-width: 520px) {
+    .emk .emk-review-row {
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+    }
+
+    .emk .emk-review-row .emk-avatar {
+        grid-row: 1 / span 2;
+    }
+
+    .emk .emk-tag {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .emk .emk-review-score {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .emk .emk-ring {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+@media (min-width: 640px) {
+    .emk .emk-act-scene {
+        padding: 96px 28px 28px;
+    }
+
+    .emk .emk-scene-art {
+        top: -40px;
+        right: 8px;
+        width: 156px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .emk .emk-act-scene {
+        place-items: center start;
+        padding: 32px clamp(150px, 15vw, 200px) 32px clamp(28px, 3vw, 44px);
+    }
+
+    /* Beside the screen, at the window's right edge and a little over it, clear of the screen's bar. */
+    .emk .emk-scene-art {
+        top: calc(50% - 96px);
+        right: -34px;
+        width: 220px;
+    }
+}
+
+/* ── The acts, played: ./after-scenes-motion.css ─────────────────── */
+
+}

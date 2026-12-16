@@ -1,0 +1,40 @@
+.pa-av {
+    --pa-size: 48px;
+    --pa-ring: 0 0 0 1.5px #ffffff, 0 0 0 2.5px rgba(184, 24, 95, 0.18);
+    position: relative;
+    box-sizing: border-box;
+    display: inline-block;
+    flex: none;
+    width: var(--pa-size);
+    height: var(--pa-size);
+    overflow: hidden;
+    border-radius: 50%;
+    background: #fbe3ec;
+    box-shadow: var(--pa-ring);
+    vertical-align: middle;
+}
+
+.pa-av[data-size='xs'] { --pa-size: 30px; --pa-ring: 0 0 0 1px #ffffff, 0 0 0 2px rgba(184, 24, 95, 0.18); }
+.pa-av[data-size='nav'] { --pa-size: 32px; --pa-ring: 0 0 0 1px #ffffff, 0 0 0 2px rgba(184, 24, 95, 0.22); }
+.pa-av[data-size='sm'] { --pa-size: 36px; }
+.pa-av[data-size='pick'] { --pa-size: 56px; }
+.pa-av[data-size='lg'] { --pa-size: 76px; --pa-ring: 0 0 0 2px #ffffff, 0 0 0 3.5px rgba(184, 24, 95, 0.16); }
+.pa-av[data-size='hero'] { --pa-size: 96px; --pa-ring: 0 0 0 3px #ffffff, 0 0 0 4.5px rgba(184, 24, 95, 0.16); }
+.pa-av[data-size='xl'] { --pa-size: 112px; --pa-ring: 0 0 0 3px #ffffff, 0 0 0 4.5px rgba(184, 24, 95, 0.16); }
+
+.pa-av-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pa-av[data-kind='logo'] {
+    background: #ffffff;
+}
+
+.pa-av[data-kind='logo'] .pa-av-img {
+    box-sizing: border-box;
+    padding: 16%;
+    object-fit: contain;
+}

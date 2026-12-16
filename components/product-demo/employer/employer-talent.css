@@ -1,0 +1,904 @@
+/*
+ * The Talent Pool place (ScreenTalent.tsx), as components/employer/search's
+ * talent-pool.css, talent-list.css and talent-pane.css draw the real one: the
+ * console naming the post that pays with its two rings, the search pill and
+ * the filter chips on the band's deeper mint, the candidates on a white sheet
+ * (the chosen row on mint with a teal edge), the preview beside them (its head
+ * tinted by the person, the apricot "Unlock this profile" card, the facts),
+ * and the composer a candidate gets (its head tinted by them, the ring of
+ * messages left, what the message uses). Classes start edt-.
+ */
+
+@layer components {
+    /* ── The console: the post that pays, and its two rings ── */
+
+    .pdx-emp .edt-console {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 20px;
+    }
+
+    .pdx-emp .edt-post {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .pdx-emp .edt-post-coin {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fdf0f5;
+        color: #9c134f;
+    }
+
+    .pdx-emp .edt-post-words {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .pdx-emp .edt-post-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #9c134f;
+    }
+
+    .pdx-emp .edt-post-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        font-weight: 700;
+        color: #3a1626;
+    }
+
+    .pdx-emp .edt-gauges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 22px;
+    }
+
+    /* ── The search and the chips: the band's deeper mint, continued ── */
+
+    .pdx-emp .edt-band-part {
+        flex: none;
+        padding: 2px var(--edk-pad) 14px;
+        background: var(--edk-ground-deep);
+    }
+
+    .pdx-emp .edt-find {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pdx-emp .edt-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 760px;
+        min-height: 50px;
+        padding: 5px 5px 5px 18px;
+        border-radius: 999px;
+        background: #ffffff;
+        box-shadow: 0 22px 34px -24px rgba(2, 18, 16, 0.75);
+        color: #4a5568;
+    }
+
+    .pdx-emp .edt-search-input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        font-family: var(--pdx-font-ui);
+        font-size: 15px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-search-input::placeholder {
+        color: #586779;
+    }
+
+    .pdx-emp .edt-search-input:focus {
+        outline: none;
+    }
+
+    /* The site's unlayered field rules outrank this layer (see employer-desk.css): the bare fields stay bare. */
+    .pdx-emp :is(.edt-search-input, .edt-chip-native) {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background-color: transparent !important;
+        color: inherit !important;
+        box-shadow: none !important;
+    }
+
+    .pdx-emp .edt-search:focus-within {
+        box-shadow: 0 0 0 3px rgba(184, 24, 95, 0.35), 0 22px 34px -24px rgba(2, 18, 16, 0.75);
+    }
+
+    .pdx-emp .edt-search-key {
+        min-height: 40px;
+        border-radius: 999px;
+    }
+
+    .pdx-emp .edt-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .pdx-emp .edt-chip {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 0 14px;
+        border: 1.5px solid rgba(184, 24, 95, 0.32);
+        border-radius: 999px;
+        background: #ffffff;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #3a1626;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edt-chip[data-strong] {
+        border-color: #b8185f;
+        color: #9c134f;
+    }
+
+    .pdx-emp :is(.edt-chip[aria-pressed='true'], .edt-chip-select[data-on]) {
+        border-color: #b8185f;
+        background: #b8185f;
+        color: #ffffff;
+    }
+
+    /* The Work mode chip is a dropdown: the chip's own select, its words the choice. */
+    .pdx-emp .edt-chip-select {
+        padding: 0 12px 0 14px;
+    }
+
+    .pdx-emp .edt-chip-native {
+        border: 0;
+        background: transparent;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: inherit;
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edt-chip-native:focus {
+        outline: none;
+    }
+
+    .pdx-emp .edt-chip-native option {
+        color: #3a1626;
+    }
+
+    .pdx-emp .edt-chip-select:focus-within {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: 2px;
+    }
+
+    .pdx-emp .edt-active {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 12px;
+    }
+
+    .pdx-emp .edt-active-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 30px;
+        padding: 0 4px 0 12px;
+        border: 1px solid rgba(184, 24, 95, 0.35);
+        border-radius: 999px;
+        background: #e0f5ef;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7e0f40;
+    }
+
+    .pdx-emp .edt-active-chip button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edt-clear {
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 700;
+        color: #3a1626;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+
+    /* ── The candidates beside the preview ── */
+
+    .pdx-emp .edt-work {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+    }
+
+    @container pdxw (min-width: 880px) {
+        .pdx-emp .edt-work {
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+        }
+    }
+
+    .pdx-emp .edt-list {
+        min-width: 0;
+        border: 1px solid var(--edk-line);
+        border-radius: 22px;
+        background: #ffffff;
+        box-shadow: var(--edk-sheet-shadow);
+        overflow: hidden;
+    }
+
+    .pdx-emp .edt-list-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 12px;
+        padding: 10px 14px 8px 16px;
+        border-bottom: 1px solid var(--edk-line);
+        background: linear-gradient(180deg, #faf6f1, #ffffff);
+    }
+
+    .pdx-emp .edt-list-title {
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-list-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .pdx-emp .edt-shown {
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 5px;
+        list-style: none;
+    }
+
+    .pdx-emp .edt-row {
+        display: grid;
+        grid-template-columns: 26px 48px minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 4px 10px;
+        padding: 8px 10px 8px 6px;
+        border: 1.5px solid transparent;
+        border-radius: 16px;
+    }
+
+    .pdx-emp .edt-row + .edt-row {
+        box-shadow: 0 -1px 2px var(--edk-line);
+    }
+
+    .pdx-emp .edt-row[data-active] {
+        border-color: #b8185f;
+        background: #eef9f6;
+        box-shadow: none;
+    }
+
+    .pdx-emp .edt-row[data-active] + .edt-row {
+        box-shadow: none;
+    }
+
+    .pdx-emp .edt-row[data-ticked] {
+        background: #fff6ec;
+    }
+
+    .pdx-emp .edt-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edt-name b {
+        font-size: 15px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-name span {
+        margin-left: 4px;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-headline {
+        overflow: hidden;
+        font-size: 13px;
+        color: #3d4757;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .pdx-emp .edt-facts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 6px;
+        margin-top: 3px;
+        color: var(--edk-ink-faint);
+    }
+
+    .pdx-emp .edt-fact {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-spec {
+        display: inline-flex;
+        align-items: center;
+        min-height: 20px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #f3ede6;
+        font-size: 12px;
+        font-weight: 600;
+        color: #4a5568;
+    }
+
+    .pdx-emp .edt-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 22px;
+        padding: 0 9px;
+        border: 1px solid #d2c2f0;
+        border-radius: 999px;
+        background: #efe8fb;
+        font-size: 12px;
+        font-weight: 700;
+        color: #563889;
+    }
+
+    .pdx-emp .edt-badge[data-tone='unlocked'] {
+        border-color: #9fd6cf;
+        background: #e0f3f1;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edt-side {
+        display: flex;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .pdx-emp .edt-open-keys {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .pdx-emp .edt-save {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: #64748b;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edt-save[aria-pressed='true'] {
+        color: #c4661c;
+    }
+
+    .pdx-emp .edt-save[aria-pressed='true'] svg {
+        fill: currentColor;
+    }
+
+    /* ── The preview ── */
+
+    .pdx-emp .edt-pane {
+        min-width: 0;
+        border: 1px solid var(--edk-line);
+        border-radius: 22px;
+        background: #ffffff;
+        box-shadow: var(--edk-sheet-shadow);
+        overflow: hidden;
+    }
+
+    .pdx-emp .edt-pane-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 14px 14px 10px;
+        text-align: center;
+    }
+
+    .pdx-emp .edt-pane-head .edk-person {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 4px;
+    }
+
+    .pdx-emp .edt-pane-name {
+        font-family: var(--pdx-font-head);
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-pane-years {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tok-ink, #8e1148);
+    }
+
+    .pdx-emp .edt-pane-badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 4px;
+    }
+
+    .pdx-emp .edt-pane-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 14px 16px;
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edt-unlock-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #f3d5b5;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #fff8f0, #fff2e3);
+    }
+
+    .pdx-emp .edt-unlock-words {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: #4a3b2c;
+    }
+
+    .pdx-emp .edt-unlock-words b {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 14.5px;
+        color: #3f1f05;
+    }
+
+    .pdx-emp .edt-padlock {
+        flex: none;
+    }
+
+    .pdx-emp .edt-unlocked {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border: 1px solid #cdebe2;
+        border-radius: 16px;
+        background: #fdf0f5;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-unlocked b {
+        display: block;
+        font-size: 14px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-unlocked-art img {
+        display: block;
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+    }
+
+    .pdx-emp .edt-contact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .edt-email {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 34px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edt-facts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+        margin: 0;
+    }
+
+    .pdx-emp .edt-facts-grid > div[data-wide] {
+        grid-column: 1 / -1;
+    }
+
+    .pdx-emp .edt-facts-grid dt {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-facts-grid dd {
+        margin: 1px 0 0;
+        font-size: 13.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-keys-hint {
+        font-size: 12px;
+        line-height: 1.45;
+        text-align: center;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-bulk {
+        max-width: 720px;
+    }
+
+    .pdx-emp .edt-bulk-words {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pdx-emp .edt-bulk-line {
+        font-size: 12.5px;
+        color: #cfe8e2;
+    }
+
+    /* ── The composer a candidate gets ── */
+
+    .pdx-emp .edt-composer {
+        display: flex;
+        flex-direction: column;
+        width: min(100%, 560px);
+        max-height: 100%;
+        overflow: hidden;
+        border-radius: 24px;
+        background: #ffffff;
+        box-shadow: 0 30px 60px -30px rgba(15, 23, 42, 0.6), 0 2px 8px rgba(45, 55, 72, 0.08);
+        animation: edk-rise 320ms var(--edk-ease) both;
+    }
+
+    .pdx-emp .edt-composer-head {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 10px 52px 8px;
+        border-bottom: 1px solid var(--edk-line);
+        text-align: center;
+    }
+
+    .pdx-emp .edt-composer-head .edk-person {
+        width: 56px;
+        height: 56px;
+    }
+
+    .pdx-emp .edt-composer-close {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--edk-ink-soft);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edt-composer-title {
+        margin: 2px 0 0;
+        font-family: var(--pdx-font-head);
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-composer-to {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--tok-ink, #8e1148);
+    }
+
+    .pdx-emp .edt-composer-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 18px 14px;
+        overflow: hidden;
+    }
+
+    .pdx-emp .edt-composer-select {
+        border-radius: 12px;
+    }
+
+    .pdx-emp .edt-hint {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--edk-ink-faint);
+    }
+
+    .pdx-emp .edt-allowance {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--edk-line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, #f6fbf9, #ffffff);
+    }
+
+    .pdx-emp .edt-allowance-ring {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-allowance-ring b {
+        display: block;
+        font-size: 12.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-allowance-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--edk-line);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edt-allowance-notice svg {
+        flex: none;
+        margin-top: 2px;
+        color: #b8185f;
+    }
+
+    .pdx-emp .edt-allowance-notice b {
+        display: block;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .pdx-emp .edt-field-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-field-box {
+        padding: 8px 12px;
+        border: 1px solid rgba(45, 55, 72, 0.6);
+        border-radius: 12px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edt-field-area {
+        min-height: 64px;
+    }
+
+    .pdx-emp .edt-composer-keys {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .pdx-emp .edt-composer-sent {
+        align-items: center;
+        text-align: center;
+    }
+
+    .pdx-emp .edt-sent-art img {
+        display: block;
+        width: 88px;
+        height: 88px;
+        object-fit: contain;
+    }
+
+    .pdx-emp .edt-sent-line {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 14px;
+        border: 1px solid rgba(184, 24, 95, 0.25);
+        border-radius: 14px;
+        background: #fdf2f6;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #8e1148;
+        text-align: left;
+    }
+
+    .pdx-emp .edt-sent-keys {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .pdx-emp :is(.edt-chip, .edt-main, .edt-save, .edt-clear, .edt-composer-close):focus-visible {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: 2px;
+    }
+
+    /* A phone: the console and the rows stack, the chips wrap, every control a finger's size. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edt-console {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .pdx-emp .edt-gauges {
+            justify-content: space-between;
+        }
+
+        .pdx-emp .edt-row {
+            grid-template-columns: 26px 44px minmax(0, 1fr);
+        }
+
+        .pdx-emp .edt-side {
+            grid-column: 3;
+            justify-content: space-between;
+        }
+
+        .pdx-emp .edt-headline {
+            white-space: normal;
+        }
+
+        .pdx-emp :is(.edt-chip, .edt-save, .edt-composer-close) {
+            min-height: 44px;
+        }
+
+        .pdx-emp .edt-save {
+            width: 44px;
+            height: 44px;
+        }
+    }
+
+    .pdx-emp .edt-pane-head {
+        position: relative;
+    }
+
+    /* A phone's own view: the three rows the tour uses and how many more, the preview a sheet over the list once a row is opened. */
+    @container pdxw (max-width: 719.98px) {
+        /* The filters a phone keeps in its row: work mode (the tour's) and All filters, where the others open. */
+        .pdx-emp .edt-chip-wide,
+        .pdx-emp .edt-console-panel .edk-console-foot {
+            display: none;
+        }
+
+        /* The post's two rings are the window's top bar's on a phone; the console names the post they count for. */
+        .pdx-emp .edt-console-panel .edk-gauge {
+            display: none;
+        }
+
+        .pdx-emp .edt-rows > li:nth-child(n + 4) {
+            display: none;
+        }
+
+        .pdx-emp .edt-work {
+            position: relative;
+        }
+
+        .pdx-emp .edt-pane {
+            display: none;
+        }
+
+        .pdx-emp .edt-pane[data-open] {
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            z-index: 3;
+            display: block;
+            box-shadow: 0 30px 60px -24px rgba(15, 23, 42, 0.55);
+        }
+    }
+
+    /* The narrowest phones: the Search key is its glass alone, so the field keeps its words on one line. */
+    @container pdxw (max-width: 399.98px) {
+        .pdx-emp .edt-search-key {
+            min-width: 44px;
+            padding-inline: 12px;
+        }
+
+        /* Read aloud, not drawn: the key keeps its name. */
+        .pdx-emp .edt-search-word {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+}

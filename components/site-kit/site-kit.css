@@ -1,0 +1,956 @@
+/*
+ * The site kit (2026-12-14): the home page's look as one small sheet, so every rebuilt page reads as the same site.
+ * Every value is taken from the live home page the owner approved (components/home/home-world.css, home/top/hero.css,
+ * home/bottom/faq/home-faq.css, home/bottom/how/how-room.css); tests/components/site-kit.test.ts pins them to it, so
+ * the two cannot drift apart silently. Loaded only by pages that import components/site-kit.
+ *
+ * - A track and a room: a section's place on the paper and its colour world (data-world), in three shared widths
+ *   (data-width): band (edge to edge), scene (1720px) and reading (1400px). Content steps up 8 and 14 percent from
+ *   1920 and 2400px.
+ * - Type: the page title, the section title, the card title, the eyebrow, the lede, body, small, links.
+ * - Actions: the primary key, the secondary key, chips and tags.
+ * - Surfaces: the tinted panel (never a white card), the scene frame (the product's own paper), the quiet inset.
+ * - The questions: details and summary, the home page's rows and keycaps, no script needed.
+ * - Entrances that play once (KitPlay.tsx), laid out from the first paint where script runs.
+ *
+ * House rules: no element selectors, no accent bar or one sided border, text 12px or more at 4.5 to 1 or better on
+ * its ground, keys 44px or more, teal for actions, motion only on transform and opacity and none under reduced motion.
+ */
+
+/* ── A track and a room ───────────────────────────────────────────── */
+
+.sk-track {
+    --sk-gap: clamp(40px, 5vw, 64px);
+    --sk-gutter: clamp(8px, 1.2vw, 24px);
+    padding: var(--sk-gap) var(--sk-gutter) 0;
+}
+
+.sk-track[data-width='reading'] {
+    --sk-gutter: clamp(10px, 4.4vw, 96px);
+}
+
+.sk-track[data-width='band'] {
+    --sk-gutter: 0px;
+}
+
+.sk-track[data-last] {
+    padding-bottom: var(--sk-gap);
+}
+
+.sk-track[data-width='band'][data-last] {
+    padding-bottom: 0;
+}
+
+/* The hero starts right under the site header: <main>'s 4rem header clearance is taken back. */
+.sk-track[data-hero] {
+    padding-top: 0;
+}
+
+main.pt-16 .sk-track[data-hero] {
+    margin-top: -4rem;
+}
+
+.sk-room {
+    --sk-room: #fdeef4;
+    --sk-deep: #fadae7;
+    --sk-ink: #9c134f;
+    --sk-body: #5a3445;
+    --sk-title: #3a1626;
+    --sk-paper-ink: var(--sk-ink);
+    --sk-shade: var(--sk-ink);
+    --sk-panel: linear-gradient(180deg, color-mix(in srgb, var(--sk-deep) 75%, var(--sk-room)) 0%, color-mix(in srgb, var(--sk-deep) 96%, var(--sk-ink)) 100%);
+    --sk-inset: rgba(255, 255, 255, 0.55);
+    --sk-accent: #b8185f;
+    --sk-ring: #9c134f;
+    --sk-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --sk-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    isolation: isolate;
+    max-width: 1720px;
+    margin: 0 auto;
+    padding: 0 clamp(14px, 3.4vw, 52px) clamp(36px, 4.6vw, 72px);
+    border-radius: clamp(24px, 2.6vw, 40px);
+    background: linear-gradient(180deg, var(--sk-room) 0%, var(--sk-deep) 100%);
+    color: var(--sk-body);
+    overflow: clip;
+}
+
+[data-width='reading'] > .sk-room {
+    max-width: 1400px;
+    border-radius: clamp(28px, 3.6vw, 56px);
+}
+
+[data-width='band'] > .sk-room {
+    max-width: none;
+    border-radius: 0;
+}
+
+/* A room is its own formatting context (2026-12-14), so a first part's top margin is the room's own top space and
+   never falls through the room's top edge onto the paper above it. No specificity: a room a page lays out as a flex
+   or a grid keeps that display. */
+:where(.sk-room) {
+    display: flow-root;
+}
+
+/* A room that does not open with a head keeps the head's space above its first part, inside the room. */
+.sk-room > :first-child:not(.sk-head) {
+    margin-top: clamp(36px, 4.6vw, 72px);
+}
+
+/* A hero's first part is the page's own head (the page head, the compact group, a page's own head group), which
+   brings its own space: the hero starts right under the site header and takes none more. */
+[data-hero] > .sk-room > :first-child {
+    margin-top: 0;
+}
+
+/* The colour worlds the home page uses (sea is also the employer screens' mint, sage is How employers hire's room,
+   lilac the products band's). The two deep worlds are for one closing room at most. */
+.sk-room[data-world='sea'] { --sk-room: #fdeef4;
+    --sk-deep: #fadae7;
+    --sk-ink: #9c134f;
+    --sk-body: #5a3445;
+    --sk-title: #3a1626; }
+.sk-room[data-world='sky'] { --sk-room: #fef3e8; --sk-deep: #fae2cc; --sk-ink: #9a3b12; --sk-body: #5b3a2e; --sk-title: #3a1626; }
+.sk-room[data-world='coast'] { --sk-room: #fde6d8; --sk-deep: #f8cbb3; --sk-ink: #963414; --sk-body: #5b3a2e; --sk-title: #3a1626; }
+.sk-room[data-world='sage'] { --sk-room: #e8f3e5; --sk-deep: #d5e8cf; --sk-ink: #23704e; --sk-body: #384c3e; --sk-title: #3a1626; }
+.sk-room[data-world='lilac'] { --sk-room: #f5e9fb; --sk-deep: #ead7f7; --sk-ink: #72368d; --sk-body: #4f3a5c; --sk-title: #3a1626; }
+.sk-room[data-world='rose'] { --sk-room: #fdecf3; --sk-deep: #f9d5e4; --sk-ink: #9c134f; --sk-body: #5a3445; --sk-title: #3a1626; }
+.sk-room[data-world='periwinkle'] { --sk-room: #f7ece4; --sk-deep: #eedbca; --sk-ink: #7d3625; --sk-body: #5a3c35; --sk-title: #3a1626; }
+.sk-room[data-world='plum'] { --sk-room: #3a1626; --sk-deep: #270d19; --sk-ink: #f9b4ce; --sk-body: #f5e2ea; --sk-title: #fff8f2; --sk-paper-ink: #9c134f; }
+.sk-room[data-world='deep-sea'] { --sk-room: #1c533c; --sk-deep: #133c2b; --sk-ink: #b2ebd0; --sk-body: #e3f7ec; --sk-title: #fff8f2; --sk-paper-ink: #23704e; }
+
+.sk-room:is([data-world='plum'], [data-world='deep-sea']) {
+    --sk-shade: #000000;
+    --sk-panel: rgba(255, 255, 255, 0.06);
+    --sk-inset: rgba(0, 0, 0, 0.18);
+    --sk-accent: var(--sk-ink);
+    --sk-ring: #ffffff;
+}
+
+/* Inside a room, two shared measures: the content (objects, scenes, lists) and a narrow reading column. */
+.sk-content {
+    max-width: 1200px;
+    margin-inline: auto;
+}
+
+.sk-narrow {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+/* A scene beside its words: one column on a phone, two from 900px. */
+.sk-split {
+    display: grid;
+    gap: clamp(20px, 3vw, 48px);
+    align-items: center;
+}
+
+@media (min-width: 900px) {
+    .sk-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Wide screens: every room's content steps up together, so a 2,560px screen does not show laptop-sized content. The
+   step is one property, --sk-step (1.08 from 1920px, 1.14 from 2400px, the home page's): a part inside a room that
+   has to undo or follow the zoom (a panel that stays in view) reads it instead of restating the numbers. */
+@media (min-width: 1920px) {
+    .sk-room {
+        --sk-step: 1.08;
+    }
+
+    .sk-room > * {
+        zoom: var(--sk-step);
+    }
+    /* A room inside a room (an embeddable part in a page's Room) must not scale twice. */
+    .sk-room .sk-room > * {
+        zoom: 1;
+    }
+}
+
+@media (min-width: 2400px) {
+    .sk-room {
+        --sk-step: 1.14;
+    }
+}
+
+/* ── Type ─────────────────────────────────────────────────────────── */
+
+.sk-head {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: clamp(40px, 5.4vw, 80px) 6px clamp(28px, 3.6vw, 52px);
+    text-align: center;
+}
+
+/* The page's own head, in the hero: the home hero's column and space. */
+.sk-head[data-page] {
+    max-width: 760px;
+    padding: clamp(52px, 6.8vw, 104px) 0 clamp(40px, 5vw, 76px);
+}
+
+.sk-head > :first-child {
+    margin-top: 0;
+}
+
+.sk-eyebrow {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sk-ink);
+}
+
+.sk-page-title,
+.sk-title,
+.sk-card-title,
+.sk-faq-lead {
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    color: var(--sk-title);
+}
+
+.sk-page-title {
+    margin: 14px 0 0;
+    font-size: clamp(40px, 6.4vw, 84px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+/* The title's second line in teal, as "PMHNP Role" on the home hero. */
+.sk-accent {
+    display: block;
+    color: var(--sk-accent);
+}
+
+.sk-title {
+    margin: 10px 0 0;
+    font-size: clamp(30px, 4.2vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+
+.sk-card-title {
+    margin: 0;
+    font-size: clamp(19px, 1.75vw, 22px);
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.sk-lede {
+    max-width: 660px;
+    margin: 14px auto 0;
+    font-size: clamp(15.5px, 1.35vw, 18px);
+    line-height: 1.6;
+    color: var(--sk-body);
+    text-wrap: balance;
+}
+
+.sk-body {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--sk-body);
+    text-wrap: pretty;
+}
+
+.sk-small {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--sk-body);
+}
+
+.sk-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.sk-link {
+    color: var(--sk-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.sk-link:hover {
+    color: var(--sk-ink);
+    text-decoration-thickness: 2px;
+}
+
+/* A link that stands alone under a part ("All guides and bundles"): a 44px target. */
+.sk-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 8px;
+    color: var(--sk-ink);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sk-more:hover {
+    color: var(--sk-ink);
+}
+
+/* ── Actions ──────────────────────────────────────────────────────── */
+
+.sk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(22px, 2.6vw, 30px);
+}
+
+@media (max-width: 599.98px) {
+    .sk-actions > .sk-btn {
+        width: 100%;
+        max-width: 360px;
+    }
+}
+
+/* The primary key: the room's one teal action. */
+.sk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 12px 26px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #b8185f, #8e1148);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 14px 26px -12px rgba(126, 15, 64, 0.65), 0 2px 5px rgba(126, 15, 64, 0.2);
+}
+
+.sk-btn:hover {
+    color: #ffffff;
+}
+
+.sk-btn svg {
+    flex: none;
+}
+
+/* The secondary key: white glass with a teal edge. */
+.sk-btn.sk-secondary {
+    padding: 12px 24px;
+    border: 1px solid rgba(184, 24, 95, 0.28);
+    background: rgba(255, 255, 255, 0.78);
+    color: #9c134f;
+    box-shadow: none;
+}
+
+.sk-btn.sk-secondary:hover {
+    color: #9c134f;
+    background: #ffffff;
+}
+
+.sk-room:is([data-world='plum'], [data-world='deep-sea']) .sk-btn.sk-secondary {
+    border-color: color-mix(in srgb, var(--sk-ink) 55%, transparent);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.sk-room:is([data-world='plum'], [data-world='deep-sea']) .sk-btn.sk-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* The primary key on a deep world (a page's closing band, 2026-12-14): the teal key would sink into the ground, so it
+   is the scene's paper with the world's paper ink, a clear edge against the band; it lifts to white on hover and keeps
+   the room's white ring. A key on a scene there stays teal; a disabled key keeps the disabled look. */
+.sk-room:is([data-world='plum'], [data-world='deep-sea']) .sk-btn:not(.sk-secondary, :disabled, [aria-disabled='true'], .sk-scene *) {
+    background: #fffdfa;
+    color: var(--sk-paper-ink);
+    box-shadow: 0 14px 26px -14px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+/* (Its label keeps the paper ink on hover: the rule above outweighs the key's own hover colour.) */
+.sk-room:is([data-world='plum'], [data-world='deep-sea']) .sk-btn:not(.sk-secondary, :disabled, [aria-disabled='true'], .sk-scene *):hover {
+    background: #ffffff;
+}
+
+/* Disabled: flat and grey, never teal, and the page says why beside it. */
+.sk-btn:is(:disabled, [aria-disabled='true']),
+.sk-btn.sk-secondary:is(:disabled, [aria-disabled='true']) {
+    border-color: transparent;
+    background: #e2e8e6;
+    color: #4b5957;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* A chip: a pill that goes somewhere (a quick search, a filter), with an optional clay icon. */
+.sk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px auto 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 4px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(184, 24, 95, 0.14);
+    background: #ffffff;
+    color: #3a1626;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: 0 10px 20px -12px rgba(126, 15, 64, 0.38), 0 1px 2px rgba(58, 22, 38, 0.08);
+}
+
+.sk-chip:has(> .sk-chip-ic) {
+    padding-left: 5px;
+}
+
+.sk-chip:hover {
+    color: #9c134f;
+}
+
+.sk-chip:is([aria-current], [aria-pressed='true']) {
+    border-color: #0f766e;
+    background: #0f766e;
+    color: #ffffff;
+}
+
+.sk-chip-ic {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fbe3ec;
+}
+
+.sk-chip-ic img {
+    display: block;
+    width: 30px;
+    height: 30px;
+}
+
+/* A tag: a small label that says what something is ("Sample", "Full-Time"), in the room's ink. */
+.sk-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border: 1px solid color-mix(in srgb, var(--sk-ink) 45%, transparent);
+    border-radius: 999px;
+    color: var(--sk-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────── */
+
+/* The panel: a shade deeper than its room, a full hairline and a soft shadow in the room's ink, as the footer's jobs
+   board (components/footer/footer.css). Never plain white. */
+.sk-panel {
+    position: relative;
+    padding: clamp(20px, 2.4vw, 32px);
+    border: 1px solid color-mix(in srgb, var(--sk-ink) 14%, transparent);
+    border-radius: clamp(22px, 2.4vw, 32px);
+    background: var(--sk-panel);
+    box-shadow: 0 26px 44px -38px color-mix(in srgb, var(--sk-shade) 55%, transparent);
+}
+
+/* The scene frame: the product's own paper (a screen, a sheet), the one place white-ish paper belongs. It sets
+   position: relative, so a position: sticky or absolute that one class sets on the same element loses to it when this
+   sheet comes later: such a rule needs more weight (the job page's Apply ticket, `.jp .jp-ticket` in job-page.css). */
+.sk-scene {
+    --sk-title: #1a2e35;
+    --sk-body: #556569;
+    --sk-ink: var(--sk-paper-ink);
+    --sk-inset: #fcf5ef;
+    position: relative;
+    padding: clamp(16px, 1.8vw, 22px);
+    border-radius: clamp(20px, 2vw, 26px);
+    background: #fffdfa;
+    color: var(--sk-body);
+    box-shadow:
+        0 28px 44px -24px color-mix(in srgb, var(--sk-shade) 50%, transparent),
+        0 6px 14px -6px color-mix(in srgb, var(--sk-shade) 20%, transparent),
+        0 0 0 1px rgba(26, 46, 53, 0.06);
+}
+
+/* The scene's "Sample" tag: on its own line at the top right, so a long title never runs under it. */
+.sk-scene > .sk-tag:first-child {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 10px auto;
+}
+
+/* The quiet inset: a well inside a panel (lighter) or a scene (a shade under the paper) for a note, a figure, a list. */
+.sk-inset {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--sk-inset);
+}
+
+/* ── The questions ───────────────────────────────────────────────── */
+
+.sk-faq {
+    --sk-line: color-mix(in srgb, var(--sk-ink) 22%, transparent);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 48px);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.sk-faq-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-top: 1px solid var(--sk-line);
+}
+
+.sk-faq-col + .sk-faq-col {
+    border-top-color: transparent;
+}
+
+@media (min-width: 960px) {
+    .sk-faq[data-columns='2'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sk-faq[data-columns='2'] .sk-faq-col + .sk-faq-col {
+        border-top-color: var(--sk-line);
+    }
+}
+
+.sk-faq-item {
+    border-bottom: 1px solid var(--sk-line);
+}
+
+/* The open question: a lighter wash of the ground, never a white box. */
+.sk-faq-item[open] {
+    background: color-mix(in srgb, var(--sk-ink) 7%, transparent);
+}
+
+.sk-faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 14px 10px 14px 12px;
+    border-radius: 14px;
+    color: var(--sk-title);
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+}
+
+.sk-faq-q::-webkit-details-marker {
+    display: none;
+}
+
+.sk-faq-q-text {
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-wrap: pretty;
+}
+
+/* The keycap: a key, so it keeps its depth edge; filled and turned to a cross when open. */
+.sk-faq-key {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid color-mix(in srgb, var(--sk-ink) 45%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--sk-ink) 10%, transparent);
+    color: var(--sk-ink);
+    box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--sk-shade) 42%, transparent), 0 1px 2px color-mix(in srgb, var(--sk-shade) 18%, transparent);
+}
+
+.sk-faq-key svg {
+    display: block;
+}
+
+.sk-faq-item[open] .sk-faq-key {
+    border-color: var(--sk-ink);
+    background: var(--sk-ink);
+    color: var(--sk-deep);
+    box-shadow: 0 4px 10px -5px color-mix(in srgb, var(--sk-shade) 48%, transparent), 0 1px 2px color-mix(in srgb, var(--sk-shade) 20%, transparent);
+}
+
+.sk-faq-item[open] .sk-faq-key svg {
+    transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+    .sk-faq-q:hover .sk-faq-q-text {
+        color: var(--sk-ink);
+    }
+
+    .sk-faq-q:hover .sk-faq-key {
+        background: color-mix(in srgb, var(--sk-ink) 20%, transparent);
+    }
+
+    .sk-faq-item[open] .sk-faq-q:hover .sk-faq-key {
+        background: var(--sk-ink);
+    }
+}
+
+.sk-faq-a {
+    padding: 0 12px 22px;
+}
+
+.sk-faq-a-text {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--sk-body);
+    text-wrap: pretty;
+}
+
+/* The first sentence, the quick answer: its own line, in Lora. */
+.sk-faq-lead {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+@media (max-width: 599.98px) {
+    .sk-faq-q {
+        min-height: 58px;
+        padding: 12px 4px 12px 6px;
+        font-size: 15.5px;
+    }
+
+    .sk-faq-a {
+        padding: 0 6px 18px;
+    }
+
+    .sk-faq-a-text {
+        font-size: 15px;
+    }
+
+    .sk-faq-lead {
+        font-size: 17px;
+    }
+}
+
+/* ── The compact hero (2026-12-14) ──────────────────────────────────── */
+
+/*
+ * For a page whose list is the page: one centred group, short. The trail and a small picture on one line, the title
+ * a step under the page title (one or two lines from 1280px; data-long steps a long one down), the lede, then the
+ * figures and the keys side by side from 768px. Never animated. <Room hero="compact"> + <SectionHead page compact>,
+ * or the classes below for a head in its own order.
+ */
+[data-hero='compact'] > .sk-room {
+    padding-bottom: 0;
+}
+
+.sk-hero-c {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 14px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(24px, 2.8vw, 40px) 0 clamp(26px, 2.8vw, 40px);
+    text-align: center;
+}
+
+/* The lede owns its line (what follows starts a new one) and reads at 680px at most. */
+.sk-hero-c > .sk-lede {
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0;
+    padding-inline: max(0px, calc((100% - 680px) / 2));
+}
+
+.sk-hero-c-pic {
+    flex: none;
+    width: clamp(40px, 3.4vw, 72px);
+    height: auto;
+}
+
+.sk-hero-c-title {
+    flex-basis: 100%;
+    margin: 0;
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: clamp(30px, 2.3vw + 14px, 52px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--sk-title);
+    text-wrap: balance;
+}
+
+.sk-hero-c-title[data-long] {
+    font-size: clamp(28px, 1.6vw + 15px, 44px);
+}
+
+.sk-hero-c-title > .sk-accent {
+    display: inline;
+}
+
+.sk-hero-c-keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Figures: a count over its label, in one quiet well. */
+.sk-figs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 20px;
+    padding: 7px 18px;
+    border: 1px solid color-mix(in srgb, var(--sk-ink) 14%, transparent);
+    border-radius: 16px;
+    background: var(--sk-inset);
+}
+
+.sk-fig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+}
+
+.sk-fig-v {
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--sk-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.sk-fig-l {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sk-body);
+}
+
+@media (max-width: 599.98px) {
+    .sk-hero-c-pic {
+        display: none;
+    }
+
+    .sk-figs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+        width: 100%;
+        padding-inline: 8px;
+    }
+
+    .sk-hero-c-keys > .sk-btn {
+        flex: 1 1 auto;
+    }
+
+    /* Exactly four figures stand two by two (three columns would leave the fourth alone on a second row). */
+    .sk-figs:has(> .sk-fig:nth-child(4):last-child) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ── Reading (2026-12-14) ─────────────────────────────────────────── */
+
+/*
+ * Two tokens for running prose (an article, a blog post, a legal text), taken from the blog post: a section head
+ * inside prose (Lora 700, about 30px on a desktop, centred and balanced) and the reading body (18px, 17px on a phone,
+ * line height 1.7, a 700px measure of about 70 characters). Set on every room and on .sk-read, so prose inside a
+ * room or a plain column outside one reads the same. <SectionHead reading> is the head of a prose room.
+ */
+.sk-room,
+.sk-read,
+.sk-read-title {
+    --sk-read-title: clamp(25px, 2.3vw, 31px);
+    --sk-read-size: 17px;
+    --sk-read-measure: 700px;
+}
+
+@media (min-width: 600px) {
+    .sk-room,
+    .sk-read {
+        --sk-read-size: 18px;
+    }
+}
+
+.sk-read {
+    font-size: var(--sk-read-size);
+    line-height: 1.7;
+}
+
+.sk-read-title {
+    margin: 0;
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: var(--sk-read-title);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--sk-title, #3a1626);
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* A prose room's head: the reading title, closer to the words it leads, on a line wide enough that a question
+   reads in one line on a desktop. */
+.sk-head[data-reading] {
+    max-width: 1000px;
+    padding: clamp(22px, 2.4vw, 36px) 6px clamp(12px, 1.4vw, 20px);
+}
+
+/* ── Focus ────────────────────────────────────────────────────────── */
+
+.sk-room :focus-visible {
+    outline: 3px solid var(--sk-ring);
+    outline-offset: 3px;
+}
+
+/* ── Motion ───────────────────────────────────────────────────────── */
+
+/*
+ * Entrances that play once (KitPlay.tsx). Where script runs and motion is welcome, a part marked data-sk-play inside a
+ * room that plays (Room play, data-sk-plays) hides its .sk-in children from the first paint, so nothing jumps when
+ * the page wakes up. A part anywhere else is never hidden: nothing would arm it. KitPlay then marks each part
+ * data-sk-armed and, as it comes into view, data-sk-live, and the entrance plays. If script never wakes, every part
+ * shows by itself after 3 seconds. Under reduced motion, without script, or printed, nothing is ever hidden.
+ * Never mark the hero or its title: the first screen's words paint with the HTML.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-sk-plays] [data-sk-play]:not([data-sk-live]) .sk-in {
+        opacity: 0;
+        animation: sk-wake 1ms 3s forwards;
+    }
+
+    [data-sk-plays] [data-sk-play][data-sk-armed]:not([data-sk-live]) .sk-in {
+        animation: none;
+    }
+
+    /* A key reached by keyboard before its part plays shows at once: nothing focusable stays invisible. */
+    [data-sk-plays] [data-sk-play]:focus-within .sk-in {
+        opacity: 1;
+        animation: none;
+    }
+
+    [data-sk-plays] [data-sk-play][data-sk-live] .sk-in {
+        animation: sk-rise 640ms var(--sk-ease) backwards;
+        animation-delay: calc(var(--i, 0) * 80ms);
+    }
+
+    [data-sk-plays] [data-sk-play][data-sk-live] .sk-in[data-fx='pop'] {
+        animation-name: sk-pop;
+        animation-duration: 560ms;
+        animation-timing-function: var(--sk-spring);
+    }
+
+    .sk-btn,
+    .sk-chip {
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    @media (hover: hover) {
+        .sk-btn:not(:disabled, [aria-disabled='true']):hover,
+        .sk-chip:hover {
+            transform: translateY(-2px);
+        }
+
+        .sk-btn:not(.sk-secondary, :disabled, [aria-disabled='true']):hover {
+            box-shadow: 0 18px 30px -12px rgba(126, 15, 64, 0.72), 0 3px 6px rgba(126, 15, 64, 0.24);
+        }
+    }
+
+    .sk-btn:not(:disabled, [aria-disabled='true']):active,
+    .sk-chip:active {
+        transform: translateY(1px) scale(0.98);
+    }
+
+    .sk-faq-item[open] .sk-faq-a-text {
+        animation: sk-open 420ms var(--sk-ease) both;
+    }
+
+    .sk-faq-key,
+    .sk-faq-key svg {
+        transition: transform 0.26s var(--sk-ease), box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .sk-faq-q:active .sk-faq-key {
+        transform: translateY(2px);
+    }
+}
+
+@media print {
+    .sk-in {
+        opacity: 1 !important;
+        animation: none !important;
+    }
+}
+
+@keyframes sk-wake {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes sk-rise {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+@keyframes sk-pop {
+    from {
+        opacity: 0;
+        scale: 0.82;
+    }
+}
+
+@keyframes sk-open {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}

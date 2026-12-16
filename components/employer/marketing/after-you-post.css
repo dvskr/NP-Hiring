@@ -1,0 +1,436 @@
+/*
+ * "After you post" as a three act stage (./AfterYouPost.tsx, ./ActStage.tsx; owner, 2026-12-12, on white step cards:
+ * "you cant use some fucking white cards with out any design taste motions etc"). This sheet lays the stage out and
+ * draws its rail of coins; the scenes themselves are ./after-scenes.css.
+ *
+ * Two layouts, chosen by a media query, so the first paint already has the one the stage keeps:
+ * - At rest (no script, reduced motion, print): each step stands beside its own scene, finished. From 900px the
+ *   words take the left and the scene the right; under it the scene follows its words.
+ * - Playing (on a screen, with script and motion allowed): from 1024px the steps are a rail on the left, coins joined
+ *   by one drawn path, and every scene stands in one window on the right, only the step in front showing. Under
+ *   1024px the window is on top and the steps under it. The Pause key sits in the window's corner.
+ * Design review of 2026-12-13: the playing layout used to wait for the player's mark (data-player, set once the page
+ * woke up) and a script that measured the window, so the band shrank by about 900px under anyone below it. The mark
+ * now starts the motion only.
+ *
+ * Colour. Each step has a hue of its own, carried by its coin, its scene's backdrop and its timer: teal for reaching
+ * out, orange for sharing, violet for reviewing. Colours are declared once, in the first rule; every small word holds
+ * 4.5 to 1 or better on its ground (the field is lilac, marketing.css).
+ *
+ * Motion. Only transform, opacity and a drawn stroke move: the scene in front fades and rises in, the coin and name
+ * of the step in front grow, the timer ring fills over the act's length (--act-ms, the clock's own figure) and waits
+ * while the clock is held (data-hold). The visitor's Pause stops everything (data-stopped). Nothing moves under
+ * reduced motion, and nothing is hidden unless the stage is playing.
+ *
+ * Site rules: no accent bar (the path and the timer are drawings, never filled strips), no dots or grain.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Tokens ────────────────────────────────────────────────────────── */
+
+.emk .emk-stage {
+    --stage-ink: #3a1626;
+    --stage-soft: #5a4a42;
+    --stage-faint: #6b5b53;
+    --stage-glass: rgba(255, 255, 255, 0.66);
+    --stage-glass-line: rgba(255, 255, 255, 0.9);
+    --stage-lift: 0 22px 40px -22px rgba(91, 33, 182, 0.42), 0 2px 6px rgba(26, 46, 53, 0.05);
+    --stage-wire: rgba(91, 33, 182, 0.22);
+
+    --act-reach: #b8185f;
+    --act-reach-ink: #8e1148;
+    --act-reach-light: #2bb3a3;
+    --act-reach-tint: #d2f1e5;
+    --act-share: #c2410c;
+    --act-share-ink: #9a3412;
+    --act-share-light: #f0884a;
+    --act-share-tint: #ffe2c9;
+    --act-review: #6d28d9;
+    --act-review-ink: #5b21b6;
+    --act-review-light: #a079ef;
+    --act-review-tint: #e3d3fa;
+
+    --coin: 48px;
+    --scene-h: 440px;
+    --stage-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --stage-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    position: relative;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.emk .emk-act[data-act='reach'] {
+    --act: var(--act-reach);
+    --act-ink: var(--act-reach-ink);
+    --act-light: var(--act-reach-light);
+    --act-tint: var(--act-reach-tint);
+}
+
+.emk .emk-act[data-act='share'] {
+    --act: var(--act-share);
+    --act-ink: var(--act-share-ink);
+    --act-light: var(--act-share-light);
+    --act-tint: var(--act-share-tint);
+}
+
+.emk .emk-act[data-act='review'] {
+    --act: var(--act-review);
+    --act-ink: var(--act-review-ink);
+    --act-light: var(--act-review-light);
+    --act-tint: var(--act-review-tint);
+}
+
+/* ── The steps, at rest: each beside its scene ─────────────────────── */
+
+.emk .emk-acts {
+    display: grid;
+    gap: clamp(28px, 4vw, 44px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: emk-act;
+}
+
+.emk .emk-act {
+    display: grid;
+    gap: 18px;
+}
+
+/* The words count the steps (they always draw a box, whatever the step's own box does). */
+.emk .emk-act-words {
+    counter-increment: emk-act;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--coin) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+}
+
+/* The coin: the step's number, from the list's own count, on the step's hue. */
+.emk .emk-act-coin {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--coin);
+    height: var(--coin);
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 26%, var(--act-light), var(--act) 72%);
+    box-shadow: 0 10px 18px -8px var(--act), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    transition: transform 420ms var(--stage-spring);
+}
+
+.emk .emk-act-coin::after {
+    content: counter(emk-act);
+    font-family: var(--emp-font-heading);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+}
+
+/* The timer ring and the path only belong to the playing stage. */
+.emk .emk-act-timer,
+.emk .emk-act-wire {
+    display: none;
+}
+
+.emk .emk-act-name {
+    justify-self: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(22px, 2.3vw, 27px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-align: left;
+    color: var(--stage-ink);
+    transform-origin: 0 50%;
+    transition: transform 420ms var(--stage-ease), color 300ms ease;
+}
+
+.emk .emk-act-text {
+    grid-column: 2;
+    max-width: 44ch;
+    margin: 8px 0 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--stage-soft);
+    text-wrap: pretty;
+}
+
+/* A scene's window: its own backdrop, standing at rest under or beside its words. */
+.emk .emk-act-scene {
+    position: relative;
+    min-height: var(--scene-h);
+}
+
+.emk .emk-stage-controls {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .emk .emk-act {
+        grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+        align-items: center;
+        gap: clamp(28px, 4vw, 56px);
+    }
+}
+
+/* ── Playing: one window, the steps beside it or under it ──────────── */
+
+/*
+ * Laid out from the first paint wherever the stage will play. The server's HTML puts the first act in front, so its
+ * scene shows before script runs. Each step's own box gives way to its two parts (display: contents), so the scenes
+ * share one cell of the list's grid: the window is as tall as the tallest scene, and never under --scene-h, with no
+ * script measuring it. Scenes take no pointer (the list under them does), so a pointer on the window holds the clock.
+ */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .emk .emk-stage .emk-acts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .emk .emk-stage .emk-act {
+        display: contents;
+    }
+
+    .emk .emk-stage .emk-act-words {
+        padding: 14px 16px;
+        border-radius: 22px;
+        isolation: isolate;
+    }
+
+    /* The step in front: a pane of glass behind it, which only fades. */
+    .emk .emk-stage .emk-act-words::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border: 1px solid var(--stage-glass-line);
+        border-radius: inherit;
+        background: var(--stage-glass);
+        box-shadow: var(--stage-lift);
+        opacity: 0;
+        transition: opacity 360ms ease;
+    }
+
+    .emk .emk-stage .emk-act[data-on] .emk-act-words::before {
+        opacity: 1;
+    }
+
+    .emk .emk-stage .emk-act[data-on] .emk-act-coin {
+        transform: scale(1.14);
+    }
+
+    .emk .emk-stage .emk-act[data-on] .emk-act-name {
+        transform: scale(1.1);
+    }
+
+    .emk .emk-stage .emk-act:not([data-on]) .emk-act-coin {
+        background: #ffffff;
+        box-shadow: 0 6px 14px -8px var(--act), inset 0 0 0 2px var(--act);
+    }
+
+    .emk .emk-stage .emk-act:not([data-on]) .emk-act-coin::after {
+        color: var(--act);
+    }
+
+    .emk .emk-stage .emk-act:not([data-on]) .emk-act-text {
+        color: var(--stage-faint);
+    }
+
+    /* The name is the step's key once script runs: the whole step takes the press, the focus ring goes round it. */
+    .emk .emk-stage .emk-act-key {
+        position: static;
+        min-height: 44px;
+        cursor: pointer;
+    }
+
+    .emk .emk-stage .emk-act-key::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+    }
+
+    .emk .emk-stage .emk-act-key:focus-visible {
+        outline: none;
+    }
+
+    .emk .emk-stage .emk-act-key:focus-visible::after {
+        outline: 3px solid var(--color-action);
+        outline-offset: 2px;
+    }
+
+    /* The timer: a ring round the coin in front, drawn here and filled once the stage is live (below). */
+    .emk .emk-stage .emk-act-timer {
+        position: absolute;
+        inset: -6px;
+        display: block;
+        width: calc(100% + 12px);
+        height: calc(100% + 12px);
+        transform: rotate(-90deg);
+        overflow: visible;
+    }
+
+    /* The window: every scene in the first row, one over another; only the step in front shows. */
+    .emk .emk-stage .emk-act-scene {
+        grid-row: 1;
+        grid-column: 1;
+        margin-bottom: 14px;
+        pointer-events: none;
+        transition: opacity 360ms ease, transform 560ms var(--stage-ease);
+    }
+
+    .emk .emk-stage .emk-act:not([data-on]) .emk-act-scene {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+    }
+
+    .emk .emk-stage .emk-act[data-on] .emk-act-scene {
+        z-index: 1;
+    }
+
+    /* The Pause key: in the band over the screen on a phone and a tablet, out of the flow, so it moves nothing. */
+    .emk .emk-stage .emk-stage-controls {
+        position: absolute;
+        top: 16px;
+        left: 14px;
+        z-index: 3;
+        display: block;
+    }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+    .emk .emk-stage .emk-stage-controls {
+        top: 24px;
+        left: 28px;
+    }
+}
+
+/* From 1024px: the rail on the left, the window on the right, the path joining the coins. */
+@media (min-width: 1024px) {
+    .emk .emk-stage {
+        --scene-h: 500px;
+        --rail-gap: clamp(32px, 4vw, 56px);
+    }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    /* Two flexible rows round the three steps keep the rail centred on the window, however tall the window is. */
+    .emk .emk-stage .emk-acts {
+        grid-template-columns: minmax(0, 0.37fr) minmax(0, 0.63fr);
+        grid-template-rows: 1fr repeat(3, auto) 1fr;
+        column-gap: var(--rail-gap);
+        row-gap: 0;
+    }
+
+    /* Holds the first flexible row, so the steps fall into the three rows after it. */
+    .emk .emk-stage .emk-acts::before {
+        content: '';
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .emk .emk-stage .emk-act-words {
+        grid-column: 1;
+        padding: 18px 20px;
+    }
+
+    .emk .emk-stage .emk-act + .emk-act .emk-act-words {
+        margin-top: 10px;
+    }
+
+    .emk .emk-stage .emk-act-scene {
+        grid-row: 1 / -1;
+        grid-column: 2;
+        margin-bottom: 0;
+    }
+
+    /* The path: from under one coin to the top of the next, through the gap between the steps. */
+    .emk .emk-stage .emk-act-wire {
+        position: absolute;
+        top: calc(18px + var(--coin) + 8px);
+        bottom: calc(-10px - 18px + 6px);
+        left: calc(20px + var(--coin) / 2 - 2px);
+        display: block;
+        width: 4px;
+        height: auto;
+        overflow: visible;
+    }
+
+    .emk .emk-stage .emk-stage-controls {
+        top: auto;
+        right: 22px;
+        bottom: 20px;
+        left: auto;
+    }
+}
+
+.emk .emk-act-timer circle {
+    fill: none;
+    stroke: var(--act);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+}
+
+.emk .emk-act-wire path {
+    fill: none;
+    stroke: var(--stage-wire);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.04 0.035;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Motion: the player's mark (set once script has checked the scene may play) and the stage being live. */
+.emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-act-timer circle {
+    opacity: 0.85;
+    animation: emk-act-timer var(--act-ms) linear forwards;
+}
+
+.emk .emk-stage[data-hold] .emk-act-timer circle {
+    animation-play-state: paused !important;
+}
+
+@keyframes emk-act-timer {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* ── The visitor's Pause, and reduced motion ───────────────────────── */
+
+.emk .emk-stage[data-stopped] :is(.emk-act-scene, .emk-act-scene *) {
+    animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emk .emk-act-coin,
+    .emk .emk-act-name,
+    .emk .emk-act-scene,
+    .emk .emk-act-words::before {
+        transition: none;
+    }
+
+    .emk .emk-act-timer circle {
+        animation: none !important;
+    }
+}
+
+}

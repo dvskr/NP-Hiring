@@ -442,30 +442,15 @@ export default function SignUpForm() {
         </button>
       </form>
 
-      {/* Google: job seekers only, under the form as the design draws it.
-          GoogleSignInButton owns its own click handler and exposes no
-          callback, so the OAuth cohort is tracked from this wrapper
-          instead. Capture phase, so the event is queued before the
-          handshake starts and the tab leaves for Google.
-
-          Two known limits, documented rather than hidden: this counts
-          the start of the handshake, so a visitor who cancels at
-          Google's account chooser is still counted, and an EXISTING
-          account arriving through the signup page is counted as a
-          sign_up. Only /auth/callback knows which it was (it creates
-          the profile row), so the authoritative event belongs there,
-          server side. Until that lands, an optimistic google cohort
-          beats the current state, which is no google cohort at all.
-          The role is always job_seeker here: the button renders for
-          seekers only, employers have no OAuth path. */}
-      {role === 'seeker' && (
-        <>
-          <OrDivider />
-          <div onClickCapture={() => trackSignUp('google', 'job_seeker')}>
-            <GoogleSignInButton mode="signup" redirectTo={redirectTo} />
-          </div>
-        </>
-      )}
+      {/* Google sign-up — available for both job seekers and employers */}
+      <OrDivider />
+      <div onClickCapture={() => trackSignUp('google', role === 'employer' ? 'employer' : 'job_seeker')}>
+        <GoogleSignInButton
+          mode="signup"
+          role={role}
+          redirectTo={redirectTo ?? (role === 'employer' ? '/employer/dashboard' : undefined)}
+        />
+      </div>
     </AuthLayout>
   );
 }

@@ -295,6 +295,21 @@ export default function EditJobPage({ params }: { params: Promise<{ token: strin
   const [currentStep, setCurrentStep] = useState<StepId>(1);
   const [completedSteps, setCompletedSteps] = useState<Set<StepId>>(new Set());
 
+  // Support ?fix=<field> and ?action=renew deep links from the Post Checklist
+  useEffect(() => {
+    if (loading || !job) return;
+    const params = new URLSearchParams(window.location.search);
+    const fix = params.get('fix');
+    const action = params.get('action');
+    if (action === 'renew') {
+      setShowRenewModal(true);
+    } else if (fix === 'salaryMin') {
+      setCurrentStep(3);
+    } else if (fix === 'applyOnPlatform' || fix === 'screeningQuestions') {
+      setCurrentStep(4);
+    }
+  }, [loading, job]);
+
   const {
     register,
     handleSubmit,

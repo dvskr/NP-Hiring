@@ -13,6 +13,8 @@ import {
 } from '@/lib/candidate-pool'
 import { disclosedPhoto, loadPhotoCheck } from '@/app/api/conversations/_lib/surname-disclosure'
 import { signAvatarUrls } from '@/lib/avatar-url'
+import { brand } from '@/config/brand'
+import { findOwnApplicationRefs } from '@/lib/employer/applicant-access'
 
 /**
  * Bounds on the search inputs. Each specialty or state term becomes its own
@@ -200,11 +202,8 @@ export async function GET(req: NextRequest) {
     ])
 
     const viewedCandidateIds = viewedProfiles.map(v => v.candidateId)
-    // SECURITY: a photo shows once the employer unlocked the candidate or the
-    // candidate applied to one of its jobs (conversations/_lib/surname-disclosure.ts).
-    // tests/api/candidate-photo-disclosure.test.ts
+    const ownAppMap = isAdmin ? new Map() : await findOwnApplicationRefs(user, candidates.map(c => c.supabaseId))
     const photoShown = await loadPhotoCheck({ user, role: profile.role }, candidates.map(c => c.supabaseId))
-    // Only a photo the rule shows is signed, as a link that expires (lib/avatar-url.ts).
     const photos = await signAvatarUrls(candidates.map(c => ({
         stored: disclosedPhoto(c.avatarUrl, photoShown(c.supabaseId)),
         ownerId: c.supabaseId,
@@ -212,18 +211,21 @@ export async function GET(req: NextRequest) {
 
     // Privacy transform: full last name only for admins; everyone else first-initial
     const results = candidates.map((c, i) => {
+        const ownApp = ownAppMap.get(c.supabaseId) ?? null
         const base = {
             id: c.supabaseId,
             displayName: c.firstName
                 ? `${c.firstName} ${isAdmin && c.lastName ? c.lastName : (c.lastName ? c.lastName.charAt(0) + '.' : '')}`.trim()
-                : 'PMHNP Candidate',
+                : `${brand.niche.short} Candidate`,
             headline: c.headline,
             yearsExperience: c.yearsExperience,
             specialties: c.specialties ? c.specialties.split(',').map(s => s.trim()) : [],
             preferredWorkMode: c.preferredWorkMode,
             avatarUrl: photos[i],
-            initials: `${(c.firstName || 'P').charAt(0)}${(c.lastName || 'C').charAt(0)}`.toUpperCase(),
+            initials: `${(c.firstName || 'N').charAt(0)}${(c.lastName || 'P').charAt(0)}`.toUpperCase(),
             joinedAt: c.createdAt.toISOString(),
+            appliedToJobTitle: ownApp?.jobTitle ?? null,
+            isApplicantFreeAccess: !!ownApp,
         }
 
         // Unlock-eligible metadata — visible to anyone with an active posting

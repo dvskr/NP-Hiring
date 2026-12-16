@@ -1,0 +1,360 @@
+/*
+ * The applicants screen (redesign of 2026-12-13, one language since the consistency pass of 2026-12-14), first
+ * sheet: what stands on the band. The band itself, its head and its notes are the employer desk's shared parts
+ * (components/employer/desk/desk.css), deep teal like every other employer screen; this sheet holds the screen's own
+ * object, the hiring pipeline (the status filter as one track, a stop per status with its count and its people), and
+ * the dock under it (the job, the order, the export). The list, the rows and the pane are desk-list.css; the states,
+ * the bulk bar and the motion are desk-motion.css. A status's colour and the badges are people/people.css.
+ *
+ * Each status keeps its own colour (people.css data-st); what is chosen or focused on the band is the teal world's
+ * mint, what waits on the employer is apricot. No accent bars, no dots or grain, teal for actions. Only transform,
+ * opacity and clip-path animate (desk-motion.css).
+ */
+
+.emp .ap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* ── The hiring pipeline: the status filter as one object ──────────── */
+
+.emp .ap-track-frame {
+    max-width: var(--dk-inner-width);
+    margin: clamp(20px, 2.6vw, 26px) auto 0;
+}
+
+.emp .ap-track {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.emp .ap-route {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+/* The line through the pipeline, in its stops' colours, under their discs. */
+.emp .ap-route::before {
+    content: '';
+    position: absolute;
+    top: 37px;
+    left: 48px;
+    right: 48px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f0a35e 0%, #a58ae0 28%, #6aa9df 52%, #3fb3a5 76%, #36b277 100%);
+    opacity: 0.7;
+    transform-origin: 0 50%;
+}
+
+.emp .ap-spur {
+    display: flex;
+    flex: none;
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px dashed rgba(15, 95, 88, 0.28);
+}
+
+.emp .ap-stop {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-areas: 'dot' 'word' 'wait' 'stack';
+    justify-items: center;
+    align-content: start;
+    row-gap: 6px;
+    min-width: 96px;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 6px 12px;
+    border: 1.5px solid transparent;
+    border-radius: 22px;
+    background: transparent;
+    font: inherit;
+    color: var(--dk-cream);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 200ms var(--dk-ease), border-color 200ms var(--dk-ease);
+}
+
+.emp .ap-stop-dot {
+    position: relative;
+    z-index: 1;
+    grid-area: dot;
+    box-sizing: border-box;
+    width: 64px;
+    height: 64px;
+    border: 2px dashed rgba(15, 95, 88, 0.32);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    transition: transform 260ms var(--dk-spring), box-shadow 260ms var(--dk-ease);
+}
+
+/* A stop with people: a clay disc in its status's colour, the count in the middle. */
+.emp .ap-stop:not([data-empty='true']) .ap-stop-dot {
+    border: 0;
+    background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 58%),
+        var(--st-solid, #cfe0db);
+    box-shadow:
+        inset 0 -6px 10px rgba(0, 0, 0, 0.12),
+        inset 0 3px 6px rgba(255, 255, 255, 0.45),
+        0 14px 18px -12px rgba(15, 95, 88, 0.4);
+}
+
+.emp .ap-stop[data-all='true'] .ap-stop-dot {
+    border: 0;
+    background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 58%),
+        var(--dk-mint-pale);
+    box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.06), 0 14px 18px -12px rgba(15, 95, 88, 0.45);
+}
+
+/* Someone waits on the employer at Applied: an apricot halo around the disc. */
+.emp .ap-stop[data-waiting='true'] .ap-stop-dot {
+    box-shadow:
+        0 0 0 6px rgba(246, 180, 124, 0.2),
+        0 0 0 12px rgba(246, 180, 124, 0.08),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.12),
+        inset 0 3px 6px rgba(255, 255, 255, 0.45);
+}
+
+.emp .ap-stop-num {
+    position: relative;
+    z-index: 2;
+    grid-area: dot;
+    align-self: center;
+    font-family: var(--emp-font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--st-ink, var(--dk-deep));
+}
+
+.emp .ap-stop[data-all='true'] .ap-stop-num {
+    color: var(--dk-deep);
+}
+
+.emp .ap-stop-word {
+    grid-area: word;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.emp .ap-stop[data-empty='true'] .ap-stop-word {
+    color: var(--dk-cream-soft);
+}
+
+.emp .ap-stop-wait {
+    grid-area: wait;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #ffe1c2;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: #6b3409;
+    white-space: nowrap;
+}
+
+.emp .ap-stack {
+    grid-area: stack;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+}
+
+.emp .ap-stack > .dk-person,
+.emp .ap-stack > .ap-stack-more {
+    margin-left: -8px;
+    box-shadow: 0 0 0 2px var(--dk-token-edge), 0 6px 10px -6px rgba(15, 95, 88, 0.4);
+}
+
+.emp .ap-stack-more {
+    display: inline-grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #9c134f;
+}
+
+.emp .ap-stack-more::after {
+    content: attr(data-more);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.emp .ap-stop[data-side='true'] {
+    min-width: 84px;
+}
+
+.emp .ap-stop[data-side='true'] .ap-stop-dot {
+    width: 50px;
+    height: 50px;
+    margin-top: 7px;
+}
+
+.emp .ap-stop[data-side='true'] .ap-stop-num {
+    font-size: 21px;
+}
+
+@media (hover: hover) {
+    .emp .ap-stop:hover {
+        background: rgba(255, 255, 255, 0.55);
+    }
+
+    .emp .ap-stop:hover .ap-stop-dot {
+        transform: translateY(-3px);
+    }
+}
+
+.emp .ap-stop:active .ap-stop-dot {
+    transform: scale(0.95);
+}
+
+/* The stop that filters the list: a mint plate with a full border, never a stripe. */
+.emp .ap-stop[aria-pressed='true'] {
+    border-color: rgba(15, 118, 110, 0.35);
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.emp .ap-stop[aria-pressed='true'] .ap-stop-word {
+    color: #9c134f;
+}
+
+.emp .ap-stop:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 2px;
+}
+
+/* Under 1024px the pipeline keeps one row and scrolls inside itself; the page never scrolls sideways. */
+@media (max-width: 1023px) {
+    .emp .ap-track-frame {
+        margin-inline: calc(var(--dk-pad) * -1);
+        padding: 4px var(--dk-pad);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--dk-pad) * 0.5), #000 calc(100% - var(--dk-pad)), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--dk-pad) * 0.5), #000 calc(100% - var(--dk-pad)), transparent 100%);
+    }
+
+    .emp .ap-track-frame::-webkit-scrollbar {
+        display: none;
+    }
+
+    .emp .ap-track {
+        justify-content: flex-start;
+        width: max-content;
+    }
+
+    .emp .ap-route {
+        flex: none;
+        gap: 2px;
+    }
+
+    .emp .ap-stop {
+        min-width: 86px;
+        scroll-snap-align: start;
+    }
+
+    .emp .ap-route::before {
+        left: 43px;
+        right: 43px;
+    }
+}
+
+/* ── The dock: the job, the order, the export ──────────────────────── */
+
+.emp .ap-dock {
+    --emp-radius-control: 999px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px 14px;
+    max-width: 880px;
+    margin: 20px auto 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--dk-glass-line);
+}
+
+.emp .ap-dock .ek-label {
+    padding-left: 14px;
+    font-size: 12.5px;
+    color: var(--dk-cream-soft);
+}
+
+.emp .ap-dock .ek-input {
+    box-shadow: 0 16px 26px -22px rgba(15, 95, 88, 0.5);
+}
+
+.emp .ap-dock-job {
+    flex: 1 1 300px;
+    max-width: 440px;
+}
+
+.emp .ap-dock-sort {
+    flex: 0 1 230px;
+}
+
+.emp .ap .ap-dock-export {
+    min-height: 48px;
+    border-radius: 999px;
+    color: var(--dk-cream);
+}
+
+@media (hover: hover) {
+    .emp .ap .ap-dock-export:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.6);
+    }
+}
+
+@media (max-width: 639px) {
+    .emp .ap-dock-job,
+    .emp .ap-dock-sort {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .emp .ap .ap-dock-export {
+        flex: 1 1 100%;
+    }
+}
+
+/* ── Notes on the band and over the list ────────────────────────────── */
+
+/* The share controls of an empty post, in a note's key column. */
+.emp .ap .dk-note-action .ek-actions {
+    justify-content: center;
+}
+
+/* Over the list the notes take the list's width. */
+.emp .ap-desk-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.emp .ap-desk-notes > .dk-note {
+    max-width: none;
+    margin: 0;
+}
+
+.emp .ap-desk-notes > .ek-notice {
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 18px;
+}

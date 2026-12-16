@@ -1,0 +1,410 @@
+/*
+ * The product demo frame, part two (DemoFrame.tsx; part one is frame.css):
+ * the app inside the window (its rail, top bar and screen, laid out by the
+ * window's own width), the corner player, and what reduced motion stops.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+    /* ── The app: rail, top bar, screen ──────────────────────────────────── */
+
+    .pdx .pdx-app {
+        display: block;
+    }
+
+    .pdx .pdx-rail {
+        background: var(--pdx-surface);
+        border-bottom: 1px solid #ede5db;
+    }
+
+    /* Narrow: the places are one even row of icons, so nothing scrolls sideways. */
+    .pdx .pdx-rail-inner {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .pdx .pdx-brand,
+    .pdx .pdx-rail-foot {
+        display: none;
+    }
+
+    .pdx .pdx-nav-list {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(var(--pdx-places, 7), minmax(0, 1fr));
+        gap: 2px;
+    }
+
+    .pdx .pdx-nav {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 0;
+        min-height: 48px;
+        padding: 0;
+        border-radius: 16px;
+        border: 2px solid transparent;
+        background: transparent;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        color: var(--pdx-ink-soft);
+        cursor: pointer;
+        transition:
+            background-color var(--pdx-dur) var(--pdx-ease),
+            border-color var(--pdx-dur) var(--pdx-ease),
+            color var(--pdx-dur) var(--pdx-ease);
+    }
+
+    @media (hover: hover) {
+        .pdx .pdx-nav:hover {
+            background: var(--pdx-panel);
+            color: var(--pdx-ink);
+        }
+    }
+
+    .pdx .pdx-nav[aria-selected='true'] {
+        color: var(--pdx-teal-ink);
+        background: var(--pdx-teal-tint);
+        border-color: var(--pdx-teal-line);
+    }
+
+    .pdx .pdx-nav-art {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        transition: transform 420ms var(--pdx-spring);
+    }
+
+    /* The name is read out everywhere and shown where the rail is wide enough for it. */
+    .pdx .pdx-nav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    /* The smallest phones: the icons give a little so every place still fits. */
+    @container pdxw (max-width: 330px) {
+        .pdx .pdx-nav-art {
+            width: 30px;
+            height: 30px;
+        }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .pdx .pdx-nav:hover .pdx-nav-art,
+        .pdx .pdx-nav[aria-selected='true'] .pdx-nav-art {
+            transform: translateY(-2px) rotate(-7deg) scale(1.1);
+        }
+    }
+
+    .pdx .pdx-main {
+        min-width: 0;
+        background: var(--pdx-canvas);
+    }
+
+    .pdx .pdx-topbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 56px;
+        padding: 6px 12px 6px 14px;
+        border-bottom: 1px solid rgba(31, 26, 22, 0.06);
+    }
+
+    /*
+     * The screen is as tall as its content: DemoFrame sets this box's height
+     * to its inner height, so a change of screen eases instead of jumping,
+     * and nothing in it ever scrolls.
+     */
+    .pdx .pdx-screen {
+        min-width: 0;
+        overflow: clip;
+        transition: height 440ms var(--pdx-ease-out);
+    }
+
+    .pdx .pdx-screen-inner,
+    .pdx .pdx-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .pdx .pdx-panel {
+        flex: 1 0 auto;
+    }
+
+    .pdx .pdx-panel[data-enter] {
+        animation: pdx-enter 360ms var(--pdx-ease-out) both;
+    }
+
+    @keyframes pdx-enter {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+    }
+
+    /* The parts of a screen marked data-stagger arrive one after another. */
+    .pdx .pdx-panel[data-enter] [data-stagger] > * {
+        animation: pdx-enter 460ms var(--pdx-ease-out) backwards;
+    }
+
+    .pdx .pdx-panel[data-enter] [data-stagger] > :nth-child(2) {
+        animation-delay: 80ms;
+    }
+
+    .pdx .pdx-panel[data-enter] [data-stagger] > :nth-child(3) {
+        animation-delay: 160ms;
+    }
+
+    .pdx .pdx-panel[data-enter] [data-stagger] > :nth-child(n + 4) {
+        animation-delay: 220ms;
+    }
+
+    @container pdxw (min-width: 720px) {
+        .pdx .pdx-lights {
+            display: flex;
+        }
+
+        .pdx .pdx-url {
+            margin-inline: auto;
+        }
+
+        .pdx .pdx-url-path,
+        .pdx .pdx-sample {
+            display: inline;
+        }
+
+        .pdx .pdx-app {
+            display: grid;
+            grid-template-columns: 78px minmax(0, 1fr);
+        }
+
+        .pdx .pdx-rail {
+            border-bottom: 0;
+            border-right: 1px solid #ede5db;
+        }
+
+        /* The rail stays in view while a tall screen scrolls past with the page. */
+        .pdx .pdx-rail-inner {
+            position: sticky;
+            top: 12px;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 14px 10px;
+            overflow: visible;
+        }
+
+        .pdx .pdx-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 0 14px;
+            color: var(--pdx-ink);
+        }
+
+        .pdx .pdx-brand-word {
+            display: none;
+        }
+
+        .pdx .pdx-brand-mark {
+            flex: none;
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .pdx .pdx-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pdx .pdx-nav {
+            min-height: 52px;
+        }
+
+        .pdx .pdx-topbar {
+            padding: 6px 22px 6px 26px;
+        }
+
+        .pdx .pdx-screen-inner {
+            min-height: var(--pdx-screen-min);
+        }
+    }
+
+    @container pdxw (min-width: 1040px) {
+        .pdx .pdx-app {
+            grid-template-columns: 218px minmax(0, 1fr);
+        }
+
+        .pdx .pdx-rail-inner {
+            padding: 18px 14px 14px;
+        }
+
+        .pdx .pdx-brand {
+            justify-content: flex-start;
+            gap: 10px;
+            padding: 2px 8px 18px;
+        }
+
+        .pdx .pdx-brand-word {
+            display: block;
+            font-family: var(--pdx-font-head);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+
+        .pdx .pdx-brand-word em {
+            font-style: italic;
+            font-weight: 600;
+            color: var(--pdx-teal);
+        }
+
+        .pdx .pdx-brand-word small {
+            display: block;
+            margin-top: 4px;
+            font-family: var(--pdx-font-ui);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0;
+            color: var(--pdx-ink-soft);
+        }
+
+        .pdx .pdx-nav {
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 0 12px 0 8px;
+        }
+
+        .pdx .pdx-nav-label {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
+        }
+
+        .pdx .pdx-rail-foot {
+            display: block;
+            padding-top: 14px;
+        }
+    }
+
+    /* ── The corner player, once the mascot has scrolled out of view ──── */
+
+    .pdx .pdx-float {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right, 0px));
+        /* Clear of the phone's bottom nav (81px). */
+        bottom: 92px;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 8px 8px 16px;
+        border-radius: 999px;
+        background: rgba(255, 253, 250, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--pdx-edge);
+        box-shadow: 0 26px 44px -24px rgba(31, 26, 22, 0.55);
+        opacity: 0;
+        transform: translateY(26px);
+        pointer-events: none;
+        transition:
+            opacity 240ms ease,
+            transform 380ms var(--pdx-ease-back);
+    }
+
+    @media (min-width: 1024px) {
+        .pdx .pdx-float {
+            bottom: 22px;
+        }
+    }
+
+    .pdx .pdx-float[data-on] {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .pdx .pdx-float .pdx-mascot {
+        left: 20px;
+        bottom: calc(100% - 3px);
+        width: 78px;
+        transform: none;
+    }
+
+    .pdx .pdx-float-text {
+        display: grid;
+        gap: 1px;
+        min-width: 0;
+        line-height: 1.15;
+    }
+
+    .pdx .pdx-float-text b {
+        font-family: var(--pdx-font-ui);
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--pdx-ink);
+        white-space: nowrap;
+    }
+
+    .pdx .pdx-float-text span {
+        font-family: var(--pdx-font-text);
+        font-size: 12.5px;
+        color: var(--pdx-ink-soft);
+    }
+
+    .pdx .pdx-float-ctl {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .pdx .pdx-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pdx .pdx-live::before,
+        .pdx .pdx-panel[data-enter],
+        .pdx .pdx-panel[data-enter] *,
+        .pdx .pdx-cap,
+        .pdx .pdx-cursor::after {
+            animation: none;
+        }
+
+        .pdx .pdx-screen,
+        .pdx .pdx-cursor,
+        .pdx .pdx-float,
+        .pdx .pdx-nav,
+        html [data-site-header] {
+            transition: none;
+        }
+
+        .pdx .pdx-backdrop-img {
+            transform: scale(1.12);
+        }
+    }
+}

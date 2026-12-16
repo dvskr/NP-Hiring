@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle, Loader2, AlertTriangle } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Copy, Check } from 'lucide-react';
 import Link from 'next/link';
 import { trackSubmitFreePost } from '@/lib/analytics';
 import { brand } from '@/config/brand';
@@ -42,6 +42,22 @@ function SuccessContent() {
     error: null,
     session: null,
   });
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const shareUrl = state.session?.jobSlug
+    ? `${brand.baseUrl.replace(/\/$/, '')}/jobs/${state.session.jobSlug}`
+    : null;
+
+  const copyShareUrl = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Ignore clipboard permission denials
+    }
+  };
 
   useEffect(() => {
     // B85: do NOT wipe the draft up-front. The localStorage draft is the
@@ -268,6 +284,44 @@ function SuccessContent() {
           {/* No "What happens next" list: it restated the live message
               above and the dashboard button below (owner call, 2026-10-12). */}
 
+          {shareUrl && (
+            <div style={{
+              background: '#FDF0F5',
+              border: '1px solid #F0C4D7',
+              borderRadius: '16px',
+              padding: '14px 16px',
+              marginBottom: '22px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              textAlign: 'left',
+            }}>
+              <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+                <div style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9C134F' }}>
+                  Share your live listing
+                </div>
+                <div style={{ fontSize: '13px', color: '#3A1626', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {shareUrl}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={copyShareUrl}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '6px',
+                  padding: '8px 14px', borderRadius: '999px',
+                  background: '#B8185F', color: '#FFFFFF', border: 'none',
+                  fontSize: '13px', fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
+              </button>
+            </div>
+          )}
+
           {/* Action buttons — flex-wrap so they grid nicely on mobile/desktop */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
             <Link
@@ -276,7 +330,10 @@ function SuccessContent() {
                 : '/employer/dashboard'}
               style={clayBtnPrimary}
             >
-              Go to Dashboard
+              Open Employer Desk
+            </Link>
+            <Link href="/employer/candidates" style={clayBtnSecondary}>
+              Browse Talent Pool
             </Link>
             {state.session?.jobSlug && (
               <Link href={`/jobs/${state.session.jobSlug}`} style={clayBtnSecondary}>

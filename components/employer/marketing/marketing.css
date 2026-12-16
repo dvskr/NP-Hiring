@@ -1,0 +1,808 @@
+/*
+ * The marketing parts of the employer's entry pages, /for-employers and
+ * /pricing (EMPLOYER-JOURNEY, unit P1): the band frame and its field, the
+ * Pause key of the two scenes that play on their own, the short forms of
+ * "Where your post appears" and "After you post", the comparison and the
+ * closing band, the door to the patient directory. The scenes and the
+ * tickets have sheets of their own (./where.css, ./after-you-post.css,
+ * ./buy-tickets.css).
+ *
+ * Look. The two pages' own: warm grounds, fields in colour worlds, the
+ * product's paper (a sheet, a ticket) and clay pictures, never a white card on
+ * a tinted ground (2026-12-14), teal for actions, Lora headings over Inter
+ * text. Buttons
+ * and links are the employer UI kit's (ek-btn), which is why every band is
+ * also a kit zone (class emp): the visitor meets the same key here and on the
+ * screens they pay through.
+ *
+ * Scope. Every rule sits under .emk and aims at a class starting with emk-,
+ * so nothing here reaches the rest of either page. Colours are declared once,
+ * in the first rule; no other rule holds one.
+ *
+ * Cascade. The sheet sits in Tailwind's components layer, like the kit's, so
+ * a utility on the same element still wins.
+ *
+ * Rules held by tests elsewhere: no border thicker than a hairline on one
+ * side, no hard shadow, no thin filled band (tests/regressions/
+ * no-accent-bars.test.ts). Hover lifts only for a pointer that can hover and
+ * a reader who has not asked for less motion.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Tokens ────────────────────────────────────────────────────────── */
+
+.emk {
+    /* The pages' own inks, each 4.5 to 1 or better on every ground below. */
+    --emk-ink: #3a1626;
+    --emk-soft: #5a4a42;
+    --emk-faint: #6b5b53;
+    --emk-teal-ink: #3a1626;
+
+    /* Grounds a band can stand on. */
+    --emk-white: #ffffff;
+    --emk-cream: #fdfbf7;
+    --emk-paper: var(--bg-primary);
+    --emk-wash: #fdf2f6;
+    --emk-wash-deep: #d5f5ee;
+
+    /* Lines and tiles. */
+    --emk-line: rgba(26, 46, 53, 0.09);
+    --emk-teal-line: rgba(184, 24, 95, 0.22);
+    --emk-teal-edge: rgba(184, 24, 95, 0.45);
+    --emk-tile: #e6f7f3;
+    --emk-partial: #b45309;
+    --emk-no: #5a4a42;
+
+    /* Rhythm: one column width, one gutter, one band height. */
+    --emk-width: 1100px;
+    --emk-gutter: 20px;
+    --emk-band: clamp(56px, 7vw, 88px);
+    --emk-card-pad: clamp(20px, 2.6vw, 32px);
+
+    /* Depth for a card that is not the site's white clay card: soft, and tucked under it. */
+    --emk-shadow-raised: 0 18px 36px -14px rgba(184, 24, 95, 0.28), 0 2px 6px rgba(26, 46, 53, 0.06);
+
+    /* A field (Band's `field`): a section's own colour, and the ink its small words take on it (6.4 to 1 or better). */
+    --emk-lilac: #f1e9fc;
+    --emk-lilac-ink: #5b21b6;
+    --emk-mint: #dcf5ec;
+    --emk-mint-ink: #3a1626;
+    --emk-apricot: #ffeedd;
+    --emk-apricot-ink: #9a3412;
+    --emk-butter: #fff3cf;
+    --emk-butter-ink: #854d0e;
+    --emk-rose: #fde8ef;
+    --emk-rose-ink: #9d174d;
+
+    /* Paper: the comparison's sheet and the short forms' tokens, and its depth on a field. */
+    --emk-sheet: #fffdfa;
+    --emk-sheet-shadow: 0 28px 44px -24px rgba(19, 78, 74, 0.42), 0 6px 14px -6px rgba(19, 78, 74, 0.16), 0 0 0 1px rgba(26, 46, 53, 0.06);
+    --emk-token-shade: rgba(26, 46, 53, 0.08);
+    --emk-art-shadow: drop-shadow(0 12px 14px rgba(26, 46, 53, 0.18));
+    --emk-on-teal: #ffffff;
+
+    /* The glass of a key that stands on a scene (the Pause key). */
+    --emk-glass: rgba(255, 255, 255, 0.84);
+    --emk-glass-line: rgba(255, 255, 255, 0.95);
+    --emk-glass-shadow: 0 10px 20px -12px rgba(26, 46, 53, 0.4);
+
+    font-family: var(--emp-font-text);
+    color: var(--emk-soft);
+}
+
+/* ── The band frame ────────────────────────────────────────────────── */
+
+.emk.emk-band {
+    padding: var(--emk-band) var(--emk-gutter);
+    background: var(--emk-white);
+}
+
+.emk.emk-band[data-tone='cream'] {
+    background: var(--emk-cream);
+}
+
+.emk.emk-band[data-tone='paper'] {
+    background: var(--emk-paper);
+}
+
+.emk.emk-band[data-tone='wash'] {
+    background: linear-gradient(180deg, var(--emk-wash) 0%, var(--emk-wash-deep) 100%);
+}
+
+/* A band inside another band's ground: no ground of its own, and the next part sets the gap under it. */
+.emk.emk-band[data-tone='clear'] {
+    padding-bottom: 0;
+    background: transparent;
+}
+
+/* A band that only holds a card: it takes its neighbour's ground and less height. */
+.emk.emk-band[data-size='slim'] {
+    padding-top: clamp(28px, 4vw, 48px);
+    padding-bottom: clamp(28px, 4vw, 48px);
+}
+
+/*
+ * A band with a field: the band's tone is the ground around a wide rounded field in the section's own colour, as
+ * Board Prep's landing sections stand, so the section fills a wide screen and reads as one piece.
+ */
+.emk.emk-band[data-field] {
+    padding: clamp(24px, 4vw, 56px) clamp(8px, 1.2vw, 20px) clamp(10px, 1.6vw, 24px);
+}
+
+.emk .emk-field {
+    max-width: 1720px;
+    margin: 0 auto;
+    padding: clamp(48px, 6.4vw, 104px) clamp(14px, 3.4vw, 64px);
+    border-radius: clamp(24px, 2.6vw, 40px);
+    background: var(--emk-field);
+}
+
+.emk .emk-field[data-field='lilac'] {
+    --emk-field: var(--emk-lilac);
+    --emk-field-ink: var(--emk-lilac-ink);
+}
+
+.emk .emk-field[data-field='mint'] {
+    --emk-field: var(--emk-mint);
+    --emk-field-ink: var(--emk-mint-ink);
+}
+
+.emk .emk-field[data-field='apricot'] {
+    --emk-field: var(--emk-apricot);
+    --emk-field-ink: var(--emk-apricot-ink);
+}
+
+.emk .emk-field[data-field='butter'] {
+    --emk-field: var(--emk-butter);
+    --emk-field-ink: var(--emk-butter-ink);
+}
+
+.emk .emk-field[data-field='rose'] {
+    --emk-field: linear-gradient(180deg, var(--emk-rose) 0%, color-mix(in srgb, var(--emk-rose) 93%, var(--emk-rose-ink)) 100%);
+    --emk-field-ink: var(--emk-rose-ink);
+}
+
+/* The wash tone as a field: the same light mint gradient, now a room of its own on the paper. */
+.emk .emk-field[data-field='wash'] {
+    --emk-field: linear-gradient(180deg, var(--emk-wash) 0%, var(--emk-wash-deep) 100%);
+    --emk-field-ink: var(--emk-mint-ink);
+}
+
+/*
+ * Shapes (Band.tsx, BandShape; owner, 2026-12-14: one width for every section was a fault). The home page's measures
+ * (HOME-DIRECTION.md), so the employer's entry pages share its rhythm. A shape moves only the field's ground, edges and
+ * corners: the column inside keeps its measure, centred in the ground a reader sees as the section (in an edge room,
+ * the room, so its colour stands evenly either side of the content and the heading sits on the room's own centre).
+ * Nothing reaches past the screen: a band gives up its gutter, it never grows past it.
+ */
+.emk.emk-band[data-shape] {
+    --emk-edge-gap: clamp(48px, 7vw, 240px);
+    --emk-edge-round: clamp(28px, 4vw, 72px);
+}
+
+/* Band: edge to edge at every width, no corners. */
+.emk.emk-band[data-shape='band'] {
+    padding-inline: 0;
+}
+
+.emk.emk-band[data-shape='band'] .emk-field {
+    max-width: none;
+    border-radius: 0;
+}
+
+/* Narrow: 1280px at most, a wider gutter, the roundest corners. */
+.emk.emk-band[data-shape='narrow'] {
+    padding-inline: clamp(10px, 4.4vw, 96px);
+}
+
+.emk.emk-band[data-shape='narrow'] .emk-field {
+    max-width: 1280px;
+    border-radius: clamp(28px, 3.8vw, 64px);
+}
+
+/* Edge rooms: below 1024px a near full room; from 1024px flush with one edge of the screen, rounded at the far end. */
+.emk.emk-band[data-shape='edge-left'],
+.emk.emk-band[data-shape='edge-right'] {
+    padding-inline: clamp(8px, 1.2vw, 24px);
+}
+
+@media (min-width: 1024px) {
+    .emk.emk-band[data-shape='edge-left'] {
+        padding-left: 0;
+        padding-right: var(--emk-edge-gap);
+    }
+
+    .emk.emk-band[data-shape='edge-right'] {
+        padding-left: var(--emk-edge-gap);
+        padding-right: 0;
+    }
+
+    .emk.emk-band:is([data-shape='edge-left'], [data-shape='edge-right']) .emk-field {
+        max-width: none;
+        margin: 0;
+    }
+
+    .emk.emk-band[data-shape='edge-left'] .emk-field {
+        border-radius: 0 var(--emk-edge-round) var(--emk-edge-round) 0;
+    }
+
+    .emk.emk-band[data-shape='edge-right'] .emk-field {
+        border-radius: var(--emk-edge-round) 0 0 var(--emk-edge-round);
+    }
+}
+
+/* The head in a field: up to 800px wide, a larger heading, the eyebrow in the field's ink, every line balanced. */
+.emk .emk-field .emk-head {
+    max-width: 800px;
+}
+
+.emk .emk-field .emk-eyebrow {
+    color: var(--emk-field-ink);
+}
+
+.emk .emk-field .emk-title {
+    font-size: clamp(30px, 4.2vw, 46px);
+    line-height: 1.1;
+}
+
+.emk .emk-field .emk-lede {
+    max-width: 640px;
+    font-size: 17px;
+    text-wrap: balance;
+}
+
+.emk .emk-wrap {
+    width: 100%;
+    max-width: var(--emk-width);
+    margin: 0 auto;
+}
+
+.emk .emk-wrap[data-width='narrow'] {
+    max-width: 880px;
+}
+
+/*
+ * The comparison on /for-employers (an `open` band with a field: a centred room up to 1720px) on a wide screen: the
+ * 880px sheet read small in the room from 1600px up, so there it grows to 1040px and its words a step larger.
+ * /pricing places its comparison edge to edge (shape band) and steps it up with its own rooms; it is not touched.
+ */
+@media (min-width: 1600px) {
+    .emk.emk-band[data-shape='open'] .emk-field .emk-wrap[data-width='narrow'] {
+        max-width: 1040px;
+    }
+
+    .emk.emk-band[data-shape='open'] .emk-field .emk-compare {
+        font-size: 16px;
+    }
+
+    .emk.emk-band[data-shape='open'] .emk-field .emk-compare-value {
+        font-size: 15px;
+    }
+}
+
+.emk .emk-head {
+    max-width: 680px;
+    margin: 0 auto clamp(28px, 4vw, 44px);
+    text-align: center;
+}
+
+.emk .emk-eyebrow {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--emp-teal-text);
+}
+
+.emk .emk-title {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(26px, 3.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+    color: var(--emk-ink);
+    text-wrap: balance;
+}
+
+.emk .emk-lede {
+    margin: 12px auto 0;
+    max-width: 560px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--emk-soft);
+    text-wrap: pretty;
+}
+
+/* ── The Pause key of a scene that plays on its own ─────────────────── */
+
+/* "After you post" and "Where your post appears" (./ActStage.tsx, ./PlaceScene.tsx): a glass pill, 44px tall. */
+.emk .emk-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 1px solid var(--emk-glass-line);
+    border-radius: 999px;
+    background: var(--emk-glass);
+    box-shadow: var(--emk-glass-shadow);
+    font-family: var(--emp-font-text);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--emk-ink);
+    cursor: pointer;
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.emk .emk-pause:focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .emk .emk-pause:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.emk .emk-pause:active {
+    transform: scale(0.96);
+}
+
+/* ── After you post (./after-you-post.css, ./after-scenes.css) and Where your post appears (./where.css) ── */
+
+/*
+ * ── The short form of both (/pricing) ─────────────────────────────────
+ * Two panels of the site kit (sk-panel, in the kit room they stand in: the kit's sheet draws the panel and plays the
+ * entrance). Here only what is theirs: a route of clay tokens joined by one hairline, the place or step beside each.
+ * Steps count with the list (a CSS counter), on a coin at the token's corner, so no digit is typed.
+ */
+
+.emk .emk-short {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(22px, 2.6vw, 34px) clamp(18px, 2.4vw, 32px);
+}
+
+.emk .emk-short-title {
+    margin: 0 0 clamp(16px, 2vw, 22px);
+    text-align: center;
+}
+
+/* --emk-token: a token's side; --emk-gap: the space between two stops. The three steps stand larger than the five
+   places, so the two panels hold alike. */
+.emk .emk-short-list {
+    --emk-token: 52px;
+    --emk-gap: 14px;
+    display: grid;
+    gap: var(--emk-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: emk-step;
+}
+
+.emk ol.emk-short-list {
+    --emk-token: 68px;
+    --emk-gap: 24px;
+}
+
+/* Side by side, the three steps share their panel's height with the five places beside it: the list takes the rest of
+   the panel and each step an equal share of it, so the steps spread over the panel instead of leaving a band empty at
+   its foot. The route still runs token to token: each step's piece is its own height plus the gap. */
+@media (min-width: 900px) {
+    .emk ol.emk-short-list {
+        flex: 1;
+        grid-auto-rows: 1fr;
+    }
+}
+
+/* A phone stacks the two panels: no height to match, so the tokens are a size smaller and the words get the width. */
+@media (max-width: 639px) {
+    .emk .emk-short {
+        padding: 20px 14px 22px;
+    }
+
+    .emk .emk-short-list {
+        --emk-token: 44px;
+        --emk-gap: 12px;
+    }
+
+    .emk ol.emk-short-list {
+        --emk-token: 52px;
+        --emk-gap: 14px;
+    }
+}
+
+/* A stop: its token at the top, its words beside it, the first line level with the token's middle. */
+.emk .emk-short-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--emk-token) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--sk-body, var(--emk-soft));
+    counter-increment: emk-step;
+}
+
+.emk .emk-short-item > :last-child {
+    padding-top: max(0px, calc((var(--emk-token) - 1.55em) / 2));
+}
+
+/* The route: a dashed hairline from each token's middle down to the next one's, behind the tokens. */
+.emk .emk-short-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--emk-token) / 2);
+    left: calc(var(--emk-token) / 2 - 0.5px);
+    height: calc(100% + var(--emk-gap));
+    width: 0;
+    border-left: 1px dashed color-mix(in srgb, var(--sk-ink, var(--emk-teal-ink)) 45%, transparent);
+}
+
+.emk .emk-short-item strong {
+    font-weight: 700;
+    color: var(--emk-ink);
+}
+
+/* A token: a raised clay coin of the room's paper, holding the place's or the step's picture. */
+.emk .emk-short-token {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--emk-token);
+    height: var(--emk-token);
+    border-radius: 50%;
+    background: var(--emk-sheet);
+    box-shadow: 0 12px 18px -12px color-mix(in srgb, var(--sk-ink, var(--emk-teal-ink)) 70%, transparent), inset 0 -4px 8px var(--emk-token-shade);
+}
+
+.emk .emk-short-token .emk-clay {
+    display: block;
+    width: calc(var(--emk-token) * 0.77);
+    height: calc(var(--emk-token) * 0.77);
+    object-fit: contain;
+}
+
+/* A step's coin: its number, at the token's corner. */
+.emk .emk-short-mark {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--sk-ink, var(--emk-teal-ink));
+    color: var(--emk-on-teal);
+    box-shadow: 0 0 0 2px var(--emk-sheet);
+}
+
+.emk ol.emk-short-list .emk-short-mark::before {
+    content: counter(emk-step);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .emk .emk-short-token .emk-clay {
+        transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .emk .emk-short-item:hover .emk-short-token .emk-clay {
+        transform: scale(1.1) rotate(-6deg);
+    }
+}
+
+/* A head's clay picture, over the eyebrow (BandHead's `art`), as the lower rooms of /for-employers carry one. */
+.emk .emk-head-art {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 14px;
+}
+
+.emk .emk-head-art .emk-clay {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: var(--emk-art-shadow);
+}
+
+@media (max-width: 639px) {
+    .emk .emk-head-art {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 8px;
+    }
+}
+
+/* ── The comparison ────────────────────────────────────────────────── */
+
+/* A sheet of paper on the band's field (2026-12-14: it was the site's white clay card on the page's paper). Our
+   column runs down it as a mint lane under a teal head. */
+.emk .emk-compare-card {
+    overflow: hidden;
+    border-radius: clamp(20px, 2vw, 26px);
+    background: var(--emk-sheet);
+    box-shadow: var(--emk-sheet-shadow);
+}
+
+.emk .emk-compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--emk-ink);
+}
+
+.emk .emk-compare tbody th {
+    font-weight: 600;
+}
+
+.emk .emk-compare td[data-site='us'] {
+    background: var(--emk-wash);
+}
+
+/* From 640px: a table of four columns, ours tinted. Below it, the stacked form (further down). */
+@media (min-width: 640px) {
+    .emk .emk-compare {
+        table-layout: fixed;
+    }
+
+    .emk .emk-compare :is(th, td) {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--emk-line);
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .emk .emk-compare thead th {
+        padding-top: 18px;
+        padding-bottom: 16px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--emk-faint);
+    }
+
+    .emk .emk-compare :is(thead, tbody) th:first-child {
+        width: 43%;
+        padding-left: 24px;
+        text-align: left;
+    }
+
+    .emk .emk-compare thead th[data-site='us'] {
+        background: var(--emk-teal-ink);
+        font-weight: 800;
+        color: var(--emk-on-teal);
+    }
+
+    /* The site's name inside a cell is for the stacked form: here the column's header says it. */
+    .emk .emk-compare-site {
+        display: none;
+    }
+}
+
+.emk .emk-compare-feature {
+    display: block;
+}
+
+.emk .emk-compare-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--emk-faint);
+}
+
+.emk .emk-compare-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--emk-no);
+}
+
+.emk .emk-compare td[data-value='yes'] .emk-compare-value {
+    color: var(--emk-ink);
+}
+
+.emk .emk-compare td[data-value='yes'][data-site='us'] .emk-compare-value {
+    color: var(--emp-teal-text);
+}
+
+.emk .emk-compare td[data-value='partial'] .emk-compare-value {
+    color: var(--emk-partial);
+}
+
+.emk .emk-compare-caption {
+    margin: 0;
+    padding: 14px 24px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--emk-faint);
+}
+
+/* ── The door to Psychiatric Care Finder (./DirectoryDoorCard.tsx, /for-employers) ── */
+
+/* A mint sign on the page's paper (it was a white card): the directory's clay practice beside its words, centred on
+   a phone, side by side from 720px. The words and the key are the directory's own callout, with no card of its own. */
+.emk .emk-door {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: clamp(22px, 3.4vw, 40px) clamp(18px, 3.4vw, 48px);
+    border: 1px solid var(--emk-teal-line);
+    border-radius: clamp(24px, 3vw, 36px);
+    background: linear-gradient(160deg, var(--emk-wash) 0%, var(--emk-wash-deep) 100%);
+    box-shadow: var(--emk-shadow-raised);
+    text-align: center;
+}
+
+.emk .emk-door-art {
+    display: block;
+    width: clamp(176px, 22vw, 232px);
+    height: auto;
+    filter: var(--emk-art-shadow);
+}
+
+@media (min-width: 720px) {
+    .emk .emk-door {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        justify-items: stretch;
+        gap: clamp(20px, 3vw, 40px);
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .emk .emk-door-art {
+        transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .emk .emk-door:hover .emk-door-art {
+        transform: translateY(-4px) rotate(-2deg);
+    }
+}
+
+/* ── How to buy: two or three tickets (./buy-tickets.css) ─────────── */
+
+/* ── The closing band ──────────────────────────────────────────────── */
+
+.emk .emk-closing {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: clamp(32px, 6vw, 64px) clamp(20px, 5vw, 56px);
+    border: 1px solid var(--emk-teal-line);
+    border-radius: clamp(24px, 3vw, 36px);
+    background: linear-gradient(160deg, var(--emk-wash) 0%, var(--emk-wash-deep) 100%);
+    text-align: center;
+}
+
+/* The closing as a band (ClosingPost shape="band"): the band's wash is the ground, edge to edge, so the room's frame
+   gives way to it; the words keep their place and measure. */
+.emk.emk-band[data-shape='band'] .emk-closing {
+    border-color: transparent;
+    border-radius: 0;
+    background: none;
+}
+
+.emk .emk-closing .emk-title {
+    font-size: clamp(28px, 3.8vw, 42px);
+}
+
+.emk .emk-closing-line {
+    margin: 0;
+    max-width: 520px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--emk-teal-ink);
+}
+
+.emk .emk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+/* ── Narrower screens ──────────────────────────────────────────────── */
+
+@media (max-width: 639px) {
+    .emk {
+        --emk-gutter: 16px;
+    }
+
+    /* The comparison as stacked rows: the feature, then the three sites side by side, each with its word. */
+    .emk .emk-compare,
+    .emk .emk-compare tbody {
+        display: block;
+    }
+
+    .emk .emk-compare thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* Our column is as wide as our name; the other two share the rest. */
+    .emk .emk-compare tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 0 12px;
+        padding: 16px 16px 14px;
+        border-bottom: 1px solid var(--emk-line);
+    }
+
+    .emk .emk-compare tbody :is(th, td) {
+        display: block;
+        text-align: left;
+    }
+
+    .emk .emk-compare tbody th {
+        grid-column: 1 / -1;
+        margin-bottom: 10px;
+        font-size: 15.5px;
+    }
+
+    .emk .emk-compare tbody td {
+        padding: 8px 0;
+    }
+
+    .emk .emk-compare tbody td[data-site='us'] {
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+    }
+
+    .emk .emk-compare-site {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        color: var(--emk-faint);
+    }
+
+    .emk .emk-compare-value {
+        gap: 4px;
+    }
+
+    .emk .emk-compare td[data-site='us'] .emk-compare-site {
+        color: var(--emp-teal-text);
+    }
+
+    .emk .emk-compare-caption {
+        padding: 14px 16px 16px;
+    }
+
+    .emk .emk-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+}
+
+}

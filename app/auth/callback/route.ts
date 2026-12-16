@@ -64,7 +64,9 @@ export async function GET(request: Request) {
         // `metadata.role` as it came, which made any sign-up carrying
         // role 'admin' an admin (tests/regressions/auth-callback-role-allowlist.test.ts).
         const signup = readSignupMetadata(data.user)
-        const signupRole = signup.role
+        const oauthRequestedEmployer = requestUrl.searchParams.get('role') === 'employer'
+        const signupRole: 'employer' | 'job_seeker' =
+          signup.role === 'employer' || oauthRequestedEmployer ? 'employer' : 'job_seeker'
 
         // SECURITY: the names, company and avatar come from the same
         // account-written metadata and were stored as sent: any length, any

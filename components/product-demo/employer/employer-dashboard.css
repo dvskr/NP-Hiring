@@ -1,0 +1,616 @@
+/*
+ * The Dashboard place (ScreenDashboard.tsx), as components/employer/dashboard/
+ * dashboard.css draws the real one: the instruments on the band's console,
+ * the posts as rows of one white sheet (the ring of each post's days left,
+ * its title and state, its figures as chips, its next step in a mint panel,
+ * its actions), and Saved candidates. Classes start edd-. Laid out by the
+ * window's width (pdxw): the instruments stand ring beside words four across
+ * where the screen is wide (the real screen's tablet arrangement, a step
+ * shorter than its desktop's ring over words), two across narrower.
+ */
+
+@layer components {
+    .pdx-emp .edd-console {
+        max-width: 1040px;
+    }
+
+    .pdx-emp .edd-instruments {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+    }
+
+    .pdx-emp .edd-instruments > .edk-gauge {
+        flex-direction: row;
+        gap: 10px;
+        text-align: left;
+    }
+
+    .pdx-emp .edd-instruments > .edk-gauge .edk-gauge-words {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    @container pdxw (min-width: 940px) {
+        .pdx-emp .edd-instruments {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+    }
+
+    /* A phone: each instrument its ring over its words, two to a row. */
+    @container pdxw (max-width: 419.98px) {
+        .pdx-emp .edd-instruments > .edk-gauge {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .pdx-emp .edd-instruments > .edk-gauge .edk-gauge-words {
+            align-items: center;
+            text-align: center;
+        }
+    }
+
+    /* ── The posts: rows of one sheet ── */
+
+    .pdx-emp .edd-posts {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edd-posts > li + li {
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edd-post {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 10px 18px;
+        padding: 14px var(--edk-pad) 16px;
+    }
+
+    .pdx-emp .edd-post-main {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edd-post-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+    }
+
+    .pdx-emp .edd-post-title {
+        flex: 1 1 220px;
+        min-width: 0;
+        margin: 0;
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--edk-ink);
+        overflow-wrap: anywhere;
+    }
+
+    .pdx-emp .edd-post-state {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        margin: 0;
+    }
+
+    .pdx-emp .edd-days {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--edk-ink-soft);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edd-days[data-closing] {
+        font-weight: 800;
+        color: #b45309;
+    }
+
+    /* The ring of a post's days left, drawn against its term, coloured by its state. */
+    .pdx-emp .edd-life {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding-top: 2px;
+    }
+
+    .pdx-emp .edd-life-ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+    }
+
+    .pdx-emp .edd-life-ring svg {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+    }
+
+    .pdx-emp :is(.edd-life-track, .edd-life-arc) {
+        fill: none;
+    }
+
+    .pdx-emp .edd-life-track {
+        stroke: rgba(45, 55, 72, 0.1);
+    }
+
+    .pdx-emp .edd-life-arc {
+        stroke: #b8185f;
+        stroke-linecap: round;
+    }
+
+    .pdx-emp .edd-life[data-life='closing'] .edd-life-arc { stroke: #d97706; }
+    .pdx-emp .edd-life[data-life='paused'] .edd-life-arc { stroke: #d6a04a; }
+
+    .pdx-emp .edd-life-num {
+        position: relative;
+        font-family: var(--pdx-font-head);
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--edk-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edd-life[data-life='closing'] .edd-life-num { color: #b45309; }
+    .pdx-emp .edd-life[data-life='paused'] .edd-life-num { color: var(--edk-ink-soft); }
+
+    .pdx-emp .edd-life-caption {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--edk-ink-soft);
+        text-align: center;
+    }
+
+    /* The post's figures: chips, each its number set larger than its words. */
+    .pdx-emp .edd-figs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pdx-emp .edd-fig {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        min-height: 30px;
+        padding: 4px 11px;
+        border: 1px solid var(--edk-line);
+        border-radius: 999px;
+        background: #faf7f3;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--edk-ink-soft);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edd-fig-date {
+        align-items: center;
+        background: transparent;
+        border-style: dashed;
+    }
+
+    .pdx-emp .edd-fig-num {
+        font-family: var(--pdx-font-head);
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edd-fig[data-tone='teal'] {
+        border-color: rgba(184, 24, 95, 0.3);
+        background: #effaf7;
+    }
+
+    .pdx-emp .edd-fig-link {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: #7e0f40;
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edd-fig[data-tone='teal'] .edd-fig-num {
+        color: #7e0f40;
+    }
+
+    .pdx-emp :is(.edd-post-reason, .edd-post-quiet, .edd-post-allowance) {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--edk-ink-soft);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edd-post-reason {
+        color: var(--edk-ink);
+    }
+
+    /* The next step: a mint ticket inside the post, its control the post's one solid key. */
+    .pdx-emp .edd-next {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        padding: 10px 14px;
+        border: 1px solid rgba(184, 24, 95, 0.28);
+        border-radius: 16px;
+        background: linear-gradient(180deg, #effaf6 0%, #e6f6f1 100%);
+    }
+
+    .pdx-emp .edd-next-words {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edd-next-eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--edk-teal-text);
+    }
+
+    .pdx-emp .edd-next-title {
+        font-family: var(--pdx-font-head);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edd-next-keys {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+    }
+
+    .pdx-emp .edd-next-keys .edk-link {
+        font-size: 13px;
+    }
+
+    .pdx-emp .edd-post-actions {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* More: a small menu under its key, inside the window. */
+    .pdx-emp .edd-more {
+        position: relative;
+    }
+
+    .pdx-emp .edd-more-menu {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 0;
+        z-index: 3;
+        display: grid;
+        min-width: 196px;
+        padding: 6px;
+        border: 1px solid var(--edk-line);
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 22px 36px -20px rgba(45, 55, 72, 0.45);
+    }
+
+    .pdx-emp .edd-more-menu > button {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 38px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edd-more-menu > button:hover {
+        background: #faf7f3;
+    }
+
+    /* A phone: the ring beside the title, the rest across the row. */
+    @container pdxw (max-width: 519.98px) {
+        .pdx-emp .edd-post {
+            grid-template-columns: 56px minmax(0, 1fr);
+            gap: 10px 12px;
+        }
+
+        .pdx-emp .edd-life-ring,
+        .pdx-emp .edd-life-ring svg {
+            width: 56px;
+            height: 56px;
+        }
+
+        .pdx-emp .edd-post-main {
+            display: contents;
+        }
+
+        .pdx-emp .edd-post-main > :not(.edd-post-head) {
+            grid-column: 1 / -1;
+        }
+
+        .pdx-emp .edd-post-head {
+            flex-direction: column;
+            align-items: flex-start;
+            align-self: center;
+        }
+
+        .pdx-emp .edd-post-title {
+            flex: none;
+        }
+    }
+
+    /* ── Saved candidates: one sheet of rows, as the posts are ── */
+
+    .pdx-emp .edd-saved-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 10px 14px;
+        margin-top: 6px;
+    }
+
+    .pdx-emp .edd-saved-filters .edk-field {
+        flex: 0 1 220px;
+    }
+
+    .pdx-emp .edd-tagbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-basis: 100%;
+    }
+
+    .pdx-emp .edd-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 26px;
+        padding: 0 10px;
+        border: 1px solid;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .pdx-emp .edd-tag-choice {
+        font-family: var(--pdx-font-ui);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edd-tag-choice[aria-pressed='true'] {
+        box-shadow: inset 0 0 0 1.5px currentColor;
+    }
+
+    .pdx-emp .edd-saved-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edd-saved-list > li + li {
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edd-saved {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px var(--edk-pad);
+    }
+
+    .pdx-emp .edd-saved-card {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 4px 12px;
+    }
+
+    .pdx-emp .edd-saved-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edd-saved-name b {
+        font-size: 15.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edd-saved-name span,
+    .pdx-emp .edd-saved-headline {
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edd-saved-facts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        margin-top: 3px;
+        color: var(--edk-ink-faint);
+    }
+
+    .pdx-emp .edd-saved-mode {
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edd-saved-side {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    /* The tools under one person: a tinted panel inside the row, never a card in a card. */
+    .pdx-emp .edd-saved-tools {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--edk-line);
+        border-radius: 14px;
+        background: #faf7f3;
+    }
+
+    .pdx-emp .edd-tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pdx-emp .edd-saved-note {
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edd-saved-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edd-saved-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 10px;
+        padding-top: 6px;
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edd-saved-when {
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    @container pdxw (max-width: 519.98px) {
+        .pdx-emp .edd-saved-card {
+            grid-template-columns: 48px minmax(0, 1fr);
+        }
+
+        .pdx-emp .edd-saved-side {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+        }
+    }
+
+    /* ── The pause dialog's reasons ── */
+
+    .pdx-emp .edd-reasons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 12px;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--edk-line);
+        border-radius: 14px;
+    }
+
+    .pdx-emp .edd-reasons legend {
+        padding: 0 4px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edd-reason {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        font-size: 13.5px;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edd-reason input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #b8185f;
+    }
+
+    @container pdxw (max-width: 519.98px) {
+        .pdx-emp .edd-reasons {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pdx-emp .edd-reason {
+            min-height: 44px;
+        }
+    }
+
+    /* A phone's own view: the post the tour renews and pauses, then how many more. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edd-posts > li:nth-child(n + 2) {
+            display: none;
+        }
+    }
+
+    /* A phone's saved list: the first saved candidate, then how many more. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edd-saved-list > li:nth-child(n + 2) {
+            display: none;
+        }
+    }
+
+    /* A phone's saved candidate: the person, the tags and the keys; the note, its key and the dates stay wide. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp :is(.edd-saved-note, .edd-saved-when, .edd-tagbar) {
+            display: none;
+        }
+    }
+}

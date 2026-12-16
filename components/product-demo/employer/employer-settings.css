@@ -1,0 +1,279 @@
+/*
+ * The Settings place (ScreenSettings.tsx), as components/employer/settings/
+ * settings.css draws the real one: the section's centred heading on the paper,
+ * its form on a white sheet, the chips the kit presses (a tint, a teal edge
+ * and a check), the Save row a sand band across the sheet's foot, and
+ * Billing's rows with their documents beside them. Classes start eds-.
+ */
+
+@layer components {
+    .pdx-emp .eds-column {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .pdx-emp .eds-sheet {
+        overflow: hidden;
+    }
+
+    .pdx-emp .eds-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px var(--edk-pad) 12px;
+    }
+
+    /* The kit's checkbox: a box that fills teal with a check, and its words. */
+    .pdx-emp .eds-check {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 10px;
+        min-height: 36px;
+        padding: 0 4px 0 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .eds-box {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border: 1.5px solid rgba(45, 55, 72, 0.6);
+        border-radius: 7px;
+        background: #ffffff;
+        color: #ffffff;
+        transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .pdx-emp .eds-check[aria-checked='true'] .eds-box {
+        border-color: var(--edk-teal);
+        background: var(--edk-teal);
+    }
+
+    .pdx-emp .eds-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .pdx-emp .eds-legend {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eds-optional {
+        font-weight: 400;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eds-hint {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .eds-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eds-input {
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid rgba(45, 55, 72, 0.6);
+        border-radius: 12px;
+        background: #ffffff;
+        font-size: 14px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eds-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .eds-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 999px;
+        background: #ffffff;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--edk-ink);
+        cursor: pointer;
+        transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .pdx-emp .eds-chip[aria-pressed='true'] {
+        border-color: var(--edk-teal-line);
+        background: var(--edk-teal-tint);
+        color: var(--edk-teal-text);
+    }
+
+    .pdx-emp .eds-states .eds-chip {
+        min-width: 44px;
+        justify-content: center;
+        padding: 0 8px;
+    }
+
+    /* The chosen states and the way to change them on one line. */
+    .pdx-emp .eds-states-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 16px;
+    }
+
+    .pdx-emp .eds-details {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 4px;
+        min-height: 30px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--edk-teal-text);
+        cursor: pointer;
+    }
+
+    .pdx-emp .eds-details[aria-expanded='true'] svg {
+        transform: rotate(180deg);
+    }
+
+    .pdx-emp .eds-cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    @container pdxw (min-width: 560px) {
+        .pdx-emp .eds-cols {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .pdx-emp .eds-cols .edk-select {
+        border-radius: 12px;
+    }
+
+    /* The Save row: a sand band across the sheet's foot. */
+    .pdx-emp .eds-save {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        padding: 12px var(--edk-pad);
+        background: #ece5dc;
+    }
+
+    .pdx-emp .eds-saved {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--edk-teal-text);
+    }
+
+    .pdx-emp .eds-unsaved {
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+    }
+
+    /* Billing and notifications: rows, words left, documents beside them. */
+    .pdx-emp .eds-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pdx-emp .eds-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 14px;
+        padding: 12px var(--edk-pad);
+    }
+
+    .pdx-emp .eds-row + .eds-row {
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .eds-row-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .pdx-emp .eds-row-main b {
+        font-size: 14.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .eds-row-main span {
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .eds-row-side {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .eds-on {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--edk-teal-text);
+    }
+
+    .pdx-emp :is(.eds-check, .eds-chip, .eds-details):focus-visible {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: 2px;
+    }
+
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp :is(.eds-check, .eds-chip, .eds-details) {
+            min-height: 44px;
+        }
+    }
+
+    /* A phone's settings: the tabs on one line, the specialties without their hint. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .eds-group > .eds-hint {
+            display: none;
+        }
+
+        .pdx-emp .eds .edk-tab {
+            padding-inline: 9px;
+            font-size: 13px;
+        }
+    }
+}

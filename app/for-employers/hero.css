@@ -1,0 +1,210 @@
+/*
+ * The /for-employers hero (./hero.tsx): centered words on the page's warm
+ * pink, then the employer demo's felt stage, then the counts strip. The
+ * buttons keep the page's emp-cta classes, whose hover rules live in page.tsx.
+ *
+ * Edge to edge at every width (owner, 2026-12-14, on the live page at about
+ * 2,570px: the demo stood in one rounded room 1720px wide with cream paper
+ * down both sides). The pink runs the whole screen, flush under the site's
+ * header strip, and the felt stage runs the whole screen under it, with no
+ * corners and no cap on its width; the stage ends the section. What stands on
+ * them keeps a measure: the words 880px, the demo's caption, Brio and window
+ * 1600px (the window's width in the old 1720px room), on the centre line. The
+ * stage's own sheet (components/product-demo/frame.css) is shared with the
+ * other demos, so these rules reach it only from inside .emp-hero.
+ */
+
+@layer components {
+    /* How far the counts strip rises over the felt's foot: half a pill (a 36px mark in 10px of padding). */
+    .emp-hero,
+    .emp-counts {
+        --emp-count-rise: 28px;
+    }
+
+    .emp-hero {
+        /* The demo window's widest. */
+        --emp-demo-measure: 1600px;
+        padding: clamp(40px, 6vw, 64px) 0 0;
+        background: linear-gradient(180deg, #F6D2DE 0%, #FBE4EC 34%, #FFF2F6 64%, #FFF8F2 100%);
+    }
+
+    /* The felt stage: a band, edge to edge, no corners, no lift; room at its foot for the counts that rise over it. */
+    .emp-hero .pdx .pdx-track {
+        padding-inline: 0;
+    }
+
+    .emp-hero .pdx .pdx-stage {
+        max-width: none;
+        padding-bottom: calc(clamp(12px, 3vw, 46px) + var(--emp-count-rise));
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* No counts strip after the hero (page.tsx draws it only while there are jobs to count): no room kept for it. A
+       browser that cannot read :has drops this rule and keeps the room, so the pills never cover the demo. */
+    .emp-hero:not(:has(+ .emp-counts)) .pdx .pdx-stage {
+        padding-bottom: clamp(12px, 3vw, 46px);
+    }
+
+    .emp-hero .pdx .pdx-band,
+    .emp-hero .pdx .pdx-wrap {
+        max-width: var(--emp-demo-measure);
+        margin-inline: auto;
+    }
+
+    .emp-hero-head {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 0 24px;
+        text-align: center;
+    }
+
+    .emp-hero-title {
+        margin: 0 0 16px;
+        font-size: clamp(32px, 4.4vw, 50px);
+        font-weight: 800;
+        line-height: 1.08;
+        color: #3a1626;
+        text-wrap: balance;
+    }
+
+    .emp-hero-title-line {
+        display: block;
+        color: #B8185F;
+    }
+
+    .emp-hero-lede {
+        max-width: 640px;
+        margin: 0 auto 28px;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #3d2e26;
+        text-wrap: balance;
+    }
+
+    .emp-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .emp-hero-cta,
+    .emp-hero-cta-quiet {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 32px;
+        border-radius: 16px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .emp-hero-cta {
+        background: #B8185F;
+        color: #ffffff;
+        box-shadow: 0 10px 22px -10px rgba(156, 19, 79, 0.28), 0 2px 4px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .emp-hero-cta:hover {
+        background: #9C134F;
+        transform: translateY(-1px);
+    }
+
+    .emp-hero-cta-quiet {
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        background: #ffffff;
+        color: #3a1626;
+    }
+
+    .emp-hero-points {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 24px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .emp-hero-point {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #3d2e26;
+    }
+
+    .emp-hero-point svg {
+        flex: none;
+        color: #b8185f;
+    }
+
+    .emp-hero-cta:focus-visible,
+    .emp-hero-cta-quiet:focus-visible {
+        outline: 3px solid #b8185f;
+        outline-offset: 3px;
+    }
+
+    /* ── The counts strip, after the hero: its pills straddle the felt's foot, half on the felt, half on the paper ── */
+
+    .emp-counts {
+        position: relative;
+        z-index: 1;
+        margin-top: calc(-1 * var(--emp-count-rise));
+        padding: 0 24px clamp(4px, 1vw, 12px);
+    }
+
+    .emp-stats-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .emp-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px 10px 10px;
+        border-radius: 40px;
+        background: #d4f5e9;
+        color: #065f46;
+        box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.05), -2px -2px 6px rgba(255, 255, 255, 0.6), inset 1px 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .emp-stat-pill[data-tone='lilac'] {
+        background: #e8dafe;
+        color: #4c1d95;
+    }
+
+    .emp-stat-icon {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #059669;
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.1), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
+    }
+
+    .emp-stat-pill[data-tone='lilac'] .emp-stat-icon {
+        background: #7c3aed;
+    }
+
+    .emp-stat-value {
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .emp-stat-label {
+        margin-left: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+}

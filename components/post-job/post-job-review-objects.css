@@ -1,0 +1,712 @@
+/*
+ * Review's three objects under the previews (design bar 2, 2026-12-13), in
+ * its sea (the tones are declared in post-job-world.css). Seventh sheet of
+ * components/post-job/post-job.css: read the note at its top for the scope,
+ * the keycap edges and the cascade. Loaded by form-styles.ts.
+ *
+ * - The package tray (.pj-pack, components/post-job/PostIncludes.tsx): the sea
+ *   at its deepest, one surface, each inclusion a clay token set in a tray
+ *   with its name and fact beside it.
+ * - The set-up sheet (.pj-setup, the same file): tinted to the step, its facts
+ *   two to a line under small labels, each Change or Add a keycap.
+ * - The price ticket (.pj-ticket, app/post-job/preview/page.tsx): white paper
+ *   with the sea's edge, the price check's figure large on its body, the days
+ *   on a sea stub, notched where the stub tears off.
+ *
+ * Each plays a short entrance once it scrolls into view
+ * (components/post-job/InViewOnce.tsx sets data-armed and data-live; nothing
+ * is hidden without them): transform and opacity only, none under reduced
+ * motion.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The package tray: what every post gets ──────────────────────── */
+
+/* The sea at its deepest: one surface, its heading on the centre line, the
+   six tokens set in a tray in it. White words, the facts in a pale sea. */
+.emp .pj-pack {
+    --pj-deep: #0f5953;
+    --pj-deep-low: #0a4642;
+    --pj-deep-rule: rgba(255, 255, 255, 0.14);
+    --pj-deep-words: #cdeee8;
+    --pj-coin: #fbf8f4;
+    container: pj-pack / inline-size;
+    position: relative;
+    padding: clamp(24px, 4vw, 36px) clamp(10px, 3vw, 28px) clamp(10px, 3vw, 28px);
+    border-radius: 30px;
+    background: linear-gradient(180deg, var(--pj-deep) 0%, var(--pj-deep-low) 100%);
+    color: #ffffff;
+    box-shadow: 0 32px 54px -34px rgba(10, 70, 66, 0.8), 0 2px 6px rgba(var(--emp-ink-rgb), 0.08);
+    /* Its words are white: a printout keeps the deep sea under them. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.emp .pj-pack-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 560px;
+    margin: 0 auto clamp(18px, 3vw, 26px);
+    padding-inline: 8px;
+    text-align: center;
+}
+
+.emp .pj-pack-title {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(23px, 1.2vw + 17px, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    text-wrap: balance;
+}
+
+.emp .pj-pack-sub {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--pj-deep-words);
+    text-wrap: balance;
+}
+
+/* The tray: a shallow well pressed into the surface, two compartments to a row. */
+.emp .pj-pack-tray {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.22);
+}
+
+/* A compartment: the token, and beside it the name over its fact. */
+.emp .pj-pack-item {
+    --pj-at: 120ms;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'token name' 'token fact';
+    align-items: start;
+    gap: 4px 16px;
+    min-width: 0;
+    padding: clamp(14px, 2.4vw, 22px);
+}
+
+.emp .pj-pack-item:nth-child(2) { --pj-at: 230ms; }
+.emp .pj-pack-item:nth-child(3) { --pj-at: 340ms; }
+.emp .pj-pack-item:nth-child(4) { --pj-at: 450ms; }
+.emp .pj-pack-item:nth-child(5) { --pj-at: 560ms; }
+.emp .pj-pack-item:nth-child(6) { --pj-at: 670ms; }
+
+/* The tray's dividers, hairlines between compartments: across between rows,
+   down between the two columns. */
+.emp .pj-pack-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 1px;
+    background: var(--pj-deep-rule);
+    transform-origin: left center;
+}
+
+.emp .pj-pack-item:nth-child(-n + 2)::before {
+    content: none;
+}
+
+.emp .pj-pack-item:nth-child(odd)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    right: 0;
+    bottom: 18px;
+    width: 1px;
+    background: var(--pj-deep-rule);
+    transform-origin: center top;
+}
+
+/* The token: a clay coin, raised, holding the inclusion's picture. */
+.emp .pj-pack-token {
+    grid-area: token;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--pj-coin);
+    box-shadow:
+        0 14px 20px -10px rgba(0, 0, 0, 0.5),
+        inset 0 -5px 10px rgba(17, 94, 89, 0.16),
+        inset 0 2px 3px rgba(255, 255, 255, 0.9);
+}
+
+.emp .pj-pack-art {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.emp .pj-pack-name {
+    grid-area: name;
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #ffffff;
+    text-wrap: balance;
+}
+
+.emp .pj-pack-fact {
+    grid-area: fact;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--pj-deep-words);
+}
+
+/* The way to the apply choice, in the inbox's line: white on the deep, a white ring in focus. */
+.emp .pj-pack-fact .ek-link {
+    color: #ffffff;
+}
+
+.emp .pj-pack .ek-link:focus-visible {
+    outline-color: #ffffff !important;
+}
+
+/* A post that sends candidates away has no inbox: its token rests greyed, as its line says. */
+.emp .pj-pack-item[data-off] .pj-pack-token {
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+}
+
+.emp .pj-pack-item[data-off] .pj-pack-art {
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+
+/* A narrow tray: one compartment to a row, the coin a size smaller. */
+@container pj-pack (max-width: 559px) {
+    .emp .pj-pack-tray {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emp .pj-pack-item:nth-child(2)::before {
+        content: '';
+    }
+
+    .emp .pj-pack-item:nth-child(odd)::after {
+        content: none;
+    }
+
+    .emp .pj-pack-item {
+        column-gap: 14px;
+    }
+
+    .emp .pj-pack-token {
+        width: 62px;
+        height: 62px;
+    }
+
+    .emp .pj-pack-art {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+/* ── The set-up sheet: what this post is set to do ───────────────── */
+
+/* A sheet tinted to the step, its heading centered, the facts two to a line
+   under small labels, ruled by hairlines in the sea's line (the gaps between
+   the facts draw them), open at the sides. */
+.emp .pj-setup {
+    container: pj-setup / inline-size;
+    padding: clamp(22px, 3.6vw, 30px) clamp(10px, 3vw, 28px) clamp(16px, 3vw, 24px);
+    border: 1px solid var(--pj-sea-line);
+    border-radius: 28px;
+    background: var(--pj-sea-wash);
+}
+
+.emp .pj-setup-title {
+    margin: 0 0 clamp(14px, 2.4vw, 20px);
+    font-family: var(--emp-font-heading);
+    font-size: clamp(21px, 0.8vw + 17px, 24px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--emp-ink);
+}
+
+.emp .pj-setup-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border-block: 1px solid var(--pj-sea-line);
+    background: var(--pj-sea-line);
+}
+
+/* A fact: its small label and its key on the top line, the value under them
+   across the whole fact, so an email or a link keeps its line. */
+.emp .pj-fact {
+    --pj-at: 0ms;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'label key' 'value value';
+    align-items: center;
+    align-content: start;
+    gap: 2px 12px;
+    min-width: 0;
+    padding: 12px clamp(8px, 2vw, 18px) 14px;
+    background: var(--pj-sea-wash);
+}
+
+.emp .pj-fact:nth-child(2) { --pj-at: 70ms; }
+.emp .pj-fact:nth-child(3) { --pj-at: 140ms; }
+.emp .pj-fact:nth-child(4) { --pj-at: 210ms; }
+.emp .pj-fact:nth-child(5) { --pj-at: 280ms; }
+.emp .pj-fact:nth-child(6) { --pj-at: 350ms; }
+
+/* A fact left alone on its line takes the whole line. */
+.emp .pj-fact:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.emp .pj-fact-label {
+    grid-area: label;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pj-sea-ink);
+}
+
+.emp .pj-fact-value {
+    grid-area: value;
+    min-width: 0;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .pj-fact > .pj-row-action {
+    grid-area: key;
+    margin: 0;
+}
+
+/* Change and Add: a small keycap key, white on the sheet's tint, standing on
+   its teal edge; it goes down when pressed and keeps its edge in focus (the
+   kit's ring reads --ek-shadow). */
+.emp .pj-fact > .pj-row-action > .ek-link {
+    --ek-shadow: 0 4px 10px -5px rgba(var(--emp-ink-rgb), 0.3);
+    justify-content: center;
+    min-width: 72px;
+    min-height: 44px;
+    padding: 0 13px;
+    border: 1.5px solid var(--emp-control-line);
+    border-radius: 12px;
+    background: var(--emp-card);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--emp-teal-text);
+    text-decoration: none;
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+    transition:
+        background-color var(--emp-dur-fast) var(--emp-ease),
+        transform var(--emp-dur-fast) var(--emp-ease),
+        box-shadow var(--emp-dur-fast) var(--emp-ease);
+}
+
+@media (hover: hover) {
+    .emp .pj-fact > .pj-row-action > .ek-link:hover {
+        background: var(--emp-teal-tint);
+        text-decoration: none;
+    }
+}
+
+.emp .pj-fact > .pj-row-action > .ek-link:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+.emp .pj-setup-note {
+    max-width: 62ch;
+    margin: 14px auto 0;
+    padding-inline: 8px;
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* A narrow sheet: one fact to a line. */
+@container pj-setup (max-width: 519px) {
+    .emp .pj-setup-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── The price ticket ───────────────────────────────────────────── */
+
+/* White paper with the sea's edge, the figure on its body and the days on a
+   sea stub, notched top and bottom where the stub tears off. The notches are
+   circles of the page's own ground over the edge, so the ticket stands on the
+   page, never in a card. A ticket's width, on the centre line. */
+.emp .pj-ticket {
+    --pj-notch: 13px;
+    --pj-edge: 1.5px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(150px, 34%, 190px);
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    border: var(--pj-edge) solid var(--pj-sea-line);
+    border-radius: 24px;
+    background: var(--emp-card);
+    box-shadow: 0 26px 44px -30px rgba(var(--emp-ink-rgb), 0.5), 0 2px 6px rgba(var(--emp-ink-rgb), 0.05);
+}
+
+.emp .pj-ticket-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: clamp(20px, 3vw, 28px) clamp(20px, 4vw, 36px);
+}
+
+/* The tear line, between the notches: dashes, never dots. */
+.emp .pj-ticket-body::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--pj-notch) + 8px);
+    right: 0;
+    bottom: calc(var(--pj-notch) + 8px);
+    width: 1px;
+    background: repeating-linear-gradient(180deg, var(--pj-sea-line) 0 8px, transparent 8px 14px);
+}
+
+.emp .pj-ticket-eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--pj-sea-ink);
+}
+
+/* The figure the price check answered, large, in tabular figures. */
+.emp .pj-ticket-figure {
+    display: flex;
+    align-items: flex-start;
+    margin: 0;
+    font-family: var(--emp-font-text);
+    font-size: clamp(48px, 4vw + 30px, 64px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--emp-ink);
+}
+
+.emp .pj-ticket-cur {
+    margin: 0.12em 0.04em 0 0;
+    font-size: 0.45em;
+    letter-spacing: 0;
+    color: var(--pj-sea-ink);
+}
+
+/* Nothing to pay: the words take the figure's place, in the serif. */
+.emp .pj-ticket-figure[data-words] {
+    display: block;
+    font-family: var(--emp-font-heading);
+    word-spacing: -0.04em;
+    font-size: clamp(28px, 2vw + 20px, 36px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.emp .pj-ticket-aside {
+    max-width: 44ch;
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--emp-ink-soft);
+    text-wrap: pretty;
+}
+
+/* The stub: what the price buys, the days the post runs. */
+.emp .pj-ticket-stub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 18px 14px;
+    border-radius: 0 22.5px 22.5px 0;
+    background: var(--pj-sea-tint);
+    text-align: center;
+    transform-origin: left center;
+}
+
+/* The two notches, at the stub's top and bottom corners on the tear line. */
+.emp .pj-ticket-stub::before,
+.emp .pj-ticket-stub::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--pj-notch) * -1);
+    width: calc(var(--pj-notch) * 2);
+    height: calc(var(--pj-notch) * 2);
+    border: var(--pj-edge) solid var(--pj-sea-line);
+    border-radius: 50%;
+    background: var(--emp-ground);
+}
+
+.emp .pj-ticket-stub::before {
+    top: calc(var(--pj-notch) * -1 - var(--pj-edge) / 2);
+    clip-path: inset(calc(50% - 1px) 0 0 0);
+}
+
+.emp .pj-ticket-stub::after {
+    bottom: calc(var(--pj-notch) * -1 - var(--pj-edge) / 2);
+    clip-path: inset(0 0 calc(50% - 1px) 0);
+}
+
+.emp .pj-ticket-art {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 2px;
+    object-fit: contain;
+}
+
+.emp .pj-ticket-days {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    line-height: 1;
+    color: var(--pj-sea-ink);
+}
+
+.emp .pj-ticket-lead {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.emp .pj-ticket-num {
+    margin-top: 4px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--emp-ink);
+}
+
+.emp .pj-ticket-unit {
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* A phone: the stub tears off the bottom, its picture beside the days, the
+   notches on the two sides. */
+@media (max-width: 559px) {
+    .emp .pj-ticket {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emp .pj-ticket-body {
+        align-items: center;
+        text-align: center;
+    }
+
+    .emp .pj-ticket-body::after {
+        top: auto;
+        left: calc(var(--pj-notch) + 8px);
+        right: calc(var(--pj-notch) + 8px);
+        bottom: 0;
+        width: auto;
+        height: 1px;
+        background: repeating-linear-gradient(90deg, var(--pj-sea-line) 0 8px, transparent 8px 14px);
+    }
+
+    .emp .pj-ticket-stub {
+        flex-direction: row;
+        gap: 14px;
+        padding: 14px 18px 16px;
+        border-radius: 0 0 22.5px 22.5px;
+        transform-origin: center top;
+    }
+
+    .emp .pj-ticket-stub::before,
+    .emp .pj-ticket-stub::after {
+        top: calc(var(--pj-notch) * -1);
+        bottom: auto;
+    }
+
+    .emp .pj-ticket-stub::before {
+        left: calc(var(--pj-notch) * -1 - var(--pj-edge) / 2);
+        clip-path: inset(0 0 0 calc(50% - 1px));
+    }
+
+    .emp .pj-ticket-stub::after {
+        left: auto;
+        right: calc(var(--pj-notch) * -1 - var(--pj-edge) / 2);
+        clip-path: inset(0 calc(50% - 1px) 0 0);
+    }
+
+    .emp .pj-ticket-days {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .emp .pj-ticket-num {
+        margin-top: 0;
+        font-size: 34px;
+    }
+}
+
+/* ── Entrances, once in view ─────────────────────────────────────── */
+
+/* The tray: its dividers draw, then the tokens drop into their compartments
+   one after another, each name and fact following its token. */
+@keyframes pj-token-drop {
+    0% { opacity: 0; transform: translateY(-26px) scale(0.5) rotate(-10deg); }
+    55% { opacity: 1; transform: translateY(4px) scale(1.06) rotate(3deg); }
+    80% { transform: translateY(-2px) scale(0.98) rotate(-1deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes pj-fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pj-draw-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes pj-draw-y {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes pj-key-pop {
+    0% { opacity: 0; transform: scale(0.7); }
+    70% { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes pj-ticket-rise {
+    from { opacity: 0; transform: translateY(22px) rotate(-1deg); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pj-stub-settle {
+    0% { transform: rotate(6deg) translateX(8px); }
+    60% { transform: rotate(-1.5deg); }
+    100% { transform: none; }
+}
+
+.emp .pj-pack[data-armed] :is(.pj-pack-token, .pj-pack-name, .pj-pack-fact) {
+    opacity: 0;
+}
+
+.emp .pj-pack[data-armed] .pj-pack-item::before {
+    transform: scaleX(0);
+}
+
+.emp .pj-pack[data-armed] .pj-pack-item::after {
+    transform: scaleY(0);
+}
+
+.emp .pj-pack[data-armed][data-live] .pj-pack-item::before {
+    animation: pj-draw-x 560ms var(--emp-ease) both;
+}
+
+.emp .pj-pack[data-armed][data-live] .pj-pack-item::after {
+    animation: pj-draw-y 560ms var(--emp-ease) both;
+}
+
+.emp .pj-pack[data-armed][data-live] .pj-pack-token {
+    animation: pj-token-drop 760ms var(--emp-ease) var(--pj-at) both;
+}
+
+.emp .pj-pack[data-armed][data-live] :is(.pj-pack-name, .pj-pack-fact) {
+    animation: pj-fade-up 520ms var(--emp-ease) calc(var(--pj-at) + 220ms) both;
+}
+
+/* The sheet: each fact rises in turn and its key pops onto its edge. */
+.emp .pj-setup[data-armed] .pj-fact > * {
+    opacity: 0;
+}
+
+.emp .pj-setup[data-armed][data-live] .pj-fact > * {
+    animation: pj-fade-up 460ms var(--emp-ease) var(--pj-at) both;
+}
+
+.emp .pj-setup[data-armed][data-live] .pj-fact > .pj-row-action {
+    animation: pj-key-pop 520ms var(--emp-ease) calc(var(--pj-at) + 160ms) both;
+}
+
+/* The ticket rises, its stub settles onto the tear line, the calendar pops. */
+.emp .pj-ticket[data-armed] {
+    opacity: 0;
+}
+
+.emp .pj-ticket[data-armed][data-live] {
+    animation: pj-ticket-rise 620ms var(--emp-ease) both;
+}
+
+.emp .pj-ticket[data-armed][data-live] .pj-ticket-stub {
+    animation: pj-stub-settle 760ms var(--emp-ease) 240ms both;
+}
+
+.emp .pj-ticket[data-armed][data-live] .pj-ticket-art {
+    animation: pj-pop 460ms var(--pj-spring) 560ms both;
+}
+
+/* Still, when asked: every part at rest, nothing hidden. */
+@media (prefers-reduced-motion: reduce) {
+    .emp .pj-pack[data-armed] :is(.pj-pack-token, .pj-pack-name, .pj-pack-fact),
+    .emp .pj-pack[data-armed] .pj-pack-item::before,
+    .emp .pj-pack[data-armed] .pj-pack-item::after,
+    .emp .pj-setup[data-armed] .pj-fact > *,
+    .emp .pj-ticket[data-armed],
+    .emp .pj-ticket[data-armed] :is(.pj-ticket-stub, .pj-ticket-art) {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .emp .pj-fact > .pj-row-action > .ek-link {
+        transition: none;
+    }
+}
+
+} /* @layer components */

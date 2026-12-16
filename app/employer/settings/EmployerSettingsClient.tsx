@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { DeskRail, DeskStage } from '@/components/employer/desk/EmployerDeskKit';
 import {
     Save, Loader2, Globe, Mail,
     Phone, CheckCircle, AlertTriangle, FileText, Lock,
@@ -158,6 +159,16 @@ export default function EmployerSettingsClient() {
     const [alertPrefs, setAlertPrefs] = useState<AlertPrefs>({ specialties: [], states: [], minExperience: null, workMode: '', isActive: false });
     const [savingAlerts, setSavingAlerts] = useState(false);
     const [activeSection, setActiveSection] = useState<'company' | 'billing' | 'alerts' | 'notifications' | 'account'>('company');
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const sec = new URLSearchParams(window.location.search).get('section');
+        if (sec === 'profile' || sec === 'company') setActiveSection('company');
+        else if (sec === 'alerts') setActiveSection('alerts');
+        else if (sec === 'notifications') setActiveSection('notifications');
+        else if (sec === 'billing') setActiveSection('billing');
+        else if (sec === 'account') setActiveSection('account');
+    }, []);
 
     // Newsletter (employer marketing newsletter — separate from per-job alerts)
     const [newsletterOptIn, setNewsletterOptIn] = useState(false);
@@ -439,7 +450,23 @@ export default function EmployerSettingsClient() {
     );
 
     return (
-        <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '16px 20px 40px', display: 'flex', gap: '32px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <>
+        <DeskStage
+            eyebrow="Employer Desk"
+            title="Settings"
+            lede="Manage your company profile, candidate alerts, application notifications, and billing."
+            artSrc="/illustrations/employer/company-profile.webp"
+            backHref="/employer/dashboard"
+            rail={
+                <DeskRail
+                    ariaLabel="Settings sections"
+                    activeId={activeSection}
+                    onSelect={(id) => setActiveSection(id as typeof activeSection)}
+                    items={sections.map((s) => ({ id: s.key, label: s.label }))}
+                />
+            }
+        />
+        <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '24px 20px 48px', display: 'flex', gap: '32px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
             {/* Toast */}
             {message && (
                 <div style={{
@@ -458,10 +485,6 @@ export default function EmployerSettingsClient() {
 
             {/* Sidebar Navigation */}
             <div className="settings-sidebar" style={{ width: '280px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <h1 style={{ fontSize: '26px', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: '0 0 16px' }}>
-                    Settings
-                </h1>
-                
                 <div style={{ ...clayCard, padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {sections.map(s => (
                         <button
@@ -1012,5 +1035,6 @@ export default function EmployerSettingsClient() {
                 .clay-reset-btn:hover { transform: translateY(-1px); }
             `}</style>
         </div>
+        </>
     );
 }

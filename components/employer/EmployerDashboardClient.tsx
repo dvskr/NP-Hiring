@@ -4,7 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { formatDate, getExpiryStatus } from '@/lib/utils';
-import { ExternalLink, Edit, RefreshCw, Mail, Loader2, Shield, Pause, Play, Rocket, Users, Eye, MousePointerClick, User, Plus, Briefcase, BarChart3, Star, MessageSquare, Send, HelpCircle, Archive, ArchiveRestore, Info, FileText } from 'lucide-react';
+import { ExternalLink, Edit, RefreshCw, Mail, Loader2, Shield, Pause, Play, Rocket, Users, Eye, MousePointerClick, User, Plus, Briefcase, BarChart3, Star, MessageSquare, Send, HelpCircle, Archive, ArchiveRestore, Info, FileText, CheckCircle2, Copy } from 'lucide-react';
+import { DeskRing, DeskStage } from '@/components/employer/desk/EmployerDeskKit';
+import { TalentPoolPreviewStrip } from '@/components/employer/TalentPoolPreviewStrip';
 import { config } from '@/lib/config';
 import { renewalSavingsLine } from '@/lib/renewal-offer';
 import { applyArchiveResult, archiveRequestBody, shouldOfferRenew } from '@/lib/employer-dashboard-rules';
@@ -72,17 +74,17 @@ const LEGACY_FREE_STATUSES = new Set(['free', 'free_renewed', 'free_upgraded']);
    CLAY DESIGN TOKENS
    ═══════════════════════════════════════════ */
 const cardBase: React.CSSProperties = {
-    background: '#F7FBF8',
+    background: '#FFFFFF',
     borderRadius: '20px',
     border: '1px solid rgba(255,255,255,0.5)',
     boxShadow: '8px 8px 20px rgba(0,0,0,0.07), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.02)',
 };
 
 const cardRecessed: React.CSSProperties = {
-    background: '#EDF5F0',
+    background: '#FDF4F7',
     borderRadius: '14px',
-    border: '1px solid #D5E8E0',
-    boxShadow: 'inset 2px 2px 6px rgba(0,60,50,0.06), inset -1px -1px 3px rgba(255,255,255,0.5)',
+    border: '1px solid #F1D6E1',
+    boxShadow: 'inset 2px 2px 6px rgba(58,22,38,0.06), inset -1px -1px 3px rgba(255,255,255,0.5)',
 };
 
 const clayPill: React.CSSProperties = {
@@ -450,73 +452,70 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
                 child element is overflowing we want to know — but on a
                 customer-facing dashboard, a clean phone view trumps
                 surfacing layout bugs to end users. */}
-            {/* ═══ Hero Header ═══ */}
-            <div style={{
-                padding: '16px 16px 20px',
-                background: 'var(--be-cream)',
-                borderBottom: '1px solid #E5DDD3',
-            }}>
-                <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-                    {/* Signup Banner — token-access only */}
-                    {showSignupBanner && isTokenAccess && (
-                        <div style={{
-                            ...cardBase, padding: '14px 20px', marginBottom: '20px',
-                            background: '#FCE7F3', border: '1px solid #FBCFE8',
-                            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
-                            flexWrap: 'wrap',
-                        }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <Shield size={18} style={{ color: '#BE185D' }} />
-                                <p style={{ fontSize: '13px', color: '#831843', margin: 0 }}>
-                                    Create an account for easier access to your dashboard in the future.
-                                </p>
-                            </div>
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                                <Link href="/signup?role=employer" style={{
-                                    ...clayBtn, background: 'linear-gradient(145deg, #9D174D, #BE185D)',
-                                    color: '#fff', border: 'none',
-                                    boxShadow: '3px 3px 8px rgba(190,24,93,0.2), inset 0 1px 0 rgba(255,255,255,0.15)',
-                                }}>Sign Up</Link>
-                                <button onClick={() => setShowSignupBanner(false)} style={{
-                                    ...clayBtn, background: 'rgba(255,255,255,0.5)',
-                                    color: '#6B7F8A', fontSize: '12px', padding: '6px 10px',
-                                }}>✕</button>
-                            </div>
-                        </div>
-                    )}
-
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                            <div style={{
-                                width: '48px', height: '48px', borderRadius: '16px',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                background: '#FCE7F3', color: '#BE185D', flexShrink: 0,
-                                border: '1px solid rgba(255,255,255,0.5)',
-                                boxShadow: '4px 4px 10px rgba(0,0,0,0.05), -2px -2px 6px rgba(255,255,255,0.8), inset 1px 1px 3px rgba(255,255,255,0.6)',
-                            }}>
-                                <Briefcase size={22} />
-                            </div>
-                            <div>
-                                <h1 style={{
-                                    fontSize: '24px', fontWeight: 800,
-                                    fontFamily: 'var(--font-lora), Georgia, serif',
-                                    color: '#1A2E35', margin: '0 0 2px',
-                                }}>Employer Dashboard</h1>
-                                <p style={{ fontSize: '13px', color: '#6B7F8A', margin: 0 }}>
-                                    {employerName}{isTokenAccess ? ` · ${employerEmail}` : ''}
-                                </p>
-                            </div>
-                        </div>
-                        <Link href="/post-job" style={{
-                            ...clayBtn, background: 'linear-gradient(145deg, #9D174D, #BE185D)',
-                            color: '#fff', border: 'none', padding: '10px 20px',
-                            boxShadow: '4px 4px 12px rgba(190,24,93,0.25), -2px -2px 8px rgba(255,255,255,0.3), inset 0 1px 0 rgba(255,255,255,0.15)',
-                        }}>
-                            <Plus size={16} /> Post a New Job
+            {/* ═══ Employer Desk Stage Header ═══ */}
+            <DeskStage
+                wide
+                eyebrow="Employer Desk"
+                title="Employer Dashboard"
+                lede={`${employerName}${isTokenAccess ? ` · ${employerEmail}` : ''}`}
+                artSrc="/illustrations/employer/desk-hero.webp"
+                actions={
+                    <>
+                        <Link href="/post-job" className="dk-btn dk-btn-primary">
+                            <Plus size={16} aria-hidden />
+                            <span>Post a New Job</span>
                         </Link>
+                        {!isTokenAccess && (
+                            <>
+                                <Link href="/employer/candidates" className="dk-btn dk-btn-secondary">
+                                    <Users size={15} aria-hidden />
+                                    <span>Talent Pool</span>
+                                </Link>
+                                <Link href="/employer/analytics" className="dk-btn dk-btn-secondary">
+                                    <BarChart3 size={15} aria-hidden />
+                                    <span>Analytics</span>
+                                </Link>
+                            </>
+                        )}
+                    </>
+                }
+                console={
+                    <>
+                        <DeskRing value={liveCount} max={Math.max(localJobs.length, 1)} label="Live postings" tone="leaf" />
+                        <DeskRing value={totalApplicants} max={0} label="Applicants" tone="primary" />
+                        <DeskRing value={totalViews} max={0} label="Total views" tone="warm" />
+                    </>
+                }
+            />
+
+            {showSignupBanner && isTokenAccess && (
+                <div style={{ maxWidth: '1100px', margin: '18px auto 0', padding: '0 16px' }}>
+                    <div style={{
+                        ...cardBase, padding: '14px 20px',
+                        background: '#FCE7F3', border: '1px solid #FBCFE8',
+                        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
+                        flexWrap: 'wrap',
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <Shield size={18} style={{ color: '#BE185D' }} />
+                            <p style={{ fontSize: '13px', color: '#831843', margin: 0 }}>
+                                Create an account for easier access to your dashboard in the future.
+                            </p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <Link href="/signup?role=employer" style={{
+                                ...clayBtn, background: 'linear-gradient(145deg, #9D174D, #BE185D)',
+                                color: '#fff', border: 'none',
+                                boxShadow: '3px 3px 8px rgba(190,24,93,0.2), inset 0 1px 0 rgba(255,255,255,0.15)',
+                            }}>Sign Up</Link>
+                            <button onClick={() => setShowSignupBanner(false)} style={{
+                                ...clayBtn, background: 'rgba(255,255,255,0.5)',
+                                color: '#6B7F8A', fontSize: '12px', padding: '6px 10px',
+                            }}>✕</button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
 
             <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '20px 16px 60px' }}>
 
@@ -612,6 +611,9 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
 
                 {/* ═══ Usage Widget ═══ */}
                 {!isTokenAccess && <UsageWidget />}
+
+                {/* ═══ Talent Pool Live Preview Strip ═══ */}
+                {!isTokenAccess && <TalentPoolPreviewStrip />}
 
                 {/* ═══ Tab Navigation ═══
                     flex: 1 was forcing all 5 tabs to share the row equally,
@@ -893,11 +895,25 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
 
                                         {/* Actions */}
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', paddingTop: '12px', borderTop: '1px solid rgba(0,0,0,0.04)' }}>
+                                            {!isTokenAccess && (
+                                                <Link href={`/employer/jobs/${job.id}`} className="emp-action-btn" style={{
+                                                    ...clayBtn, background: '#FBE3EC', color: '#9D174D',
+                                                }}>
+                                                    <CheckCircle2 size={14} /> Checklist
+                                                </Link>
+                                            )}
                                             <Link href={`/jobs/edit/${job.editToken}`} className="emp-action-btn" style={{
-                                                ...clayBtn, background: '#F7FBF8', color: '#2A4A5A',
+                                                ...clayBtn, background: '#FFFFFF', color: '#2A4A5A',
                                             }}>
                                                 <Edit size={14} /> Edit
                                             </Link>
+                                            {!isTokenAccess && (
+                                                <Link href={`/post-job?repost=${job.id}`} className="emp-action-btn" style={{
+                                                    ...clayBtn, background: '#FFF8F2', color: '#3A1626',
+                                                }}>
+                                                    <Copy size={14} /> Post again
+                                                </Link>
+                                            )}
                                             {mounted && (() => {
                                                 const expired = isExpired(job);
                                                 // Unpaid pending rows can't be republished without checkout —
@@ -1348,7 +1364,7 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
                                     onClick={() => { setShowRenewModal(false); setSelectedJob(null); }}
                                     style={{
                                         ...clayBtn, width: '100%', justifyContent: 'center',
-                                        background: '#EDF5F0', color: '#6B7F8A',
+                                        background: '#FDF4F7', color: '#6B7F8A',
                                     }}
                                 >
                                     {promoActive ? 'Cancel' : 'Close'}
@@ -1396,7 +1412,7 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
                                     onClick={() => { setShowRenewModal(false); setSelectedJob(null); }}
                                     style={{
                                         ...clayBtn, width: '100%', justifyContent: 'center',
-                                        background: '#EDF5F0', color: '#6B7F8A',
+                                        background: '#FDF4F7', color: '#6B7F8A',
                                     }}
                                 >
                                     Cancel
@@ -1459,7 +1475,7 @@ export default function EmployerDashboardClient({ employerEmail, employerName, j
                                 onClick={() => { setShowRenewModal(false); setSelectedJob(null); }}
                                 style={{
                                     ...clayBtn, width: '100%', justifyContent: 'center',
-                                    background: '#EDF5F0', color: '#6B7F8A',
+                                    background: '#FDF4F7', color: '#6B7F8A',
                                 }}
                             >
                                 Cancel

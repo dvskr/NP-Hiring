@@ -11,6 +11,8 @@ import ComposeMessageModal from './ComposeMessageModal';
 import { postingForMessage, type PostingUsage } from './inmail-posting';
 import { config } from '@/lib/config';
 import { useRerenderAtPromoEnd } from '@/lib/hooks/useRerenderAtPromoEnd';
+import { PersonAvatar } from '@/components/avatars/PersonAvatar';
+import { DeskStage } from '@/components/employer/desk/EmployerDeskKit';
 
 interface CandidateProfile {
     id: string;
@@ -33,6 +35,8 @@ interface CandidateProfile {
     hasFullAccess: boolean;
     contactEmail: string | null;
     resumeUrl: string | null;
+    isApplicantFreeAccess?: boolean;
+    ownApplication?: { jobId: string; jobTitle: string } | null;
 }
 
 // Visible ranges read "to", never a hyphen (house copy rule), matching the
@@ -170,7 +174,12 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
                     setError(body.error || 'Failed to load profile.');
                     return;
                 }
-                setCandidate(await res.json());
+                const loaded = await res.json();
+                setCandidate(loaded);
+                if (loaded?.ownApplication?.jobId) {
+                    setPostingJobId(loaded.ownApplication.jobId);
+                    setPostingJobTitle(loaded.ownApplication.jobTitle || '');
+                }
             } catch {
                 setError('Failed to load profile.');
                 setErrorReason('generic');
@@ -188,8 +197,8 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
                     // left: a new message spends the named job's own credit.
                     const posting = postingForMessage<PostingUsage>(data.postings ?? [], savedPostingId);
                     if (posting) {
-                        setPostingJobId(posting.jobId);
-                        setPostingJobTitle(posting.jobTitle);
+                        setPostingJobId((prev) => prev || posting.jobId);
+                        setPostingJobTitle((prev) => prev || posting.jobTitle);
                     }
                 }
             } catch { /* silent */ }
@@ -267,51 +276,46 @@ export default function CandidateProfileClient({ candidateId }: { candidateId: s
 
     return (
         <div style={{ background: 'var(--be-cream)' }}>
-            {/* Header band */}
-            <div style={{
-                padding: '20px 16px',
-                background: 'var(--be-cream)',
-                borderBottom: '1px solid #E5E7EB',
-            }}>
-                <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                    <Link
-                        href={backHref}
-                        onClick={handleBackToTalentPool}
-                        className="cp-back-link"
-                        style={{
-                            display: 'inline-flex', alignItems: 'center', gap: '6px',
-                            fontSize: '13px', fontWeight: 600, color: '#8A9BA6', textDecoration: 'none',
-                        }}
-                    >
-                        <ArrowLeft size={15} /> Back to Talent Pool
-                    </Link>
-                </div>
-            </div>
+            <DeskStage
+                eyebrow={candidate.isApplicantFreeAccess ? 'Your Applicant · Free Access' : 'Talent Pool Profile'}
+                title={candidate.displayName}
+                lede={candidate.headline || undefined}
+                artSrc="/illustrations/talent/talent-pool.webp"
+                backHref={backHref}
+                backLabel="Back to Talent Pool"
+            />
 
             <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px 16px 48px' }}>
+                {candidate.isApplicantFreeAccess && (
+                    <div
+                        style={{
+                            ...cardBase,
+                            padding: '12px 16px',
+                            marginBottom: '14px',
+                            background: '#DCEFE3',
+                            border: '1px solid #B7DEC5',
+                            color: '#1E5B40',
+                            fontSize: '13.5px',
+                            fontWeight: 600,
+                        }}
+                    >
+                        Free access: {candidate.displayName} applied to{' '}
+                        <strong>{candidate.ownApplication?.jobTitle || 'your posting'}</strong>. Opening this profile, downloading their resume, and messaging them uses 0 credits.
+                    </div>
+                )}
 
                 {/* ═══ Profile Header ═══ */}
                 <div style={{ ...cardBase, padding: '24px', marginBottom: '14px', display: 'flex', gap: '18px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                    <div style={{
-                        width: '72px', height: '72px', borderRadius: '20px',
-                        background: candidate.avatarUrl
-                            ? `url(${candidate.avatarUrl}) center/cover`
-                            : 'linear-gradient(145deg, #9D174D, #BE185D)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: '#fff', fontWeight: 800, fontSize: '24px', flexShrink: 0,
-                        boxShadow: '4px 4px 12px rgba(0,0,0,0.08), -3px -3px 8px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.3)',
-                    }}>
-                        {!candidate.avatarUrl && candidate.initials}
-                    </div>
+                    <PersonAvatar seed={candidate.id} avatarUrl={candidate.avatarUrl} size="xl" />
 
                     <div style={{ flex: 1, minWidth: '200px' }}>
-                        <h1 style={{
-                            fontSize: '24px', fontWeight: 800,
+                        <h2 style={{
+                            fontSize: '22px', fontWeight: 800,
                             fontFamily: 'var(--font-lora), Georgia, serif',
                             color: '#1A2E35', margin: '0 0 4px',
                         }}>
                             {candidate.displayName}
-                        </h1>
+                        </h2>
                         {candidate.headline && (
                             <p style={{ fontSize: '14px', color: '#6B7F8A', margin: '0 0 10px' }}>
                                 {candidate.headline}

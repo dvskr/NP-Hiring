@@ -1,7 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Download, BarChart3, Eye, ExternalLink } from 'lucide-react';
+import Link from 'next/link';
+import { Loader2, Download, ExternalLink, Plus, CheckCircle2 } from 'lucide-react';
+import {
+  DeskBody,
+  DeskEmpty,
+  DeskRing,
+  DeskSheet,
+  DeskStage,
+} from '@/components/employer/desk/EmployerDeskKit';
 
 interface JobSummary {
   id: string;
@@ -18,21 +26,12 @@ interface AnalyticsResponse {
   upgradeHint?: string;
 }
 
-const card: React.CSSProperties = {
-  background: '#FFFFFF',
-  borderRadius: '20px',
-  border: '1px solid rgba(0,0,0,0.06)',
-  boxShadow: '6px 6px 16px rgba(0,0,0,0.06), inset 1px 1px 2px rgba(255,255,255,0.6)',
-  padding: '24px',
-};
-
-const statTile: React.CSSProperties = {
-  ...card,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6px',
-  padding: '20px 22px',
-};
+function nextStepHint(j: JobSummary): string {
+  if (j.views === 0) return 'Share your job link or check live status';
+  if (j.clicks === 0) return 'Add clear pay & setting to lift clicks';
+  if (j.ctr >= 5) return 'Strong click rate. Review your applicants';
+  return 'Refresh title or add screening questions';
+}
 
 export default function EmployerAnalyticsClient() {
   const [data, setData] = useState<AnalyticsResponse | null>(null);
@@ -43,11 +42,6 @@ export default function EmployerAnalyticsClient() {
 
   useEffect(() => {
     let cancelled = false;
-    // Deferred a tick: on first mount the initial state already covers
-    // loading=true, and on `days` changes flipping the spinner one macrotask
-    // later avoids a cascading synchronous re-render. The fetch below always
-    // outlasts a 0ms timer, and `finally` clears it defensively so a fast
-    // resolution can never leave the spinner stuck on.
     const arm = setTimeout(() => setLoading(true), 0);
     fetch(`/api/employer/analytics?days=${days}`, { cache: 'no-store' })
       .then(async (res) => {
@@ -88,145 +82,164 @@ export default function EmployerAnalyticsClient() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pmhnp-job-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `np-job-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
-        <h1 style={{ fontFamily: 'var(--font-lora), Georgia, serif', fontSize: 24, fontWeight: 700, color: '#1A2E35', margin: 0 }}>
-          <BarChart3 size={22} style={{ display: 'inline', marginRight: 8, color: '#BE185D' }} />
-          Job Analytics
-        </h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <select
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-            style={{
-              padding: '6px 12px', borderRadius: 10, fontSize: 13,
-              border: '1px solid rgba(0,0,0,0.08)', background: '#F5F6F8',
-            }}
-          >
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
-          </select>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!data?.jobs?.length}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '7px 14px', borderRadius: 10, fontSize: 13, fontWeight: 600,
-              background: 'linear-gradient(145deg, #BE185D, #9D174D)', color: '#fff',
-              border: 'none', cursor: data?.jobs?.length ? 'pointer' : 'not-allowed',
-              opacity: data?.jobs?.length ? 1 : 0.5,
-            }}
-          >
-            <Download size={14} />
-            Export CSV
-          </button>
-        </div>
-      </div>
+    <>
+      <DeskStage
+        wide
+        eyebrow="Employer Analytics"
+        title="Job Analytics"
+        lede="Track posting views, apply clicks, and clear next steps for every role."
+        artSrc="/illustrations/analytics/analytics-band.webp"
+        backHref="/employer/dashboard"
+        actions={
+          <>
+            <select
+              aria-label="Analytics timeframe"
+              value={days}
+              onChange={(e) => setDays(Number(e.target.value))}
+              className="dk-btn dk-btn-secondary"
+              style={{ paddingRight: 28 }}
+            >
+              <option value={7}>Last 7 days</option>
+              <option value={30}>Last 30 days</option>
+              <option value={90}>Last 90 days</option>
+            </select>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={!data?.jobs?.length}
+              className="dk-btn dk-btn-primary"
+              style={{ opacity: data?.jobs?.length ? 1 : 0.55 }}
+            >
+              <Download size={15} aria-hidden />
+              <span>Export CSV</span>
+            </button>
+          </>
+        }
+        console={
+          data && !loading && !error ? (
+            <>
+              <DeskRing value={data.summary.totalViews} max={0} label="Total views" tone="primary" />
+              <DeskRing value={data.summary.totalClicks} max={0} label="Apply clicks" tone="leaf" />
+              <DeskRing value={Math.round(data.summary.ctr)} max={100} label="Click rate (%)" tone="warm" />
+            </>
+          ) : undefined
+        }
+      />
 
-      {loading && (
-        <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Loader2 className="animate-spin" size={18} />
-          <span>Loading analytics…</span>
-        </div>
-      )}
-
-      {error && (
-        <div style={{ ...card, color: '#EF4444' }}>Failed to load analytics: {error}</div>
-      )}
-
-      {!loading && !error && data && (
-        <>
-          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: 18 }}>
-            <div style={statTile}>
-              <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>Total views</span>
-              <span style={{ fontSize: 28, fontWeight: 700, color: '#1A2E35' }}>{data.summary.totalViews.toLocaleString()}</span>
+      <DeskBody wide>
+        {loading && (
+          <DeskSheet>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '32px 0', color: 'var(--dk-muted)' }}>
+              <Loader2 className="animate-spin" size={20} />
+              <span>Loading analytics…</span>
             </div>
-            <div style={statTile}>
-              <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>Apply clicks</span>
-              <span style={{ fontSize: 28, fontWeight: 700, color: '#1A2E35' }}>{data.summary.totalClicks.toLocaleString()}</span>
-            </div>
-            <div style={statTile}>
-              <span style={{ fontSize: 12, color: '#8A9BA6', fontWeight: 600 }}>CTR</span>
-              <span style={{ fontSize: 28, fontWeight: 700, color: '#9D174D' }}>{data.summary.ctr}%</span>
-            </div>
-          </div>
+          </DeskSheet>
+        )}
 
-          {data.upgradeHint && (
-            <div style={{ ...card, background: '#FFFBEB', borderColor: '#FCD34D', marginBottom: 18 }}>
-              {data.upgradeHint}
-            </div>
-          )}
+        {error && (
+          <DeskSheet>
+            <p style={{ margin: 0, color: '#B91C1C', fontWeight: 600 }}>Failed to load analytics: {error}</p>
+          </DeskSheet>
+        )}
 
-          {data.jobs && data.jobs.length > 0 && (
-            <div style={card}>
-              <div className="phone-wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 }}>
-                <h2 style={{ fontSize: 16, fontWeight: 700, color: '#1A2E35', margin: 0 }}>Per-job breakdown</h2>
-                <div style={{ display: 'inline-flex', gap: 6 }}>
-                  {(['views', 'clicks', 'ctr'] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setSortKey(k)}
-                      style={{
-                        padding: '4px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                        background: sortKey === k ? '#FCE7F3' : '#F5F6F8',
-                        color: sortKey === k ? '#9D174D' : '#475569',
-                        border: 'none', cursor: 'pointer',
-                      }}
-                    >
-                      {k === 'ctr' ? 'CTR' : k[0].toUpperCase() + k.slice(1)}
-                    </button>
-                  ))}
+        {!loading && !error && data && (
+          <>
+            {data.upgradeHint && (
+              <DeskSheet>
+                <div style={{ background: 'var(--dk-apricot-tint)', border: '1px solid var(--dk-apricot-line)', borderRadius: 14, padding: '12px 16px', color: 'var(--dk-apricot-ink)', fontSize: 14, fontWeight: 600 }}>
+                  {data.upgradeHint}
                 </div>
-              </div>
+              </DeskSheet>
+            )}
 
-              <div style={{ overflowX: 'auto' }}>
-                <table className="phone-split phone-split-4" style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 6px', fontSize: 13 }}>
-                  <thead>
-                    <tr style={{ color: '#8A9BA6', textAlign: 'left', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                      <th style={{ padding: '6px 8px' }}>Job</th>
-                      <th style={{ padding: '6px 8px', textAlign: 'right' }}>Views</th>
-                      <th style={{ padding: '6px 8px', textAlign: 'right' }}>Clicks</th>
-                      <th style={{ padding: '6px 8px', textAlign: 'right' }}>CTR</th>
-                      <th style={{ padding: '6px 8px' }}></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortedJobs.map((j) => (
-                      <tr key={j.id} style={{ background: '#F9FAFB', borderRadius: 10 }}>
-                        <td style={{ padding: '10px 12px', fontWeight: 600, color: '#1A2E35' }}>{j.title}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>{j.views.toLocaleString()}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>{j.clicks.toLocaleString()}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: '#9D174D' }}>{j.ctr}%</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                          <a href={`/jobs/${j.id}`} style={{ color: '#BE185D', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}>
-                            View <ExternalLink size={12} />
-                          </a>
-                        </td>
-                      </tr>
+            {data.jobs && data.jobs.length > 0 ? (
+              <DeskSheet>
+                <div className="phone-wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 10, flexWrap: 'wrap' }}>
+                  <div>
+                    <h2 style={{ fontFamily: 'var(--dk-font-heading)', fontSize: 19, fontWeight: 700, color: 'var(--dk-ink)', margin: 0 }}>
+                      Per-job breakdown
+                    </h2>
+                    <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--dk-muted)' }}>
+                      Showing last {days} days across {data.jobs.length} {data.jobs.length === 1 ? 'posting' : 'postings'}
+                    </p>
+                  </div>
+                  <div style={{ display: 'inline-flex', gap: 6 }}>
+                    {(['views', 'clicks', 'ctr'] as const).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setSortKey(k)}
+                        className="dk-btn dk-btn-secondary"
+                        style={{
+                          padding: '6px 12px',
+                          fontSize: 12.5,
+                          background: sortKey === k ? 'var(--dk-blush-tint)' : 'var(--dk-paper)',
+                          borderColor: sortKey === k ? 'var(--dk-blush-line)' : 'var(--dk-line-strong)',
+                          color: sortKey === k ? 'var(--dk-band-eyebrow)' : 'var(--dk-ink-soft)',
+                        }}
+                      >
+                        {k === 'ctr' ? 'CTR' : k[0].toUpperCase() + k.slice(1)}
+                      </button>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+                  </div>
+                </div>
 
-          {data.jobs && data.jobs.length === 0 && (
-            <div style={{ ...card, color: '#8A9BA6', textAlign: 'center' }}>
-              <Eye size={20} style={{ display: 'block', margin: '0 auto 8px' }} />
-              No job activity yet.
-            </div>
-          )}
-        </>
-      )}
-    </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="phone-split phone-split-4" style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px', fontSize: 13.5 }}>
+                    <thead>
+                      <tr style={{ color: 'var(--dk-muted)', textAlign: 'left', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                        <th style={{ padding: '6px 10px' }}>Job</th>
+                        <th style={{ padding: '6px 10px', textAlign: 'right' }}>Views</th>
+                        <th style={{ padding: '6px 10px', textAlign: 'right' }}>Clicks</th>
+                        <th style={{ padding: '6px 10px', textAlign: 'right' }}>CTR</th>
+                        <th style={{ padding: '6px 10px' }}>Next step</th>
+                        <th style={{ padding: '6px 10px', textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedJobs.map((j) => (
+                        <tr key={j.id} style={{ background: 'var(--dk-paper-soft)' }}>
+                          <td style={{ padding: '12px', fontWeight: 700, color: 'var(--dk-ink)', borderRadius: '12px 0 0 12px' }}>{j.title}</td>
+                          <td style={{ padding: '12px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{j.views.toLocaleString()}</td>
+                          <td style={{ padding: '12px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{j.clicks.toLocaleString()}</td>
+                          <td style={{ padding: '12px', textAlign: 'right', fontWeight: 700, color: 'var(--dk-action)', fontVariantNumeric: 'tabular-nums' }}>{j.ctr}%</td>
+                          <td style={{ padding: '12px', fontSize: 12.5, color: 'var(--dk-ink-soft)' }}>{nextStepHint(j)}</td>
+                          <td style={{ padding: '12px', textAlign: 'right', borderRadius: '0 12px 12px 0', whiteSpace: 'nowrap' }}>
+                            <Link href={`/employer/jobs/${j.id}`} style={{ color: 'var(--dk-leaf)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 700, marginRight: 12 }}>
+                              <CheckCircle2 size={13} /> Checklist
+                            </Link>
+                            <a href={`/jobs/${j.id}`} style={{ color: 'var(--dk-action)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 700 }}>
+                              View <ExternalLink size={12} />
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </DeskSheet>
+            ) : (
+              <DeskEmpty
+                artSrc="/illustrations/analytics/no-posts.webp"
+                title="No job activity yet"
+                description="Once you publish your first role, views, apply clicks, and per-post guidance appear right here."
+                action={
+                  <Link href="/post-job" className="dk-btn dk-btn-primary">
+                    <Plus size={15} aria-hidden />
+                    <span>Post a Job</span>
+                  </Link>
+                }
+              />
+            )}
+          </>
+        )}
+      </DeskBody>
+    </>
   );
 }

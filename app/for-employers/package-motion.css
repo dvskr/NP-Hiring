@@ -1,0 +1,319 @@
+/*
+ * The package bento's motion (./package.tsx; drawn at rest by ./package.css). Every tile's picture moves in its own
+ * way, once, when the tile comes into view: InViewOnce marks the tile data-armed when it starts below the screen with
+ * motion allowed, then data-live when it shows. Under a pointer each picture answers again in its own way, on a part
+ * the entrance does not move, so leaving never restarts anything.
+ *
+ * - The run length: the first page turns over to the last day, whose figure pops; under a pointer the calendar tips.
+ * - The Featured badge: the card rises and the mark stamps on with a ripple; under a pointer the mark turns.
+ * - First in the default order: the post rises from third to first as the others step down; under a pointer it
+ *   lifts.
+ * - Job alert emails: the flap opens and the post rises out of the envelope; under a pointer it rises further.
+ * - Profile unlocks: the lock opens and the contact lines wipe in; under a pointer the shackle lifts higher.
+ * - Messages: the bubbles pop in turn; under a pointer they lean in.
+ * - Live analytics: the bars grow week by week; under a pointer they stretch.
+ * - The price: the tag swings on its string and settles; under a pointer it swings again.
+ *
+ * Nothing loops. Things are hidden only under data-armed, so the server's HTML and reduced motion show every picture
+ * whole and still. Only transform, opacity and clip-path animate.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+@media (prefers-reduced-motion: no-preference) {
+    /* ── The run length ───────────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-cal-page[data-page='first'] {
+        animation: emk-pk-turn 1100ms cubic-bezier(0.65, 0, 0.35, 1) 600ms backwards;
+    }
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-cal-page[data-page='last'] .emk-pk-cal-day {
+        animation: emk-pk-pop 560ms var(--pkg-spring) 1350ms backwards;
+    }
+
+    .emk .emk-pk-calendar {
+        transition: transform 360ms var(--pkg-spring);
+    }
+
+    /* ── The Featured badge ───────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-card {
+        animation: emk-pk-rise 640ms var(--pkg-ease) 150ms backwards;
+    }
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-stamp .emk-pk-featured {
+        animation: emk-pk-stamp 680ms var(--pkg-spring) 620ms backwards;
+    }
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-ripple {
+        animation: emk-pk-ripple 900ms ease-out 980ms;
+    }
+
+    .emk .emk-pk-stamp {
+        transition: transform 320ms var(--pkg-spring);
+    }
+
+    /* ── First in the default order ───────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-rank[data-rank='post'] {
+        animation: emk-pk-to-first 900ms var(--pkg-spring) 520ms backwards;
+    }
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-rank:is([data-rank='a'], [data-rank='b']) {
+        animation: emk-pk-step-down 760ms var(--pkg-ease) 560ms backwards;
+    }
+
+    .emk .emk-pk-rank[data-rank='post'] .emk-pk-row {
+        transition: transform 300ms var(--pkg-spring);
+    }
+
+    /* ── Job alert emails ─────────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-env-flap {
+        animation: emk-pk-flap 640ms var(--pkg-ease) 420ms backwards;
+    }
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-env-letter {
+        animation: emk-pk-letter 760ms var(--pkg-spring) 900ms backwards;
+    }
+
+    .emk .emk-pk-env-letter > .emk-pk-row {
+        transition: transform 320ms var(--pkg-spring);
+    }
+
+    /* ── Profile unlocks ──────────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-lock-shackle {
+        animation: emk-pk-unlock 560ms var(--pkg-spring) 560ms backwards;
+    }
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-contact-line {
+        animation: emk-pk-wipe 620ms var(--pkg-ease) backwards;
+        animation-delay: calc(860ms + var(--i, 0) * 160ms);
+    }
+
+    .emk .emk-pk-lock {
+        transition: transform 320ms var(--pkg-spring);
+    }
+
+    /* ── Messages ─────────────────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-bubble {
+        animation: emk-pk-bubble 560ms var(--pkg-spring) backwards;
+        animation-delay: calc(320ms + var(--i, 0) * 380ms);
+    }
+
+    .emk .emk-pk-chat {
+        transition: transform 320ms var(--pkg-ease);
+    }
+
+    /* ── Live analytics ───────────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-col {
+        animation: emk-pk-grow 720ms var(--pkg-spring) backwards;
+        animation-delay: calc(300ms + var(--i, 0) * 40ms);
+    }
+
+    .emk .emk-pk-chart-bars {
+        transform-origin: 50% 100%;
+        transition: transform 360ms var(--pkg-spring);
+    }
+
+    /* ── The price ────────────────────────────────────────────────── */
+
+    .emk .emk-pkg-tile[data-armed][data-live] .emk-pk-tag-swing {
+        animation: emk-pk-swing 1900ms ease-out 300ms backwards;
+    }
+
+    /* ── Under a pointer, each picture answers on its own part ────── */
+
+    @media (hover: hover) {
+        .emk .emk-pkg-tile:hover .emk-pk-calendar {
+            transform: rotate(-5deg) scale(1.04);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-stamp {
+            transform: rotate(-7deg) scale(1.1);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-rank[data-rank='post'] .emk-pk-row {
+            transform: translateY(-3px) scale(1.04);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-env-letter > .emk-pk-row {
+            transform: translateY(-10px);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-lock {
+            transform: translateY(-3px) rotate(-8deg);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-chat {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-chart-bars {
+            transform: scaleY(1.08);
+        }
+
+        .emk .emk-pkg-tile:hover .emk-pk-tag {
+            animation: emk-pk-swing-again 1400ms ease-out;
+        }
+    }
+}
+
+@keyframes emk-pk-turn {
+    from {
+        opacity: 1;
+        transform: rotateX(0deg);
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        transform: rotateX(-160deg);
+    }
+}
+
+@keyframes emk-pk-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+}
+
+@keyframes emk-pk-rise {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+}
+
+@keyframes emk-pk-stamp {
+    from {
+        opacity: 0;
+        transform: scale(2.2) rotate(-18deg);
+    }
+
+    55% {
+        opacity: 1;
+    }
+}
+
+@keyframes emk-pk-ripple {
+    from {
+        opacity: 0.9;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+
+@keyframes emk-pk-to-first {
+    from {
+        transform: translateY(88px);
+    }
+}
+
+@keyframes emk-pk-step-down {
+    from {
+        transform: translateY(-44px);
+    }
+}
+
+@keyframes emk-pk-flap {
+    from {
+        transform: rotateX(0deg);
+    }
+}
+
+@keyframes emk-pk-letter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+@keyframes emk-pk-unlock {
+    from {
+        transform: none;
+    }
+}
+
+@keyframes emk-pk-wipe {
+    from {
+        clip-path: inset(0 100% 0 0 round 10px);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0 round 10px);
+    }
+}
+
+@keyframes emk-pk-bubble {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.5);
+    }
+}
+
+@keyframes emk-pk-grow {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes emk-pk-swing {
+    0% {
+        transform: rotate(-24deg);
+    }
+
+    22% {
+        transform: rotate(16deg);
+    }
+
+    44% {
+        transform: rotate(-9deg);
+    }
+
+    66% {
+        transform: rotate(5deg);
+    }
+
+    84% {
+        transform: rotate(-2deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes emk-pk-swing-again {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    20% {
+        transform: rotate(12deg);
+    }
+
+    45% {
+        transform: rotate(-8deg);
+    }
+
+    70% {
+        transform: rotate(4deg);
+    }
+}
+
+}

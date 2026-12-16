@@ -2,10 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ChevronDown, User, Clock, FileText, X, Mail, Download, Eye, EyeOff, CheckSquare, Square, AlertTriangle, RefreshCw } from 'lucide-react';
+import { ChevronDown, User, Clock, FileText, X, Mail, Download, Eye, EyeOff, CheckSquare, Square, AlertTriangle, RefreshCw, ExternalLink } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { useToast } from '@/components/ui/ToastProvider';
 import ComposeMessageModal from './ComposeMessageModal';
+import { PersonAvatar } from '@/components/avatars/PersonAvatar';
+import { tokenTone } from '@/lib/avatars/catalog';
+import { DeskDialog, DeskEmpty, DeskPane } from '@/components/employer/desk/EmployerDeskKit';
+import { ApplicantsPipelineStrip } from '@/components/employer/applicants/ApplicantsPipelineStrip';
 
 const STATUSES = [
     { value: 'applied', label: 'Applied', color: '#6B7280', bg: '#F3F4F6' },
@@ -127,6 +131,9 @@ export default function ApplicantsTab() {
     const [expandedInsights, setExpandedInsights] = useState<string | null>(null);
     const [expandedScreening, setExpandedScreening] = useState<string | null>(null);
     const [expandedProfile, setExpandedProfile] = useState<string | null>(null);
+    const [inspectedApplicantId, setInspectedApplicantId] = useState<string | null>(null);
+    const [pendingStatusChange, setPendingStatusChange] = useState<{ app: Applicant; newStatus: string } | null>(null);
+    const [savingPendingStatus, setSavingPendingStatus] = useState(false);
 
     const fetchApplicants = useCallback(async () => {
         setLoading(true);
@@ -168,7 +175,7 @@ export default function ApplicantsTab() {
     // failure. Returns whether the server accepted the change so bulk callers
     // can count partial failures. Does NOT toast — callers decide how to
     // report (single change vs. "2 of 5 failed").
-    const performStatusChange = async (applicationId: string, newStatus: string): Promise<boolean> => {
+    const performStatusChange = async (applicationId: string, newStatus: string, notifyCandidate = true): Promise<boolean> => {
         const target = applicants.find(a => a.id === applicationId);
         if (!target) return false;
         const previous = { status: target.status, statusUpdatedAt: target.statusUpdatedAt };
@@ -185,7 +192,7 @@ export default function ApplicantsTab() {
             const res = await fetch('/api/employer/applicants', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ applicationId, status: newStatus }),
+                body: JSON.stringify({ applicationId, status: newStatus, notifyCandidate }),
             });
             if (!res.ok) {
                 const data = await res.json().catch(() => ({} as { error?: string }));
@@ -206,10 +213,31 @@ export default function ApplicantsTab() {
         }
     };
 
-    const handleStatusChange = async (applicationId: string, newStatus: string) => {
-        const ok = await performStatusChange(applicationId, newStatus);
-        if (!ok) {
-            toast('Couldn’t update applicant status. Please try again.', 'error');
+    const handleStatusChange = (applicationId: string, newStatus: string) => {
+        const app = applicants.find(a => a.id === applicationId);
+        if (!app || app.status === newStatus) return;
+        setPendingStatusChange({ app, newStatus });
+    };
+
+    const confirmPendingStatusChange = async (notifyCandidate: boolean) => {
+        if (!pendingStatusChange) return;
+        setSavingPendingStatus(true);
+        const { app, newStatus } = pendingStatusChange;
+        try {
+            const ok = await performStatusChange(app.id, newStatus, notifyCandidate);
+            if (!ok) {
+                toast('Couldn’t update applicant status. Please try again.', 'error');
+            } else {
+                toast(
+                    notifyCandidate
+                        ? `Updated ${app.candidate.name} to ${getStatusInfo(newStatus).label} and notified candidate.`
+                        : `Updated ${app.candidate.name} to ${getStatusInfo(newStatus).label} silently.`,
+                    'success',
+                );
+            }
+        } finally {
+            setSavingPendingStatus(false);
+            setPendingStatusChange(null);
         }
     };
 
@@ -456,16 +484,19 @@ export default function ApplicantsTab() {
                         </button>
                     </div>
                 ) : applicants.length === 0 ? (
-                    <div style={{
-                        ...cardBase, padding: '48px 24px', textAlign: 'center',
-                    }}>
-                        <User size={36} style={{ color: '#B0BEC5', margin: '0 auto 12px' }} />
-                        <p style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: '#1A2E35', margin: 0 }}>
-                            No applicants {statusFilter !== 'all' ? `with status "${getStatusInfo(statusFilter).label}"` : 'yet'}
-                        </p>
-                    </div>
+                    <DeskEmpty
+                        artSrc="/illustrations/applicants/applicants-empty.webp"
+                        title={`No applicants ${statusFilter !== 'all' ? `with status "${getStatusInfo(statusFilter).label}"` : 'yet'}`}
+                        description="When clinicians apply to your postings, their full profiles, screening answers, and resumes appear here, free to open and message."
+                        action={
+                            <Link href="/employer/candidates" className="dk-btn dk-btn-secondary">
+                                Browse Talent Pool
+                            </Link>
+                        }
+                    />
                 ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div className={inspectedApplicantId ? 'dk-split' : undefined} style={{ alignItems: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 }}>
                         {/* Select All */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 8px' }}>
                             <button onClick={toggleSelectAll} style={{ padding: '2px', color: '#8A9BA6', background: 'none', border: 'none', cursor: 'pointer' }}>
@@ -496,21 +527,12 @@ export default function ApplicantsTab() {
                                             >
                                                 {selectedIds.has(app.id) ? <CheckSquare size={16} /> : <Square size={16} />}
                                             </button>
-                                            {/* Avatar — Clay Pebble */}
-                                            <div
-                                                style={{
-                                                    flexShrink: 0, width: '40px', height: '40px', borderRadius: '14px',
-                                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                    fontSize: '14px', fontWeight: 700, color: '#fff',
-                                                    background: app.candidate.avatarUrl
-                                                        ? `url(${app.candidate.avatarUrl}) center/cover`
-                                                        : 'linear-gradient(145deg, #BE185D, #9D174D)',
-                                                    border: '1px solid rgba(255,255,255,0.3)',
-                                                    boxShadow: '3px 3px 8px rgba(190,24,93,0.15), -1px -1px 4px rgba(255,255,255,0.5), inset 1px 1px 2px rgba(255,255,255,0.2)',
-                                                }}
-                                            >
-                                                {!app.candidate.avatarUrl && app.candidate.initials}
-                                            </div>
+                                            {/* Clay PersonAvatar */}
+                                            <PersonAvatar
+                                                seed={app.candidate.id}
+                                                avatarUrl={app.candidate.avatarUrl}
+                                                size="md"
+                                            />
 
                                             <div style={{ minWidth: 0, flex: 1 }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
@@ -608,20 +630,30 @@ export default function ApplicantsTab() {
                                         </div>
 
                                         {/* Actions — stays pinned right */}
-                                        <div className="appl-side" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                                            {/* Message Button — active postings only, as the send route requires */}
-                                            {app.job.isActive && (
-                                                <button
-                                                    onClick={() => setMessagingApplicant(app)}
-                                                    title={`Message ${app.candidate.name}`}
-                                                    className="app-msg-btn"
-                                                    style={{
-                                                        ...clayBtn, padding: '8px', background: '#FDF2F8', color: '#BE185D',
-                                                    }}
-                                                >
-                                                    <Mail size={16} />
-                                                </button>
-                                            )}
+                                        <div className="appl-side" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, flexWrap: 'wrap' }}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setInspectedApplicantId(inspectedApplicantId === app.id ? null : app.id)}
+                                                className="app-action-btn"
+                                                style={{
+                                                    ...clayBtn,
+                                                    background: inspectedApplicantId === app.id ? '#FBE3EC' : '#FFF8F2',
+                                                    color: inspectedApplicantId === app.id ? '#9D174D' : '#3A1626',
+                                                }}
+                                            >
+                                                <Eye size={13} /> {inspectedApplicantId === app.id ? 'Close file' : 'Quick file'}
+                                            </button>
+                                            {/* Message Button — always free for your own applicants */}
+                                            <button
+                                                onClick={() => setMessagingApplicant(app)}
+                                                title={`Message ${app.candidate.name} (Free for applicants)`}
+                                                className="app-msg-btn"
+                                                style={{
+                                                    ...clayBtn, padding: '7px 12px', background: '#DCEFE3', color: '#1E5B40',
+                                                }}
+                                            >
+                                                <Mail size={14} /> Message
+                                            </button>
 
                                             {/* Status Dropdown — Clay */}
                                             <div style={{ position: 'relative' }}>
@@ -860,6 +892,108 @@ export default function ApplicantsTab() {
                             );
                         })}
                     </div>
+                    {(() => {
+                        const inspected = applicants.find(a => a.id === inspectedApplicantId);
+                        if (!inspected) return null;
+                        return (
+                            <DeskPane
+                                tone={tokenTone(inspected.candidate.id)}
+                                onClose={() => setInspectedApplicantId(null)}
+                                header={
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                        <PersonAvatar
+                                            seed={inspected.candidate.id}
+                                            avatarUrl={inspected.candidate.avatarUrl}
+                                            size="lg"
+                                        />
+                                        <div style={{ minWidth: 0 }}>
+                                            <h3 style={{ margin: 0, fontFamily: 'var(--dk-font-heading)', fontSize: 18, fontWeight: 700, color: 'var(--dk-ink)' }}>
+                                                {inspected.candidate.name}
+                                            </h3>
+                                            <p style={{ margin: '2px 0 6px', fontSize: 12.5, color: 'var(--dk-ink-soft)' }}>
+                                                Applied for {inspected.job.title}
+                                            </p>
+                                            <span className="dk-pill dk-pill-leaf">Applicant · Free to open &amp; message</span>
+                                        </div>
+                                    </div>
+                                }
+                            >
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                                    {inspected.candidate.headline && (
+                                        <p style={{ margin: 0, fontSize: 13.5, color: 'var(--dk-ink)', lineHeight: 1.5 }}>
+                                            {inspected.candidate.headline}
+                                        </p>
+                                    )}
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMessagingApplicant(inspected)}
+                                            className="dk-btn dk-btn-primary"
+                                            style={{ fontSize: 13, padding: '8px 14px' }}
+                                        >
+                                            <Mail size={14} aria-hidden /> Message (Free)
+                                        </button>
+                                        <Link
+                                            href={`/employer/candidates/${inspected.candidate.id}`}
+                                            className="dk-btn dk-btn-secondary"
+                                            style={{ fontSize: 13, padding: '8px 14px' }}
+                                        >
+                                            Full Profile <ExternalLink size={13} aria-hidden />
+                                        </Link>
+                                    </div>
+                                    {inspected.resumeUrl && (
+                                        <a
+                                            href={inspected.resumeUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="dk-btn dk-btn-secondary"
+                                            style={{ justifyContent: 'center', fontSize: 13 }}
+                                        >
+                                            <Download size={14} aria-hidden /> View / Download Resume
+                                        </a>
+                                    )}
+                                    {inspected.screeningAnswers && inspected.screeningAnswers.length > 0 && (
+                                        <div>
+                                            <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--dk-muted)' }}>
+                                                Screening answers
+                                            </p>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                                {inspected.screeningAnswers.map((qa, idx) => (
+                                                    <div key={qa.questionId || idx} style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--dk-paper-soft)', border: '1px solid var(--dk-line)' }}>
+                                                        <p style={{ margin: '0 0 3px', fontSize: 12, fontWeight: 700, color: 'var(--dk-ink)' }}>{qa.questionText}</p>
+                                                        <p style={{ margin: 0, fontSize: 13, color: 'var(--dk-ink-soft)' }}>{qa.answer}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {inspected.coverLetter && (
+                                        <div>
+                                            <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--dk-muted)' }}>
+                                                Cover note
+                                            </p>
+                                            <p style={{ margin: 0, fontSize: 13, color: 'var(--dk-ink-soft)', lineHeight: 1.55, whiteSpace: 'pre-line' }}>
+                                                {inspected.coverLetter}
+                                            </p>
+                                        </div>
+                                    )}
+                                    {inspected.candidate.licenses.length > 0 && (
+                                        <div>
+                                            <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--dk-muted)' }}>
+                                                Licenses
+                                            </p>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                                {inspected.candidate.licenses.map((lic, i) => (
+                                                    <span key={i} className="dk-pill dk-pill-neutral">{lic.type} · {lic.state}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </DeskPane>
+                        );
+                    })()}
+                    </div>
                 )
                 }
             </div>
@@ -893,6 +1027,47 @@ export default function ApplicantsTab() {
                     to { transform: rotate(360deg); }
                 }
             `}</style>
+
+            {/* Ask before emailing candidate dialog */}
+            <DeskDialog
+                open={Boolean(pendingStatusChange)}
+                onClose={() => { if (!savingPendingStatus) setPendingStatusChange(null); }}
+                artSrc="/illustrations/applicants/applicants-desk.webp"
+                title={
+                    pendingStatusChange
+                        ? `Move ${pendingStatusChange.app.candidate.name} to ${getStatusInfo(pendingStatusChange.newStatus).label}?`
+                        : ''
+                }
+                description="Choose whether to email the candidate about this stage update, or update your internal tracker silently."
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            disabled={savingPendingStatus}
+                            onClick={() => void confirmPendingStatusChange(true)}
+                            className="dk-btn dk-btn-primary"
+                        >
+                            Update &amp; email candidate
+                        </button>
+                        <button
+                            type="button"
+                            disabled={savingPendingStatus}
+                            onClick={() => void confirmPendingStatusChange(false)}
+                            className="dk-btn dk-btn-secondary"
+                        >
+                            Update silently (no email)
+                        </button>
+                        <button
+                            type="button"
+                            disabled={savingPendingStatus}
+                            onClick={() => setPendingStatusChange(null)}
+                            className="dk-btn dk-btn-ghost"
+                        >
+                            Cancel
+                        </button>
+                    </>
+                }
+            />
 
             {/* Compose Message Modal */}
             {messagingApplicant && (

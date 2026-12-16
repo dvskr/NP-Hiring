@@ -22,6 +22,7 @@ import { prisma } from '@/lib/prisma';
 import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { mintResumeReadUrl, extractRequestContext, toOwnResumePath } from '@/lib/resume-storage';
 import { talentPoolWhere } from '@/lib/candidate-pool';
+import { findOwnApplication } from '@/lib/employer/applicant-access';
 
 // Employer-side: extra-short TTL because the URL goes through a 302
 // redirect and never lives in the browser address bar for long. 60s is
@@ -54,19 +55,23 @@ export async function GET(
     }
     const isAdmin = viewer.role === 'admin';
 
-    // Re-check unlock state at click time. Admins skip this — they have
-    // full access by role.
+    // Re-check unlock state OR active application to employer's post at click time.
+    let ownApp = null;
     if (!isAdmin) {
-        const view = await prisma.profileView.findUnique({
-            where: {
-                viewerId_candidateId: {
-                    viewerId: user.id,
-                    candidateId: id,
+        const [view, app] = await Promise.all([
+            prisma.profileView.findUnique({
+                where: {
+                    viewerId_candidateId: {
+                        viewerId: user.id,
+                        candidateId: id,
+                    },
                 },
-            },
-            select: { id: true },
-        });
-        if (!view) {
+                select: { id: true },
+            }),
+            findOwnApplication(user, id),
+        ]);
+        ownApp = app;
+        if (!view && !ownApp) {
             return NextResponse.json(
                 { error: 'You must unlock this candidate before downloading their resume.' },
                 { status: 403 },
@@ -74,9 +79,9 @@ export async function GET(
         }
     }
 
-    // Load the candidate with full privacy gates honored.
+    // Load the candidate with full privacy gates honored (own applicants remain readable).
     const candidate = await prisma.userProfile.findFirst({
-        where: { supabaseId: id, ...talentPoolWhere() },
+        where: ownApp ? { supabaseId: id, deletedAt: null } : { supabaseId: id, ...talentPoolWhere() },
         select: { resumeUrl: true },
     });
     // SECURITY (EMP-RES-1): the unlock gates above prove the caller may read

@@ -254,7 +254,8 @@ export async function PATCH(req: NextRequest) {
     // applicationId is the only key of the findUnique and the update below, so
     // it must be a plain string: an object there answered an unhandled 500.
     // A null body reads as no fields. lib/request-body.ts
-    const { status, notes } = body ?? {};
+    const { status, notes, notifyCandidate } = body ?? {};
+    const shouldNotifyCandidate = notifyCandidate !== false;
     const applicationId = stringField(body?.applicationId);
 
     if (!applicationId) {
@@ -311,8 +312,8 @@ export async function PATCH(req: NextRequest) {
         data: updateData,
     });
 
-    // Send status change notification email to the candidate (fire-and-forget)
-    if (status && status !== application.status) {
+    // Send status change notification email to the candidate only when employer permits it
+    if (shouldNotifyCandidate && status && status !== application.status) {
         try {
             const candidateProfile = await prisma.userProfile.findUnique({
                 where: { supabaseId: application.userId },

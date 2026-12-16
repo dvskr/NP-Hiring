@@ -1,0 +1,815 @@
+/*
+ * The employer analytics screen (unit X1; redesigned 2026-12-13; on the shared desk parts since the consistency pass
+ * of 2026-12-14). The band, its head, the glass console, the notes on the band, the heads on paper, the white sheet,
+ * the loading bones and their motion are the desk's (components/employer/desk/desk.css). This sheet holds only what
+ * analytics draws itself: the figures across the posts inside the console with the CSV key, the key to the marks,
+ * and each row's two small charts drawn by the dataviz rules: views as a bar on one scale for the page (one hue,
+ * 12px, a 4px rounded end, square on its baseline, the figure at the tip), and the rate as a dot on a track with the
+ * typical rate as a tick and the about-typical band around it. Every value is printed beside its mark; the table twin
+ * sits under the sheet.
+ *
+ * Unlayered, so a rule here outweighs the kit's layered parts it restyles inside the page. Only transform and opacity
+ * move; marks grow once when their sheet comes into view (the desk's InView), and under reduced motion nothing moves.
+ */
+
+.emp .xa-page {
+    /* One series, one hue: the post's own marks (views bar, rate dot) are slot 1, checked with the dataviz
+       validator against white (lightness, chroma, contrast). The typical rate and its band are context: ink and gray. */
+    --xa-line: rgba(45, 55, 72, 0.1);
+    --xa-line-strong: rgba(45, 55, 72, 0.18);
+    --xa-bar: #0f8f84;
+    --xa-bar-strong: #0b766c;
+    --xa-dot: #0f8f84;
+    --xa-tick: #2d3748;
+    --xa-band: rgba(45, 55, 72, 0.13);
+    --xa-track: #f0ebe5;
+    --xa-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --xa-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── The console: the figures across the posts, views the one large figure, and the CSV key ─ */
+
+.emp .xa-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'title title'
+        'stats export';
+    align-items: end;
+    gap: 10px 24px;
+}
+
+.emp .xa-console-title {
+    grid-area: title;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dk-mint);
+    text-align: center;
+}
+
+.emp .xa-stats {
+    grid-area: stats;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 0;
+    margin: 0;
+}
+
+.emp .xa-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 26px;
+    border-left: 1px solid var(--dk-glass-line);
+}
+
+.emp .xa-stat:first-child {
+    padding-left: 4px;
+    border-left: 0;
+}
+
+.emp .xa-stat dt {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--dk-cream-soft);
+}
+
+.emp .xa-stat dd {
+    margin: 0;
+    font-family: var(--emp-font-text);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--dk-cream);
+}
+
+.emp .xa-stat[data-hero='true'] dd {
+    font-size: clamp(40px, 2.6vw + 22px, 54px);
+    line-height: 1;
+}
+
+.emp .xa-console-export {
+    grid-area: export;
+    align-self: center;
+}
+
+/* What Views count (people only since 2026-12-16): the desk's console foot, a whole row under the figures and the key. */
+.emp .xa-console > .dk-console-foot { grid-column: 1 / -1; }
+
+/* No figure above zero yet (no post has a view): the heading and the CSV key, one over the other on the centre line.
+   The loading shape keeps its own grid. */
+.emp .xa-console:not(.xa-console-bones):not(:has(.xa-stats)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        'title'
+        'export';
+    justify-items: center;
+}
+
+.emp .xa-stage .xa-export-key {
+    min-height: 44px;
+    border-color: var(--emp-control-line);
+    background: #ffffff;
+    color: #9c134f;
+}
+
+@media (hover: hover) {
+    .emp .xa-stage .xa-export-key:hover {
+        background: var(--emp-teal-tint);
+    }
+}
+
+.emp .xa-stage .xa-export-key:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 3px;
+}
+
+.emp .xa-console-bones {
+    grid-template-columns: 180px 120px 120px;
+    grid-template-areas: none;
+    justify-content: center;
+    min-height: 96px;
+    align-items: center;
+}
+
+/* A state with no figures: the desk's note on the band; a note with a heading stands as a small centred scene. */
+.emp .xa-state-note:has(.xa-state-title) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    max-width: 560px;
+    padding: 18px 24px 22px;
+    text-align: center;
+}
+
+.emp .xa-state-note:has(.xa-state-title) .dk-note-art {
+    width: 112px;
+    height: 112px;
+}
+
+.emp .xa-state-note:has(.xa-state-title) .dk-note-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.emp .xa-state-note .dk-note-text {
+    margin-bottom: 6px;
+    text-wrap: balance;
+}
+
+/* ── The sheets ────────────────────────────────────────────────────── */
+
+.emp .xa-report {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    min-width: 0;
+    margin-top: 36px;
+}
+
+.emp .xa-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+/* The key: each mark small, named in words. */
+.emp .xa-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+}
+
+.emp .xa-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.emp .xa-key {
+    position: relative;
+    display: inline-block;
+    flex: none;
+}
+
+.emp .xa-key[data-key='bar'] { width: 22px; height: 10px; border-radius: 0 4px 4px 0; background: var(--xa-bar); }
+.emp .xa-key[data-key='dot'] { width: 12px; height: 12px; border-radius: 50%; background: var(--xa-dot); }
+.emp .xa-key[data-key='tick'] { width: 2px; border-radius: 999px; height: 16px; border-radius: 999px; background: var(--xa-tick); }
+.emp .xa-key[data-key='band'] { width: 22px; height: 12px; border-radius: 4px; background: var(--xa-band); }
+
+/* The sheet's look is the desk's (.dk-sheet); its rows answer to its own width. */
+.emp .xa-sheet {
+    container-type: inline-size;
+    overflow: hidden;
+}
+
+.emp .xa-cols {
+    display: none;
+}
+
+.emp .xa-rows {
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+}
+
+.emp .xa-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px;
+    transition: background-color 180ms var(--xa-ease);
+}
+
+.emp .xa-row + .xa-row {
+    border-top: 1px solid var(--xa-line);
+}
+
+@media (hover: hover) {
+    .emp .xa-row:hover {
+        background: #faf7f3;
+    }
+
+    .emp .xa-row:hover .xa-bar-fill {
+        background: var(--xa-bar-strong);
+    }
+}
+
+.emp .xa-cell {
+    min-width: 0;
+}
+
+.emp .xa-post {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.emp .xa-post .xa-post-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--emp-ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+    .emp .xa-post .xa-post-title:hover {
+        color: var(--emp-teal-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.emp .xa-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.emp .xa-posted {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+}
+
+.emp .xa-next {
+    margin: -4px 0 -8px;
+}
+
+.emp .xa-next-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--emp-ink-soft);
+}
+
+.emp .xa-next .xa-next-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.emp .xa-figures {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 0;
+}
+
+/* A narrow sheet: each figure a line, its name on the left and its value and marks on the right. */
+.emp .xa-figures > .xa-cell {
+    display: grid;
+    grid-template-columns: minmax(84px, 7.5rem) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+}
+
+.emp .xa-figures > .xa-cell > dt {
+    padding-top: 2px;
+}
+
+.emp .xa-figures > .xa-cell-views {
+    align-items: center;
+}
+
+.emp .xa-figures dt {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--emp-ink-soft);
+}
+
+.emp .xa-figures dd {
+    margin: 0;
+}
+
+.emp .xa-figure {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--emp-ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.emp .xa-figure-lg {
+    font-size: 22px;
+}
+
+/* Views: a bar on the page's one scale, growing from its baseline, the figure at its tip. */
+.emp .xa-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 24px;
+    padding-left: 1px;
+}
+
+.emp .xa-bar::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: 1px;
+    background: var(--xa-line-strong);
+}
+
+.emp .xa-bar-fill {
+    flex: none;
+    width: calc(var(--share, 0) * (100% - 76px));
+    height: 12px;
+    border-radius: 0 4px 4px 0;
+    background: var(--xa-bar);
+    transform-origin: left center;
+    transition: background-color 180ms var(--xa-ease);
+}
+
+/* The rate: a dot on a track, the typical rate a tick, the about-typical band around it. */
+.emp .xa-cell-rate dd {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.emp .xa-compare {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.emp .xa-bullet {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: 22px;
+}
+
+.emp .xa-bullet > span {
+    position: absolute;
+    top: 50%;
+}
+
+.emp .xa-bullet-track {
+    left: 0;
+    right: 0;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 999px;
+    background: var(--xa-track);
+}
+
+.emp .xa-bullet-band {
+    left: calc(var(--low, 0) * 100%);
+    width: calc((var(--high, 0) - var(--low, 0)) * 100%);
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 4px;
+    background: var(--xa-band);
+}
+
+.emp .xa-bullet-trail {
+    left: 0;
+    width: calc(var(--rate, 0) * 100%);
+    height: 2px;
+    margin-top: -1px;
+    background: var(--xa-dot);
+    opacity: 0.45;
+    transform-origin: left center;
+}
+
+.emp .xa-bullet-typ {
+    left: calc(var(--typ, 0) * 100%);
+    width: 2px; border-radius: 999px;
+    height: 20px;
+    margin: -10px 0 0 -1px;
+    border-radius: 1px;
+    background: var(--xa-tick);
+}
+
+.emp .xa-bullet-dot {
+    left: calc(var(--rate, 0) * 100%);
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--xa-dot);
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+.emp .xa-compare-words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.emp .xa-typical {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+}
+
+.emp .xa-waiting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--emp-ink-soft);
+}
+
+.emp .xa-waiting-art {
+    display: block;
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+
+.emp .xa-waiting-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* A very narrow sheet: each figure's name over its value, so the marks keep the width. */
+@container (max-width: 379px) {
+    .emp .xa-figures > .xa-cell {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 4px;
+    }
+
+    .emp .xa-figures > .xa-cell > dt {
+        padding-top: 0;
+    }
+}
+
+/* A wide sheet: the post, then its three figures in columns that line up from row to row under one head. */
+@container (min-width: 760px) {
+    .emp .xa-cols,
+    .emp .xa-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.5fr);
+        column-gap: 24px;
+        align-items: center;
+    }
+
+    .emp .xa-cols {
+        padding: 12px 22px 10px;
+        border-bottom: 1px solid var(--xa-line);
+        background: linear-gradient(180deg, #faf6f1 0%, #ffffff 100%);
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--emp-ink-soft);
+    }
+
+    .emp .xa-cols-figures,
+    .emp .xa-figures {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) 112px minmax(0, 1.4fr);
+        column-gap: 20px;
+        align-items: center;
+    }
+
+    .emp .xa-row {
+        grid-template-areas:
+            'post figures'
+            'next figures';
+        grid-template-rows: auto 1fr;
+        padding: 16px 22px;
+    }
+
+    .emp .xa-row > .xa-cell-post { grid-area: post; }
+    .emp .xa-row > .xa-figures { grid-area: figures; }
+    .emp .xa-row > .xa-next { grid-area: next; align-self: start; }
+
+    .emp .xa-figures > .xa-cell { display: block; }
+    .emp .xa-cell-views { grid-column: 1; }
+    .emp .xa-cell-count { grid-column: 2; }
+    .emp .xa-cell-rate { grid-column: 3; }
+
+    /* The head names the columns; each cell keeps its name for a screen reader. */
+    .emp .xa-figures dt {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* The table twin, under a closed disclosure at the foot of the sheet. */
+.emp .xa-table-view {
+    border-top: 1px solid var(--xa-line);
+}
+
+.emp .xa-table-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--emp-teal-text);
+    cursor: pointer;
+    list-style: none;
+}
+
+.emp .xa-table-summary::-webkit-details-marker {
+    display: none;
+}
+
+.emp .xa-table-summary::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-top: -3px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 200ms var(--xa-ease);
+}
+
+.emp .xa-table-view[open] .xa-table-summary::after {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+}
+
+.emp .xa-table-summary:focus-visible {
+    outline: 3px solid var(--emp-focus);
+    outline-offset: -3px;
+}
+
+.emp .xa-table-scroll {
+    overflow-x: auto;
+    padding: 0 0 8px;
+}
+
+.emp .xa-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.emp .xa-table :is(th, td) {
+    padding: 10px 14px;
+    text-align: right;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.emp .xa-table :is(th, td):first-child {
+    padding-left: 20px;
+    text-align: left;
+    white-space: normal;
+}
+
+.emp .xa-table :is(th, td):last-child {
+    padding-right: 20px;
+    text-align: left;
+    white-space: normal;
+}
+
+.emp .xa-table thead th {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--emp-ink-soft);
+    background: #faf6f1;
+}
+
+.emp .xa-table tbody th {
+    font-weight: 600;
+}
+
+.emp .xa-table tbody tr + tr > * {
+    border-top: 1px solid var(--xa-line);
+}
+
+/* How we compare: a quiet panel in the paper's own deeper tone, never a white card. */
+.emp .xa-how {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 4px 18px;
+    border: 0;
+    border-radius: 20px;
+    background: #ece5dc;
+}
+
+.emp .xa-how .ek-details-summary {
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    font-weight: 700;
+    color: var(--emp-ink);
+}
+
+.emp .xa-how .ek-details-body {
+    padding-bottom: 14px;
+}
+
+/* Loading: the console's and the rows' own shapes (the desk's bones), a sheen passing over them. */
+.emp .xa-loading {
+    margin-top: 36px;
+}
+
+.emp .xa-sheet-bones {
+    padding: 8px 0;
+}
+
+.emp .xa-bone-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 18px 22px;
+}
+
+.emp .xa-bone-row + .xa-bone-row {
+    border-top: 1px solid var(--xa-line);
+}
+
+.emp .xa-bone-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.emp .xa-bone[data-shape='title'] { width: 80%; height: 14px; }
+.emp .xa-bone[data-shape='pill'] { width: 40%; height: 22px; }
+.emp .xa-bone[data-shape='bar'] { width: 70%; }
+.emp .xa-bone[data-shape='dot'] { width: 90%; height: 16px; }
+.emp .xa-console-bones .xa-bone[data-shape='hero'] { height: 54px; border-radius: 14px; }
+.emp .xa-console-bones .xa-bone[data-shape='stat'] { height: 38px; border-radius: 12px; }
+
+/* ── Phones ────────────────────────────────────────────────────────── */
+
+@media (max-width: 639px) {
+    .emp .xa-console {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            'title'
+            'stats'
+            'export';
+        justify-items: stretch;
+    }
+
+    .emp .xa-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+        text-align: center;
+    }
+
+    .emp .xa-stat,
+    .emp .xa-stat:first-child {
+        padding: 0;
+        border-left: 0;
+        align-items: center;
+    }
+
+    .emp .xa-stat[data-hero='true'] {
+        grid-column: 1 / -1;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--dk-glass-line);
+    }
+
+    .emp .xa-stats[data-count='2'] .xa-stat:not([data-hero]) {
+        grid-column: 1 / -1;
+    }
+
+    .emp .xa-stat dd {
+        font-size: 26px;
+    }
+
+    .emp .xa-console-export .xa-export-key {
+        width: 100%;
+    }
+
+    .emp .xa-row {
+        padding: 16px 14px;
+    }
+
+    .emp .xa-bone-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .emp .xa-console-bones {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .emp .xa-console-bones .xa-bone[data-shape='hero'] {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ── Motion, each with a job ───────────────────────────────────────── */
+
+/* The figures across the posts pop in after the console settles (the desk plays the band and the console). */
+@media (prefers-reduced-motion: no-preference) {
+    .emp .xa-stat { animation: xa-pop 520ms var(--xa-spring) both; animation-delay: calc(380ms + var(--n, 0) * 70ms); }
+    .emp .xa-stat:nth-child(2) { --n: 1; }
+    .emp .xa-stat:nth-child(3) { --n: 2; }
+}
+
+/* Each sheet, once it is in view: its bars grow from the baseline and its dots travel to their place, row by row.
+   The words and figures never wait: only the marks hold at their start until the sheet is seen. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .emp .xa-sheet[data-armed]:not([data-live]) :is(.xa-bar-fill, .xa-bullet-trail) { transform: scaleX(0); }
+    .emp .xa-sheet[data-armed]:not([data-live]) .xa-bullet-dot { opacity: 0; }
+    .emp .xa-sheet[data-live] .xa-bar-fill { animation: xa-grow 900ms var(--xa-ease) both; animation-delay: calc(160ms + var(--i, 0) * 70ms); }
+    .emp .xa-sheet[data-live] .xa-bullet-trail { animation: xa-grow 760ms var(--xa-ease) both; animation-delay: calc(320ms + var(--i, 0) * 70ms); }
+    .emp .xa-sheet[data-live] .xa-bullet-dot { animation: xa-pop 520ms var(--xa-spring) both; animation-delay: calc(900ms + var(--i, 0) * 70ms); }
+}
+
+@keyframes xa-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes xa-grow { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .emp .xa-page *,
+    .emp .xa-page *::before,
+    .emp .xa-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

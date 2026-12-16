@@ -1,0 +1,713 @@
+/*
+ * The lower half of /for-employers (./sections.tsx; owner, 2026-12-14: "the lower half of For Employers still has the
+ * old white cards; redesign these"). Each section is one object in its own colour world, built to the bar of the top
+ * half (tmp/growth-program/DESIGN-BAR-2.md):
+ *
+ * - Live pay: a sheet of the pay report, the states as a dot plot against the national figures (the data drawn to
+ *   scale, every figure still printed beside its dot).
+ * - Your state: an index, the states under their letters, on a pale panel of the peach band.
+ * - Free tools: the kit, each tool tinted by its job and shown by its own clay picture, in a sky room.
+ * - Hiring guides: three stages in order (plan, post, onboard), the guides listed down each, in a rose room.
+ * - Questions: rows on a periwinkle room, two columns from 1280px, hairlines between, no cards.
+ *
+ * Grounds and widths are the page's shared ones (components/employer/marketing/marketing.css): a band edge to edge, a
+ * narrow room 1280px at most, a room 1440px at most, content 1100px. Heads are the top half's field heads: centred
+ * eyebrow, Lora title, lede. White is only the pay report's own paper. No accent bar or one sided border (hairlines
+ * only), no dots or grain; every small word 4.5 to 1 or better on its ground; links and keys 44px or more; motion only
+ * as a response to a pointer, and none under reduced motion.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Worlds ────────────────────────────────────────────────────────── */
+
+.efl {
+    --efl-title: #3a1626;
+    --efl-teal: #b8185f;
+    --efl-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+
+.efl[data-world='peach'] {
+    --efl-ink: #9a3412;
+    --efl-body: #5a4a42;
+    --efl-faint: #6b5b53;
+    --efl-line: rgba(154, 52, 18, 0.14);
+}
+
+.efl-room[data-world='sky'] {
+    --efl-room: #e3eefa;
+    --efl-room-deep: #d0e2f5;
+    --efl-ink: #1e4e8c;
+    --efl-body: #34485f;
+}
+
+.efl-room[data-world='rose'] {
+    --efl-room: #fde8ef;
+    --efl-room-deep: #fad3e1;
+    --efl-ink: #9d174d;
+    --efl-body: #5a3445;
+    --efl-line: rgba(157, 23, 77, 0.16);
+}
+
+.efl-room[data-world='peri'] {
+    --efl-room: #e9eafb;
+    --efl-room-deep: #d9dcf7;
+    --efl-ink: #3730a3;
+    --efl-body: #3b3f5c;
+    --efl-line: rgba(55, 48, 163, 0.16);
+}
+
+/* ── Tracks and rooms (the shared widths) ──────────────────────────── */
+
+.efl-track {
+    --efl-gutter: clamp(8px, 1.2vw, 20px);
+    padding: clamp(24px, 4vw, 56px) var(--efl-gutter) clamp(10px, 1.6vw, 24px);
+}
+
+.efl-track[data-shape='narrow'] {
+    --efl-gutter: clamp(10px, 4.4vw, 96px);
+}
+
+.efl-room {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: clamp(44px, 6vw, 96px) clamp(14px, 3.4vw, 64px);
+    border-radius: clamp(24px, 2.6vw, 40px);
+    background: linear-gradient(180deg, var(--efl-room) 0%, var(--efl-room-deep) 100%);
+}
+
+.efl-track[data-shape='narrow'] .efl-room {
+    max-width: 1280px;
+    border-radius: clamp(28px, 3.8vw, 64px);
+}
+
+/* A section on a band: the content column. */
+.efl-col {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* ── The head: centred, the top half's field head ──────────────────── */
+
+.efl-head {
+    max-width: 800px;
+    margin: 0 auto clamp(28px, 4vw, 48px);
+    text-align: center;
+}
+
+.efl-head-art {
+    display: block;
+    width: auto;
+    height: clamp(84px, 9vw, 120px);
+    margin: 0 auto 14px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 16px rgba(26, 46, 53, 0.14));
+}
+
+.efl-eyebrow {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--efl-ink);
+}
+
+.efl-title {
+    margin: 0;
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--efl-title);
+    text-wrap: balance;
+}
+
+.efl-lede {
+    max-width: 640px;
+    margin: 14px auto 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--efl-body);
+    text-wrap: balance;
+}
+
+/* Links in running words: the deeper teal, 5.5 to 1 or better on every ground here. */
+.efl-lede a,
+.efl-fine a {
+    font-weight: 700;
+    color: #8e1148;
+}
+
+.efl :focus-visible {
+    outline: 3px solid var(--efl-teal);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* ── Live pay: a sheet of the pay report ───────────────────────────── */
+
+.efl-pay-sec {
+    padding: clamp(56px, 7vw, 88px) 20px clamp(36px, 4vw, 56px);
+}
+
+.efl-sheet {
+    --sheet: #fffaf6;
+    --dot: #c2410c;
+    --band: rgba(194, 65, 12, 0.16);
+    --tick: #9a3412;
+    --track: rgba(90, 74, 66, 0.28);
+    position: relative;
+    margin: 0;
+    padding: clamp(40px, 3.6vw, 52px) clamp(16px, 3vw, 44px) clamp(18px, 2.4vw, 28px);
+    border-radius: clamp(22px, 2.4vw, 32px);
+    background: var(--sheet);
+    box-shadow:
+        0 40px 70px -44px rgba(154, 52, 18, 0.5),
+        0 2px 6px rgba(26, 46, 53, 0.05);
+}
+
+/* The clay map with its stacks of coins stands on the sheet's top corner. */
+.efl-sheet-art {
+    position: absolute;
+    top: clamp(-64px, -5vw, -40px);
+    right: clamp(10px, 3vw, 40px);
+    width: clamp(84px, 9vw, 132px);
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 16px rgba(154, 52, 18, 0.22));
+}
+
+/* The plot: a row a state, its name, its dot on the scale, its figures. One column, two from 1100px. */
+.efl-pay {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.efl-pay > .emp-pay-cell {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 8.6em) minmax(64px, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(10px, 1.6vw, 18px);
+    min-height: 50px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--efl-line);
+    border-radius: 10px;
+    break-inside: avoid;
+}
+
+/*
+ * The scale, drawn in one layer stack in the row's middle column: the state's dot, placed by its median (--at, 0 to 1
+ * along the scale) with a ring of the sheet round it; the national median a line (--mid); the national middle half
+ * shaded (--p25 to --p75); all on one hairline. The scale runs 10px in from each end, so a dot at either end shows
+ * whole. Gradients, not positioned boxes, so a row in a column of the list can never lose its dot.
+ */
+.efl-pay > .emp-pay-cell::before {
+    --x-at: calc(10px + var(--at, 0.5) * (100% - 20px));
+    --x-mid: calc(10px + var(--mid, -1) * (100% - 20px));
+    --x-p25: calc(10px + var(--p25, 0) * (100% - 20px));
+    --x-p75: calc(10px + var(--p75, 0) * (100% - 20px));
+    content: '';
+    grid-column: 2;
+    grid-row: 1;
+    height: 20px;
+    background:
+        radial-gradient(circle at var(--x-at) 50%, var(--dot) 0 6.5px, var(--sheet) 7px 9.5px, transparent 10px),
+        linear-gradient(to right, transparent calc(var(--x-mid) - 1px), var(--tick) calc(var(--x-mid) - 1px), var(--tick) calc(var(--x-mid) + 1px), transparent calc(var(--x-mid) + 1px)) center / 100% 16px no-repeat,
+        linear-gradient(to right, transparent var(--x-p25), var(--band) var(--x-p25), var(--band) var(--x-p75), transparent var(--x-p75)) center / 100% 12px no-repeat,
+        linear-gradient(var(--track), var(--track)) center / 100% 1px no-repeat;
+}
+
+.efl-pay-state {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--efl-title);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* The whole row takes the press. */
+.efl-pay-state::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.efl-pay-figs {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.efl-pay-median {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #3a1626;
+    font-variant-numeric: tabular-nums;
+}
+
+.efl-pay-n {
+    display: block;
+    font-size: 12.5px;
+    color: var(--efl-faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.efl-pay-key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 20px;
+    margin: 18px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--efl-faint);
+}
+
+.efl-pay-key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.efl-swatch {
+    flex: none;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--dot);
+}
+
+.efl-swatch[data-swatch='band'] {
+    width: 22px;
+    border-radius: 6px;
+    background: var(--band);
+}
+
+.efl-swatch[data-swatch='line'] {
+    width: 2px; border-radius: 999px;
+    height: 14px;
+    border-radius: 1px;
+    background: var(--tick);
+}
+
+.efl-fine {
+    max-width: 66ch;
+    margin: 22px auto 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--efl-faint);
+}
+
+.efl-act {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+}
+
+@media (min-width: 1100px) {
+    .efl-pay {
+        columns: 2;
+        column-gap: clamp(36px, 4vw, 56px);
+    }
+}
+
+@media (max-width: 520px) {
+    .efl-pay > .emp-pay-cell {
+        grid-template-columns: minmax(0, 7.4em) minmax(48px, 1fr) auto;
+        padding: 4px 2px;
+    }
+
+    /* A long name ("District of Columbia", "North Carolina") wraps inside its own column on a small phone,
+       where on one line it would run under the plot's dot. */
+    .efl-pay-state {
+        white-space: normal;
+        line-height: 1.2;
+    }
+}
+
+/* ── Your state: an index ──────────────────────────────────────────── */
+
+.efl-states-sec {
+    padding: clamp(36px, 4vw, 56px) 20px clamp(56px, 7vw, 88px);
+}
+
+.efl-index {
+    margin: 0;
+    padding: clamp(18px, 3vw, 36px) clamp(16px, 3vw, 40px);
+    list-style: none;
+    columns: 2;
+    column-gap: clamp(16px, 3vw, 40px);
+    border: 1px solid var(--efl-line);
+    border-radius: clamp(22px, 2.4vw, 32px);
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.efl-index-group {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 12px;
+    padding: 6px 0 12px;
+    break-inside: avoid;
+}
+
+.efl-index-letter {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: #fde3d3;
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--efl-ink);
+}
+
+.efl-index-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.efl-index-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--efl-title);
+    text-decoration: none;
+}
+
+@media (min-width: 760px) {
+    .efl-index {
+        columns: 3;
+    }
+}
+
+@media (min-width: 1100px) {
+    .efl-index {
+        columns: 4;
+    }
+}
+
+/* ── Free tools: the kit ───────────────────────────────────────────── */
+
+.efl-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    max-width: 1152px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.efl-tool {
+    --tint: #dcf5ec;
+    position: relative;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 16px;
+    padding: 16px 18px;
+    border-radius: 22px;
+    background:
+        radial-gradient(120% 90% at 10% 0%, rgba(255, 255, 255, 0.6), transparent 60%),
+        var(--tint);
+    box-shadow: 0 18px 30px -24px rgba(30, 78, 140, 0.5);
+}
+
+/* Tinted by the tool's job: the post (lilac), its pay (mint), its cost (apricot), the hire itself (rose; no yellow, the owner's rule for the strip and the featured chip). */
+.efl-tool[data-kind='post'] {
+    --tint: #efe6fb;
+}
+
+.efl-tool[data-kind='cost'] {
+    --tint: #ffeedd;
+}
+
+.efl-tool[data-kind='hire'] {
+    --tint: #ffe3ec;
+}
+
+.efl-tool-art {
+    grid-row: span 2;
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 10px rgba(26, 46, 53, 0.16));
+}
+
+.efl-tool-link {
+    display: flex;
+    align-items: center;
+    align-self: end;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--efl-title);
+    text-decoration: none;
+}
+
+.efl-tool-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.efl-tool-text {
+    align-self: start;
+    margin: 2px 0 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #4a4458;
+}
+
+@media (min-width: 640px) {
+    .efl-tools {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* From 1100px four to a row, each picture standing over its words. */
+@media (min-width: 1100px) {
+    .efl-tools {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .efl-tool {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 0;
+        padding: 22px 22px 24px;
+        border-radius: 26px;
+    }
+
+    .efl-tool-art {
+        grid-row: auto;
+        width: 92px;
+        height: 92px;
+        margin-bottom: 14px;
+    }
+
+    .efl-tool-link {
+        font-size: 17px;
+    }
+
+    .efl-tool-text {
+        margin-top: 6px;
+    }
+}
+
+/* ── Hiring guides: three stages in order ──────────────────────────── */
+
+.efl-stages {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.efl-stage {
+    position: relative;
+    padding: clamp(18px, 2.4vw, 28px) clamp(16px, 2.2vw, 26px) clamp(8px, 1.2vw, 14px);
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.efl-stage-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 72px;
+}
+
+.efl-stage-coin {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--efl-ink);
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.7);
+}
+
+.efl-stage-title {
+    margin: 0;
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: clamp(20px, 1.8vw, 23px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--efl-title);
+}
+
+/* The stage's clay picture stands on the panel's top corner, so the stage's name keeps the whole row. */
+.efl-stage-art {
+    position: absolute;
+    top: -24px;
+    right: 16px;
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 10px rgba(157, 23, 77, 0.18));
+}
+
+.efl-guides {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.efl-guide {
+    position: relative;
+    padding: 14px 4px;
+    border-top: 1px solid var(--efl-line);
+}
+
+.efl-guide-link {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--efl-title);
+    text-decoration: none;
+}
+
+.efl-guide-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+}
+
+.efl-guide-text {
+    margin: 5px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--efl-body);
+}
+
+/* From 1100px the three stages stand side by side, joined by the line their coins sit on. */
+@media (min-width: 1100px) {
+    .efl-stages {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 22px;
+    }
+
+    .efl-stages::before {
+        content: '';
+        position: absolute;
+        top: calc(clamp(18px, 2.4vw, 28px) + 20px);
+        left: 12%;
+        right: 12%;
+        height: 1px;
+        background: var(--efl-line);
+    }
+}
+
+/* ── Questions: rows on the room ───────────────────────────────────── */
+
+.efl-faq {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.efl-faq > .emp-faq-item {
+    padding: 20px 4px 22px;
+    border-top: 1px solid var(--efl-line);
+    break-inside: avoid;
+}
+
+.efl-faq-q {
+    margin: 0 0 8px;
+    font-family: var(--font-lora), Lora, Georgia, serif;
+    font-size: 18.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--efl-title);
+}
+
+.efl-faq-a {
+    margin: 0;
+    max-width: 68ch;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--efl-body);
+}
+
+/* From 1280px two columns, so an answer runs about 70 characters a line. */
+@media (min-width: 1280px) {
+    .efl-faq {
+        columns: 2;
+        column-gap: clamp(40px, 4vw, 64px);
+    }
+}
+
+/* ── Response to a pointer only ────────────────────────────────────── */
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .efl-pay-state {
+        transition: color 0.2s ease;
+    }
+
+    .efl-pay > .emp-pay-cell:hover .efl-pay-state {
+        color: var(--efl-teal);
+    }
+
+    .efl-tool,
+    .efl-tool-art {
+        transition: transform 0.28s var(--efl-ease), box-shadow 0.28s var(--efl-ease);
+    }
+
+    .efl-tool:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 24px 36px -24px rgba(30, 78, 140, 0.6);
+    }
+
+    .efl-tool:hover .efl-tool-art {
+        transform: rotate(-4deg) scale(1.05);
+    }
+
+    .efl-guide,
+    .efl-index-link {
+        transition: color 0.2s ease;
+    }
+
+    .efl-guide:hover .efl-guide-link,
+    .efl-index-link:hover {
+        color: var(--efl-teal);
+    }
+}
+
+}

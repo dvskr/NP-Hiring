@@ -12,6 +12,7 @@ import { personName } from '@/app/api/conversations/_lib/participant-name';
 import { loadSurnameCheck } from '@/app/api/conversations/_lib/surname-disclosure';
 import { isInTalentPool, type TalentPoolFlags } from '@/lib/candidate-pool';
 import { activePostingJobWhere } from '@/lib/active-posting';
+import { findOwnApplication } from '@/lib/employer/applicant-access';
 
 /**
  * Whether this employer may open a NEW thread with the recipient, through one
@@ -195,73 +196,54 @@ export async function POST(req: NextRequest) {
         let chargedJobId: string | null = null;
 
         if (!existingConversation) {
-            // SECURITY: new outreach reaches only someone this employer may
-            // contact (mayOpenThreadWith above). The recipient was never
-            // checked, so an employer past the posting gate could open a
-            // thread with, and email, any profile id: a seeker who hid their
-            // profile or switched off "Open to offers", another employer, an
-            // admin. This runs before the posting gate, so anyone out of
-            // reach answers exactly as an unknown id does and the answer
-            // cannot be used to probe which ids exist.
-            // tests/api/employer-messages-recipient.test.ts
-            if (!(await mayOpenThreadWith(user, recipientId, recipient))) {
-                return NextResponse.json({ error: 'Recipient not found' }, { status: 404 });
-            }
+            // Active applicants to one of this employer's postings are free to message
+            // (never consume an InMail credit) and stay reachable even after a post expires.
+            const ownApp = await findOwnApplication(user, recipientId, jobId ?? null);
 
-            // NEW outreach needs an active posting (lib/active-posting.ts, the
-            // rule getEmployerActivePostings reads) and an InMail credit.
-            // SECURITY (owner, 2026-11-25): it needed a featured posting,
-            // which a new post here never is, so most employers could not
-            // message at all, though every post's copy promises InMails. A
-            // named job must be one of the sender's own active postings: the
-            // InMail count reads threads by their posting's job.
-            // tests/api/employer-messages-recipient.test.ts
-            const postingRule = activePostingJobWhere();
-            const hasPosting = jobId
-                ? await prisma.job.findFirst({
-                    where: {
-                        id: jobId,
-                        ...postingRule,
-                        employerJobs: {
-                            OR: employerJobOwnershipBranches(user),
+            if (!ownApp) {
+                if (!(await mayOpenThreadWith(user, recipientId, recipient))) {
+                    return NextResponse.json({ error: 'Recipient not found' }, { status: 404 });
+                }
+
+                const postingRule = activePostingJobWhere();
+                const hasPosting = jobId
+                    ? await prisma.job.findFirst({
+                        where: {
+                            id: jobId,
+                            ...postingRule,
+                            employerJobs: {
+                                OR: employerJobOwnershipBranches(user),
+                            },
                         },
-                    },
-                    select: { id: true },
-                })
-                : await prisma.employerJob.findFirst({
-                    where: {
-                        OR: employerJobOwnershipBranches(user),
-                        job: postingRule,
-                    },
-                    select: { id: true },
-                });
-            if (!hasPosting) {
-                return NextResponse.json({
-                    error: 'A new message needs an active job posting.',
-                    reason: 'needs_active_posting',
-                }, { status: 403 });
-            }
+                        select: { id: true },
+                    })
+                    : await prisma.employerJob.findFirst({
+                        where: {
+                            OR: employerJobOwnershipBranches(user),
+                            job: postingRule,
+                        },
+                        select: { id: true },
+                    });
+                if (!hasPosting) {
+                    return NextResponse.json({
+                        error: 'A new message needs an active job posting.',
+                        reason: 'needs_active_posting',
+                    }, { status: 403 });
+                }
 
-            // Every new thread spends one InMail credit of one active
-            // posting (owner, 2026-11-25). A named job spends its own
-            // posting's credit; with no job named, canSendInMail picks the
-            // active posting with credit left that ends soonest. A thread
-            // with no job used to count against no posting, so leaving out
-            // the job id sent InMails without limit. With no credit to
-            // spend, or no posting to charge, nothing is written.
-            // tests/lib/inmail-attribution.test.ts
-            const tier = await getEmployerTier(user.id);
-            const inmailCheck = await canSendInMail(senderProfile.id, user.id, tier, jobId ?? undefined);
-            if (!inmailCheck.allowed || !inmailCheck.jobId) {
-                return NextResponse.json({
-                    error: 'InMail limit reached for this posting',
-                    used: inmailCheck.used,
-                    limit: inmailCheck.limit,
-                    tier,
-                    upgradeRequired: true,
-                }, { status: 403 });
+                const tier = await getEmployerTier(user.id);
+                const inmailCheck = await canSendInMail(senderProfile.id, user.id, tier, jobId ?? undefined);
+                if (!inmailCheck.allowed || !inmailCheck.jobId) {
+                    return NextResponse.json({
+                        error: 'InMail limit reached for this posting',
+                        used: inmailCheck.used,
+                        limit: inmailCheck.limit,
+                        tier,
+                        upgradeRequired: true,
+                    }, { status: 403 });
+                }
+                chargedJobId = inmailCheck.jobId;
             }
-            chargedJobId = inmailCheck.jobId;
         }
 
         // Look up job title if jobId provided

@@ -1,0 +1,127 @@
+/*
+ * The applicants screen (redesign of 2026-12-13), third sheet: the list's loading shape, the bulk bar, and the
+ * motion of the screen's own objects. The band's head, its notes, the empty state, the bones' sheen and their
+ * entrances are the employer desk's (components/employer/desk/desk.css), the same on every employer screen.
+ *
+ * Motion, each with a job: the pipeline's line draws from Applied to Hired and its stops pop in order, their people
+ * slide into a stack; rows rise in with a short stagger when the list arrives; the pane crossfades to a newly chosen
+ * applicant (it is keyed by the applicant); a file opened in place unfolds; the bulk bar slides up. Transform,
+ * opacity and clip-path only. All of it waits for script and a reader who allows motion, so without either
+ * everything is at rest from the first paint.
+ */
+
+/* ── Loading: the list and the pane in their own shape ─────────────── */
+
+.emp .ap-loading {
+    display: block;
+}
+
+.emp .ap-bone-rows {
+    padding: 8px 14px;
+}
+
+.emp .ap-bone-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 168px;
+    align-items: start;
+    gap: 14px;
+    padding: 14px 6px;
+}
+
+.emp .ap-bone-row + .ap-bone-row {
+    border-top: 1px solid var(--dk-line);
+}
+
+.emp .ap-bone-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-top: 2px;
+}
+
+.emp .ap-bone-pane {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 20px;
+}
+
+@media (min-width: 1100px) {
+    .emp .ap-bone-pane {
+        display: flex;
+    }
+}
+
+.emp .ap-track-bones {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    margin: 30px auto 4px;
+}
+
+@media (max-width: 639px) {
+    .emp .ap-bone-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    .emp .ap-bone-row .ap-bone-side {
+        display: none;
+    }
+
+    .emp .ap-track-bones {
+        gap: 12px;
+    }
+
+    .emp .ap-track-bones .dk-bone:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+/* ── The bulk bar ──────────────────────────────────────────────────── */
+
+/* The bar is the desk's (DeskBulkBar, .dk-bulk), shared with the talent pool. */
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* The pipeline's line draws from Applied to Hired; the stops pop in order; their people slide into a stack. */
+    .emp .ap-band[data-state='ready'] .ap-route::before { animation: ap-draw 900ms var(--dk-ease) 320ms both; }
+    .emp .ap-band[data-state='ready'] .ap-stop { animation: ap-pop 520ms var(--dk-spring) both; animation-delay: calc(300ms + var(--n, 0) * 90ms); }
+    .emp .ap-route > :nth-child(1) { --n: 1; }
+    .emp .ap-route > :nth-child(2) { --n: 2; }
+    .emp .ap-route > :nth-child(3) { --n: 3; }
+    .emp .ap-route > :nth-child(4) { --n: 4; }
+    .emp .ap-route > :nth-child(5) { --n: 5; }
+    .emp .ap-spur > :nth-child(1) { --n: 6; }
+    .emp .ap-spur > :nth-child(2) { --n: 7; }
+    .emp .ap-band[data-state='ready'] .ap-stack > * { animation: ap-stack-in 460ms var(--dk-ease) both; animation-delay: calc(560ms + var(--n, 0) * 90ms); }
+    .emp .ap-band[data-state='ready'] .ap-stop[data-waiting='true'] .ap-stop-wait { animation: ap-pop 520ms var(--dk-spring) 820ms both; }
+    .emp .ap-dock { animation: ap-rise 620ms var(--dk-ease) 380ms both; }
+
+    /* Rows rise in, staggered, when the list arrives (each row once: a row stays mounted while it stays listed). */
+    .emp .ap-rows[data-enter='true'] > .ap-row { animation: ap-row-in 520ms var(--dk-ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+    /* The pane crossfades to a newly chosen applicant; a file opened in place unfolds. */
+    .emp .ap-pane > .ap-file { animation: ap-pane-in 300ms var(--dk-ease) both; }
+    .emp .ap-file[data-variant='inline'] { animation: ap-unfold 380ms var(--dk-ease) both; }
+
+    .emp .ap-desk-notes > :not(.dk-note) { animation: ap-rise 420ms var(--dk-ease) both; }
+}
+
+@keyframes ap-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ap-pop { from { opacity: 0; transform: scale(0.8); } }
+@keyframes ap-draw { from { transform: scaleX(0); } }
+@keyframes ap-stack-in { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes ap-row-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ap-pane-in { from { opacity: 0; transform: translateX(10px); } }
+@keyframes ap-unfold { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* Under reduced motion nothing moves and everything shows at rest. */
+@media (prefers-reduced-motion: reduce) {
+    .emp .ap *,
+    .emp .ap *::before,
+    .emp .ap *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

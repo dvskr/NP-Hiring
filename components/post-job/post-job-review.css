@@ -1,0 +1,195 @@
+/*
+ * The post-a-job flow's last two pages (visual pass V2, 2026-12-12): the
+ * pieces of Review and checkout the employer kit has no part for. Third sheet
+ * of components/post-job/post-job.css: read the note at its top for the scope,
+ * the tokens, the keycap edges and the cascade. Loaded by form-styles.ts.
+ *
+ * Review (.pj-review) opens as each step of the form does: its heading on the
+ * centre line, the headings of its sections centered, the keys raised on their
+ * edge. The previews of the job mirror the live job page and keep its look.
+ *
+ * Under the previews stand Review's three objects (the package tray, the
+ * set-up sheet and the price ticket): post-job-review-objects.css.
+ *
+ * Checkout (2026-12-14) wears .pj-review too, for the same keys on their edge;
+ * its own layout is in app/post-job/checkout/checkout.css.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Review ────────────────────────────────────────────────────────── */
+
+/* The page's heading, centered: the title in the serif, the line under it softer. */
+.emp .ek-page-header.pj-page-head {
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 680px;
+    margin-inline: auto;
+    text-align: center;
+}
+
+.emp .pj-page-head > .ek-h1 {
+    font-size: clamp(30px, 1.6vw + 22px, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.emp .pj-page-head > .ek-lede {
+    font-size: 16px;
+    line-height: 1.55;
+    text-wrap: balance;
+}
+
+/* A preview stands on the page as it will on the site: its name and the
+   "Preview" mark over it, centered, no card and no frame around it. */
+.emp .pj-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.emp .pj-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-3);
+    text-align: center;
+}
+
+.emp .pj-preview-head > .ek-title {
+    font-family: var(--emp-font-heading);
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+/* The card and the frame the previews once stood in gave way (phone-layout.css
+   still names their classes): nothing is drawn around a preview. */
+.emp .pj-preview.preview-card,
+.emp .pj-preview .preview-frame {
+    padding: 0 !important;
+}
+
+/* A row's Change or Add link: a full 44px target however short its word. */
+.emp .pj-row-action > .ek-link {
+    justify-content: flex-end;
+    min-width: 44px;
+}
+
+/* The account box for a visitor who is not signed in: one statement,
+   centered, as the signed-out card on the form is. */
+.emp .pj-review > .ek-panel[data-tone='amber'] {
+    padding: 20px clamp(16px, 3vw, 28px);
+    text-align: center;
+}
+
+.emp .pj-review > .ek-panel[data-tone='amber'] > .ek-title {
+    font-family: var(--emp-font-heading);
+    font-size: 19px;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.emp .pj-review > .ek-panel[data-tone='amber'] > .ek-body {
+    max-width: 46ch;
+    margin-inline: auto;
+    text-wrap: balance;
+}
+
+.emp .pj-review > .ek-panel[data-tone='amber'] > .ek-actions {
+    justify-content: center;
+}
+
+/* Review's keys stand on their edge, as the form's do: the solid way on over a
+   darker teal, an outlined key over a teal one. */
+.emp .pj-review .ek-btn:not([data-variant='secondary']):not([data-variant='ghost']):not([data-variant='danger']) {
+    --ek-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.3), var(--pj-key-drop);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12), var(--pj-key-drop);
+}
+
+.emp .pj-review .ek-btn[data-variant='secondary'] {
+    --ek-shadow: 0 4px 10px -5px rgba(var(--emp-ink-rgb), 0.3);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-review .ek-btn:not([data-variant='ghost']):active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+.emp .pj-review .ek-btn:disabled {
+    --ek-shadow: none;
+    box-shadow: none;
+    transform: none;
+}
+
+/* The bar that keeps the way on in reach (2026-12-14): a strip of Review's
+   sea, frosted over the page as it scrolls under it, with a full hairline round
+   it and the keys on their edge on it. No white card. */
+.emp .pj-review-bar {
+    z-index: 5;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid var(--pj-sea-line);
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--pj-sea-tint) 92%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 -10px 28px -18px rgba(15, 95, 88, 0.45), 0 22px 36px -22px rgba(15, 95, 88, 0.55);
+}
+
+/* Focus clear of the preview's step bar (WCAG 2.4.11; app/globals.css adds the bottom nav and 8px of air): 70px,
+   16px up. Only the preview's bar is a step-bar-pair; checkout's strip shares the look and sets its own. */
+:root:has(.pj-review-bar.step-bar-pair) {
+    --page-bar-clear: 90px;
+}
+
+/* To 760px the bar stands over the bottom nav (phone-layout.css .step-bar): 66px, 8px over it, as checkout's strip. */
+@media (max-width: 760px) {
+    :root:has(.pj-review-bar.step-bar-pair) {
+        --page-bar-clear: 80px;
+    }
+}
+
+/* On a phone: one row, close to the edges, the way back by its short name. */
+@media (max-width: 767px) {
+    .emp .pj-review-bar {
+        flex-wrap: nowrap !important;
+        padding: var(--space-2) !important;
+    }
+
+    .emp .pj-review-bar > :first-child {
+        flex: 0 0 auto !important;
+    }
+
+    .emp .pj-review-bar > :last-child {
+        min-width: 0;
+    }
+}
+
+/* The narrowest phones: "Edit" alone, closer to the way on, and a way on too
+   long for the row takes a second line inside its button, never a second row. */
+@media (max-width: 359px) {
+    .emp .pj-wide-only {
+        display: none;
+    }
+
+    .emp .pj-review-bar {
+        gap: 6px !important;
+    }
+
+    .emp .pj-review-bar > :first-child {
+        padding-inline: 10px !important;
+    }
+
+    .emp .pj-review-bar > :last-child {
+        white-space: normal !important;
+    }
+}
+
+} /* @layer components */

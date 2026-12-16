@@ -1,0 +1,552 @@
+/*
+ * The pictures inside the package bento's tiles (./package.tsx), drawn at rest: the product's parts (the post's row
+ * and card, a profile, a conversation, a sample chart) and the objects round them (a desk calendar, an envelope, the
+ * clay price tag on its string). White belongs to the product parts only. The tiles are ./package.css; the motion is
+ * ./package-motion.css. Tokens come from the bento's first rule in ./package.css. No accent bar (a calendar's head is
+ * a 34px block, a placeholder shape 10px and rounded), no dots or grain.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The pictures: the product's parts ─────────────────────────────── */
+
+.emk .emk-pk-logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--pkg-shape);
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.emk [data-post] .emk-pk-logo,
+.emk .emk-pk-card .emk-pk-logo {
+    background: var(--pkg-logo);
+}
+
+.emk .emk-pk-bar {
+    display: block;
+    width: 78%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--pkg-shape);
+}
+
+.emk .emk-pk-bar[data-size='short'] {
+    width: 48%;
+}
+
+.emk .emk-pk-row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 9px;
+    border-radius: 12px;
+    background: var(--pkg-surface);
+    box-shadow: 0 6px 14px -10px rgba(26, 46, 53, 0.45);
+}
+
+.emk .emk-pk-row[data-post] {
+    background: var(--pkg-featured-row);
+    box-shadow: inset 0 0 0 1px var(--pkg-featured-line), 0 8px 16px -10px rgba(146, 64, 14, 0.4);
+}
+
+/* The post's title, drawn as a shape in the Featured row's own amber. */
+.emk [data-post] .emk-pk-bar {
+    width: 90%;
+    background: var(--pkg-featured-line);
+}
+
+.emk .emk-pk-featured {
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: var(--pkg-featured);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pkg-featured-ink);
+}
+
+.emk .emk-pk-featured[data-size='large'] {
+    padding: 4px 11px;
+    border-radius: 12px;
+    font-size: 13px;
+    box-shadow: 0 5px 10px -5px rgba(146, 64, 14, 0.5);
+}
+
+.emk .emk-pk-sample {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pkg-row);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--pkg-faint);
+}
+
+/* The run length: a desk calendar, its first page turning over to the last. */
+.emk .emk-pk-calendar {
+    position: relative;
+    display: block;
+    width: 150px;
+    height: 156px;
+    perspective: 700px;
+}
+
+.emk .emk-pk-cal-page {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 34px 1fr auto;
+    justify-items: center;
+    overflow: hidden;
+    padding-bottom: 12px;
+    border-radius: 18px;
+    background: var(--pkg-surface);
+    box-shadow: 0 20px 30px -18px rgba(15, 94, 89, 0.55), 0 2px 4px rgba(26, 46, 53, 0.06);
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
+}
+
+.emk .emk-pk-cal-head {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    background: var(--pkg-key-deep);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.emk .emk-pk-cal-day {
+    align-self: center;
+    font-family: var(--emp-font-heading);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--pkg-ink);
+}
+
+.emk .emk-pk-cal-foot {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--pkg-teal-text);
+}
+
+/* At rest the first page has turned over and the last day shows. */
+.emk .emk-pk-cal-page[data-page='first'] {
+    opacity: 0;
+    transform: rotateX(-160deg);
+}
+
+/* The Featured badge: the post's card with its mark. */
+.emk .emk-pk-card {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    width: min(100%, 230px);
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--pkg-surface);
+    box-shadow: 0 20px 30px -18px rgba(146, 64, 14, 0.5), 0 2px 4px rgba(26, 46, 53, 0.06);
+}
+
+.emk .emk-pk-card .emk-pk-sample {
+    position: absolute;
+    top: -10px;
+    right: 12px;
+}
+
+.emk .emk-pk-card-top {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.emk .emk-pk-card .emk-pk-logo {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+}
+
+.emk .emk-pk-card-words {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.emk .emk-pk-card-title {
+    font-family: var(--emp-font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--pkg-ink);
+}
+
+.emk .emk-pk-card-meta {
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--pkg-faint);
+}
+
+.emk .emk-pk-card-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.emk .emk-pk-stamp {
+    position: relative;
+    display: inline-grid;
+}
+
+.emk .emk-pk-ripple {
+    position: absolute;
+    inset: -6px;
+    border: 2px solid var(--pkg-featured-line);
+    border-radius: 16px;
+    opacity: 0;
+}
+
+.emk .emk-pk-chip {
+    padding: 3px 9px;
+    border: 1px solid rgba(26, 46, 53, 0.18);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pkg-soft);
+}
+
+/* First in the default order: three rows, the post on top. */
+.emk .emk-pk-order {
+    position: relative;
+    display: block;
+    width: min(100%, 230px);
+    height: 126px;
+}
+
+.emk .emk-pk-rank {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: block;
+}
+
+.emk .emk-pk-rank[data-rank='post'] {
+    top: 0;
+    z-index: 2;
+}
+
+.emk .emk-pk-rank[data-rank='a'] {
+    top: 44px;
+}
+
+.emk .emk-pk-rank[data-rank='b'] {
+    top: 88px;
+}
+
+.emk .emk-pk-row[data-tone='b'] .emk-pk-bar {
+    width: 52%;
+}
+
+/* Job alert emails: an envelope, open, the post risen out of it. */
+.emk .emk-pk-envelope {
+    position: relative;
+    display: block;
+    width: min(100%, 216px);
+    height: 132px;
+    margin-top: 30px;
+    perspective: 600px;
+}
+
+.emk .emk-pk-env-back,
+.emk .emk-pk-env-front,
+.emk .emk-pk-env-flap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 14px;
+}
+
+.emk .emk-pk-env-back {
+    top: 20px;
+    bottom: 0;
+    background: var(--pkg-cream-deep);
+}
+
+.emk .emk-pk-env-letter {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 30px;
+    z-index: 1;
+    display: block;
+    transform: translateY(-32px);
+}
+
+.emk .emk-pk-env-front {
+    top: 20px;
+    bottom: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, var(--pkg-cream) 0%, var(--pkg-cream-deep) 100%);
+    clip-path: polygon(0 34%, 50% 66%, 100% 34%, 100% 100%, 0 100%);
+    box-shadow: 0 18px 28px -18px rgba(90, 50, 20, 0.6);
+}
+
+/* The flap, folded open: it stands up behind the letter. */
+.emk .emk-pk-env-flap {
+    top: 20px;
+    height: 64px;
+    z-index: 0;
+    border-radius: 14px 14px 0 0;
+    background: var(--pkg-cream-edge);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: 50% 0;
+    transform: rotateX(180deg);
+}
+
+/* Profile unlocks: a profile, its lock open, its contact lines showing. */
+.emk .emk-pk-profile {
+    display: grid;
+    gap: 10px;
+    width: min(100%, 220px);
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--pkg-surface);
+    box-shadow: 0 20px 30px -18px rgba(91, 33, 182, 0.45), 0 2px 4px rgba(26, 46, 53, 0.06);
+}
+
+.emk .emk-pk-profile-top {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 26px;
+    align-items: center;
+    gap: 10px;
+}
+
+.emk .emk-pk-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--pkg-violet);
+}
+
+.emk .emk-pk-bars {
+    display: grid;
+    gap: 6px;
+}
+
+.emk .emk-pk-lock {
+    width: 26px;
+    height: 26px;
+    overflow: visible;
+}
+
+.emk .emk-pk-lock-body {
+    fill: var(--pkg-violet);
+}
+
+.emk .emk-pk-lock-shackle {
+    fill: none;
+    stroke: var(--pkg-violet);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+    transform: translateY(-2px) rotate(28deg);
+}
+
+.emk .emk-pk-contact {
+    display: grid;
+    gap: 6px;
+}
+
+.emk .emk-pk-contact-line {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--pkg-row);
+}
+
+.emk .emk-pk-contact-key {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pkg-soft);
+}
+
+/* Messages: a conversation. */
+.emk .emk-pk-chat {
+    display: grid;
+    gap: 8px;
+    width: min(100%, 220px);
+}
+
+.emk .emk-pk-bubble {
+    display: grid;
+    gap: 6px;
+    width: 72%;
+    padding: 11px 13px;
+    border-radius: 16px 16px 16px 4px;
+    background: var(--pkg-surface);
+    box-shadow: 0 10px 18px -12px rgba(157, 23, 77, 0.45);
+    transform-origin: 0 100%;
+}
+
+.emk .emk-pk-bubble[data-from='you'] {
+    justify-self: end;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--pkg-key-deep);
+    transform-origin: 100% 100%;
+}
+
+.emk .emk-pk-bubble[data-from='you'] .emk-pk-bar {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.emk .emk-pk-bubble .emk-pk-bar {
+    width: 92%;
+}
+
+.emk .emk-pk-bubble .emk-pk-bar[data-size='short'] {
+    width: 56%;
+}
+
+/* Live analytics: six weeks of a sample post's views, apply clicks and applications. */
+.emk .emk-pk-chart {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 330px);
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--pkg-surface);
+    box-shadow: 0 22px 32px -20px rgba(67, 56, 202, 0.45), 0 2px 4px rgba(26, 46, 53, 0.06);
+}
+
+.emk .emk-pk-chart-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.emk .emk-pk-chart-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--pkg-ink);
+}
+
+.emk .emk-pk-chart-top .emk-pk-sample {
+    margin-left: auto;
+}
+
+.emk .emk-pk-chart-bars {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px;
+    height: 96px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--pkg-line);
+}
+
+.emk .emk-pk-week {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 100%;
+}
+
+.emk .emk-pk-col {
+    flex: 1;
+    height: calc(var(--h) * 100%);
+    border-radius: 5px 5px 2px 2px;
+    background: var(--series);
+    transform-origin: 50% 100%;
+}
+
+.emk [data-series='0'] {
+    --series: var(--pkg-key);
+}
+
+.emk [data-series='1'] {
+    --series: var(--pkg-violet);
+}
+
+.emk [data-series='2'] {
+    --series: var(--pkg-apricot);
+}
+
+.emk .emk-pk-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.emk .emk-pk-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pkg-soft);
+}
+
+.emk .emk-pk-key::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--series);
+}
+
+/* The price: the clay tag hanging on its string. */
+.emk .emk-pk-tag {
+    display: block;
+    transform-origin: 50% 0;
+}
+
+.emk .emk-pk-tag-swing {
+    display: grid;
+    justify-items: center;
+    transform-origin: 50% 0;
+}
+
+.emk .emk-pk-tag-string {
+    display: block;
+    width: 2px; border-radius: 999px;
+    height: 56px;
+    border-radius: 2px;
+    background: var(--pkg-string);
+}
+
+.emk .emk-pk-tag-art {
+    display: block;
+    width: 112px;
+    height: 112px;
+    margin-top: -6px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 14px rgba(15, 94, 89, 0.3));
+}
+
+}

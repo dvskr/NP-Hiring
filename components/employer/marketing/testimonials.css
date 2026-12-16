@@ -1,0 +1,118 @@
+/*
+ * The featured employer testimonials (components/EmployerTestimonials.tsx), on /for-employers and /pricing
+ * (2026-12-14: they were white clay cards with a gradient quote tile and amber stars). Each testimonial is a quote
+ * sheet, the product's own paper, set a little askew in its room like a note pinned up: a large serif quote mark in
+ * the room's ink, the stars in teal, the words, the attribution. On /for-employers the sheets stand in a rose field of
+ * their own; on /pricing they stand in the sky room around them. Same scope and layer as the employer marketing
+ * sheets, whose tokens (marketing.css, the first rule) every colour here comes from.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+.emk .emk-quotes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 30px);
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 760px) {
+    .emk .emk-quotes[data-count='2'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 860px;
+    }
+
+    .emk .emk-quotes[data-count='3'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 1100px;
+    }
+}
+
+.emk .emk-quote-item {
+    --tilt: -0.8deg;
+    min-width: 0;
+}
+
+.emk .emk-quote-item:nth-child(even) {
+    --tilt: 0.8deg;
+}
+
+/* A sheet: paper, a soft shadow in the room's ink, the words centred under a serif quote mark. */
+.emk .emk-quote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    margin: 0;
+    padding: 26px clamp(20px, 2.4vw, 28px) 24px;
+    border-radius: 22px;
+    background: var(--emk-sheet);
+    box-shadow: var(--emk-sheet-shadow);
+    text-align: center;
+    transform: rotate(var(--tilt));
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.emk .emk-quote::before {
+    content: '\201C';
+    display: block;
+    height: 34px;
+    font-family: var(--emp-font-heading);
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 0.9;
+    color: var(--sk-ink, var(--emk-rose-ink));
+}
+
+.emk .emk-stars {
+    display: flex;
+    gap: 3px;
+    color: var(--emk-teal-ink);
+}
+
+.emk .emk-stars svg {
+    fill: none;
+    opacity: 0.35;
+}
+
+.emk .emk-stars svg[data-on] {
+    fill: currentColor;
+    opacity: 1;
+}
+
+.emk .emk-quote-text {
+    flex: 1;
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--emk-soft);
+    text-wrap: pretty;
+}
+
+.emk .emk-quote-by {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--emk-ink);
+}
+
+/* Under a pointer a sheet straightens and lifts; still for a reader who has asked for less motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .emk .emk-quote:hover {
+        transform: rotate(0deg) translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emk .emk-quote {
+        transition: none;
+    }
+}
+
+}

@@ -6,6 +6,16 @@ export const metadata = {
   description: `Create your employer account to start posting ${brand.niche.short} jobs`,
 }
 
-export default function EmployerSignUpPage() {
-  redirect('/signup?role=employer')
+export default async function EmployerSignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string; next?: string }>
+}) {
+  const params = await searchParams
+  const target = params.redirectTo ?? params.next
+  redirect(
+    target
+      ? `/signup?role=employer&redirectTo=${encodeURIComponent(target)}`
+      : '/signup?role=employer'
+  )
 }

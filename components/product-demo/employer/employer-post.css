@@ -1,0 +1,1438 @@
+/*
+ * The Post a Job place (ScreenPost.tsx), as the post form draws itself today
+ * (components/post-job/post-job*.css, checkout.css, checklist.css): the step
+ * bar's coins on one path, each step a white sheet under its tinted head
+ * (apricot, mint, lilac) with sections washed in the tone, the choice keys and
+ * tiles (chosen: a teal edge on teal tint with a check), the tray (in the demo at the top, beside the step bar);
+ * checkout on the mint band with the post's facts on their own sheet and the
+ * white ticket with its stub; and the live post's card and its numbered steps.
+ * Classes start edp-. The screen's fixed height and the fade at its foot are
+ * the demo's (employer-demo.css .ed-post, .ed-post-body, .ed-foot).
+ */
+
+@layer components {
+    .pdx-emp .edp {
+        --tone-tint: #ffebd3;
+        --tone-wash: #fff6ea;
+        --tone-line: #ffd29e;
+        --tone-ink: #8a4b0b;
+    }
+
+    .pdx-emp .edp-sheet[data-tone='mint'] { --tone-tint: #d8f7ea; --tone-wash: #effcf6; --tone-line: #a6ead0; --tone-ink: #0b6b4a; }
+    .pdx-emp .edp-sheet[data-tone='lilac'] { --tone-tint: #f1e6fb; --tone-wash: #f9f3fd; --tone-line: #e2c8f5; --tone-ink: #6b3c8f; }
+    .pdx-emp .edp-sheet[data-tone='apricot'] { --tone-tint: #ffebd3; --tone-wash: #fff6ea; --tone-line: #ffd29e; --tone-ink: #8a4b0b; }
+
+    /* ── The saved status and the step bar ── */
+
+    .pdx-emp .edp-top {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px var(--edk-pad) 6px;
+    }
+
+    .pdx-emp .edp-saved {
+        align-self: flex-end;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #586779;
+    }
+
+    .pdx-emp .edp-steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pdx-emp .edp-step {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* The path between two coins, level with their centres: filled teal once the step before it is done. */
+    .pdx-emp .edp-step + .edp-step::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        right: calc(50% + 24px);
+        left: calc(-50% + 24px);
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(45, 55, 72, 0.1);
+    }
+
+    .pdx-emp .edp-step:is([data-state='done'], [data-state='now']) + .edp-step:is([data-state='done'], [data-state='now'])::before,
+    .pdx-emp .edp-step[data-state='done'] + .edp-step::before {
+        background: #b8185f;
+    }
+
+    .pdx-emp .edp-coin {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        margin-top: 5px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: inset 0 0 0 2px rgba(45, 55, 72, 0.2);
+        font-size: 14px;
+        font-weight: 700;
+        color: #586779;
+    }
+
+    .pdx-emp .edp-step[data-state='done'] .edp-coin {
+        background: #fdf2f6;
+        box-shadow: inset 0 0 0 2px #b8185f;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edp-step[data-state='now'] .edp-coin {
+        width: 44px;
+        height: 44px;
+        margin-top: 0;
+        background: #b8185f;
+        box-shadow: 0 0 0 5px #fdf2f6;
+        font-size: 16px;
+        color: #ffffff;
+    }
+
+    .pdx-emp .edp-step-name {
+        font-size: 12.5px;
+        color: #586779;
+        text-align: center;
+    }
+
+    .pdx-emp .edp-step[data-state='done'] .edp-step-name {
+        color: #4a5568;
+    }
+
+    .pdx-emp .edp-step[data-state='now'] .edp-step-name {
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    /* A phone: the names give way, the line above says where the reader is. */
+    @container pdxw (max-width: 559.98px) {
+        .pdx-emp .edp-step-name {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .pdx-emp .edp-step + .edp-step::before {
+            top: 19px;
+        }
+    }
+
+    /* ── The step's sheet under its tinted head ── */
+
+    .pdx-emp .ed-post .ed-post-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pdx-emp .edp-sheet {
+        margin: 4px var(--edk-pad) 14px;
+        border: 1px solid rgba(45, 55, 72, 0.06);
+        border-radius: 24px;
+        background: #ffffff;
+        box-shadow: 0 24px 48px -28px rgba(45, 55, 72, 0.3);
+        overflow: hidden;
+    }
+
+    .pdx-emp .edp-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 12px 20px 12px;
+        background: var(--tone-tint);
+        text-align: center;
+    }
+
+    .pdx-emp .edp-head-art img {
+        display: block;
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 10px rgba(45, 55, 72, 0.16));
+    }
+
+    .pdx-emp .edp-title {
+        margin: 0;
+        font-family: var(--pdx-font-head);
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-lede {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-note {
+        margin: 6px 0 0;
+        padding: 3px 12px;
+        border: 1px solid var(--tone-line);
+        border-radius: 14px;
+        background: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 18px 18px;
+    }
+
+    .pdx-emp .edp-cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+    }
+
+    @container pdxw (min-width: 880px) {
+        .pdx-emp .edp-cols {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @container pdxw (min-width: 420px) {
+        .pdx-emp .edp-cols-even {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .pdx-emp .edp-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    /* A section: a panel washed in the step's tone, with a line of the tone. */
+    .pdx-emp .edp-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        padding: 14px 16px;
+        border: 1px solid var(--tone-line);
+        border-radius: 18px;
+        background: var(--tone-wash);
+    }
+
+    .pdx-emp .edp-section-title {
+        margin: 0;
+        font-family: var(--pdx-font-head);
+        font-size: 17px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-section-line {
+        margin: -8px 0 0;
+        font-size: 13px;
+        text-align: center;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-optional {
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edp-label {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-hint {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-centre {
+        text-align: center;
+    }
+
+    .pdx-emp .edp-input {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid rgba(45, 55, 72, 0.6);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: inset 0 2px 4px rgba(45, 55, 72, 0.06);
+        font-size: 14px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-select {
+        justify-content: space-between;
+    }
+
+    .pdx-emp .edp-money::before {
+        content: '$';
+        color: var(--edk-ink-soft);
+    }
+
+    /* ── Choices: tiles, keys and chips ── */
+
+    .pdx-emp .edp-tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .pdx-emp .edp-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 6px 10px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 4px 10px -4px rgba(45, 55, 72, 0.2), 0 1px 2px rgba(45, 55, 72, 0.08);
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edp-tile img {
+        display: block;
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+    }
+
+    .pdx-emp :is(.edp-tile, .edp-choice, .edp-option)[aria-pressed='true'] {
+        border-color: #b8185f;
+        background: #fdf2f6;
+        color: #8e1148;
+        box-shadow: 0 4px 10px -4px rgba(184, 24, 95, 0.35);
+    }
+
+    .pdx-emp .edp-keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .pdx-emp .edp-keys-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pdx-emp .edp-keys-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pdx-emp .edp-choice {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 6px 12px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 4px 10px -4px rgba(45, 55, 72, 0.2), 0 1px 2px rgba(45, 55, 72, 0.08);
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edp-choice[data-glyph] {
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 4px;
+    }
+
+    .pdx-emp .edp-choice-coin {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--tone-tint);
+        color: var(--tone-ink);
+    }
+
+    .pdx-emp .edp-choice[aria-pressed='true'] .edp-choice-coin {
+        background: #b8185f;
+        color: #ffffff;
+    }
+
+    .pdx-emp .edp-none {
+        width: 100%;
+    }
+
+    .pdx-emp .edp-none[aria-pressed='true'] {
+        border-color: #f3c49b;
+        background: #fff0e2;
+        color: #8a3a0c;
+        box-shadow: none;
+    }
+
+    .pdx-emp .edp-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .edp-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #b8185f;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .pdx-emp .edp-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 30px;
+        padding: 0 10px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 999px;
+        background: #ffffff;
+        box-shadow: 0 3px 8px -4px rgba(45, 55, 72, 0.2), 0 1px 2px rgba(45, 55, 72, 0.08);
+        font-family: var(--pdx-font-ui);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edp-add svg {
+        color: #b8185f;
+    }
+
+    .pdx-emp .edp-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-box {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid rgba(45, 55, 72, 0.6);
+        border-radius: 5px;
+        background: #ffffff;
+    }
+
+    .pdx-emp .edp-logo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pdx-emp .edp-logo-tile img {
+        display: block;
+        width: 40px;
+        height: 40px;
+        padding: 3px;
+        border: 1px dashed rgba(45, 55, 72, 0.3);
+        border-radius: 10px;
+        background: #ffffff;
+        object-fit: contain;
+    }
+
+    /* How candidates apply: two tiles, a radio that fills teal. */
+    .pdx-emp .edp-options {
+        display: grid;
+        gap: 8px;
+    }
+
+    .pdx-emp .edp-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 16px;
+        background: #ffffff;
+        font-family: var(--pdx-font-ui);
+        font-size: 12.5px;
+        line-height: 1.45;
+        text-align: left;
+        color: var(--edk-ink-soft);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edp-option b {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 2px;
+        font-size: 14px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-radio {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        border: 2px solid rgba(45, 55, 72, 0.4);
+        border-radius: 50%;
+        background: #ffffff;
+    }
+
+    .pdx-emp .edp-option[aria-pressed='true'] .edp-radio {
+        border-color: #b8185f;
+        background: radial-gradient(circle, #b8185f 0 45%, #ffffff 50%);
+    }
+
+    /* Screening questions: cream panels, two switches, the consequence on apricot (the form draws it amber; the demo keeps no yellow tints). */
+    .pdx-emp .edp-screen-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .pdx-emp .edp-count {
+        padding: 2px 9px;
+        border: 1px solid var(--tone-line);
+        border-radius: 999px;
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-questions {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pdx-emp .edp-question {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 10px 12px;
+        border: 1px solid rgba(45, 55, 72, 0.12);
+        border-radius: 14px;
+        background: #fbf7f1;
+    }
+
+    .pdx-emp .edp-question-text {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-question-type {
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-switches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+    }
+
+    .pdx-emp .edp-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edp-switch-track {
+        position: relative;
+        display: inline-block;
+        flex: none;
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: rgba(45, 55, 72, 0.25);
+        transition: background-color 200ms ease;
+    }
+
+    .pdx-emp .edp-switch-track > span {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        transition: transform 220ms var(--edk-spring);
+    }
+
+    .pdx-emp .edp-switch[data-on] .edp-switch-track {
+        background: #b8185f;
+    }
+
+    .pdx-emp .edp-switch[data-on] .edp-switch-track > span {
+        transform: translateX(14px);
+    }
+
+    .pdx-emp .edp-decline {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        animation: edk-rise 300ms var(--edk-ease) both;
+    }
+
+    .pdx-emp .edp-decline-answer {
+        font-size: 12.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-consequence {
+        padding: 8px 10px;
+        border: 1px solid #f3c49b;
+        border-radius: 12px;
+        background: #fff0e2;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #7a4310;
+    }
+
+    /* ── Step 3: the description ── */
+
+    .pdx-emp .edp-desc {
+        padding: 0 0 14px;
+        border: 1px solid var(--tone-line);
+        border-radius: 18px;
+        background: #ffffff;
+        overflow: hidden;
+    }
+
+    .pdx-emp .edp-desc > :not(.edp-subhead) {
+        margin-inline: 14px;
+    }
+
+    .pdx-emp .edp-subhead {
+        padding: 10px 14px;
+        background: var(--tone-tint);
+        text-align: center;
+    }
+
+    .pdx-emp .edp-subhead-title {
+        margin: 0;
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-subhead-line {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-starters {
+        display: grid;
+        gap: 8px;
+    }
+
+    .pdx-emp .edp-starter {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid rgba(45, 55, 72, 0.12);
+        border-radius: 16px;
+        background: #fbf7f1;
+    }
+
+    .pdx-emp .edp-starter-coin {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #b8185f;
+        box-shadow: 0 6px 12px -10px rgba(45, 55, 72, 0.6);
+    }
+
+    .pdx-emp .edp-starter-words {
+        display: flex;
+        flex-direction: column;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-starter-words b {
+        font-size: 13.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .edp-editor {
+        border: 1px solid rgba(45, 55, 72, 0.6);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .pdx-emp .edp-editor-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 12px;
+        border-bottom: 1px solid var(--edk-line);
+        background: #fbf7f1;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-editor-body {
+        padding: 8px 12px 10px;
+        animation: edk-fade 400ms ease both;
+    }
+
+    .pdx-emp .edp-doc {
+        margin: 0 0 4px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-doc[data-kind='h2'] {
+        margin-top: 6px;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .pdx-emp .edp-doc[data-kind='h3'] {
+        font-size: 13.5px;
+        font-weight: 700;
+    }
+
+    .pdx-emp .edp-doc[data-kind='li'] {
+        padding-left: 14px;
+    }
+
+    .pdx-emp .edp-doc[data-kind='li']::before {
+        content: '';
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        margin: 0 8px 2px -12px;
+        border-radius: 50%;
+        background: var(--edk-ink-soft);
+    }
+
+    /* ── The tray at the foot ── */
+
+    .pdx-emp .edp-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 var(--edk-pad) 12px;
+        padding: 8px;
+        border: 1px solid var(--edk-line);
+        border-radius: 18px;
+        background: #ffffff;
+    }
+
+    .pdx-emp .edp-foot-left {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .edp-continue {
+        min-width: 150px;
+    }
+
+    /* The tray stands at the top (ScreenPost.tsx says why): under the step bar on a narrow window... */
+    .pdx-emp .edp-top > .edp-foot {
+        margin: 6px 0 0;
+    }
+
+    /* ...and either side of it where the rail is full: Back and Clear draft to its left, Continue to its right. */
+    @container pdxw (min-width: 1040px) {
+        .pdx-emp .edp-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 620px) minmax(0, 1fr);
+            align-items: center;
+            column-gap: 12px;
+        }
+
+        .pdx-emp .edp-top > .edp-saved {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+        }
+
+        .pdx-emp .edp-top > .edp-steps {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .pdx-emp .edp-top > .edp-foot {
+            display: contents;
+        }
+
+        .pdx-emp .edp-top .edp-foot-left {
+            grid-column: 1;
+            grid-row: 2;
+            flex-wrap: nowrap;
+            justify-self: start;
+        }
+
+        .pdx-emp .edp-top .edp-continue {
+            grid-column: 3;
+            grid-row: 2;
+            justify-self: end;
+        }
+    }
+
+    /* ── Checkout: the post's facts beside the ticket ── */
+
+    .pdx-emp .edp-band .edp-steps {
+        margin-top: 12px;
+    }
+
+    .pdx-emp .edp-order {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin: -18px var(--edk-pad) 18px;
+        padding: 18px;
+        border: 1px solid #f1b3cb;
+        border-radius: 24px;
+        background: #ecfaf6;
+        box-shadow: 0 34px 60px -44px rgba(15, 95, 88, 0.55);
+    }
+
+    @container pdxw (min-width: 880px) {
+        .pdx-emp .edp-order {
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+            gap: 0;
+        }
+
+        .pdx-emp .edp-yourpost {
+            padding-right: 20px;
+            border-right: 1px solid #b6e3da;
+        }
+
+        .pdx-emp .edp-pay {
+            padding-left: 20px;
+        }
+    }
+
+    .pdx-emp .edp-eyebrow {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edp-yourpost {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .pdx-emp .edp-order-title {
+        margin: 2px 0 0;
+        font-family: var(--pdx-font-head);
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-order-company {
+        margin: 2px 0 8px;
+        font-size: 13.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+        border-top: 1px solid #f1b3cb;
+        text-align: left;
+    }
+
+    .pdx-emp .edp-facts > div {
+        padding: 8px 10px;
+        border-bottom: 1px solid #f1b3cb;
+    }
+
+    .pdx-emp .edp-facts > div:nth-child(odd) {
+        border-right: 1px solid #f1b3cb;
+    }
+
+    .pdx-emp .edp-facts dt {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edp-facts dd {
+        margin: 2px 0 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-apply-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+        padding: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-includes {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 40px;
+        padding: 0 10px;
+        border: 0;
+        border-top: 1px solid #f1b3cb;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    .pdx-emp .edp-pay {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        text-align: center;
+    }
+
+    /* The ticket: white, a teal edge, the stub on a mint tint past a hairline. */
+    .pdx-emp .edp-ticket {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        overflow: hidden;
+        border: 1.5px solid #f1b3cb;
+        border-radius: 20px;
+        background: #ffffff;
+        text-align: left;
+    }
+
+    .pdx-emp .edp-ticket-body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 14px;
+    }
+
+    .pdx-emp .edp-ticket-eyebrow {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edp-ticket-price {
+        font-size: 44px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-ticket-price small {
+        font-size: 0.45em;
+        vertical-align: top;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edp-ticket-was {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-ticket-stub {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 96px;
+        padding: 8px 10px;
+        border-left: 1px solid #b6e3da;
+        background: #fbe3ec;
+        text-align: center;
+    }
+
+    .pdx-emp .edp-stub-art img {
+        display: block;
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+    }
+
+    .pdx-emp .edp-stub-word {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-stub-days {
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-stub-unit {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-price-line {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-paykey {
+        min-height: 46px;
+        border-radius: 999px;
+        font-size: 15px;
+        box-shadow: 0 6px 14px -6px rgba(126, 15, 64, 0.55);
+    }
+
+    .pdx-emp .edp-terms {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-terms-link {
+        color: #8e1148;
+        text-decoration: underline;
+    }
+
+    .pdx-emp .edp-pay > .edk-key[data-variant='ghost'] {
+        align-self: center;
+    }
+
+    /* ── Live: the post as candidates see it, on the band ── */
+
+    .pdx-emp .edp-live-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+    }
+
+    .pdx-emp .edp-preview-label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #9c134f;
+    }
+
+    .pdx-emp .edp-jobcard {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: min(100%, 560px);
+        padding: 14px 16px;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 30px 46px -26px rgba(2, 18, 16, 0.75);
+        text-align: left;
+        transform: rotate(-0.6deg);
+        animation: edk-rise 460ms var(--edk-ease) both;
+    }
+
+    .pdx-emp .edp-jobcard-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pdx-emp .edp-initial {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #b7e4d8;
+        border-radius: 12px;
+        background: #fdf0f5;
+        font-weight: 800;
+        color: #0b5d51;
+    }
+
+    .pdx-emp .edp-jobcard-words {
+        display: flex;
+        flex-direction: column;
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-jobcard-words b {
+        font-family: var(--pdx-font-head);
+        font-size: 17px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-jobcard-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .edp-jobcard-chips > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: #f3ede6;
+        font-size: 12px;
+        font-weight: 600;
+        color: #4a5568;
+    }
+
+    .pdx-emp .edp-jobcard-chips > .edp-featured {
+        background: #fff0dc;
+        color: #7a4310;
+    }
+
+    .pdx-emp .edp-jobcard-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--edk-line);
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-jobcard-foot .edk-key {
+        margin-left: auto;
+    }
+
+    /* ── Live: the numbered steps ── */
+
+    .pdx-emp .edp-route {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 16px 16px 14px;
+        text-align: center;
+    }
+
+    /* The checklist's steps ring (the desk ring part at its steps size). */
+    .pdx-emp .edp-ring {
+        display: inline-flex;
+    }
+
+    .pdx-emp .edp-stops {
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        text-align: left;
+    }
+
+    .pdx-emp .edp-stop {
+        display: grid;
+        grid-template-columns: 34px 60px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 10px 14px 10px 0;
+        border: 1px solid transparent;
+        border-radius: 20px;
+    }
+
+    .pdx-emp .edp-stop[data-lead] {
+        border-color: #f3d5b5;
+        background: linear-gradient(180deg, #fffaf4, #fff5ea);
+    }
+
+    .pdx-emp .edp-stop-num {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        margin-left: 8px;
+        border: 2px solid #d9cfc2;
+        border-radius: 50%;
+        background: #ffffff;
+        font-family: var(--pdx-font-head);
+        font-size: 15px;
+        font-weight: 700;
+        color: #5b5146;
+    }
+
+    .pdx-emp .edp-stop[data-lead] .edp-stop-num {
+        border-color: #e59a5c;
+        background: linear-gradient(#ffe1c2, #f6b47c);
+        color: #3f1f05;
+    }
+
+    .pdx-emp .edp-stop-coin img {
+        display: block;
+        width: 60px;
+        height: 60px;
+        padding: 6px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffffff, #f6f1ea 66%, #ebe3d8);
+        box-shadow: 0 12px 18px -12px rgba(45, 55, 72, 0.5);
+        object-fit: contain;
+    }
+
+    .pdx-emp .edp-stop-words {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edp-stop-words b {
+        font-family: var(--pdx-font-head);
+        font-size: 16.5px;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edp-gain {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #6b3a10;
+    }
+
+    .pdx-emp .edp-stop-keys {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    .pdx-emp :is(.edp-tile, .edp-choice, .edp-add, .edp-option, .edp-switch, .edp-includes):focus-visible {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: 2px;
+    }
+
+    /* A narrower window: the steps' keys go under their words, the picture stands smaller. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edp-stop {
+            grid-template-columns: 34px 48px minmax(0, 1fr);
+        }
+
+        .pdx-emp .edp-stop-coin img {
+            width: 48px;
+            height: 48px;
+        }
+
+        .pdx-emp .edp-stop-keys {
+            grid-column: 2 / -1;
+            justify-content: flex-start;
+        }
+
+        .pdx-emp :is(.edp-tile, .edp-choice, .edp-add, .edp-option, .edp-switch, .edp-includes) {
+            min-height: 44px;
+        }
+
+        .pdx-emp .edp-keys-4 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .pdx-emp .edp-starter {
+            grid-template-columns: 40px minmax(0, 1fr);
+        }
+
+        .pdx-emp .edp-starter > .edk-key {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @container pdxw (max-width: 419.98px) {
+        .pdx-emp .edp-keys-3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .pdx-emp .edp-tiles {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pdx-emp .edp-tile {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .pdx-emp .edp-facts {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pdx-emp .edp-facts > div:nth-child(odd) {
+            border-right: 0;
+        }
+
+        .pdx-emp .edp-ticket {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pdx-emp .edp-ticket-stub {
+            flex-direction: row;
+            gap: 8px;
+            border-top: 1px solid #b6e3da;
+            border-left: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pdx-emp :is(.edp-decline, .edp-jobcard, .edp-editor-body) {
+            animation: none;
+        }
+
+        .pdx-emp .edp-switch-track > span {
+            transition: none;
+        }
+    }
+
+    /* A group of fields that lays out as its fields do. */
+    .pdx-emp .edp-group {
+        display: contents;
+    }
+
+    /* A phone's own view of each step: the fields the tour fills and presses; the company, benefits, dates, the
+       schedule's quick chips and the setting and patients stay with the wide window. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edp-wide {
+            display: none;
+        }
+    }
+
+    /* The phone's step: the head's note, the apply choices' long lines, the question types, the suggested questions,
+       the editor past its opening and the route's line stay with the wide window. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp :is(.edp-note, .edp-option-detail, .edp-question-type, .edp-suggest, .edp-centre),
+        .pdx-emp .edp-doc:nth-child(n + 5),
+        .pdx-emp .edp-route > .edk-sheet-lede {
+            display: none;
+        }
+    }
+
+    /* The narrowest phones: the step's line, the saved status, the one-figure check and the first suggested question
+       (the tour declines on the second) stay with the wider windows, so a step keeps to about two phone screens. */
+    @container pdxw (max-width: 399.98px) {
+        .pdx-emp :is(.edp-head .edp-lede, .edp-saved, .edp-check),
+        .pdx-emp .edp-question:first-child {
+            display: none;
+        }
+    }
+}

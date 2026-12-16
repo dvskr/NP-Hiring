@@ -1,0 +1,256 @@
+/*
+ * The post-a-job flow's screening questions (visual pass V2, 2026-12-12): the
+ * builder on the pay step (components/ScreeningQuestionsBuilder.tsx), shared
+ * with the edit form. Fifth sheet of components/post-job/post-job.css: read the
+ * note at its top for the scope, the tokens, the keycap edges and the cascade.
+ * Loaded by form-styles.ts.
+ *
+ * In the post form the questions are the second half of the applying section:
+ * a hairline across the card, their centered heading with the count beside it,
+ * each question on the paper tint with its two switches as small keys.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Screening questions ───────────────────────────────────────────── */
+
+.emp .pj-screening {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--emp-radius-tile);
+}
+
+.emp .pj-screening:focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: 6px !important;
+    box-shadow: none !important;
+}
+
+.emp .pj-screening-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: 6px;
+}
+
+.emp .pj-screening > .pj-hint {
+    margin-top: 0;
+    margin-bottom: var(--space-3);
+}
+
+.emp .pj-screening > .pj-questions {
+    margin-bottom: var(--space-3);
+}
+
+/* In the post form the questions are the second half of the applying
+   section: a hairline across the card, then their own centered heading, the
+   count beside it as a small pill, and the line under it. */
+.emp .pj-form .pj-group > .pj-screening {
+    padding-top: 28px;
+    border-top: 1px solid var(--emp-line);
+    border-radius: 0;
+}
+
+.emp .pj-form .pj-screening-head {
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) 10px;
+    margin-bottom: var(--space-1);
+    text-align: center;
+}
+
+.emp .pj-form .pj-screening-head > .ek-title {
+    font-family: var(--emp-font-heading);
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.emp .pj-form .pj-screening-head > .pj-counter {
+    padding: 1px 10px;
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-neutral-tint);
+    font-weight: 600;
+    color: var(--emp-ink-soft);
+}
+
+.emp .pj-form .pj-screening > .pj-hint {
+    max-width: 46ch;
+    margin: 0 auto 20px;
+    font-size: 15px;
+    color: var(--emp-ink-soft);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.emp .pj-add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.emp .pj-form .pj-add {
+    gap: var(--space-5);
+}
+
+/* Its words start at the card's edge, and stay there when they take two lines. */
+.emp .pj-suggest-toggle {
+    justify-content: flex-start;
+    margin-left: calc(-1 * var(--space-3));
+    text-align: left;
+}
+
+.emp .pj-suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .pj-suggestions[hidden] {
+    display: none;
+}
+
+.emp .pj-questions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .pj-question {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.emp .pj-question-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+/* What a decline does, close under the answer that causes it: the question's own gap is enough. */
+.emp .pj-question > .pj-tip {
+    margin-top: 0;
+}
+
+.emp .pj-question-head > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* A question in the post form: the paper tint, a full hairline, its two switches as small keys. */
+.emp .pj-form .pj-question {
+    padding: var(--space-4);
+    border-color: var(--emp-line);
+    border-radius: 18px;
+    background: var(--emp-ground);
+}
+
+.emp .pj-form .pj-question .ek-chip {
+    border-color: var(--pj-key-line);
+    background: var(--emp-card);
+    color: var(--emp-ink);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-form .pj-question .ek-chip[aria-pressed='true'] {
+    border-color: var(--emp-control-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+/* A suggested question: the whole row adds it. */
+.emp .pj-suggest {
+    --ek-shadow: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-tile);
+    background: var(--emp-card);
+    font-family: var(--emp-font-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    color: var(--emp-ink);
+    cursor: pointer;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease);
+}
+
+.emp .pj-suggest > svg {
+    flex: none;
+    color: var(--emp-teal-text);
+}
+
+.emp .pj-suggest-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.emp .pj-suggest-kind {
+    flex: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--emp-ink-faint);
+}
+
+@media (hover: hover) {
+    .emp .pj-suggest:hover {
+        border-color: var(--emp-control-line);
+        background: var(--emp-teal-tint);
+    }
+}
+
+.emp .pj-suggest:focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: 3px !important;
+    box-shadow: none !important;
+}
+
+/* The row that adds a question of the employer's own: the question, its
+   answer type, the button. On a phone the question takes a line
+   (phone-layout.css: .question-add). */
+.emp .pj-add-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-2);
+}
+
+.emp .pj-add-row > .ek-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
+.emp .pj-add-row > .ek-select {
+    flex: none;
+}
+
+.emp .pj-add-row > .ek-btn {
+    flex: none;
+    white-space: nowrap;
+}
+
+} /* @layer components */

@@ -1,0 +1,272 @@
+/*
+ * The employer demo's own frame parts (EmployerDemo.tsx), set under .pdx-emp,
+ * the theme class on the shared frame (frame.css): the rail's tiles and its
+ * foot, the top bar with the practice and its two rings, every screen's root
+ * (.ed-s), and the one height the screen keeps while the tour plays. The
+ * screens themselves stand on the employer desk (desk.tsx,
+ * employer-desk.css, 2026-12-15), each with its own sheet: employer-post.css,
+ * employer-applicants.css, employer-talent.css, employer-messages.css,
+ * employer-analytics.css, employer-dashboard.css, employer-settings.css.
+ *
+ * Owner rules: containers carry no ledge or stripe (every shadow is blurred,
+ * and a border on one side only is a 1px divider), no dots or grain in
+ * cards, small text holds 4.5:1. Nothing inside the window scrolls: long
+ * text wraps.
+ */
+
+@layer components {
+    .pdx-emp {
+        --ed-ink: #3a1626;
+        --ed-soft: #4a5560;
+        --ed-faint: #5f6b73;
+        --ed-line: rgba(0, 0, 0, 0.07);
+        --ed-teal: #b8185f;
+        --ed-teal-ink: #b8185f;
+        --ed-teal-tint: #fbe3ec;
+    }
+
+    /* ── Rail: a tinted tile per place, and what every post includes ── */
+
+    .pdx-emp .ed-rail-ico {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        background: var(--ed-teal-tint);
+        color: var(--ed-teal-ink);
+        box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.6), 2px 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* The clay tones the employer screens use for people and objects (desk.css), never a yellow. */
+    .pdx-emp [data-tone='lilac'].ed-rail-ico { background: #f2ebfc; color: #4a2b7a; }
+    .pdx-emp [data-tone='mint'].ed-rail-ico { background: #e8f7ed; color: #1d5a34; }
+    .pdx-emp [data-tone='apricot'].ed-rail-ico { background: #fff0e2; color: #7a3c0b; }
+    .pdx-emp [data-tone='sky'].ed-rail-ico { background: #e9f2fb; color: #1c4a6c; }
+    .pdx-emp [data-tone='sea'].ed-rail-ico { background: #fce8f0; color: #7e0f40; }
+    .pdx-emp [data-tone='rose'].ed-rail-ico { background: #ffede8; color: #7d2a1b; }
+
+    .pdx-emp .ed-rail-foot {
+        padding: 12px 12px 13px;
+        border-radius: 14px;
+        background: var(--pdx-panel);
+        font-family: var(--pdx-font-ui);
+    }
+
+    .pdx-emp .ed-rail-foot-title {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ed-faint);
+    }
+
+    .pdx-emp .ed-rail-foot-sub {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ed-faint);
+    }
+
+    .pdx-emp .ed-rail-foot li {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        padding: 2px 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ed-ink);
+    }
+
+    .pdx-emp .ed-rail-foot li svg {
+        flex: none;
+        color: var(--ed-teal);
+    }
+
+    /* ── Top bar: the practice, and the post's unlocks and InMails ── */
+
+    .pdx-emp .ed-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        font-family: var(--pdx-font-ui);
+    }
+
+    .pdx-emp .ed-top-who {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .pdx-emp .ed-top-text {
+        display: grid;
+        min-width: 0;
+        line-height: 1.2;
+    }
+
+    .pdx-emp .ed-top-text b {
+        font-family: var(--pdx-font-head);
+        font-size: 14.5px;
+        color: var(--ed-ink);
+    }
+
+    .pdx-emp .ed-top-text small {
+        overflow: hidden;
+        font-size: 12px;
+        color: var(--ed-faint);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .pdx-emp .ed-top-avatar {
+        display: inline-grid;
+        flex: none;
+    }
+
+    .pdx-emp .ed-top-meters {
+        display: flex;
+        flex: 1;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .pdx-emp .ed-top-meters > .edk-gauge {
+        flex: 1 1 0;
+        gap: 8px;
+    }
+
+    /*
+     * The screens show sample figures (views, clicks, match scores), so the window keeps its "Sample practice" mark on
+     * a phone too: the frame drops it under 720px for room (frame.css), and here the address pill gives up that room
+     * instead (design review of 2026-12-13). Two classes, so it holds whatever order the sheets load in.
+     */
+    @container pdxw (max-width: 719.98px) {
+        .pdx.pdx-emp .pdx-sample {
+            display: inline;
+            flex: none;
+        }
+    }
+
+    /* On the narrowest phones the address takes the chrome's first line whole and the two marks share the next, so the
+       address never shrinks to its lock. */
+    @container pdxw (max-width: 359.98px) {
+        .pdx.pdx-emp .pdx-chrome {
+            flex-wrap: wrap;
+            row-gap: 6px;
+        }
+
+        .pdx.pdx-emp .pdx-url {
+            flex: 1 1 100%;
+            margin-right: 0;
+        }
+
+        .pdx.pdx-emp .pdx-sample {
+            margin-right: auto;
+        }
+    }
+
+    @container pdxw (min-width: 720px) {
+        .pdx-emp .ed-top-who {
+            display: flex;
+        }
+
+        .pdx-emp .ed-top-meters {
+            flex: 0 1 auto;
+            justify-content: flex-end;
+            gap: 22px;
+        }
+
+        .pdx-emp .ed-top-meters > .edk-gauge {
+            flex: none;
+        }
+    }
+
+
+    /* ── Every screen's root: the desk's parts lay out what is in it ── */
+
+    .pdx-emp .ed-s {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--ed-ink);
+    }
+
+    /*
+     * One fixed screen where the tour plays by itself, as the job seeker demo
+     * has (seeker.css). The frame makes its window as tall as the open screen,
+     * and the places differed by hundreds of pixels (702 to 1364px at 1440),
+     * so the page under the demo jumped at every place and every step. From a
+     * window of 720px (the rail layout, which every viewport of 900px and more
+     * gets) the screen has one height for each rail, and the open place fills
+     * it and never outgrows it: what runs on past the screen is clipped under
+     * a fade at its foot (a gradient over the content and under a dialog's
+     * layer, so a dialog never fades). Post a job keeps Back and Continue at
+     * the screen's top, beside its step bar, and lets its step run on under the fade. Every
+     * control the tour presses sits above the fade (window heights and target
+     * positions measured with the demo harness at 1440 and 1024). Narrower
+     * than that the tour waits for a tap and each place is as tall as it
+     * needs to be.
+     */
+    @container pdxw (min-width: 720px) {
+        .pdx.pdx-emp .pdx-screen-inner {
+            --pdx-screen-min: 760px;
+            height: var(--pdx-screen-min);
+        }
+
+        .pdx.pdx-emp .pdx-panel {
+            flex: 1 1 0;
+            min-height: 0;
+        }
+
+        /* hidden, not clip: a control under the fade still takes keyboard
+           focus, and only a box that can scroll brings it into view. */
+        .pdx.pdx-emp .ed-s {
+            position: relative;
+            flex: 1 1 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .pdx.pdx-emp .ed-s:not(.ed-post)::after,
+        .pdx.pdx-emp .ed-post .ed-post-body::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+            height: 56px;
+            background: linear-gradient(to bottom, rgba(245, 240, 235, 0), var(--pdx-canvas));
+            pointer-events: none;
+        }
+
+        .pdx.pdx-emp .ed-post .ed-post-body {
+            position: relative;
+            flex: 1 1 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .pdx.pdx-emp .ed-post .ed-foot {
+            flex: none;
+        }
+    }
+
+    /* A little taller where the rail is icons and the screen is narrower, so the same parts still fit. */
+    @container pdxw (min-width: 720px) and (max-width: 1039.98px) {
+        .pdx.pdx-emp .pdx-screen-inner {
+            --pdx-screen-min: 830px;
+        }
+    }
+}

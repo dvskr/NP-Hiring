@@ -1,0 +1,500 @@
+/*
+ * The Messages place (ScreenMessages.tsx), as components/messages/messages.css
+ * draws an employer's inbox: the compact band, the white sheet lying over its
+ * foot, the conversations down the left (the chosen one on mint with a teal
+ * edge, an unread one on a breath of mint), the open conversation on warm
+ * paper (its head tinted by the person, the subject in a pill, theirs white
+ * and yours teal, the reply box a pill). Classes start edm-.
+ */
+
+@layer components {
+    .pdx-emp .edm-band {
+        padding-bottom: 54px;
+    }
+
+    .pdx-emp .edm-band .edk-head-art {
+        width: 52px;
+        height: 52px;
+    }
+
+    .pdx-emp .edm-desk {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        margin: -42px var(--edk-pad) 20px;
+        border: 1px solid var(--edk-line);
+        border-radius: 22px;
+        background: #ffffff;
+        box-shadow: var(--edk-sheet-shadow);
+        overflow: hidden;
+    }
+
+    /*
+     * In the tall window the inbox runs on to the screen's foot, as an inbox of that height would, and its list is a
+     * little wider while the reading pane waits. The reply box follows the last message rather than standing at the
+     * pane's foot, so the tour's Send stays above a 900px laptop's fold.
+     */
+    @container pdxw (min-width: 720px) {
+        .pdx-emp .edm-desk {
+            flex: 1 1 0;
+            grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+            min-height: 0;
+            margin-bottom: 0;
+            border-bottom-right-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .pdx-emp .edm-list {
+            border-right: 1px solid var(--edk-line);
+        }
+
+        .pdx-emp .edm .edm-scroll {
+            flex: 0 1 auto;
+        }
+
+        .pdx-emp .edm .edm-composer {
+            padding: 2px 18px 14px;
+            border-top: 0;
+            background: transparent;
+        }
+    }
+
+    /* ── The conversations ── */
+
+    .pdx-emp .edm-list {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .pdx-emp .edm-list-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 14px 8px 16px;
+        border-bottom: 1px solid var(--edk-line);
+        background: linear-gradient(180deg, #faf6f1, #ffffff);
+    }
+
+    .pdx-emp .edm-list-title {
+        font-family: var(--pdx-font-head);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edm-list-count {
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edm-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 6px;
+        list-style: none;
+    }
+
+    .pdx-emp .edm-row {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        border: 1.5px solid transparent;
+        border-radius: 16px;
+    }
+
+    .pdx-emp .edm-row[data-unread] {
+        background: #f2faf7;
+    }
+
+    .pdx-emp .edm-row[data-active] {
+        border-color: #b8185f;
+        background: #eef9f6;
+    }
+
+    .pdx-emp .edm-open {
+        display: flex;
+        flex: 1;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+        padding: 9px 4px 9px 9px;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edm-row-words {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edm-row-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edm-row-line b {
+        overflow: hidden;
+        font-size: 14.5px;
+        color: var(--edk-ink);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .pdx-emp .edm-time {
+        flex: none;
+        font-size: 12px;
+        color: #586779;
+    }
+
+    .pdx-emp .edm-subject {
+        overflow: hidden;
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .pdx-emp .edm-row[data-unread] .edm-subject {
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edm-unread {
+        flex: none;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #b8185f;
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .pdx-emp .edm-preview {
+        overflow: hidden;
+        font-size: 12.5px;
+        color: #586779;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .pdx-emp .edm-delete {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        margin: 4px 2px 0 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: #586779;
+        cursor: pointer;
+    }
+
+    /* ── The open conversation ── */
+
+    .pdx-emp .edm-thread {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: #fbf8f4;
+    }
+
+    .pdx-emp .edm-pick {
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 30px 20px;
+        text-align: center;
+    }
+
+    .pdx-emp .edm-pick-art img {
+        display: block;
+        width: 110px;
+        height: 110px;
+        object-fit: contain;
+        filter: drop-shadow(0 16px 18px rgba(12, 54, 51, 0.16));
+    }
+
+    .pdx-emp .edm-pick-line {
+        font-size: 14px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edm-thread-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edm-thread-who {
+        display: flex;
+        flex: 1 1 180px;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .pdx-emp .edm-thread-name {
+        font-family: var(--pdx-font-head);
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edm-thread-headline {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tok-ink, #8e1148);
+    }
+
+    .pdx-emp .edm-thread-licensed {
+        font-size: 13px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edm-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pdx-emp .edm-tool {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 999px;
+        background: #ffffff;
+        font-family: var(--pdx-font-ui);
+        font-size: 13px;
+        font-weight: 700;
+        color: #8e1148;
+        cursor: pointer;
+        box-shadow: 0 8px 14px -12px rgba(45, 55, 72, 0.55);
+    }
+
+    .pdx-emp .edm-scroll {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 18px;
+    }
+
+    .pdx-emp .edm-subject-pill {
+        display: flex;
+        flex-direction: column;
+        align-self: center;
+        max-width: 46ch;
+        padding: 7px 16px;
+        border: 1px solid var(--edk-line);
+        border-radius: 14px;
+        background: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--edk-ink);
+        box-shadow: 0 10px 18px -16px rgba(45, 55, 72, 0.6);
+    }
+
+    .pdx-emp .edm-subject-job {
+        font-weight: 600;
+        color: #8e1148;
+    }
+
+    .pdx-emp .edm-bubble {
+        max-width: min(480px, 85%);
+        padding: 9px 14px 7px;
+        border-radius: 18px 18px 18px 6px;
+        background: #ffffff;
+        border: 1px solid var(--edk-line);
+        box-shadow: 0 10px 18px -16px rgba(45, 55, 72, 0.55);
+    }
+
+    .pdx-emp .edm-bubble p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edm-bubble[data-from='me'] {
+        align-self: flex-end;
+        border: 0;
+        border-radius: 18px 18px 6px 18px;
+        background: linear-gradient(180deg, #12857b, #b8185f);
+        box-shadow: 0 12px 20px -16px rgba(184, 24, 95, 0.95);
+    }
+
+    .pdx-emp .edm-bubble[data-from='me'] p {
+        color: #ffffff;
+    }
+
+    .pdx-emp .edm-bubble[data-new] {
+        animation: edm-rise 460ms var(--edk-ease) both;
+    }
+
+    @keyframes edm-rise {
+        from {
+            opacity: 0;
+            transform: translate(10px, 14px) scale(0.96);
+        }
+    }
+
+    .pdx-emp .edm-meta {
+        display: flex;
+        gap: 8px;
+        margin-top: 3px;
+        font-size: 12px;
+        color: #586779;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edm-bubble[data-from='me'] .edm-meta {
+        color: #e3f4f1;
+    }
+
+    .pdx-emp .edm-bubble[data-from='me'] .edm-meta b {
+        color: #ffffff;
+    }
+
+    /* The reply box: one pill, a clip, the words, a round send key. */
+    .pdx-emp .edm-composer {
+        padding: 8px 14px 12px;
+        border-top: 1px solid var(--edk-line);
+        background: #ffffff;
+    }
+
+    .pdx-emp .edm-composer-pill {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border: 1.5px solid rgba(45, 55, 72, 0.2);
+        border-radius: 24px;
+        box-shadow: 0 14px 24px -22px rgba(12, 54, 51, 0.8);
+    }
+
+    .pdx-emp :is(.edm-attach, .edm-send) {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: #4a5568;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edm-send {
+        background: #b8185f;
+        color: #ffffff;
+        box-shadow: 0 10px 16px -10px rgba(184, 24, 95, 0.9);
+    }
+
+    .pdx-emp .edm-send:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .pdx-emp .edm-draft {
+        flex: 1;
+        min-width: 0;
+        padding: 0 6px;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edm-draft[data-empty] {
+        color: #586779;
+    }
+
+    .pdx-emp :is(.edm-open, .edm-delete, .edm-tool, .edm-attach, .edm-send):focus-visible {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: 2px;
+    }
+
+    /* A phone: the list over the thread, every control a finger's size. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edm-desk {
+            margin-top: -34px;
+        }
+
+        .pdx-emp .edm-list {
+            border-bottom: 1px solid var(--edk-line);
+        }
+
+        .pdx-emp :is(.edm-delete, .edm-tool, .edm-attach, .edm-send) {
+            min-height: 44px;
+        }
+
+        .pdx-emp :is(.edm-delete, .edm-attach, .edm-send) {
+            width: 44px;
+            height: 44px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pdx-emp .edm-bubble[data-new] {
+            animation: none;
+        }
+    }
+
+    .pdx-emp .edm-back {
+        display: none;
+        flex: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-left: -6px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--edk-ink);
+        cursor: pointer;
+    }
+
+    /* A phone shows the list, or the one conversation that is open with the way back, as the inbox does there. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edm-desk[data-open] .edm-list,
+        .pdx-emp .edm-desk:not([data-open]) .edm-thread {
+            display: none;
+        }
+
+        .pdx-emp .edm-back {
+            display: grid;
+        }
+    }
+
+    /* A phone's inbox band: its title and count; the caption says the band's line. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edm-band .edk-lede {
+            display: none;
+        }
+    }
+}

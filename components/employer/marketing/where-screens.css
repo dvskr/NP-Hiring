@@ -1,0 +1,258 @@
+/*
+ * The five small screens of "Where your post appears" (./where-screens.tsx), drawn from the product's parts: the job
+ * list, a Featured section, an alert email, a closed job's page and a search result, the sample post in each with
+ * its Featured mark. White is the screens' own surface. Tokens come from ./where.css's first rule. Placeholder rows
+ * are 10px rounded shapes, never names; no accent bar, no dots or grain.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The small screens ─────────────────────────────────────────────── */
+
+.emk .emk-mini {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    min-height: 150px;
+    padding: 14px 14px 12px;
+    border-radius: 16px;
+    background: var(--where-surface);
+    box-shadow: 0 20px 34px -22px rgba(15, 94, 89, 0.5), 0 1px 3px rgba(26, 46, 53, 0.06);
+    font-size: 12px;
+    color: var(--where-ink);
+}
+
+/* The place in front glows: a ring that only fades. */
+.emk .emk-mini::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 20px;
+    box-shadow: 0 0 0 3px var(--where-glow), 0 24px 40px -18px var(--where-glow);
+    opacity: 0;
+    transition: opacity 320ms ease;
+    pointer-events: none;
+}
+
+.emk .emk-mini-head {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--where-ink);
+}
+
+.emk .emk-mini-head[data-size='small'] {
+    font-size: 12px;
+    color: var(--where-faint);
+}
+
+.emk .emk-mini-rows {
+    display: grid;
+    gap: 6px;
+}
+
+.emk .emk-mini-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: var(--where-row);
+}
+
+.emk .emk-mini-row[data-post] {
+    background: var(--where-featured-row);
+    box-shadow: inset 0 0 0 1px var(--where-featured-line);
+}
+
+.emk .emk-mini-logo {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--where-shape);
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.emk [data-post] .emk-mini-logo,
+.emk .emk-mini-result .emk-mini-logo {
+    background: var(--where-logo);
+}
+
+.emk .emk-mini-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.emk .emk-mini-featured {
+    padding: 2px 7px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.emk .emk-mini-bar {
+    display: block;
+    width: 72%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--where-shape);
+}
+
+.emk .emk-mini-row[data-shape='short'] .emk-mini-bar,
+.emk .emk-mini-bar[data-size='short'] {
+    width: 46%;
+}
+
+.emk .emk-mini-tiles {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 6px;
+}
+
+.emk .emk-mini-tile {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    min-height: 82px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--where-row);
+}
+
+.emk .emk-mini-tile[data-post] {
+    background: var(--where-featured-row);
+    box-shadow: inset 0 0 0 1px var(--where-featured-line);
+}
+
+.emk .emk-mini-tile[data-post] .emk-mini-featured {
+    justify-self: start;
+}
+
+.emk .emk-mini-tile[data-post] .emk-mini-title {
+    white-space: normal;
+    line-height: 1.3;
+}
+
+.emk .emk-mini-tile[data-tone='lilac'] {
+    background: var(--where-tile-lilac);
+}
+
+.emk .emk-mini-tile[data-tone='apricot'] {
+    background: var(--where-tile-apricot);
+}
+
+.emk .emk-mini-tile .emk-mini-bar {
+    width: 88%;
+}
+
+.emk .emk-mini-mail {
+    display: grid;
+    gap: 3px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--where-mail);
+}
+
+/* The mark follows the sender's name, clear of the clay icon on the screen's corner. */
+.emk .emk-mini-from {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--where-faint);
+}
+
+/* The alert's count of roles is a sample's: a quiet mark says so, as the post card's does. */
+.emk .emk-mini-sample {
+    padding: 0 7px;
+    border: 1px solid rgba(26, 46, 53, 0.14);
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.emk .emk-mini-subject {
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.emk .emk-mini-closed {
+    display: grid;
+    gap: 5px;
+}
+
+.emk .emk-mini-badge {
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--where-closed);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--where-closed-ink);
+}
+
+.emk .emk-mini-gone {
+    font-family: var(--emp-font-heading);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.emk .emk-mini-search {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--where-chip-line);
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: var(--where-soft);
+}
+
+.emk .emk-mini-result {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--where-row);
+}
+
+.emk .emk-mini-result-words {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.emk .emk-mini-meta {
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--where-faint);
+}
+
+.emk .emk-mini-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+}

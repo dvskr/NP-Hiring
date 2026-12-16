@@ -1,0 +1,1588 @@
+/*
+ * The employer dashboard: the hiring desk (round of 2026-12-13). The shared
+ * parts every employer screen speaks (the band and its head, the console, the
+ * rings, the ticket, the tab rail, the sheet, the notes and empty states, the
+ * dialog card, the bones, the foot) and their tokens are in
+ * components/employer/desk/desk.css; this sheet holds only what the dashboard
+ * alone draws: the first-post scene (the route a post takes), the console's
+ * arrangement, the unfinished post's slip, the posts as objects that show
+ * their life (with their own term ring), the saved rows, the More menu and
+ * the dialogs' contents. Every rule sits under .emp.
+ *
+ * Unlayered, like desk.css, so a rule here outweighs the kit's layered parts
+ * it restyles on this page only. No one-sided borders, no stripes, no dots or
+ * grain. Only transform, opacity and clip-path animate; nothing moves under
+ * reduced motion (end of file).
+ */
+
+/* ── The page (its top spacing is the shared .dk-page) ─────────────── */
+
+.emp .edb-desk {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.emp .edb-notices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.emp .edb-panel {
+    padding: 0;
+    border-radius: 26px;
+}
+
+.emp .edb-plan {
+    margin-top: 22px;
+}
+
+/* ── The first-post scene: the route a post takes ──────────────────── */
+
+.emp .dk-launch {
+    display: flex;
+    flex-direction: column;
+    max-width: 1040px;
+    margin: clamp(22px, 3vw, 36px) auto 0;
+}
+
+.emp .dk-route-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.emp .dk-route {
+    position: relative;
+    width: 100%;
+    border-radius: 24px;
+}
+
+.emp .dk-stops {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A phone: the stops stand in one centred column, a dotted stretch of the route and a knot above each. */
+.emp .dk-stop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'seg' 'knot' 'object' 'title' 'text';
+    justify-items: center;
+    min-width: 0;
+    text-align: center;
+}
+
+.emp .dk-stop-seg { grid-area: seg; }
+.emp .dk-stop-knot { grid-area: knot; margin-bottom: 30px; }
+.emp .dk-stop-object { grid-area: object; width: 100%; }
+.emp .dk-stop-title { grid-area: title; }
+.emp .dk-stop-text { grid-area: text; max-width: 40ch; }
+
+.emp .dk-stop-seg {
+    display: block;
+    width: 4px;
+    height: 34px;
+    margin: 2px 0 6px;
+    overflow: visible;
+}
+
+.emp .dk-stop-seg line,
+.emp .dk-route-line line {
+    stroke: rgba(15, 118, 110, 0.4);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+}
+
+.emp .dk-route-track {
+    display: none;
+}
+
+.emp .dk-stop-knot {
+    position: relative;
+    display: block;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 58%),
+        var(--dk-mint);
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(11, 74, 68, 0.22);
+}
+
+.emp .dk-stop-object {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 150px;
+    padding: 36px 12px 12px;
+    border: 1px solid var(--dk-glass-line);
+    border-radius: 20px;
+    background: var(--dk-glass);
+}
+
+/* The clay picture of the stop, pinned over the object's top edge. */
+.emp .dk-stop-art {
+    position: absolute;
+    top: -24px;
+    left: 10px;
+    width: 52px;
+    height: 52px;
+    filter: drop-shadow(0 10px 10px rgba(15, 95, 88, 0.22));
+}
+
+.emp .dk-stop-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.emp .dk-sample-tag {
+    position: absolute;
+    top: 9px;
+    right: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dk-cream-soft);
+}
+
+.emp .dk-stop-title {
+    margin: 12px 0 0;
+    font-family: var(--emp-font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dk-cream);
+    text-wrap: balance;
+}
+
+.emp .dk-stop-text {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--dk-cream-soft);
+    text-wrap: pretty;
+}
+
+/* The sample objects: the product's own parts drawn small, on white. */
+.emp .dk-sample {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--dk-sheet);
+    color: var(--emp-ink);
+    box-shadow: 0 18px 26px -20px rgba(0, 0, 0, 0.7);
+    text-align: left;
+}
+
+.emp .dk-sample-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--dk-line);
+    border-radius: 10px;
+    background: #fbfaf8;
+}
+
+.emp .dk-sample-row[data-lit='true'] {
+    border-color: rgba(15, 118, 110, 0.4);
+    background: #f0fbf8;
+}
+
+.emp .dk-sample-title {
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--emp-ink);
+}
+
+.emp .dk-sample-chips {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.emp .dk-sample-meta {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--emp-ink-soft);
+}
+
+.emp .dk-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--dk-line-strong);
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--emp-ink-soft);
+    white-space: nowrap;
+}
+
+.emp .dk-chip[data-tone='teal'] { border-color: rgba(15, 118, 110, 0.35); background: #dff5ee; color: #7e0f40; }
+.emp .dk-chip[data-tone='mint'] { border-color: rgba(29, 90, 52, 0.25); background: #e8f7ed; color: #1d5a34; }
+
+/* A line of text the sample does not need to say: a soft bar of its length. */
+.emp .dk-bar {
+    display: block;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(45, 55, 72, 0.12);
+}
+
+.emp .dk-bar[data-w='40'] { width: 40%; }
+.emp .dk-bar[data-w='45'] { width: 45%; }
+.emp .dk-bar[data-w='55'] { width: 55%; }
+.emp .dk-bar[data-w='60'] { width: 60%; }
+.emp .dk-bar[data-w='68'] { width: 68%; }
+.emp .dk-bar[data-w='70'] { width: 70%; }
+
+.emp .dk-sample-list .dk-sample-row:not([data-lit]) {
+    flex-wrap: nowrap;
+}
+
+.emp .dk-mail-from {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7e0f40;
+}
+
+.emp .dk-mail-subject {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--emp-ink);
+}
+
+.emp .dk-mail-job {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 9px;
+    border: 1px solid rgba(15, 118, 110, 0.3);
+    border-radius: 10px;
+    background: #f0fbf8;
+}
+
+.emp .dk-mail-key {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--emp-action);
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.emp .dk-inbox-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    border: 1px solid var(--dk-line);
+    border-radius: 10px;
+    background: #fbfaf8;
+}
+
+.emp .dk-inbox-row .dk-token {
+    width: 24px;
+    height: 24px;
+    box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+}
+
+.emp .dk-sample-talent {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 12px 8px;
+    background: var(--dk-sheet);
+}
+
+.emp .dk-mini-gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.emp .dk-mini-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dk-cream);
+}
+
+/* The Pause key: outside the route, so pressing it always does what it says. */
+.emp .dk-route-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--emp-control-line);
+    border-radius: 999px;
+    background: #ffffff;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--dk-cream);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .emp .dk-route-pause:hover {
+        background: var(--emp-teal-tint);
+    }
+}
+
+.emp .dk-route-pause:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 3px;
+}
+
+/* Under reduced motion there is no loop to pause. */
+@media (prefers-reduced-motion: reduce) {
+    .emp .dk-route-pause {
+        display: none;
+    }
+}
+
+.emp .dk-launch-pool {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+/* A tablet: two stops to a row, in the order a post meets them; each keeps its knot, the stretches between are left out. */
+@media (min-width: 640px) and (max-width: 959.98px) {
+    .emp .dk-stops {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 20px;
+    }
+
+    .emp .dk-stop-seg {
+        display: none;
+    }
+
+    .emp .dk-stop-object {
+        min-height: 190px;
+    }
+}
+
+/* From 960px the route runs across: four stops on one line, the runner carrying the post along it. */
+@media (min-width: 960px) {
+    .emp .dk-stops {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .emp .dk-stop {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 212px 44px auto auto;
+        grid-template-areas: 'object' 'knot' 'title' 'text';
+        justify-items: center;
+        text-align: center;
+    }
+
+    .emp .dk-stop-object {
+        width: 100%;
+        height: 212px;
+        min-height: 0;
+    }
+
+    .emp .dk-stop-knot {
+        align-self: center;
+        margin: 0;
+        width: 24px;
+        height: 24px;
+    }
+
+    .emp .dk-stop-seg {
+        display: none;
+    }
+
+    .emp .dk-stop-title {
+        margin-top: 4px;
+    }
+
+    .emp .dk-route-track {
+        position: absolute;
+        top: calc(212px + 22px);
+        right: calc(12.5% - 22px * 3 / 8);
+        left: calc(12.5% - 22px * 3 / 8);
+        z-index: 2;
+        display: block;
+        height: 0;
+    }
+
+    .emp .dk-route-line {
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        overflow: visible;
+    }
+
+    .emp .dk-route-runner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 0;
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    .emp .dk-route-token {
+        position: absolute;
+        top: -26px;
+        right: -26px;
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--dk-cream);
+        box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.2), 0 14px 22px -10px rgba(15, 95, 88, 0.45);
+    }
+
+    .emp .dk-route-token img {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+    }
+}
+
+/* ── The console's arrangement ─────────────────────────────────────── */
+
+/* A note in the instruments' list (no live post, or the allowance did not load): the shared band note, across the
+   two places the allowance's rings would take. */
+.emp .edb-instrument-note {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+@media (min-width: 900px) {
+    .emp .edb-instrument-note { grid-column: span 2; }
+}
+
+.emp .edb-instrument-note > .dk-note {
+    height: 100%;
+    margin: 0;
+    max-width: none;
+}
+
+.emp .dk-console-note {
+    max-width: 70ch;
+    margin: 14px auto 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--dk-cream-soft);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.emp .dk-console .edb-console-foot {
+    margin-top: 16px;
+}
+
+/*
+ * The talent pool on the stage (owner, 2026-12-13: "lets redesign this strip like a row of candidates with avatars,
+ * dps and place the text bellow browse candidates"): a row of real candidates from the pool, each their avatar over
+ * the masked name, each a link to them; under it, centred, the live figures and the way in.
+ *
+ * The row is always one full row that fits the card it stands in (review, 2026-12-14: a row sized by the screen was
+ * wider than the console at 320 to 375, 600 to 640 and 960 to 1020). The card is a size container, and the row takes
+ * its steps from the card's own width: how many people (4 to 8), each one's column, its avatar and the gap. Every step
+ * fits from its smallest width: count x column + (count - 1) x gap is never wider than the step's floor
+ * (tests/components/talent-pool-row-fit.test.ts reads these numbers and checks every width from 320 to 2560).
+ */
+.emp .dk-pool {
+    container: dk-pool / inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: center;
+}
+
+.emp .dk-pool-row {
+    --pool-col: 64px;
+    --pool-face: 50px;
+    --pool-gap: 0px;
+    --pool-name: 12px;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: var(--pool-gap);
+    max-width: 100%;
+    margin: 0 0 4px;
+    padding: 4px 0 0;
+    list-style: none;
+}
+
+/* Four people from the narrowest card; each step below shows one more. */
+.emp .dk-pool-person:nth-child(n + 5) { display: none; }
+
+@container dk-pool (min-width: 300px) {
+    .emp .dk-pool-row { --pool-col: 72px; --pool-face: 58px; --pool-gap: 4px; --pool-name: 13px; }
+}
+
+@container dk-pool (min-width: 420px) {
+    .emp .dk-pool-row { --pool-col: 80px; --pool-face: 62px; --pool-gap: 4px; }
+    .emp .dk-pool-person:nth-child(5) { display: block; }
+}
+
+@container dk-pool (min-width: 580px) {
+    .emp .dk-pool-row { --pool-col: 90px; --pool-face: 68px; --pool-gap: 6px; }
+    .emp .dk-pool-person:nth-child(6) { display: block; }
+}
+
+@container dk-pool (min-width: 700px) {
+    .emp .dk-pool-row { --pool-col: 92px; --pool-face: 70px; --pool-gap: 8px; }
+    .emp .dk-pool-person:nth-child(7) { display: block; }
+}
+
+@container dk-pool (min-width: 900px) {
+    .emp .dk-pool-row { --pool-col: 102px; --pool-face: 76px; --pool-gap: 10px; }
+    .emp .dk-pool-person:nth-child(8) { display: block; }
+}
+
+/* A person: their avatar over their name, the whole of it the link (44px and more). */
+.emp .dk-pool-link {
+    box-sizing: border-box;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    width: var(--pool-col);
+    min-height: 44px;
+    padding: 6px 0 4px;
+    border-radius: 18px;
+    color: var(--dk-cream);
+    text-decoration: none;
+}
+
+.emp .dk-pool-link .pa {
+    --pa-size: var(--pool-face);
+    box-shadow: var(--pa-ring), 0 14px 20px -14px rgba(15, 95, 88, 0.6);
+}
+
+.emp .dk-pool-name {
+    max-width: 100%;
+    font-size: var(--pool-name);
+    text-wrap: balance;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.emp .dk-pool-link:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .emp .dk-pool-link:hover .dk-pool-name {
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The row arrives with the console, one person after another, once. A person lifts under the pointer. */
+    .emp .dk-pool-person { animation: dk-pop 480ms var(--dk-spring) both; animation-delay: 420ms; }
+    .emp .dk-pool-person:nth-child(2) { animation-delay: 480ms; }
+    .emp .dk-pool-person:nth-child(3) { animation-delay: 540ms; }
+    .emp .dk-pool-person:nth-child(4) { animation-delay: 600ms; }
+    .emp .dk-pool-person:nth-child(5) { animation-delay: 660ms; }
+    .emp .dk-pool-person:nth-child(6) { animation-delay: 720ms; }
+    .emp .dk-pool-person:nth-child(7) { animation-delay: 780ms; }
+    .emp .dk-pool-person:nth-child(8) { animation-delay: 840ms; }
+    .emp .dk-pool-link { transition: transform 260ms var(--dk-spring); }
+
+    @media (hover: hover) {
+        .emp .dk-pool-link:hover { transform: translateY(-4px); }
+    }
+}
+
+.emp .dk-pool-words {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    max-width: 60ch;
+}
+
+.emp .dk-pool-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dk-mint);
+}
+
+.emp .dk-pool-line {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--dk-cream);
+    text-wrap: balance;
+}
+
+.emp .dk-pool-next {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--dk-cream-soft);
+    text-wrap: balance;
+}
+
+.emp .dk-pool-actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 16px;
+}
+
+.emp .dk-offer {
+    max-width: 820px;
+    margin: 22px auto 0;
+    width: 100%;
+}
+
+/* With no post yet, on a phone and a tablet the ticket opens the scene (2026-12-16): the four stops stack there, and
+   at the scene's end the ticket, the page's one Post a job, sat about 1,900px down. From 960px the stops are one row
+   and the ticket stays right under them. */
+@media (max-width: 959.98px) {
+    .emp .dk-launch > .dk-offer {
+        order: -1;
+        margin: 0 auto 22px;
+    }
+}
+
+/* Loading: the shared bones (desk.css .dk-bone), in the shapes of what comes. On the ticket's cream they take its ink. */
+.emp .dk-bone.edb-bone-line { width: 120px; }
+.emp .dk-bone.edb-bone-figure { width: 120px; height: 38px; border-radius: 12px; }
+.emp .dk-stage .dk-ticket .dk-bone { background: rgba(122, 74, 30, 0.12); }
+.emp .dk-stage .dk-ticket .dk-bone.edb-bone-line { width: 70%; margin-top: 8px; }
+
+/* ── The unfinished post: a slip on the stage ──────────────────────── */
+
+.emp .edb-slip-slot {
+    max-width: 820px;
+    margin: 18px auto 0;
+}
+
+.emp .edb-slip-slot:empty {
+    display: none;
+}
+
+.emp .dk-slip {
+    --emp-focus: var(--color-primary-dark);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 18px 14px 12px;
+    border-radius: 20px;
+    background: var(--dk-sheet);
+    color: var(--emp-ink);
+    box-shadow: 0 22px 34px -24px rgba(0, 0, 0, 0.65);
+    transform: rotate(-0.6deg);
+}
+
+.emp .edb-draft-icon {
+    display: block;
+    width: 64px;
+    height: 64px;
+}
+
+.emp .edb-draft-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.emp .edb-draft-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* The draft's own title: two lines at most, however long it is. */
+.emp .edb-draft-title {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.emp .edb-draft-actions,
+.emp .edb-draft-note {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+    .emp .dk-slip {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .emp .edb-draft-actions {
+        grid-column: 3;
+    }
+}
+
+/* ── The posts: one sheet, each post an object that shows its life ─── */
+
+.emp .edb-sheet .dk-sheet-head {
+    padding-bottom: 18px;
+}
+
+/* An empty state inside the sheet: the heading above already opens it. */
+.emp .edb-sheet .dk-empty {
+    padding-top: 4px;
+}
+
+.emp .edb-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+}
+
+.emp .edb-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--dk-line);
+}
+
+.emp .edb-list > li + li {
+    border-top: 1px solid var(--dk-line);
+}
+
+/* Across the posts: four figures, each its number over its name. */
+.emp .edb-stats-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.emp .edb-stats-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emp-ink-soft);
+}
+
+.emp .edb-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+/* Fewer than four figures (a total at zero is left out): as many columns as figures, never an empty one. On a
+   phone three figures stand two over one, the one across the row. */
+.emp .edb-stats[data-count='1'] { grid-template-columns: minmax(0, 1fr); }
+.emp .edb-stats[data-count='3'] > .edb-stat:last-child { grid-column: 1 / -1; }
+
+@media (min-width: 560px) {
+    .emp .edb-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .emp .edb-stats[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .emp .edb-stats[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .emp .edb-stats[data-count='3'] > .edb-stat:last-child { grid-column: auto; }
+}
+
+.emp .edb-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
+    min-width: 96px;
+    padding: 8px 14px;
+    border: 1px solid var(--dk-line);
+    border-radius: 14px;
+    background: #faf7f3;
+}
+
+.emp .edb-stat dd {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--emp-ink);
+}
+
+.emp .edb-stat dt {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--emp-ink-soft);
+}
+
+/* The post: its life ring beside it, everything else in its column. */
+.emp .dk-post {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px clamp(14px, 2vw, 26px);
+    padding: clamp(18px, 2.2vw, 26px) var(--dk-pad);
+    transition: background-color 200ms var(--dk-ease);
+}
+
+@media (hover: hover) {
+    .emp .dk-post:hover {
+        background: #fcfbf9;
+    }
+}
+
+.emp .dk-post-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.emp .dk-post-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    min-width: 0;
+}
+
+.emp .dk-post-title {
+    flex: 1 1 260px;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(18px, 0.6vw + 15px, 21px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.emp .dk-post-state {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+}
+
+/* A phone: the ring stands beside the title, and everything under them takes the post's whole width. */
+@media (max-width: 559px) {
+    .emp .dk-post {
+        grid-template-columns: 60px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+    }
+
+    .emp .dk-post-main {
+        display: contents;
+    }
+
+    .emp .dk-post-main > :not(.dk-post-head) {
+        grid-column: 1 / -1;
+    }
+
+    .emp .dk-post-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .emp .dk-post-title {
+        flex: none;
+    }
+}
+
+/* Beside the Live pill: the days the post has left, stronger inside the renewal window. */
+.emp .edb-days {
+    font-weight: 600;
+    color: var(--emp-ink-soft);
+}
+
+.emp .edb-days[data-closing] {
+    font-weight: 800;
+    color: var(--dk-amber);
+}
+
+/* The life ring: the days left in the middle, drawn against the term, coloured by the state. */
+.emp .dk-life {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-top: 2px;
+}
+
+.emp .dk-life-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+}
+
+@media (max-width: 559px) {
+    .emp .dk-life-ring { width: 60px; height: 60px; }
+    .emp .dk-life-ring svg { width: 60px; height: 60px; }
+    .emp .dk-post .dk-life-num { font-size: 20px; }
+}
+
+.emp .dk-life-ring svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+}
+
+.emp .dk-life-track,
+.emp .dk-life-arc {
+    fill: none;
+}
+
+.emp .dk-life-track {
+    stroke: rgba(45, 55, 72, 0.1);
+}
+
+.emp .dk-life-arc {
+    stroke: #b8185f;
+    stroke-linecap: round;
+}
+
+.emp .dk-life[data-life='closing'] .dk-life-arc { stroke: #d97706; }
+.emp .dk-life[data-life='paused'] .dk-life-arc { stroke: #d6a04a; }
+.emp .dk-life[data-life='quiet'] .dk-life-arc { stroke: #a8b0ba; }
+.emp .dk-life[data-life='unpaid'] .dk-life-track { stroke-dasharray: 4 5; stroke: rgba(146, 64, 14, 0.4); }
+
+.emp .dk-life-num {
+    position: relative;
+    font-family: var(--emp-font-heading);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--emp-ink);
+}
+
+.emp .dk-life:is([data-life='ended'], [data-life='quiet']) .dk-life-num {
+    color: var(--emp-ink-soft);
+}
+
+.emp .dk-life[data-life='closing'] .dk-life-num { color: var(--dk-amber); }
+
+.emp .dk-life-caption {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--emp-ink-soft);
+    text-align: center;
+}
+
+/* The post's figures: chips, each its number set larger than its words. */
+.emp .dk-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .dk-fig {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-height: 34px;
+    padding: 5px 12px;
+    border: 1px solid var(--dk-line);
+    border-radius: 999px;
+    background: #faf7f3;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+}
+
+.emp .dk-fig-date {
+    align-items: center;
+    background: transparent;
+    border-style: dashed;
+}
+
+.emp .dk-fig-num {
+    font-family: var(--emp-font-heading);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--emp-ink);
+}
+
+.emp .dk-fig[data-tone='teal'] {
+    border-color: rgba(15, 118, 110, 0.3);
+    background: #effaf7;
+}
+
+.emp .dk-fig[data-tone='teal'] .edb-inline-link {
+    color: #7e0f40;
+}
+
+.emp .dk-fig[data-tone='teal'] .dk-fig-num {
+    color: #7e0f40;
+}
+
+/* A link inside a line of small text: its words stay in the line, its target is 44px tall. */
+.emp .edb-inline-link {
+    display: inline-block;
+    margin-block: calc(-1 * var(--space-3));
+    padding-block: var(--space-3);
+}
+
+.emp .edb-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+}
+
+/* What the post has used: one sentence on every width, never left with one word on its last line. */
+.emp .edb-allowance-line {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+/* The next step: a mint ticket inside the post, its control the post's one solid button. */
+.emp .dk-post .edb-next {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: 14px 16px;
+    border: 1px solid rgba(15, 118, 110, 0.28);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #effaf6 0%, #e6f6f1 100%);
+}
+
+.emp .edb-next-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.emp .edb-next-words {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.emp .dk-post .edb-next-words .ek-title {
+    font-family: var(--emp-font-heading);
+    font-size: 17px;
+}
+
+.emp .edb-next-progress {
+    flex: 0 1 280px;
+    min-width: 0;
+}
+
+.emp .edb-next-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+}
+
+/* On a phone the share controls take the panel's width: Copy link across, LinkedIn and Email under it. */
+@media (max-width: 479px) {
+    .emp .edb-next-foot > .ec-share-wrap {
+        flex: 1 1 100%;
+    }
+}
+
+.emp .edb-actions {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* On the narrowest phones the three actions keep one row: Edit and Pause drop their icons. */
+@media (max-width: 359px) {
+    .emp .edb-actions > .ek-btn > .ek-btn-icon:first-child {
+        display: none;
+    }
+}
+
+/* ── The saved candidates: one sheet of rows, as the posts are ─────── */
+
+/* Both tabs open with their sheet the same distance under the rail. */
+.emp .edb-panel > .dk-sheet,
+.emp .edb-panel > .edb-saved {
+    margin-top: 22px;
+}
+
+.emp .edb-saved {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* The filters and tags under the sheet's heading, centred with it; the fields keep their labels on the left. */
+.emp .edb-saved-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 680px;
+}
+
+.emp .edb-saved-filters {
+    width: 100%;
+    justify-content: center;
+    text-align: left;
+}
+
+/* A saved person: the token, their facts, what can be done, the saved tools under them. */
+.emp .edb-person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        'token main'
+        'side side'
+        'foot foot';
+    gap: 12px 16px;
+    padding: clamp(16px, 2.2vw, 24px) var(--dk-pad);
+    transition: background-color 200ms var(--dk-ease);
+}
+
+@media (min-width: 900px) {
+    .emp .edb-person {
+        grid-template-columns: auto minmax(0, 1fr) minmax(220px, 280px);
+        grid-template-areas:
+            'token main side'
+            '. foot foot';
+        gap: 12px 22px;
+    }
+}
+
+@media (hover: hover) {
+    .emp .edb-person:hover {
+        background: #fcfbf9;
+    }
+
+    .emp .edb-person:hover > .edb-person-token {
+        transform: translateY(-2px) rotate(-4deg);
+    }
+}
+
+.emp .edb-person-token { grid-area: token; margin-top: 2px; }
+
+.emp .edb-person-main {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.emp .edb-person-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.emp .edb-person-name {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(18px, 0.6vw + 15px, 20px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--emp-ink);
+}
+
+.emp .edb-person-side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.emp .edb-person-foot {
+    grid-area: foot;
+    min-width: 0;
+}
+
+/* The sheet in bones while the list loads. */
+.emp .edb-saved-bones .ek-skeleton-shapes {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 26px var(--dk-pad) 30px;
+}
+
+.emp .edb-saved-bones .edb-bone-title {
+    width: 180px;
+    height: 22px;
+    margin: 0 auto 6px;
+}
+
+.emp .edb-saved-bone-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.emp .edb-saved-bone-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.emp .dk-bone.edb-bone-w45 { width: 45%; }
+.emp .dk-bone.edb-bone-w70 { width: 70%; }
+
+/* ── The More menu ─────────────────────────────────────────────────── */
+
+.emp .edb-more {
+    position: relative;
+}
+
+.emp .edb-more-menu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    z-index: 30;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 240px;
+    max-width: calc(100vw - 2 * var(--emp-gutter));
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-panel);
+    background: var(--emp-card);
+    box-shadow: var(--emp-shadow-control);
+    list-style: none;
+}
+
+/* On a phone the menu spans the row of actions, so it never runs off the screen. */
+@media (max-width: 639px) {
+    .emp .edb-more {
+        position: static;
+    }
+
+    .emp .edb-more-menu {
+        right: 0;
+        min-width: 0;
+        max-width: none;
+    }
+}
+
+.emp .edb-more-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--emp-radius-tile);
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    color: var(--emp-ink);
+    cursor: pointer;
+    transition: background-color var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .edb-more-item:focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: -3px !important;
+    box-shadow: none !important;
+    background: var(--emp-teal-tint);
+}
+
+@media (hover: hover) {
+    .emp .edb-more-item:hover {
+        background: var(--emp-hover);
+    }
+}
+
+.emp .edb-more-item[data-tone='danger'] {
+    color: var(--emp-red-text);
+}
+
+.emp .edb-more-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--emp-ink-soft);
+}
+
+/* ── Dialogs ───────────────────────────────────────────────────────── */
+
+.emp.edb-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* The card's head is the shared dialog look (.dk-dialog): its picture over a centred question and sentence. */
+.emp .edb-dialog-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+/* The pause card keeps its six reasons and both keys on a short phone screen: its picture gives way there. */
+@media (max-height: 820px) {
+    .emp.dk-dialog.edb-dialog-pause .dk-dialog-art {
+        display: none;
+    }
+}
+
+/* A real list: each point keeps its marker. */
+.emp .edb-points {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-5);
+    list-style: disc;
+}
+
+.emp .edb-choices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.emp .edb-choices > legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--emp-ink);
+}
+
+/* One line a reason, 44px tall: six of them and both buttons fit a phone screen. */
+.emp .edb-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: var(--emp-radius-tile);
+    background: var(--emp-card);
+    cursor: pointer;
+}
+
+.emp .edb-choice:has(input:checked) {
+    border-color: var(--emp-control-line);
+    background: var(--emp-teal-tint);
+}
+
+/* ── The quiet foot's own parts ────────────────────────────────────── */
+
+/*
+ * The directory's own callout (lib/psychiatry/seo/practice-doors.tsx) styles
+ * itself for a public page, inline. In the dashboard's quiet foot it takes
+ * small centred text and an outlined key, so it never competes with a post's
+ * next step. Its styles are inline, which is the one reason these are marked
+ * important.
+ */
+.emp .edb-door .psy-site-links p {
+    max-width: 36ch !important;
+    margin: 0 auto var(--space-3) !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    color: var(--emp-ink-soft) !important;
+}
+
+.emp .edb-door .psy-site-links > div {
+    justify-content: center !important;
+}
+
+.emp .edb-door .psy-site-link {
+    border: 1.5px solid var(--emp-control-line) !important;
+    border-radius: var(--emp-radius-control) !important;
+    background: #ffffff !important;
+    font-size: 15px !important;
+    color: var(--emp-teal-text) !important;
+}
+
+/* An ask's form, once open, reads left to right; its heading block stays centred. */
+.emp .dk-foot .edb-ask {
+    align-items: stretch;
+    text-align: left;
+}
+
+.emp .dk-foot .edb-ask > :is(.dk-foot-title, .dk-foot-text, .ek-btn) {
+    align-self: center;
+    text-align: center;
+}
+
+.emp .edb-stars {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.emp .edb-stars > legend {
+    width: 100%;
+    margin-bottom: 4px;
+    text-align: center;
+}
+
+.emp .edb-star {
+    color: var(--emp-ink-soft);
+}
+
+.emp .edb-star[aria-pressed='true'] {
+    color: var(--emp-teal-text);
+}
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The scene's stops settle in, in the order a post meets them. */
+    .emp .dk-stop { animation: edb-rise 620ms var(--dk-ease) both; animation-delay: calc(300ms + var(--i, 0) * 110ms); }
+    .emp .dk-stop-art { animation: edb-art-in 700ms var(--dk-spring) both; animation-delay: calc(420ms + var(--i, 0) * 110ms); }
+    .emp .dk-route-line { animation: edb-draw 1100ms var(--dk-ease) 520ms both; }
+    .emp .dk-inbox-row { animation: edb-rise 460ms var(--dk-ease) both; animation-delay: calc(760ms + var(--r, 0) * 140ms); }
+
+    /* The posts rise in, one after another, once. */
+    .emp .edb-list > li { animation: edb-rise 520ms var(--dk-ease) both; animation-delay: calc(360ms + var(--i, 0) * 70ms); }
+    .emp .dk-life-arc { animation: edb-fade 700ms var(--dk-ease) 500ms both; }
+    .emp .dk-slip { animation: edb-slip-in 620ms var(--dk-spring) 420ms both; }
+}
+
+/* The life of the scene: the runner carries the post along the route and each stop lifts as it arrives. Only on
+   screen, never while the pointer or the keyboard is inside the route, never while paused. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) {
+    .emp .dk-route[data-live='true'] .dk-route-runner {
+        animation: edb-run 10s var(--dk-ease) 1.2s infinite;
+    }
+
+    .emp .dk-route[data-live='true'] .dk-stop-object {
+        animation: edb-arrive 10s var(--dk-ease) infinite;
+        animation-delay: calc(1.2s + var(--i, 0) * 2.5s);
+    }
+
+    .emp .dk-route:is(:hover, :focus-within, [data-paused='true']) :is(.dk-route-runner, .dk-stop-object) {
+        animation-play-state: paused;
+    }
+}
+
+/* A phone has no runner: the stops lift in turn down the line. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 959.98px) {
+    .emp .dk-route[data-live='true'] .dk-stop-object {
+        animation: edb-arrive 10s var(--dk-ease) infinite;
+        animation-delay: calc(1.2s + var(--i, 0) * 2.5s);
+    }
+
+    .emp .dk-route:is(:focus-within, [data-paused='true']) .dk-stop-object {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes edb-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes edb-fade { from { opacity: 0; } }
+@keyframes edb-art-in { from { opacity: 0; transform: translateY(10px) scale(0.6) rotate(-10deg); } }
+@keyframes edb-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes edb-slip-in { from { opacity: 0; transform: translateY(18px) rotate(-3deg); } }
+@keyframes edb-run {
+    0% { opacity: 0; transform: translateX(-100%); }
+    4% { opacity: 1; transform: translateX(-100%); }
+    12% { opacity: 1; transform: translateX(-100%); }
+    25%, 37% { opacity: 1; transform: translateX(-66.667%); }
+    50%, 62% { opacity: 1; transform: translateX(-33.333%); }
+    75%, 92% { opacity: 1; transform: translateX(0%); }
+    100% { opacity: 0; transform: translateX(0%); }
+}
+@keyframes edb-arrive {
+    0% { transform: none; }
+    3% { transform: translateY(-8px) scale(1.025); }
+    14% { transform: translateY(-8px) scale(1.025); }
+    20%, 100% { transform: none; }
+}
+
+/* Under reduced motion nothing moves and everything shows at rest. */
+@media (prefers-reduced-motion: reduce) {
+    .emp .edb-desk *,
+    .emp .edb-desk *::before,
+    .emp .edb-desk *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

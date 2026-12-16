@@ -1,0 +1,585 @@
+/*
+ * The post-a-job flow's own parts (visual pass V2, 2026-12-12, at the Board
+ * Prep bar): the step bar, the saved status, a step's centered heading, its
+ * white clay section cards, the keys and the bar under a step, and the
+ * signed-out card. The pieces of a field are in post-job-fields.css, the
+ * choice keys and option tiles in post-job-choices.css, the screening
+ * questions in post-job-screening.css, Review and checkout in
+ * post-job-review.css, the colour worlds and motion in post-job-world.css,
+ * Review's tray, sheet and ticket in post-job-review-objects.css. Loaded by
+ * components/post-job/form-styles.ts, so it
+ * comes with every file that draws one of them (the form, Review, checkout,
+ * and the shared fields on the edit form).
+ *
+ * Built on the employer kit (components/employer/ui): colours, radii and
+ * durations are the kit's tokens, read with var(); the few shades of the
+ * flow's own (a key's lower edge) are declared once, in the first rule, from
+ * those tokens. Everything is scoped under .emp, the kit's zone, and every
+ * class starts with pj- (pf- for the two the shared choice pills already had).
+ * The form's own look is scoped to the form (.pj-form) and the parts around it,
+ * so the edit form, which shares some fields, keeps its own.
+ *
+ * Layout: headings centered (a step's, a section's), and every field, its
+ * label, hint and message left aligned in the centered column, since a
+ * centered label over a left aligned field reads worse. A set of choice keys
+ * spans the column, so the set itself sits on the centre line.
+ *
+ * Keys (buttons, choice keys, option tiles) keep their keycap edge, the owner's
+ * rule; containers never carry one: tests/regressions/no-accent-bars.test.ts
+ * names each edge.
+ *
+ * Cascade, as in the kit's sheets: these rules sit in Tailwind's "components"
+ * layer, so a utility on the same element wins. app/phone-layout.css is
+ * unlayered and uses !important; a layered !important is what beats it, and
+ * that, or the kit's own !important on fields, is the only reason !important
+ * appears below.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The flow's shades, from the kit's tokens ──────────────────────── */
+
+.emp {
+    /* A key's outline, its lower edge (the keycap), and the edge under the pointer. */
+    --pj-key-line: rgba(var(--emp-ink-rgb), 0.2);
+    --pj-key-edge: rgba(var(--emp-ink-rgb), 0.13);
+    --pj-key-edge-hover: rgba(var(--emp-ink-rgb), 0.2);
+    /* A chosen key's edge, and the solid teal key's. */
+    --pj-teal-edge: color-mix(in srgb, var(--emp-control-line) 50%, var(--emp-card));
+    --pj-action-edge: color-mix(in srgb, var(--emp-action-hover) 72%, var(--emp-ink));
+    /* The soft lift under a raised key. */
+    --pj-key-drop: 0 10px 16px -12px rgba(var(--emp-ink-rgb), 0.4);
+}
+
+/* ── The step bar ──────────────────────────────────────────────────── */
+
+/* The saved status and the bar it sits over, as one block of the page. */
+.emp .pj-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.emp .ek-card.pj-steps {
+    padding: 10px var(--space-4);
+}
+
+/* "Step 1 of 4: The role": shown where the marks stand without their names. */
+.emp .pj-steps-line {
+    display: none;
+    margin: 0 0 var(--space-1);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--emp-ink);
+}
+
+.emp .pj-steps-list {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .pj-step {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+}
+
+.emp .pj-step:last-child {
+    flex: 0 0 auto;
+}
+
+/* A step: its mark (a number, or a check once done) and its name. */
+.emp .pj-step-btn {
+    --ek-shadow: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--emp-radius-tile);
+    background: transparent;
+    font-family: var(--emp-font-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--emp-ink-faint);
+    transition: background-color var(--emp-dur) var(--emp-ease);
+}
+
+.emp button.pj-step-btn {
+    cursor: pointer;
+}
+
+.emp button.pj-step-btn[aria-disabled='true'] {
+    cursor: default;
+}
+
+.emp .pj-step-mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-card);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--emp-ink-faint);
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease);
+}
+
+.emp .pj-step[data-state='done'] .pj-step-btn {
+    color: var(--emp-ink-soft);
+}
+
+.emp .pj-step[data-state='done'] .pj-step-mark {
+    border-color: var(--emp-control-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+.emp .pj-step[data-state='current'] .pj-step-btn {
+    font-weight: 700;
+    color: var(--emp-ink);
+}
+
+/* The step on screen: the solid mark, with a soft tinted halo round it. */
+.emp .pj-step[data-state='current'] .pj-step-mark {
+    border-color: var(--emp-action);
+    background: var(--emp-action);
+    box-shadow: 0 0 0 4px var(--emp-teal-tint);
+    color: var(--emp-on-action);
+}
+
+/* The line between two steps keeps its place in the row; its fill is set by the bar. */
+.emp .pj-step-rule {
+    flex: 1 1 12px;
+    min-width: 12px;
+    margin: 0 var(--space-2);
+    border-radius: 1px;
+}
+
+@media (hover: hover) {
+    .emp button.pj-step-btn:not([aria-disabled='true']):hover {
+        background: var(--emp-hover);
+    }
+}
+
+.emp .pj-step-btn:focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Under 768px the names do not fit beside the marks: the line above names the step. */
+@media (max-width: 767px) {
+    .emp .pj-steps-line {
+        display: block;
+    }
+
+    .emp .pj-step-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .emp .pj-step-btn {
+        padding: var(--space-2) 0;
+    }
+
+    .emp .pj-step-rule {
+        margin: 0 var(--space-1);
+    }
+}
+
+/* ── The saved status ──────────────────────────────────────────────── */
+
+/* Words and an icon, never a dot: quiet until a save fails. */
+.emp .pj-saved {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 6px;
+    min-height: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-ink-faint);
+}
+
+.emp .pj-saved[data-status='saved'],
+.emp .pj-saved[data-status='saving'] {
+    color: var(--emp-teal-text);
+}
+
+.emp .pj-saved[data-status='error'] {
+    color: var(--emp-amber-text);
+}
+
+/* ── A step: its heading, then its section cards ───────────────────── */
+
+/* The form itself: the step's error summary, then the step. */
+.emp .pj-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+/* The step's heading and its cards, 20px apart; a second heading on a step
+   (Description, under Experience and setting) stands well clear of the card
+   before it. */
+.emp .pj-step-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.emp .pj-step-cards > .pj-step-head {
+    margin-bottom: var(--space-1);
+}
+
+.emp .pj-step-cards > .pj-section + .pj-step-head {
+    margin-top: var(--space-5);
+}
+
+/* A step's heading, on the centre line of the page: the title in the site's
+   serif and the largest thing on the step, the line under it softer, then the
+   quiet note. Never in a card: the cards under it hold the answers. */
+.emp .pj-step-head {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 680px;
+    margin-inline: auto;
+    padding: var(--space-1) var(--space-2) 0;
+    text-align: center;
+}
+
+.emp .pj-step-head > .pj-step-title {
+    font-size: clamp(28px, 1.25vw + 22px, 36px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.emp .pj-step-head > .pj-step-lede {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--emp-ink-soft);
+    text-wrap: balance;
+}
+
+/* The heading takes focus after a step change; a screen reader needs it, the eye does not. */
+.emp .pj-step-title[tabindex='-1']:focus,
+.emp .pj-step-title[tabindex='-1']:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* "Everything here is needed unless it says optional.": a small white pill
+   with a checklist mark, a full hairline round it. */
+.emp .pj-required-note {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    margin: 2px 0 0;
+    padding: 5px 14px 5px 11px;
+    border: 1px solid var(--emp-neutral-line);
+    border-radius: 16px;
+    background: var(--emp-card);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-ink-soft);
+    text-align: left;
+    text-wrap: balance;
+}
+
+.emp .pj-required-note > svg {
+    flex: none;
+    color: var(--emp-teal-text);
+}
+
+/* On a phone the line may take two rows: a pill that wide reads as a box, so
+   the words stand on the centre line by themselves, the mark in front of them. */
+@media (max-width: 479px) {
+    .emp .pj-required-note {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        text-align: center;
+    }
+
+    .emp .pj-required-note > svg {
+        display: inline-block;
+        margin-right: 6px;
+        vertical-align: -3px;
+    }
+}
+
+/* A section card: the white clay card, with room inside it. Its width decides
+   how its choice keys lay out (post-job-choices.css), so it is a container. */
+.emp .ek-card.pj-section {
+    container: pj-section / inline-size;
+    padding: clamp(20px, 2.4vw + 10px, 32px);
+}
+
+/* The fields of a section: 28px apart, so each reads as its own question. */
+.emp .pj-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+}
+
+/* A group in a section ("Your company", "Applying", "Dates"): its centered
+   heading, then its fields. */
+.emp .pj-group {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+}
+
+/* A section's heading: centered, in the serif, with its short line under it. */
+.emp .pj-group-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    text-align: center;
+}
+
+.emp .pj-group-head > .ek-title,
+.emp .pj-section .pj-legend {
+    font-family: var(--emp-font-heading);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--emp-ink);
+    text-wrap: balance;
+}
+
+.emp .pj-group-head > .ek-small {
+    max-width: 46ch;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--emp-ink-soft);
+    text-wrap: balance;
+}
+
+/* A fieldset that is only a group of controls with a name. */
+.emp .pj-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* A group's name, when it is a fieldset's legend: across the section, centered. */
+.emp .pj-legend {
+    margin: 0 0 6px;
+    padding: 0;
+}
+
+.emp .pj-section .pj-legend {
+    display: block;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+}
+
+/* The line under a legend, centered with it; then the controls, clear of both. */
+.emp .pj-section .pj-legend + .pj-hint {
+    max-width: 46ch;
+    margin: var(--space-1) auto 0;
+    font-size: 15px;
+    color: var(--emp-ink-soft);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.emp .pj-section .pj-legend + :is(.pj-options, .pj-pills, .pj-pill-grid),
+.emp .pj-section .pj-legend + .pj-hint + :is(.pj-options, .pj-pills, .pj-pill-grid) {
+    margin-top: 20px;
+}
+
+/* ── Keys in the form, the notice and the bar under a step ─────────── */
+
+/* The kit's buttons, raised on a keycap edge as Board Prep's keys are: the
+   solid key on a darker teal edge, an outlined key on a teal one. A press
+   sinks the key onto its edge; a disabled key lies flat. The edge is the
+   kit's --ek-shadow too, so a key keeps it while it shows focus. */
+.emp :is(.pj-form, .pj-nav, .pj-start) .ek-btn[data-variant='primary'] {
+    --ek-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.3), var(--pj-key-drop);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12), var(--pj-key-drop);
+}
+
+.emp :is(.pj-form, .pj-nav, .pj-start) .ek-btn[data-variant='secondary'] {
+    --ek-shadow: 0 4px 10px -5px rgba(var(--emp-ink-rgb), 0.3);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp :is(.pj-form, .pj-nav, .pj-start) .ek-btn[data-variant='primary']:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+.emp :is(.pj-form, .pj-nav, .pj-start) .ek-btn[data-variant='secondary']:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+.emp :is(.pj-form, .pj-nav, .pj-start) .ek-btn:disabled {
+    --ek-shadow: none;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ── The bar under a step ──────────────────────────────────────────── */
+
+/* In the page in the order of their weight (the step's way on first), and
+   drawn the other way round on a wide screen: back at the near side, the way
+   on at the far side. On a phone the way on stands first, full width. The
+   bar is a quiet white tray under the step's last card. */
+.emp .pj-nav {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 12px;
+    border: 1px solid var(--emp-line);
+    border-radius: var(--radius-xl);
+    background: var(--emp-card);
+}
+
+.emp .pj-nav-on,
+.emp .pj-nav-back {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.emp .pj-nav-on {
+    flex-direction: row-reverse;
+}
+
+.emp .pj-nav .wizard-next-btn {
+    min-width: 168px;
+    padding-inline: 26px;
+}
+
+/* Clear draft: words only, in the page's soft ink, so it never competes with the way on. */
+.emp .pj-nav .ek-btn[data-variant='ghost'] {
+    color: var(--emp-ink-soft);
+}
+
+@media (max-width: 479px) {
+    .emp .pj-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .emp .pj-nav-on {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .emp .pj-nav-back {
+        justify-content: space-between;
+    }
+
+    .emp .pj-nav .wizard-next-btn {
+        min-width: 0;
+    }
+}
+
+/* ── The signed-out card ───────────────────────────────────────────── */
+
+/* "No account needed to start": the white clay card, centered. The clay
+   picture, the title in the serif, the sentence in the soft ink, then the
+   way in for one who has an account, as an outlined key. */
+.emp .ek-card.pj-start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px clamp(20px, 3vw, 32px) 26px;
+    text-align: center;
+}
+
+.emp .pj-start-icon {
+    display: block;
+    flex: none;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 10px;
+    object-fit: contain;
+}
+
+.emp .pj-start-title {
+    max-width: 40rem;
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--emp-ink);
+    text-wrap: balance;
+}
+
+.emp .pj-start-text {
+    max-width: 40rem;
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--emp-ink-soft);
+    text-wrap: balance;
+}
+
+.emp .pj-start .pj-start-key {
+    margin-top: 16px;
+}
+
+} /* @layer components */

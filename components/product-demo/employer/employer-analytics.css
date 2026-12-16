@@ -1,0 +1,368 @@
+/*
+ * The Analytics place (ScreenAnalytics.tsx), as components/employer/analytics/
+ * analytics.css draws the real page: the console's figures split by fine
+ * rules, the large Views, Export CSV at its right; then each section's centred
+ * heading, its legend, and a white sheet of rows (the post and its state, the
+ * views as a teal bar on one scale, the count, the rate), the table under a
+ * disclosure; then How we compare on a deeper paper. Classes start edn-.
+ */
+
+@layer components {
+    .pdx-emp .edn-console {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 16px;
+    }
+
+    .pdx-emp .edn-console-title {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-align: center;
+        text-transform: uppercase;
+        color: #9c134f;
+    }
+
+    .pdx-emp .edn-totals {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .pdx-emp .edn-total {
+        display: flex;
+        flex-direction: column;
+        padding: 0 22px;
+        text-align: left;
+    }
+
+    .pdx-emp .edn-total:first-child {
+        padding-left: 4px;
+    }
+
+    .pdx-emp .edn-total + .edn-total {
+        border-left: 1px solid rgba(15, 95, 88, 0.16);
+    }
+
+    .pdx-emp .edn-total-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #5a3445;
+    }
+
+    .pdx-emp .edn-total-value {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #3a1626;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edn-total[data-big] .edn-total-value {
+        font-size: 42px;
+        line-height: 1;
+    }
+
+    .pdx-emp .edn-export {
+        border-color: #b8185f;
+        color: #9c134f;
+    }
+
+    /* ── The report ── */
+
+    .pdx-emp .edn-report {
+        gap: 18px;
+    }
+
+    .pdx-emp .edn-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .pdx-emp .edn-legend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edn-legend-bar {
+        display: inline-block;
+        width: 22px;
+        height: 10px;
+        border-radius: 0 4px 4px 0;
+        background: #0f8f84;
+    }
+
+    .pdx-emp .edn-sheet {
+        overflow: hidden;
+    }
+
+    .pdx-emp .edn-head,
+    .pdx-emp .edn-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 100px 110px;
+        align-items: center;
+        gap: 6px 16px;
+    }
+
+    .pdx-emp .edn-head {
+        padding: 9px 18px;
+        border-bottom: 1px solid var(--edk-line);
+        background: linear-gradient(180deg, #faf6f1, #ffffff);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edn-rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pdx-emp .edn-row {
+        padding: 11px 18px;
+    }
+
+    .pdx-emp .edn-row + .edn-row {
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edn-post {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .pdx-emp .edn-post-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edn-post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        font-size: 12.5px;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edn-next {
+        font-size: 13px;
+    }
+
+    /* A cell's name over its value, for the narrow sheet; the column head names it on a wide one. */
+    .pdx-emp .edn-cell-label {
+        display: none;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edn-views {
+        min-width: 0;
+    }
+
+    .pdx-emp .edn-bar-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 22px;
+        border-left: 1px solid rgba(45, 55, 72, 0.18);
+    }
+
+    .pdx-emp .edn-bar {
+        display: block;
+        height: 12px;
+        border-radius: 0 4px 4px 0;
+        background: #0f8f84;
+        transform-origin: left center;
+        animation: edn-grow 900ms var(--edk-ease) both;
+    }
+
+    @keyframes edn-grow {
+        from {
+            transform: scaleX(0);
+        }
+    }
+
+    .pdx-emp .edn-bar-num {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--edk-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edn-count {
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--edk-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edn-rate {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--edk-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edn-table-wrap {
+        border-top: 1px solid var(--edk-line);
+    }
+
+    .pdx-emp .edn-disclose {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        min-height: 40px;
+        border: 0;
+        background: none;
+        font-family: var(--pdx-font-ui);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #8e1148;
+        cursor: pointer;
+    }
+
+    .pdx-emp .edn-disclose[aria-expanded='true'] svg {
+        transform: rotate(180deg);
+    }
+
+    .pdx-emp .edn-table {
+        width: calc(100% - 28px);
+        margin: 0 14px 12px;
+        border-collapse: collapse;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pdx-emp .edn-table :is(th, td) {
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--edk-line);
+        text-align: left;
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edn-table thead th {
+        background: #faf6f1;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edn-table tbody th {
+        font-weight: 600;
+    }
+
+    /* How we compare: a quiet disclosure on a deeper paper, never a white card. */
+    .pdx-emp .edn-compare {
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 2px 18px;
+        border-radius: 18px;
+        background: #ece5dc;
+    }
+
+    .pdx-emp .edn-compare .edn-disclose {
+        color: var(--edk-ink);
+    }
+
+    .pdx-emp .edn-compare p {
+        margin: 0 0 10px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--edk-ink-soft);
+    }
+
+    .pdx-emp .edn-disclose:focus-visible {
+        outline: 3px solid var(--edk-teal);
+        outline-offset: -3px;
+    }
+
+    /* A narrower window: each row stands its cells under the post, each cell its name over its value. */
+    @container pdxw (max-width: 879.98px) {
+        .pdx-emp .edn-head {
+            display: none;
+        }
+
+        .pdx-emp .edn-row {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+        }
+
+        .pdx-emp .edn-post {
+            grid-column: 1 / -1;
+        }
+
+        .pdx-emp .edn-cell-label {
+            display: block;
+        }
+
+        .pdx-emp .edn-count,
+        .pdx-emp .edn-rate {
+            font-size: 16px;
+        }
+    }
+
+    @container pdxw (max-width: 559.98px) {
+        .pdx-emp .edn-console {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pdx-emp .edn-totals {
+            justify-content: center;
+        }
+
+        .pdx-emp .edn-total[data-big] .edn-total-value {
+            font-size: 34px;
+        }
+
+        .pdx-emp .edn-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pdx-emp .edn-disclose {
+            min-height: 44px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pdx-emp .edn-bar {
+            animation: none;
+        }
+    }
+
+    /* A phone's own view: the Easy Apply posts the tour reads, their table in place of the rows once it is opened. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edn-section[data-kind='site'],
+        .pdx-emp .edn-compare,
+        .pdx-emp .edn-legend,
+        .pdx-emp .edn-sheet:has(.edn-table) .edn-rows {
+            display: none;
+        }
+    }
+
+    /* A phone's band: its title and the totals; the caption says the band's line. */
+    @container pdxw (max-width: 719.98px) {
+        .pdx-emp .edn .edk-band .edk-lede {
+            display: none;
+        }
+    }
+}

@@ -1,0 +1,52 @@
+export type BrioLook =
+  | 'hello'
+  | 'sleep'
+  | 'idle'
+  | 'thinking'
+  | 'think'
+  | 'proud'
+  | 'excited'
+  | 'writing'
+  | 'reading'
+  | 'celebrate'
+  | 'cheer'
+  | 'encouraging'
+  | 'curious'
+  | 'focus'
+  | 'briefcase'
+  | 'chart'
+  | 'envelope'
+  | 'search'
+  | 'card'
+  | 'notes'
+  | 'timer'
+  | 'calm'
+  | 'listen'
+  | 'magnifier';
+
+export const BRIO_LOOK_ART: Readonly<Record<string, string>> = {
+  hello: '/illustrations/employer/desk-hero.webp',
+  sleep: '/illustrations/employer/desk-hero.webp',
+  idle: '/illustrations/employer/desk-hero.webp',
+  calm: '/illustrations/employer/desk-hero.webp',
+  writing: '/illustrations/post-job/step-role.webp',
+  notes: '/illustrations/post-job/step-role.webp',
+  briefcase: '/illustrations/post-job/step-role.webp',
+  card: '/illustrations/employer/icon-single-post.webp',
+  timer: '/illustrations/employer/icon-days-live.webp',
+  reading: '/illustrations/employer/after-review.webp',
+  thinking: '/illustrations/employer/icon-job-search.webp',
+  think: '/illustrations/employer/icon-job-search.webp',
+  search: '/illustrations/employer/icon-job-search.webp',
+  magnifier: '/illustrations/employer/icon-job-search.webp',
+  curious: '/illustrations/employer/icon-profile-unlock.webp',
+  envelope: '/illustrations/employer/icon-messages.webp',
+  listen: '/illustrations/employer/icon-messages.webp',
+  encouraging: '/illustrations/employer/after-reach-out.webp',
+  chart: '/illustrations/employer/icon-analytics.webp',
+  focus: '/illustrations/employer/icon-analytics.webp',
+  proud: '/illustrations/employer/icon-featured.webp',
+  excited: '/illustrations/employer/after-share.webp',
+  celebrate: '/illustrations/employer/icon-featured.webp',
+  cheer: '/illustrations/employer/icon-featured.webp',
+};

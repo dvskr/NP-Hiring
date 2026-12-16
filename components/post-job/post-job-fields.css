@@ -1,0 +1,263 @@
+/*
+ * The post-a-job flow's fields (visual pass V2, 2026-12-12): the pieces of a
+ * field (its label, hint, message and counter), the field itself in the form,
+ * the pay boxes, the license states and the step's error summary. Fourth sheet
+ * of components/post-job/post-job.css: read the note at its top for the scope,
+ * the tokens, the layout rule (labels, fields and messages left aligned in the
+ * centered column) and the cascade. Loaded by form-styles.ts.
+ *
+ * The base rules serve every form that shares these parts (the edit form too);
+ * the post form's own look is scoped to it (.pj-form).
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The small pieces of a field ───────────────────────────────────── */
+
+.emp .pj-label {
+    display: block;
+    margin: 0 0 6px;
+    padding: 0;
+}
+
+.emp .pj-hint {
+    margin: -2px 0 var(--space-2);
+}
+
+/* In the form: the label carries the question, the hint under it is softer,
+   and the field sits 10px under whichever comes last. */
+.emp .pj-form .ek-label {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--emp-ink);
+}
+
+.emp .pj-form .pj-label {
+    margin-bottom: 10px;
+}
+
+.emp .pj-form .pj-label + .pj-hint,
+.emp .pj-form .ek-field > .ek-label + .es-logo {
+    margin-top: -6px;
+}
+
+.emp .pj-form .pj-hint {
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.emp .pj-form .ek-optional {
+    font-weight: 500;
+}
+
+/* A field in the form: 52px, the kit's edge, and a soft shade inside its top,
+   as a well pressed into clay. Focus turns its own edge teal (the kit's rule:
+   no ring round a field while typing). */
+.emp .pj-form .ek-input {
+    min-height: 52px;
+    box-shadow: inset 0 2px 4px rgba(var(--emp-ink-rgb), 0.06) !important;
+}
+
+.emp .pj-form .ek-input:is(:focus, :focus-visible) {
+    box-shadow: inset 0 2px 4px rgba(var(--emp-ink-rgb), 0.06) !important;
+}
+
+.emp .pj-form .ek-input::placeholder {
+    font-weight: 400;
+}
+
+.emp .pj-error {
+    margin-top: 6px;
+    outline: none;
+}
+
+.emp .pj-form .pj-error {
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.emp .pj-advice {
+    margin: 8px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--emp-amber-text);
+}
+
+.emp .pj-counter {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: var(--emp-ink-faint);
+}
+
+/* A message and a counter on one line under a field: the message first, the count at the far end. */
+.emp .pj-under {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: 6px;
+}
+
+.emp .pj-form .pj-under {
+    margin-top: 8px;
+}
+
+.emp .pj-under > .pj-error {
+    margin-top: 0;
+}
+
+.emp .pj-under > .pj-counter {
+    margin-left: auto;
+}
+
+/* A field with a sign in front of its figure ("$"). */
+.emp .pj-affix {
+    position: relative;
+    display: block;
+}
+
+.emp .pj-affix-sign {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: var(--emp-ink-faint);
+    pointer-events: none;
+}
+
+.emp .pj-form .pj-affix-sign {
+    font-weight: 600;
+    color: var(--emp-ink-soft);
+}
+
+.emp .pj-affix > .ek-input {
+    --ek-pad-x: 32px;
+    --ek-pad-end: 16px;
+}
+
+/* A field with a button beside it. */
+.emp .pj-inline {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-2);
+}
+
+.emp .pj-inline > .ek-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
+.emp .pj-inline > .ek-btn {
+    flex: none;
+}
+
+.emp .pj-block {
+    display: block;
+}
+
+/* A paragraph kept on the page for a screen reader until it has words. */
+.emp .pj-empty {
+    margin: 0;
+}
+
+.emp .pj-date {
+    max-width: 240px;
+    margin-top: var(--space-2);
+}
+
+.emp .pj-form .pj-date {
+    margin-top: var(--space-3);
+}
+
+/* A field the account fixes (the company name once it has posted). */
+.emp .ek-input.pj-locked {
+    background: var(--emp-neutral-tint) !important;
+    color: var(--emp-ink-soft) !important;
+    cursor: not-allowed;
+}
+
+.emp .pj-after-pills {
+    margin-top: var(--space-3);
+}
+
+/* The pay boxes, under the pay period's keys. */
+.emp .pj-pay {
+    margin-top: var(--space-1);
+}
+
+.emp .pj-form .pj-pay {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.emp .pj-pay-field {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.emp .pj-typing-note {
+    margin-top: var(--space-2);
+}
+
+.emp .pj-form .pj-typing-note {
+    margin-top: 0;
+}
+
+.emp .pj-period + .pj-error {
+    margin-bottom: var(--space-2);
+}
+
+/* The states a remote role accepts. */
+.emp .pj-states-pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+}
+
+.emp .pj-form .pj-states-pick {
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+}
+
+/* The step's error summary and a tip: the kit's notice, with a list or one line inside. */
+.emp .pj-summary-list {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each link a 44px target; one that takes two or three lines on a phone keeps
+   clear of the next, so the list never reads as one run of words. */
+.emp .ek-notice .pj-summary-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--emp-red-text);
+}
+
+.emp .pj-tip {
+    margin-top: var(--space-3);
+}
+
+.emp .pj-tip .ek-notice-text {
+    font-size: 14px;
+    color: var(--emp-ink);
+}
+
+} /* @layer components */

@@ -1,0 +1,472 @@
+/*
+ * The post-a-job flow's colour worlds and motion (design bar 2, 2026-12-12):
+ * each step is one sheet in its own colour, opening on a tinted top with the
+ * step's clay picture; its field groups sit on panels washed in that colour;
+ * the step bar is four coins on one path; and every motion has a job. Sixth
+ * sheet of components/post-job/post-job.css: read the note at its top for the
+ * scope, the keycap edges and the cascade. Loaded by form-styles.ts.
+ *
+ * The tones are Board Prep's (app/board-prep/board-prep.css), declared once
+ * below: apricot for the role, mint for pay and applying, lilac for the
+ * description, sea for Review. White is the sheet's own paper; the groups on
+ * it are tinted, never white on white.
+ *
+ * Motion: a step's sheet slides in from the side the reader went (data-travel),
+ * its picture settles, a chosen key's picture lifts, a finished step's coin
+ * pops its check and the path fills, a group whose choice is made shows a small
+ * check, and the step's error summary shakes once. Transform and opacity only;
+ * none of it under reduced motion. Every rule here is more specific than the
+ * rule it changes, so the order the sheets load in never matters.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The tones ─────────────────────────────────────────────────────── */
+
+.emp {
+    --pj-apricot-tint: #ffebd3;
+    --pj-apricot-wash: #fff6ea;
+    --pj-apricot-line: #ffd29e;
+    --pj-apricot-ink: #8a4b0b;
+    --pj-mint-tint: #d8f7ea;
+    --pj-mint-wash: #effcf6;
+    --pj-mint-line: #a6ead0;
+    --pj-mint-ink: #0b6b4a;
+    --pj-lilac-tint: #f1e6fb;
+    --pj-lilac-wash: #f9f3fd;
+    --pj-lilac-line: #e2c8f5;
+    --pj-lilac-ink: #6b3c8f;
+    --pj-sea-tint: #fde8ef;
+    --pj-sea-wash: #fef5f8;
+    --pj-sea-line: #f3c2d4;
+    --pj-sea-ink: #9c134f;
+    --pj-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Until a step names its own: the sea, the flow's home tone. */
+    --pj-tone-tint: var(--pj-sea-tint);
+    --pj-tone-wash: var(--pj-sea-wash);
+    --pj-tone-line: var(--pj-sea-line);
+    --pj-tone-ink: var(--pj-sea-ink);
+}
+
+.emp .pj-step-cards[data-step='1'] {
+    --pj-tone-tint: var(--pj-apricot-tint);
+    --pj-tone-wash: var(--pj-apricot-wash);
+    --pj-tone-line: var(--pj-apricot-line);
+    --pj-tone-ink: var(--pj-apricot-ink);
+}
+
+.emp .pj-step-cards[data-step='2'] {
+    --pj-tone-tint: var(--pj-mint-tint);
+    --pj-tone-wash: var(--pj-mint-wash);
+    --pj-tone-line: var(--pj-mint-line);
+    --pj-tone-ink: var(--pj-mint-ink);
+}
+
+.emp .pj-step-cards[data-step='3'] {
+    --pj-tone-tint: var(--pj-lilac-tint);
+    --pj-tone-wash: var(--pj-lilac-wash);
+    --pj-tone-line: var(--pj-lilac-line);
+    --pj-tone-ink: var(--pj-lilac-ink);
+}
+
+/* ── A step's sheet ────────────────────────────────────────────────── */
+
+/* One sheet of paper per step: soft depth under it, the step's band on top. */
+.emp .pj-step-cards[data-step] {
+    gap: 16px;
+    padding-bottom: clamp(12px, 3vw, 28px);
+    border: 1px solid rgba(var(--emp-ink-rgb), 0.06);
+    border-radius: 30px;
+    background: var(--emp-card);
+    box-shadow: 0 24px 48px -28px rgba(var(--emp-ink-rgb), 0.3), 0 2px 6px rgba(var(--emp-ink-rgb), 0.05);
+}
+
+/* The sheet's top: the step's colour, its picture, its centered heading. */
+.emp .pj-step-cards[data-step] > .pj-step-head {
+    max-width: none;
+    margin: 0 0 8px;
+    padding: 26px clamp(16px, 5vw, 48px) 30px;
+    border-radius: 29px 29px 0 0;
+    background: var(--pj-tone-tint);
+}
+
+/* A second heading on a step (Description, under Experience and setting): a
+   band of the same colour across the sheet, its own picture-less top. */
+.emp .pj-step-cards[data-step] > .pj-section + .pj-step-head {
+    margin-top: 12px;
+    padding-top: 28px;
+    border-radius: 0;
+}
+
+.emp .pj-step-cards[data-step] > .pj-step-head > .pj-step-title {
+    color: var(--emp-ink);
+}
+
+.emp .pj-step-cards[data-step] > .pj-step-head > .pj-required-note {
+    border-color: var(--pj-tone-line);
+}
+
+/* The step's clay picture, over its title. */
+.emp .pj-step-art {
+    display: block;
+    flex: none;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 2px;
+    object-fit: contain;
+}
+
+/* The groups on the sheet: panels washed in the step's colour, a full hairline
+   in it, flat on the paper (one level of card only). */
+.emp .pj-step-cards[data-step] > .ek-card.pj-section {
+    margin-inline: clamp(10px, 3vw, 28px);
+    border: 1px solid var(--pj-tone-line) !important;
+    border-radius: 24px !important;
+    background: var(--pj-tone-wash) !important;
+    box-shadow: none !important;
+}
+
+/* A tip the page puts over a step (an old draft's pay): inside the sheet's margin. */
+.emp .pj-step-cards[data-step] > .pj-tip {
+    margin: clamp(10px, 3vw, 28px) clamp(10px, 3vw, 28px) 0;
+}
+
+@media (max-width: 479px) {
+    .emp .pj-step-cards[data-step] {
+        border-radius: 24px;
+    }
+
+    .emp .pj-step-cards[data-step] > .pj-step-head {
+        padding: 22px 14px 24px;
+        border-radius: 23px 23px 0 0;
+    }
+
+    .emp .pj-step-art {
+        width: 76px;
+        height: 76px;
+    }
+}
+
+/* ── Motion: the sheet comes in from the side the reader went ──────── */
+
+@keyframes pj-sheet-forward {
+    from { opacity: 0; transform: translateX(36px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pj-sheet-back {
+    from { opacity: 0; transform: translateX(-36px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pj-art-settle {
+    from { opacity: 0; transform: translateY(10px) scale(0.86); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pj-pop {
+    0% { opacity: 0; transform: scale(0.4); }
+    70% { opacity: 1; transform: scale(1.18); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pj-shake {
+    0%, 100% { transform: none; }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(3px); }
+}
+
+@keyframes pj-rise {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+
+.emp .pj-step-cards[data-travel='forward'] {
+    animation: pj-sheet-forward 460ms var(--emp-ease) both;
+}
+
+.emp .pj-step-cards[data-travel='back'] {
+    animation: pj-sheet-back 460ms var(--emp-ease) both;
+}
+
+.emp .pj-step-cards[data-travel] > .pj-step-head > .pj-step-art {
+    animation: pj-art-settle 560ms var(--pj-spring) 140ms both;
+}
+
+/* A choice made: the small check after its label pops in. */
+.emp .pj-label-done {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 8px;
+    border-radius: 50%;
+    background: var(--emp-action);
+    color: var(--emp-on-action);
+    vertical-align: -3px;
+    animation: pj-pop 420ms var(--pj-spring) both;
+}
+
+/* The step's error summary shakes once as it arrives (focus goes to the first
+   field at fault), and each message under a field rises into place. */
+.emp .pj-form > .ek-notice[data-tone='error'] {
+    animation: pj-shake 480ms var(--emp-ease) both;
+}
+
+.emp .pj-form .pj-error {
+    animation: pj-rise 280ms var(--emp-ease) both;
+}
+
+/* ── Keys with a picture or a mark ─────────────────────────────────── */
+
+/* The work modes: a tile each, its clay picture over its name, a round check
+   in its corner once chosen. In a narrow card the tiles stack as rows, the
+   picture beside the name. */
+.emp .pj-form .pj-pill[data-art] {
+    position: relative;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 148px;
+    padding: 16px 12px 14px;
+}
+
+/* The picture fills its tile on a wide card: 72px, the tile's height to match. */
+.emp .pj-pill-art {
+    display: block;
+    flex: none;
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    transition: transform var(--emp-dur) var(--pj-spring);
+}
+
+.emp .pj-form .pj-choice:checked + .pj-pill[data-art] .pj-pill-art {
+    transform: translateY(-2px) scale(1.08);
+}
+
+/* The job types and pay periods: a key each, a small mark in a tinted coin over its name. */
+.emp .pj-form .pj-pill[data-glyph] {
+    position: relative;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 86px;
+    padding: 12px 10px 10px;
+}
+
+.emp .pj-pill-glyph {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--pj-tone-tint);
+    color: var(--pj-tone-ink);
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        color var(--emp-dur) var(--emp-ease),
+        transform var(--emp-dur) var(--pj-spring);
+}
+
+.emp .pj-form .pj-choice:checked + .pj-pill[data-glyph] .pj-pill-glyph {
+    background: var(--emp-action);
+    color: var(--emp-on-action);
+    transform: scale(1.06);
+}
+
+/* A chosen tile's check: a round teal badge in its corner, popping in. */
+.emp .pj-form .pj-choice:checked + .pj-pill:is([data-art], [data-glyph])::before {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--emp-action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px no-repeat;
+    -webkit-mask: none;
+    mask: none;
+    animation: pj-pop 420ms var(--pj-spring) both;
+}
+
+@container pj-section (max-width: 479px) {
+    .emp .pj-form .pj-pill[data-art] {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 14px;
+        min-height: 76px;
+        padding: 10px 44px 10px 14px;
+        text-align: left;
+    }
+
+    .emp .pj-form .pj-pill[data-art] .pj-pill-art {
+        width: 52px;
+        height: 52px;
+    }
+
+    .emp .pj-form .pj-choice:checked + .pj-pill[data-art]::before {
+        top: 50%;
+        right: 14px;
+        margin-top: -10px;
+    }
+}
+
+/* ── The step bar: four coins on one path ──────────────────────────── */
+
+/* No box round it: the coins and their path stand on the page. */
+.emp .ek-card.pj-steps.white-clay {
+    padding: 2px 0 0;
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.emp .pj-steps .pj-step {
+    align-items: flex-start;
+}
+
+/* Each step a coin in a 44px seat, its name under it on a wide screen. */
+.emp .pj-steps .pj-step-btn {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0 4px 2px;
+    font-size: 13px;
+}
+
+.emp .pj-steps .pj-step-mark {
+    width: 34px;
+    height: 34px;
+    margin-top: 5px;
+    border: 2px solid var(--pj-key-line);
+    font-size: 14px;
+    box-shadow: 0 6px 12px -8px rgba(var(--emp-ink-rgb), 0.45);
+}
+
+/* The step on screen: the larger coin, solid teal, with a soft halo. */
+.emp .pj-steps .pj-step[data-state='current'] .pj-step-mark {
+    width: 44px;
+    height: 44px;
+    margin-top: 0;
+    border-color: var(--emp-action);
+    font-size: 16px;
+    box-shadow: 0 0 0 5px var(--emp-teal-tint), 0 10px 16px -10px rgba(var(--emp-ink-rgb), 0.5);
+}
+
+/* A finished step: its coin turns teal tint and pops its check. */
+.emp .pj-steps .pj-step[data-state='done'] .pj-step-mark > svg {
+    animation: pj-pop 460ms var(--pj-spring) both;
+}
+
+/* The path between two coins, level with their centres: the kit's track,
+   filling with the action teal once the step before it is done. */
+.emp .pj-steps .pj-step-rule {
+    position: relative;
+    margin: 20px 6px 0;
+    overflow: hidden;
+    border-radius: 999px;
+}
+
+.emp .pj-steps .pj-step-rule::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--emp-action);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 640ms var(--emp-ease);
+}
+
+.emp .pj-steps .pj-step-rule[data-done]::after {
+    transform: scaleX(1);
+}
+
+@media (max-width: 767px) {
+    .emp .pj-steps .pj-step-btn {
+        padding: 0;
+    }
+
+    .emp .pj-steps .pj-step-rule {
+        margin-inline: 4px;
+    }
+}
+
+/* ── Review: its own sea, the post on a stage ──────────────────────── */
+
+.emp .pj-review {
+    --pj-tone-tint: var(--pj-sea-tint);
+    --pj-tone-wash: var(--pj-sea-wash);
+    --pj-tone-line: var(--pj-sea-line);
+    --pj-tone-ink: var(--pj-sea-ink);
+}
+
+/* The page's heading on a sea band, its clay picture over the title. */
+.emp .pj-review > .ek-page-header.pj-page-head {
+    max-width: none;
+    padding: 26px clamp(16px, 5vw, 48px) 28px;
+    border-radius: 30px;
+    background: var(--pj-sea-tint);
+}
+
+/* Each preview on a stage of the sea wash: the listing and the job page stand
+   on it as white, as candidates will see them. */
+.emp .pj-review > .pj-preview.preview-card {
+    padding: clamp(14px, 3vw, 24px) !important;
+    border: 1px solid var(--pj-sea-line);
+    border-radius: 26px;
+    background: var(--pj-sea-wash);
+}
+
+/* The package tray, the set-up sheet and the price ticket under the previews
+   are Review's own objects: components/post-job/post-job-review-objects.css. */
+
+/* ── The signed-out card: a small scene ────────────────────────────── */
+
+/* The clay draft sheet on a soft sea disc, the words under it, clear of the disc. */
+.emp .ek-card.pj-start > .pj-start-icon {
+    margin-bottom: 14px;
+}
+
+.emp .ek-card.pj-start {
+    position: relative;
+    isolation: isolate;
+}
+
+.emp .ek-card.pj-start::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    z-index: -1;
+    width: 76px;
+    height: 76px;
+    margin-left: -38px;
+    border-radius: 50%;
+    background: var(--pj-sea-wash);
+}
+
+/* ── Still, when asked ─────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .emp .pj-step-cards[data-travel],
+    .emp .pj-step-cards[data-travel] > .pj-step-head > .pj-step-art,
+    .emp .pj-label-done,
+    .emp .pj-form > .ek-notice[data-tone='error'],
+    .emp .pj-form .pj-error,
+    .emp .pj-form .pj-choice:checked + .pj-pill:is([data-art], [data-glyph])::before,
+    .emp .pj-steps .pj-step[data-state='done'] .pj-step-mark > svg {
+        animation: none;
+    }
+
+    .emp .pj-pill-art,
+    .emp .pj-pill-glyph,
+    .emp .pj-steps .pj-step-rule::after {
+        transition: none;
+    }
+}
+
+} /* @layer components */

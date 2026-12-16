@@ -1,0 +1,606 @@
+/*
+ * The post-a-job flow's choices (visual pass V2, 2026-12-12): the choice keys
+ * (radios and checkboxes drawn as keys), the small chips that add or remove
+ * one thing, the option tiles, and the line a returning employer posts as.
+ * The screening questions are in post-job-screening.css. Second sheet of
+ * components/post-job/post-job.css: read the note at its top for the scope,
+ * the tokens, the keycap edges and the cascade. Loaded by form-styles.ts.
+ *
+ * A key here is clay: white, a full outline, and a lower edge it stands on.
+ * Chosen, it takes the teal tint, a teal outline, a teal edge and a check
+ * mark, so a choice never rests on colour alone. A press sinks it onto its
+ * edge. The base rules serve every form that shares these parts; the raised
+ * look and the layouts across the column are the post form's (.pj-form).
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── Choice keys: radios and checkboxes drawn as keys ──────────────── */
+
+.emp .pj-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.emp .pj-pill-label {
+    display: inline-flex;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+/* The control stays in the page for the keyboard and a screen reader. */
+.emp :is(.pj-choice, .pf-choice) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.emp :is(.pj-pill, .pf-pill) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: var(--space-2) var(--space-4);
+    border: 1.5px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-control);
+    background: var(--emp-card);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--emp-ink-soft);
+    cursor: pointer;
+    user-select: none;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease),
+        color var(--emp-dur) var(--emp-ease),
+        box-shadow var(--emp-dur-fast) var(--emp-ease),
+        transform var(--emp-dur-fast) var(--emp-ease);
+}
+
+/* Chosen: a tint, a teal edge and a check mark, so it never rests on colour alone. */
+.emp :is(.pj-choice, .pf-choice):checked + :is(.pj-pill, .pf-pill) {
+    border-color: var(--emp-control-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+.emp :is(.pj-choice, .pf-choice):checked + :is(.pj-pill, .pf-pill)::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* "No benefits for this role": an answer of its own, in the caution tone. */
+.emp .pj-choice:checked + .pj-pill[data-tone='amber'] {
+    border-color: var(--emp-amber-text);
+    background: var(--emp-amber-tint);
+    color: var(--emp-amber-text);
+}
+
+.emp :is(.pj-choice, .pf-choice)[aria-invalid='true'] + :is(.pj-pill, .pf-pill),
+.emp .pj-pills[aria-invalid='true'] :is(.pj-pill, .pf-pill) {
+    border-color: var(--emp-red-text);
+}
+
+.emp :is(.pj-choice, .pf-choice):focus-visible + :is(.pj-pill, .pf-pill) {
+    outline: 3px solid var(--emp-focus);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .emp :is(.pj-choice, .pf-choice):not(:checked) + :is(.pj-pill, .pf-pill):hover {
+        border-color: var(--emp-control-line);
+    }
+}
+
+/* In the post form, a key stands on its edge, in ink until it is chosen. */
+.emp .pj-form :is(.pj-pill, .pf-pill) {
+    min-height: 50px;
+    padding: 10px 14px;
+    border-color: var(--pj-key-line);
+    color: var(--emp-ink);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-form :is(.pj-choice, .pf-choice):checked + :is(.pj-pill, .pf-pill) {
+    color: var(--emp-teal-text);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-form .pj-choice:checked + .pj-pill[data-tone='amber'] {
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+.emp .pj-form :is(.pj-choice, .pf-choice)[aria-invalid='true'] + :is(.pj-pill, .pf-pill),
+.emp .pj-form .pj-pills[aria-invalid='true'] :is(.pj-pill, .pf-pill) {
+    border-color: var(--emp-red-text);
+    background: var(--emp-red-tint);
+}
+
+@media (hover: hover) {
+    .emp .pj-form :is(.pj-choice, .pf-choice):not(:checked) + :is(.pj-pill, .pf-pill):hover {
+        border-color: var(--emp-control-line);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+    }
+}
+
+.emp .pj-form .pj-pill-label:active > :is(.pj-pill, .pf-pill) {
+    transform: translateY(2px);
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+/* One choice from a few, in the post form: equal keys across the column, so
+   the set sits on the centre line. Two, three or four keys share one row; six
+   take three to a row. In a narrow section card three keys stack, four and six
+   go two to a row (the card is a container: post-job.css). */
+.emp .pj-form .pj-pills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 10px;
+}
+
+.emp .pj-form .pj-pills:has(> :last-child:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.emp .pj-form .pj-pills:has(> :last-child:nth-child(3)),
+.emp .pj-form .pj-pills:has(> :last-child:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.emp .pj-form .pj-pills:has(> :last-child:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.emp .pj-form .pj-pills > .pj-pill-label {
+    display: flex;
+    min-width: 0;
+}
+
+.emp .pj-form .pj-pills :is(.pj-pill, .pf-pill) {
+    flex: 1 1 auto;
+    text-align: center;
+}
+
+@container pj-section (max-width: 479px) {
+    .emp .pj-form .pj-pills:has(> :last-child:nth-child(3)) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emp .pj-form .pj-pills:has(> :last-child:nth-child(4)),
+    .emp .pj-form .pj-pills:has(> :last-child:nth-child(6)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emp .pj-form .pj-pills :is(.pj-pill, .pf-pill) {
+        padding-inline: 10px;
+    }
+}
+
+/* The narrowest cards (a 320px phone): two long answers stack too, so neither
+   breaks over three lines ("Open until filled", "1099 contractor"). */
+@container pj-section (max-width: 260px) {
+    .emp .pj-form .pj-pills:has(> :last-child:nth-child(2)) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Many choices of one kind (the benefits): a tidy grid, each key the width of
+   its cell, two to a row on a phone. phone-layout.css would lay them in a
+   wrapping row, one long key to a line. */
+.emp .pj-pill-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.emp .pj-pill-grid .pj-pill-label {
+    display: flex;
+}
+
+.emp .pj-pill-grid .pj-pill {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    padding-inline: var(--space-3);
+    font-size: 14px;
+    text-align: left;
+}
+
+.emp .pj-form .pj-pill-grid {
+    gap: 10px;
+}
+
+.emp .pj-form .pj-pill-grid .pj-pill {
+    min-height: 48px;
+}
+
+/* A mark in front of a key's words (a plus, a check) keeps its size when the words wrap. */
+.emp :is(.pj-pill, .pf-pill, .pj-chip, .ek-chip.pj-chip-wrap) > svg {
+    flex: none;
+}
+
+/* A plus on a key not chosen yet, in the soft ink. */
+.emp .pj-form .pj-pill-grid .pj-pill > svg {
+    color: var(--emp-ink-faint);
+}
+
+/* On a phone: two to a row while a cell holds the longest word of a benefit
+   ("Reimbursement") beside its mark, which is from 356px; one to a row under
+   that, so no word is ever cut in two. */
+@media (max-width: 479px) {
+    .emp .pj-pill-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 141px), 1fr));
+    }
+
+    .emp .pj-pill-grid .pj-pill {
+        padding-inline: var(--space-2);
+        font-size: 13px;
+        overflow-wrap: break-word;
+    }
+
+    .emp .pj-pill-grid .pj-pill > svg,
+    .emp .pj-pill-grid .pj-choice:checked + .pj-pill::before {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 355px) {
+    .emp .pj-pill-grid .pj-pill {
+        padding-inline: var(--space-3);
+        font-size: 14px;
+    }
+}
+
+.emp .pj-none {
+    margin-top: var(--space-2);
+}
+
+/* In the post form, "No benefits for this role" spans the column under the
+   grid: the other answer to the same question. */
+.emp .pj-form .pj-none {
+    display: flex;
+    margin-top: 10px;
+}
+
+.emp .pj-form .pj-none > .pj-pill {
+    flex: 1 1 auto;
+    min-height: 48px;
+}
+
+/* ── Small chips that add or remove one thing ──────────────────────── */
+
+/* A schedule piece, a picked state. */
+.emp .pj-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .pj-chip {
+    --ek-shadow: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-pill);
+    background: var(--emp-card);
+    font-family: var(--emp-font-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--emp-ink-soft);
+    cursor: pointer;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease),
+        box-shadow var(--emp-dur-fast) var(--emp-ease),
+        transform var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .pj-chip[data-kind='picked'] {
+    border-color: var(--emp-teal-line);
+    background: var(--emp-teal-tint);
+    color: var(--emp-teal-text);
+}
+
+@media (hover: hover) {
+    .emp .pj-chip:hover {
+        border-color: var(--emp-control-line);
+        background: var(--emp-teal-tint);
+    }
+}
+
+.emp .pj-chip:focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: 3px !important;
+    box-shadow: none !important;
+}
+
+/* In the post form a chip is a small key: an outline, a 2px edge, a press that sinks. */
+.emp .pj-form .pj-chip {
+    border: 1.5px solid var(--pj-key-line);
+    color: var(--emp-ink);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-form .pj-chip > svg {
+    color: var(--emp-teal-text);
+}
+
+.emp .pj-form .pj-chip[data-kind='picked'] {
+    border-color: var(--emp-control-line);
+    color: var(--emp-teal-text);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-form .pj-chip:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+/* The pieces that start a schedule line: under the line, three to a row
+   across the column, two to a row in a narrow card. */
+.emp .pj-chips-two {
+    margin-top: var(--space-2);
+}
+
+.emp .pj-form .pj-chips-two {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: var(--space-3);
+}
+
+.emp .pj-form .pj-chips-two .pj-chip {
+    width: 100%;
+    border-radius: var(--emp-radius-control);
+    text-align: left;
+}
+
+@container pj-section (max-width: 479px) {
+    .emp .pj-form .pj-chips-two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emp .pj-form .pj-chips-two .pj-chip {
+        padding-inline: 10px;
+        font-size: 13px;
+    }
+}
+
+/* The narrowest cards (a 320px phone): one piece to a row, so none breaks inside a word's hyphen. */
+@container pj-section (max-width: 260px) {
+    .emp .pj-form .pj-chips-two {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 479px) {
+    .emp .pj-chips-two {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emp .pj-chips-two .pj-chip {
+        width: 100%;
+        padding-inline: 10px;
+        font-size: 13px;
+        text-align: left;
+    }
+}
+
+/* A switch whose words may run to two lines on a phone. */
+.emp .ek-chip.pj-chip-wrap {
+    text-align: left;
+}
+
+/* ── Option tiles: one answer of two, with a sentence under its name ── */
+
+.emp .pj-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.emp .pj-option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 14px var(--space-4);
+    border: 1.5px solid var(--emp-line-strong);
+    border-radius: var(--emp-radius-panel);
+    background: var(--emp-card);
+    cursor: pointer;
+    transition:
+        background-color var(--emp-dur) var(--emp-ease),
+        border-color var(--emp-dur) var(--emp-ease),
+        box-shadow var(--emp-dur-fast) var(--emp-ease),
+        transform var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .pj-option[data-chosen] {
+    border-color: var(--emp-control-line);
+    background: var(--emp-teal-tint);
+}
+
+.emp .pj-option-input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--emp-action);
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.emp .pj-option-input:focus-visible {
+    outline: 3px solid var(--emp-focus) !important;
+    outline-offset: 3px !important;
+}
+
+.emp .pj-option-words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+@media (hover: hover) {
+    .emp .pj-option:not([data-chosen]):hover {
+        border-color: var(--emp-control-line);
+    }
+}
+
+/* In the post form: two tiles side by side across the column (stacked in a
+   narrow card), each a key on its edge, with a round mark that fills teal. */
+.emp .pj-form .pj-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@container pj-section (max-width: 519px) {
+    .emp .pj-form .pj-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.emp .pj-form .pj-option {
+    gap: 14px;
+    padding: 18px;
+    border-color: var(--pj-key-line);
+    border-radius: 18px;
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+.emp .pj-form .pj-option[data-chosen] {
+    border-color: var(--emp-control-line);
+    box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+}
+
+@media (hover: hover) {
+    .emp .pj-form .pj-option:not([data-chosen]):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px -6px rgba(var(--emp-ink-rgb), 0.32), 0 1px 2px rgba(var(--emp-ink-rgb), 0.12);
+    }
+}
+
+.emp .pj-form .pj-option:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 8px -4px rgba(var(--emp-ink-rgb), 0.28);
+}
+
+.emp .pj-form .pj-option-input {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    width: 22px;
+    height: 22px;
+    margin: 1px 0 0;
+    border: 2px solid var(--emp-field-line);
+    border-radius: 50%;
+    background: var(--emp-card);
+    transition: border-color var(--emp-dur-fast) var(--emp-ease), background-color var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .pj-form .pj-option-input::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emp-on-action);
+    transform: scale(0);
+    transition: transform var(--emp-dur-fast) var(--emp-ease);
+}
+
+.emp .pj-form .pj-option-input:checked {
+    border-color: var(--emp-action);
+    background: var(--emp-action);
+}
+
+.emp .pj-form .pj-option-input:checked::before {
+    transform: scale(1);
+}
+
+/* Keyboard focus rings the whole tile, the thing the reader chooses, not only its mark. */
+@supports selector(:has(*)) {
+    .emp .pj-form .pj-option-input:focus-visible {
+        outline: none !important;
+    }
+
+    .emp .pj-form .pj-option:has(.pj-option-input:focus-visible) {
+        outline: 3px solid var(--emp-focus);
+        outline-offset: 3px;
+    }
+}
+
+.emp .pj-form .pj-option-words > .ek-title {
+    font-size: 16px;
+}
+
+.emp .pj-form .pj-option-words > .ek-small {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.emp .pj-form .pj-option[data-chosen] .pj-option-words > .ek-title {
+    color: var(--emp-teal-text);
+}
+
+/* A row of small radios ("Answer that declines": No, Yes). */
+.emp .pj-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+}
+
+/* ── The line a returning employer posts as ────────────────────────── */
+
+.emp .pj-posting-as {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+}
+
+.emp .pj-posting-as > p {
+    flex: 1 1 240px;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+} /* @layer components */

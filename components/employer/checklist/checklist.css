@@ -1,0 +1,1032 @@
+/*
+ * A post's own page and its checklist (unit C2, redrawn in the round of 2026-12-13), built from the employer
+ * screens' shared parts (components/employer/desk/desk.css: the band and its head, the console, the rings, the
+ * sheet, the heads on paper, the bones). Here, what only these pages draw: the job card on the band, the console's
+ * figures, the route of next steps, the rest of the checklist, the stamps, the tray of services already at work, the
+ * body's two columns, the share controls, the one question, and the state pages.
+ *
+ * Scope: under .emp, every class starting ec-. Unlayered, so a rule here outweighs the kit's layered parts it
+ * restyles inside the page. No one-sided borders, no stripes: a tint or a full border. The route's line is the
+ * line the stops stand on, a functional connector, never an edge of a card.
+ *
+ * Motion, each with a job. The band settles once on arrival and the rings fill in (desk.css). The route draws its line and its stops pop on in order the first time it scrolls into view, the lead stop
+ * last with a short lift; the rest's lines rise in turn; the tray's coins drop in (InViewOnce sets data-armed and
+ * data-live; nothing is hidden without them). Keys sink when pressed (the kit). Transform and opacity only; nothing
+ * moves under reduced motion.
+ */
+
+/* ── The page ──────────────────────────────────────────────────────── */
+
+.emp .ek-page.dk-page.ec-page {
+    gap: clamp(28px, 4vw, 44px);
+}
+
+/* ── The job card on the stage: the post as candidates see it ─────── */
+
+.emp .ec-jobcard-wrap {
+    --emp-focus: var(--color-primary-dark);
+    max-width: 640px;
+    margin: 26px auto 0;
+}
+
+.emp .ec-jobcard-label {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dk-mint);
+    text-align: center;
+}
+
+.emp .ec-jobcard {
+    padding: clamp(16px, 2.6vw, 22px);
+    border-radius: 22px;
+    background: #ffffff;
+    color: var(--emp-ink);
+    text-align: left;
+    box-shadow: 0 30px 46px -26px rgba(2, 18, 16, 0.75), 0 2px 6px rgba(2, 18, 16, 0.18);
+    transform: rotate(-0.6deg);
+}
+
+.emp .ec-post {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+}
+
+/* The employer's initial, as the job card draws it when there is no logo. */
+.emp .ec-post-initial {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid #b7e4d8;
+    border-radius: 14px;
+    background: var(--dk-mint-tint);
+    font-family: var(--emp-font-heading);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    color: #0b5d51;
+}
+
+.emp .ec-post-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.emp .ec-post-title {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(18px, 0.6vw + 15px, 21px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .ec-post-place {
+    font-size: 14px;
+    color: var(--emp-ink-soft);
+}
+
+.emp .ec-post-marks {
+    margin-top: 4px;
+}
+
+.emp .ec-post-pay {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--emp-ink);
+}
+
+.emp .ec-post-marks-words {
+    font-size: 13.5px;
+    color: var(--emp-ink-soft);
+}
+
+/* The state, under a hairline: the Live pill, the day, the days left, the way to see it. */
+.emp .ec-post-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--dk-line);
+}
+
+.emp .ec-post-state {
+    font-size: 14.5px;
+    color: var(--emp-ink);
+}
+
+.emp .ec-post-days {
+    color: var(--emp-ink-soft);
+}
+
+.emp .ec-post-figures {
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--emp-ink-soft);
+}
+
+/* What the figures' views count (people only since 2026-12-16): one quiet line right under them. */
+.emp .ec-post-figures-note {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--emp-ink-soft);
+}
+
+/* Small things in a row that wraps: figures, marks, a pill and its words. */
+.emp .ec-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 0;
+    min-width: 0;
+}
+
+/* ── The console on a later visit ──────────────────────────────────── */
+
+/* The figures, the applications key and the gauges in one centred row that wraps; the foot line under them. */
+.emp .ec-console {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 28px;
+}
+
+.emp .ec-console > .dk-console-foot {
+    flex: 1 1 100%;
+}
+
+.emp .ec-figures {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+}
+
+.emp .ec-figure {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
+    min-width: 92px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    /* Mint, not white: the tiles stand inside the band's solid white panel (2026-12-15). */
+    background: #ecf8f4;
+}
+
+.emp .ec-figure dd {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--dk-cream);
+}
+
+.emp .ec-figure dt {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--dk-cream-soft);
+}
+
+/* The applications: a mint key that opens this post's applicants. */
+.emp .ec-apps-key {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+    min-height: 48px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    /* Mint with a teal ring, never white on the band's solid white panel (2026-12-15). */
+    background: #e0f5ef;
+    color: #0b3b36;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.3), 0 14px 22px -14px rgba(0, 0, 0, 0.6);
+    transition: transform 140ms var(--dk-ease), background-color 200ms var(--dk-ease);
+}
+
+.emp .ec-apps-count {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.emp .ec-apps-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #b8185f;
+}
+
+@media (hover: hover) {
+    .emp .ec-apps-key:hover {
+        background: #e4fbf3;
+    }
+}
+
+.emp .ec-apps-key:active {
+    transform: scale(0.97);
+}
+
+.emp .ec-apps-key:focus-visible {
+    outline: 3px solid var(--dk-mint);
+    outline-offset: 3px;
+}
+
+/* ── The body: the route and the rest, the tray beside them ───────── */
+
+.emp .ec-body {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 4vw, 40px);
+    min-width: 0;
+}
+
+.emp .ec-main,
+.emp .ec-side {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 4vw, 40px);
+    min-width: 0;
+}
+
+@media (min-width: 1100px) {
+    .emp .ec-body[data-has-tray='true'] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        align-items: start;
+    }
+
+    .emp .ec-side {
+        position: sticky;
+        top: calc(var(--site-header-height, 100px) + 16px);
+    }
+
+    .emp .ec-side .ec-tray-well {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── The route of next steps ───────────────────────────────────────── */
+
+.emp .ec-route {
+    padding: clamp(22px, 3.4vw, 32px) clamp(14px, 3vw, 32px) clamp(14px, 2.6vw, 26px);
+}
+
+.emp .ec-route .dk-section-head {
+    gap: 6px;
+}
+
+.emp .ec-route .dk-ring[data-size='steps'] {
+    margin-bottom: 4px;
+}
+
+.emp .ec-stops {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: clamp(18px, 3vw, 26px) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+
+/* The line the stops stand on, from the first number to the last. */
+.emp .ec-stops::before {
+    content: '';
+    position: absolute;
+    top: 34px;
+    bottom: 34px;
+    left: 19px;
+    width: 2px; border-radius: 999px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(180deg, #d9cfc2 0 8px, transparent 8px 14px);
+    transform-origin: top center;
+}
+
+.emp .ec-stops[data-steps='1']::before {
+    content: none;
+}
+
+.emp .ec-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px 72px minmax(0, 1fr) auto;
+    grid-template-areas: 'num token words action';
+    align-items: center;
+    gap: 6px 16px;
+    min-width: 0;
+    padding: 14px 18px 14px 0;
+    border: 1px solid transparent;
+    border-radius: 22px;
+}
+
+.emp .ec-stop[data-lead='true'] {
+    border-color: var(--dk-apricot-line);
+    background: linear-gradient(180deg, #fffaf4 0%, var(--dk-apricot-tint) 100%);
+}
+
+.emp .ec-stop-num {
+    grid-area: num;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #d9cfc2;
+    border-radius: 50%;
+    background: #ffffff;
+    font-family: var(--emp-font-heading);
+    font-size: 17px;
+    font-weight: 700;
+    color: #5b5146;
+}
+
+.emp .ec-stop[data-lead='true'] .ec-stop-num {
+    border-color: #e59a5c;
+    background: linear-gradient(180deg, #ffe1c2 0%, var(--dk-apricot) 100%);
+    color: var(--dk-on-apricot);
+}
+
+/* A clay picture on its coin; a check over it once done. */
+.emp .ec-token {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f6f1ea 66%, #ebe3d8 100%);
+    box-shadow: 0 12px 18px -12px rgba(45, 55, 72, 0.5), inset 0 -3px 5px rgba(120, 100, 80, 0.12);
+}
+
+.emp .ec-token[data-size='stop'] {
+    grid-area: token;
+    width: 72px;
+    height: 72px;
+}
+
+.emp .ec-token[data-size='line'] {
+    width: 48px;
+    height: 48px;
+}
+
+.emp .ec-token img {
+    display: block;
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+}
+
+.emp .ec-token-check {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: #14a38f;
+    color: #ffffff;
+}
+
+.emp .ec-token[data-size='stop'] .ec-token-check {
+    width: 28px;
+    height: 28px;
+}
+
+.emp .ec-stop-words {
+    grid-area: words;
+    min-width: 0;
+}
+
+.emp .ec-stop-tag {
+    margin: 0 0 4px;
+}
+
+.emp .ec-stop-title {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(17px, 0.5vw + 15px, 20px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .ec-stop-text {
+    margin: 4px 0 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--emp-ink-soft);
+    text-wrap: pretty;
+}
+
+.emp .ec-stop-gain {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #6b3a10;
+}
+
+.emp .ec-stop-gain .ec-stamp {
+    margin-right: 6px;
+    vertical-align: 1px;
+}
+
+.emp .ec-stop-action {
+    grid-area: action;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+/* The share stop's three controls take their own row under its words, so the words keep their measure. */
+.emp .ec-stop:has(.ec-share-wrap) {
+    grid-template-areas:
+        'num token words'
+        'num token action';
+    grid-template-columns: 40px 72px minmax(0, 1fr);
+}
+
+.emp .ec-stop:has(.ec-share-wrap) .ec-stop-action {
+    justify-content: flex-start;
+    padding-top: 6px;
+}
+
+/* Under 860px the control takes its own row under the words, across the stop. */
+@media (max-width: 859px) {
+    .emp .ec-stop {
+        grid-template-columns: 40px 64px minmax(0, 1fr);
+        grid-template-areas:
+            'num token words'
+            'num action action';
+        align-items: start;
+        padding: 14px 14px 14px 0;
+    }
+
+    .emp .ec-token[data-size='stop'] {
+        width: 64px;
+        height: 64px;
+    }
+
+    .emp .ec-stop-num {
+        margin-top: 12px;
+    }
+
+    .emp .ec-stop-action {
+        justify-content: flex-start;
+        padding-top: 6px;
+    }
+
+    .emp .ec-stops::before {
+        top: 46px;
+    }
+}
+
+/* On a phone the picture stands over the words, and the control takes the stop's width. */
+@media (max-width: 519px) {
+    .emp .ec-stop,
+    .emp .ec-stop:has(.ec-share-wrap) {
+        grid-template-columns: 34px minmax(0, 1fr);
+        grid-template-areas:
+            'num token'
+            'num words'
+            'num action';
+        gap: 8px 12px;
+        padding: 14px 12px 14px 0;
+    }
+
+    .emp .ec-stop-num {
+        width: 34px;
+        height: 34px;
+        margin-top: 14px;
+        font-size: 15px;
+    }
+
+    .emp .ec-stops::before {
+        left: 16px;
+    }
+
+    .emp .ec-token[data-size='stop'] {
+        width: 60px;
+        height: 60px;
+    }
+
+    .emp .ec-stop-action,
+    .emp .ec-stop-action > .ek-btn,
+    .emp .ec-stop-action > .ec-share-wrap {
+        width: 100%;
+    }
+}
+
+/* A quiet post: the plain word and the count, with its picture. */
+.emp .ec-route-quiet .ec-route-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.emp .ec-route-art {
+    display: block;
+    width: 96px;
+    height: 96px;
+}
+
+.emp .ec-route-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.emp .ec-route-quiet-title {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(21px, 1vw + 16px, 25px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--emp-ink);
+    text-wrap: balance;
+}
+
+/* ── The rest of the checklist ─────────────────────────────────────── */
+
+.emp .ec-rest-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.emp .ec-rest {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: clamp(14px, 2.4vw, 22px) clamp(12px, 2.6vw, 26px);
+}
+
+.emp .ec-group + .ec-group {
+    margin-top: 10px;
+}
+
+/* A group's name on the centre line, with a hairline either side. */
+.emp .ec-group-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 4px 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emp-teal-text);
+    text-align: center;
+}
+
+.emp .ec-group-title::before,
+.emp .ec-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--dk-line);
+}
+
+.emp .ec-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emp .ec-line {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+}
+
+.emp .ec-line[data-state='done'] {
+    border-color: #cdebe2;
+    background: var(--dk-mint-tint);
+}
+
+.emp .ec-line-words {
+    min-width: 0;
+}
+
+.emp .ec-line-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--emp-ink);
+    overflow-wrap: anywhere;
+}
+
+.emp .ec-line-text {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--emp-ink-soft);
+    text-wrap: pretty;
+}
+
+.emp .ec-line-action {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+@media (max-width: 719px) {
+    .emp .ec-line {
+        grid-template-columns: 44px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .emp .ec-token[data-size='line'] {
+        width: 44px;
+        height: 44px;
+    }
+
+    .emp .ec-line-action {
+        grid-column: 2;
+        justify-content: flex-start;
+    }
+}
+
+/* ── Stamps: a done mark, a tint and a word ────────────────────────── */
+
+.emp .ec-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 0 10px 0 7px;
+    border: 1px solid var(--dk-mint-line);
+    border-radius: 999px;
+    background: var(--dk-mint-tint);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: #0b5d51;
+    white-space: nowrap;
+}
+
+.emp .ec-stamp[data-tone='optional'] {
+    border-color: var(--dk-line-strong);
+    background: #f6f2ec;
+    color: #5b5146;
+}
+
+.emp .ec-stamp[data-tone='gain'] {
+    border-color: var(--dk-apricot-line);
+    background: var(--dk-apricot-tint);
+    color: #7a3c0b;
+}
+
+/* ── The tray beside the route: a deep teal surface, each service a clay coin in a compartment ── */
+
+.emp .ec-tray {
+    --emp-focus: var(--dk-mint);
+    position: relative;
+    min-width: 0;
+    padding: clamp(22px, 3.6vw, 30px) clamp(10px, 2.4vw, 22px) clamp(10px, 2.4vw, 22px);
+    border-radius: var(--dk-radius);
+    background: linear-gradient(180deg, #0f5953 0%, #0a4642 100%);
+    color: #ffffff;
+    box-shadow: 0 32px 54px -34px rgba(10, 70, 66, 0.8), 0 2px 6px rgba(45, 55, 72, 0.08);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.emp .ec-tray-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 0 auto 18px;
+    padding-inline: 8px;
+    text-align: center;
+}
+
+.emp .ec-tray-title {
+    margin: 0;
+    font-family: var(--emp-font-heading);
+    font-size: clamp(21px, 1vw + 16px, 25px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    text-wrap: balance;
+}
+
+.emp .ec-tray-sub {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #cdeee8;
+    text-wrap: balance;
+}
+
+.emp .ec-tray-well {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.22);
+}
+
+.emp .ec-tray-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 18px;
+}
+
+.emp .ec-coin {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f4efe8 70%, #e7dfd3 100%);
+    box-shadow: 0 10px 16px -10px rgba(0, 0, 0, 0.55), inset 0 -3px 5px rgba(120, 100, 80, 0.14);
+}
+
+.emp .ec-coin img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.emp .ec-tray-text {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+/* ── The end of the arrival: the way to the dashboard ─────────────── */
+
+.emp .ec-foot {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+/* ── Share controls ────────────────────────────────────────────────── */
+
+.emp .ec-share-wrap {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* On a phone: Copy link across the row, LinkedIn and Email side by side. */
+.emp .ec-share {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.emp .ec-share > :first-child {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 480px) {
+    .emp .ec-share {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+    }
+}
+
+/* ── The one question ──────────────────────────────────────────────── */
+
+.emp .ec-question-strip {
+    padding: clamp(14px, 2.4vw, 20px) clamp(16px, 2.8vw, 24px);
+    border: 1px solid #e3d8c9;
+    border-radius: 22px;
+    background: var(--dk-paper-deep);
+}
+
+/* The choice and its Send in one row while there is room; on a phone the choice keeps the width and Send goes under it. */
+.emp .ec-question {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.emp .ec-question-field {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.emp .ec-question-strip .ek-title {
+    font-family: var(--emp-font-heading);
+    font-size: 17px;
+}
+
+/* ── A post that is not live, and the page after payment ──────────── */
+
+.emp .ec-state-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.emp .ec-state-pill {
+    margin: 16px 0 0;
+}
+
+.emp .ec-state-note {
+    max-width: 52ch;
+    margin: 14px auto 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--dk-cream);
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The job card lands on the band on an arrival. */
+    .emp .dk-stage .ec-jobcard-wrap { animation: ec-card-in 760ms var(--dk-ease) 320ms both; }
+
+    /* The route: its line draws, the stops pop on in order, the lead stop lifts last. */
+    .emp .ec-route[data-armed] .ec-stops::before { transform: scaleY(0); }
+    .emp .ec-route[data-armed] .ec-stop { opacity: 0; }
+    .emp .ec-route[data-armed][data-live] .ec-stops::before { animation: ec-draw 900ms var(--dk-ease) both; }
+    .emp .ec-route[data-armed][data-live] .ec-stop {
+        animation: ec-stop-in 560ms var(--dk-ease) both;
+        animation-delay: calc(160ms + var(--n, 0) * 180ms);
+    }
+    .emp .ec-route[data-armed][data-live] .ec-stop .ec-token { animation: ec-token-pop 640ms var(--dk-spring) both; animation-delay: calc(260ms + var(--n, 0) * 180ms); }
+    .emp .ec-route[data-armed][data-live] .ec-stop[data-lead='true'] .ec-stop-num { animation: ec-num-glow 900ms var(--dk-ease) 900ms both; }
+
+    /* The rest: each line rises in turn. */
+    .emp .ec-rest-section[data-armed] .ec-line { opacity: 0; }
+    .emp .ec-rest-section[data-armed][data-live] .ec-line { animation: ec-stop-in 480ms var(--dk-ease) both; }
+    .emp .ec-rest-section[data-armed][data-live] .ec-line:nth-child(2) { animation-delay: 70ms; }
+    .emp .ec-rest-section[data-armed][data-live] .ec-line:nth-child(3) { animation-delay: 140ms; }
+    .emp .ec-rest-section[data-armed][data-live] .ec-line:nth-child(4) { animation-delay: 210ms; }
+    .emp .ec-rest-section[data-armed][data-live] .ec-line:nth-child(5) { animation-delay: 280ms; }
+
+    /* The tray: the coins drop into their compartments, one after another. */
+    .emp .ec-included[data-armed] .ec-coin,
+    .emp .ec-included[data-armed] .ec-tray-text { opacity: 0; }
+    .emp .ec-included[data-armed][data-live] .ec-coin { animation: ec-coin-drop 760ms var(--dk-ease) both; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-text { animation: ec-stop-in 480ms var(--dk-ease) both; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-item:nth-child(1) > * { animation-delay: 80ms; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-item:nth-child(2) > * { animation-delay: 190ms; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-item:nth-child(3) > * { animation-delay: 300ms; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-item:nth-child(4) > * { animation-delay: 410ms; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-item:nth-child(5) > * { animation-delay: 520ms; }
+    .emp .ec-included[data-armed][data-live] .ec-tray-item:nth-child(6) > * { animation-delay: 630ms; }
+
+    /* A share or step key lifts a little under the pointer. */
+    @media (hover: hover) {
+        .emp .ec-stop .ec-token { transition: transform 260ms var(--dk-spring); }
+        .emp .ec-stop:hover .ec-token { transform: translateY(-3px) rotate(-5deg); }
+    }
+}
+
+@keyframes ec-card-in {
+    from { opacity: 0; transform: translateY(26px) rotate(-3deg) scale(0.96); }
+    to { opacity: 1; transform: rotate(-0.6deg); }
+}
+
+@keyframes ec-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ec-stop-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@keyframes ec-token-pop {
+    0% { opacity: 0; transform: scale(0.6) rotate(-10deg); }
+    70% { opacity: 1; transform: scale(1.06) rotate(2deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes ec-num-glow {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.16); }
+    100% { transform: scale(1); }
+}
+
+@keyframes ec-coin-drop {
+    0% { opacity: 0; transform: translateY(-22px) scale(0.5) rotate(-10deg); }
+    55% { opacity: 1; transform: translateY(4px) scale(1.06) rotate(3deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emp [class*='ec-'],
+    .emp [class*='ec-']::before {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .emp .ec-route[data-armed] .ec-stop,
+    .emp .ec-rest-section[data-armed] .ec-line,
+    .emp .ec-included[data-armed] :is(.ec-coin, .ec-tray-text) {
+        opacity: 1 !important;
+    }
+
+    .emp .ec-route[data-armed] .ec-stops::before {
+        transform: none !important;
+    }
+}
+
+/* ── Loading: the band and the route in their own shapes (the desk's bones) ── */
+
+.emp .ec-head-bones {
+    gap: 12px;
+}
+
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='art'] { width: 124px; height: 124px; border-radius: 50%; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='eyebrow'] { width: 120px; height: 12px; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='heading'] { width: min(420px, 80%); height: 30px; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='lede'] { width: min(300px, 70%); height: 14px; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='steps'] { width: 104px; height: 104px; border-radius: 50%; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='title'] { width: min(280px, 70%); height: 24px; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='num'] { width: 40px; height: 40px; border-radius: 50%; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='coin'] { width: 64px; height: 64px; border-radius: 50%; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='line'] { width: 100%; height: 14px; }
+.emp :is(.ec-head-bones, .ec-bones) .dk-bone[data-shape='short'] { width: 62%; height: 12px; }
+
+/* The band's picture is a step smaller on a phone (desk.css): its bone is too, so nothing jumps when it arrives. */
+@media (max-width: 559px) {
+    .emp .ec-head-bones .dk-bone[data-shape='art'] { width: 104px; height: 104px; }
+}
+
+.emp .ec-bones-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.emp .ec-bones-stops {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 26px;
+}
+
+.emp .ec-bones-stop {
+    display: grid;
+    grid-template-columns: 40px 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+}
+
+.emp .ec-bones-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}

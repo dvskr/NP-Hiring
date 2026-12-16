@@ -4,6 +4,8 @@ import Link from 'next/link';
 import {
     MapPin, Briefcase, FileText, Calendar, Bookmark, Lock, Sparkles, Check,
 } from 'lucide-react';
+import { PersonAvatar } from '@/components/avatars/PersonAvatar';
+import { tokenTone } from '@/lib/avatars/catalog';
 
 interface CandidateCardProps {
     id: string;
@@ -41,6 +43,8 @@ interface CandidateCardProps {
      *  when locked — already-unlocked cards skip the checkbox entirely. */
     isSelected?: boolean;
     onToggleSelect?: (id: string) => void;
+    appliedToJobTitle?: string | null;
+    isApplicantFreeAccess?: boolean;
 }
 
 // Visible ranges read "to", never a hyphen (house copy rule); the same form
@@ -106,6 +110,7 @@ export default function CandidateCard({
     isSaved, isViewed, unlockUsage, onToggleSave,
     aiReason, aiMatchPercent, fromPage, selectedPostingId,
     isSelected, onToggleSelect,
+    appliedToJobTitle, isApplicantFreeAccess,
 }: CandidateCardProps) {
     // Profile URL carries the originating page so /employer/candidates/[id]
     // knows where to send the user when they click "Back to Talent Pool".
@@ -139,19 +144,19 @@ export default function CandidateCard({
     //   2. limit === 0 → no active posting at all; gate behind "Post a Job"
     //   3. limit > 0, remaining > 0 → show "Unlock Profile (X left)"
     //   4. limit > 0, remaining <= 0 → show "No Unlocks Left" + upgrade hint
+    const isFreeApplicant = Boolean(isApplicantFreeAccess || appliedToJobTitle);
     const hasNoEntitlement = !!unlockUsage
         && !unlockUsage.unlimited
         && (unlockUsage.limit === 0 || unlockUsage.limit === null);
     const remaining = unlockUsage && !unlockUsage.unlimited && unlockUsage.limit && unlockUsage.limit > 0
         ? unlockUsage.limit - unlockUsage.used
         : null;
-    const isExhausted = !isViewed && !hasNoEntitlement && remaining !== null && remaining <= 0;
-    const requiresPosting = !isViewed && hasNoEntitlement;
+    const isExhausted = !isFreeApplicant && !isViewed && !hasNoEntitlement && remaining !== null && remaining <= 0;
+    const requiresPosting = !isFreeApplicant && !isViewed && hasNoEntitlement;
 
     // Bulk-select is only available for cards that can actually be
-    // unlocked. Already-viewed cards are excluded (no credit to spend),
-    // as are cards with no posting entitlement.
-    const selectable = !!onToggleSelect && !isViewed && !requiresPosting && !isExhausted;
+    // unlocked. Already-viewed cards and own applicants are excluded.
+    const selectable = !!onToggleSelect && !isFreeApplicant && !isViewed && !requiresPosting && !isExhausted;
 
     return (
         <div
@@ -223,21 +228,20 @@ export default function CandidateCard({
                 </button>
             )}
 
-            {/* Header: Avatar + Name + Headline */}
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', paddingRight: '28px' }}>
-                <div
-                    style={{
-                        width: '44px', height: '44px', borderRadius: '14px',
-                        background: avatarUrl
-                            ? `url(${avatarUrl}) center/cover`
-                            : 'linear-gradient(145deg, #9D174D, #BE185D)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        flexShrink: 0, color: '#fff', fontWeight: 700, fontSize: '15px',
-                        boxShadow: '3px 3px 8px rgba(0,0,0,0.06), -2px -2px 6px rgba(255,255,255,0.7), inset 1px 1px 2px rgba(255,255,255,0.3)',
-                    }}
-                >
-                    {!avatarUrl && initials}
-                </div>
+            {/* Header: Clay PersonAvatar + Name + Headline */}
+            <div
+                data-tone={String(tokenTone(id))}
+                style={{
+                    display: 'flex',
+                    gap: '12px',
+                    alignItems: 'flex-start',
+                    padding: '10px 36px 10px 10px',
+                    borderRadius: '14px',
+                    background: 'var(--tok-bg, #FAF5F1)',
+                    border: '1px solid var(--tok-border, rgba(58,22,38,0.08))',
+                }}
+            >
+                <PersonAvatar seed={id} avatarUrl={avatarUrl} size="md" />
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                         <h3 style={{
@@ -247,6 +251,14 @@ export default function CandidateCard({
                         }}>
                             {displayName}
                         </h3>
+                        {isFreeApplicant && (
+                            <span style={{
+                                ...recessedPill, background: '#DCEFE3', color: '#1E5B40',
+                                border: '1px solid #B7DEC5', fontSize: '10px',
+                            }}>
+                                ✓ Applied{appliedToJobTitle ? ` · Free` : ' · Free'}
+                            </span>
+                        )}
                         {expLabel && (
                             <span style={{
                                 ...recessedPill, background: '#FCE7F3', color: '#BE185D',
@@ -256,7 +268,7 @@ export default function CandidateCard({
                             </span>
                         )}
                         {hasResume && <FileText size={13} style={{ color: '#BE185D' }} />}
-                        {isViewed && (
+                        {isViewed && !isFreeApplicant && (
                             <span style={{
                                 ...recessedPill, background: '#D1FAE5', color: '#059669',
                                 border: '1px solid #A7F3D0', fontSize: '10px',
@@ -461,23 +473,27 @@ export default function CandidateCard({
                                     display: 'flex', alignItems: 'center', gap: '5px',
                                     fontSize: '12px', fontWeight: 600, color: '#fff',
                                     textDecoration: 'none', padding: '7px 14px', borderRadius: '12px',
-                                    background: isViewed
-                                        ? 'linear-gradient(145deg, #9D174D, #BE185D)'
-                                        : 'linear-gradient(145deg, #8B5CF6, #7C3AED)',
-                                    boxShadow: isViewed
-                                        ? '3px 3px 8px rgba(190,24,93,0.2), inset 0 1px 0 rgba(255,255,255,0.15)'
-                                        : '3px 3px 8px rgba(124,58,237,0.2), inset 0 1px 0 rgba(255,255,255,0.15)',
+                                    background: isFreeApplicant
+                                        ? 'linear-gradient(145deg, #1E5B40, #23704E)'
+                                        : isViewed
+                                            ? 'linear-gradient(145deg, #9D174D, #BE185D)'
+                                            : 'linear-gradient(145deg, #8B5CF6, #7C3AED)',
+                                    boxShadow: isFreeApplicant
+                                        ? '3px 3px 8px rgba(35,112,78,0.22), inset 0 1px 0 rgba(255,255,255,0.15)'
+                                        : isViewed
+                                            ? '3px 3px 8px rgba(190,24,93,0.2), inset 0 1px 0 rgba(255,255,255,0.15)'
+                                            : '3px 3px 8px rgba(124,58,237,0.2), inset 0 1px 0 rgba(255,255,255,0.15)',
                                     transition: 'all 0.2s', whiteSpace: 'nowrap',
                                 }}
                             >
-                                {isViewed ? 'View Profile →' : <><Lock size={12} /> Unlock Profile</>}
+                                {isFreeApplicant ? 'View Applicant (Free) →' : isViewed ? 'View Profile →' : <><Lock size={12} /> Unlock (1 credit)</>}
                             </Link>
-                            {!isViewed && remaining !== null && (
+                            {!isFreeApplicant && !isViewed && remaining !== null && (
                                 <span style={{
                                     fontSize: '10px', whiteSpace: 'nowrap',
-                                    color: remaining <= 2 ? '#D97706' : '#B0C4BC',
+                                    color: remaining <= 2 ? '#D97706' : '#8A9BA6',
                                 }}>
-                                    {remaining} of {unlockUsage!.limit} unlocks left
+                                    Uses 1 unlock · {remaining} of {unlockUsage!.limit} left
                                 </span>
                             )}
                         </>

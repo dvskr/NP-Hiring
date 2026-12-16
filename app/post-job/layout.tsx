@@ -1,6 +1,7 @@
 import { brand } from '@/config/brand';
 import { config } from '@/lib/config';
 import { LADDER_PRICES } from '@/lib/pricing-copy';
+import { EmpZone } from '@/components/employer/desk/EmployerDeskKit';
 import { Metadata } from 'next';
 
 // Title is bare ("Post a Job") because the root layout's title.template
@@ -61,5 +62,5 @@ export default function PostJobLayout({
 }: {
     children: React.ReactNode;
 }) {
-    return children;
+    return <EmpZone>{children}</EmpZone>;
 }

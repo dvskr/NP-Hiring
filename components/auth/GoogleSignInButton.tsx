@@ -8,25 +8,27 @@ import { googleBtnStyle } from './authTokens'
 interface GoogleSignInButtonProps {
   mode: 'login' | 'signup'
   redirectTo?: string
+  role?: 'seeker' | 'employer'
 }
 
 export default function GoogleSignInButton({
   mode,
-  redirectTo = '/dashboard'
+  redirectTo,
+  role = 'seeker',
 }: GoogleSignInButtonProps) {
   const [loading, setLoading] = useState(false)
+  const resolvedRedirect = redirectTo || (role === 'employer' ? '/employer/dashboard' : '/dashboard')
 
   const handleGoogleSignIn = async () => {
     setLoading(true)
     const supabase = createClient()
+    const callbackParams = new URLSearchParams({ next: resolvedRedirect })
+    if (role === 'employer') callbackParams.set('role', 'employer')
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        // encodeURIComponent so a target with its own query (e.g.
-        // /jobs/xyz?apply=1 from ApplyButton) survives as ONE `next` value
-        // instead of leaking its params into the callback URL.
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
+        redirectTo: `${window.location.origin}/auth/callback?${callbackParams.toString()}`,
       },
     })
 

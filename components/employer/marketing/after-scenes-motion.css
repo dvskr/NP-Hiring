@@ -1,0 +1,239 @@
+/*
+ * The acts of "After you post", played (./after-scenes.tsx, drawn at rest by ./after-scenes.css). Each act plays only
+ * when the stage is playing, has been seen and the act is in front:
+ *   .emk-stage[data-player][data-live] .emk-act[data-on]
+ * Every animation runs backwards from its own start (fill: backwards), so its first frame holds until its delay and
+ * its last frame is the rest state. The times sit inside the clock's ACT_MS (./cycle.ts).
+ *
+ * Reach out (ms): 650 the key is pressed; 800 the lock opens and Profile unlocks drops by one; 950 the contact line
+ * appears; 1500 the key turns to Message; 1900 it is pressed; 2150 the message lands; 2600 Sent, and Messages drops.
+ * Share: 500 Copy link is pressed; 620 Link copied; 1280 the row says the link is being opened; 1500 the visits count
+ * up as the bars rise. An outgoing face fades before the incoming one rises, so the two never overlap. Review: each row slides in 420ms after the one before, its tag pops and its ring fills.
+ *
+ * The clay picture arrives with a spring, then floats while the clock runs and waits while it is held (data-hold).
+ * Only transform, opacity, clip-path and a ring's stroke move; nothing does under reduced motion.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+
+/* ── The acts, played ──────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Every act: the picture arrives with a spring, then floats while the clock runs. */
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-scene-art {
+        animation: emk-art-in 900ms var(--stage-spring) 120ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-scene-art img {
+        animation: emk-float 5600ms ease-in-out 1000ms infinite alternate;
+    }
+
+    .emk .emk-stage[data-hold] .emk-scene-art img {
+        animation-play-state: paused !important;
+    }
+
+    /* Reach out. */
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-reach-key {
+        animation:
+            emk-press 260ms ease-out 650ms,
+            emk-press 260ms ease-out 1900ms;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-lock-shackle {
+        animation: emk-unlock 520ms var(--stage-spring) 800ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] [data-meter='unlocks'] .emk-roll-col {
+        animation: emk-roll 520ms var(--stage-ease) 820ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-reach-veil {
+        animation: emk-out 360ms ease 950ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-reach-email {
+        animation: emk-wipe 560ms var(--stage-ease) 950ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-reach-key .emk-key-from {
+        animation: emk-face-out 220ms ease 1480ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-reach-key .emk-key-to {
+        animation: emk-face-in 320ms var(--stage-ease) 1680ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-bubble {
+        animation: emk-bubble 560ms var(--stage-spring) 2150ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-sent {
+        animation: emk-face-in 320ms ease 2600ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] [data-meter='messages'] .emk-roll-col {
+        animation: emk-roll 520ms var(--stage-ease) 2600ms backwards;
+    }
+
+    /* Share. */
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-share-copy {
+        animation: emk-press 260ms ease-out 500ms;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-share-copy .emk-key-from {
+        animation: emk-face-out 200ms ease 620ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-share-copy .emk-key-to {
+        animation: emk-face-in 320ms var(--stage-ease) 820ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-share-title .emk-swap-from {
+        animation: emk-face-out 220ms ease 1280ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-share-title .emk-swap-to {
+        animation: emk-face-in 360ms var(--stage-ease) 1500ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-visits-count .emk-roll-col {
+        animation: emk-roll 1400ms steps(7, end) 1500ms backwards;
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-visits-bar {
+        animation: emk-grow 620ms var(--stage-spring) backwards;
+        animation-delay: calc(1500ms + var(--i, 0) * 170ms);
+    }
+
+    /* Review. */
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-review-row {
+        animation: emk-slide 620ms var(--stage-spring) backwards;
+        animation-delay: calc(300ms + var(--i, 0) * 420ms);
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-review-row .emk-tag {
+        animation: emk-pop 420ms var(--stage-spring) backwards;
+        animation-delay: calc(560ms + var(--i, 0) * 420ms);
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-review-row .emk-ring-arc {
+        animation: emk-ring-fill 900ms var(--stage-ease) backwards;
+        animation-delay: calc(620ms + var(--i, 0) * 420ms);
+    }
+
+    .emk .emk-stage[data-player][data-live] .emk-act[data-on] .emk-review-row .emk-review-words {
+        animation: emk-face-in 360ms ease backwards;
+        animation-delay: calc(1100ms + var(--i, 0) * 420ms);
+    }
+}
+
+@keyframes emk-art-in {
+    from {
+        opacity: 0;
+        transform: translateY(22px) rotate(-8deg) scale(0.86);
+    }
+}
+
+@keyframes emk-float {
+    from {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    to {
+        transform: translateY(-10px) rotate(-2.5deg);
+    }
+}
+
+@keyframes emk-press {
+    50% {
+        transform: scale(0.93);
+    }
+}
+
+@keyframes emk-unlock {
+    from {
+        transform: none;
+    }
+}
+
+@keyframes emk-roll {
+    from {
+        transform: translateY(0);
+    }
+}
+
+@keyframes emk-out {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes emk-wipe {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes emk-face-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes emk-face-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes emk-bubble {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.6);
+    }
+}
+
+@keyframes emk-grow {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes emk-slide {
+    from {
+        opacity: 0;
+        transform: translateX(44px);
+    }
+}
+
+@keyframes emk-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+}
+
+@keyframes emk-ring-fill {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+}
