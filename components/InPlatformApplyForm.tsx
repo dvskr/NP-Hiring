@@ -7,6 +7,10 @@ import Link from 'next/link';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { displayText } from '@/lib/display-text';
 import { displayJobTitle } from '@/lib/display-job-title';
+import { EMPTY_GUEST_IDENTITY, guestIdentityError, renderGuestIdentityFields, type GuestIdentity } from '@/components/apply/GuestIdentityFields';
+import { renderAccountExistsNotice, renderGuestSignInLine } from '@/components/apply/GuestAccountPrompts';
+import { sendGuestApplication } from '@/components/apply/guest-application';
+import { resumeFileError } from '@/components/apply/resume-file';
 
 /**
  * What the apply route reported about a successful submit, handed to the
@@ -28,6 +32,8 @@ interface InPlatformApplyFormProps {
     jobTitle: string;
     onClose: () => void;
     onSuccess: (outcome: PlatformApplyOutcome) => void;
+    guest?: boolean;
+    onSignIn?: () => void;
 }
 
 /**
@@ -65,6 +71,8 @@ export default function InPlatformApplyForm({
     jobTitle,
     onClose,
     onSuccess,
+    guest = false,
+    onSignIn,
 }: InPlatformApplyFormProps) {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [coverLetter, setCoverLetter] = useState('');
@@ -77,7 +85,7 @@ export default function InPlatformApplyForm({
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [loadingProfile, setLoadingProfile] = useState(true);
+    const [loadingProfile, setLoadingProfile] = useState(!guest);
     const [consentGiven, setConsentGiven] = useState(false);
     const [similarJobs, setSimilarJobs] = useState<Array<{ id: string; title: string; employer: string; location: string; slug: string | null }>>([]);
     const [screeningQuestions, setScreeningQuestions] = useState<ScreeningQuestion[]>([]);
@@ -87,6 +95,9 @@ export default function InPlatformApplyForm({
     const [loadingQuestions, setLoadingQuestions] = useState(true);
     const [screeningAnswers, setScreeningAnswers] = useState<Record<string, string>>({});
     const [screeningErrors, setScreeningErrors] = useState<Record<string, string>>({});
+    const [guestIdentity, setGuestIdentity] = useState<GuestIdentity>(EMPTY_GUEST_IDENTITY);
+    const [guestResumeFile, setGuestResumeFile] = useState<File | null>(null);
+    const [accountExists, setAccountExists] = useState(false);
     // The title as a reader sees it (lib/display-job-title.ts): no feed
     // breadcrumb and no dash used as a separator reaches the dialog.
     const shownJobTitle = displayJobTitle(jobTitle);
@@ -138,7 +149,7 @@ export default function InPlatformApplyForm({
                 setLoadingProfile(false);
             }
         }
-        loadProfile();
+        if (!guest) loadProfile();
 
         // Fetch screening questions for this job
         async function loadScreeningQuestions() {
@@ -276,6 +287,58 @@ export default function InPlatformApplyForm({
 
         setSubmitting(true);
         setError(null);
+        setAccountExists(false);
+
+        if (guest) {
+            const idErr = guestIdentityError(guestIdentity);
+            if (idErr) {
+                setError(idErr);
+                setSubmitting(false);
+                return;
+            }
+            if (!guestResumeFile) {
+                setError('Please attach your resume (PDF or Word).');
+                setSubmitting(false);
+                return;
+            }
+            try {
+                const outcome = await sendGuestApplication({
+                    identity: guestIdentity,
+                    jobId,
+                    consent: consentGiven,
+                    resume: guestResumeFile,
+                    coverLetter: coverLetterMode === 'write' ? coverLetter : '',
+                    answers: screeningQuestions.map(q => ({
+                        questionId: q.id,
+                        answer: screeningAnswers[q.id] || '',
+                    })),
+                });
+                if (outcome.kind === 'account_exists') {
+                    setAccountExists(true);
+                    return;
+                }
+                if (outcome.kind === 'refused') {
+                    setError(outcome.error);
+                    return;
+                }
+                setSubmitted(true);
+                onSuccess(readApplyOutcome(outcome.data));
+                try {
+                    const simRes = await fetch(`/api/jobs/similar?jobId=${jobId}`);
+                    if (simRes.ok) {
+                        const simData = await simRes.json();
+                        setSimilarJobs(simData.jobs || []);
+                    }
+                } catch {
+                    // Non-critical
+                }
+            } catch {
+                setError('Something went wrong. Please try again.');
+            } finally {
+                setSubmitting(false);
+            }
+            return;
+        }
 
         try {
             const res = await fetch('/api/applications/apply-direct', {
@@ -398,8 +461,15 @@ export default function InPlatformApplyForm({
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="p-6 space-y-5">
-                {/* Profile Summary */}
-                {loadingProfile ? (
+                {accountExists && renderAccountExistsNotice(onSignIn)}
+
+                {/* Guest Identity OR Profile Summary */}
+                {guest ? (
+                    renderGuestIdentityFields({
+                        value: guestIdentity,
+                        onField: (field, val) => setGuestIdentity((prev) => ({ ...prev, [field]: val })),
+                    })
+                ) : loadingProfile ? (
                     <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>
                         <Loader2 size={14} className="animate-spin" />
                         Loading your profile...
@@ -473,26 +543,37 @@ export default function InPlatformApplyForm({
                         <Upload size={18} style={{ color: 'var(--text-tertiary)' }} />
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                                {profile?.resumeUrl
-                                    ? 'Upload a different resume'
-                                    : 'Upload your resume'}
+                                {guest
+                                    ? (guestResumeFile ? guestResumeFile.name : 'Attach your resume (required)')
+                                    : (profile?.resumeUrl ? 'Upload a different resume' : 'Upload your resume')}
                             </p>
                             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                                 PDF or Word, up to 5MB
                             </p>
                         </div>
                         {uploadingResume && <Loader2 size={16} className="animate-spin" style={{ color: '#BE185D' }} />}
-                        {!useProfileResume && resumeUrl && !uploadingResume && (
+                        {((!guest && !useProfileResume && resumeUrl && !uploadingResume) || (guest && guestResumeFile)) && (
                             <CheckCircle size={16} style={{ color: '#BE185D' }} />
                         )}
                         <input
                             type="file"
                             accept=".pdf,.doc,.docx"
-                            onChange={handleResumeUpload}
+                            onChange={guest ? (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const problem = resumeFileError(file);
+                                if (problem) {
+                                    setError(problem);
+                                    return;
+                                }
+                                setError(null);
+                                setGuestResumeFile(file);
+                            } : handleResumeUpload}
                             className="sr-only"
                             disabled={uploadingResume}
                         />
                     </label>
+                    {guest && <div className="mt-2">{renderGuestSignInLine(onSignIn)}</div>}
                 </div>
 
                 {/* Screening Questions */}

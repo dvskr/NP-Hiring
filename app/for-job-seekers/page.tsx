@@ -12,6 +12,8 @@ import { SEEKER_COMPARISON_CHECKED_MONTH, SEEKER_COMPARISON_ROWS } from '@/lib/s
 import { ArrowRight, ArrowUpRight, Search, MapPin, Check, X, Star } from 'lucide-react';
 import { MotionRoot, Rise, Fade, WaveGrid, WaveCell, RevealList, RevealItem, Stone, TickDraw } from './seeker-motion';
 import WorkSettingsStage, { type WorkSetting } from './WorkSettingsStage';
+import { BerrySeekerDemo } from '@/components/product-demo/board/BerrySeekerDemo';
+import { demoSiteHost } from '@/components/product-demo/board/site-host';
 import './for-job-seekers.css';
 import './seeker-sections.css';
 
@@ -269,18 +271,21 @@ export default async function ForJobSeekersPage() {
               soon as it loads. */}
           <div className="sk-hero__frame" data-phone-hide="">
             <Image
-              src="/images/berry/scenes/remote.webp"
-              alt={`Watercolour of a ${brand.niche.descriptor} in scrubs at a laptop at home, smiling on a video visit`}
+              src="/images/berry/scenes/seeker-hero.webp"
+              alt={`Watercolour of a ${brand.niche.descriptor} reviewing clinical career openings in a bright studio`}
               width={1024}
               height={1024}
               priority
               sizes={HERO_SCENE_SIZES}
               quality={HERO_SCENE_QUALITY}
               className="sk-hero__img"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%' }}
             />
           </div>
         </div>
       </section>
+
+      <BerrySeekerDemo host={demoSiteHost()} />
 
       {/* ═══ FEATURED JOBS: the home page's "Latest openings" on white
           (components/FeaturedJobs.tsx). Its "How it works" band is left out:

@@ -117,6 +117,7 @@ interface ApplyAuthGateProps {
   onSignUp: () => void;
   onSignIn: () => void;
   onBack: () => void;
+  onGuestApply?: () => void;
 }
 
 /**
@@ -124,7 +125,7 @@ interface ApplyAuthGateProps {
  * decision 2026-09). It replaces the button area; the job description
  * above it stays readable without an account.
  */
-export function ApplyAuthGate({ applyOnPlatform, onSignUp, onSignIn, onBack }: ApplyAuthGateProps) {
+export function ApplyAuthGate({ applyOnPlatform, onSignUp, onSignIn, onBack, onGuestApply }: ApplyAuthGateProps) {
   return (
     <div className="w-full">
       <div className="flex items-center gap-2 mb-3">
@@ -179,6 +180,21 @@ export function ApplyAuthGate({ applyOnPlatform, onSignUp, onSignIn, onBack }: A
         >
           Sign In
         </button>
+        {applyOnPlatform && onGuestApply && (
+          <button
+            type="button"
+            onClick={onGuestApply}
+            className="w-full py-2.5 min-h-[44px] rounded-xl font-semibold transition-all text-xs"
+            style={{
+              backgroundColor: 'transparent',
+              color: '#8F235D',
+              border: '1px solid rgba(143, 35, 93, 0.25)',
+              borderRadius: '14px',
+            }}
+          >
+            Or apply right now with name, email and resume
+          </button>
+        )}
       </div>
 
       <button
@@ -339,6 +355,7 @@ export default function ApplyButton({
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPlatformApply, setShowPlatformApply] = useState(false);
+  const [guestPlatformApply, setGuestPlatformApply] = useState(false);
   // Signed in, external job, arrived with an apply intent: show the
   // "Continue to employer application" link instead of opening a tab.
   const [showContinuePanel, setShowContinuePanel] = useState(false);
@@ -657,7 +674,12 @@ export default function ApplyButton({
         <InPlatformApplyForm
           jobId={jobId}
           jobTitle={jobTitle}
-          onClose={() => setShowPlatformApply(false)}
+          guest={guestPlatformApply}
+          onSignIn={handleSignIn}
+          onClose={() => {
+            setShowPlatformApply(false);
+            setGuestPlatformApply(false);
+          }}
           onSuccess={handlePlatformApplySuccess}
         />
       )}
@@ -669,6 +691,12 @@ export default function ApplyButton({
           onSignUp={handleSignUp}
           onSignIn={handleSignIn}
           onBack={() => setShowAuthModal(false)}
+          onGuestApply={applyOnPlatform ? () => {
+            setShowAuthModal(false);
+            fireApplyClick();
+            setGuestPlatformApply(true);
+            setShowPlatformApply(true);
+          } : undefined}
         />
       ) : awaitingApplyConfirm ? (
         /* Inline confirmation — user just clicked the external apply link.

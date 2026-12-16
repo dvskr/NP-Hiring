@@ -9,6 +9,7 @@ import { loginErrorMessage } from '@/lib/auth/account-deletion-state';
 import { authSwitchHref, isApplyReturnPath } from '@/lib/apply-intent';
 import { Loader2, AlertCircle, Eye, EyeOff, ArrowRight, Mail, Check } from 'lucide-react';
 import GoogleSignInButton from './GoogleSignInButton';
+import EmailCodeSignIn from './EmailCodeSignIn';
 import AuthLayout, { SIGN_IN_HEADING } from './AuthLayout';
 import { RoleSwitch, OrDivider } from './AuthControls';
 import {
@@ -31,6 +32,7 @@ export default function LoginContent() {
   // redirect here with it), so the first paint is already the employer form.
   const [role, setRole] = useState<Role>(() => (searchParams.get('role') === 'employer' ? 'employer' : 'seeker'));
   const [email, setEmail] = useState('');
+  const [useEmailCode, setUseEmailCode] = useState(false);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -166,6 +168,29 @@ export default function LoginContent() {
       />
       <OrDivider />
 
+      {useEmailCode ? (
+        <EmailCodeSignIn
+          role={role}
+          initialEmail={email}
+          ctaStyle={ctaButtonStyle(false)}
+          onUsePassword={(typed) => {
+            setEmail(typed);
+            setUseEmailCode(false);
+          }}
+          onSignedIn={async (supabase) => {
+            try {
+              const restore = await fetch('/api/auth/restore-account', { method: 'POST' });
+              if (restore.status === 410) {
+                await supabase.auth.signOut();
+                return 'This account was deleted and its restore window has closed. Create a new account to continue.';
+              }
+            } catch { /* transient */ }
+            router.refresh();
+            router.push(redirectTo ?? (role === 'employer' ? '/employer/dashboard' : '/dashboard'));
+            return null;
+          }}
+        />
+      ) : (
       <form onSubmit={handleSubmit} className="nb-form">
         {error && (
           <div role="alert" style={errorBannerStyle}>
@@ -233,7 +258,23 @@ export default function LoginContent() {
             <>Sign in <ArrowRight size={19} strokeWidth={2.6} aria-hidden="true" /></>
           )}
         </button>
+
+        <div style={{ textAlign: 'center', marginTop: 4 }}>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setUseEmailCode(true);
+            }}
+            className="nb-text-btn"
+            style={{ justifyContent: 'center', width: '100%' }}
+          >
+            <Mail size={15} aria-hidden="true" />
+            <span>Email me a sign-in code instead</span>
+          </button>
+        </div>
       </form>
+      )}
     </AuthLayout>
   );
 }
