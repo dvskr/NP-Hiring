@@ -9,6 +9,7 @@ import {
   resourceUrl,
 } from './config';
 import { describeRedirectTarget, findClient, isRegisteredRedirectUri } from './clients';
+import { parseClientIdUrl, resolveMetadataClient } from './client-metadata';
 import { generateSecret, isValidCodeChallenge } from './crypto';
 
 /**
@@ -45,7 +46,7 @@ export function buildClientRedirect(redirectUri: string, params: Record<string, 
 
 export async function handleAuthorizeRequest(params: URLSearchParams): Promise<AuthorizeOutcome> {
   const clientId = params.get('client_id');
-  const client = await findClient(clientId);
+  const client = (await findClient(clientId)) ?? (clientId && parseClientIdUrl(clientId) ? await resolveMetadataClient(clientId) : null);
   if (!client) {
     return {
       kind: 'error_page',

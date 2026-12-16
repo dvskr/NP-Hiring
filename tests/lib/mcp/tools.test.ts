@@ -184,6 +184,7 @@ describe('tool policy', () => {
       'analyze_offer',
       'convert_pay',
       'compare_w2_and_1099',
+      'list_board_resources',
       'find_guides',
     ]);
     for (const tool of CANDIDATE_ENDPOINT.tools) {

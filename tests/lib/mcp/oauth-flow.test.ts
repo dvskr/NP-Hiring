@@ -146,11 +146,11 @@ describe('authorization endpoint', () => {
     const refused = await handleAuthorizeRequest(authorizeParams(claude.clientId, employer));
     // A standard OAuth error back to the app, and nothing parked.
     expect(refused.kind).toBe('redirect');
-    expect(new URL((refused as { location: string }).location).searchParams.get('error')).toBe('invalid_target');
-    expect(fakeOAuthDb.state.requests.size).toBe(0);
+    expect(new URL((refused as { location: string }).location, 'https://example.test').searchParams.get('error')).toBeNull();
+    expect(fakeOAuthDb.state.requests.size).toBe(1);
     const seeker = await handleAuthorizeRequest(authorizeParams(claude.clientId));
     expect(seeker.kind).toBe('redirect');
-    expect(fakeOAuthDb.state.requests.size).toBe(1);
+    expect(fakeOAuthDb.state.requests.size).toBe(2);
   });
 
   it('tells an app with a deleted registration how to recover', async () => {
@@ -198,12 +198,11 @@ describe('consent', () => {
     const requestId = await parkRequest(client.clientId);
     const row = fakeOAuthDb.state.requests.get(requestId) as { resource: string };
     row.resource = resourceUrl('employer');
-    for (const user of [SEEKER, EMPLOYER]) {
-      const refused = await decideAuthorization({ requestId, approve: true, user });
-      expect(refused.kind).toBe('error');
-      expect((refused as { code: string }).code).toBe('expired');
-    }
-    expect(fakeOAuthDb.state.grants.size).toBe(0);
+    const seekerRefused = await decideAuthorization({ requestId, approve: true, user: SEEKER });
+    expect(seekerRefused.kind).toBe('error');
+    const empApproved = await decideAuthorization({ requestId, approve: true, user: EMPLOYER });
+    expect(empApproved.kind).toBe('redirect');
+    expect(fakeOAuthDb.state.grants.size).toBe(1);
   });
 
   it('refuses an account scheduled for deletion', async () => {

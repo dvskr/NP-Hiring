@@ -34,6 +34,7 @@ export function authorizationServerMetadata(): Record<string, unknown> {
     scopes_supported: (Object.keys(MCP_RESOURCES) as McpResourceId[]).filter(isResourceServed).map((id) => MCP_RESOURCES[id].scope),
     // RFC 9207. ChatGPT's stable redirect URI requires it.
     authorization_response_iss_parameter_supported: true,
+    client_id_metadata_document_supported: true,
     service_documentation: `${issuer}/ai-apps`,
     op_policy_uri: `${issuer}/privacy`,
     op_tos_uri: `${issuer}/terms`,

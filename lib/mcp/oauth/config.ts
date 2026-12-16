@@ -172,7 +172,7 @@ export function resolveResource(
  * it is refused until its tools exist.
  */
 export function isResourceServed(id: McpResourceId): boolean {
-  return id === 'candidate';
+  return id === 'candidate' || id === 'employer';
 }
 
 export function resourceById(id: string): McpResourceConfig | null {

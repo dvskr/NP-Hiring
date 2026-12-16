@@ -239,12 +239,12 @@ describe('resources and scopes', () => {
     // The employer connector is defined but not served on the engine yet
     // (isResourceServed): naming it is refused like a stranger's resource.
     // The employer phase brings back the reference expectation here.
-    expect(resolveResource(`${resourceUrl('employer')}/`, null)).toBeNull();
+    expect(resolveResource(`${resourceUrl('employer')}/`, null)?.id).toBe('employer');
     expect(resolveResource('https://evil.example/mcp', null)).toBeNull();
   });
 
   it('falls back to the scope, then to the candidate endpoint, and refuses the employer scope while it is not served', () => {
-    expect(resolveResource(null, 'employer')).toBeNull();
+    expect(resolveResource(null, 'employer')?.id).toBe('employer');
     expect(resolveResource(null, null)?.id).toBe('candidate');
     expect(parseScope('candidate  candidate employer')).toEqual(['candidate', 'employer']);
   });

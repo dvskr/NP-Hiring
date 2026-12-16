@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Target, Users, Menu, X, Home, BarChart3, FileText, Settings, Mail, Activity, HeartPulse, Search, GitBranch, GraduationCap, ShieldCheck, Quote, BadgeCheck, Building2, Package, BookOpen, Building, Share2, UserCheck } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Target, Users, Menu, X, Home, BarChart3, Wrench, FileText, Settings, Mail, Activity, HeartPulse, Search, GitBranch, GraduationCap, ShieldCheck, Quote, BadgeCheck, Building2, Package, BookOpen, Building, Share2, UserCheck } from 'lucide-react';
 
 const navItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Pipeline Flow', href: '/admin/pipeline', icon: GitBranch },
   { name: 'Jobs', href: '/admin/jobs', icon: Briefcase },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+  { name: 'Tools Usage', href: '/admin/tools', icon: Wrench },
   { name: 'SEO Health', href: '/admin/seo-health', icon: Search },
   { name: 'Users & Subscribers', href: '/admin/users', icon: Users },
   // Every employer organization (accounts and posts that share an account or
