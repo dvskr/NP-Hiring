@@ -1067,7 +1067,7 @@ export function buildCategoryCityFaqs(input: CategoryCityFaqInput): FaqEntry[] {
   return compact([
     faq(`How many ${label} ${NP} jobs are in ${city}?`, howMany),
     faq(`What do ${labelSentence} listings in ${city} pay?`, buildCategoryCityPayParagraph({ slug, labelSentence, city, categoryBenchmark: facts.benchmark, cityBenchmark })),
-    faq(`Does ${stateName} allow ${NP}s full practice authority?`, env ? `${classifiedDetails(env)} See the practice section on this page for the compact status and board.` : null),
+    faq(`Does ${stateName} allow ${NP}s full practice authority?`, env ? classifiedDetails(env) : null),
     faq(`Which employers are hiring ${labelSentence} roles in ${city}?`, employers ? `${employers} ${countList(facts.topEmployers, 6)}.` : null),
     faq(`What qualifications do I need for ${labelSentence} jobs in ${city}?`, qualifications),
   ]);

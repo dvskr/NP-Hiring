@@ -4,7 +4,6 @@ import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import ImmersiveImage from '@/components/ImmersiveImage';
 import { MapPin, Building2, Shield, Users, Briefcase, ArrowRight, Bell, DollarSign, Video, Stethoscope, Activity, Laptop } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { PUBLISHED_LISTING_WHERE } from '@/lib/pseo/listing-where';
@@ -16,7 +15,6 @@ import { DESCRIPTION_MAX } from '@/lib/pseo/category-metadata';
 import { getListingFacts, metroScopeWhere, MIX_MIN_POSTINGS_HUB, type ListingFacts } from '@/lib/pseo/listing-facts';
 import { formatReviewedDate } from '@/lib/pseo/answer-first';
 import {
-  buildHubRecencySentence,
   buildHubSettingsSentence,
   buildLiveRolesBadge,
   buildMetroCategoriesSentence,
@@ -34,11 +32,8 @@ import { shouldIndexMetro } from '@/lib/pseo/render-gate';
 import { getGatedLocationSalary, type GatedSalary } from '@/lib/salary-analytics';
 import {
   EmployerRoster,
-  PostedPay,
   employerSentence,
-  postedPaySentence,
   type EmployerRosterVariant,
-  type PostedPayVariant,
 } from '@/components/seo/pseo';
 import {
   getMetroCity,
@@ -71,9 +66,6 @@ import { notFound } from 'next/navigation';
  * local clay-icon artwork exists. tests/regressions/p2-metro-editorial-depth
  * pins both rules. */
 const METRO_HERO_FALLBACK = { src: '/images/job-seekers/clinical-inperson.webp', bg: '#bfd4c2' };
-const ART_PRACTICE = '/images/job-seekers/bento-guides.webp';
-const ART_SALARY = '/images/job-seekers/bento-salary.webp';
-const ART_GROWTH = '/images/employers/bento-analytics.webp';
 
 /* ═══ Design Tokens: V2 Warm Diorama (clay) ═══ */
 const clayCard: CSSProperties = {
@@ -91,9 +83,6 @@ const HEAD_INK = 'var(--be-ink)';
 /** Eyebrows on the band grounds are berry: the orange was about 3.1:1 on the cream. */
 const EYEBROW = 'var(--be-berry)';
 const RULE = '1px solid rgba(0,0,0,0.06)';
-
-/** Decorative glyphs for the bento bullet tiles, in a fixed order. */
-const BULLET_GLYPHS = [Building2, Users, Shield, Video];
 
 /**
  * Listing cards on the guide. The page is ISR (no ?page), so the cap is set
@@ -179,8 +168,8 @@ async function getMetroListings(metro: MetroCity, now: Date): Promise<Job[]> {
  * none of the four families that file cannot source.
  *
  * Long editorial prose is filtered sentence by sentence, so one unsourced
- * clause costs one sentence rather than the whole paragraph. The short bullets
- * and FAQ entries carry a single claim each, so they are kept or dropped whole.
+ * clause costs one sentence rather than the whole paragraph. The FAQ entries
+ * carry a single claim each, so they are kept or dropped whole.
  * Nothing is reworded: an unsourced sentence is omitted, never padded.
  */
 
@@ -188,7 +177,7 @@ async function getMetroListings(metro: MetroCity, now: Date): Promise<Job[]> {
 const CLAIM_QUANTITY = /\d\s*(?:%|percent)\b|\$\s*\d|\b\d[\d.,]*[\s-]*(?:M\+|million\b|billion\b)|\b\d+(?:st|nd|rd|th)[- ]largest\b/i;
 /** A living-expense or housing level. No source on this board publishes one. */
 const CLAIM_EXPENSE = /\bcosts?\b|\baffordab\w+\b|\bcheaper\b/i;
-/** A pay level. Only the gated median may state one, through PostedPay. */
+/** A pay level. Only the gated median may state one. */
 const CLAIM_PAY = /\bsalar\w+\b|\bwages?\b|\bearnings\b|\bpaying\b|\bpurchasing power\b|\btake-home\b|\bpaycheck\b/i;
 /** A ranking or a growth-rate claim about the market. */
 const CLAIM_RANK = /\bfastest\b|\bfast[- ]growing\b|\brapid\w*\b|\bboom\w*\b|\brank(?:s|ed|ing)?\b|\bone of the (?:largest|biggest|best|top|most|highest|strongest|deepest|fastest)\b|\bamong the (?:highest|largest|best|top|most)\b|\bleast saturated\b|\bpopulation growth\b|\bgrowing population\b/i;
@@ -355,8 +344,6 @@ function buildLicensureText(metro: MetroCity, licensureNote: string): string {
 const bentoEyebrow: CSSProperties = {
   fontSize: '13px', fontWeight: 600, color: EYEBROW, textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px',
 };
-const bentoTitle: CSSProperties = { fontSize: '20px', fontWeight: 800, color: INK, margin: '0 0 8px' };
-const bentoBody: CSSProperties = { fontSize: '14px', color: BODY, margin: 0, lineHeight: 1.6 };
 const sidebarLink: CSSProperties = { fontSize: '13px', color: ACCENT, textDecoration: 'none', fontWeight: 500 };
 const primaryButton: CSSProperties = {
   padding: '12px 24px', borderRadius: '12px', fontWeight: 700, fontSize: '14px',
@@ -379,9 +366,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
   const scopeName = `the ${metro.city} area`;
 
   // Everything this page quotes from the record passes the publish filter
-  // above. A dropped bullet, sentence or question is simply absent.
-  const metroBullets = metro.whyThisMetro.filter(isPublishable).slice(0, 4);
-  const bulletSpan = Math.floor(12 / Math.max(metroBullets.length, 1));
+  // above. A dropped sentence or question is simply absent.
   const subMarkets = publishedSubMarkets(metro);
   const careDemand = publishableProse(metro.careDemandContext);
   const licensureNote = publishableProse(metro.licensureNote);
@@ -406,12 +391,6 @@ export default async function MetroLandingPage({ params }: PageProps) {
   });
   const faqs = [...reviewedFaqs, ...(employersFaq ? [employersFaq] : []), ...payFaqs];
 
-  // METRO-M2: the gated median paragraph, or the counted below-gate sentence
-  // with the BLS cite; nothing when no posting states a salary.
-  const payVariant: PostedPayVariant = { kind: 'location', scopeName, scopeNoun: 'metro' };
-  const payRenders = postedPaySentence(payVariant, facts) !== null;
-
-  const recencySentence = buildHubRecencySentence(facts.recency);
   const snapshotRows = buildSnapshotRows(metro, facts, state);
   const categoriesSentence = buildMetroCategoriesSentence(facts.categoryTop);
   const settingsSentence = buildHubSettingsSentence(facts.settings);
@@ -636,91 +615,6 @@ export default async function MetroLandingPage({ params }: PageProps) {
         </div>
       </div>
 
-      {/* ═══ BENTO GRID: Why Choose This Metro ═══ */}
-      <div style={{ background: '#FDF2F8' }}>
-        <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={bentoEyebrow}>
-            Why This Market
-          </p>
-          {/* No subtitle: the authority tier is the first card's title and the
-              count is in the hero and the listings heading (owner call, 2026-10-12). */}
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: HEAD_INK, textAlign: 'center', marginBottom: '48px' }}>Why {brand.niche.short}s Choose {metro.city}
-          </h2>
-
-          <div className="metro-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
-            {/* ROW 1: Practice Authority (8, or 12 alone) + listing recency (4) */}
-            <div className="metro-bento-wide metro-card" style={{ ...clayCard, gridColumn: recencySentence ? 'span 8' : 'span 12', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-              <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h3 style={bentoTitle}>{metro.practiceAuthority} Practice Authority</h3>
-                {/* The whole reviewed note: a fixed 165 character teaser
-                    stopped it mid-sentence ("...written practice agreement
-                    and written practice..."). */}
-                {licensureNote && (
-                  <p style={bentoBody}>
-                    {licensureNote}
-                  </p>
-                )}
-              </div>
-              <ImmersiveImage src={ART_PRACTICE} alt="" minHeight={240} />
-            </div>
-
-            {recencySentence && (
-              <div className="metro-bento-side metro-card" style={{ ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                <ImmersiveImage src={ART_GROWTH} alt="" minHeight={200} />
-                <div style={{ padding: '24px 22px', flex: 1 }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 800, color: INK, margin: '0 0 6px' }}>How current the listings are</h3>
-                  <p style={{ fontSize: '12.5px', color: MUTED, margin: 0, lineHeight: 1.5 }}>
-                    {recencySentence}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* ROW 2: the `whyThisMetro` bullets that clear the publish filter,
-                up to four. The row is sized by how many survive, so it always
-                fills the twelve columns instead of leaving a ragged gap.
-                The four clay icons that used to sit here were remote-bucket
-                URLs returning 400; no local clay-icon artwork exists, so these
-                are lucide glyphs on the same rose chip the rest of the page
-                uses. They are decorative (the bullet carries the meaning), so
-                the glyph is aria-hidden and no alt text is invented for it. */}
-            {metroBullets.map((text, i) => {
-              const Icon = BULLET_GLYPHS[i % BULLET_GLYPHS.length];
-              return (
-                <div key={text} className="metro-bento-cell metro-card" style={{ ...clayCard, gridColumn: `span ${bulletSpan}`, padding: '24px 18px', textAlign: 'center' }}>
-                  <span aria-hidden="true" style={{ width: '48px', height: '48px', borderRadius: '14px', margin: '0 auto 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(145deg, #FDF2F8, #FCE7F3)' }}>
-                    <Icon size={22} style={{ color: ACCENT }} />
-                  </span>
-                  {/* The measure is capped so a wide tile (one or two
-                      surviving bullets) does not run a single line the full
-                      width of the grid. */}
-                  <p style={{ fontSize: '12px', color: MUTED, margin: '0 auto', lineHeight: 1.55, maxWidth: '52ch' }}>{text}</p>
-                </div>
-              );
-            })}
-
-            {/* ROW 3: METRO-M2 posted pay (8) + picture (4), only when the pay
-                paragraph renders. PostedPay is a clay card itself, so its
-                wrapper is a bare grid cell rather than a second surface. */}
-            {payRenders && (
-              <>
-                <div className="metro-bento-wide" style={{ gridColumn: 'span 8', display: 'grid' }}>
-                  <PostedPay
-                    variant={payVariant}
-                    facts={facts}
-                    salaryGuide={{ href: `/salary-guide/${metro.stateSlug}`, renders: stateLinksRender, label: `${metro.state} salary guide` }}
-                    className="metro-card"
-                  />
-                </div>
-                <div className="metro-bento-side metro-card" style={{ ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden' }}>
-                  <ImmersiveImage src={ART_SALARY} alt="" minHeight={240} style={{ height: '100%' }} />
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-      </div>
-
       {/* ═══ MARKET STRUCTURE: care demand + sub-markets + live snapshot ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FFFFFF 45%, #FDFBF7 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 20px 48px' }}>
@@ -860,8 +754,8 @@ export default async function MetroLandingPage({ params }: PageProps) {
             More Ways to Find Your Next Role
           </h2>
           <div className="metro-explore-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
-            {/* Same purge as the bento tiles above: six dead clay-icon URLs
-                replaced with lucide glyphs. Decorative, so aria-hidden; each
+            {/* The purge described at the top of this file: six dead clay-icon
+                URLs replaced with lucide glyphs. Decorative, so aria-hidden; each
                 tile's label and sub-label already name the destination. */}
             {[
               { href: `/jobs/state/${metro.stateSlug}`, label: `${metro.state} Jobs`, sub: `All ${metro.stateCode} positions`, Icon: MapPin, renders: stateLinksRender },
@@ -902,15 +796,7 @@ export default async function MetroLandingPage({ params }: PageProps) {
           .metro-cta:hover, .metro-card:hover { transform: none; }
         }
         @media (max-width: 768px) {
-          .metro-bento-grid { grid-template-columns: 1fr !important; }
-          .metro-bento-grid > div { grid-column: span 1 !important; }
-          .metro-bento-wide { grid-template-columns: 1fr !important; }
           .metro-explore-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .metro-bento-grid { grid-template-columns: repeat(6, 1fr) !important; }
-          .metro-bento-wide, .metro-bento-side { grid-column: span 6 !important; }
-          .metro-bento-cell { grid-column: span 3 !important; }
         }
       `}</style>
     </div>

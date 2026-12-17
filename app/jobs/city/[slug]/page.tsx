@@ -3,7 +3,7 @@ import { displayJobTitle } from '@/lib/display-job-title';
 import type { Prisma } from '@prisma/client';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
-import { Bell, CalendarClock, Layers, MapPin, Tags, Wallet } from 'lucide-react';
+import { Bell, CalendarClock, Layers, MapPin, Tags } from 'lucide-react';
 import { brand } from '@/config/brand';
 import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { prisma } from '@/lib/prisma';
@@ -32,10 +32,8 @@ import { JobListViewTracker } from '@/components/analytics/ViewTrackers';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import CategoryHero, { crumbsFromSchema } from '@/components/CategoryHero';
 import CategoryFAQ from '@/components/CategoryFAQ';
-import ImmersiveImage from '@/components/ImmersiveImage';
 import { Job } from '@/lib/types';
 import { getMetroCity, getMetrosInState } from '@/lib/metro-data';
-import { STAT_SOURCES } from '@/lib/stats-sources';
 import { getCityBySlug, getCityByNameState } from '@/lib/pseo/city-data/cities';
 import type { CityData } from '@/lib/pseo/city-data/types';
 import { buildCityFacts, buildCityNarrative } from '@/lib/pseo/city-narrative';
@@ -46,7 +44,6 @@ import {
     buildCityCategoriesIntro,
     buildCityDescription,
     buildCityFaqs,
-    buildCityPayParagraph,
     buildCityTitle,
     buildFreshnessSentence,
     buildListingJobTypesSentence,
@@ -54,7 +51,7 @@ import {
     buildListingWorkModeSentence,
     formatK,
 } from '@/lib/pseo/listing-narrative';
-import { getPracticeEnvironment, isLicenseGuideLive } from '@/lib/pseo/practice-environment';
+import { getPracticeEnvironment } from '@/lib/pseo/practice-environment';
 import {
     MIN_JOBS_FOR_LINK_LIST_ROW,
     pseoStatsFreshnessThreshold,
@@ -71,7 +68,6 @@ import {
     ClayStyles,
     EmployerRoster,
     ExploreGrid,
-    PracticeCard,
     clayCard,
     clayLink,
     clayList,
@@ -506,30 +502,6 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
 
 /* Presentation helpers (clay, the page's own vocabulary) */
 
-const BLS = STAT_SOURCES.npMedianWageBls;
-
-/** The paragraph with its BLS cite (printed verbatim by the narrative) linked to the source page. */
-function withBlsLink(text: string) {
-    const at = text.indexOf(BLS.source);
-    if (at < 0) return text;
-    return (
-        <>
-            {text.slice(0, at)}
-            <a href={BLS.sourceUrl} target="_blank" rel="noopener noreferrer" style={clayLink}>{BLS.source}</a>
-            {text.slice(at + BLS.source.length)}
-        </>
-    );
-}
-
-/** A picture in its own clay frame: padding 0, the art edge to edge, the card clips the corners. */
-function PictureFrame({ src, alt }: { src: string; alt: string }) {
-    return (
-        <div className="pseo-clay-card" style={{ ...clayCard, padding: 0, overflow: 'hidden', display: 'grid' }}>
-            <ImmersiveImage src={src} alt={alt} minHeight={240} />
-        </div>
-    );
-}
-
 const eyebrowStyle = (color: string) => ({
     fontSize: '13px',
     fontWeight: 600,
@@ -547,49 +519,6 @@ const bandHeadingStyle = {
     textAlign: 'center' as const,
     marginBottom: '8px',
 };
-
-/**
- * CITY-C5: one paragraph, two branches, the national reference in both;
- * the gated figures as a divided list (the middle half only at the full
- * tier, the median alone at the median tier), and the two pay resources.
- */
-function CityPayCard({ city, facts, stateName, stateSlug }: { city: string; facts: ListingFacts; stateName: string; stateSlug: string }) {
-    const row = facts.benchmark;
-    const percentiles = !row
-        ? []
-        : row.p25 !== null && row.p75 !== null
-            ? [
-                { label: '25th percentile', value: formatK(row.p25) },
-                { label: 'Median', value: formatK(row.median) },
-                { label: '75th percentile', value: formatK(row.p75) },
-            ]
-            : [{ label: 'Median', value: formatK(row.median) }];
-    const resources = [
-        { href: `/salary-guide/${stateSlug}`, label: `${stateName} salary guide` },
-        { href: '/tools/salary-benchmark', label: 'Salary benchmark tool' },
-    ];
-    return (
-        <ClayCard chip="Pay" index={3} icon={Wallet} title={`Pay in ${city}`} desc={withBlsLink(buildCityPayParagraph({ city, benchmark: row }))}>
-            {percentiles.length > 0 && (
-                <ul className="pseo-clay-list" style={clayList}>
-                    {percentiles.map((p, i) => (
-                        <li key={p.label} style={clayRow(i === percentiles.length - 1)}>
-                            <span>{p.label}</span>
-                            <span style={clayMeta}>{p.value}</span>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            <ul className="pseo-clay-list" style={clayList}>
-                {resources.map((r, i) => (
-                    <li key={r.href} style={clayRow(i === resources.length - 1)}>
-                        <Link href={r.href} style={clayLink}>{r.label}</Link>
-                    </li>
-                ))}
-            </ul>
-        </ClayCard>
-    );
-}
 
 /** CITY-C2: one line per axis, labels linked only where the category x city page renders. */
 function CityCategoriesCard({ city, groups }: { city: string; groups: CategoryGroup[] }) {
@@ -683,10 +612,7 @@ export default async function CityJobsPage({ params }: CityPageProps) {
     const displayName = resolveDisplayName(cityData, facts, cityName);
     const stateSlug = stateSlugOf(stateName);
     const env = getPracticeEnvironment(stateName);
-    const [narrative, licenseGuideLive] = await Promise.all([
-        getCityNarrative(cityData, facts.total),
-        env ? isLicenseGuideLive(env.stateSlug) : Promise.resolve(false),
-    ]);
+    const narrative = await getCityNarrative(cityData, facts.total);
 
     // CITY-C3 sentences share their builders with the FAQ, so an answer can
     // only restate a card the page rendered.
@@ -890,41 +816,25 @@ export default async function CityJobsPage({ params }: CityPageProps) {
                 </div>
             </div>
 
-            {/* LOCAL MARKET: employers (C1), categories (C2), snapshot (C3), practice rules (C6), pay (C5).
-                The pay card always renders, so the band does too. */}
-            <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
-                <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-                    <p style={eyebrowStyle('#E86C2C')}>Local Market</p>
-                    {/* No figure lede under the heading: positions, employers and
-                        the median already sit in the hero stats (owner call, 2026-10-12). */}
-                    <h2 className="font-lora" style={{ ...bandHeadingStyle, marginBottom: '48px' }}>{displayName} {NP} Jobs at a Glance</h2>
+            {/* LOCAL MARKET: employers (C1), categories (C2), snapshot (C3).
+                The band draws only when one of the three cards does. */}
+            {marketCardCount > 0 && (
+                <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
+                    <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
+                        <p style={eyebrowStyle('#E86C2C')}>Local Market</p>
+                        {/* No figure lede under the heading: positions, employers and
+                            the median already sit in the hero stats (owner call, 2026-10-12). */}
+                        <h2 className="font-lora" style={{ ...bandHeadingStyle, marginBottom: '48px' }}>{displayName} {NP} Jobs at a Glance</h2>
 
-                    {marketCardCount > 0 && (
                         <div
                             className={cx('pseo-clay-grid', marketCardCount > 1 ? `pseo-clay-cols-${marketCardCount}` : null)}
                             style={{ marginBottom: '14px' }}
                         >
                             {marketCards}
                         </div>
-                    )}
-
-                    <div className="pseo-clay-bento">
-                        {env && (
-                            <div className="pseo-clay-span-8 pseo-clay-split" style={{ gap: '14px', alignItems: 'stretch' }}>
-                                <PracticeCard env={env} variant={{ kind: 'practicing' }} licenseGuideLive={licenseGuideLive} />
-                                <PictureFrame src={SHARED_ART.statePractice} alt={`${stateName} practice environment illustration`} />
-                            </div>
-                        )}
-                        <div
-                            className={env ? 'pseo-clay-span-4' : 'pseo-clay-span-12 pseo-clay-split'}
-                            style={env ? undefined : { gap: '14px', alignItems: 'stretch' }}
-                        >
-                            <CityPayCard city={displayName} facts={facts} stateName={stateName} stateSlug={stateSlug} />
-                            {!env && <PictureFrame src={SHARED_ART.stateSalary} alt={`${displayName} posted pay illustration`} />}
-                        </div>
-                    </div>
-                </section>
-            </div>
+                    </section>
+                </div>
+            )}
 
             {/* NEARBY MARKETS (CITY-C7): the former sidebar, explore and mesh link modules as one block */}
             <div style={{ background: 'linear-gradient(180deg, #FFF8F0 0%, #FFF3E8 50%, #FFF8F0 100%)' }}>

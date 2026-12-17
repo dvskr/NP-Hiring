@@ -6,7 +6,6 @@ import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import CategoryHero, { crumbsFromSchema } from '@/components/CategoryHero';
 import { Bell, BookOpen, ShieldCheck, ArrowRight } from 'lucide-react';
@@ -461,57 +460,6 @@ export default async function IndependentContractorJobsPage({ searchParams }: Pa
         </Band>
       )}
 
-      {/* ═══ BENTO: Why Choose 1099 ═══ */}
-      <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
-        <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose 1099</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px', textWrap: 'balance' }}>Built for Independence</h2>
-
-          <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
-            {/* ROW 1: Gross rate (8) + Tax treatment (4) */}
-            <div className="cat-bento-hero-1 cat-bento-card" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-              <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>A Gross Rate You Manage</h3>
-                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>A 1099 contract carries no employer payroll tax, no employer-funded benefits and no employer malpractice cover. What the rate is worth to you depends on what you fund yourself, so model it before you sign.</p>
-              </div>
-              <ImmersiveImage src="/images/categories/bento/contract-flexibility.webp" alt={`1099 ${brand.niche.short} independent workspace`} minHeight={240} />
-            </div>
-
-            <div className="cat-bento-hero-2 cat-bento-card" style={{ ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              <ImmersiveImage src="/images/categories/bento/1099-tax.webp" alt="1099 tax planning" minHeight={200} />
-              <div style={{ padding: '24px 22px', flex: 1 }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: '0 0 6px' }}>Tax Treatment</h3>
-                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: 0, lineHeight: 1.5 }}>
-                  Deduct qualifying business expenses and contribute to a retirement plan of your own. The IRS sets the rules and the limits, so confirm them for the current tax year.
-                </p>
-              </div>
-            </div>
-
-            {/* ROW 2: 4 compact cards (3 cols each) */}
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/1099-schedule.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Schedule Control</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Set your own hours, work with more than one client, and control your patient volume.</p>
-            </div>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/1099-autonomy.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Clinical Autonomy</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Choose your clinical focus, treatment approach, and patient population.</p>
-            </div>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/1099-multi.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Multi-Client</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Contract with several practices at once to diversify your income streams.</p>
-            </div>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/1099-llc.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>LLC Protection</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Operate under an LLC for liability protection and business tax flexibility.</p>
-            </div>
-          </div>
-        </section>
-      </div>
-
       {/* LAND-L4 POSTED PAY: the gated median, which replaced the page's
           salary card and its comparison claim. Nothing prints below the gate
           except the counted sentence with the cited national median. */}
@@ -640,17 +588,7 @@ export default async function IndependentContractorJobsPage({ searchParams }: Pa
         @media (max-width: 768px) {
           .cat-hero-grid { grid-template-columns: 1fr !important; }
           .cat-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .cat-bento-grid { grid-template-columns: 1fr !important; }
-          .cat-bento-hero-1, .cat-bento-hero-2, .cat-bento-hero-3, .cat-bento-cta { grid-column: span 1 !important; }
-          .cat-bento-hero-1, .cat-bento-hero-3 { grid-template-columns: 1fr !important; }
-          .cat-bento-grid > div { grid-column: span 1 !important; }
           .cat-explore-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .cat-bento-grid { grid-template-columns: repeat(6, 1fr) !important; }
-          .cat-bento-hero-1, .cat-bento-hero-3 { grid-column: span 6 !important; }
-          .cat-bento-hero-2, .cat-bento-cta { grid-column: span 6 !important; }
-          .cat-bento-grid > div:not(.cat-bento-hero-1):not(.cat-bento-hero-2):not(.cat-bento-hero-3):not(.cat-bento-cta) { grid-column: span 3 !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           .cat-cta-primary, .cat-bento-card, .cat-stat-pill { transition: none; }

@@ -12,17 +12,15 @@
  * builder's own floor:
  *   CC-K1 employers for this category (EmployerRoster), the all-specialty
  *         city pool as the fallback with its disclaimer, else nothing;
- *   CC-K2 listing snapshot (RoleSetup skips the page's own axis; the
- *         freshness sentence leads the bento);
- *   CC-K3 posted pay through PostedPay only (gated median or the cited BLS
- *         sentence; never a mean, never a hand-typed band);
+ *   CC-K3 posted pay in the FAQ's pay answer only (gated median or the
+ *         cited BLS sentence; never a mean, never a hand-typed band);
  *   CC-K4 roles across the state from fresh PseoStats rows at 3 or more;
  *   CC-K5 other categories in this city as a live list with counts;
- *   CC-K6 practicing as a {role} in {State} (PracticeCard) with the
- *         certification clause;
- *   CC-K7 per-axis editorial (lib/pseo/category-axis-guide.ts);
+ *   CC-K6 the state's practice environment in the FAQ's practice answer;
  *   CC-K8 one FAQ array feeds the accordion and the FAQPage JSON-LD;
  *   CC-K9 labelNoun and labelSentence titles, H1 and hero stats.
+ * The bento band that drew CC-K2 (listing snapshot), the CC-K3 and CC-K6
+ * cards and CC-K7 (per-axis editorial) came off this page on 2026-12-17.
  * Robots read shouldIndexLocalListingPage (the listing floor) over the page
  * count less the exact duplicate rows the facts found, and the cron's stored
  * distinctEmployers (a facts fallback when no fresh row exists), the same
@@ -30,14 +28,12 @@
  */
 import Link from 'next/link';
 import { displayJobTitle } from '@/lib/display-job-title';
-import Image from 'next/image';
 import type { CSSProperties } from 'react';
-import ImmersiveImage from '@/components/ImmersiveImage';
 import PsychGuidesCard from '@/components/guides/PsychGuidesCard';
 import type { Metadata } from 'next';
 import type { Prisma } from '@prisma/client';
 import {
-  ArrowLeft, ArrowRight, Bell, Building2, DollarSign, Info, Lightbulb, MapPin,
+  ArrowLeft, ArrowRight, Bell, Building2, DollarSign, Lightbulb, MapPin,
 } from 'lucide-react';
 import { cache } from 'react';
 import { withTagFallback, type CategoryTag } from './category-tagger';
@@ -52,7 +48,6 @@ import { JOB_LISTING_OMIT } from './job-listing-omit';
 import { LISTING_PAGE_SIZE, listingCanonical, listingPagePath, pageOffset } from './listing-pagination';
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { brand } from '@/config/brand';
-import { LICENSE_GUIDE_SERIES_PUBLISHED } from '@/config/niche/content-map';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import { NLC_SOURCE_LINE, SOP_SOURCE_LINE } from '@/components/ScopeOfPracticeData';
 import { prisma } from '@/lib/prisma';
@@ -73,9 +68,6 @@ import {
   IconWell,
   LocationSpread,
   locationSentences,
-  PostedPay,
-  PracticeCard,
-  RoleSetup,
   FAQ_SCHEMA_MIN_ENTRIES,
   resolveSectionIcon,
   clayLink,
@@ -98,14 +90,11 @@ import {
   buildCategoryCityDescription,
   buildCategoryCityFaqs,
   buildCategoryCityTitle,
-  buildFreshnessSentence,
-  buildRoleSetup,
   formatK,
   receivesNpMedian,
 } from './listing-narrative';
 import { labelLongNoun, labelNoun, labelSentence } from './category-metadata';
-import { buildCategoryCityAxisGuide } from './category-axis-guide';
-import { getPracticeEnvironment, isLicenseGuideLive } from './practice-environment';
+import { getPracticeEnvironment } from './practice-environment';
 // P3 #9: the /jobs/city/[slug] route does NOT read the city dataset: it rebuilds
 // a city NAME out of the slug and matches that against the DB `city` column. These
 // two are P2's builder/guard pair for that round-trip, and importing them here is
@@ -145,15 +134,10 @@ export interface CategoryConfig {
   keywords?: string[];
   faqCategory: string;
   buildWhere: (stateName: string, cityName?: string) => Record<string, unknown>;
-  benefits: Array<{
-    title: string;
-    description: string;
-    iconName: string;
-  }>;
   tips: string[];
 }
 
-// Copy rule for every benefit and tip below (thin-spec 2 P4, PLAN C.5): no
+// Copy rule for every tip below (thin-spec 2 P4, PLAN C.5): no
 // figure, no pay band, no trend word. Each entry says what the category means
 // on this board and what to confirm in a listing. Pay renders only through the
 // gated helpers (CC-K3).
@@ -173,11 +157,6 @@ export const SPECIALTY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('new-grad'),
     }),
-    benefits: [
-      { title: 'Mentorship', description: `Many new grad positions include structured mentorship and supervision from experienced physicians and senior ${brand.niche.short}s.`, iconName: 'Users' },
-      { title: 'Onboarding Terms', description: 'The better listings spell out onboarding, preceptorship and supervision, so read those sections before comparing offers.', iconName: 'TrendingUp' },
-      { title: 'Career Foundation', description: 'Build clinical confidence and skills that set you up for advanced roles or private practice later.', iconName: 'Shield' },
-    ],
     tips: [
       'Prioritize positions with structured supervision',
       'Ask how the caseload ramps in the first months',
@@ -199,11 +178,6 @@ export const SPECIALTY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('per-diem'),
     }),
-    benefits: [
-      { title: 'Maximum Flexibility', description: 'Set your own schedule and work as many or as few shifts as you want, when you want.', iconName: 'Activity' },
-      { title: 'Hourly Pay', description: 'Per diem roles are paid by the shift or hour. Compare the rate against the hourly value of a salaried offer with benefits.', iconName: 'DollarSign' },
-      { title: 'Income Supplement', description: 'Per diem work can supplement a full-time position or private practice while maintaining clinical variety.', iconName: 'TrendingUp' },
-    ],
     tips: [
       'Maintain your own malpractice insurance',
       'Track hours carefully for tax purposes',
@@ -229,11 +203,6 @@ export const JOB_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('full-time'),
     }),
-    benefits: [
-      { title: 'Comprehensive Benefits', description: 'Health, dental and vision coverage, retirement plans and paid time off are usually part of the offer. Confirm each in the listing.', iconName: 'Heart' },
-      { title: 'Job Security', description: 'Stable employment with consistent income, malpractice coverage, and professional development support.', iconName: 'Shield' },
-      { title: 'Career Growth', description: 'Access to leadership tracks, CME funding and promotion paths. Ask how each is structured.', iconName: 'TrendingUp' },
-    ],
     tips: [
       'Ask whether a sign-on bonus is offered and how it vests',
       'Ask about panel size and daily visit expectations',
@@ -255,11 +224,6 @@ export const JOB_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('part-time'),
     }),
-    benefits: [
-      { title: 'Work-Life Balance', description: 'Set a reduced weekly schedule while maintaining clinical skills and income.', iconName: 'Activity' },
-      { title: 'Multiple Income Streams', description: 'Combine part-time with private practice, telehealth, or consulting.', iconName: 'DollarSign' },
-      { title: 'Sustainable Pace', description: 'Lower caseloads and schedule flexibility can make the work more sustainable.', iconName: 'Heart' },
-    ],
     tips: [
       'Clarify whether benefits (health, dental) are included',
       'Negotiate pro-rated PTO and CME days',
@@ -284,11 +248,6 @@ export const JOB_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('contract'),
     }),
-    benefits: [
-      { title: 'Rate-Based Pay', description: 'Contract rates are quoted per hour or per shift without the benefits of a permanent role, so compare the whole package.', iconName: 'DollarSign' },
-      { title: 'Tax Considerations', description: '1099 contractors can deduct travel, housing, CME, malpractice insurance, and home office expenses where the rules allow.', iconName: 'TrendingUp' },
-      { title: 'Geographic Freedom', description: 'Try different cities, practice settings, and patient populations before committing long-term.', iconName: 'MapPin' },
-    ],
     tips: [
       'Work with established staffing agencies',
       'Negotiate housing/travel stipends in your contract',
@@ -314,11 +273,6 @@ export const EXPERIENCE_LEVEL_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('entry-level'),
     }),
-    benefits: [
-      { title: 'Structured Mentorship', description: `Many entry-level positions include a period of supervised practice with experienced physicians or senior ${brand.niche.short}s.`, iconName: 'Users' },
-      { title: 'Room to Grow', description: 'Entry-level roles establish the clinical base that later specialty and leadership roles build on.', iconName: 'DollarSign' },
-      { title: 'Career Launchpad', description: 'Build your clinical foundation with a manageable caseload before scaling up.', iconName: 'TrendingUp' },
-    ],
     tips: [
       'Prioritize positions offering structured supervision',
       'Start with collaborative practice models when possible',
@@ -340,11 +294,6 @@ export const EXPERIENCE_LEVEL_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('mid-career'),
     }),
-    benefits: [
-      { title: 'Compensation Leverage', description: 'Proven experience supports negotiation on base pay, CME budgets and leadership bonuses.', iconName: 'DollarSign' },
-      { title: 'Autonomy & Flexibility', description: 'With proven experience, choose between independent practice, hybrid schedules, or specialized roles.', iconName: 'Activity' },
-      { title: 'Specialization Options', description: 'Pivot into urgent care, dermatology, cardiology, palliative care, or private practice consulting.', iconName: 'Shield' },
-    ],
     tips: [
       'Use your experience to negotiate base pay and productivity terms',
       'Negotiate productivity bonuses or profit-sharing',
@@ -366,11 +315,6 @@ export const EXPERIENCE_LEVEL_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('senior'),
     }),
-    benefits: [
-      { title: 'Senior Compensation', description: 'Senior roles often pair base pay with performance bonuses, and some add equity or partnership terms.', iconName: 'DollarSign' },
-      { title: 'Leadership Impact', description: `Shape clinical programs, mentor junior providers, and influence organizational clinical strategy.`, iconName: 'Users' },
-      { title: 'Private Practice Ready', description: 'Your reputation and network support a thriving independent or group practice transition.', iconName: 'TrendingUp' },
-    ],
     tips: [
       'Target clinical director or VP-level roles',
       'Negotiate equity or partnership opportunities',
@@ -396,11 +340,6 @@ export const EMPLOYER_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('hospital'),
     }),
-    benefits: [
-      { title: 'Full Benefits Package', description: 'Health/dental/vision, pension or 403(b) match, malpractice coverage, CME funding, and tuition reimbursement.', iconName: 'Heart' },
-      { title: 'Multidisciplinary Teams', description: 'Collaborate with physicians, pharmacists, social workers, and residents in a structured care environment.', iconName: 'Users' },
-      { title: 'Career Advancement', description: `Clear promotion tracks from staff ${brand.niche.short} to clinical lead, program director, or department head.`, iconName: 'TrendingUp' },
-    ],
     tips: [
       'Large health systems often carry the broadest benefits, so compare the details',
       'Academic medical centers often include teaching opportunities',
@@ -422,11 +361,6 @@ export const EMPLOYER_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('private-practice'),
     }),
-    benefits: [
-      { title: 'Earning Upside', description: 'Practice owners and partners set fee schedules, payer mix and patient volume, which shapes what the role can earn.', iconName: 'DollarSign' },
-      { title: 'Schedule Control', description: 'Set your own hours, choose your patient mix, and build a practice that fits your lifestyle.', iconName: 'Activity' },
-      { title: 'Clinical Autonomy', description: 'Full control over treatment plans, visit cadence, and care model without corporate protocols.', iconName: 'Shield' },
-    ],
     tips: [
       'Check your state\'s own practice rules first, since several full practice states require a transition period before independent practice',
       'Start by joining an established group before going solo',
@@ -448,11 +382,6 @@ export const EMPLOYER_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('community-health'),
     }),
-    benefits: [
-      { title: 'Loan Repayment', description: "NHSC loan repayment may be available at approved sites. Eligibility depends on the site's current NHSC status and your discipline.", iconName: 'DollarSign' },
-      { title: 'Mission-Driven Work', description: `Serve underserved populations and make a direct impact on community health outcomes.`, iconName: 'Heart' },
-      { title: 'Diverse Experience', description: 'Treat a wide range of conditions across all ages, building broad clinical expertise quickly.', iconName: 'Activity' },
-    ],
     tips: [
       'Check NHSC loan repayment eligibility for your site (hpsa.hrsa.gov)',
       'FQHCs provide malpractice coverage under the FTCA, a major benefit',
@@ -474,11 +403,6 @@ export const EMPLOYER_TYPE_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('va'),
     }),
-    benefits: [
-      { title: 'Federal Benefits', description: 'Federal pension (FERS), TSP retirement matching and FEHB health insurance, with leave set by federal rules.', iconName: 'Shield' },
-      { title: 'Defined Scope', description: "The VA sets its own practice standards for its clinicians. Ask how the role's scope is defined.", iconName: 'Heart' },
-      { title: 'Student Loan Repayment', description: "The VA's Education Debt Reduction Program may apply to qualifying positions. Confirm eligibility with the hiring facility.", iconName: 'DollarSign' },
-    ],
     tips: [
       'VA applications go through USAJobs.gov, so create your profile early',
       'Apply under Direct Hire Authority for faster processing',
@@ -504,11 +428,6 @@ export const POPULATION_SPECIALTY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('geriatric'),
     }),
-    benefits: [
-      { title: 'Older Adult Care', description: 'Geriatric roles center on medication management, chronic conditions and care coordination for older adults.', iconName: 'TrendingUp' },
-      { title: 'Meaningful Care', description: `Help older adults maintain independence and quality of life through expert medication management.`, iconName: 'Heart' },
-      { title: 'Diverse Settings', description: 'Work in SNFs, memory care units, home health, outpatient clinics, or palliative care programs.', iconName: 'Building2' },
-    ],
     tips: [
       'Pursue gerontological specialty certification (GS-C) for premium positioning',
       'Understand polypharmacy risks and Beers Criteria medications',
@@ -530,11 +449,6 @@ export const POPULATION_SPECIALTY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('veterans'),
     }),
-    benefits: [
-      { title: 'Critical Mission', description: `Veterans carry distinct health burdens, including polytrauma, TBI, toxic exposures, and chronic pain, and veteran-focused ${brand.niche.short}s close real care gaps.`, iconName: 'Heart' },
-      { title: 'Specialized Training', description: 'VA-funded continuing education and fellowship pathways span primary care, rehabilitation, and specialty medicine.', iconName: 'Shield' },
-      { title: 'Federal Benefits', description: 'VA positions include the federal pension, TSP matching and federal leave. Loan repayment programs depend on the position.', iconName: 'DollarSign' },
-    ],
     tips: [
       'TBI, polytrauma, and toxic-exposure (PACT Act) expertise is valued',
       'Learn VA disability and service-connected documentation requirements',
@@ -556,11 +470,6 @@ export const POPULATION_SPECIALTY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('lgbtq'),
     }),
-    benefits: [
-      { title: 'Affirming Care', description: `LGBTQ+ patients benefit from affirming, trained providers who understand their care needs.`, iconName: 'Heart' },
-      { title: 'Affirming Practice', description: 'Gender-affirming and preventive care are delivered in clinics and on telehealth platforms that serve the community.', iconName: 'TrendingUp' },
-      { title: 'Meaningful Impact', description: `Provide culturally competent care to patients who are often underserved.`, iconName: 'Users' },
-    ],
     tips: [
       'Complete WPATH SOC training for gender-affirming care fundamentals',
       `Understand hormone therapy interactions with commonly prescribed medications`,
@@ -619,11 +528,6 @@ function buildNpCategoryConfig(input: NpCategoryConfigInput): CategoryConfig {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback(input.slug),
     }),
-    benefits: [
-      { title: 'Role Focus', description: `${input.fullLabel} roles center on a defined patient population or setting. Each listing states the certification it expects.`, iconName: 'TrendingUp' },
-      { title: 'Practice Variety', description: 'Openings span health systems, private groups, and community settings.', iconName: 'Building2' },
-      { title: 'Career Mobility', description: 'State licensure plus national certification keeps your options open across employers and settings.', iconName: 'Users' },
-    ],
     tips: [
       'Verify state APRN licensure and prescriptive authority requirements',
       'Keep national certification and CE credits current',
@@ -824,11 +728,6 @@ export const ALL_CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('1099'),
     }),
-    benefits: [
-      { title: 'Gross Rate', description: '1099 rates are quoted before self-employment tax, malpractice and the benefits you fund yourself, so model the after-tax figure.', iconName: 'DollarSign' },
-      { title: 'Schedule Control', description: 'Set your own hours, work with multiple clients, and control your patient volume and caseload.', iconName: 'Clock' },
-      { title: 'Tax Considerations', description: 'Deduct business expenses, contribute to a SEP-IRA or Solo 401(k), and write off home office and mileage where the rules allow.', iconName: 'DollarSign' },
-    ],
     tips: [
       'Form an LLC or PLLC before signing your first contract',
       'Get individual malpractice insurance',
@@ -850,11 +749,6 @@ export const ALL_CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('correctional'),
     }),
-    benefits: [
-      { title: 'Public-Sector Terms', description: 'Many correctional roles come from state, county or contracted health services and describe public-employee benefits.', iconName: 'DollarSign' },
-      { title: 'Loan Repayment', description: "Correctional facilities are among HRSA's eligible NHSC site types. Repayment depends on the specific facility holding an active NHSC approval.", iconName: 'DollarSign' },
-      { title: 'Unique Clinical Skills', description: 'Develop expertise in correctional medicine, emergency response, and managing complex comorbidities in underserved populations.', iconName: 'Shield' },
-    ],
     tips: [
       'CPI (Crisis Prevention Institute) certification is usually required',
       'Expect a structured environment with security protocols',
@@ -876,11 +770,6 @@ export const ALL_CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
       ...(cityName && { city: { equals: cityName, mode: 'insensitive' } }),
       ...withTagFallback('locum-tenens'),
     }),
-    benefits: [
-      { title: 'Agency-Handled Logistics', description: 'Assignments are usually arranged through an agency that covers malpractice and handles credentialing paperwork.', iconName: 'DollarSign' },
-      { title: 'Defined Assignments', description: 'Assignments run for a stated period. Take breaks between them and keep your options open.', iconName: 'Calendar' },
-      { title: 'Nationwide Opportunities', description: 'Work across multiple states, experience different healthcare systems, and build a diverse clinical portfolio.', iconName: 'MapPin' },
-    ],
     tips: [
       'Maintain active licenses in multiple states via compact agreements',
       'Work with more than one locum agency for the best selection of assignments',
@@ -1351,10 +1240,6 @@ const clayPebbleDisabled: CSSProperties = {
   background: '#F9F7F1', color: '#A09080', border: '1px solid #EAE6DF', boxShadow: 'none', cursor: 'default',
 };
 
-/** Card title inside a bespoke bento cell. */
-const cellTitle: CSSProperties = { fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' };
-const cellBody: CSSProperties = { fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 };
-
 const NEARBY_CITY_LIMIT = 6;
 const ACROSS_STATE_LIMIT = 7;
 const EXPLORE_CARD_LIMIT = 12;
@@ -1370,15 +1255,6 @@ const PAGE_SIZE = LISTING_PAGE_SIZE;
  * already on the pseo_page_view event this page sends.
  */
 const CATEGORY_CITY_LIST_NAME = 'Category City Jobs';
-
-/** A picture in its own clay frame: padding 0, the art edge to edge inside the card. */
-function PictureFrame({ src, alt, minHeight, className }: { src: string; alt: string; minHeight: number; className?: string }) {
-  return (
-    <div className={className ? `pseo-bento-card ${className}` : 'pseo-bento-card'} style={{ ...clayCard, padding: 0, overflow: 'hidden', display: 'grid' }}>
-      <ImmersiveImage src={src} alt={alt} minHeight={minHeight} />
-    </div>
-  );
-}
 
 /** Static stylesheet: responsive collapse, hover lifts (reduced motion gated) and the accordion marker. */
 const CATEGORY_CITY_CSS = `
@@ -1396,8 +1272,6 @@ const CATEGORY_CITY_CSS = `
   .pseo-pebble:hover { transform: translateY(-2px); box-shadow: 5px 5px 14px rgba(0,0,0,0.08), -2px -2px 6px rgba(255,255,255,0.8) !important; }
   .pseo-bento-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
   .pseo-bento-card:hover { transform: translateY(-4px); box-shadow: 8px 8px 24px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9), inset 1px 1px 2px rgba(255,255,255,0.6) !important; }
-  .pseo-bento-span-4 { grid-column: span 4; }
-  .pseo-bento-span-8 { grid-column: span 8; }
   .pseo-faq-item summary { list-style: none; }
   .pseo-faq-item summary::-webkit-details-marker { display: none; }
   .pseo-faq-item summary::after {
@@ -1417,11 +1291,6 @@ const CATEGORY_CITY_CSS = `
   }
   .pseo-faq-item { transition: box-shadow 0.3s ease; }
   .pseo-faq-item[open] { box-shadow: 6px 6px 20px rgba(0,0,0,0.08), -3px -3px 10px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6) !important; }
-  .pseo-bento-grid > div { min-width: 0; }
-  @media (max-width: 768px) {
-    .pseo-bento-grid { grid-template-columns: 1fr !important; }
-    .pseo-bento-grid > div { grid-column: span 1 !important; grid-template-columns: 1fr !important; }
-  }
   @media (prefers-reduced-motion: reduce) {
     .pseo-cta-primary, .pseo-pebble, .pseo-bento-card, .pseo-faq-item { transition: none; }
     .pseo-cta-primary:hover, .pseo-pebble:hover, .pseo-bento-card:hover { transform: none; }
@@ -1512,9 +1381,8 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
     : null;
 
   // CC-K6: practice environment for this state (AANP tier, compact status,
-  // board) and whether the license guide is live enough to link.
+  // board).
   const env = getPracticeEnvironment(city!.state);
-  const licenseGuideLive = env ? LICENSE_GUIDE_SERIES_PUBLISHED && await isLicenseGuideLive(env.stateSlug) : false;
 
   // P2 #8: correct certifying body for THIS category (CRNA through NBCRNA,
   // CNM through AMCB, ...) feeds the practice card and the qualification FAQ.
@@ -1671,29 +1539,8 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
     receivesNpMedian(config.slug) ? STAT_SOURCES.npMedianWageBls.source : null,
   ].filter((line): line is string => line !== null);
 
-  // CC-K2, K3, K7: the bento cells.
-  const freshness = buildFreshnessSentence(facts.recency);
-  const roleSetupRenders = buildRoleSetup({ slug: config.slug, facts }).rendered;
-  const axisGuide = buildCategoryCityAxisGuide(config.slug, { city: city!.name, label: config.label, labelSentence: sentenceLabel });
+  // The category's hero picture and ground.
   const assets = getCategoryAssets(config.slug);
-  const salaryGuide = { href: `/salary-guide/${stateSlug}`, renders: true, label: `${city!.state} salary guide` };
-  // CC-K3 three branches: the category pool's gated median; else the
-  // all-specialty city pool's gated median under a title that names the
-  // scope; else the category's disclosed-count sentence with the BLS cite
-  // (PostedPay prints nothing when no listing states a salary, and never the
-  // NP median on the APRN roles).
-  const payFacts = facts.benchmark
-    ? copyFacts
-    : cityFacts.benchmark
-      ? { total: cityFacts.total, salaryDisclosedCount: cityFacts.salaryDisclosedCount, benchmark: cityFacts.benchmark }
-      : copyFacts;
-  const payBenchmark = payFacts.benchmark;
-  const payTitle = facts.benchmark
-    ? `Posted pay for ${sentenceLabel} roles`
-    : cityFacts.benchmark
-      ? `Posted pay across all ${NP} listings in ${city!.name}`
-      : `Posted pay for ${sentenceLabel} roles`;
-  const payChip = !facts.benchmark && cityFacts.benchmark ? 'City pay' : 'Pay';
 
   // CC-K9 hero stats: positions; the gated median or the employer count
   // (2 or more); listings first posted in the last 30 days. Never a mean.
@@ -1969,78 +1816,6 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
                   ))}
                 </ul>
               </div>
-            </div>
-          </div>
-
-          {/* ═══ BENTO GRID: "Why Choose [Category]" (CC-K2, K3, K6, K7) ═══ */}
-          <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '48px 20px 40px' }}>
-            <p style={{ fontSize: '13px', fontWeight: 600, color: '#E86C2C', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
-              {assets.bentoSectionLabel}
-            </p>
-            <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1A2E35', textAlign: 'center', marginBottom: '8px' }}>
-              {config.label} Careers in {city!.name}
-            </h2>
-            {freshness && (
-              <p style={{ fontSize: '15px', color: '#5A4A42', textAlign: 'center', maxWidth: '560px', margin: '0 auto 48px', lineHeight: 1.6 }}>
-                {freshness}
-              </p>
-            )}
-
-            <div className="pseo-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px', marginTop: freshness ? 0 : '40px' }}>
-              {/* ROW 1: how to use this page (CC-K7), the whole row when the
-                  practice card renders below it. Beside that card's long
-                  state text it once shared a row about 900 pixels tall: a
-                  short paragraph floating in a tall white half beside a tall
-                  column of ground colour. Without a practice card it keeps
-                  8 columns beside the practice picture. */}
-              {axisGuide && (
-                <div className="pseo-bento-card" style={{ ...clayCard, gridColumn: env ? 'span 12' : 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-                  <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                      <IconWell icon={Info} size="sm" />
-                      <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#7A6A62' }}>Using this page</span>
-                    </div>
-                    <h3 style={cellTitle}>How to use this page</h3>
-                    <p style={cellBody}>{axisGuide}</p>
-                  </div>
-                  <ImmersiveImage src={assets.bentoImages[0]} alt={`${noun} at work`} minHeight={240} />
-                </div>
-              )}
-
-              {/* ROW 2: the state's practice rules (8col, CC-K6) beside their
-                  picture (4col); the card renders nothing off the dataset. */}
-              <PracticeCard
-                env={env}
-                variant={{ kind: 'practicing', certification: credentials.certification }}
-                licenseGuideLive={licenseGuideLive}
-                title={`Practicing as ${credentials.article} ${credentials.role} in ${city!.state}`}
-                className="pseo-bento-span-8"
-              />
-              <PictureFrame src={assets.bentoImages[1]} alt={`Practice rules for ${NP}s in ${city!.state}`} minHeight={200} className="pseo-bento-span-4" />
-
-              {/* ROW 2: benefit cards, rendered once (CC P4) */}
-              {config.benefits.map((benefit, i) => (
-                <div key={`icon-${i}`} className="pseo-bento-card" style={{ ...clayCard, gridColumn: `span ${Math.floor(12 / config.benefits.length)}`, padding: '24px 18px', textAlign: 'center' }}>
-                  {assets.bentoIcons[i] && <Image src={assets.bentoIcons[i]} alt="" width={48} height={48} sizes="48px" style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />}
-                  <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>
-                    {benefit.title}
-                  </h3>
-                  <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>
-                    {benefit.description}
-                  </p>
-                </div>
-              ))}
-
-              {/* ROW 3: posted pay (8col, CC-K3; the picture only beside a gated median) + role setup (4col, CC-K2) */}
-              {payBenchmark ? (
-                <div style={{ gridColumn: 'span 8', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'stretch' }}>
-                  <PostedPay variant={{ kind: 'category', slug: config.slug }} facts={payFacts} salaryGuide={salaryGuide} title={payTitle} chip={payChip} />
-                  <PictureFrame src={assets.bentoImages[2] ?? assets.bentoImages[0]} alt={`Posted pay for ${noun} roles`} minHeight={240} />
-                </div>
-              ) : (
-                <PostedPay variant={{ kind: 'category', slug: config.slug }} facts={payFacts} salaryGuide={salaryGuide} title={payTitle} chip={payChip} className="pseo-bento-span-8" />
-              )}
-              {roleSetupRenders && <RoleSetup slug={config.slug} facts={facts} className="pseo-bento-span-4" />}
             </div>
           </div>
         </div>

@@ -443,27 +443,18 @@ describe('P2 #13: metro page wiring', () => {
     });
 
     it('sources every image from public/images and the state diorama set', () => {
-        // The bento pictures render through ImmersiveImage (edge-to-edge cells);
-        // both element names carry the same local constants.
+        // 2026-12-17: the owner took the "Why NPs Choose {metro}" bento band off the page, and its three
+        // pictures (ART_PRACTICE, ART_SALARY, ART_GROWTH) went with it. The template draws no picture of
+        // its own now: the hero is the only image, and CategoryHero draws it.
         const srcs = [...METRO_PAGE_CODE.matchAll(/<(?:Image|ImmersiveImage)\s+src=\{([^}]+)\}/g)].map((m) => m[1].trim());
-        expect(srcs.length).toBeGreaterThan(0);
-        for (const src of srcs) {
-            expect(
-                /^(ART_PRACTICE|ART_SALARY|ART_GROWTH)$/.test(src),
-                `metro template renders <Image src={${src}}>, not a local asset constant`,
-            ).toBe(true);
-        }
+        expect(srcs).toEqual([]);
+        expect(METRO_PAGE_CODE).not.toMatch(/<(?:Image|ImmersiveImage)\b/);
         // Hero goes through the shared diorama helpers, so a state without
         // artwork degrades to a real local file instead of a blank LCP.
         expect(METRO_PAGE_SRC).toContain('stateDioramaSrc(metro.stateSlug)');
         expect(METRO_PAGE_SRC).toContain('METRO_HERO_FALLBACK');
         for (const constant of ['ART_PRACTICE', 'ART_SALARY', 'ART_GROWTH']) {
-            const declared = new RegExp(`const ${constant} = '(/images/[^']+)'`).exec(METRO_PAGE_SRC);
-            expect(declared, `${constant} is not declared as a /images/** path`).not.toBeNull();
-            expect(
-                fs.existsSync(path.join(ROOT, 'public', declared![1])),
-                `${constant} points at ${declared![1]}, which does not exist in public/`,
-            ).toBe(true);
+            expect(METRO_PAGE_CODE.includes(constant), `${constant} went with the bento band`).toBe(false);
         }
     });
 
@@ -550,10 +541,11 @@ describe('P2 #13: thin plan METRO-M1 to M6 (one predicate, gated pay, live facts
         expect(METRO_PAGE_CODE).toMatch(/\/salary-guide\/\$\{metro\.stateSlug\}[\s\S]{0,120}renders: stateLinksRender/);
     });
 
-    it('M2: pay is the gated median through PostedPay, never a posting mean', () => {
-        expect(METRO_PAGE_SRC).toMatch(/import \{[\s\S]*?\bPostedPay\b[\s\S]*?\} from '@\/components\/seo\/pseo'/);
-        expect(METRO_PAGE_CODE).toMatch(/const payVariant: PostedPayVariant = \{ kind: 'location', scopeName, scopeNoun: 'metro' \};/);
-        expect(METRO_PAGE_CODE).toContain('<PostedPay');
+    it('M2: pay is the gated median, never a posting mean (the PostedPay card came off on 2026-12-17)', () => {
+        // 2026-12-17: the owner took the bento band off the page, and its Posted pay card (the page's one
+        // PostedPay) with it. The page draws no pay card now; the pay it still states stays gated, below.
+        expect(METRO_PAGE_CODE).not.toContain('<PostedPay');
+        expect(METRO_PAGE_CODE).not.toContain('payVariant');
         for (const banned of ['_avg', 'avgSalary', 'rawAvgSalary', 'salaryRange', 'MedianFigure', 'salaryGap', 'Average annual salary']) {
             expect(METRO_PAGE_CODE.includes(banned), `page still carries "${banned}"`).toBe(false);
         }
@@ -581,7 +573,9 @@ describe('P2 #13: thin plan METRO-M1 to M6 (one predicate, gated pay, live facts
         expect(METRO_PAGE_CODE).toContain('buildTerseWorkModeLine(facts.workMode, MIX_MIN_POSTINGS_HUB)');
         expect(METRO_PAGE_CODE).toContain('buildMetroCategoriesSentence(facts.categoryTop)');
         expect(METRO_PAGE_CODE).toContain('buildHubSettingsSentence(facts.settings)');
-        expect(METRO_PAGE_CODE).toContain('buildHubRecencySentence(facts.recency)');
+        // 2026-12-17: the recency sentence showed only in the "How current the listings are" card of the
+        // bento band, which the owner took off the page.
+        expect(METRO_PAGE_CODE).not.toContain('buildHubRecencySentence');
         // No share-of-state percentage: every metro sits below the share sample floor.
         expect(METRO_PAGE_CODE).not.toContain('shareOfState');
         expect(METRO_PAGE_CODE).not.toMatch(/\* 100\)/);
@@ -714,18 +708,20 @@ describe('P2 #13: the page publishes no unsourced claim from lib/metro-data.ts',
     });
 
     it('the page renders the filtered copy, never the raw record field', () => {
-        // The hero deck is the shared builder over sourced inputs; the bullets,
-        // the sub-market notes, the care-demand prose and the FAQ array are all
+        // The hero deck is the shared builder over sourced inputs; the
+        // sub-market notes, the care-demand prose and the FAQ array are all
         // filtered before they reach the markup.
         expect(METRO_PAGE_CODE).toContain('description={heroDeck}');
         expect(METRO_PAGE_CODE).not.toContain('metro.heroDescription');
-        expect(METRO_PAGE_CODE).toContain('const metroBullets = metro.whyThisMetro.filter(isPublishable)');
+        // 2026-12-17: the bullet tiles (metro.whyThisMetro) were part of the bento band the owner took off
+        // the page, so the page reads that field no more, filtered or raw.
+        expect(METRO_PAGE_CODE).not.toContain('whyThisMetro');
+        expect(METRO_PAGE_CODE).not.toContain('metroBullets');
         expect(METRO_PAGE_CODE).toContain('const careDemand = publishableProse(metro.careDemandContext);');
         expect(METRO_PAGE_CODE).toContain('const licensureNote = publishableProse(metro.licensureNote);');
         expect(METRO_PAGE_CODE).toMatch(/const reviewed = metro\.subMarkets\.map\(\(sub\) => \(\{ name: sub\.name, note: publishableProse\(sub\.note\) \}\)\);/);
         expect(METRO_PAGE_CODE).toMatch(/const reviewedFaqs = metro\.faqs\.filter\(\(entry\) => isPublishable\(entry\.question\) && isPublishable\(entry\.answer\)\);/);
-        // The bullet tiles and the rail read the filtered lists, not the record.
-        expect(METRO_PAGE_CODE).toContain('{metroBullets.map(');
+        // The rail reads the filtered list, not the record.
         expect(METRO_PAGE_CODE).toContain('{subMarkets.map(');
         expect(METRO_PAGE_CODE).toContain('{careDemand}');
     });

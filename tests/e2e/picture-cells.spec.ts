@@ -18,31 +18,20 @@ const WIDTHS = [1440, 1024];
 const TOLERANCE = 1.5;
 
 /**
- * A category and city page's bento keeps its pictures near square. Its first
- * row once paired "How to use this page" (text beside a picture) with a
- * column holding the map picture and the state's practice card, whose long
- * text stretched the row to about 900 pixels: a short paragraph floated in a
- * tall white half beside a tall column of ground colour. The guide now spans
- * the row, and the practice card sits beside the map picture below it.
+ * 2026-12-17: the owner took the bento band off the category and city page,
+ * so the page draws no bento grid, and none of that band's picture cells.
+ * (This case used to check that the band's pictures stayed near square: its
+ * first row once stretched to about 900 pixels beside the state's practice
+ * card.)
  */
 const CATEGORY_CITY = '/jobs/outpatient/city/spokane-wa';
-const MAX_TALL = 1.5;
 
 for (const width of WIDTHS) {
-  test(`the category and city bento keeps its pictures near square at ${width}px`, async ({ page }) => {
+  test(`the category and city page draws no bento grid at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const response = await page.goto(CATEGORY_CITY);
     expect(response?.status(), CATEGORY_CITY).toBe(200);
-    const boxes = await page.locator('.pseo-bento-grid [data-immersive]').evaluateAll((cells) =>
-      cells.map((cell) => {
-        const box = cell.getBoundingClientRect();
-        return { width: Math.round(box.width), height: Math.round(box.height) };
-      }),
-    );
-    expect(boxes.length, 'bento picture cells').toBeGreaterThan(1);
-    for (const box of boxes) {
-      expect(box.height, `cell ${box.width}x${box.height}`).toBeLessThanOrEqual(MAX_TALL * box.width);
-    }
+    await expect(page.locator('.pseo-bento-grid')).toHaveCount(0);
   });
 }
 
