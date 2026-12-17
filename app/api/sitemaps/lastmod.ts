@@ -121,6 +121,15 @@ export async function latestJobContentDate(where: Prisma.JobWhereInput): Promise
  * fits their reader (components/guides/GuidePromo.tsx). The other pages with
  * such a card (the salary guide, the job pages and three job landings) are
  * dated by their jobs, not here.
+ *
+ * 2026-12-17 (guide sales changes): six dated pages changed. /guides shows
+ * the bundles before the psych editions shelf, and its comparison table
+ * marks the best value bundle, prints what each bundle saves and ends in a
+ * row of buy buttons; /guides and every product page print a stipend note
+ * under the buy button while guides are sold; and four tools carry a link
+ * card to the guide that fits their reader. The Guides link in the header
+ * and the dated notice under it are site chrome, and /bonus is not listed,
+ * so none of the three dates a page here.
  */
 export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // 2026-10-25 (2027 re-price): the ladder and renewal lines, the plan FAQ and the refund answer's plan sentence;
@@ -162,8 +171,13 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   // This board's six own guides render a preview page (lib/guides/previews)
   // and the sitemap dates each by its preview's contentDate when that is
   // later; the bundles keep this template date.
-  '/guides': '2026-11-26',
-  '/guides/[slug]': '2026-11-26',
+  // 2026-12-17 (guide sales changes): the bundles come before the psych
+  // editions shelf; the comparison table marks the best value bundle, prints
+  // what each bundle saves and ends in a row of buy buttons; the store and
+  // every product page print a stipend note under the buy button while
+  // guides are sold.
+  '/guides': '2026-12-17',
+  '/guides/[slug]': '2026-12-17',
   // 2026-10-25 (2027 re-price): §6 to §8 state the new prices and both renewal prices, drop the plan, and "Last updated" moved;
   // 2026-10-26 (Phase 3): §6 and §7 add the 5-post pack and §8 says all sales are final.
   '/terms': '2026-10-26',
@@ -265,16 +279,23 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/tools/1099-vs-w2-calculator': '2026-11-07',
   // 2026-09-29: a curated metro's jobs link now opens its metro guide (L-05).
   // 2026-10-13 (SEO, AEO and GEO release): the H1 names the tool.
-  '/tools/cost-of-living-comparison': '2026-10-13',
+  // 2026-12-17 (guide sales changes): a 2026 NP Compensation Report card under the comparison.
+  '/tools/cost-of-living-comparison': '2026-12-17',
   // 2026-11-07 (guides store): a Telehealth NP Playbook card under the multi-state planner.
   '/tools/licensure-checker': '2026-11-07',
-  '/tools/salary-benchmark': '2026-10-13',
+  // 2026-12-17 (guide sales changes): a 2026 NP Compensation Report card under the benchmark.
+  '/tools/salary-benchmark': '2026-12-17',
   // 2026-10-23 (register 2.25): the last breadcrumb names the tool as its title does.
   // 2026-12-03 (answer-first round 2): an answer-first opening, three question
   // headings, a specialty table and three FAQs; the page prints the same day
   // (SPECIALTY_FINDER_COPY_UPDATED in specialty-finder-copy.ts).
-  '/tools/specialty-finder': '2026-12-04',
-  '/tools/private-practice-revenue-calculator': '2026-10-23',
+  // 2026-12-17 (guide sales changes): a First-Year NP Playbook card under the
+  // quiz. The page still prints 2026-12-04 as its updated date: that line
+  // dates the editorial answers (SPECIALTY_FINDER_COPY_UPDATED), which did
+  // not change.
+  '/tools/specialty-finder': '2026-12-17',
+  // 2026-12-17 (guide sales changes): a Launch Your NP Practice card under the calculator.
+  '/tools/private-practice-revenue-calculator': '2026-12-17',
   // 2026-10-25 (2027 re-price): no plan mode or months field; renewals priced by the post they renew;
   // 2026-10-26 (Phase 3): the 5-post pack mode, its method note and the pack in the ladder lines.
   '/tools/cost-per-hire-calculator': '2026-10-26',

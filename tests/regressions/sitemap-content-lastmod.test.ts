@@ -88,6 +88,7 @@ import { NP_VS_RN } from '@/app/resources/np-vs-rn/content';
 import { DNP_VS_NP } from '@/app/resources/dnp-vs-np/content';
 import { NP_LICENSE_BY_STATE } from '@/app/resources/np-license-by-state/content';
 import { NP_CERTIFICATION_RENEWAL } from '@/app/resources/np-certification-renewal/content';
+import { SPECIALTY_FINDER_COPY_UPDATED } from '@/app/tools/specialty-finder/specialty-finder-copy';
 
 const ROOT = process.cwd();
 const BASE = process.env.NEXT_PUBLIC_BASE_URL || brand.baseUrl;
@@ -151,12 +152,12 @@ const SECURITY_BATCH_PAGES: readonly string[] = [
  * whose rendered page they changed: the three tool breadcrumbs that kept the
  * retired tool names, and the private practice guide, whose jobs card left
  * with the empty landing it linked. Same rule: move the constant and these
- * entries together if the change ships on a later day.
+ * entries together if the change ships on a later day. The practice revenue
+ * calculator, the last page here, left for the guide sales changes
+ * (2026-12-17), so the group is empty.
  */
 const FOLLOW_UPS_DAY = '2026-10-23';
-const FOLLOW_UPS_PAGES: readonly string[] = [
-    '/tools/private-practice-revenue-calculator',
-];
+const FOLLOW_UPS_PAGES: readonly string[] = [];
 
 /**
  * The UTC day the 2027 re-price changed its pages' copy (Phase 1: the new
@@ -221,9 +222,34 @@ const DEFINITION_GUIDES_PAGES: readonly string[] = [];
  * Both came from the store follow-ups group (2026-11-07, which has no page
  * left: /privacy moved on to the AI apps group) and left PROMO_SWITCH_PATHS.
  * Same rule: move the constant and these entries together if they ship later.
+ * Both pages left for the guide sales changes (2026-12-17), so the group is
+ * empty.
  */
 const GUIDES_UPDATE_DAY = '2026-11-26';
-const GUIDES_UPDATE_PAGES: readonly string[] = ['/guides', '/guides/[slug]'];
+const GUIDES_UPDATE_PAGES: readonly string[] = [];
+
+/**
+ * The UTC day the guide sales changes shipped, and the pages whose copy they
+ * changed. /guides: the bundles come before the psych editions shelf, and the
+ * comparison table marks the best value bundle, prints what each bundle saves
+ * and ends in a row of buy buttons. /guides and every product page: a stipend
+ * note under the buy button while guides are sold. Four tools: a link card to
+ * the guide that fits their reader (the cost of living comparison and the
+ * salary benchmark came from the content release group, the practice revenue
+ * calculator from the follow-ups, the specialty finder from the rank #1
+ * build). The specialty finder still prints 2026-12-04 as its updated date:
+ * that line dates its editorial answers, which did not change.
+ * Same rule: move the constant and these entries together if they ship later.
+ */
+const GUIDE_SALES_CHANGES_DAY = '2026-12-17';
+const GUIDE_SALES_CHANGES_PAGES: readonly string[] = [
+    '/guides',
+    '/guides/[slug]',
+    '/tools/cost-of-living-comparison',
+    '/tools/salary-benchmark',
+    '/tools/private-practice-revenue-calculator',
+    '/tools/specialty-finder',
+];
 
 /**
  * The UTC day this board's six own guide preview pages (lib/guides/previews)
@@ -236,8 +262,9 @@ const GUIDES_UPDATE_PAGES: readonly string[] = ['/guides', '/guides/[slug]'];
  */
 const GUIDE_PREVIEWS_DAY = '2026-12-03';
 
-/** The day a listed product page carries: its preview's day, or the template's. */
-const guidePageDay = (slug: string): string => (getGuidePreview(slug) ? GUIDE_PREVIEWS_DAY : GUIDES_UPDATE_DAY);
+/** The day a listed product page carries: the later of its preview's day and the template's. */
+const guidePageDay = (slug: string): string =>
+    getGuidePreview(slug) && GUIDE_PREVIEWS_DAY > GUIDE_SALES_CHANGES_DAY ? GUIDE_PREVIEWS_DAY : GUIDE_SALES_CHANGES_DAY;
 
 /**
  * The UTC day the AI app connector was rebuilt on PMHNP Hiring's design, and
@@ -337,9 +364,10 @@ const RANK_AUDIT_TEMPLATES_PAGES: readonly string[] = ['/compare', '/salary-guid
  * The UTC day of the rank #1 content build: the specialty finder's tracks by
  * population focus (it prints the day as its updated date), the wRVU
  * calculator's server-rendered work RVU table, and the new /resources/np-vs-doctor.
+ * The specialty finder left this group for the guide sales changes (2026-12-17).
  */
 const RANK_ONE_BUILD_DAY = '2026-12-04';
-const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/specialty-finder', '/tools/wrvu-calculator', '/resources/np-vs-doctor', '/resources/nurse-practitioner-job-boards'];
+const RANK_ONE_BUILD_PAGES: readonly string[] = ['/tools/wrvu-calculator', '/resources/np-vs-doctor', '/resources/nurse-practitioner-job-boards'];
 
 /**
  * The UTC day of the answer pages: the four new guides, each printing the day
@@ -592,7 +620,7 @@ describe('lastmod helpers', () => {
         // 2027 re-price the eight pages that print the ladder, the plan or
         // the renewal price, and the guides store its own pages and ten more.
         // Pinning every entry makes a partial move fail, and a blanket move too.
-        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES, TOP_FIVE_REFRESH_PAGES, PHONE_CALLS_PAGES];
+        const groups = [UNTOUCHED_PAGE_DATES, SECURITY_BATCH_PAGES, FOLLOW_UPS_PAGES, PRICING_RELEASE_PAGES, AI_APPS_RELEASE_PAGES, GUIDES_RELEASE_PAGES, GUIDES_UPDATE_PAGES, DEFINITION_GUIDES_PAGES, CONNECTOR_REBUILD_PAGES, SALARY_BUILD_PAGES, TOOLS_SUITE_PAGES, SEO_AEO_PASS_PAGES, DEA_FINAL_RULE_PAGES, ANSWER_FIRST_ROUND_2_PAGES, RANK_AUDIT_TEMPLATES_PAGES, RANK_ONE_BUILD_PAGES, ANSWER_PAGES, EMAIL_CHAINS_PAGES, ANALYTICS_WORDING_PAGES, TOP_FIVE_REFRESH_PAGES, PHONE_CALLS_PAGES, GUIDE_SALES_CHANGES_PAGES];
         for (const group of groups) {
             const pages = Array.isArray(group) ? group : Object.keys(group);
             expect(pages.filter((pagePath) => !(pagePath in PAGE_CONTENT_DATES))).toEqual([]);
@@ -619,11 +647,14 @@ describe('lastmod helpers', () => {
             ...ANALYTICS_WORDING_PAGES,
             ...TOP_FIVE_REFRESH_PAGES,
             ...PHONE_CALLS_PAGES,
+            ...GUIDE_SALES_CHANGES_PAGES,
             ...Object.keys(UNTOUCHED_PAGE_DATES),
         ];
         expect(new Set(grouped).size).toBe(grouped.length);
         for (const [pagePath, day] of Object.entries(PAGE_CONTENT_DATES)) {
-            const expected = PHONE_CALLS_PAGES.includes(pagePath)
+            const expected = GUIDE_SALES_CHANGES_PAGES.includes(pagePath)
+                ? GUIDE_SALES_CHANGES_DAY
+                : PHONE_CALLS_PAGES.includes(pagePath)
                 ? PHONE_CALLS_DAY
                 : TOP_FIVE_REFRESH_PAGES.includes(pagePath)
                 ? TOP_FIVE_REFRESH_DAY
@@ -736,14 +767,24 @@ describe('lastmod helpers', () => {
         }
     });
 
-    it('guides store: the store and its product pages carry 2026-11-26 on both sides of the promo end', () => {
+    it('guides store: the store and its product pages carry 2026-12-17 on both sides of the promo end', () => {
         for (const pagePath of ['/guides', '/guides/[slug]']) {
-            expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(GUIDES_UPDATE_DAY);
+            expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(GUIDE_SALES_CHANGES_DAY);
             expect(PROMO_SWITCH_PATHS.has(pagePath), pagePath).toBe(false);
             for (const at of [LAST_PROMO_MS, AFTER_SWITCH]) {
-                expect(pageContentDate(pagePath, at), pagePath).toEqual(new Date(`${GUIDES_UPDATE_DAY}T00:00:00.000Z`));
+                expect(pageContentDate(pagePath, at), pagePath).toEqual(new Date(`${GUIDE_SALES_CHANGES_DAY}T00:00:00.000Z`));
             }
         }
+    });
+
+    it('guide sales changes: the four tools carry the ship day, and the specialty finder keeps its printed editorial day', () => {
+        for (const pagePath of GUIDE_SALES_CHANGES_PAGES.filter((page) => page.startsWith('/tools/'))) {
+            expect(PAGE_CONTENT_DATES[pagePath], pagePath).toBe(GUIDE_SALES_CHANGES_DAY);
+            // Each carries the link card that changed its copy.
+            expect(fs.readFileSync(path.join(ROOT, `app${pagePath}/page.tsx`), 'utf8'), pagePath).toContain('<GuidePromo');
+        }
+        expect(SPECIALTY_FINDER_COPY_UPDATED).toBe('2026-12-04');
+        expect(SPECIALTY_FINDER_COPY_UPDATED < GUIDE_SALES_CHANGES_DAY).toBe(true);
     });
 
     it('2027 re-price: all three comparison pages carry its ship day, and the promo switch still dates them afterwards', () => {
@@ -1076,7 +1117,7 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
 
     it('guides store: /guides and one page per self canonical product are listed with their last ship day, and none of the private pages', async () => {
         const entries = await byUrl();
-        const shipDay = new Date(`${GUIDES_UPDATE_DAY}T00:00:00.000Z`);
+        const shipDay = new Date(`${GUIDE_SALES_CHANGES_DAY}T00:00:00.000Z`);
         expect(entries.get(`${BASE}/guides`)?.lastModified).toEqual(shipDay);
         const listed = allProducts().filter(isSelfCanonical);
         for (const product of listed) {
@@ -1144,7 +1185,7 @@ describe('/sitemap.xml dates from content and agrees with the page robots', () =
         expect(storePages).toHaveLength(allProducts().filter(isSelfCanonical).length + 1);
         for (const entry of storePages) {
             const slug = entry.url.slice(`${BASE}/guides/`.length);
-            const day = entry.url === `${BASE}/guides` ? GUIDES_UPDATE_DAY : guidePageDay(slug);
+            const day = entry.url === `${BASE}/guides` ? GUIDE_SALES_CHANGES_DAY : guidePageDay(slug);
             expect(entry.lastModified, entry.url).toEqual(new Date(`${day}T00:00:00.000Z`));
         }
         // Pages whose copy does not follow the promo clock keep their dates.
