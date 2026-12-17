@@ -1,0 +1,266 @@
+/*
+ * Layout of the job page (app/jobs/[slug]/page.tsx).
+ *
+ * From 1024px the main column reads: the title card (title, employer,
+ * location, pay and job facts, posted date), then the action row (Apply,
+ * Save, Message Employer), then sharing, then the description. The right
+ * column carries the employer card and the helper cards.
+ *
+ * In the DOM the action row is the last child of the main column. This sheet
+ * draws it right under the title card with `order` and keeps it in view with
+ * position: sticky, so keyboard and reading order still reach it after the
+ * description, as they did while it sat in the right column.
+ *
+ * Under 1024px the action row is hidden and the bottom apply bar takes its
+ * place (sticky-apply-bar.css).
+ *
+ * These are plain rules outside any cascade layer, so they win over the
+ * Tailwind utility classes on the same elements. !important appears only where
+ * an element sets the same property in an inline style.
+ */
+
+/* The posted date reads as the last of the facts in the title card. */
+.job-detail-posted {
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+/* ── 768px to 1023px: one column, the helper cards side by side in two ── */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .job-detail-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .job-detail-rail > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  /* The share block keeps the full width above the cards. */
+  .job-detail-rail > .lg\:hidden {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── From 1024px: two columns, the action row under the title card ── */
+@media (min-width: 1024px) {
+  /* Sticky fix, the same one app/editorial.css uses for the blog: globals.css
+     gives html and body overflow-x: hidden, which makes body a scroll
+     container that never scrolls, so position: sticky never engages (the old
+     apply card never stuck either). clip hides sideways overflow without
+     that. It applies only while a job page is open. */
+  html:has(.job-detail-main),
+  html:has(.job-detail-main) body {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  /* A flex column, so `order` can place the action row and it can stick for
+     the whole height of the column. */
+  .job-detail-main {
+    display: flex;
+    flex-direction: column;
+  }
+  .job-detail-main > * {
+    order: 4;
+  }
+  .job-detail-main > .job-detail-hero-card {
+    order: 0;
+  }
+  .job-detail-hero-card > div {
+    margin-bottom: 12px;
+  }
+  /* Flex items keep both of two touching margins; this keeps the old 24px
+     above the guide card. */
+  .job-detail-main > .guide-promo {
+    margin-top: 4px !important;
+  }
+
+  /* The old apply card gives up its own box. Its parts become rows of the
+     main column: closing-soon note, action row, share row. */
+  .job-detail-actions {
+    display: contents;
+  }
+  /* The closing-soon note, when the job has one. */
+  .job-detail-actions > :not(.job-detail-actions-bar):not(.job-detail-share) {
+    order: 1;
+    margin: 0 0 8px;
+    padding: 0 8px;
+    border-bottom: 0 !important;
+  }
+
+  /* The action row: Apply, then Save and Message Employer beside it. It stays
+     under the 100px site header while the description scrolls. */
+  .job-detail-actions > .job-detail-actions-bar {
+    order: 2;
+    position: sticky;
+    top: 100px;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 10px;
+    margin: 0 0 10px;
+    /* The bottom padding holds "Already applied? Mark as applied", which
+       arrives with the hydrated button, so nothing moves when it does. */
+    padding: 8px 12px 32px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 20px;
+    box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.06), -2px -2px 8px rgba(255, 255, 255, 0.8), inset 1px 1px 2px rgba(255, 255, 255, 0.6);
+  }
+
+  /* The Apply button takes its own width, not the full row. */
+  .job-detail-actions-bar > .flex-col,
+  .job-detail-actions-bar > form {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .job-detail-actions-bar > div[aria-hidden='true'] {
+    flex: 0 0 auto;
+    width: 200px !important;
+    min-height: 46px !important;
+  }
+  .job-detail-actions-bar .apply-btn.text-lg {
+    min-height: 46px !important;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    white-space: nowrap;
+  }
+
+  /* The sign-in step, a confirmation panel and the "already applied" note
+     open inside the row at a readable width. */
+  .job-detail-actions-bar > .flex-col > .w-full {
+    width: 420px;
+    max-width: 100%;
+  }
+  .job-detail-actions-bar > .flex-col > .rounded-xl {
+    max-width: 420px;
+  }
+
+  /* "Already applied? Mark as applied" and "Applied on ...": a quiet line in
+     the space the row keeps for it. */
+  .job-detail-actions-bar > .flex-col > button,
+  .job-detail-actions-bar > .flex-col > p {
+    position: absolute;
+    left: 18px;
+    bottom: 5px;
+    margin: 0;
+    padding: 2px 0;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  /* Save and Message Employer, each at its own width. */
+  .job-detail-actions-bar > :last-child {
+    display: flex !important;
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+  .job-detail-actions-bar > :last-child > button {
+    width: auto !important;
+    min-height: 46px;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    white-space: nowrap;
+  }
+
+  /* Sharing: a quiet row under the action row. */
+  .job-detail-actions > .job-detail-share {
+    order: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 0 0 14px;
+    padding: 0 8px;
+    border-top: 0 !important;
+  }
+  .job-detail-share > p {
+    margin-bottom: 0;
+  }
+
+  /* Right column: the employer card first, level with the title card. */
+  .job-detail-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .job-detail-rail > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* From 1200px the main column is wide enough for one line: the quiet
+   "Already applied?" line moves to the right end of the action row. */
+@media (min-width: 1200px) {
+  .job-detail-actions > .job-detail-actions-bar {
+    padding: 8px 244px 8px 12px;
+  }
+  .job-detail-actions-bar > .flex-col > button,
+  .job-detail-actions-bar > .flex-col > p {
+    left: auto;
+    right: 16px;
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+/* ── Short laptop screens (1366x650, 1280x720, 1536x730): tighter spacing
+   above the description, so it starts well inside the first screen ── */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .job-detail-shell {
+    padding-top: 12px;
+  }
+  .job-detail-shell > nav {
+    margin-bottom: 8px;
+  }
+  .job-detail-hero-card > div {
+    margin-bottom: 10px;
+    padding: 16px 20px !important;
+  }
+  .job-detail-hero-card h1 {
+    margin-bottom: 10px !important;
+    font-size: 30px !important;
+  }
+  /* The facts row is the last row of the title card. */
+  .job-detail-hero-card > div > div:last-child {
+    margin-bottom: 0 !important;
+  }
+  .job-detail-actions > .job-detail-actions-bar {
+    margin-bottom: 8px;
+  }
+  .job-detail-actions > .job-detail-share {
+    margin-bottom: 10px;
+  }
+}
+
+/* ── Wide monitors: a wider page and larger description text, so the
+   reading line keeps about the same number of words ── */
+@media (min-width: 1800px) {
+  .job-detail-shell {
+    max-width: 1400px;
+  }
+  .job-detail-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .job-detail-main .prose {
+    font-size: 17px;
+  }
+}
+@media (min-width: 2400px) {
+  .job-detail-shell {
+    max-width: 1560px;
+  }
+  .job-detail-grid {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+  .job-detail-main .prose {
+    font-size: 18px;
+  }
+}
