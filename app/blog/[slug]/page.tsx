@@ -51,6 +51,8 @@ import EditorialTOC from '@/components/blog/EditorialTOC';
 import EditorialToolbar from '@/components/blog/EditorialToolbar';
 import EditorialShare from '@/components/blog/EditorialShare';
 import PracticeOwnerCta from '@/components/blog/PracticeOwnerCta';
+import EmployerGuideNext from '@/components/blog/EmployerGuideNext';
+import { employerGuideLinks } from '@/lib/blog-employer-guides';
 import EditorialStickyFix from '@/components/blog/EditorialStickyFix';
 import VideoLightbox from '@/components/blog/VideoLightbox';
 import GuideMention from '@/components/guides/GuideMention';
@@ -757,7 +759,10 @@ export default async function BlogPostPage({ params }: Props) {
                     {guideMention && <GuideMention mention={guideMention} />}
 
                     {/* Share row */}
-                    {(/hiring|recruit|employer|practice-owner|clinic|staffing/i.test(`${slug} ${post.category ?? ''}`)) && <PracticeOwnerCta />}
+                    {(/hiring|recruit|employer|practice-owner|clinic|staffing/i.test(`${slug} ${post.category ?? ''}`)) && <>
+                        <PracticeOwnerCta />
+                        {(() => { const guideLinks = employerGuideLinks(slug, post.category); return guideLinks ? <EmployerGuideNext links={guideLinks} /> : null; })()}
+                      </>}
 
                     <EditorialShare title={post.title} url={currentUrl} />
 

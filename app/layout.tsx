@@ -28,6 +28,7 @@ import AnalyticsConsentBoundary from '@/components/consent/AnalyticsConsentBound
 import CookieConsentBoundary from '@/components/consent/CookieConsentBoundary';
 import ScrollIndicator from '@/components/ScrollIndicator';
 import { ToastProvider } from '@/components/ui/ToastProvider';
+import FirstTouchRecorder from '@/components/FirstTouchRecorder';
 
 const STORAGE_BASE = brand.assets.storageBase;
 
@@ -327,7 +328,8 @@ export default function RootLayout({
                 {/* Closes the long lists marked to fold on a phone (the footer's
                     link columns, FAQ lists) and opens them again on a wider screen. */}
                 <PhoneFold />
-                <ScrollIndicator />
+                <FirstTouchRecorder />
+            <ScrollIndicator />
                 <ExitIntentPopup />
                 <PushNotificationPrompt />
                 <CookieConsentBoundary />

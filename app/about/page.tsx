@@ -95,17 +95,17 @@ export default async function AboutPage() {
     outpatientCount,
     statesCovered,
   ] = await Promise.all([
-    getSiteStats(),
+    getSiteStats().catch(() => ({ totalJobs: 0, totalCompanies: 0 })),
     // CQ-14: the new grad, inpatient and outpatient buckets are the one
     // landing bucket each /jobs/{category} landing, its state pages and its
     // index verdict count with (lib/pseo/landing-where.ts).
-    prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere('new-grad')) }),
-    prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere('inpatient')) }),
+    prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere('new-grad')) }).catch(() => 0),
+    prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere('inpatient')) }).catch(() => 0),
     // "Remote practice" bucket = the same structured signal the Work Mode
     // facet filters on — not a telehealth text-substring heuristic.
-    prisma.job.count({ where: canonicalBucketWhere({ isRemote: true }) }),
-    prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere('outpatient')) }),
-    getStatesCovered(),
+    prisma.job.count({ where: canonicalBucketWhere({ isRemote: true }) }).catch(() => 0),
+    prisma.job.count({ where: canonicalBucketWhere(landingBucketWhere('outpatient')) }).catch(() => 0),
+    getStatesCovered().catch(() => null),
   ]);
 
   return (

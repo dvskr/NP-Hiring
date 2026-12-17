@@ -17,6 +17,7 @@ import {
 } from '@/lib/mcp/tools/candidate-extras';
 import { findGuides, getArticle, searchArticles } from '@/lib/mcp/tools/candidate-content';
 import { getMyDashboard, listBoardResources, updateMyHeadline } from '@/lib/mcp/tools/candidate-more';
+import { CANDIDATE_EXTENDED_TOOLS } from '@/lib/mcp/tools/candidate-extended';
 import {
   analyzeOffer,
   compareW2And1099,
@@ -79,6 +80,7 @@ export const CANDIDATE_ENDPOINT: EndpointDefinition = {
   getMyDashboard,
   listBoardResources,
   updateMyHeadline,
+  ...CANDIDATE_EXTENDED_TOOLS,
     findGuides,
   ],
 };

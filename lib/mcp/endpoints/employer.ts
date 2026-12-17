@@ -12,6 +12,7 @@ import {
   updateApplicantStatus,
 } from '@/lib/mcp/tools/employer-core';
 import { getArticle, searchArticles } from '@/lib/mcp/tools/candidate-content';
+import { EMPLOYER_EXTENDED_TOOLS } from '@/lib/mcp/tools/employer-extended';
 import { getPayInsights } from '@/lib/mcp/tools/candidate-search';
 
 function forEmployers(tool: McpToolSpec): McpToolSpec {
@@ -38,6 +39,7 @@ export const EMPLOYER_ENDPOINT: EndpointDefinition = {
     addApplicantNote,
     searchTalentPool,
     getPostingCredits,
+    ...EMPLOYER_EXTENDED_TOOLS,
     forEmployers(getPayInsights),
     forEmployers(searchArticles),
     forEmployers(getArticle),

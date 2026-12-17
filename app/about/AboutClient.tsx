@@ -1,6 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
+import CompanyShelf from '@/components/about/CompanyShelf';
 import './about.css';
 import { Briefcase, Users, MapPin, RefreshCw, CheckCircle, DollarSign, CalendarDays, Target, BarChart3, Layers, Shield, ArrowRight } from 'lucide-react';
 import { brand } from '@/config/brand';
@@ -251,12 +252,14 @@ export default function AboutClient({ totalJobs, totalEmployers, dioramaCounts, 
           this section ONLY when real quotes can be attributed to named users
           who have explicitly opted in. */}
 
+      <CompanyShelf />
+
       {/* ═══ CTA ═══ */}
       <section className="ab-pad" style={{ paddingTop: 40 }}><div className="ab-wrap">
         <div className="ab-cta-card">
           <div>
             <span className="ab-kicker coral" style={{ background: 'rgba(255,255,255,0.28)', color: '#fff', boxShadow: 'inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(170,80,55,0.2)' }}><CheckCircle size={12} /> Ready when you are</span>
-            <h2 style={{ marginTop: 20 }}>Initialize <em>your search.</em></h2>
+            <h2 style={{ marginTop: 20 }}>Start <em>your search.</em></h2>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 32, flexWrap: 'wrap' }}>
               <Link href="/jobs" className="ab-btn ab-btn-dark">Browse all jobs</Link>
             </div>

@@ -21,7 +21,7 @@ export const JOBS_TOP_SEGMENTS: ReadonlySet<string> = new Set([
   // 5 namespace segments (city, state, metro, locations, edit).
   '1099', 'acute-care', 'adult-gerontology', 'aesthetics', 'anesthesia',
   'cardiology', 'city', 'clinical-nurse-specialist', 'community-health',
-  'contract', 'correctional', 'dermatology', 'edit', 'emergency',
+  'contract', 'correctional', 'dermatology', 'easy-apply', 'edit', 'emergency',
   'entry-level', 'family-practice', 'full-time', 'geriatric',
   'home-health', 'hospital', 'hospitalist', 'inpatient', 'lgbtq',
   'locations', 'locum-tenens', 'metro', 'mid-career', 'midwifery',

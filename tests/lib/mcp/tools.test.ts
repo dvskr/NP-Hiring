@@ -185,6 +185,11 @@ describe('tool policy', () => {
       'convert_pay',
       'compare_w2_and_1099',
       'list_board_resources',
+      'compare_cost_of_living',
+      'compare_loan_repayment',
+      'estimate_malpractice_tail',
+      'compare_total_comp',
+      'calculate_wrvu_pay',
       'find_guides',
     ]);
     for (const tool of CANDIDATE_ENDPOINT.tools) {

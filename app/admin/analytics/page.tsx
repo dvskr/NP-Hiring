@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { formatCT } from '@/lib/format-ct';
+import { ReviewsSection } from './ReviewsSection';
 import {
     Eye, MousePointerClick, FileCheck, TrendingUp, Activity, Users,
     BarChart3, MessageSquare, AlertTriangle, Zap, Globe,

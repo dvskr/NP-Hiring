@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import Link from 'next/link';
+import StripPauseKey from '@/components/home/StripPauseKey';
 
 /* The employer masthead: the owner's pick ("C. Masthead", 2026-12-09) for
    the homepage strip, built from the approved mock-ups (a computer 1440
@@ -87,6 +88,8 @@ export const MASTHEAD_CSS = `
     animation: emh-slide 90s linear infinite;
     animation-duration: calc(var(--emh-names, 5) * 18s);
 }
+.emh:has(.eds-pause[aria-pressed='true']) .emh-lane,
+.emh:has(.eds-pause[aria-pressed='true']) .emh-lane,
 .emh-track:hover .emh-lane,
 .emh-track:focus-within .emh-lane {
     animation-play-state: paused;
@@ -254,7 +257,8 @@ export default function ClayDoughStrip({ employers, jobCountDisplay }: ClayDough
             </p>
             {/* Two passes of the same names: the lane slides by one and starts
                 over, so the second takes the first one's place without a seam. */}
-            <div className="emh-track">
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><StripPauseKey controls="emh-employer-rail" /></div>
+            <div id="emh-employer-rail" className="emh-track">
                 <div className="emh-lane" style={laneStyle}>
                     <RailPass names={pass} reachable={unique.length} />
                     <RailPass names={pass} reachable={0} />

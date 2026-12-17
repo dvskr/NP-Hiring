@@ -1,5 +1,7 @@
 'use client';
 
+import ApplyReviewLine from '@/components/apply/ApplyReviewLine';
+
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FileText, Upload, CheckCircle, Loader2, AlertCircle, X, ShieldCheck, Briefcase } from 'lucide-react';
@@ -411,6 +413,7 @@ export default function InPlatformApplyForm({
                             </div>
                         </div>
                     )}
+                    <ApplyReviewLine />
                     <button onClick={onClose} className="mt-6 w-full py-3 rounded-xl font-bold text-white text-sm" style={{ background: 'linear-gradient(135deg, #BE185D, #9D174D)' }}>Done</button>
                 </div>
             </div>,

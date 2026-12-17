@@ -1,4 +1,6 @@
 "use client"
+import { heardAboutField } from '@/components/auth/heard-about-field';
+import { readFirstTouch } from '@/lib/attribution/first-touch';
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -48,6 +50,8 @@ export default function SignUpForm() {
   // Seeker-specific
   const [wantJobHighlights, setWantJobHighlights] = useState(true);
   const [highlightsFrequency, setHighlightsFrequency] = useState<'daily' | 'weekly'>('daily');
+  const [heardAbout, setHeardAbout] = useState('');
+  const [heardAboutDetail, setHeardAboutDetail] = useState('');
   const [newsletterOptIn, setNewsletterOptIn] = useState(true);
 
   // Employer-specific
@@ -150,6 +154,9 @@ export default function SignUpForm() {
             want_job_highlights: role === 'seeker' ? wantJobHighlights : false,
             highlights_frequency: role === 'seeker' ? highlightsFrequency : null,
             newsletter_opt_in: newsletterOptIn,
+            heard_about: role === 'seeker' && heardAbout ? heardAbout : null,
+            heard_about_detail: role === 'seeker' && heardAbout === 'other' && heardAboutDetail.trim() ? heardAboutDetail.trim().slice(0, 120) : null,
+            first_touch: readFirstTouch(),
             // Apply intent survives the email confirmation round trip even
             // when the confirmation link arrives without ?next= (a resent
             // link, or a redirect that lost its query): /auth/confirm falls
@@ -433,7 +440,8 @@ export default function SignUpForm() {
         )}
 
         {/* Submit */}
-        <button type="submit" disabled={loading} className="nb-btn nb-btn--berry" style={ctaButtonStyle(loading)}>
+        {role === 'seeker' && heardAboutField({ value: heardAbout, detail: heardAboutDetail, onValue: setHeardAbout, onDetail: setHeardAboutDetail })}
+          <button type="submit" disabled={loading} className="nb-btn nb-btn--berry" style={ctaButtonStyle(loading)}>
           {loading ? (
             <><Loader2 size={20} className="nb-spin" aria-hidden="true" /> Creating account...</>
           ) : (

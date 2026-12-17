@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { formatCT } from '@/lib/format-ct';
+import { NoAccountNoteSwitch } from './_parts/NoAccountNoteSwitch';
 import { adminFetch, type AdminFetchResult } from '@/lib/admin/admin-fetch';
 import AdminLoadError from '../_components/AdminLoadError';
 import UserVisibilityAction from './UserVisibilityAction';
@@ -234,6 +235,7 @@ export default function AdminUsersPage() {
                 <h1 style={{ ...heading, fontSize: 28, marginBottom: 4 }}>Users & Subscribers</h1>
                 <p style={sub}>Manage user profiles, subscribers, employer leads, and job alerts</p>
             </div>
+            <NoAccountNoteSwitch />
 
             {/* Action message */}
             {actionMsg && (

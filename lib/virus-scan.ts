@@ -1,4 +1,5 @@
 import { logger } from '@/lib/logger';
+import { checkFileStructure } from '@/lib/upload-structure-check';
 
 /**
  * Resume / file virus scanning.

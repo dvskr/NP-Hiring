@@ -177,5 +177,5 @@ export const PSYCH_SPECIALTY_SLUG: string | undefined =
  * JOBS_TOP_SEGMENTS in jobs-segments-edge.ts.
  */
 export const JOBS_NAMESPACE_SEGMENTS: readonly string[] = [
-    'city', 'state', 'metro', 'locations', 'edit',
+    'city', 'state', 'metro', 'locations', 'edit', 'easy-apply',
 ];

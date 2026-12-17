@@ -2004,3 +2004,31 @@ textarea:not(.be-input)::placeholder {
     transition: none;
   }
 }
+
+/* Accessible portal dialog shell (components/ui/Dialog.tsx) */
+html[data-scroll-locked] {
+  overflow: hidden !important;
+}
+.ui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+}
+.ui-dialog-panel {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+.ui-dialog-panel > * {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
