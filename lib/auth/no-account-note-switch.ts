@@ -1,12 +1,19 @@
 import { Redis } from '@upstash/redis';
 import { logger } from '@/lib/logger';
 
+/**
+ * The admin switch for the no-account note. OFF until an admin turns it on:
+ * the key holds 'on' only after that, and a missing key, any other value, a
+ * missing store or a failed read all read as off. Before 2026-12-17 a
+ * missing key read as on, so anything wired to the switch would have started
+ * on without anyone choosing it.
+ */
 export const NO_ACCOUNT_NOTE_SWITCH_KEY = 'np_hiring:switch:no-account-note';
-const OFF = 'off';
+const ON = 'on';
 const STORE_TIMEOUT_MS = 2_000;
 
 let client: Redis | null | undefined;
-let localOff = false;
+let localOn = false;
 
 function store(): Redis | null {
   if (client !== undefined) return client;
@@ -26,9 +33,9 @@ function withinDeadline<T>(work: Promise<T>): Promise<T> {
 
 export async function isNoAccountNoteOn(): Promise<boolean> {
   const redis = store();
-  if (!redis) return process.env.NODE_ENV === 'production' ? false : !localOff;
+  if (!redis) return process.env.NODE_ENV === 'production' ? false : localOn;
   try {
-    return (await withinDeadline(redis.get<string>(NO_ACCOUNT_NOTE_SWITCH_KEY))) !== OFF;
+    return (await withinDeadline(redis.get<string>(NO_ACCOUNT_NOTE_SWITCH_KEY))) === ON;
   } catch (error) {
     logger.warn('no-account note switch read failed; defaulting off', { err: error instanceof Error ? error.name : typeof error });
     return false;
@@ -39,9 +46,9 @@ export async function setNoAccountNoteOn(on: boolean): Promise<void> {
   const redis = store();
   if (!redis) {
     if (process.env.NODE_ENV === 'production') throw new Error('no store to keep the switch in');
-    localOff = !on;
+    localOn = on;
     return;
   }
-  if (on) await withinDeadline(redis.del(NO_ACCOUNT_NOTE_SWITCH_KEY));
-  else await withinDeadline(redis.set(NO_ACCOUNT_NOTE_SWITCH_KEY, OFF));
+  if (on) await withinDeadline(redis.set(NO_ACCOUNT_NOTE_SWITCH_KEY, ON));
+  else await withinDeadline(redis.del(NO_ACCOUNT_NOTE_SWITCH_KEY));
 }
