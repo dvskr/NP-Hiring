@@ -40,3 +40,25 @@
     grid-column: 1 / -1 !important;
   }
 }
+
+/* ── A wide monitor (1920 and wider) ──
+   The reading widths stay as set (a band's words 1200 pixels, a hero 1500),
+   so a 2,560 pixel screen showed a laptop-sized column with empty sides.
+   These pages step up whole, words and pictures together, by the steps the
+   kit's rooms use (components/site-kit/site-kit.css: 1.08 from 1920 pixels,
+   1.14 from 2400), so a line still holds the same number of characters.
+   Only a page that draws one of these heroes steps up (the home page, the
+   job type, state and city pages, the salary guide, the blog index, the
+   guides store): none of them sizes or places a part from JavaScript. The
+   job search, the tools and the employer pages do, or step up on their own,
+   and are left as they are. The header and the footer keep their size. */
+@media (min-width: 1920px) {
+  #main-content:has(.bh-hero, .cath5, .sgx-hero, .bl-hero, .gx-hero) > * {
+    zoom: 1.08;
+  }
+}
+@media (min-width: 2400px) {
+  #main-content:has(.bh-hero, .cath5, .sgx-hero, .bl-hero, .gx-hero) > * {
+    zoom: 1.14;
+  }
+}
