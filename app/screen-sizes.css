@@ -62,3 +62,14 @@
     zoom: 1.14;
   }
 }
+
+/* ── A laptop and wider: the lines of an FAQ answer on the job pages ──
+   On the job type, state and city pages an answer is 14 pixel type in a card
+   as wide as its section (1200 or 1000 pixels), about 160 or 130 characters
+   to a line. It stops at 44 times its type size, about 90 characters; the
+   card and the question keep their width, and a narrower card is unchanged. */
+@media (min-width: 1024px) {
+  #main-content:has(.cath5) p.faq-answer {
+    max-width: 44em;
+  }
+}
