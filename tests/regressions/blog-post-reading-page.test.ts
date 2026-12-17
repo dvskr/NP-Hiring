@@ -1,16 +1,19 @@
 /**
- * /blog/[slug] in Berry Editorial (2026-12-08).
+ * /blog/[slug], the reading page in its editorial layout.
  *
- * The post page keeps the structure app/editorial.css gives it (the admin
- * preview uses that file on its own) and takes its look from
- * app/blog/[slug]/post.css, loaded after it and scoped to .bp-post. These
- * checks hold the parts of that look a later edit could quietly undo: the
- * scoping, the lead picture left out on a phone, nothing laid over the
- * picture, the contents list without a coloured edge, one berry band, and
- * motion that waits for the visitor's consent. The fix round of the same
- * night added: a contents list that scrolls inside its rail, codes kept
- * whole, a web address that breaks only between its parts, every section
- * in "In this article", and the jobs band under the footer's corners.
+ * The post page takes its design from app/editorial.css (the admin preview
+ * uses that file on its own): a two-column hero, then the contents rail, the
+ * article and the tools rail in one row, Read Next as three cards, and the
+ * jobs links. app/blog/[slug]/post.css loads after it, scoped to .bp-post,
+ * and holds only the fixes that layout needs and what a narrow screen needs.
+ *
+ * These checks hold what a later edit could quietly undo: the scoping, the
+ * layout and every block a reader gets, a post that prints as the article,
+ * the tools and the newsletter card under the article where their rail has
+ * no room, the lead picture left out on a phone and the video button kept,
+ * a contents list that scrolls inside its rail, codes kept whole, a web
+ * address that breaks only between its parts, every section in "In this
+ * article", and the page's paper under the footer's corners.
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -23,6 +26,7 @@ import { readCode } from '../helpers/source';
 
 const PAGE = 'app/blog/[slug]/page.tsx';
 const CSS = 'app/blog/[slug]/post.css';
+const EDITORIAL = 'app/editorial.css';
 
 /** Every style rule's selectors, split on top-level commas; @keyframes steps and at-rule preludes left out. */
 function selectorsOf(css: string): string[] {
@@ -46,14 +50,14 @@ function selectorsOf(css: string): string[] {
     return out;
 }
 
-/** The declarations of the rule whose selector is exactly `selector`. */
+/** The declarations of the first rule whose selector is exactly `selector`. */
 function ruleBody(css: string, selector: string): string {
     const at = css.indexOf(`${selector} {`);
     expect(at, selector).toBeGreaterThan(-1);
     return css.slice(at + selector.length, css.indexOf('}', at));
 }
 
-/** The text of the at-rule block that opens with `prelude`. */
+/** The text of the first at-rule block that opens with `prelude`. */
 function blockOf(css: string, prelude: string): string {
     const at = css.indexOf(`${prelude} {`);
     expect(at, prelude).toBeGreaterThan(-1);
@@ -66,9 +70,10 @@ function depthAt(css: string, index: number): number {
     return (before.match(/\{/g)?.length ?? 0) - (before.match(/\}/g)?.length ?? 0);
 }
 
-describe('/blog/[slug] in Berry Editorial', () => {
+describe('/blog/[slug], the reading page', () => {
     const page = readCode(PAGE);
     const css = readCode(CSS);
+    const editorial = readCode(EDITORIAL);
 
     it('loads post.css after editorial.css and scopes every rule to the post page', () => {
         const editorialAt = page.indexOf("import '@/app/editorial.css';");
@@ -77,84 +82,179 @@ describe('/blog/[slug] in Berry Editorial', () => {
         expect(page).toContain('<div className="ed-page bp-post">');
 
         const selectors = selectorsOf(css);
-        expect(selectors.length).toBeGreaterThan(50);
+        expect(selectors.length).toBeGreaterThan(20);
         // A rule may also start at the document that holds the post page
         // (:root:has(.bp-post), or a part of it): the print rule that leaves
         // the site header and footer out reaches them that way, and so does
-        // the pull that sets the footer over the jobs band.
+        // the pull that sets the footer over the page's foot.
         for (const selector of selectors) expect(selector, selector).toMatch(/^(?:(?:\.ed-page)?\.bp-post|:root:has\(\.bp-post)(?![\w-])/);
     });
 
-    it('prints the article alone: the site header before the page and the footer after it are left out', () => {
+    it('takes its design from editorial.css: post.css sets no colour token, ground, typeface or motion of its own', () => {
+        // The one custom property it sets is the footer's pull.
+        const tokens = [...css.matchAll(/[{;]\s*(--[\w-]+)\s*:/g)].map((m) => m[1]);
+        expect(tokens).toEqual(['--site-footer-pull']);
+        expect(css).not.toMatch(/\bbackground(?:-color)?\s*:/);
+        expect(css).not.toMatch(/\bfont-family\s*:/);
+        expect(css).not.toMatch(/\b(?:animation|transition)(?:-[\w-]+)?\s*:|@keyframes/);
+
+        // The hero's two columns and the article row's three are editorial.css's.
+        expect(ruleBody(editorial, '.ed-hero-grid')).toMatch(/grid-template-columns: minmax\(0, 1fr\) \d+px;/);
+        expect(ruleBody(editorial, '.ed-layout')).toMatch(/grid-template-columns: \d+px minmax\(0, 1fr\) \d+px;/);
+    });
+
+    it('lays the page out as the hero, then the contents rail, the article and the tools rail in one row, then Read Next and the jobs links', () => {
+        const parts = [
+            '<header className="ed-hero">',
+            '<div className="ed-hero-grid">',
+            '<div className="ed-hero-main">',
+            '<div className={`ed-hero-side',
+            '<div className="ed-layout">',
+            '<aside className="ed-col-left">',
+            '<div className="ed-col-center">',
+            '<aside className="ed-col-right">',
+            '<section className="ed-read-next">',
+            '<div className="ed-jobs-cta"',
+        ];
+        let last = -1;
+        for (const part of parts) {
+            const at = page.indexOf(part);
+            expect(at, part).toBeGreaterThan(last);
+            last = at;
+        }
+        // No band wraps a section, and no class of the page's own beyond
+        // the scope and the two marks on the hero's side.
+        const own = new Set([...page.matchAll(/\bbp-[\w-]+/g)].map((m) => m[0]));
+        expect([...own].sort()).toEqual(['bp-hero-side--pic', 'bp-hero-side--video', 'bp-post']);
+    });
+
+    it('keeps every block a reader gets, in the order they read it', () => {
+        const blocks = [
+            '<nav className="ed-breadcrumb">',
+            '<h1 className="ed-title">{post.title}</h1>',
+            '<p className="ed-deck">{post.meta_description}</p>',
+            '<div className="ed-hero-meta">',
+            '<EditorialByline variant="hero" generated={Boolean(licenseSlugMatch)} />',
+            '<div className="ed-hero-photo-caption">',
+            '<VideoLightbox videoUrl={post.video_url} title={post.title} />',
+            '<EditorialTOC headings={headings} readTime={readTime} wordCount={wordCount} />',
+            '<article>',
+            '{guideMention && <GuideMention mention={guideMention} />}',
+            '<PracticeOwnerCta />',
+            '<EmployerGuideNext links={guideLinks} />',
+            '<EditorialShare title={post.title} url={currentUrl} />',
+            '<div className="ed-author">',
+            '<EditorialByline generated={Boolean(licenseSlugMatch)} />',
+            '<Link href="/editorial-policy" className="ed-author-link">',
+            'aria-label="Editorial disclaimer"',
+            '<EditorialToolbar',
+            '<LicenseGuideBands',
+            '<h2 className="ed-read-next-title">Read <em>Next</em></h2>',
+            '<Link href="/blog" className="ed-read-next-all">All Articles &rarr;</Link>',
+            '{jobsCta.intro}</p>',
+            '{jobsCta.links.map((l) => (',
+        ];
+        let last = -1;
+        for (const block of blocks) {
+            const at = page.indexOf(block);
+            expect(at, block).toBeGreaterThan(last);
+            last = at;
+        }
+        // The structured data: the post, its questions, its steps, its
+        // video and its breadcrumb trail.
+        for (const data of ['toJsonLd(jsonLd)', 'toJsonLd(faqSchema)', 'toJsonLd(howTo)', 'toJsonLd(videoSchema)', "'@type': 'BreadcrumbList'"]) {
+            expect(page, data).toContain(data);
+        }
+    });
+
+    it('prints the article alone, from the top of the sheet: the site header before the page and the footer after it are left out', () => {
         const print = css.slice(css.lastIndexOf('@media print'));
         expect(print).toContain(':root:has(.bp-post) :has(~ #main-content),');
         expect(print).toContain(':root:has(.bp-post) #main-content ~ * {');
         expect(print).toContain('display: none !important;');
+        // The pull-up under the header is undone with the header left out.
+        expect(blockOf(css, '@media print')).toContain('.ed-page.bp-post { margin-top: 0;');
+        // The lead picture and the video button are left out on a sheet of
+        // any width, as the rails are.
+        expect(blockOf(css, '@media print')).toContain('.bp-post .ed-hero-side { display: none !important; }');
     });
 
-    it('leaves the lead picture out on a phone, sends it the smallest copy, and turns the hero one column at that width', () => {
-        const frameAt = page.indexOf('<div className="bp-hero-pic" data-phone-hide="">');
-        expect(frameAt, 'the picture frame carries data-phone-hide').toBeGreaterThan(-1);
-        const frame = page.slice(frameAt, page.indexOf('className="ed-hero-photo-caption"', frameAt));
-        expect(frame).toMatch(/\bpriority\b/);
-        expect(frame).toContain('sizes="(max-width: 760px) 1px, ');
-        // The hero is the site's wrapping row (2026-12-09): on a phone the
-        // words take the whole row, so the hero is one column there.
-        const row = ruleBody(css, '.bp-post .ed-hero-grid');
-        for (const decl of ['display: flex;', 'flex-wrap: wrap;']) expect(row, decl).toContain(decl);
-        expect(blockOf(css, '@media (max-width: 760px)')).toContain('.bp-post .ed-hero-main { flex-basis: 100%; }');
+    it('keeps its narrow-screen rules to screens, so a printed post still leaves the rails out', () => {
+        const queries = [...css.matchAll(/@media ([^{]+)\{/g)].map((m) => m[1].trim());
+        expect(queries.filter((q) => q.includes('max-width'))).toEqual([
+            'screen and (max-width: 1200px)',
+            'screen and (max-width: 900px)',
+            'screen and (max-width: 760px)',
+        ]);
+        const print = blockOf(editorial, '@media print');
+        for (const part of ['.ed-col-left,', '.ed-col-right,', 'display: none !important;']) expect(print, part).toContain(part);
     });
 
-    it('lays nothing over the lead picture: the caption sits under the arch and the video key after it', () => {
-        const captionAt = page.indexOf('className="ed-hero-photo-caption"');
-        expect(captionAt).toBeGreaterThan(page.indexOf('className="bp-hero-pic"'));
-        expect(page.indexOf('<VideoLightbox')).toBeGreaterThan(captionAt);
-        expect(ruleBody(css, '.bp-post .ed-hero-photo-caption')).toContain('position: static;');
-        expect(ruleBody(css, '.bp-post .ed-video-play-btn')).toContain('position: static;');
-    });
+    it('shows the tools, the display choices and the newsletter card under the article where their rail has no room', () => {
+        // editorial.css leaves the rail out at 1200 pixels and narrower;
+        // post.css stands it under the article, in the article's column.
+        expect(blockOf(editorial, '@media (max-width: 1200px)')).toMatch(/\.ed-col-right \{\s*display: none !important;/);
+        const mid = blockOf(css, '@media screen and (max-width: 1200px)');
+        expect(mid).toContain('.bp-post .ed-col-right { display: block !important; grid-column: 2;');
+        expect(mid).toContain('.bp-post .ed-right-sticky { position: static; }');
+        // Each tool is large enough for a finger there.
+        expect(mid).toMatch(/\.bp-post \.ed-tool-btn \{[^}]*min-height: 44px;/);
+        expect(mid).toContain('.bp-post :is(.ed-font-toggle, .ed-size-toggle) button { min-height: 44px; }');
+        // One column at 900 pixels and narrower: the rail takes that column.
+        expect(blockOf(css, '@media screen and (max-width: 900px)')).toContain('.bp-post .ed-col-right { grid-column: 1;');
 
-    it('shows a post with no picture as its icon in the shared arch emblem, with no frame of its own', () => {
-        // 2026-12-09: the shared .be-arch-emblem (app/globals.css) centres the
-        // drawn icon on two white rings; post.css adds no plate, size or place
-        // for it, and the arch keeps its blush ground.
-        const hero = page.slice(page.indexOf('<div className="bp-hero-pic"'), page.indexOf('className="ed-hero-photo-caption"'));
-        expect(hero).toMatch(/<span className="be-arch-emblem" aria-hidden="true">\s*<BerryIcon name="newspaper" size=\{120\} \/>\s*<\/span>/);
-        expect(css).not.toContain('bp-photo-mat');
-        expect(ruleBody(css, '.bp-post .ed-hero-photo')).toContain('background: #FBE3EC;');
-    });
-
-    it('shows square category art whole in both arches, on its own ground, and leaves a photo cropped', () => {
-        // The ground is the sampled one, looked up for the lead picture and
-        // for Read Next's first post only (the round covers are square).
-        expect(page).toContain("import { ART_GROUND } from '@/lib/pseo/category-art-ground';");
-        expect(page).toMatch(/const heroGround = post\.image_url \? ART_GROUND\[post\.image_url\] : undefined;/);
-        expect(page).toMatch(/const relGround = idx === 0 && relPost\.image_url \? ART_GROUND\[relPost\.image_url\] : undefined;/);
-        // The art wrapper is drawn only for a picture with a ground.
-        expect(page).toContain('return ground ? <span className="bp-pic-art">{children}</span> : <>{children}</>;');
-
-        // Each arch takes the ground as its background and wraps its picture.
-        const hero = page.slice(page.indexOf('<div className="bp-hero-pic"'), page.indexOf('className="ed-hero-photo-caption"'));
-        expect(hero).toContain("style={{ position: 'relative', background: heroGround }}");
-        expect(hero).toMatch(/<ArchArt ground=\{heroGround\}>\s*<Image\b/);
-        // A photo keeps the cover crop it had.
-        expect(hero).toContain("style={heroGround ? undefined : { objectFit: 'cover', objectPosition: 'center' }}");
-        const next = page.slice(page.indexOf('<div className="ed-read-next-grid">'), page.indexOf('className="ed-next-card-meta"'));
-        expect(next).toContain('<div className="ed-next-card-img" style={relGround ? { background: relGround } : undefined}>');
-        expect(next).toMatch(/<ArchArt ground=\{relGround\}>\s*<Image\b/);
-        expect(ruleBody(css, '.bp-post .ed-next-card-img img')).toContain('object-fit: cover;');
-
-        // The art: a square of the arch's height, centred, contained, its sides fading.
-        const art = ruleBody(css, '.bp-post .bp-pic-art');
-        for (const decl of ['top: 0;', 'bottom: 0;', 'left: 50%;', 'aspect-ratio: 1 / 1;', 'transform: translateX(-50%);', ' mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);']) {
-            expect(art, decl).toContain(decl);
+        // All of them are in the one toolbar the rail holds.
+        expect(page).toMatch(/<aside className="ed-col-right">[\s{}]*<EditorialToolbar/);
+        const toolbar = readCode('components/blog/EditorialToolbar.tsx');
+        for (const part of ['className="ed-floating-tools"', 'className="ed-font-toggle"', 'className="ed-size-toggle"', 'className="ed-sidebar-newsletter"']) {
+            expect(toolbar, part).toContain(part);
         }
-        expect(ruleBody(css, '.bp-post :is(.ed-hero-photo, .ed-next-card-img) .bp-pic-art img')).toContain('object-fit: contain;');
     });
 
-    it('marks the section in view in the contents list with a blush tint, never a coloured edge', () => {
-        const active = ruleBody(css, '.bp-post .ed-toc-item.ed-toc-active');
-        expect(active).toContain('background: #FBE3EC;');
-        expect(active).toContain('border-left-color: transparent !important;');
+    it('keeps the signup form\'s status lines readable on the newsletter card', () => {
+        expect(ruleBody(css, '.bp-post .ed-sidebar-newsletter .ed-newsletter-form > p')).toContain('color: var(--accent) !important;');
+        expect(ruleBody(css, '.bp-post .ed-sidebar-newsletter form p')).toMatch(/color: #[0-9A-F]{6} !important;/);
+    });
+
+    it('leaves the lead picture out on a phone and sends it the smallest copy, and shows it under the words from there to 900 pixels', () => {
+        const frameAt = page.indexOf('className={`ed-hero-photo$');
+        expect(frameAt).toBeGreaterThan(-1);
+        const frame = page.slice(frameAt, page.indexOf('className="ed-hero-photo-caption"', frameAt));
+        expect(frame, 'the picture frame carries data-phone-hide').toContain('data-phone-hide=""');
+        expect(frame).toMatch(/\bpriority\b/);
+        expect(frame).toContain('sizes="(max-width: 760px) 1px, (max-width: 900px) 100vw, ');
+
+        // editorial.css leaves the hero's whole side out at 900 pixels and
+        // narrower; a side that holds a picture or a video is shown again.
+        expect(editorial).toMatch(/@media \(max-width: 900px\) \{\s*\.ed-hero-side \{\s*display: none;/);
+        expect(page).toMatch(/<div className=\{`ed-hero-side\$\{post\.image_url \? ' bp-hero-side--pic' : ''\}\$\{post\.video_url \? ' bp-hero-side--video' : ''\}`\}>/);
+        const narrow = blockOf(css, '@media screen and (max-width: 900px)');
+        expect(narrow).toContain('.bp-post :is(.bp-hero-side--pic, .bp-hero-side--video) { display: block; }');
+        // The striped stand-in of a post without a picture stays out.
+        expect(narrow).toContain('.bp-post .ed-hero-photo:not(.ed-hero-photo--has-image) { display: none; }');
+    });
+
+    it('keeps the video button at every width: over the picture\'s corner, or under the words where there is no picture', () => {
+        // The button follows the picture's frame, so hiding the frame never hides it.
+        const captionAt = page.indexOf('className="ed-hero-photo-caption"');
+        const buttonAt = page.indexOf('<VideoLightbox');
+        expect(buttonAt).toBeGreaterThan(captionAt);
+        expect(page.slice(captionAt, buttonAt).match(/<\/div>/g)?.length).toBe(2);
+        // The side is the button's box.
+        expect(ruleBody(css, '.bp-post .ed-hero-side')).toContain('position: relative;');
+        expect(ruleBody(editorial, '.ed-video-play-btn')).toContain('position: absolute;');
+        expect(blockOf(css, '@media screen and (max-width: 900px)')).toContain('.bp-post .ed-hero-side:not(.bp-hero-side--pic) .ed-video-play-btn { position: static;');
+        const phone = blockOf(css, '@media screen and (max-width: 760px)');
+        expect(phone).toContain('.bp-post .ed-hero-side .ed-video-play-btn { position: static;');
+        // On a phone a side without a video holds nothing, and is left out.
+        expect(phone).toContain('.bp-post .ed-hero-side:not(.bp-hero-side--video) { display: none; }');
+    });
+
+    it('marks the section in view in the contents list with the edge editorial.css draws', () => {
+        expect(ruleBody(editorial, '.ed-toc-active')).toContain('border-left-color: var(--accent) !important;');
+        expect(css).not.toContain('ed-toc-active');
+        // A row starts inside the scrolling list, which would cut an edge drawn over its rule.
+        expect(ruleBody(css, '.bp-post .ed-toc-item')).toContain('margin-left: 0;');
     });
 
     it('scrolls only the contents list, so its facts and progress bar stay in sight and its last row comes clear of the fade', () => {
@@ -191,7 +291,9 @@ describe('/blog/[slug] in Berry Editorial', () => {
         expect(follow).not.toContain('scrollIntoView');
         expect(toc).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
         // A ring drawn outside a row would be cut by the scrolling list.
-        expect(ruleBody(css, '.bp-post .ed-toc-item:focus-visible')).toContain('outline-offset: -3px;');
+        const ring = ruleBody(css, '.bp-post .ed-toc-item:focus-visible');
+        expect(ring).toMatch(/outline: \d+px solid /);
+        expect(ring).toMatch(/outline-offset: -\d+px;/);
     });
 
     it('keeps a code or a hyphenated word in a contents row on one line', () => {
@@ -211,50 +313,56 @@ describe('/blog/[slug] in Berry Editorial', () => {
         expect(html).toContain('<ul class="ed-toc-list"><li><a href="#step-2" data-heading-id="step-2"');
     });
 
-    it('keeps the article to about 70 characters a line at every text size', () => {
-        expect(ruleBody(css, '.bp-post .editorial-prose')).toContain('max-width: 32em;');
+    it('sets a section heading that holds a code as one block of words', () => {
+        // editorial.css lays a heading out as a row, which stood each code
+        // the renderer keeps whole (a span inside the heading) apart from
+        // the words around it.
+        expect(ruleBody(editorial, '.editorial-prose h2')).toContain('display: flex;');
+        expect(ruleBody(css, '.bp-post .editorial-prose h2')).toContain('display: block;');
     });
 
-    it('has one berry band, the jobs links, after Read Next on blush', () => {
-        const bands = [...css.matchAll(/(\.bp-post \.bp-[\w-]+-band) \{ background: (#[0-9A-F]{6}); \}/g)].map((m) => [m[1], m[2]]);
-        expect(bands).toEqual([
-            ['.bp-post .bp-next-band', '#FBE3EC'],
-            ['.bp-post .bp-jobs-band', '#B8185F'],
-        ]);
-        expect(page.indexOf('className="bp-band bp-jobs-band"')).toBeGreaterThan(page.indexOf('className="bp-band bp-next-band"'));
+    it('draws Read Next as three cards, each cover a lazy picture that fills its frame', () => {
+        const from = page.indexOf('<section className="ed-read-next">');
+        const next = page.slice(from, page.indexOf('</section>', from));
+        expect(next).toContain('<div className="ed-read-next-grid">');
+        expect(next).toContain('{relatedPosts.slice(0, 3).map((relPost, idx) => {');
+        expect(next).toMatch(/<Image\s+src=\{relPost\.image_url\}\s+alt=""\s+fill\s+loading="lazy"/);
+        expect(next).toContain("style={{ objectFit: 'cover', objectPosition: 'center' }}");
+        expect(next).toContain('<h3 className="ed-next-card-title">{relPost.title}</h3>');
+        // The frame's stripes come off a card that has a picture.
+        expect(next).toContain('ed-next-card-img--has-image');
+        expect(ruleBody(css, '.bp-post .ed-next-card-img--has-image::after')).toContain('display: none;');
     });
 
-    it('runs the jobs band, the page\'s last, under the footer\'s rounded corners at every width', () => {
-        // The jobs band is drawn for every post and nothing follows it.
-        const jobsBand = '<div className="bp-band bp-jobs-band">';
-        const jobsAt = page.indexOf(jobsBand);
-        expect(jobsAt).toBeGreaterThan(-1);
-        expect(page.slice(jobsAt + jobsBand.length)).not.toContain('className="bp-band');
+    it('ends with the jobs links: the intro line, then every link, the first one filled', () => {
+        const jobs = page.slice(page.indexOf('<div className="ed-jobs-cta"'));
+        expect(jobs).toContain('{jobsCta.intro}</p>');
+        expect(jobs).toContain('{jobsCta.links.map((l) => (');
+        expect(jobs).toContain('<Link key={l.href} href={l.href} className="ed-jobs-cta-link" style={l.primary ? CTA_PRIMARY_STYLE : CTA_SECONDARY_STYLE}>');
+    });
 
-        // The footer rises by the pull (components/Footer.tsx) and the band
+    it('runs the page\'s paper under the footer\'s rounded corners at every width', () => {
+        // The footer rises by the pull (components/Footer.tsx) and the page
         // pads its foot by the same, both outside any width query.
         expect(readCode('components/Footer.tsx')).toContain("marginTop: 'var(--site-footer-pull, 0px)',");
-        const pullAt = css.indexOf(':root:has(.bp-post .bp-jobs-band) {');
+        const pullAt = css.indexOf(':root:has(.bp-post) {');
         expect(pullAt).toBeGreaterThan(-1);
         expect(depthAt(css, pullAt)).toBe(0);
-        const pull = /--site-footer-pull: -(\d+)px;/.exec(ruleBody(css, ':root:has(.bp-post .bp-jobs-band)'))?.[1];
+        const pull = /--site-footer-pull: -(\d+)px;/.exec(ruleBody(css, ':root:has(.bp-post)'))?.[1];
         expect(pull).toBe('48');
-        const padAt = css.indexOf('.bp-post .bp-jobs-band { padding-bottom: calc(var(--be-band-pad-y) + ');
+        const padAt = css.indexOf('.ed-page.bp-post { padding-bottom: ');
         expect(padAt).toBeGreaterThan(-1);
         expect(depthAt(css, padAt)).toBe(0);
-        expect(css.slice(padAt).startsWith(`.bp-post .bp-jobs-band { padding-bottom: calc(var(--be-band-pad-y) + ${pull}px); }`)).toBe(true);
-        // After the shared band padding, so the foot keeps the extra room.
-        expect(padAt).toBeGreaterThan(css.indexOf('.bp-post .bp-band { padding:'));
+        expect(css.slice(padAt).startsWith(`.ed-page.bp-post { padding-bottom: ${pull}px; }`)).toBe(true);
     });
 
-    it('gives a license guide\'s sources a set share of its facts table above a phone, and names a stacked cell in ink', () => {
+    it('gives a license guide\'s sources a set share of its facts table above a phone', () => {
         // The facts table is told apart by its own column, which the
         // generator writes and labelBlogTableCells copies onto each cell.
         expect(readCode('lib/blog-license-guides.ts')).toContain('| Topic | What the source states | Source | Checked |');
         const wide = blockOf(css, '@media (min-width: 761px)');
         expect(wide).toContain('.bp-post .editorial-prose table:has(td[data-label="What the source states"]) td[data-label="Source"] { width: 30%; }');
         expect(wide).toContain('.bp-post .editorial-prose table:has(td[data-label="What the source states"]) :is(th, td) { padding-inline: 12px; }');
-        expect(blockOf(css, '@media (max-width: 760px)')).toContain('.bp-post .editorial-prose .phone-stack td[data-label]::before { color: #3A1626; }');
     });
 
     it('sets the "In this article" entries close, as a contents list, with no margin left under the last', () => {
@@ -262,20 +370,6 @@ describe('/blog/[slug] in Berry Editorial', () => {
         const item = ruleBody(css, '.bp-post .ed-kt-list li');
         expect(item).toContain('margin: 0;');
         expect(item).toContain('line-height: 1.5;');
-    });
-
-    it('moves only for a visitor who has not asked for less motion, and prints at rest', () => {
-        const calm = blockOf(css, '@media (prefers-reduced-motion: no-preference)');
-        const calmAt = css.indexOf(calm);
-        for (const m of css.matchAll(/animation:\s*([^;]+);/g)) {
-            const at = m.index ?? -1;
-            const inside = at >= calmAt && at < calmAt + calm.length;
-            expect(inside || m[1].trim() === 'none', m[0]).toBe(true);
-        }
-        expect(blockOf(css, '@media (prefers-reduced-motion: reduce)')).toContain('transition: none !important;');
-        const print = blockOf(css, '@media print');
-        expect(print).toContain('.bp-post .bp-jobs-band');
-        expect(print).toContain('animation: none;');
     });
 });
 

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { cache, type ReactNode } from 'react';
+import { cache, type CSSProperties } from 'react';
 import { prisma } from '@/lib/prisma';
 import {
     getPostBySlug,
@@ -22,7 +22,6 @@ import { autoLinkCategories } from '@/lib/autoLink';
 import { labelBlogTableCells } from '@/lib/blog-table-labels';
 import { loadEmptyLandingSlugs } from '@/lib/pseo/landing-verdicts';
 import { mayLinkLanding, unlinkClosedLandings } from '@/lib/pseo/live-landing-links';
-import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import { buildLicenseGuideHowTo, getLicenseGuideState, isLicenseGuideStateIndexable } from '@/lib/blog-license-guides';
 import {
     buildLicenseGuideDescription,
@@ -45,7 +44,7 @@ import { COUNT_DISPLAY_FLOOR } from '@/lib/canonical-counts';
 import { titleMetadataWithinBudget } from '@/lib/pseo/category-metadata';
 import { formatCount } from '@/lib/display-text';
 import { LicenseGuideBands, type LicenseGuideNearbyRow } from '@/components/blog/LicenseGuideMarketSnapshot';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import EditorialByline, { editorialSchemaFields } from '@/components/EditorialByline';
 import EditorialTOC from '@/components/blog/EditorialTOC';
 import EditorialToolbar from '@/components/blog/EditorialToolbar';
@@ -58,9 +57,10 @@ import VideoLightbox from '@/components/blog/VideoLightbox';
 import GuideMention from '@/components/guides/GuideMention';
 import { guideMentionForPost } from '@/lib/guides/blog-guide';
 import '@/app/editorial.css';
-import BerryIcon from '@/components/berry/BerryIcon';
-// Berry Editorial for the post page, scoped to .bp-post and loaded after
-// editorial.css so it wins (the admin preview keeps editorial.css alone).
+// The post page's own rules, scoped to .bp-post and loaded after
+// editorial.css, which carries the page's design (the admin preview uses it
+// alone): the later fixes this layout still needs, and what a narrow screen
+// needs so nothing a reader gets is left out.
 import './post.css';
 
 // ISR: blog post bodies change infrequently; 1-hour revalidate is appropriate.
@@ -250,6 +250,10 @@ function careerPostCta(post: BlogPost, emptyLandings: ReadonlySet<string> | null
     };
 }
 
+const CTA_LINK_STYLE: CSSProperties = { padding: '6px 14px', borderRadius: '10px', textDecoration: 'none', fontSize: '13px', fontWeight: 600 };
+const CTA_PRIMARY_STYLE: CSSProperties = { ...CTA_LINK_STYLE, background: '#BE185D', color: '#fff' };
+const CTA_SECONDARY_STYLE: CSSProperties = { ...CTA_LINK_STYLE, background: '#FDF2F8', border: '1px solid rgba(190,24,93,0.15)', color: '#BE185D' };
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const post = await getPostBySlug(slug);
@@ -324,17 +328,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
 }
 
-/**
- * A cover in an arch: the lead picture's, and Read Next's first. Square
- * category art, a picture lib/pseo/category-art-ground.ts knows the ground
- * of, stands whole at the arch's height on that ground, its sides fading
- * into it (post.css, .bp-pic-art), as on the blog index's lead. The arch
- * takes the ground as its background. Any other picture keeps its crop.
- */
-function ArchArt({ ground, children }: { ground: string | undefined; children: ReactNode }) {
-    return ground ? <span className="bp-pic-art">{children}</span> : <>{children}</>;
-}
-
 export default async function BlogPostPage({ params }: Props) {
     const { slug } = await params;
     const post = await getPostBySlug(slug);
@@ -404,8 +397,8 @@ export default async function BlogPostPage({ params }: Props) {
 
     if (qaParaMatch) {
         const inner = qaParaMatch[1].trim();
-        // Berry Editorial: the label stands alone (the emoji mark is gone);
-        // post.css draws the box.
+        // The label stands alone, with no emoji mark before it;
+        // editorial.css draws the box.
         quickAnswerHtml = `<div class="ed-quick-answer">`
             + `<div class="ed-qa-header"><span class="ed-qa-label">Quick Answer</span></div>`
             + `<div class="ed-qa-body"><p>${inner}</p></div>`
@@ -467,8 +460,6 @@ export default async function BlogPostPage({ params }: Props) {
     // Category label lookup
     const categoryLabel =
         BLOG_CATEGORIES.find((c) => c.id === post.category)?.label || post.category;
-    // Set only for square category art, which the lead arch shows whole (ArchArt).
-    const heroGround = post.image_url ? ART_GROUND[post.image_url] : undefined;
 
     const formatDate = (dateStr: string | null) => {
         if (!dateStr) return '';
@@ -673,57 +664,46 @@ export default async function BlogPostPage({ params }: Props) {
                             (audit CQ-12) apply to hand-written posts only. */}
                         <EditorialByline variant="hero" generated={Boolean(licenseSlugMatch)} />
                     </div>
-                    <div className="ed-hero-side">
+                    <div className={`ed-hero-side${post.image_url ? ' bp-hero-side--pic' : ''}${post.video_url ? ' bp-hero-side--video' : ''}`}>
                         {/* Hero is the LCP element on virtually every post page.
                             Using Next/Image with priority + fill applies image
                             optimization (AVIF/WebP transcoding, responsive
                             srcset, fetchpriority="high") and emits a preload
                             link in the <head>. Previous CSS background-image
                             approach shipped the source bytes verbatim with no
-                            preload — measurably worse LCP on mobile.
-                            Berry Editorial (2026-12-08): the picture stands in
-                            the hero's one arch (--be-arch-w wide, 300 to 480
-                            pixels) with its caption under it, never on it; a
-                            post without a picture shows its icon on the arch's
-                            blush ground, centred on two white rings (the shared
-                            be-arch-emblem, app/globals.css). On a phone (760
-                            pixels and narrower) the arch is left out
+                            preload — measurably worse LCP on mobile. The
+                            decorative-pattern CSS fallback (.ed-hero-photo
+                            ::after gradient) still applies when image_url is
+                            null because the wrapper retains the class.
+                            Narrow screens (post.css): from 761 to 900 pixels
+                            the picture stands under the words; on a phone
+                            (760 pixels and narrower) it is left out
                             (data-phone-hide) and the 1 pixel size hint sends
-                            the smallest copy; the video
-                            button stays. Square category art stands whole
-                            on its own ground (ArchArt), drawn at the arch's
-                            width; a square photo keeps its cover crop, drawn
-                            at the arch's height. Each size hint is at or
-                            above that, so the browser never fetches a copy
-                            smaller than it paints, and quality 90 keeps the
-                            picture crisp. */}
-                        <div className="bp-hero-pic" data-phone-hide="">
-                            <div
-                                className={`ed-hero-photo${post.image_url ? ' ed-hero-photo--has-image' : ''}`}
-                                style={{ position: 'relative', background: heroGround }}
-                            >
-                                {post.image_url ? (
-                                    <ArchArt ground={heroGround}>
-                                        <Image
-                                            src={post.image_url}
-                                            alt={post.title}
-                                            fill
-                                            priority
-                                            sizes="(max-width: 760px) 1px, (max-width: 999px) 400px, (max-width: 1599px) 40vw, 640px"
-                                            style={heroGround ? undefined : { objectFit: 'cover', objectPosition: 'center' }}
-                                        quality={90} />
-                                    </ArchArt>
-                                ) : (
-                                    <span className="be-arch-emblem" aria-hidden="true">
-                                        <BerryIcon name="newspaper" size={120} />
-                                    </span>
-                                )}
-                            </div>
+                            the smallest copy. */}
+                        <div
+                            className={`ed-hero-photo${post.image_url ? ' ed-hero-photo--has-image' : ''}`}
+                            style={{ position: 'relative' }}
+                            data-phone-hide=""
+                        >
+                            {post.image_url && (
+                                <Image
+                                    src={post.image_url}
+                                    alt={post.title}
+                                    fill
+                                    priority
+                                    sizes="(max-width: 760px) 1px, (max-width: 900px) 100vw, 45vw"
+                                    style={{ objectFit: 'cover', objectPosition: 'center' }}
+                                quality={90} />
+                            )}
                             <div className="ed-hero-photo-caption">
                                 <strong>{categoryLabel}</strong>
                                 <span>{formatDate(post.publish_date || post.created_at)}</span>
                             </div>
                         </div>
+                        {/* After the picture, not inside it: the button lies
+                            over the picture's corner (.ed-hero-side is its
+                            box, post.css), and where a narrow screen leaves
+                            the picture out the button stays, under the words. */}
                         {post.video_url && (
                             <VideoLightbox videoUrl={post.video_url} title={post.title} />
                         )}
@@ -732,8 +712,7 @@ export default async function BlogPostPage({ params }: Props) {
             </header>
 
 
-            {/* -- THREE-COLUMN LAYOUT (on the white reading band) -- */}
-            <div className="bp-reading">
+            {/* -- THREE-COLUMN LAYOUT -- */}
             <div className="ed-layout">
                 {/* Left rail - Sticky TOC */}
                 <aside className="ed-col-left">
@@ -807,14 +786,25 @@ export default async function BlogPostPage({ params }: Props) {
                     <aside
                         role="note"
                         aria-label="Editorial disclaimer"
-                        className="bp-note"
+                        style={{
+                            marginTop: '32px',
+                            padding: '16px 20px',
+                            background: 'rgba(232,108,44,0.06)',
+                            border: '1px solid rgba(232,108,44,0.18)',
+                            borderRadius: '6px',
+                            fontSize: '13px',
+                            lineHeight: 1.6,
+                            color: '#5A4A42',
+                        }}
                     >
-                        <strong className="bp-note-title">Editorial note</strong>
+                        <strong style={{ display: 'block', marginBottom: '4px', color: '#1A2E35' }}>Editorial note</strong>
                         This article is for informational purposes only and is not medical, clinical, legal, or financial advice. Always consult a licensed clinician, your state board of nursing, or a qualified professional for individual care, licensure, or career decisions. {brand.name} is a job board operated by {brand.legal.entityName} and is not a medical, regulatory, or licensing authority.
                     </aside>
                 </div>
 
-                {/* Right rail - Toolbar + Newsletter */}
+                {/* Right rail - Toolbar + Newsletter. At 1200 pixels and
+                    narrower there is no room for the rail, so it stands
+                    under the article (post.css). */}
                 <aside className="ed-col-right">
                     {/* The citation is dated by the post: the "Last Reviewed"
                         date printed above, or the publish date without one.
@@ -827,7 +817,6 @@ export default async function BlogPostPage({ params }: Props) {
                         citationDate={post.reviewed_at || post.updated_at || post.publish_date || post.created_at}
                     />
                 </aside>
-            </div>
             </div>
 
             {/* -- LICENSE GUIDE: nearby states (LIC-L2) and market snapshot (LIC-L3),
@@ -842,11 +831,8 @@ export default async function BlogPostPage({ params }: Props) {
                 />
             )}
 
-            {/* -- READ NEXT (blush): the first related post as a lead with
-                its picture in an arch, the others as ruled rows with round
-                covers and round arrows -- */}
+            {/* -- READ NEXT -- */}
             {relatedPosts.length > 0 && (
-                <div className="bp-band bp-next-band">
                 <section className="ed-read-next">
                     <div className="ed-read-next-header">
                         <h2 className="ed-read-next-title">Read <em>Next</em></h2>
@@ -855,27 +841,26 @@ export default async function BlogPostPage({ params }: Props) {
                     <div className="ed-read-next-grid">
                         {relatedPosts.slice(0, 3).map((relPost, idx) => {
                             const relLabel = BLOG_CATEGORIES.find((c) => c.id === relPost.category)?.label || relPost.category;
-                            // Only the lead's cover is an arch (ArchArt). The
-                            // round covers are square, as the art is, so
-                            // their cover crop takes nothing from it.
-                            const relGround = idx === 0 && relPost.image_url ? ART_GROUND[relPost.image_url] : undefined;
                             return (
                                 <Link key={relPost.slug} href={`/blog/${relPost.slug}`} className={`ed-next-card ${idx === 0 ? 'ed-next-card-featured' : ''}`}>
-                                    <div className="ed-next-card-img" style={relGround ? { background: relGround } : undefined}>
-                                        {relPost.image_url ? (
-                                            <ArchArt ground={relGround}>
-                                                <Image
-                                                    src={relPost.image_url}
-                                                    alt=""
-                                                    fill
-                                                    loading="lazy"
-                                                    sizes={idx === 0 ? '(max-width: 760px) 92vw, (max-width: 1023px) 46vw, 600px' : '(max-width: 760px) 72px, 96px'}
-                                                />
-                                            </ArchArt>
-                                        ) : (
-                                            <span className="bp-next-mat" aria-hidden="true">
-                                                <BerryIcon name="newspaper" size={idx === 0 ? 64 : 44} />
-                                            </span>
+                                    {/* The cover fills its frame with a cover
+                                        crop. It is a lazy next/image, so a
+                                        reader who never scrolls this far never
+                                        fetches it, and the copy sent fits the
+                                        card; post.css takes the frame's stripes
+                                        off a card that has a picture. The words
+                                        beside it name the post, so it has no
+                                        alt text of its own. */}
+                                    <div className={`ed-next-card-img${relPost.image_url ? ' ed-next-card-img--has-image' : ''}`}>
+                                        {relPost.image_url && (
+                                            <Image
+                                                src={relPost.image_url}
+                                                alt=""
+                                                fill
+                                                loading="lazy"
+                                                sizes={idx === 0 ? '(max-width: 900px) 100vw, 600px' : '(max-width: 900px) 100vw, 300px'}
+                                                style={{ objectFit: 'cover', objectPosition: 'center' }}
+                                            />
                                         )}
                                     </div>
                                     <div className="ed-next-card-meta">
@@ -885,35 +870,25 @@ export default async function BlogPostPage({ params }: Props) {
                                     {idx === 0 && relPost.meta_description && (
                                         <p className="ed-next-card-desc">{relPost.meta_description}</p>
                                     )}
-                                    {idx > 0 && (
-                                        <span className="bp-next-go" aria-hidden="true">
-                                            <ArrowUpRight size={18} />
-                                        </span>
-                                    )}
                                 </Link>
                             );
                         })}
                     </div>
                 </section>
-                </div>
             )}
 
             {/* ══ CONTEXTUAL pSEO LINKS (Phase 7.5) ══
                 License guides link only pages that render or index (spec4 B2);
-                career posts get category links matched on their copy.
-                Berry Editorial: the page's one berry band, the first link a
-                cream key and the rest quiet outline pills (post.css). */}
-            <div className="bp-band bp-jobs-band">
-            <div className="ed-jobs-cta">
-                <p className="ed-jobs-cta-text">{jobsCta.intro}</p>
-                <div className="bp-jobs-links">
+                career posts get category links matched on their copy. */}
+            <div className="ed-jobs-cta" style={{ textAlign: 'center' }}>
+                <p className="ed-jobs-cta-text" style={{ marginBottom: '12px' }}>{jobsCta.intro}</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
                     {jobsCta.links.map((l) => (
-                        <Link key={l.href} href={l.href} className={l.primary ? 'ed-jobs-cta-link bp-jobs-key' : 'ed-jobs-cta-link bp-jobs-pill'}>
+                        <Link key={l.href} href={l.href} className="ed-jobs-cta-link" style={l.primary ? CTA_PRIMARY_STYLE : CTA_SECONDARY_STYLE}>
                             {l.label} →
                         </Link>
                     ))}
                 </div>
-            </div>
             </div>
         </div>
     );
