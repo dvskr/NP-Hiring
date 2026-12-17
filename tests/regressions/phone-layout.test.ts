@@ -174,11 +174,14 @@ describe('the phone layout stylesheet', () => {
 
     it('turns every bento grid in the code into one column with no pictures', () => {
         const grids = [...CLASS_NAMES].filter((name) => /^([a-z]+-)?bento-grid$|^(seeker|sal|pseo-clay)-bento$/.test(name));
-        expect(grids.length).toBeGreaterThanOrEqual(8);
+        // 2026-12-17: the owner took the bento grids off the job type, metro, city and category by city pages, so
+        // five of the eight grid classes went with them. Three are left in a className string: bento-grid,
+        // seeker-bento and sal-bento. The rules are found by seeker-bento now (cat-bento-grid no longer exists).
+        expect(grids.length).toBeGreaterThanOrEqual(3);
         const rules = innerRules(css);
         // The grid itself, not its tiles ("... > *", whose own columns are one too).
-        const oneColumn = rules.find((r) => /grid-template-columns:\s*minmax\(0, 1fr\) !important/.test(r.body) && /^body :is\([^)]*\.cat-bento-grid\b[^)]*\)$/.test(r.selector));
-        const noPictures = rules.find((r) => /display:\s*none !important/.test(r.body) && /\)\s*img$/.test(r.selector) && r.selector.includes('.cat-bento-grid'));
+        const oneColumn = rules.find((r) => /grid-template-columns:\s*minmax\(0, 1fr\) !important/.test(r.body) && /^body :is\([^)]*\.seeker-bento\b[^)]*\)$/.test(r.selector));
+        const noPictures = rules.find((r) => /display:\s*none !important/.test(r.body) && /\)\s*img$/.test(r.selector) && r.selector.includes('.seeker-bento'));
         expect(oneColumn, 'a one-column rule for the bento grids').toBeDefined();
         expect(noPictures, 'a rule hiding the pictures inside the bento grids').toBeDefined();
         for (const grid of grids) {

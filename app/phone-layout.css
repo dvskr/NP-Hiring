@@ -15,41 +15,34 @@
 
 @media (max-width: 760px) {
   /* ── A bento section becomes one plain column ── */
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento) {
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento) {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 10px !important;
   }
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento) > * {
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento) > * {
     grid-column: 1 / -1 !important;
     grid-template-columns: minmax(0, 1fr) !important;
   }
   /* Every tile reads from the left, like the rest of the page (the price
      panel keeps its own layout). */
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) {
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) {
     text-align: left !important;
   }
 
   /* Its tiles keep their words and lose their pictures: the clay icons, and
      the illustrations beside the text, with the frame that only held one. */
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento) img {
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento) img {
     display: none !important;
   }
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento)
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento)
     :is(div, figure, span):has(> img):not(:has(> :not(img))) {
     display: none !important;
   }
 
   /* A line icon above a tile's title, or the chip that holds it, sits at the
      left, with the words. */
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) > :is(svg, span[aria-hidden="true"]),
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .pseo-clay-bento,
-      .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) > div:has(> svg:only-child) {
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) > :is(svg, span[aria-hidden="true"]),
+  body :is(.pseo-clay-bento, .bento-grid, .seeker-bento, .sal-bento) > :not([class*="pricing"]) > div:has(> svg:only-child) {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
@@ -57,16 +50,16 @@
   /* The small tiles (title and words straight in the tile; the panels keep
      theirs in an inner box): one compact card each, the same padding, words
      easy to read. */
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .bento-grid, .seeker-bento)
-    > :is(:has(> :is(h3, h4)), .metro-bento-cell):not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) {
+  body :is(.bento-grid, .seeker-bento)
+    > :is(:has(> :is(h3, h4))):not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) {
     padding: 16px 18px !important;
   }
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .bento-grid, .seeker-bento)
+  body :is(.bento-grid, .seeker-bento)
     > :not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) > :is(h3, h4) {
     font-size: 15px !important;
     margin-bottom: 4px !important;
   }
-  body :is(.cat-bento-grid, .remote-bento-grid, .metro-bento-grid, .pseo-bento-grid, .bento-grid, .seeker-bento)
+  body :is(.bento-grid, .seeker-bento)
     > :not([class*="hero"]):not([class*="-cta"]):not([class*="pricing"]):not([class*="free"]) > p {
     font-size: 13px !important;
     line-height: 1.5 !important;

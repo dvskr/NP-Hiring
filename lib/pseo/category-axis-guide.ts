@@ -2,10 +2,11 @@
  * lib/pseo/category-axis-guide.ts
  *
  * Per-axis editorial for the category surfaces: LAND-L5 ("How to use this
- * page") on the 45 landings and CC-K7 (also "How to use this page") on the
- * category x city pages. Written ONCE PER AXIS, not per category, so the
- * largest axis (specialty, 17 of 45 landings) stays under the 50% sibling
- * boilerplate line while every category still gets a paragraph.
+ * page") on the 45 landings. The CC-K7 paragraph of the category x city
+ * pages went with that page's bento band (2026-12-17). Written ONCE PER
+ * AXIS, not per category, so the largest axis (specialty, 17 of 45
+ * landings) stays under the 50% sibling boilerplate line while every
+ * category still gets a paragraph.
  *
  * TRUTH RULE: no figures, no market claims, no trend words. Each paragraph
  * explains how listings reach the page and what to check before applying.
@@ -59,37 +60,4 @@ export const LANDING_AXIS_GUIDE: Readonly<Record<CategoryAxis, string>> = {
 export function getLandingAxisGuide(slug: string): string | null {
   const axis = getCategoryAxis(slug);
   return axis ? LANDING_AXIS_GUIDE[axis] : null;
-}
-
-export interface CityAxisGuideContext {
-  /** City display name, e.g. "Austin". */
-  city: string;
-  /** Category label as shown in headings, e.g. "Full-Time". */
-  label: string;
-  /** Mid-sentence form of the label, e.g. "full-time" or "LGBTQ+". */
-  labelSentence: string;
-}
-
-/** CC-K7: one "How to use this page" paragraph per axis, city aware. */
-const CITY_AXIS_GUIDE: Readonly<Record<CategoryAxis, (ctx: CityAxisGuideContext) => string>> = {
-  jobType: ({ city, label }) =>
-    `This page lists active postings in ${city} whose job type matches ${label}. Employers set the job type, so confirm schedule, benefits and contract terms in each listing before applying.`,
-  setting: ({ labelSentence }) =>
-    `Listings appear here when the posting names ${labelSentence} as its setting or the title makes that clear. Many roles span more than one setting, so check the full description.`,
-  population: () =>
-    'Listings appear here when the posting describes care for this population. Use the listing details to confirm the patient mix.',
-  specialty: ({ city, labelSentence }) =>
-    `Listings appear here when a posting in ${city} names ${labelSentence} work in its title or description. A role can sit under more than one specialty, so check the certification each listing asks for.`,
-  aprn: ({ city, labelSentence }) =>
-    `This page lists active ${labelSentence} postings in ${city}. The role has its own certification and licensure path, so read each listing's credential requirements and confirm state rules with the board.`,
-  experience: ({ city, labelSentence }) =>
-    `Listings appear here when an employer in ${city} describes the role at the ${labelSentence} level. That wording varies by employer, so read the stated years of experience and any onboarding details in each listing.`,
-  employerType: ({ city, labelSentence }) =>
-    `This page lists active postings in ${city} from ${labelSentence} employers. Benefits and credentialing timelines depend on the specific site, so confirm them with the employer.`,
-};
-
-/** CC-K7 paragraph for a slug, or null off the registry. */
-export function buildCategoryCityAxisGuide(slug: string, ctx: CityAxisGuideContext): string | null {
-  const axis = getCategoryAxis(slug);
-  return axis ? CITY_AXIS_GUIDE[axis](ctx) : null;
 }

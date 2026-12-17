@@ -6,7 +6,6 @@ import { JOB_ALERT_LINK_REL, jobAlertHref } from '@/lib/job-alerts/alert-link';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import ImmersiveImage from '@/components/ImmersiveImage';
 import { ArrowRight, Bell, BookOpen, ShieldCheck } from 'lucide-react';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
@@ -512,7 +511,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
       )}
 
 
-      {/* ═══ BENTO GRID: Why Choose Remote ═══ */}
+      {/* ═══ WHY CHOOSE REMOTE: the question and its answer ═══ */}
       <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
         <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>
@@ -522,51 +521,6 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
             {keepHyphenatedWordsWhole(COPY.overview.question)}
           </h2>
           <p style={{ ...directAnswerStyle, marginBottom: '40px' }}>{COPY.overview.answer}</p>
-
-          <div className="remote-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
-            {/* ROW 1: Work From Anywhere (8) + Multi-State (4) */}
-            <div className="remote-bento-hero-1 remote-bento-card" style={{ ...clayCard, gridColumn: 'span 8', padding: '0', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-              <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#1A2E35', margin: '0 0 8px' }}>Location Independence</h3>
-                <p style={{ fontSize: '14px', color: '#5A4A42', margin: 0, lineHeight: 1.6 }}>
-                  Practice from home, a private office, or anywhere with secure internet. No commute is required.
-                </p>
-              </div>
-              <ImmersiveImage src="/images/categories/bento/remote-office.webp" alt={`Remote ${brand.niche.short} home office setup`} minHeight={240} />
-            </div>
-
-            <div className="remote-bento-hero-2 remote-bento-card" style={{ ...clayCard, gridColumn: 'span 4', padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              <ImmersiveImage src="/images/categories/bento/multistate-map.webp" alt="Multi-state licensure map" minHeight={200} />
-              <div style={{ padding: '24px 22px', flex: 1 }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#1A2E35', margin: '0 0 6px' }}>Multi-State Licensure</h3>
-                <p style={{ fontSize: '12.5px', color: '#7A6A62', margin: 0, lineHeight: 1.5 }}>
-                  Care for patients in more than one state. Some employers sponsor and pay for additional state licenses, and the listing usually says so.
-                </p>
-              </div>
-            </div>
-
-            {/* ROW 2: 4 compact cards (3 cols each) */}
-            <div className="remote-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/telehealth-flex.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Flexible Hours</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Listings state the hours they cover: mornings, evenings, or weekends.</p>
-            </div>
-            <div className="remote-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/telehealth.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Virtual Care Work</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Video visits, utilization review, and case management all appear in this pool.</p>
-            </div>
-            <div className="remote-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/shield-lock.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>HIPAA Compliant</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Employers supply the encrypted platform and the EHR access a remote role needs.</p>
-            </div>
-            <div className="remote-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/grad-cap.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>New Grad Friendly</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Some listings describe supervision, onboarding, and mentorship for a first role.</p>
-            </div>
-          </div>
         </section>
       </div>
 
@@ -706,17 +660,7 @@ export default async function RemoteJobsPage({ searchParams }: PageProps) {
           .remote-hero { background-size: contain !important; }
           .remote-hero-grid { grid-template-columns: 1fr !important; }
           .remote-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .remote-bento-grid { grid-template-columns: 1fr !important; }
-          .remote-bento-hero-1, .remote-bento-hero-2, .remote-bento-hero-3, .remote-bento-cta { grid-column: span 1 !important; }
-          .remote-bento-hero-1, .remote-bento-hero-3 { grid-template-columns: 1fr !important; }
-          .remote-bento-grid > div { grid-column: span 1 !important; }
           .remote-explore-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .remote-bento-grid { grid-template-columns: repeat(6, 1fr) !important; }
-          .remote-bento-hero-1, .remote-bento-hero-3 { grid-column: span 6 !important; }
-          .remote-bento-hero-2, .remote-bento-cta { grid-column: span 6 !important; }
-          .remote-bento-grid > div:not(.remote-bento-hero-1):not(.remote-bento-hero-2):not(.remote-bento-hero-3):not(.remote-bento-cta) { grid-column: span 3 !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           .remote-cta-primary, .remote-cta-secondary, .remote-bento-card, .remote-stat-pill { transition: none; }

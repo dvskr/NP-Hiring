@@ -6,7 +6,6 @@ import { ART_GROUND } from '@/lib/pseo/category-art-ground';
 import { displayJobTitle } from '@/lib/display-job-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowRight, Bell, BookOpen, ShieldCheck } from 'lucide-react';
 import { landingBucketWhere } from '@/lib/pseo/landing-where';
 import { notFound } from 'next/navigation';
@@ -504,37 +503,6 @@ export default async function VAJobsPage({ searchParams }: PageProps) {
         </Band>
       )}
 
-      {/* ═══ BENTO — Why Choose VA & Government ═══ */}
-      <div style={{ background: 'linear-gradient(180deg, #FDF2F8 0%, #FDF2F8 50%, #FDF2F8 100%)' }}>
-        <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 20px 40px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--be-berry)', textTransform: 'uppercase', letterSpacing: '0.15em', textAlign: 'center', marginBottom: '8px' }}>Why Choose VA & Government</p>
-          <h2 className="font-lora" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: 'var(--be-ink)', textAlign: 'center', marginBottom: '48px', textWrap: 'balance' }}>Built for Service</h2>
-
-          <div className="cat-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '14px' }}>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/va-veteran.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Serve Veterans</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>Care for veterans across primary care, specialty clinics, and mental health services at VA facilities.</p>
-            </div>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/va-pension.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Federal Benefits</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>FERS pension, TSP matching, paid annual and sick leave, and federal holidays. Each announcement lists what its position carries.</p>
-            </div>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/va-education.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>Loan Repayment</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>EDRP reimburses student loan payments on eligible, hard-to-fill positions. Current award limits are published on VA.gov.</p>
-            </div>
-            <div className="cat-bento-card" style={{ ...clayCard, gridColumn: 'span 3', padding: '24px 18px', textAlign: 'center' }}>
-              <Image src="/images/categories/icons/va-flag.webp" alt="" width={48} height={48} style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 14px', display: 'block' }} quality={90} />
-              <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#1A2E35', margin: '0 0 6px' }}>One License</h3>
-              <p style={{ fontSize: '12px', color: '#7A6A62', margin: 0, lineHeight: 1.55 }}>One active, unrestricted state license qualifies you at VA facilities nationwide, whichever state a facility sits in.</p>
-            </div>
-          </div>
-        </section>
-      </div>
-
       {/* LAND-L4 POSTED PAY: the gated median, which replaced the sidebar
           salary card and its ungated fallback figure. Nothing prints below the
           gate except the counted sentence with the cited national median. */}
@@ -660,15 +628,7 @@ export default async function VAJobsPage({ searchParams }: PageProps) {
         @media (max-width: 768px) {
           .cat-hero-grid { grid-template-columns: 1fr !important; }
           .cat-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .cat-bento-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .cat-bento-grid > div { grid-column: span 1 !important; }
           .cat-explore-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-      @media (min-width: 769px) and (max-width: 1024px) {
-          .cat-bento-grid { grid-template-columns: repeat(6, 1fr) !important; }
-          .cat-bento-hero-1, .cat-bento-hero-3 { grid-column: span 6 !important; }
-          .cat-bento-hero-2, .cat-bento-cta { grid-column: span 6 !important; }
-          .cat-bento-grid > div:not(.cat-bento-hero-1):not(.cat-bento-hero-2):not(.cat-bento-hero-3):not(.cat-bento-cta) { grid-column: span 3 !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           .cat-cta-primary, .cat-bento-card, .cat-stat-pill { transition: none; }

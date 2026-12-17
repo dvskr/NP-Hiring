@@ -17,8 +17,10 @@ import ImmersiveImage from '@/components/ImmersiveImage';
 function render(props: Partial<React.ComponentProps<typeof ImmersiveImage>> = {}): string {
   return renderToStaticMarkup(
     React.createElement(ImmersiveImage, {
-      src: '/images/categories/bento/travel-housing.webp',
-      alt: 'Housing support on assignment',
+      // 2026-12-17: travel-housing.webp left public/ with the job type pages' bento grids, so the
+      // fixture is a picture the travel page still draws (its pay band).
+      src: '/images/categories/bento/travel-compensation.webp',
+      alt: 'Travel pay illustration',
       minHeight: 200,
       ...props,
     }),

@@ -147,7 +147,11 @@ describe('the category x city template states no figure it cannot source', () =>
 
     it('states pay only through the shared gated section', () => {
         const src = code();
-        expect(src).toMatch(/<PostedPay[\s\S]{0,200}variant=\{\{ kind: 'category', slug: config\.slug \}\}/);
+        // 2026-12-17: the owner took the bento band off the category by city page, and its Posted pay card
+        // with it. The page draws no PostedPay now; the pay it still states is the FAQ's pay answer, which
+        // the shared builder writes from the gated benchmark.
+        expect(src).not.toContain('<PostedPay');
+        expect(src).toContain('cityBenchmark: cityFacts.benchmark,');
         expect(src).not.toMatch(/prisma\.job\.aggregate/);
         // The board median is never called national; the BLS line is the cite.
         expect(src).not.toContain('national median');
@@ -354,7 +358,8 @@ describe('the category x city FAQ array is the FAQPage graph', () => {
         // passed as a prop and report one of two.
         expect(src.match(/\/job-alerts/g)).toHaveLength(1);
         expect(src.match(/config\.tips\.map\(/g)).toHaveLength(1);
-        expect(src.match(/config\.benefits\.map\(/g)).toHaveLength(1);
+        // 2026-12-17: the benefit cards were part of the bento band the owner took off the page.
+        expect(src).not.toContain('config.benefits.map(');
         expect(src.match(/config\.heroSubtitle/g)).toHaveLength(1);
     });
 });

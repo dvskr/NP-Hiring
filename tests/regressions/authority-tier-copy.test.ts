@@ -127,8 +127,9 @@ describe('2. practice paragraphs and FAQ answers take the rule from details only
             slug: 'remote', label: 'Remote', labelSentence: 'remote', city: 'Anytown', stateName,
             facts: emptyListingFacts(new Date()), cityBenchmark: null, env, qualifications: null,
         }).find((f) => /full practice authority\?$/.test(f.question));
-        expect(categoryCity?.answer, stateName)
-            .toBe(`${lead} See the practice section on this page for the compact status and board.`);
+        // 2026-12-17: the owner took the bento band off the category by city page, and its practice card with
+        // it, so the answer no longer points to a practice section. It is the classification alone.
+        expect(categoryCity?.answer, stateName).toBe(lead);
 
         const salary = buildSalaryStateFaqAdditions({ env, nlcVerifiedLabel: NLC_VERIFIED_LABEL, topEmployers: [] })
             .find((f) => /full practice authority\?$/.test(f.question));
