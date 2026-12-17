@@ -295,8 +295,10 @@ describe('search: one page per guide across the two boards', () => {
     });
 });
 
-describe('/guides: the shelf right after the hero', () => {
-    it.each(PHASES)('%s: the hero points to the shelf, and the shelf sits before this board\'s own bundles', (phase) => {
+// The shelf sat right after the hero until 2026-12-17; it now follows this
+// board's own bundles, and the hero's pointer still jumps to it.
+describe('/guides: the shelf below this board\'s own bundles', () => {
+    it.each(PHASES)('%s: the hero points to the shelf, and the shelf sits after this board\'s own bundles and before its single guides', (phase) => {
         setPhase(phase);
         const html = renderStore();
         const h1 = html.indexOf('id="guides-heading"');
@@ -310,19 +312,19 @@ describe('/guides: the shelf right after the hero', () => {
         // The pointer is in the hero, under the pills and above this board's library card.
         expect(jump).toBeGreaterThan(h1);
         expect(jump).toBeLessThan(ownLibrary);
-        // The shelf is the next band after the hero.
-        expect(shelf).toBeGreaterThan(ownLibrary);
-        expect(shelf).toBeLessThan(ownBundles);
-        expect(ownBundles).toBeLessThan(ownSingles);
+        // This board's own bundles are the next band after the hero; the shelf follows them.
+        expect(ownBundles).toBeGreaterThan(ownLibrary);
+        expect(shelf).toBeGreaterThan(ownBundles);
+        expect(shelf).toBeLessThan(ownSingles);
         expect(ownSingles).toBeLessThan(faq);
         expect(html.match(/id="psych-editions"/g)).toHaveLength(1);
-        expect(html.slice(shelf, ownBundles)).toContain(psychEditions.store.heading);
+        expect(html.slice(shelf, ownSingles)).toContain(psychEditions.store.heading);
     });
 
     it.each(PHASES)('%s: the shelf links every edition and the library to this store\'s pages, with the price of the phase', (phase) => {
         setPhase(phase);
         const html = renderStore();
-        const shelf = html.slice(html.indexOf('id="psych-editions"'), html.indexOf('id="bundles-heading"'));
+        const shelf = html.slice(html.indexOf('id="psych-editions"'), html.indexOf('id="singles-heading"'));
         for (const product of PSYCH_PRODUCTS) expect(shelf, product.slug).toContain(`href="/guides/${product.slug}"`);
         expect(hrefs(shelf).filter((href) => !href.startsWith('/guides/psych-'))).toEqual([]);
         const text = textOf(shelf);

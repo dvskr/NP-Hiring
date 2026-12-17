@@ -36,6 +36,7 @@ import {
     BUNDLES,
     BUNDLE_ORDER,
     GUIDES,
+    OWN_GUIDE_SLUGS,
     PSYCH_BUNDLE_ORDER,
     allProducts,
     formatPrice,
@@ -233,6 +234,57 @@ describe('/guides', () => {
         expect(listed.map((product) => product.edition)).not.toContain('psych');
         expect(list.itemListElement.map((item) => item.url)).toEqual(listed.map((product) => `${brand.baseUrl}/guides/${product.slug}`));
         expect(html.match(/data-sister-board/g)).toHaveLength(1);
+    });
+
+    /** The comparison table's markup, and one row of it by its row heading. */
+    const compareTable = (html: string): string => /<table class="stk-table"[\s\S]*?<\/table>/.exec(html)?.[0] ?? '';
+    const tableRow = (table: string, heading: string): string =>
+        (table.match(/<tr[\s\S]*?<\/tr>/g) ?? []).find((row) => row.includes(`<th scope="row">${heading}</th>`)) ?? '';
+
+    it('paid: the table marks the library as best value with its saving from the catalog, and each bundle\'s price says what it saves', () => {
+        setPhase('paid');
+        const table = compareTable(renderStore());
+        const library = BUNDLES['complete-library'];
+        const percent = Math.floor((savingsCents(library) / separatePriceCents(library)) * 100);
+        expect(percent).toBeGreaterThan(0);
+        // One chip, in the library's column heading, on the tinted column.
+        expect(table.match(/gd-best-chip/g)).toHaveLength(1);
+        expect(table).toContain(`<th scope="col" class="gd-cell-center gd-col-best">${library.title}<span class="stk-chip gd-best-chip">Best value: save ${percent}%</span></th>`);
+        // The tint runs down the one column: a cell per guide row, the price row and the action row.
+        expect(table.match(/<td class="gd-cell-center gd-col-best"/g)).toHaveLength(OWN_GUIDE_SLUGS.length + 2);
+        const prices = textOf(tableRow(table, 'Bundle price'));
+        for (const slug of BUNDLE_ORDER) {
+            expect(prices, slug).toContain(`${formatPrice(BUNDLES[slug].priceCents)} ${formatPrice(separatePriceCents(BUNDLES[slug]))} Save ${formatPrice(savingsCents(BUNDLES[slug]))}`);
+        }
+    });
+
+    it('paid: the table ends in a row with each bundle\'s Buy button, the library\'s the filled one', () => {
+        setPhase('paid');
+        const table = compareTable(renderStore());
+        const actions = tableRow(table, 'Get a bundle');
+        expect(actions).not.toBe('');
+        expect(table.indexOf('>Get a bundle<')).toBeGreaterThan(table.indexOf('>Bundle price<'));
+        expect(actions.match(/<button /g)).toHaveLength(BUNDLE_ORDER.length);
+        expect(textOf(actions)).toBe(`Get a bundle ${BUNDLE_ORDER.map((slug) => `Buy for ${formatPrice(BUNDLES[slug].priceCents)}`).join(' ')}`);
+        expect(actions.match(/class="gd-btn"/g)).toHaveLength(1);
+        expect(actions.match(/class="gd-btn gd-btn-light"/g)).toHaveLength(BUNDLE_ORDER.length - 1);
+        expect(actions).toMatch(/<td class="gd-cell-center gd-col-best"><div class="gd-action"><button type="button" class="gd-btn">/);
+        expect(actions).not.toContain('type="email"');
+    });
+
+    it('free: the table\'s last row links each bundle\'s page with the free label, with no Buy button, no form and no saving', () => {
+        setPhase('free');
+        const table = compareTable(renderStore());
+        const actions = tableRow(table, 'Get a bundle');
+        expect(actions).not.toContain('<button');
+        expect(actions).not.toContain('<form');
+        expect(actions).not.toContain('type="email"');
+        for (const slug of BUNDLE_ORDER) expect(actions, slug).toContain(`href="/guides/${slug}"`);
+        expect(textOf(actions)).toBe(`Get a bundle ${BUNDLE_ORDER.map(() => 'Get them free').join(' ')}`);
+        // Nothing is sold in this phase, so the chip names no saving and the price row adds none.
+        expect(table).toContain('<span class="stk-chip gd-best-chip">Best value</span>');
+        expect(textOf(table)).not.toMatch(/\bSave\b|save \d/);
+        expect(textOf(table)).not.toContain('Buy for');
     });
 
     it('states the phase in its metadata', async () => {

@@ -73,7 +73,7 @@ export interface PsychEditionsConfig {
         readonly ogGuide: string;
         readonly ogBundle: string;
     };
-    /** The shelf on /guides, right after the hero, and the hero's pointer to it. */
+    /** The shelf on /guides, below the board's own bundles, and the hero's pointer to it. */
     readonly store: {
         readonly eyebrow: string;
         readonly heading: string;

@@ -19,8 +19,12 @@ import {
     GUIDES,
     OWN_GUIDE_SLUGS,
     allProducts,
+    formatPrice,
+    savingsCents,
+    separatePriceCents,
     totalPages,
     type Bundle,
+    type BundleSlug,
     type ProductSlug,
 } from '@/lib/guides/catalog';
 import { guidePhase, guidePriceCopy, type GuidePriceCopy } from '@/lib/guides/phase';
@@ -30,10 +34,12 @@ import { guidesFaqs, guidesMetaSentence, guidesStorePills, type GuidesPill } fro
 
 /**
  * /guides: the guides store. The Complete Library leads, with a pointer under
- * the pills to the psych editions; their shelf follows right after the hero
- * (owner decision 2026-11-26: the sister board's six guides, sold here), then
- * this board's other bundles, its single guides, a comparison table and the
- * FAQ.
+ * the pills to the psych editions; then this board's other bundles, the psych
+ * editions' shelf (owner decision 2026-11-26: the sister board's six guides,
+ * sold here; below the general bundles since 2026-12-17, so a reader meets
+ * this board's own sets first and the hero's pointer still takes a psych
+ * edition's reader straight to theirs), its single guides, a comparison
+ * table that ends in a row of actions, and the FAQ.
  *
  * Every price block is guidePriceCopy(product, phase) and every action
  * follows the phase (lib/guides/phase.ts#guidePhase, read once per render):
@@ -178,11 +184,22 @@ function SingleGuides({ copies }: { readonly copies: PriceCopies }) {
 }
 
 /**
- * The screens the 600 pixel table does not fit: its 16 pixel gutters and the
- * frame each side leave it 36 less than the screen. A plain string with no
- * interpolation, as GUIDES_CSS is.
+ * The table's own rules. The best value column is tinted from its heading to
+ * its action, the chip under its heading says what it saves, and the last
+ * row's actions are drawn a size smaller than the cards', with labels that
+ * may wrap, so the row never widens the 600 pixel table.
+ *
+ * The phone rules are for the screens that table does not fit: its 16 pixel
+ * gutters and the frame each side leave it 36 less than the screen. A plain
+ * string with no interpolation, as GUIDES_CSS is.
  */
 const COMPARE_CSS = `
+  .gd-compare .stk-table td.gd-col-best { background: rgba(184,24,95,0.06); }
+  .gd-best-chip { display: block; width: fit-content; margin: 8px auto 0; background: #fff; color: var(--be-berry); }
+  .gd-compare-save { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--be-ink); }
+  .gd-compare .gd-compare-actions td { padding: 14px 10px 18px; vertical-align: top; }
+  .gd-compare .gd-btn { min-height: 44px; padding: 8px 14px; font-size: 14px; line-height: 1.2; }
+  .gd-compare .gd-btn svg { flex-shrink: 0; }
   .gd-compare-hint { display: none; }
   @media (max-width: 635px) {
     .gd-compare-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--be-berry); }
@@ -191,7 +208,7 @@ const COMPARE_CSS = `
   }
 `;
 
-function PriceCell({ copy }: { readonly copy: GuidePriceCopy }) {
+function PriceCell({ copy, saving = null }: { readonly copy: GuidePriceCopy; readonly saving?: string | null }) {
     return (
         <>
             {copy.price}
@@ -201,7 +218,37 @@ function PriceCell({ copy }: { readonly copy: GuidePriceCopy }) {
                     <span className="gd-price-was" aria-hidden="true">{copy.listPrice}</span>
                 </>
             )}
+            {saving && <span className="gd-compare-save">Save {saving}</span>}
         </>
+    );
+}
+
+/** The whole percent a bundle takes off its guides bought one at a time, rounded down so it never overstates. */
+function savingsPercent(bundle: Bundle): number {
+    const separate = separatePriceCents(bundle);
+    return separate > 0 ? Math.floor((savingsCents(bundle) / separate) * 100) : 0;
+}
+
+/** A bundle column's cell class: the best value column carries its tint. */
+function bundleCell(slug: BundleSlug): string {
+    return BUNDLES[slug].bestValue ? 'gd-cell-center gd-col-best' : 'gd-cell-center';
+}
+
+/**
+ * A bundle's action under its column. Checkout in the paid phase, the same
+ * button as its card's. While the guides are free the cell links the
+ * bundle's page, where its claim form is: a form per column does not fit the
+ * table, and no Buy button renders in a phase where checkout cannot work.
+ */
+function BundleCellAction({ bundle, copy }: { readonly bundle: Bundle; readonly copy: GuidePriceCopy }) {
+    const primary = Boolean(bundle.bestValue);
+    if (copy.phase === 'paid') {
+        return <GuideAction product={bundle} copy={copy} variant={primary ? 'primary' : 'secondary'} />;
+    }
+    return (
+        <Link href={`/guides/${bundle.slug}`} className={primary ? 'gd-btn' : 'gd-btn gd-btn-light'}>
+            {copy.cta}
+        </Link>
     );
 }
 
@@ -209,6 +256,11 @@ function PriceCell({ copy }: { readonly copy: GuidePriceCopy }) {
  * Five columns do not fit a phone, so there the table scrolls sideways: a
  * line above it says so, and the guide names stay in view while the bundle
  * columns scroll under them (COMPARE_CSS).
+ *
+ * The best value bundle's column is tinted and its heading carries a chip;
+ * in the paid phase the chip and the price row say what each bundle saves,
+ * both worked out from the catalog. The last row holds each bundle's action
+ * for the phase (2026-12-17), so a reader who has compared can act there.
  */
 function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
     return (
@@ -226,9 +278,19 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                     <tr>
                         <th scope="col">Guide</th>
                         <th scope="col" className="gd-cell-center">On its own</th>
-                        {BUNDLE_ORDER.map((slug) => (
-                            <th key={slug} scope="col" className="gd-cell-center">{BUNDLES[slug].title}</th>
-                        ))}
+                        {BUNDLE_ORDER.map((slug) => {
+                            const bundle = BUNDLES[slug];
+                            return (
+                                <th key={slug} scope="col" className={bundleCell(slug)}>
+                                    {bundle.title}
+                                    {bundle.bestValue && (
+                                        <span className="stk-chip gd-best-chip">
+                                            {copies[slug].phase === 'paid' ? `Best value: save ${savingsPercent(bundle)}%` : 'Best value'}
+                                        </span>
+                                    )}
+                                </th>
+                            );
+                        })}
                     </tr>
                 </thead>
                 <tbody>
@@ -239,7 +301,7 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                             </th>
                             <td className="gd-cell-center"><PriceCell copy={copies[slug]} /></td>
                             {BUNDLE_ORDER.map((bundle) => (
-                                <td key={bundle} className="gd-cell-center">
+                                <td key={bundle} className={bundleCell(bundle)}>
                                     {BUNDLES[bundle].guides.includes(slug) ? (
                                         <>
                                             <Check size={18} className="gd-table-mark" aria-hidden="true" />
@@ -260,8 +322,20 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                         <th scope="row">Bundle price</th>
                         <td className="gd-cell-center" />
                         {BUNDLE_ORDER.map((slug) => (
-                            <td key={slug} className="gd-cell-center" style={{ fontWeight: 700, color: 'var(--be-berry)' }}>
-                                <PriceCell copy={copies[slug]} />
+                            <td key={slug} className={bundleCell(slug)} style={{ fontWeight: 700, color: 'var(--be-berry)' }}>
+                                <PriceCell
+                                    copy={copies[slug]}
+                                    saving={copies[slug].phase === 'paid' ? formatPrice(savingsCents(BUNDLES[slug])) : null}
+                                />
+                            </td>
+                        ))}
+                    </tr>
+                    <tr className="gd-compare-actions">
+                        <th scope="row">Get a bundle</th>
+                        <td className="gd-cell-center" />
+                        {BUNDLE_ORDER.map((slug) => (
+                            <td key={slug} className={bundleCell(slug)}>
+                                <BundleCellAction bundle={BUNDLES[slug]} copy={copies[slug]} />
                             </td>
                         ))}
                     </tr>
@@ -308,8 +382,6 @@ export default function GuidesStorePage() {
                 </div>
             </StickerStage>
 
-            <PsychEditionsShelf copies={copies} />
-
             <StickerStage variant="peach" aria-labelledby="bundles-heading">
                 <StickerHead eyebrow="Bundles" title={<>Pick the <em>set</em> for where you are</>} id="bundles-heading" />
                 <div className="stk-grid stk-cols-2">
@@ -318,6 +390,9 @@ export default function GuidesStorePage() {
                     ))}
                 </div>
             </StickerStage>
+
+            {/* Below this board's own bundles (2026-12-17); the hero's pointer still jumps here. */}
+            <PsychEditionsShelf copies={copies} />
 
             <StickerStage variant="mint" aria-labelledby="singles-heading">
                 <StickerHead eyebrow="Single guides" title={<>Or pick <em>one</em> guide</>} id="singles-heading" />
