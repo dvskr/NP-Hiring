@@ -9,6 +9,9 @@ import "./globals.css";
 // Phone-only layout for the sections many page templates share (bento
 // tiles, explore tiles, comparison tables); after globals.css so it wins a tie.
 import "./phone-layout.css";
+// The other screen sizes (a short laptop, a tablet, a wide monitor), which
+// phone-layout.css may not hold.
+import "./screen-sizes.css";
 import Header from '@/components/Header';
 import DeaRuleBanner from '@/components/DeaRuleBanner';
 import { deaRuleBannerLive } from '@/lib/dea-rule-banner';

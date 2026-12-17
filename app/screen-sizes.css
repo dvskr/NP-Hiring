@@ -1,0 +1,75 @@
+/*
+ * Layout for the screen sizes other than a phone: a short laptop, a tablet
+ * and a wide monitor. (A phone, 760 pixels and narrower, is
+ * app/phone-layout.css, which may hold phone rules only.) Loaded by the root
+ * layout after phone-layout.css. Every rule here sits in a media query that
+ * no phone matches.
+ */
+
+/* ── A short laptop screen (1366x650, 1280x720, 1536x730) ──
+   The hero and band sizes every page shares (app/globals.css) follow the
+   screen's width only, so a wide but short screen got the tallest padding
+   and title, and the home page's picture ran past the first screen. From
+   1024 wide, on a screen 800 tall or less, they follow the height too. At
+   1024x768, and on every screen taller than 800, nothing changes. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  html:root {
+    --be-band-pad-y: clamp(48px, min(6.2vw, 8.6vh), 104px);
+    --be-hero-h1: clamp(38px, min(3.9vw, 7vh), 62px);
+  }
+  /* The hero's four by five picture stays whole on the first screen: its
+     height (five fourths of its width) is at most the screen less the
+     header and the hero's own padding, 200 pixels together. */
+  body :is(.hw-arch, .sgx-arch, .bl-arch) {
+    width: max(300px, min(var(--be-arch-w), 80vh - 160px));
+  }
+}
+
+/* ── A tablet (761 to 1023 wide): the "Keep exploring" tiles ──
+   The job type, metro and remote pages draw these tiles three to a row with
+   an inline style, and step down to two only at 768 and narrower, so on a
+   tablet each tile was about 250 pixels wide. They go two to a row up to
+   1023, a last tile with nothing beside it taking the whole row, as on a
+   phone. The !important outranks the inline style, and starting at body
+   outranks the one-class rule a page draws in its own style element. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ── A wide monitor (1920 and wider) ──
+   The reading widths stay as set (a band's words 1200 pixels, a hero 1500),
+   so a 2,560 pixel screen showed a laptop-sized column with empty sides.
+   These pages step up whole, words and pictures together, by the steps the
+   kit's rooms use (components/site-kit/site-kit.css: 1.08 from 1920 pixels,
+   1.14 from 2400), so a line still holds the same number of characters.
+   Only a page that draws one of these heroes steps up (the home page, the
+   job type, state and city pages, the salary guide, the blog index, the
+   guides store): none of them sizes or places a part from JavaScript. The
+   job search, the tools and the employer pages do, or step up on their own,
+   and are left as they are. The header and the footer keep their size. */
+@media (min-width: 1920px) {
+  #main-content:has(.bh-hero, .cath5, .sgx-hero, .bl-hero, .gx-hero) > * {
+    zoom: 1.08;
+  }
+}
+@media (min-width: 2400px) {
+  #main-content:has(.bh-hero, .cath5, .sgx-hero, .bl-hero, .gx-hero) > * {
+    zoom: 1.14;
+  }
+}
+
+/* ── A laptop and wider: the lines of an FAQ answer on the job pages ──
+   On the job type, state and city pages an answer is 14 pixel type in a card
+   as wide as its section (1200 or 1000 pixels), about 160 or 130 characters
+   to a line. It stops at 44 times its type size, about 90 characters; the
+   card and the question keep their width, and a narrower card is unchanged. */
+@media (min-width: 1024px) {
+  #main-content:has(.cath5) p.faq-answer {
+    max-width: 44em;
+  }
+}

@@ -593,7 +593,7 @@ export default function CategoryHero({
         .cath5-stats > div small {
           display: block;
           font-family: 'Inter', var(--font-inter), sans-serif;
-          font-size: 11px;
+          font-size: 12px;
           letter-spacing: .12em;
           text-transform: uppercase;
           color: var(--ink-soft);
@@ -636,6 +636,9 @@ export default function CategoryHero({
           .cath5-ctas { flex-direction: column; align-items: stretch; margin-top: 28px; }
           .cath5-ctas > a { justify-content: center; white-space: nowrap; }
           .cath5-stats { gap: 16px 24px; margin-top: 28px; }
+          /* A crumb link is one 12 pixel line: padding above and below makes
+             it a 36 pixel tap target and, on an inline link, moves nothing. */
+          .cath5-crumb-link { padding: 12px 0; }
         }
       `}</style>
     </section>
