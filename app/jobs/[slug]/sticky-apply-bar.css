@@ -1,0 +1,122 @@
+/*
+ * The job page's apply bar on phones and tablets (StickyApplyBar.tsx).
+ *
+ * Under 768px the site's tab bar (components/BottomNav.tsx) is fixed to the
+ * bottom edge as well, and the apply bar used to lie on top of it. Here the
+ * apply bar sits directly above the tab bar, the page's bottom padding clears
+ * both, and the bar is one row (Apply with Save beside it) so the two bars
+ * together take as little of a phone screen as they can.
+ *
+ * These are plain rules outside any cascade layer, so they win over the
+ * Tailwind utility classes on the same elements. !important appears only where
+ * a component sets the same property in an inline style.
+ */
+
+/* ── One row: Apply fills the width, Save sits beside it ── */
+.job-apply-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+}
+
+/* The sign-in step, a confirmation panel or the "already applied" note needs
+   the full width, so Save drops to its own row under it. */
+.job-apply-bar-row:has(> .flex-col > .w-full, > .flex-col > .rounded-xl) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The Apply button: 44px, the smallest height that is still a full tap target
+   (ApplyButton's inline minimum is 52px). */
+.job-detail-apply-bar .apply-btn.text-lg {
+  min-height: 44px !important;
+  padding: 8px 14px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.job-apply-bar-row > div[aria-hidden='true'] {
+  min-height: 44px !important;
+}
+
+/* "Already applied? Mark as applied" and "Applied on ..." under the button. */
+.job-apply-bar-row > .flex-col > button,
+.job-apply-bar-row > .flex-col > p {
+  margin-top: 4px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Save and Message Employer: 44px tall like the Apply button beside them. */
+.job-detail-apply-bar button[data-icon-btn],
+.job-apply-bar-row > .apply-bar-pair > button {
+  min-height: 44px;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+.job-detail-apply-bar button[data-icon-btn] {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+/* An employer's own job also has Message Employer. On a narrow phone the
+   Save and Message pair keeps its own row under Apply; from 480px all three
+   fit on one row. */
+@media (max-width: 479.98px) {
+  .job-apply-bar-row:has(> .apply-bar-pair) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 480px) {
+  .job-apply-bar-row > .apply-bar-pair {
+    display: flex !important;
+    gap: 8px;
+  }
+  .job-apply-bar-row > .apply-bar-pair > button {
+    width: auto !important;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 379.98px) {
+  .job-detail-apply-bar .apply-btn.text-lg {
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 15px;
+  }
+}
+
+/* ── Under 768px: on top of the tab bar, never over it ── */
+@media (max-width: 767.98px) {
+  /* The tab bar publishes its measured height as --bottom-nav-h; until then
+     its own estimate (BOTTOM_NAV_FALLBACK_HEIGHT) stands in. */
+  .job-detail-apply-bar {
+    bottom: var(--bottom-nav-h, calc(82px + env(safe-area-inset-bottom)));
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  /* The tab bar under it already carries the safe-area inset. */
+  .job-detail-apply-bar > .pb-safe {
+    padding-bottom: 0.5rem;
+  }
+
+  /* Body clearance (see sticky-apply-bar.ts). The footer pads itself by
+     --bottom-nav-h once the tab bar is measured, so the body adds the apply
+     bar's height, plus the tab bar estimate only until that measurement
+     exists (the last two terms cancel once it does). */
+  html body:has(.job-detail-apply-bar) {
+    padding-bottom: calc(
+      var(--job-apply-bar-h, 140px)
+      + var(--bottom-nav-h, calc(82px + env(safe-area-inset-bottom)))
+      - var(--bottom-nav-h, 0px)
+    );
+  }
+
+  /* The cookie banner ends where the apply bar begins. */
+  html body:has(.job-detail-apply-bar) .cookie-consent-banner {
+    bottom: calc(
+      var(--bottom-nav-h, calc(82px + env(safe-area-inset-bottom)))
+      + var(--job-apply-bar-h, 140px)
+    );
+  }
+}

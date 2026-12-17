@@ -277,6 +277,11 @@ test.describe('mobile 375x812', () => {
     const bars = await fixedBottomBars(page);
     const applyBar = bars.find((b) => /apply/i.test(b.desc));
     expect(applyBar, `a fixed bottom bar with the Apply CTA is present (bars: ${bars.map((b) => b.desc).join(' | ')})`).toBeTruthy();
+    // The apply bar rests on the tab bar: neither covers the other.
+    const tabBar = bars.find((b) => /^nav\b/.test(b.desc));
+    expect(tabBar, `the tab bar is a fixed bottom bar (bars: ${bars.map((b) => b.desc).join(' | ')})`).toBeTruthy();
+    expect(applyBar!.bottom, 'the apply bar ends where the tab bar begins').toBeLessThanOrEqual(tabBar!.top + 2);
+    expect(applyBar!.bottom, 'the apply bar rests on the tab bar').toBeGreaterThanOrEqual(tabBar!.top - 2);
     await expectTapTarget(visibleApplyButton(page), 'job detail: Apply CTA');
     await expectTapTarget(page.getByRole('button', { name: /save job|remove saved job/i }).filter({ visible: true }).first(), 'job detail: Save CTA');
   });

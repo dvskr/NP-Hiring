@@ -2,11 +2,13 @@
  * Bottom clearance for the job-detail mobile sticky apply bar.
  *
  * The bar is `position: fixed` at the bottom of the viewport below `lg`
- * (Apply CTA plus the Save / Message row, roughly 130px, plus the iOS safe
- * area). The site footer renders AFTER <main>, so padding inside <main> can
- * never lift the footer's last links out from under the bar. The clearance is
- * therefore applied to <body> while the bar is mounted: the page scrolls far
- * enough that the final footer control sits above the bar.
+ * (the Apply CTA with Save beside it, plus the iOS safe area). The site
+ * footer renders AFTER <main>, so padding inside <main> can never lift the
+ * footer's last links out from under the bar. The clearance is therefore
+ * applied to <body> while the bar is mounted: the page scrolls far enough
+ * that the final footer control sits above the bar. Under 768px the bar sits
+ * on top of the BottomNav, and sticky-apply-bar.css widens the clearance to
+ * cover both bars.
  *
  * Before hydration the `:has()` rule uses a conservative static estimate;
  * once the client measures the rendered bar it publishes the exact height

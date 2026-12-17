@@ -6,6 +6,7 @@ import { looksLikeHtml } from '@/lib/jd-blocks';
 import { sanitizeHtmlContent } from '@/lib/sanitize';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import StickyApplyBar from './StickyApplyBar';
+import './sticky-apply-bar.css';
 import { MapPin, Briefcase, Monitor, BadgeCheck, Laptop, Video, Plane, Building2, BedDouble, DollarSign, type LucideIcon } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import { Job, Company } from '@/lib/types';
@@ -1545,7 +1546,7 @@ export default async function JobPage({ params }: JobPageProps) {
       {/* Sticky Apply Button - Mobile Only */}
       <StickyApplyBar>
         <div className="px-4 py-2 pb-safe">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="job-apply-bar-row">
             <Suspense fallback={<ApplyButtonPlaceholder jobPath={canonicalJobPath} applyLink={job.applyLink} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />}>
               <ApplyButton jobId={job.id} applyLink={job.applyLink} jobTitle={job.title} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />
             </Suspense>

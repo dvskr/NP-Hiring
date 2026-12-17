@@ -9,6 +9,7 @@ import {
   STICKY_APPLY_BAR_HEIGHT_VAR,
   stickyApplyBarClearance,
 } from '@/app/jobs/[slug]/sticky-apply-bar';
+import { BOTTOM_NAV_FALLBACK_HEIGHT, BOTTOM_NAV_HEIGHT_VAR } from '@/components/BottomNav';
 
 const read = (rel: string): string => readFileSync(path.resolve(__dirname, '../..', rel), 'utf8');
 const PAGE = 'app/jobs/[slug]/page.tsx';
@@ -61,6 +62,51 @@ describe('P10 job detail #2: sticky apply bar reserves bottom clearance for the 
     expect(src).toContain('<StickyApplyBar>');
     expect(src).not.toMatch(/className="lg:hidden fixed bottom-0/);
     expect(read('app/jobs/[slug]/StickyApplyBar.tsx')).toContain('STICKY_APPLY_BAR_CLASS');
+  });
+});
+
+describe('Job detail: under 768px the apply bar sits on top of the tab bar, never over it', () => {
+  const css = read('app/jobs/[slug]/sticky-apply-bar.css').replace(/\r\n/g, '\n');
+  const phone = css.slice(css.indexOf('@media (max-width: 767.98px) {'));
+  const navHeight = `var(${BOTTOM_NAV_HEIGHT_VAR}, ${BOTTOM_NAV_FALLBACK_HEIGHT})`;
+  const barHeight = `var(${STICKY_APPLY_BAR_HEIGHT_VAR}, 140px)`;
+
+  it('the page loads the bar stylesheet and the bar keeps its e2e locator classes', () => {
+    expect(read(PAGE)).toMatch(/^import '\.\/sticky-apply-bar\.css';$/m);
+    expect(read('app/jobs/[slug]/StickyApplyBar.tsx')).toContain('lg:hidden fixed bottom-0 inset-x-0 z-[60] shadow-lg`}');
+  });
+
+  it('the bar is lifted by the tab bar height, measured or estimated', () => {
+    expect(css.indexOf('@media (max-width: 767.98px) {')).toBeGreaterThan(-1);
+    expect(phone).toContain(`.${STICKY_APPLY_BAR_CLASS} {\n    bottom: ${navHeight};`);
+  });
+
+  it('the body clearance and the cookie banner count both bars', () => {
+    // The footer pads itself by the tab bar height once it is measured, so the
+    // body adds the tab bar estimate only until then.
+    expect(phone).toContain(
+      `html body:has(.${STICKY_APPLY_BAR_CLASS}) {\n    padding-bottom: calc(\n      ${barHeight}\n      + ${navHeight}\n      - var(${BOTTOM_NAV_HEIGHT_VAR}, 0px)\n    );`,
+    );
+    expect(phone).toContain(
+      `html body:has(.${STICKY_APPLY_BAR_CLASS}) .cookie-consent-banner {\n    bottom: calc(\n      ${navHeight}\n      + ${barHeight}\n    );`,
+    );
+  });
+
+  it('the safe-area inset is added once below lg and not at all above the tab bar', () => {
+    expect(read('app/jobs/[slug]/StickyApplyBar.tsx')).not.toContain('safe-bottom');
+    expect(read(PAGE)).toContain('<div className="px-4 py-2 pb-safe">\n          <div className="job-apply-bar-row">');
+    expect(phone).toContain(`.${STICKY_APPLY_BAR_CLASS} > .pb-safe {\n    padding-bottom: 0.5rem;`);
+  });
+
+  it('the bar is one row, and its Apply and Save controls stay full 44px tap targets', () => {
+    expect(css).toContain('.job-apply-bar-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;');
+    expect(css).toMatch(/\.job-detail-apply-bar \.apply-btn\.text-lg \{\s*min-height: 44px !important;/);
+    expect(css).toMatch(/\.job-detail-apply-bar button\[data-icon-btn\],[^{]*\{\s*min-height: 44px;/);
+    // The selectors above lean on these class names in the button itself.
+    const apply = read('components/ApplyButton.tsx');
+    expect(apply).toMatch(/const CTA_CLASS = 'apply-btn [^']*\btext-lg\b/);
+    expect(apply).toContain('<div ref={rootRef} className="flex flex-col w-full">');
+    expect(read('components/SaveJobButton.tsx')).toContain('data-icon-btn');
   });
 });
 
