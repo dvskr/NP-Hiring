@@ -66,7 +66,7 @@ const TOOL_PROMPTS: readonly ToolPrompt[] = [
 function promoIn(code: string): string {
     const cards = code.match(/<GuidePromo\b[\s\S]*?\/>/g) ?? [];
     expect(cards).toHaveLength(1);
-    return cards[0];
+    return cards[0] ?? '';
 }
 
 describe('guide cards under four tools', () => {
