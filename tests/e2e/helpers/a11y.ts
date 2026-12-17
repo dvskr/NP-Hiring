@@ -259,19 +259,31 @@ export interface FixedBar {
   right: number;
 }
 
-/** Visible position:fixed elements anchored to the bottom edge of the viewport. */
+/**
+ * Visible position:fixed elements anchored to the bottom edge of the viewport,
+ * or resting directly on one that is (under 768px the job page's apply bar
+ * sits on top of the tab bar).
+ */
 export async function fixedBottomBars(page: Page): Promise<FixedBar[]> {
   return page.evaluate((describeSrc) => {
     const describe = new Function('el', `return (${describeSrc})(el)`) as (el: Element | null) => string;
-    const out: FixedBar[] = [];
+    const fixed: FixedBar[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
       const cs = getComputedStyle(el);
       if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (r.bottom < window.innerHeight - 2) continue; // not anchored to the bottom
       if (r.height > window.innerHeight * 0.6) continue; // full-screen overlays (menus) are not bars
-      out.push({ desc: describe(el), top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+      fixed.push({ desc: describe(el), top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+    }
+    const out = fixed.filter((bar) => bar.bottom >= window.innerHeight - 2); // anchored to the bottom
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const bar of fixed) {
+        if (out.includes(bar) || !out.some((base) => Math.abs(bar.bottom - base.top) <= 2)) continue;
+        out.push(bar); // rests on a bar already counted
+        grew = true;
+      }
     }
     return out;
   }, describeEl.toString());

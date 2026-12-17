@@ -6,6 +6,8 @@ import { looksLikeHtml } from '@/lib/jd-blocks';
 import { sanitizeHtmlContent } from '@/lib/sanitize';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import StickyApplyBar from './StickyApplyBar';
+import './sticky-apply-bar.css';
+import './job-detail-layout.css';
 import { MapPin, Briefcase, Monitor, BadgeCheck, Laptop, Video, Plane, Building2, BedDouble, DollarSign, type LucideIcon } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import { Job, Company } from '@/lib/types';
@@ -1045,12 +1047,12 @@ export default async function JobPage({ params }: JobPageProps) {
       />
       <JobViewTracker job={{ id: job.id, title: job.title, employer: job.employer, jobType: job.jobType || undefined, stateCode: job.stateCode || undefined, sourceProvider: job.sourceProvider || undefined, normalizedMinSalary: job.normalizedMinSalary }} />
       <div style={{ backgroundColor: 'var(--be-cream)', minHeight: '100vh', paddingTop: '1px', paddingBottom: '40px' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 lg:pb-8">
+      <div className="job-detail-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 lg:pb-8">
         {/* Breadcrumbs */}
         <Breadcrumbs items={breadcrumbItems} />
-        <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-8">
+        <div className="job-detail-grid lg:grid lg:grid-cols-[1fr_340px] lg:gap-8">
           {/* Main Content */}
-          <div className="min-w-0">
+          <div className="job-detail-main min-w-0">
             {/* Header Section.
                 Audit 18 C-1 (CWV): AnimatedContainer is 'use client', so
                 wrapping the LCP card in it gated paint behind hydration —
@@ -1193,6 +1195,7 @@ export default async function JobPage({ params }: JobPageProps) {
                       </Badge>
                     );
                   })()}
+                  <span className="job-detail-posted text-sm" style={{ color: 'var(--text-tertiary)' }}>{freshness}</span>
                 </div>
               </div>
             </div>
@@ -1345,9 +1348,8 @@ export default async function JobPage({ params }: JobPageProps) {
 
             <GuidePromo {...guidePick} style={{ marginTop: '24px' }} />
 
-            {/* Footer Info */}
-            <div className="text-sm px-1 mt-6" style={{ color: 'var(--text-tertiary)' }}>
-              <p>{freshness}</p>
+            {/* Footer Info. The posted date sits with the facts in the title card. */}
+            <div className="text-sm px-1 mt-6 empty:hidden" style={{ color: 'var(--text-tertiary)' }}>
               {contentChangedAt && (
                 <p className="mt-1">
                   Last updated: {new Date(contentChangedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
@@ -1368,12 +1370,12 @@ export default async function JobPage({ params }: JobPageProps) {
                 )
               )}
             </div>
-          </div>
 
-          {/* Sidebar - Desktop / Below content on mobile */}
-          <AnimatedContainer animation="slide-in-right" delay={300}>
-            <div className="mt-6 lg:mt-0" style={{ position: 'relative', zIndex: 1 }}>
-              <div className="hidden lg:block lg:sticky lg:top-24" style={{ backgroundColor: '#FFFFFF', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.6)', boxShadow: '8px 8px 20px rgba(0,0,0,0.08), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.02)', padding: '24px' }}>
+              {/* Action row - desktop only. It is the last child of the main
+                  column in the DOM; job-detail-layout.css draws it right under
+                  the title card and keeps Apply in view while reading. Phones
+                  and tablets use the StickyApplyBar at the end of the page. */}
+              <div className="job-detail-actions hidden lg:block" style={{ backgroundColor: '#FFFFFF', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.6)', boxShadow: '8px 8px 20px rgba(0,0,0,0.08), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.02)', padding: '24px' }}>
                 {/* Expiry Notice - Desktop */}
                 {!expiryStatus.isExpired && expiryStatus.text && (
                   <div className={`flex items-center gap-2 mb-4 pb-3 ${expiryStatus.isUrgent ? 'text-orange-500' : ''}`} style={{ borderBottom: '1px solid var(--border-color)', color: expiryStatus.isUrgent ? undefined : 'var(--text-tertiary)' }}>
@@ -1386,7 +1388,7 @@ export default async function JobPage({ params }: JobPageProps) {
                   </div>
                 )}
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+                <div className="job-detail-actions-bar">
                   {/* ApplyButton reads useSearchParams() (the ?apply=1 intent);
                       unwrapped, that read bails this ISR page out to client
                       rendering and the SSR HTML loses its H1 and JobPosting.
@@ -1410,7 +1412,7 @@ export default async function JobPage({ params }: JobPageProps) {
                 </div>
 
                 {/* Share Section - Desktop */}
-                <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.3)' }}>
+                <div className="job-detail-share pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.3)' }}>
                   <p className="text-xs font-semibold mb-3" style={{ color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Share this job</p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <ShareButtons
@@ -1421,7 +1423,11 @@ export default async function JobPage({ params }: JobPageProps) {
                   </div>
                 </div>
               </div>
+          </div>
 
+          {/* Sidebar - Desktop / Below content on mobile */}
+          <AnimatedContainer animation="slide-in-right" delay={300}>
+            <div className="job-detail-rail mt-6 lg:mt-0" style={{ position: 'relative', zIndex: 1 }}>
 
               {/* Mobile-only share section. Lives FIRST in the sidebar column
                   so the mobile reading order stays description → share →
@@ -1545,7 +1551,7 @@ export default async function JobPage({ params }: JobPageProps) {
       {/* Sticky Apply Button - Mobile Only */}
       <StickyApplyBar>
         <div className="px-4 py-2 pb-safe">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="job-apply-bar-row">
             <Suspense fallback={<ApplyButtonPlaceholder jobPath={canonicalJobPath} applyLink={job.applyLink} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />}>
               <ApplyButton jobId={job.id} applyLink={job.applyLink} jobTitle={job.title} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />
             </Suspense>
