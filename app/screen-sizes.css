@@ -24,3 +24,19 @@
     width: max(300px, min(var(--be-arch-w), 80vh - 160px));
   }
 }
+
+/* ── A tablet (761 to 1023 wide): the "Keep exploring" tiles ──
+   The job type, metro and remote pages draw these tiles three to a row with
+   an inline style, and step down to two only at 768 and narrower, so on a
+   tablet each tile was about 250 pixels wide. They go two to a row up to
+   1023, a last tile with nothing beside it taking the whole row, as on a
+   phone. The !important outranks the inline style, and starting at body
+   outranks the one-class rule a page draws in its own style element. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body :is(.cat-explore-grid, .remote-explore-grid, .metro-explore-grid) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+}
