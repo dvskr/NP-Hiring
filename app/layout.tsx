@@ -10,6 +10,8 @@ import "./globals.css";
 // tiles, explore tiles, comparison tables); after globals.css so it wins a tie.
 import "./phone-layout.css";
 import Header from '@/components/Header';
+import DeaRuleBanner from '@/components/DeaRuleBanner';
+import { deaRuleBannerLive } from '@/lib/dea-rule-banner';
 import SiteFooter from '@/components/SiteFooter';
 import dynamic from 'next/dynamic';
 // BottomNav was previously dynamic() with no SSR, which meant the 56px
@@ -318,6 +320,10 @@ export default function RootLayout({
               <AnalyticsConsentBoundary />
               <LayoutShell>
                 <Header />
+                {/* The DEA rule strip, on the public job seeker pages only and
+                    until the end date in lib/dea-rule-banner.ts. Reading the
+                    clock is not a Dynamic API, so the layout stays static. */}
+                {deaRuleBannerLive() && <DeaRuleBanner />}
               </LayoutShell>
               <MainContent>{children}</MainContent>
               <LayoutShell>
