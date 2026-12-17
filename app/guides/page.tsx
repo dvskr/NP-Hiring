@@ -10,6 +10,7 @@ import { GUIDES_EDITORIAL_CSS } from '@/components/guides/editorial-css';
 import GuideCover, { COVER_PALETTES, CoverStack } from '@/components/guides/GuideCover';
 import GuidePrice from '@/components/guides/GuidePrice';
 import GuideSchema from '@/components/guides/GuideSchema';
+import GuideTestimonials from '@/components/guides/GuideTestimonials';
 import PsychEditionsShelf, { PsychEditionsJump } from '@/components/guides/PsychEditionsShelf';
 import { GUIDES_CSS } from '@/components/guides/styles';
 import { stickerFill } from '@/lib/design/sticker-css';
@@ -407,6 +408,9 @@ export default function GuidesStorePage() {
                 <StickerHead eyebrow="Compare" title={<>What each bundle <em>includes</em></>} id="compare-heading" />
                 <ComparisonTable copies={copies} stipendNote={stipendNote} />
             </StickerStage>
+
+            {/* Buyers' own words (lib/guides/testimonials.ts). Renders nothing while that list is empty. */}
+            <GuideTestimonials />
 
             <StickerStage variant="blush" aria-labelledby="faq-heading" maxWidth={820}>
                 <StickerHead eyebrow="Questions" title={<>Common <em>questions</em></>} id="faq-heading" />
