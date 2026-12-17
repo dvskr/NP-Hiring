@@ -15,6 +15,8 @@
  * The REAL senders run (tests/setup.ts mocks lib/email-service; this file
  * unmocks it). Resend is mocked, so nothing is sent.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 
 vi.unmock('@/lib/email-service');
@@ -41,11 +43,24 @@ const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 /** An en or em dash, built from code points so this file holds none. */
 const LONG_DASH = new RegExp(`[${String.fromCodePoint(0x2013)}${String.fromCodePoint(0x2014)}]`);
 
-/** What a sender produced: the subject is null for a builder that returns HTML only. */
+/** What a sender produced: the subject is null for a builder that returns HTML only, the text part absent for one that sends none. */
 interface Produced {
     readonly subject: string | null;
     readonly html: string;
+    readonly text?: string | null;
 }
+
+/**
+ * A UTF-8 character read back as Windows-1252 and saved again: the middle dot
+ * comes out as "Â·", the copyright sign as "Â©", a long dash as "â€”", an
+ * accented letter as "Ã©". Built from code points so this file holds none.
+ */
+const DOUBLE_ENCODED = new RegExp(
+    '[\\u00C2\\u00C3][\\u0080-\\u00BF]'
+    + '|\\u00E2[\\u0080-\\u00BF\\u20AC\\u201A-\\u201E\\u2020-\\u2022\\u2026\\u2030\\u2039\\u203A\\u2018\\u2019\\u201C\\u201D\\u2013\\u2014\\u2122]',
+);
+/** A byte-order mark, which a mail client may show as a stray character. */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
 
 interface Case {
     readonly name: string;
@@ -73,8 +88,8 @@ async function viaResend(send: () => Promise<{ success: boolean }>): Promise<Pro
     const result = await send();
     expect(result).toEqual({ success: true });
     expect(resendSendMock).toHaveBeenCalledTimes(1);
-    const message = resendSendMock.mock.calls[0][0] as { subject: string; html: string };
-    return { subject: message.subject, html: message.html };
+    const message = resendSendMock.mock.calls[0][0] as { subject: string; html: string; text?: string };
+    return { subject: message.subject, html: message.html, text: message.text ?? null };
 }
 
 const htmlOnly = (html: string): Produced => ({ subject: null, html });
@@ -167,6 +182,38 @@ const CASES: readonly Case[] = [
             return (await import('@/lib/guides/email')).guidePurchaseEmailContent(
                 guidePurchase({ source: 'promo', productSlug: 'complete-library', guideSlugs: [...BUNDLES['complete-library'].guides] }),
             );
+        },
+    },
+];
+
+/**
+ * Senders checked for their characters only (the structure and subject rules
+ * above are not theirs to meet): the ones that carried double-encoded text on
+ * 2026-12-17, a message preview cut with an ellipsis among them.
+ */
+const LONG_MESSAGE = 'We reviewed your profile and would like to talk about the outpatient role at our clinic. '.repeat(4);
+const ENCODING_CASES: readonly Case[] = [
+    {
+        name: 'employer message notification, a long message cut short',
+        produce: () => viaResend(async () => (await emailService()).sendEmployerMessageNotification(SEEKER, 'Avery', 'Jordan Lee', 'Northfield Clinic', 'About the outpatient role', LONG_MESSAGE, TITLE)),
+    },
+    {
+        name: 'candidate inquiry notification, a long message cut short',
+        produce: () => viaResend(async () => (await emailService()).sendCandidateInquiryNotification(EMPLOYER, 'Jordan', 'Avery Quinn', 'About the outpatient role', LONG_MESSAGE, TITLE)),
+    },
+    {
+        name: 'guest application, with a set-password link',
+        produce: () => viaResend(async () => (await emailService()).sendGuestApplicationEmail({ candidateEmail: SEEKER, candidateName: 'Avery Quinn', jobTitle: TITLE, employerName: 'Northfield Clinic', setPasswordUrl: 'https://example.test/set-password' })),
+    },
+    {
+        name: 'guest application, auto-rejected and without a link',
+        produce: () => viaResend(async () => (await emailService()).sendGuestApplicationEmail({ candidateEmail: SEEKER, candidateName: 'Avery Quinn', jobTitle: TITLE, employerName: 'Northfield Clinic', setPasswordUrl: null, autoRejected: true })),
+    },
+    {
+        name: 'sign-in code',
+        produce: async () => {
+            const { SIGN_IN_CODE_SUBJECT, signInCodeMail } = await import('@/lib/auth/auth-code-mail');
+            return { subject: SIGN_IN_CODE_SUBJECT, html: signInCodeMail('482915') };
         },
     },
 ];
@@ -317,5 +364,58 @@ describe('no subject carries an emoji', () => {
         expect(found).toHaveLength(1);
         expect(found[0].line).toBe(2);
         expect(found[0].text).toMatch(PICTOGRAPH);
+    });
+});
+
+describe('no email carries a double-encoded character or a byte-order mark', () => {
+    // On 2026-12-17 lib/email-service.ts was saved with a byte-order mark and
+    // its non-ASCII characters read as Windows-1252: every plain-text part
+    // printed "Â©" and "Â·" in its footer, receipts showed "Â·" and message
+    // previews ended in "â€¦".
+    const parts = (produced: Produced): Array<readonly [string, string]> => [
+        ['subject', produced.subject ?? ''],
+        ['html', produced.html],
+        ['text', produced.text ?? ''],
+    ];
+
+    it.each([...CASES, ...ENCODING_CASES].map((c) => [c.name, c] as const))('%s', async (_name, c) => {
+        const produced = await c.produce();
+        for (const [part, value] of parts(produced)) {
+            expect(value.match(DOUBLE_ENCODED)?.[0] ?? null, `${part} of ${c.name}`).toBeNull();
+            expect(value.includes(BYTE_ORDER_MARK), `${part} of ${c.name}`).toBe(false);
+        }
+    });
+
+    it('the plain-text part spells the footer\'s copyright sign and middle dot as themselves', async () => {
+        const produced = await ENCODING_CASES[2].produce();
+        expect(produced.text).toEqual(expect.stringContaining(`${String.fromCodePoint(0xa9)} `));
+        expect(produced.text).toEqual(expect.stringContaining(String.fromCodePoint(0xb7)));
+        expect(produced.text).not.toMatch(/&copy;|&middot;/);
+    });
+
+    it('nor do the admin previews and test sends of every template', async () => {
+        const { v2Templates } = await import('@/app/api/email-preview/v2-templates');
+        for (const [key, entry] of Object.entries(v2Templates)) {
+            const html = entry.fn();
+            expect(html.match(DOUBLE_ENCODED)?.[0] ?? null, key).toBeNull();
+            expect(html.includes(BYTE_ORDER_MARK), key).toBe(false);
+        }
+    });
+
+    it('no source file that builds an email holds one either', () => {
+        const files = [
+            'lib/email-service.ts',
+            'lib/email-templates-v2.ts',
+            'lib/job-alerts-service.ts',
+            'lib/guides/email.ts',
+            'lib/auth/auth-code-mail.ts',
+            ...sourceFilesUnder(['lib/email', 'app/api/email-preview']),
+        ];
+        expect(files.length).toBeGreaterThan(8);
+        for (const rel of files) {
+            const raw = readFileSync(join(process.cwd(), rel));
+            expect(raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf, `${rel} starts with a byte-order mark`).toBe(false);
+            expect(raw.toString('utf8').match(DOUBLE_ENCODED)?.[0] ?? null, rel).toBeNull();
+        }
     });
 });

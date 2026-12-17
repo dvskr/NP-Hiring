@@ -1,4 +1,4 @@
-﻿import { Resend } from 'resend';
+import { Resend } from 'resend';
 import { slugify } from '@/lib/utils';
 import { brand } from '@/config/brand';
 import {
@@ -37,41 +37,41 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || brand.baseUrl).replace(/\/$/, '');
 const SITE_URL = BASE_URL; // alias for backward compatibility
 /**
- * Email art base â€” ALWAYS this app's own `public/images/email/`, prefixed with
+ * Email art base — ALWAYS this app's own `public/images/email/`, prefixed with
  * the absolute BASE_URL because mail clients cannot resolve root-relative
  * paths (P2 #24).
  *
- * Deliberately does NOT read EMAIL_ASSETS_URL â€” same reasoning as
+ * Deliberately does NOT read EMAIL_ASSETS_URL — same reasoning as
  * lib/email-templates-v2.ts. That var pointed at a Supabase `email-assets`
  * bucket that was never created (every object 400s), and because `.env` set
  * it, the fallback below never ran: the six step icons in the employer and
  * seeker welcome emails rendered as broken boxes in every real send even
  * after the header logo was fixed.
  *
- * Every file referenced by stepBlock()/heroBlock() below exists on disk â€”
+ * Every file referenced by stepBlock()/heroBlock() below exists on disk —
  * pinned by tests/regressions/p2-seo-ops-email-assets.test.ts.
  */
 const IMG = `${BASE_URL}/images/email`;
 
-/** Body text block â€” keeps the iconFile param for API compat but renders text only.
- *  The heading â†’ text â†’ CTA pattern is cleaner without a sandwiched image. */
+/** Body text block — keeps the iconFile param for API compat but renders text only.
+ *  The heading → text → CTA pattern is cleaner without a sandwiched image. */
 function simpleBlock(_iconFile: string, bodyHtml: string): string {
   return `<tr><td class="content-pad" style="padding:0 40px;">
   <p style="margin:0;font-family:${SERIF_V2};font-size:17px;color:${V2.textBody};line-height:1.7;text-align:center;">${bodyHtml}</p>
 </td></tr>`;
 }
 
-/** Step row â€” icon + title + description (matches v2 step pattern) */
+/** Step row — icon + title + description (matches v2 step pattern) */
 function stepBlock(iconFile: string, title: string, desc: string): string {
   return `<tr><td class="content-pad" style="padding:0 40px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td width="80" height="80" valign="middle" style="padding-right:16px;width:80px;min-width:80px;height:80px;overflow:hidden;" bgcolor="${V2.bgCardAlt}"><img src="${IMG}/${iconFile}" alt="${title}" width="80" height="80" style="width:80px;min-width:80px;height:80px;min-height:80px;max-height:80px;border-radius:12px;display:block;border:0;background-color:${V2.bgCardAlt};color:${V2.teal};font-family:${SANS_V2};font-size:11px;font-weight:700;text-align:center;line-height:80px;" /></td><td valign="middle"><p style="margin:0 0 4px;font-family:${SANS_V2};font-size:15px;font-weight:700;color:${V2.textHeading};">${title}</p><p style="margin:0;font-family:${SANS_V2};font-size:14px;color:${V2.textMuted};line-height:1.5;">${desc}</p></td></tr></table></td></tr>`;
 }
 
-/** Section heading â€” matches v2 sectionHead */
+/** Section heading — matches v2 sectionHead */
 function sectionHeadV2(text: string): string {
   return `<tr><td class="content-pad" style="padding:0 40px;"><p style="margin:0;font-family:${SERIF_V2};font-size:26px;font-weight:700;color:${V2.textHeading};text-align:center;">${text}</p></td></tr>`;
 }
 
-/** Stat card â€” matches v2 stat. `width` is the cell's share of the row (three cards by default). */
+/** Stat card — matches v2 stat. `width` is the cell's share of the row (three cards by default). */
 function statBlockV2(value: string, label: string, width: string = '33%'): string {
   return `<td width="${width}" style="padding:16px 12px;background:#ffffff;text-align:center;border-radius:12px;border:1px solid #E8ECE9;box-shadow:0 2px 6px rgba(0,0,0,0.04);"><div style="font-family:${SANS_V2};font-size:30px;font-weight:800;color:${V2.teal};letter-spacing:-0.5px;">${value}</div><div style="font-family:${SANS_V2};font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px;">${label}</div></td>`;
 }
@@ -125,7 +125,7 @@ function viewsNoteRowsV2(views: number): string {
 }
 const SALARY_GUIDE_URL = process.env.SALARY_GUIDE_URL || brand.assets.salaryGuidePdf;
 
-// â”€â”€ Sender addresses â€” separate transactional from marketing â”€â”€
+// ── Sender addresses — separate transactional from marketing ──
 // Fallbacks read config/brand.ts (the single source of truth) so an
 // unset env can never send as another board's domain; runtime values
 // come from env (validated in lib/env.ts).
@@ -134,7 +134,7 @@ const EMAIL_FROM_MARKETING = process.env.EMAIL_FROM_MARKETING || brand.email.mar
 const EMAIL_FROM = EMAIL_FROM_TRANSACTIONAL; // backward compat
 const EMAIL_REPLY_TO = process.env.EMAIL_REPLY_TO || brand.email.replyTo;
 
-// â”€â”€ Canonical pricing copy (2026-09-12 launch promo + 2027 ladder) â”€â”€
+// ── Canonical pricing copy (2026-09-12 launch promo + 2027 ladder) ──
 //
 // The promo and ladder sentences (PROMO_HEADLINE, PROMO_SUB, ladderLine,
 // LADDER_HEADLINE) are imported from lib/pricing-copy.ts, the SAME wording
@@ -145,8 +145,8 @@ const EMAIL_REPLY_TO = process.env.EMAIL_REPLY_TO || brand.email.replyTo;
 // 2026-12-30 promises the free launch period, one sent on 2027-01-02
 // states the ladder as today's price (no "From January 1, 2027" once that
 // date has passed). Nothing here claims audience size (subscribers,
-// visitors, applicants) â€” that rule is absolute across every email.
-const FEATURES_LINE = `Featured badge Â· Top placement Â· ${config.limits.candidateUnlocksPerPosting} candidate unlocks Â· ${config.limits.inmailsPerPosting} InMails Â· Applicant analytics`;
+// visitors, applicants) — that rule is absolute across every email.
+const FEATURES_LINE = `Featured badge · Top placement · ${config.limits.candidateUnlocksPerPosting} candidate unlocks · ${config.limits.inmailsPerPosting} InMails · Applicant analytics`;
 /** The renewal limit lib/expires-at.ts#renewalExpiresAt applies, in the /pricing wording. */
 const RENEWAL_CAP_LINE = `Renewals can extend a post to at most ${config.renewalCapDays} days after it was first posted.`;
 /**
@@ -171,7 +171,7 @@ function pricingCopyForNow(now: Date = new Date()): { label: string; headline: s
 }
 
 /**
- * How a post was placed â€” drives the confirmation email's wording. 'pack'
+ * How a post was placed — drives the confirmation email's wording. 'pack'
  * (a 5-post pack credit) names the pack and the credits the post left, with
  * no invoice block: the pack itself was invoiced when it was bought.
  */
@@ -200,7 +200,7 @@ function packConfirmationSentence(pack: PackPostCredits | undefined): string {
     : `Posted with your ${name}. ${left}.`;
 }
 
-// Canonical EmailType union â€” every value the platform sends should be in this list.
+// Canonical EmailType union — every value the platform sends should be in this list.
 // Drives MARKETING_EMAIL_TYPES below and is the type for `sendAndLog`'s emailType param,
 // so a typo or new type added without thinking gets caught at compile time.
 export type EmailType =
@@ -235,7 +235,7 @@ export type EmailType =
   // so transactional and never suppressible.
   | 'guide_purchase';
 
-// Marketing email types â€” these use the marketing sender address
+// Marketing email types — these use the marketing sender address
 const MARKETING_EMAIL_TYPES = new Set<EmailType>([
   'welcome_alert', 'job_alert', 'salary_guide', 'broadcast',
   'performance_report',
@@ -257,7 +257,7 @@ function heldByOutboundPause(emailType: EmailType): boolean {
     && isOutboundPaused();
 }
 
-// â”€â”€ HTML sanitization â€” prevents XSS in user-supplied content â”€â”€
+// ── HTML sanitization — prevents XSS in user-supplied content ──
 export function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')
@@ -267,7 +267,7 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-// â”€â”€ Strip HTML to plain text for multipart emails â”€â”€
+// ── Strip HTML to plain text for multipart emails ──
 function htmlToPlainText(html: string): string {
   return html
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
@@ -283,25 +283,25 @@ function htmlToPlainText(html: string): string {
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
-    .replace(/&middot;/gi, 'Â·')
-    .replace(/&copy;/gi, 'Â©')
-    .replace(/&mdash;/gi, 'â€”')
+    .replace(/&middot;/gi, '·')
+    .replace(/&copy;/gi, '©')
+    .replace(/&mdash;/gi, '—')
     .replace(/&zwnj;/gi, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
-// â”€â”€ Email send wrapper â€” logs every email to EmailSend table â”€â”€
+// ── Email send wrapper — logs every email to EmailSend table ──
 //
 // Every send across the platform should go through this wrapper so we get:
-//   â€¢ NOTE: this wrapper does NOT check suppression. Callers that send marketing/
+//   • NOTE: this wrapper does NOT check suppression. Callers that send marketing/
 //     bulk mail MUST gate with isEmailSuppressed(to) themselves before calling it
 //     (job-alerts and candidate-alerts already do). Transactional mail is exempt.
-//   â€¢ Sender-domain selection (transactional vs marketing, based on emailType)
-//   â€¢ List-Unsubscribe header injection (Gmail/Yahoo bulk-sender rule)
-//   â€¢ EmailSend row in the DB for analytics + webhook status updates
-//   â€¢ Plain-text fallback computed from HTML
-//   â€¢ The emergency brake (OUTBOUND_MESSAGING_PAUSED) for automated
+//   • Sender-domain selection (transactional vs marketing, based on emailType)
+//   • List-Unsubscribe header injection (Gmail/Yahoo bulk-sender rule)
+//   • EmailSend row in the DB for analytics + webhook status updates
+//   • Plain-text fallback computed from HTML
+//   • The emergency brake (OUTBOUND_MESSAGING_PAUSED) for automated
 //     marketing mail, checked before anything is built or handed over
 export async function sendAndLog(
   params: { from: string; to: string; subject: string; html: string },
@@ -333,7 +333,7 @@ export async function sendAndLog(
   // Add List-Unsubscribe headers for compliance (required by Gmail/Yahoo).
   // E1: the machine-POST URL points at the real /api/one-click-unsubscribe
   // endpoint (not the client-only page that 405s), with the human page as a
-  // second fallback. No token in the URL â†’ plain unsubscribe link, no false
+  // second fallback. No token in the URL → plain unsubscribe link, no false
   // one-click claim.
   const unsubHeaders = buildListUnsubscribeHeaders(unsubscribeUrl, BASE_URL);
   if (unsubHeaders) {
@@ -342,7 +342,7 @@ export async function sendAndLog(
 
   const result = await resend.emails.send(sendParams);
 
-  // The Resend SDK does NOT throw on API-level failures â€” it resolves with
+  // The Resend SDK does NOT throw on API-level failures — it resolves with
   // { data: null, error }. Treating that as success is how failed sends
   // (including GDPR purge warnings that then stamp idempotency markers) get
   // silently lost. Log the failure as status='failed' and throw so every
@@ -379,7 +379,7 @@ export async function sendAndLog(
     });
   }
 
-  // Non-blocking log â€” don't let logging failure break email sending
+  // Non-blocking log — don't let logging failure break email sending
   try {
     await prisma.emailSend.create({
       data: {
@@ -396,7 +396,7 @@ export async function sendAndLog(
   return result;
 }
 
-// â”€â”€ Suppression check â€” returns true if email should NOT be sent â”€â”€
+// ── Suppression check — returns true if email should NOT be sent ──
 export async function isEmailSuppressed(email: string): Promise<boolean> {
   const [emailLead, userProfile] = await Promise.all([
     prisma.emailLead.findUnique({ where: { email }, select: { isSuppressed: true } }),
@@ -410,10 +410,10 @@ interface EmailResult {
   error?: string;
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// V1 DESIGN SYSTEM REMOVED â€” All emails now use V2 "Warm Diorama"
+// ═══════════════════════════════════════════════════════════════════════════════
+// V1 DESIGN SYSTEM REMOVED — All emails now use V2 "Warm Diorama"
 // See: lib/email-templates-v2.ts for the active design system
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 // Get or create an unsubscribe token for any email address
 export async function getOrCreateUnsubToken(email: string): Promise<string> {
@@ -433,9 +433,9 @@ export async function getOrCreateUnsubToken(email: string): Promise<string> {
 
 
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 1. WELCOME EMAIL (Job Alert Subscription)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 /**
  * The "alerts are live" email for a new job alert. It takes the address
@@ -485,9 +485,9 @@ export async function sendWelcomeEmail(email: string): Promise<EmailResult> {
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 2. SIGNUP WELCOME (Account Creation)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export async function sendSignupWelcomeEmail(
   email: string,
@@ -591,9 +591,9 @@ export async function sendSignupWelcomeEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 3. JOB CONFIRMATION EMAIL (Employer)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export interface InvoiceLinks {
   invoicePdfUrl?: string | null;
@@ -605,15 +605,15 @@ export interface InvoiceLinks {
  * Job-live confirmation for every posting path.
  *
  * `mode` (2026-09-12 pricing change) selects the one sentence that differs:
- *   'promo' â†’ free during our launch period through config.promoEndsLabel
- *   'pack'  â†’ posted with the 5-post pack, the credits it left (`pack`, slot
+ *   'promo' → free during our launch period through config.promoEndsLabel
+ *   'pack'  → posted with the 5-post pack, the credits it left (`pack`, slot
  *             9) and the date to use them by, then today's wording
- *   'paid' / undefined â†’ today's wording, with `durationDays`
+ *   'paid' / undefined → today's wording, with `durationDays`
  *
  * Positional compatibility: slot 7 has always been `invoice` (the paid
  * webhook passes InvoiceLinks there), so `mode` is the true trailing slot 8.
  * A caller following the design doc's short form and passing the mode
- * string in slot 7 is accepted too â€” a string there can only be a mode.
+ * string in slot 7 is accepted too — a string there can only be a mode.
  */
 export async function sendConfirmationEmail(
   employerEmail: string,
@@ -634,7 +634,7 @@ export async function sendConfirmationEmail(
     invoiceOrMode && typeof invoiceOrMode === 'object' ? invoiceOrMode : undefined;
   try {
     const jobSlug = slugify(jobTitle, jobId);
-    // The token dashboard (/employer/dashboard/[token]) is deprecated â€” it
+    // The token dashboard (/employer/dashboard/[token]) is deprecated — it
     // unconditionally redirects to the employer login, so token deep links
     // just add a redirect hop. Link the real dashboard instead; logged-out
     // employers get bounced through /login?next=/employer/dashboard and land
@@ -642,9 +642,9 @@ export async function sendConfirmationEmail(
     // caller compatibility; no longer used in links.)
     const dashboardUrl = `${BASE_URL}/employer/dashboard`;
 
-    const featuresLine = `${durationDays}-day listing Â· Featured badge Â· ${config.limits.candidateUnlocksPerPosting} candidate unlocks Â· ${config.limits.inmailsPerPosting} InMails Â· Full analytics`;
+    const featuresLine = `${durationDays}-day listing · Featured badge · ${config.limits.candidateUnlocksPerPosting} candidate unlocks · ${config.limits.inmailsPerPosting} InMails · Full analytics`;
 
-    // No audience-size claims ("thousands of NPs") anywhere â€” the lede
+    // No audience-size claims ("thousands of NPs") anywhere — the lede
     // states visibility, the mode sentence states the commercial terms.
     const visibilityLede = `Your posting is now visible to ${brand.niche.short}s actively searching for their next role.`;
     const modeSentence =
@@ -714,17 +714,17 @@ export async function sendConfirmationEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// 4. JOB ALERT EMAIL â€” moved to lib/job-alerts-service.ts
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// 4. JOB ALERT EMAIL — moved to lib/job-alerts-service.ts
+// ═══════════════════════════════════════════════════════════════════════════════
 // The previous `sendJobAlertEmail` here was an orphan (no callers). The actual
 // production sender is `sendJobAlerts()` in lib/job-alerts-service.ts which is
-// invoked by /api/cron/send-alerts. Removed 2026-04-30 â€” see audit issue 10.
+// invoked by /api/cron/send-alerts. Removed 2026-04-30 — see audit issue 10.
 
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 5. RENEWAL CONFIRMATION EMAIL
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 /**
  * What the renewal confirmation's receipt card prints: the amount charged and
@@ -753,12 +753,12 @@ export async function sendRenewalConfirmationEmail(
       month: 'long',
       day: 'numeric'
     });
-    // Deprecated token dashboard just redirects to login â€” link the real
+    // Deprecated token dashboard just redirects to login — link the real
     // dashboard (dashboardToken param retained for caller compatibility).
     const dashboardUrl = `${BASE_URL}/employer/dashboard`;
 
     const invoiceLine = receipt.invoicePdfUrl || receipt.hostedInvoiceUrl
-      ? `${receipt.invoiceNumber ? `Invoice #${receipt.invoiceNumber} Â· ` : ''}${receipt.invoicePdfUrl ? `<a href="${receipt.invoicePdfUrl}" style="color:${V2.teal};text-decoration:underline;">Download PDF</a>` : ''}${receipt.invoicePdfUrl && receipt.hostedInvoiceUrl ? ' Â· ' : ''}${receipt.hostedInvoiceUrl ? `<a href="${receipt.hostedInvoiceUrl}" style="color:${V2.teal};text-decoration:underline;">View online</a>` : ''}`
+      ? `${receipt.invoiceNumber ? `Invoice #${receipt.invoiceNumber} · ` : ''}${receipt.invoicePdfUrl ? `<a href="${receipt.invoicePdfUrl}" style="color:${V2.teal};text-decoration:underline;">Download PDF</a>` : ''}${receipt.invoicePdfUrl && receipt.hostedInvoiceUrl ? ' · ' : ''}${receipt.hostedInvoiceUrl ? `<a href="${receipt.hostedInvoiceUrl}" style="color:${V2.teal};text-decoration:underline;">View online</a>` : ''}`
       : 'A formal invoice is available from your dashboard.';
     const charged = `$${(receipt.amountCents / 100).toFixed(2)}`;
 
@@ -770,7 +770,7 @@ export async function sendRenewalConfirmationEmail(
       <tr><td class="content-pad" style="padding:0 40px;">
         <div style="background:#FDF2F8;border:1px solid rgba(190,24,93,0.15);border-radius:12px;padding:16px 20px;">
           <p style="margin:0 0 6px;font-family:${SANS_V2};font-size:13px;font-weight:700;color:${V2.teal};text-transform:uppercase;letter-spacing:0.05em;">Receipt</p>
-          <p style="margin:0;font-family:${SANS_V2};font-size:14px;color:${V2.textPrimary};line-height:1.6;">Renewal: ${charged} Â· ${invoiceLine}</p>
+          <p style="margin:0;font-family:${SANS_V2};font-size:14px;color:${V2.textPrimary};line-height:1.6;">Renewal: ${charged} · ${invoiceLine}</p>
           <p style="margin:8px 0 0;font-family:${SANS_V2};font-size:12px;color:${V2.textMuted};line-height:1.5;">A renewal adds days only. This posting keeps its applicants, stats, and remaining unlocks and InMails, but gets no new ones.</p>
         </div>
       </td></tr>
@@ -802,9 +802,9 @@ export async function sendRenewalConfirmationEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 6. EXPIRY WARNING EMAIL
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 interface ExpiryWarningContext {
   /**
@@ -954,12 +954,12 @@ function noOfferExpiryCopy(c: ExpiryCopyContext): ExpiryWarningCopy {
 /**
  * The words of an expiry warning, decided from what the employer can
  * actually do next:
- *   renew        â€” a renewal can be bought; a saving is named only when it is
+ *   renew        — a renewal can be bought; a saving is named only when it is
  *                  true for this reader (lib/pricing#resolveRenewalOffer)
- *   promo_repost â€” no renewal on sale, launch promo running: post it again free
- *   paid_repost  â€” no renewal on sale, promo over, a new post can be bought:
+ *   promo_repost — no renewal on sale, launch promo running: post it again free
+ *   paid_repost  — no renewal on sale, promo over, a new post can be bought:
  *                  post it again at the ladder price
- *   none         â€” promo over and nothing confirmed on sale (paid posting
+ *   none         — promo over and nothing confirmed on sale (paid posting
  *                  off): no offer at all
  * The promo is judged at options.now, so the free wording stops on
  * config.promoEndsAt with no deploy.
@@ -1054,9 +1054,9 @@ export async function sendExpiryWarningEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 6b. REFUND CONFIRMATION EMAIL (audit #28)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export async function sendRefundConfirmationEmail(
   email: string,
@@ -1114,9 +1114,9 @@ export async function sendRefundConfirmationEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 6b2. 5-POST PACK PURCHASED (Stripe webhook)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export interface PostPackPurchasedEmailOptions {
   /** Credits the pack carries (config.packPosts when it was sold). */
@@ -1150,7 +1150,7 @@ export async function sendPostPackPurchasedEmail(to: string, opts: PostPackPurch
       ${spacerV2(12)}
       ${infoCardV2(`
           ${sectionLabelV2('Receipt and invoice', V2.teal)}
-          <p style="margin:0;font-family:${SANS_V2};font-size:14px;color:${V2.textPrimary};line-height:1.6;">${opts.invoiceNumber ? `Invoice #${escapeHtml(opts.invoiceNumber)} Â· ` : ''}<a href="${escapeHtml(invoiceUrl)}" style="color:${V2.teal};text-decoration:underline;">View your invoice</a></p>`)}`
+          <p style="margin:0;font-family:${SANS_V2};font-size:14px;color:${V2.textPrimary};line-height:1.6;">${opts.invoiceNumber ? `Invoice #${escapeHtml(opts.invoiceNumber)} · ` : ''}<a href="${escapeHtml(invoiceUrl)}" style="color:${V2.teal};text-decoration:underline;">View your invoice</a></p>`)}`
       : '';
     const unsubToken = await getOrCreateUnsubToken(to);
     const html = emailShellV2(`
@@ -1193,27 +1193,27 @@ export async function sendPostPackPurchasedEmail(to: string, opts: PostPackPurch
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// 6c. RETIRED-PLAN EMAILS â€” removed
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// 6c. RETIRED-PLAN EMAILS — removed
+// ═══════════════════════════════════════════════════════════════════════════════
 // The four billing notices of the retired monthly subscription (activated,
 // paused, payment failed, payment received but not linked) and their
 // EmailTypes were deleted with its code on 2026-10-27 (phase 4 of the 2027
 // re-price). Historical EmailSend rows keep their emailType strings; nothing
 // sends them any more.
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// 7. DRAFT SAVED EMAIL â€” removed
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// 7. DRAFT SAVED EMAIL — removed
+// ═══════════════════════════════════════════════════════════════════════════════
 // `sendDraftSavedEmail` was a dead export: its only caller was retired in the
 // 2026-05-14 draft-flow cutover and no production code imported it since.
 // Removed 2026-07-18 (audit backlog B21). The 'draft_saved' EmailType was
-// retired from the union at the same time â€” historical EmailSend rows keep
+// retired from the union at the same time — historical EmailSend rows keep
 // the string value; nothing sends it anymore.
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 8. CONTACT FORM CONFIRMATION (User-facing)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export function buildContactConfirmationHtml(name: string, subject: string): string {
   return emailShellV2(`
@@ -1250,9 +1250,9 @@ export function buildContactConfirmationHtml(name: string, subject: string): str
   );
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 9. CONTACT FORM NOTIFICATION (Internal / Support Team)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export function buildContactNotificationHtml(name: string, email: string, subject: string, message: string): string {
   const safeName = escapeHtml(name);
@@ -1270,7 +1270,7 @@ export function buildContactNotificationHtml(name: string, email: string, subjec
     <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
       <table role="presentation" cellspacing="0" cellpadding="0"><tr>
         <td style="padding-right:10px;">
-          <span style="display:inline-block;padding:6px 14px;border-radius:20px;background:#FEF3C7;border:1px solid #FDE68A;font-family:${SANS_V2};font-size:11px;font-weight:700;color:#92400E;">â— New Lead</span>
+          <span style="display:inline-block;padding:6px 14px;border-radius:20px;background:#FEF3C7;border:1px solid #FDE68A;font-family:${SANS_V2};font-size:11px;font-weight:700;color:#92400E;">● New Lead</span>
         </td>
         <td>
           <span style="font-family:${SANS_V2};font-size:12px;color:#9CA3AF;">${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -1304,20 +1304,20 @@ export function buildContactNotificationHtml(name: string, email: string, subjec
   );
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 10. SALARY GUIDE DELIVERY EMAIL
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 /**
  * Delivery email for the salary-guide lead magnet.
  *
  * The body must describe the PDF that is actually attached behind
- * `pdfUrl` â€” the artifact generated by scripts/generate-salary-pdf.ts.
+ * `pdfUrl` — the artifact generated by scripts/generate-salary-pdf.ts.
  * That guide deliberately prints NO state-by-state wage table and no
  * remote-vs-in-person differential (the disclosed-salary pool mixes
  * annualized locum hourly rates and physician postings with W-2
  * salaries, so freezing it into a permanent document would overstate
- * typical pay â€” see the note above fetchLiveInventory in the generator).
+ * typical pay — see the note above fetchLiveInventory in the generator).
  * The copy below mirrors the PDF's own cover lede.
  *
  * Overpromising here is exactly the P0 #6 failure mode in reverse: the
@@ -1344,9 +1344,9 @@ export function buildSalaryGuideHtml(pdfUrl: string, unsubscribeToken: string): 
 }
 
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // 11. EMPLOYER MESSAGE NOTIFICATION
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export async function sendEmployerMessageNotification(
   recipientEmail: string,
@@ -1363,7 +1363,7 @@ export async function sendEmployerMessageNotification(
     // fromLine is the escaped form for the HTML.
     const fromText = senderCompany ? `${senderName} from ${senderCompany}` : senderName;
     const fromLine = escapeHtml(fromText);
-    const preview = messageBody.length > 200 ? escapeHtml(messageBody.substring(0, 200)) + 'â€¦' : escapeHtml(messageBody);
+    const preview = messageBody.length > 200 ? escapeHtml(messageBody.substring(0, 200)) + '…' : escapeHtml(messageBody);
 
     const initial = escapeHtml(senderName.charAt(0).toUpperCase());
 
@@ -1428,9 +1428,9 @@ export async function sendEmployerMessageNotification(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// CANDIDATE INQUIRY NOTIFICATION (candidate â†’ employer)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// CANDIDATE INQUIRY NOTIFICATION (candidate → employer)
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export async function sendCandidateInquiryNotification(
   recipientEmail: string,
@@ -1442,7 +1442,7 @@ export async function sendCandidateInquiryNotification(
 ): Promise<EmailResult> {
   try {
     const greeting = recipientFirstName ? `Hi ${escapeHtml(recipientFirstName)},` : 'Hi there,';
-    const preview = messageBody.length > 200 ? escapeHtml(messageBody.substring(0, 200)) + 'â€¦' : escapeHtml(messageBody);
+    const preview = messageBody.length > 200 ? escapeHtml(messageBody.substring(0, 200)) + '…' : escapeHtml(messageBody);
 
     const initial = escapeHtml(candidateName.charAt(0).toUpperCase());
 
@@ -1507,9 +1507,9 @@ export async function sendCandidateInquiryNotification(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // NEW CANDIDATE ALERT (DIGEST)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 interface CandidateDigest {
   name: string;
@@ -1542,7 +1542,7 @@ export async function sendNewCandidateAlertEmail(
     // built (name/headline/specialties/states/experience) and sent a generic
     // "a new candidate joined" body. Render a card per candidate so the
     // employer can judge relevance from the inbox. All fields are
-    // user-supplied profile content â†’ escape everything.
+    // user-supplied profile content → escape everything.
     const count = candidates.length;
     const candidateCardsHtml = candidates.slice(0, 10).map((c) => {
       const metaParts = [
@@ -1604,9 +1604,9 @@ export async function sendNewCandidateAlertEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // ADMIN BROADCAST EMAIL
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export function buildBroadcastHtml(body: string, preheaderText: string = '', unsubscribeToken?: string): string {
   return emailShellV2(`
@@ -1644,9 +1644,9 @@ export async function sendBroadcastEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// NEW APPLICATION NOTIFICATION (Employer â€” Platform Apply)
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// NEW APPLICATION NOTIFICATION (Employer — Platform Apply)
+// ═══════════════════════════════════════════════════════════════════════════════
 
 interface NewApplicationEmailParams {
   applicationId?: string;
@@ -1709,9 +1709,9 @@ export async function sendNewApplicationEmail(params: NewApplicationEmailParams)
 }
 
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// APPLICATION CONFIRMATION â€” sent to the CANDIDATE after they apply
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// APPLICATION CONFIRMATION — sent to the CANDIDATE after they apply
+// ═══════════════════════════════════════════════════════════════════════════════
 
 interface ApplicationConfirmationEmailParams {
   candidateEmail: string;
@@ -1767,9 +1767,9 @@ export async function sendApplicationConfirmationEmail(params: ApplicationConfir
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-// STATUS UPDATE â€” sent to the CANDIDATE when their application status changes
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
+// STATUS UPDATE — sent to the CANDIDATE when their application status changes
+// ═══════════════════════════════════════════════════════════════════════════════
 
 const STATUS_LABELS: Record<string, { label: string; message: string }> = {
   screening: { label: 'Under Review', message: 'Your application is being reviewed.' },
@@ -1837,9 +1837,9 @@ export async function sendStatusUpdateEmail(params: StatusUpdateEmailParams): Pr
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // I8. EMPLOYER PERFORMANCE REPORT EMAIL
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 
 interface JobPerformance {
   title: string;
@@ -1867,7 +1867,7 @@ export async function sendPerformanceReportEmail(
     const subjectFigures = [...viewsPart, showApps ? formatCount(totalApps, 'application') : formatCount(totalClicks, 'apply click')].join(', ');
     const unsubToken = await getOrCreateUnsubToken(email);
     // Convert adverb form to noun for "this {period}" prose. "Monthly"
-    // â†’ "month" reads natural ("performed this month"), avoids the
+    // → "month" reads natural ("performed this month"), avoids the
     // awkward "performed this monthly" the previous template produced.
     const periodNoun: string =
       ({ Monthly: 'month', Weekly: 'week', Daily: 'day', Quarterly: 'quarter' } as Record<string, string>)[periodLabel]
@@ -1908,9 +1908,9 @@ export async function sendPerformanceReportEmail(
   }
 }
 
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // I5. SAVED JOB REMINDER EMAIL: removed
-// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ═══════════════════════════════════════════════════════════════════════════════
 // The twice-weekly reminder about saved jobs was deleted with its cron on
 // 2026-12-10: it reached few people, and the same reminder on another site
 // led to no applications. Saved jobs stay. Historical EmailSend rows keep the
@@ -1920,7 +1920,7 @@ export async function sendPerformanceReportEmail(
 /**
  * GDPR "your dormant account will be deleted" warning. Sent by the
  * purge-inactive-users cron. The cron only advances an account toward
- * soft-deletion AFTER this email is successfully delivered â€” so a failure
+ * soft-deletion AFTER this email is successfully delivered — so a failure
  * here must surface as success:false (it does) and the caller must not stamp
  * the warning marker on failure. This is a transactional compliance notice,
  * not marketing, so it intentionally does not honor marketing suppression.
@@ -1939,7 +1939,7 @@ export async function sendInactivityPurgeWarningEmail(
       ${bodyRowV2(`<strong>If you do nothing, your account and data will be deleted in ${graceDays} days.</strong> To keep it, sign in once.`)}
       ${spacerV2(24)}
       <tr><td class="content-pad" style="padding:0 40px;text-align:center;">
-        ${primaryButtonV2('Keep my account â†’', `${BASE_URL}/login`)}
+        ${primaryButtonV2('Keep my account →', `${BASE_URL}/login`)}
       </td></tr>
       ${spacerV2(48)}
       ${closeContentV2()}`,
