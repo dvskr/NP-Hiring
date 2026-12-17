@@ -98,12 +98,15 @@ describe('P2 #11/#12/#14: promotion in the header', () => {
     expect(hrefs).toContain('/tools');
   });
 
-  it('leaves the four-item desktop nav intact', () => {
+  it('keeps the desktop nav to five links, with Guides after Salary Guide', () => {
+    // Four links until 2026-12-17, when the guides store joined the bar.
     const src = headerSrc();
     const start = src.indexOf('const publicNavLinks');
     expect(start, 'publicNavLinks not found').toBeGreaterThan(-1);
     const block = src.slice(start, src.indexOf('];', start));
-    expect([...block.matchAll(/href:\s*'/g)]).toHaveLength(4);
+    const hrefs = [...block.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
+    expect(hrefs).toEqual(['/jobs', '/salary-guide', '/guides', '/for-employers', '/resources']);
+    expect(block).toContain("{ href: '/guides', label: 'Guides' }");
   });
 });
 

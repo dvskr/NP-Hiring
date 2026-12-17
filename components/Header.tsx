@@ -46,10 +46,13 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Public nav — shown when NOT logged in
+  // Public nav — shown when NOT logged in. Guides (the career guides store)
+  // joined after Salary Guide on 2026-12-17; five links still fit the bar at
+  // 1024 pixels, where the desktop nav starts.
   const publicNavLinks = [
     { href: '/jobs', label: 'Browse Jobs' },
     { href: '/salary-guide', label: 'Salary Guide' },
+    { href: '/guides', label: 'Guides' },
     { href: '/for-employers', label: 'Employers' },
     { href: '/resources', label: 'Resources' },
   ];
