@@ -25,6 +25,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Building2, HelpCircle } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import GuidePromo from '@/components/guides/GuidePromo';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import PracticeRevenueProjector from '@/components/tools/PracticeRevenueProjector';
@@ -205,6 +206,12 @@ export default async function PrivatePracticeRevenueCalculatorPage() {
       <section style={{ background: TOOL_PANEL_BG, padding: '44px 20px 56px' }}>
         <div style={{ maxWidth: '880px', margin: '0 auto' }}>
           <PracticeRevenueProjector />
+          <GuidePromo
+            slug="launch-your-practice"
+            heading="Planning to open your own practice?"
+            pitch="A launch timeline with the forms, billing codes and templates for each step, from choosing your entity to your first claim."
+            style={{ margin: '36px auto 0' }}
+          />
         </div>
       </section>
 

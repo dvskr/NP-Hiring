@@ -33,6 +33,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Compass, HelpCircle } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import GuidePromo from '@/components/guides/GuidePromo';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import SpecialtyFinderQuiz from '@/components/tools/SpecialtyFinderQuiz';
@@ -209,6 +210,12 @@ export default function SpecialtyFinderPage() {
       <section style={{ background: TOOL_PANEL_BG, padding: '44px 20px 56px' }}>
         <div style={{ maxWidth: '860px', margin: '0 auto' }}>
           <SpecialtyFinderQuiz />
+          <GuidePromo
+            slug="first-year-playbook"
+            heading={`Heading into your first ${brand.niche.short} job?`}
+            pitch="Your board exam, first-job green and red flags, collaborative agreements and a year-one checklist."
+            style={{ margin: '36px auto 0' }}
+          />
         </div>
       </section>
 

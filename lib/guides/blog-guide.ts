@@ -13,7 +13,9 @@ import type { OwnGuideSlug } from '@/lib/guides/catalog';
  * so neither a new edition nor the end of the free period leaves a sentence
  * stale. A post on two guides' topics links the one it fits best. Every
  * state license guide (np-license-<state>) links the multistate licensing
- * chapter, since each covers one state's license.
+ * chapter, since each covers one state's license. The two posts on DEA's
+ * telemedicine rule link the telehealth guide on its controlled substance
+ * chapter, and leave the rule's dates to the posts themselves.
  */
 export interface BlogGuideMention {
     readonly guide: OwnGuideSlug;
@@ -27,6 +29,7 @@ const COLLABORATIVE = 'collaborative agreements for new NPs';
 const INTERVIEW = 'nurse practitioner interview questions and answers PDF';
 const NEGOTIATION = 'nurse practitioner contract negotiation';
 const MULTISTATE = 'how to get an NP license in multiple states';
+const CONTROLLED = 'controlled substance prescribing by telehealth';
 const CLINIC = 'how to open your own clinic as a nurse practitioner';
 
 export const BLOG_GUIDE_MENTIONS: Readonly<Record<string, BlogGuideMention>> = {
@@ -108,6 +111,16 @@ export const BLOG_GUIDE_MENTIONS: Readonly<Record<string, BlogGuideMention>> = {
         guide: 'telehealth-playbook',
         text: `Until the compact is live, each state takes its own license: see ${MULTISTATE}, from our Telehealth NP Playbook.`,
         phrase: MULTISTATE,
+    },
+    'what-changes-for-nurse-practitioners-in-2027': {
+        guide: 'telehealth-playbook',
+        text: `If you prescribe by video, our Telehealth NP Playbook has chapters on DEA registration for multistate practice and on ${CONTROLLED}.`,
+        phrase: CONTROLLED,
+    },
+    'can-nurse-practitioners-prescribe-controlled-substances': {
+        guide: 'telehealth-playbook',
+        text: `Seeing patients in more than one state? Read the chapters of our Telehealth NP Playbook on DEA registration strategy and on ${CONTROLLED}.`,
+        phrase: CONTROLLED,
     },
 
     'np-credentialing-checklist': {

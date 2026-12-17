@@ -19,6 +19,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, HelpCircle, MapPin } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import GuidePromo from '@/components/guides/GuidePromo';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import CostOfLivingComparator from '@/components/tools/CostOfLivingComparator';
@@ -273,6 +274,12 @@ export default async function CostOfLivingComparisonPage() {
           ) : (
             <CostOfLivingComparator options={data.options} defaultPair={data.defaultPair} />
           )}
+          <GuidePromo
+            slug="compensation-report"
+            heading="Want the pay picture for every state?"
+            pitch="A state by state pay table for all 50 states and DC, pay by specialty and setting, W-2 vs. 1099 math and a negotiation method built on the data."
+            style={{ maxWidth: '900px', margin: '36px auto 0' }}
+          />
         </div>
       </section>
 

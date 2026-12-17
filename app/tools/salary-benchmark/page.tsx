@@ -11,6 +11,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BarChart3, HelpCircle } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import GuidePromo from '@/components/guides/GuidePromo';
 import { toolApplicationCategory } from '@/app/tools/tools-registry';
 import AssumptionsPanel from '@/components/tools/AssumptionsPanel';
 import EmployerBenchmarkWidget from '@/components/tools/EmployerBenchmarkWidget';
@@ -152,6 +153,12 @@ export default function SalaryBenchmarkPage() {
       <section style={{ background: TOOL_PANEL_BG, padding: '48px 20px 56px' }}>
         <div style={{ maxWidth: '820px', margin: '0 auto' }}>
           <EmployerBenchmarkWidget />
+          <GuidePromo
+            slug="compensation-report"
+            heading="Setting a pay range for a posting?"
+            pitch="Pay from BLS, AANP and live postings: a state by state table for all 50 states and DC, pay by specialty and setting, and W-2 vs. 1099 math."
+            style={{ margin: '36px auto 0' }}
+          />
         </div>
       </section>
 

@@ -41,6 +41,8 @@ const NAMED_POSTS: Record<string, string> = {
     'np-malpractice-insurance-guide': 'negotiate-like-an-np',
     'remote-telehealth-np-jobs-guide': 'telehealth-playbook',
     'aprn-compact-states': 'telehealth-playbook',
+    'what-changes-for-nurse-practitioners-in-2027': 'telehealth-playbook',
+    'can-nurse-practitioners-prescribe-controlled-substances': 'telehealth-playbook',
     'np-credentialing-checklist': 'launch-your-practice',
     'what-is-an-aprn': 'launch-your-practice',
 };
