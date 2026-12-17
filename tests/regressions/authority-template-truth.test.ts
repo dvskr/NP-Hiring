@@ -922,7 +922,10 @@ describe('6. source guards', () => {
 
     it('every page that prints a tier chip beside a state\'s details prints AANP\'s tier name', () => {
         const code = (file: string) => sources.find(([f]) => f === file)?.[1] ?? '';
-        expect(code('app/jobs/state/[state]/page.tsx')).toContain('AANP classification: {getAuthorityLabel(practiceAuthority.authority)}');
+        // 2026-12-17: the owner took the state hub's practice card off the page, and its tier chip with it. The hub
+        // prints no chip of its own now (its facts table and its questions name the tier through the builders).
+        expect(code('app/jobs/state/[state]/page.tsx')).not.toContain('getAuthorityLabel(');
+        expect(code('app/jobs/state/[state]/page.tsx')).not.toContain('practiceAuthority.authority');
         expect(code('app/jobs/locations/[state]/page.tsx')).toContain('AANP classifies {stateName} as a <strong>{getAuthorityLabel(authority.authority)}</strong>');
         // CQ-13: the FPA guide no longer prints per-state tier chips or
         // details at all; /scope-of-practice is the one state-by-state

@@ -231,14 +231,12 @@ describe('P2 #1: /jobs/state/<state> hero renders the state diorama', () => {
     expect(STATE_PAGE).toContain('Illustrated diorama representing ${stateName}');
   });
 
-  it('renders the HUB-S4 work-mode icon well row where the four generic setting tiles were', () => {
-    // One lucide glyph per work mode; a zero bucket renders no well at all.
-    for (const [key, icon] of [['remote', 'Laptop'], ['hybrid', 'Shuffle'], ['onsite', 'Hospital']] as const) {
-      expect(STATE_PAGE, `${key} well missing`).toContain(`{ key: '${key}', Icon: ${icon}, `);
+  it('draws no work-mode icon wells (the HUB-S4 card came off on 2026-12-17) and none of the four generic setting tiles', () => {
+    // The owner took the work mode card off the hub; its three wells went with it.
+    for (const icon of ['Laptop', 'Shuffle', 'Hospital']) {
+      expect(STATE_PAGE, `${icon} well still present`).not.toContain(`Icon: ${icon}`);
     }
-    expect(STATE_PAGE).toContain('.filter((tile) => tile.count > 0)');
-    // Decorative: the heading and the sentences carry the meaning.
-    expect(STATE_PAGE).toMatch(/<span aria-hidden="true"[^>]*>\s*<Icon/);
+    expect(STATE_PAGE).not.toContain('WORK_MODE_TILES');
     // The four hand-typed tiles (and their generic claims) are gone.
     for (const title of ['Telehealth', 'Outpatient', 'Inpatient', 'Private Practice']) {
       expect(STATE_PAGE, `${title} tile still present`).not.toContain(`title: '${title}'`);
@@ -246,10 +244,9 @@ describe('P2 #1: /jobs/state/<state> hero renders the state diorama', () => {
     expect(STATE_PAGE).not.toContain('Clinic-based roles with standard weekday hours');
   });
 
-  it('bento pictures render through ImmersiveImage inside padding-0 clay frames, never padded or rounded', () => {
-    expect(STATE_PAGE).toContain("import ImmersiveImage from '@/components/ImmersiveImage'");
-    const pictures = STATE_PAGE.match(/<ImmersiveImage src=\{ART_[A-Z]+\} alt="" minHeight=\{\d+\} \/>/g) ?? [];
-    expect(pictures.length).toBe(3);
+  it('draws no bento pictures (their three cards came off on 2026-12-17), and still no raw image tag', () => {
+    expect(STATE_PAGE).not.toContain('ImmersiveImage');
+    expect(STATE_PAGE).not.toMatch(/\bART_[A-Z]+\b/);
     expect(STATE_PAGE).not.toMatch(/<img\b/);
     expect(STATE_PAGE).not.toMatch(/<Image\b/);
   });

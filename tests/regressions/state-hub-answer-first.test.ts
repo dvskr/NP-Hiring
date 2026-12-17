@@ -509,15 +509,17 @@ describe('5. /jobs/state/[state] renders the answer-first layer', () => {
       expect(hit!.next?.type, `"${question}" is not followed by a paragraph`).toBe('p');
       return textOf(hit!.next);
     };
-    expect(answerAfter(questions.pay)).toBe(buildStateHubPayAnswer(input).lead);
-    expect(answerAfter(questions.practice)).toBe(buildStateHubPracticeAnswer(input.env)!.lead);
-    expect(answerAfter(questions.demand)).toBe(buildStateHubDemandAnswer(input).lead);
+    // 2026-12-17: the owner took the pay, practice and demand question cards off the hub, so those three
+    // questions are no longer H2s on the page. The pay and demand answers stay in the questions list (checked
+    // below against the one array), and the license question keeps its H2 and its answer.
+    const headings = h2s.map(({ el }) => textOf(el));
+    for (const gone of [questions.pay, questions.practice, questions.demand]) expect(headings).not.toContain(gone);
     const license = buildStateHubLicenseAnswer(input.env)!;
     expect(answerAfter(questions.license)).toBe(`${license.lead} ${license.compact}`);
-    // The retired band title gave way to the question; the tier chip stays.
-    expect(h2s.map(({ el }) => textOf(el))).not.toContain(`Practicing in ${stateName}`);
+    // The retired band title gave way to the question; the tier chip went with the practice card.
+    expect(headings).not.toContain(`Practicing in ${stateName}`);
     expect(collect(tree, (el) => el.type === 'span').map(({ el }) => textOf(el)))
-      .toContain(`AANP classification: ${getAuthorityLabel(STATE_PRACTICE_AUTHORITY[stateName].authority)}`);
+      .not.toContain(`AANP classification: ${getAuthorityLabel(STATE_PRACTICE_AUTHORITY[stateName].authority)}`);
 
     // The facts table renders with its heading, its rows and the dates.
     const glance = collect(tree, (el) => el.type === StateHubGlance);

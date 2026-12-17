@@ -257,7 +257,8 @@ describe('P1 #11/#16: /jobs/state/[state] page wiring', () => {
     expect(query).toContain('updatedAt: { gte: pseoStatsFreshnessThreshold() }');
     expect(src).toContain('linkable: count >= MIN_JOBS_FOR_LINK_LIST_ROW');
     // The floor is the shared constant, never a re-typed number.
-    const pills = src.slice(src.indexOf('const categoryPills'), src.indexOf('const categoryStateHref'));
+    // (The slice ended at categoryStateHref until 2026-12-17; that helper went with the work mode card.)
+    const pills = src.slice(src.indexOf('const categoryPills'), src.indexOf('const categoriesSentence'));
     expect(pills).toBeTruthy();
     expect(pills).not.toMatch(/>=\s*\d/);
     expect(src).not.toMatch(/totalJobs\s*>=\s*\d/);
@@ -296,27 +297,24 @@ describe('HUB thin content: every figure comes from the canonical facts loader',
     expect(src).toMatch(/by: \['state'\],\s*where: canonicalBucketWhere\(\{ state: \{ in: \[\.\.\.neighbors\] \} \}\)/);
   });
 
-  it('renders HUB-S1, S2, S7 and S9 through the shared clay sections with their hub variants', () => {
+  it('renders HUB-S1, S2 and S9 through the shared clay sections with their hub variants', () => {
     const src = pageSrc();
-    expect(src).toMatch(/import \{[\s\S]*?EmployerRoster,[\s\S]*?LocationSpread,[\s\S]*?NearbyStatesTable,[\s\S]*?PostedPay,[\s\S]*?\} from '@\/components\/seo\/pseo'/);
+    expect(src).toMatch(/import \{[\s\S]*?EmployerRoster,[\s\S]*?LocationSpread,[\s\S]*?NearbyStatesTable,[\s\S]*?\} from '@\/components\/seo\/pseo'/);
     expect(src).toContain("variant={{ kind: 'hub', stateName }}");
     expect(src).toContain("variant={{ kind: 'hub', minLinkJobs: MIN_CITY_JOBS_FOR_LINK }}");
-    expect(src).toContain("{ kind: 'location', scopeName: stateName, scopeNoun: 'state' } as const");
+    // 2026-12-17: the owner took the HUB-S7 posted pay card off the hub with the pay, practice and demand band.
+    expect(src).not.toContain('PostedPay');
     expect(src).toContain('<NearbyStatesTable rows={nearbyRows} variant="hub"');
     // Nothing from the sticker kit on a clay page.
     expect(src).not.toContain('@/components/sticker');
     expect(src).not.toMatch(/\bstk-/);
   });
 
-  it('renders HUB-S3 to S6 and S8 from the narrative builders, each behind its own null check', () => {
+  it('renders HUB-S3, S5 and S8 from the narrative builders, each behind its own null check', () => {
     const src = pageSrc();
     for (const call of [
       'buildHubCategoriesSentence(categoryRows)',
-      'buildHubWorkModeSentence(facts.workMode)',
-      'buildHubScheduleSentence(facts.jobTypes)',
       'buildHubSettingsSentence(facts.settings)',
-      'buildHubRecencySentence(facts.recency)',
-      'buildNewGradSentence(facts.newGradFriendly)',
       'buildLicenseGuideSteps(licenseState)',
       'buildBoardChecklistSentence(licenseState.boardName)',
     ]) {
@@ -324,16 +322,23 @@ describe('HUB thin content: every figure comes from the canonical facts loader',
     }
     for (const guard of [
       '{categoriesSentence && (',
-      '{workModeSentence && (',
       '{settingsSentence && (',
-      '{recencySentence && (',
-      '{paySentence && (',
       '{licenseState && (',
     ]) {
       expect(src, guard).toContain(guard);
     }
-    expect(src).toContain('HUB_REMOTE_LICENSURE_NOTE');
-    expect(src).toContain('HUB_REFRESH_NOTE');
+    // 2026-12-17: the owner took the work mode card (HUB-S4) and the recency card (HUB-S6) off the hub, and with
+    // them the schedule and new graduate sentences and the two notes those cards printed.
+    for (const gone of [
+      'buildHubWorkModeSentence',
+      'buildHubScheduleSentence',
+      'buildHubRecencySentence',
+      'buildNewGradSentence',
+      'HUB_REMOTE_LICENSURE_NOTE',
+      'HUB_REFRESH_NOTE',
+    ]) {
+      expect(src, gone).not.toContain(gone);
+    }
     // The hub never carries the HowTo node; the license guide owns it.
     expect(src).not.toContain('HowTo');
     // Step text prints only while the guide is not published; names always.
