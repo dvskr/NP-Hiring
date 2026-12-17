@@ -7,6 +7,8 @@
  * this board's own article states it (content/blog, read at the Federal
  * Register on December 15, 2026) and points to that article and to the guide
  * that covers the rule. It states nothing else about the rule.
+ *
+ * First put on the live site on December 17, 2026.
  */
 
 /**
