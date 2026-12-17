@@ -49,7 +49,7 @@ import { LISTING_PAGE_SIZE, listingCanonical, listingPagePath, pageOffset } from
 import { BEST_SORT_ORDER_BY } from '@/lib/utils/job-sort';
 import { brand } from '@/config/brand';
 import { STAT_SOURCES } from '@/lib/stats-sources';
-import { NLC_SOURCE_LINE, SOP_SOURCE_LINE } from '@/components/ScopeOfPracticeData';
+import { SOP_SOURCE_LINE } from '@/components/ScopeOfPracticeData';
 import { prisma } from '@/lib/prisma';
 import { canonicalBucketWhere } from '@/lib/canonical-counts';
 import JobCard from '@/components/JobCard';
@@ -1535,7 +1535,6 @@ export default async function CategoryCityPage({ categoryKey, citySlug, page }: 
   const sourceLines = [
     'U.S. Census Bureau (2020 population)',
     env ? SOP_SOURCE_LINE : null,
-    env ? NLC_SOURCE_LINE : null,
     receivesNpMedian(config.slug) ? STAT_SOURCES.npMedianWageBls.source : null,
   ].filter((line): line is string => line !== null);
 
