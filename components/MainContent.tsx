@@ -7,8 +7,9 @@ import { usePathname } from 'next/navigation';
    right under the header, like the salary guide's. /security, /accessibility,
    /sub-processors, /do-not-sell and /data-request joined the same night: their
    legal heroes (components/legal/LegalKit.tsx) start right under the header,
-   as /privacy's and /terms' do. */
-const BARE_ROUTES = ['/admin', '/messages', '/login', '/signup', '/forgot-password', '/reset-password', '/employer/login', '/employer/signup', '/employer/dashboard', '/employer/candidates', '/employer/applicants', '/employer/settings', '/pricing', '/contact', '/terms', '/privacy', '/security', '/accessibility', '/sub-processors', '/do-not-sell', '/data-request', '/faq', '/about', '/for-employers', '/for-programs', '/for-job-seekers', '/salary-guide', '/reports', '/resources', '/blog', '/jobs', '/job-alerts', '/guides'];
+   as /privacy's and /terms' do. /bonus joined on 2026-12-17: its first band
+   (app/bonus/page.tsx) starts right under the header, like /guides/library's. */
+const BARE_ROUTES = ['/admin', '/messages', '/login', '/signup', '/forgot-password', '/reset-password', '/employer/login', '/employer/signup', '/employer/dashboard', '/employer/candidates', '/employer/applicants', '/employer/settings', '/pricing', '/contact', '/terms', '/privacy', '/security', '/accessibility', '/sub-processors', '/do-not-sell', '/data-request', '/faq', '/about', '/for-employers', '/for-programs', '/for-job-seekers', '/salary-guide', '/reports', '/resources', '/blog', '/jobs', '/job-alerts', '/guides', '/bonus'];
 
 /* App-like routes that need top padding removed but still need bottom nav clearance */
 const APP_ROUTES = ['/settings', '/saved', '/dashboard'];
