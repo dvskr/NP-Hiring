@@ -14,7 +14,7 @@ import { recoveryLandingFor } from '@/lib/auth/password-reset-paths';
 import { deleteFile } from '@/lib/supabase-storage';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from '@/lib/upload-limits';
 import { GUEST_FIELDS } from './guest-apply-fields';
-import { EASY_APPLY_ACCOUNT, REVEAL_ON_CLAIM, madeByEasyApply } from './guest-account-marks';
+import { EASY_APPLY_ACCOUNT, EASY_APPLY_LEAD_SOURCE, REVEAL_ON_CLAIM, madeByEasyApply } from './guest-account-marks';
 
 export { madeByEasyApply, limiterAddress };
 export type { AuthAccountRow, AccountProfileRow };
@@ -258,7 +258,9 @@ export async function removeNewGuestAccount(
   if (!profileGone) return;
   if (!made.leadExisted) {
     await bestEffort('removing the mailing-list row', () =>
-      prisma.emailLead.deleteMany({ where: { email: made.email, source: 'signup' } }),
+      // The entry this attempt made: 'easy_apply' (created unsubscribed), or
+      // 'signup' from before guest entries had their own source.
+      prisma.emailLead.deleteMany({ where: { email: made.email, source: { in: [EASY_APPLY_LEAD_SOURCE, 'signup'] } } }),
     );
   }
   await bestEffort('removing the auth user', () => createAdminClient().auth.admin.deleteUser(userId));
