@@ -29,7 +29,7 @@ import { productCanonicalUrl, productPageUrl } from '@/lib/guides/canonical';
 import { guideOgImageUrl, productOgCard } from '@/lib/guides/og';
 import { getGuidePreview, previewSearchTitle, type GuidePreview } from '@/lib/guides/previews';
 import { productJsonLd } from '@/lib/guides/schema';
-import { guidesFinePrint, guidesMetaSentence } from '../guides-copy';
+import { guidesFinePrint, guidesMetaSentence, guidesStipendNote } from '../guides-copy';
 
 /**
  * /guides/<slug>: one guide or bundle. Its chapters (or the guides in the
@@ -197,11 +197,12 @@ export default async function GuideProductPage({ params }: PageProps) {
     const copy = guidePriceCopy(product, phase);
     const addOn = phase === 'paid' ? addOnOffer(product) : null;
     const finePrint = guidesFinePrint(phase);
+    const stipendNote = guidesStipendNote(phase);
     const isGuide = product.kind === 'guide';
 
     const preview = previewFor(product);
     if (preview && product.kind === 'guide') {
-        return <GuidePreviewPage guide={product} preview={preview} phase={phase} copy={copy} addOn={addOn} finePrint={finePrint} />;
+        return <GuidePreviewPage guide={product} preview={preview} phase={phase} copy={copy} addOn={addOn} finePrint={finePrint} stipendNote={stipendNote} />;
     }
 
     return (
@@ -242,6 +243,7 @@ export default async function GuideProductPage({ params }: PageProps) {
                             <GuideAction product={product} copy={copy} addOn={addOn} />
                         </div>
                         {finePrint && <p className="gd-fine">{finePrint}</p>}
+                        {stipendNote && <p className="gd-fine">{stipendNote}</p>}
                     </div>
                 </div>
             </StickerStage>

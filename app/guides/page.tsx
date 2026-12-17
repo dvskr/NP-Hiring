@@ -30,7 +30,7 @@ import {
 import { guidePhase, guidePriceCopy, type GuidePriceCopy } from '@/lib/guides/phase';
 import { GUIDES_STORE_OG_CARD, guideOgImageUrl } from '@/lib/guides/og';
 import { storeItemListJsonLd } from '@/lib/guides/schema';
-import { guidesFaqs, guidesMetaSentence, guidesStorePills, type GuidesPill } from './guides-copy';
+import { guidesFaqs, guidesMetaSentence, guidesStipendNote, guidesStorePills, type GuidesPill } from './guides-copy';
 
 /**
  * /guides: the guides store. The Complete Library leads, with a pointer under
@@ -101,7 +101,7 @@ type PriceCopies = Readonly<Record<ProductSlug, GuidePriceCopy>>;
  * so the stack fits the card at the arch's width (2026-12-09: 120px, in a
  * card half the hero wide).
  */
-function LibraryHero({ copy }: { readonly copy: GuidePriceCopy }) {
+function LibraryHero({ copy, stipendNote }: { readonly copy: GuidePriceCopy; readonly stipendNote: string | null }) {
     return (
         <article className="gd-hero" aria-labelledby="library-heading">
             <div className="gd-hero-art">
@@ -117,6 +117,7 @@ function LibraryHero({ copy }: { readonly copy: GuidePriceCopy }) {
                 </p>
                 <GuidePrice copy={copy} size="lg" />
                 <GuideAction product={LIBRARY} copy={copy} />
+                {stipendNote && <p className="gd-fine">{stipendNote}</p>}
                 <Link href={`/guides/${LIBRARY.slug}`} className="stk-link" style={{ alignSelf: 'flex-start' }}>
                     See every chapter in the library <ArrowRight size={14} aria-hidden="true" />
                 </Link>
@@ -200,6 +201,7 @@ const COMPARE_CSS = `
   .gd-compare .gd-compare-actions td { padding: 14px 10px 18px; vertical-align: top; }
   .gd-compare .gd-btn { min-height: 44px; padding: 8px 14px; font-size: 14px; line-height: 1.2; }
   .gd-compare .gd-btn svg { flex-shrink: 0; }
+  .gd-compare-note { margin: 14px 0 0; text-align: center; }
   .gd-compare-hint { display: none; }
   @media (max-width: 635px) {
     .gd-compare-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--be-berry); }
@@ -262,7 +264,7 @@ function BundleCellAction({ bundle, copy }: { readonly bundle: Bundle; readonly 
  * both worked out from the catalog. The last row holds each bundle's action
  * for the phase (2026-12-17), so a reader who has compared can act there.
  */
-function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
+function ComparisonTable({ copies, stipendNote }: { readonly copies: PriceCopies; readonly stipendNote: string | null }) {
     return (
         <>
         <style>{COMPARE_CSS}</style>
@@ -342,6 +344,7 @@ function ComparisonTable({ copies }: { readonly copies: PriceCopies }) {
                 </tbody>
             </table>
         </div>
+        {stipendNote && <p className="gd-fine gd-compare-note">{stipendNote}</p>}
         </>
     );
 }
@@ -352,6 +355,7 @@ export default function GuidesStorePage() {
     const copies = Object.fromEntries(allProducts().map((product) => [product.slug, guidePriceCopy(product, phase)])) as PriceCopies;
     const pills = guidesStorePills(phase);
     const faqs = guidesFaqs(phase);
+    const stipendNote = guidesStipendNote(phase);
 
     return (
         <>
@@ -378,7 +382,7 @@ export default function GuidesStorePage() {
                         <Pills pills={pills} />
                         <PsychEditionsJump />
                     </div>
-                    <LibraryHero copy={copies[LIBRARY.slug]} />
+                    <LibraryHero copy={copies[LIBRARY.slug]} stipendNote={stipendNote} />
                 </div>
             </StickerStage>
 
@@ -401,7 +405,7 @@ export default function GuidesStorePage() {
 
             <StickerStage variant="cream" aria-labelledby="compare-heading">
                 <StickerHead eyebrow="Compare" title={<>What each bundle <em>includes</em></>} id="compare-heading" />
-                <ComparisonTable copies={copies} />
+                <ComparisonTable copies={copies} stipendNote={stipendNote} />
             </StickerStage>
 
             <StickerStage variant="blush" aria-labelledby="faq-heading" maxWidth={820}>

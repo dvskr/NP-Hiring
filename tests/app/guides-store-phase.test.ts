@@ -51,6 +51,8 @@ import GuideAction, { addOnOffer } from '@/components/guides/GuideAction';
 import GuidePrice from '@/components/guides/GuidePrice';
 import * as storePage from '@/app/guides/page';
 import * as productPage from '@/app/guides/[slug]/page';
+import { guidesStipendNote } from '@/app/guides/guides-copy';
+import { guidePurchaseEmailContent } from '@/lib/guides/email';
 
 const AFTER_PROMO = new Date(Date.parse(config.promoEndsAt) + 60 * 60 * 1000);
 const PHASES: readonly GuidePhase[] = ['free', 'paid'];
@@ -297,6 +299,48 @@ describe('/guides', () => {
         expect(paid.description).toContain('All sales are final.');
         expect(paid.description).not.toMatch(/\bfree\b/i);
         expect(paid.alternates?.canonical).toMatch(/\/guides$/);
+    });
+});
+
+describe('the stipend note near the buy buttons', () => {
+    const NOTE = guidesStipendNote('paid') ?? '';
+
+    it('says only what a buyer gets: the order email lists the guides, and it promises no credit, receipt or price', () => {
+        expect(guidesStipendNote('free')).toBeNull();
+        expect(NOTE).toBe('Using a CME or professional development stipend? Your order email lists each guide you bought. The guides carry no CME credit, so check what your employer covers.');
+        // The paid order email backs the one promise: it lists each guide's title, and prints no amount.
+        const email = guidePurchaseEmailContent({ source: 'stripe', productSlug: 'career-bundle', guideSlugs: [...BUNDLES['career-bundle'].guides], accessToken: 'token' });
+        for (const slug of BUNDLES['career-bundle'].guides) expect(email.html, slug).toContain(GUIDES[slug].title);
+        expect(textOf(email.html)).not.toMatch(/\$\d/);
+        expect(NOTE).not.toMatch(/receipt|invoice|itemi[sz]ed|accredit|contact hours|\$/i);
+        expect(NOTE.match(/CME credit/g)).toHaveLength(1);
+        expect(NOTE).toContain('no CME credit');
+    });
+
+    it('paid: /guides prints it under the library\'s button and under the comparison table', () => {
+        setPhase('paid');
+        const html = renderStore();
+        expect(html.split(NOTE).length - 1).toBe(2);
+        const hero = html.slice(html.indexOf('id="library-heading"'), html.indexOf('id="bundles-heading"'));
+        expect(hero.indexOf(NOTE)).toBeGreaterThan(hero.indexOf(`Buy for ${formatPrice(BUNDLES['complete-library'].priceCents)}`));
+        expect(html).toContain(`</table></div><p class="gd-fine gd-compare-note">${NOTE}</p>`);
+    });
+
+    it('paid: every guide and bundle page prints it after its fine print', async () => {
+        setPhase('paid');
+        for (const product of allProducts()) {
+            const html = await renderProduct(product.slug);
+            expect(html, product.slug).toContain(`All sales are final.</p><p class="gd-fine">${NOTE}</p>`);
+        }
+    });
+
+    it('free: nothing is paid, so no page prints it', async () => {
+        setPhase('free');
+        // A guide's own preview may speak of a stipend as a benefit to negotiate; the note is what must be absent.
+        const opening = NOTE.slice(0, NOTE.indexOf('?') + 1);
+        expect(opening).toBe('Using a CME or professional development stipend?');
+        expect(renderStore()).not.toContain(opening);
+        for (const product of allProducts()) expect(await renderProduct(product.slug), product.slug).not.toContain(opening);
     });
 });
 

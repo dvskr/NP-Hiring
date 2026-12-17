@@ -1,7 +1,7 @@
 /**
  * The guides store's copy that changes with the phase (lib/guides/phase.ts):
- * the hero pills, the FAQ, the product page's fine print and the metadata
- * sentence. Every builder takes the phase the page read once per render, so
+ * the hero pills, the FAQ, the product page's fine print, the stipend note
+ * and the metadata sentence. Every builder takes the phase the page read once per render, so
  * the store offers free claims until checkout is set up and states the
  * price, all sales final, from then on. The free period ends when the Stripe
  * settings are added, not on a date, so no free sentence names one. The
@@ -42,6 +42,22 @@ export function guidesStorePills(phase: GuidePhase): GuidesPill[] {
 export function guidesFinePrint(phase: GuidePhase): string | null {
     if (phase === 'free') return null;
     return 'Secure checkout by Stripe. Your guides open right away and we email you a link for any device. All sales are final.';
+}
+
+/**
+ * The note for a buyer with a CME or professional development stipend, shown
+ * near the buy buttons (2026-12-17). Null while the guides are free: nothing
+ * is paid, so there is nothing to reimburse.
+ *
+ * It says only what a buyer really gets. The order email (lib/guides/email.ts)
+ * thanks them for the purchase and lists each guide's title, with no amount
+ * on it, so the note promises no receipt and no price there. The guides are
+ * not accredited education, and whether a stipend pays for them is the
+ * employer's decision, so the note says both.
+ */
+export function guidesStipendNote(phase: GuidePhase): string | null {
+    if (phase === 'free') return null;
+    return 'Using a CME or professional development stipend? Your order email lists each guide you bought. The guides carry no CME credit, so check what your employer covers.';
 }
 
 /** The sentence a product's metadata description ends with. */

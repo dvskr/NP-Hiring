@@ -52,6 +52,8 @@ interface GuidePreviewPageProps {
     readonly addOn: AddOnOffer | null;
     /** The line under each action, or null while the guides are free. */
     readonly finePrint: string | null;
+    /** The stipend note under the fine print (guides-copy.ts#guidesStipendNote), or null while the guides are free. */
+    readonly stipendNote: string | null;
 }
 
 /** "2026-10-24" -> "October 24, 2026", read in UTC so every host prints the same day. */
@@ -76,7 +78,7 @@ function keepChapterNumbers(text: string): string {
     return text.replace(/\bChapter (\d+)/g, `Chapter${NBSP}$1`);
 }
 
-function Hero({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
+function Hero({ guide, preview, copy, addOn, finePrint, stipendNote, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
     return (
         <StickerStage variant="grid" aria-labelledby="product-heading" maxWidth={1000} className="gd-product-stage">
             <div className="gd-product-hero">
@@ -101,6 +103,7 @@ function Hero({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreview
                         <GuideAction product={guide} copy={copy} addOn={addOn} />
                     </div>
                     {finePrint && <p className="gd-fine">{finePrint}</p>}
+                    {stipendNote && <p className="gd-fine">{stipendNote}</p>}
                 </div>
             </div>
         </StickerStage>
@@ -146,7 +149,7 @@ function Contents({ guide, preview, chapters }: { readonly guide: Guide; readonl
     );
 }
 
-function BuyAgain({ guide, preview, copy, addOn, finePrint, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
+function BuyAgain({ guide, preview, copy, addOn, finePrint, stipendNote, chapters }: GuidePreviewPageProps & { readonly chapters: number }) {
     const gets = [`PDF, ${guide.pages} pages, ${chapters} chapters`, editionLine(preview), 'Instant download', ...productPromises(copy)];
     // The card keeps the reading column's 780px: its words and form stop at
     // 440px, so at 1000px the right third of the card stood empty.
@@ -170,6 +173,7 @@ function BuyAgain({ guide, preview, copy, addOn, finePrint, chapters }: GuidePre
                             <GuideAction product={guide} copy={copy} addOn={addOn} />
                         </div>
                         {finePrint && <p className="gd-fine">{finePrint}</p>}
+                        {stipendNote && <p className="gd-fine">{stipendNote}</p>}
                     </div>
                 </div>
             </div>
