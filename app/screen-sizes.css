@@ -1,0 +1,26 @@
+/*
+ * Layout for the screen sizes other than a phone: a short laptop, a tablet
+ * and a wide monitor. (A phone, 760 pixels and narrower, is
+ * app/phone-layout.css, which may hold phone rules only.) Loaded by the root
+ * layout after phone-layout.css. Every rule here sits in a media query that
+ * no phone matches.
+ */
+
+/* ── A short laptop screen (1366x650, 1280x720, 1536x730) ──
+   The hero and band sizes every page shares (app/globals.css) follow the
+   screen's width only, so a wide but short screen got the tallest padding
+   and title, and the home page's picture ran past the first screen. From
+   1024 wide, on a screen 800 tall or less, they follow the height too. At
+   1024x768, and on every screen taller than 800, nothing changes. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  html:root {
+    --be-band-pad-y: clamp(48px, min(6.2vw, 8.6vh), 104px);
+    --be-hero-h1: clamp(38px, min(3.9vw, 7vh), 62px);
+  }
+  /* The hero's four by five picture stays whole on the first screen: its
+     height (five fourths of its width) is at most the screen less the
+     header and the hero's own padding, 200 pixels together. */
+  body :is(.hw-arch, .sgx-arch, .bl-arch) {
+    width: max(300px, min(var(--be-arch-w), 80vh - 160px));
+  }
+}
