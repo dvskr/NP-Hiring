@@ -6,7 +6,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Settings, LogOut, ChevronDown, Shield, Briefcase } from 'lucide-react'
 import { PersonAvatar } from '@/components/avatars/PersonAvatar'
-import { onOwnProfileChange } from '@/components/avatars/profile-events'
 
 interface UserMenuProps {
   user: {
@@ -25,29 +24,10 @@ export default function UserMenu({ user, profileCompleteness = 100, isMobile = f
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
   // HeaderAuth already loads the profile (shared, deduplicated) and passes
-  // avatarUrl in; UserMenu no longer issues its own profile request.
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl || null)
-  const [avatarKey, setAvatarKey] = useState<string | null>(user.avatarKey || null)
-
-  useEffect(() => {
-    setAvatarUrl(user.avatarUrl || null)
-    setAvatarKey(user.avatarKey || null)
-  }, [user.avatarUrl, user.avatarKey])
-
-  useEffect(() => {
-    return onOwnProfileChange(async () => {
-      try {
-        const res = await fetch('/api/auth/profile')
-        if (res.ok) {
-          const p = await res.json()
-          setAvatarUrl(p.avatarUrl || null)
-          setAvatarKey(typeof p.avatarKey === 'string' ? p.avatarKey : null)
-        }
-      } catch {
-        // silent refresh failure
-      }
-    })
-  }, [])
+  // avatarUrl and avatarKey in, reloading them through the same store when
+  // the avatar picker saves a change; UserMenu issues no profile request.
+  const avatarUrl = user.avatarUrl || null
+  const avatarKey = user.avatarKey || null
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

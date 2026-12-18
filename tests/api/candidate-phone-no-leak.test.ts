@@ -31,7 +31,7 @@ const h = vi.hoisted(() => ({
     db: {
         userProfile: { findUnique: vi.fn(), findFirst: vi.fn() },
         profileView: { findUnique: vi.fn(), upsert: vi.fn() },
-        jobApplication: { findMany: vi.fn() },
+        jobApplication: { findMany: vi.fn(), findFirst: vi.fn() },
         employerJob: { findMany: vi.fn(), findFirst: vi.fn() },
     },
 }));
@@ -137,6 +137,16 @@ function installDb(): void {
     ]);
     h.db.jobApplication.findMany.mockImplementation(async ({ where }: { where: Row }) =>
         h.applications.filter((a) => rowMatches(a, where)));
+    // The candidate's page looks for the candidate's open application to one of
+    // the viewer's posts (lib/employer/applicant-access.ts findOwnApplication).
+    // Fixture rows carry no posting link, so the ownership clause is checked to
+    // name the viewer and the rest of the case is matched on the rows.
+    h.db.jobApplication.findFirst.mockImplementation(async ({ where }: { where: Row & { job?: unknown } }) => {
+        const { job, ...rest } = where;
+        if (!JSON.stringify(job ?? null).includes(h.employer.id)) return null;
+        const found = h.applications.find((a) => rowMatches(a, rest as Row));
+        return found ? { ...found, job: { title: 'Family Nurse Practitioner (Fictional)' } } : null;
+    });
 }
 
 beforeEach(() => {
@@ -245,6 +255,45 @@ describe("a candidate's page never carries the number, and says whether to offer
 
         expect(status).toBe(200);
         expect(body).toMatchObject({ hasFullAccess: true, canShowPhone: false });
+        expectNoNumber(body);
+    });
+});
+
+describe("a candidate's page opened through the candidate's own application", () => {
+    // Since 2026-12-16 the page opens an applicant whose profile is hidden from
+    // the talent pool, free, through their open application; the offer counts
+    // that application as the reveal rule does.
+    it('a hidden profile that applied here, with calls on: true, and no unlock spent', async () => {
+        h.candidates.push(profileRow('cand-app-hidden-profile', { profileVisible: false, openToOffers: false }));
+
+        const { status, body } = await open('cand-app-hidden-profile');
+
+        expect(status).toBe(200);
+        expect(body).toMatchObject({ hasFullAccess: true, canShowPhone: true });
+        // An applicant opens free: any view row the page keeps is charged to no posting.
+        expect(h.views.filter((v) => v.employerJobId !== null && v.employerJobId !== undefined)).toEqual([]);
+        expectNoNumber(body);
+    });
+
+    it('the same with calls off: false', async () => {
+        const quiet = profileRow('cand-hidden-quiet', { profileVisible: false, openToOffers: false, ...CALLS_OFF });
+        h.candidates.push(quiet);
+        h.applications.push(applicationRow('app-hidden-quiet', quiet));
+
+        const { status, body } = await open('cand-hidden-quiet');
+
+        expect(status).toBe(200);
+        expect(body).toMatchObject({ hasFullAccess: true, canShowPhone: false });
+        expectNoNumber(body);
+    });
+
+    it('a withdrawn application opens nothing: the hidden profile stays out of reach', async () => {
+        h.candidates.push(profileRow('cand-app-withdrawn', { profileVisible: false, openToOffers: false }));
+
+        const { status, body } = await open('cand-app-withdrawn');
+
+        expect(status).toBe(404);
+        expect(body).not.toHaveProperty('canShowPhone');
         expectNoNumber(body);
     });
 });

@@ -18,6 +18,7 @@ const ReactQuill = lazy(() => import('react-quill-new'));
 import 'react-quill-new/dist/quill.snow.css';
 import ScreeningQuestionsBuilder from '@/components/ScreeningQuestionsBuilder';
 import { useToast } from '@/components/ui/ToastProvider';
+import { EmpZone } from '@/components/employer/ui/EmpZone';
 import { EMPLOYER_SETTING_TAGS, EMPLOYER_POPULATION_TAGS } from '@/lib/pseo/category-tagger';
 
 const editJobSchema = z.object({
@@ -273,7 +274,20 @@ function EditStepProgressBar({ currentStep, onStepClick, completedSteps }: {
   );
 }
 
-export default function EditJobPage({ params }: { params: Promise<{ token: string }> }) {
+/**
+ * The page puts itself in the employer zone: a page outside app/employer and
+ * app/post-job wraps itself (components/employer/ui/EmpZone.tsx), and this
+ * route's layout carries only the metadata.
+ */
+export default function EditJobPage(props: { params: Promise<{ token: string }> }) {
+  return (
+    <EmpZone>
+      <EditJobForm {...props} />
+    </EmpZone>
+  );
+}
+
+function EditJobForm({ params }: { params: Promise<{ token: string }> }) {
   const router = useRouter();
   const { toast } = useToast();
   const [token, setToken] = useState<string>('');

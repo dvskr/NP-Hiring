@@ -5,15 +5,20 @@
  * large in the site's serif, each with its open roles raised in berry and a
  * solid berry leaf between two names.
  *
+ * Since 2026-12-17 a pause key sits between the label and the rail: it stops
+ * the moving names for the visit and names the track it controls.
+ *
  * Pinned here:
- *   1. the structure: the label, then a track of two passes of the same
- *      names, a leaf before every name, and nothing of the sticker look;
+ *   1. the structure: the label, the pause key, then a track of two passes of
+ *      the same names, a leaf before every name, and nothing of the sticker
+ *      look;
  *   2. the figure: the live total, with a thousands separator and a plus;
  *   3. the links: each goes where buildEmployerChips said, and a keyboard or
  *      screen reader meets each employer once (the echo pass and any repeat
  *      of a short list are hidden and out of the tab order);
  *   4. the motion: a seamless slide at the mock-up's slow pace, paused under
- *      the pointer and on keyboard focus, still under reduced motion;
+ *      the pointer, on keyboard focus and by the pause key, still under
+ *      reduced motion;
  *   5. the layout: nothing scrolls sideways, and a focus ring fits the track.
  */
 import { describe, it, expect, vi } from 'vitest';
@@ -98,8 +103,16 @@ describe('the employer masthead: structure', () => {
         const html = render(CHIPS, '2,300+');
         expect(html).toContain('<section class="emh" aria-label="Employers currently hiring">');
         expect(html).toContain('<p class="emh-label"><span class="emh-num">2,300+</span> roles from teams like these</p>');
-        expect(html).toMatch(/<div class="emh-track"><div class="emh-lane" style="--emh-names:\d+"><div class="emh-pass">/);
+        expect(html).toMatch(/<div id="emh-employer-rail" class="emh-track"><div class="emh-lane" style="--emh-names:\d+"><div class="emh-pass">/);
         expect(passes(html)).toHaveLength(2);
+        // The pause key sits between the label and the track, and names the track it stops.
+        const label = html.indexOf('<p class="emh-label">');
+        const key = html.indexOf('class="eds-pause"');
+        const track = html.indexOf('class="emh-track"');
+        expect(label).toBeGreaterThanOrEqual(0);
+        expect(key).toBeGreaterThan(label);
+        expect(track).toBeGreaterThan(key);
+        expect(html.slice(key, track)).toContain('aria-controls="emh-employer-rail"');
         // The band is the only surface: blush, with no frame, border, corner or shadow.
         const band = rule('.emh');
         expect(band).toMatch(/background: #FBE3EC;/);
@@ -228,6 +241,10 @@ describe('the employer masthead: motion', () => {
     it('pauses while the pointer is on the rail or one of its links has keyboard focus', () => {
         expect(rule('.emh-track:focus-within .emh-lane')).toMatch(/animation-play-state: paused;/);
         expect(BASE).toMatch(/\.emh-track:hover \.emh-lane,\s*\.emh-track:focus-within \.emh-lane \{/);
+    });
+
+    it('pauses while the pause key is pressed', () => {
+        expect(BASE).toMatch(/\.emh:has\(\.eds-pause\[aria-pressed='true'\]\) \.emh-lane,\s*\.emh-track:hover \.emh-lane,/);
     });
 
     it('stands still under reduced motion', () => {

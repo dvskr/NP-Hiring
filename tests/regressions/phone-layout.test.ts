@@ -742,12 +742,19 @@ describe('the signed-in pages on a phone', () => {
         expect(phone).toMatch(/\.appl-notes > input \{ flex: 1 1 100% !important; min-width: 0; \}/);
     });
 
-    it('an employer\'s job analytics: a job\'s name over its four figures', () => {
+    it('an employer\'s job analytics: a job\'s name over its figures, then its next step and its actions a line each', () => {
         const page = readCode('app/employer/analytics/EmployerAnalyticsClient.tsx');
         expect(page).toContain('<table className="phone-split phone-split-4" style={{');
-        // The name, then the four cells the rule sets in a row.
-        expect(page.slice(page.indexOf('<thead>'), page.indexOf('</thead>')).match(/<th\b/g)).toHaveLength(5);
-        expect(innerRules(css).find((r) => r.selector === '.phone-split-4 tr')?.body).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+        // The name, the three figures the rule sets in a row, then the next
+        // step and the actions the redesign (2026-12-17) added after them.
+        const heads = page.slice(page.indexOf('<thead>'), page.indexOf('</thead>'));
+        expect([...heads.matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map((m) => m[1])).toEqual(['Job', 'Views', 'Clicks', 'CTR', 'Next step', 'Actions']);
+        const rules = innerRules(css);
+        expect(rules.find((r) => r.selector === '.phone-split-4 tr')?.body).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+        // A sentence and two links do not fit a quarter of a phone: each takes
+        // a line of its own under the figures, and their heads stay off.
+        expect(rules.find((r) => r.selector === '.phone-split-4 tr > :nth-child(n+5)')?.body).toMatch(/grid-column: 1 \/ -1;/);
+        expect(rules.find((r) => r.selector === '.phone-split-4 thead tr > :nth-child(n+5)')?.body).toMatch(/display: none;/);
     });
 
     it('the talent pool\'s credits row wraps, its button label whole; the plan tile shows its words', () => {

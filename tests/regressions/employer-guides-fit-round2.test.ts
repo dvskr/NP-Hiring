@@ -76,17 +76,27 @@ describe("each page's last band meets the footer", () => {
         expect(lastSectionTag(readCode('app/faq/page.tsx'))).toContain('fq-ask');
     });
 
-    it('/for-employers: the blush questions band, the last part the page renders', () => {
-        const rules = cssRules(readCode('app/for-employers/for-employers.css'));
-        expect(ruleFor(rules, ':root:has(.fe-faq-wrap)')?.body).toMatch(PULL);
-        expect(ruleFor(rules, '.fe-faq-wrap')?.body).toMatch(
-            /padding: var\(--be-band-pad-y\) var\(--be-band-gutter\) calc\(var\(--be-band-pad-y\) \+ 48px\);/,
-        );
+    it('/for-employers: the plum closing band, the last part the page renders', () => {
+        // Since the Berry Editorial redesign (2026-12-16) the page ends on its
+        // plum closing band; the footer is plum too, so cream notches showed
+        // between them until the footer rose over the band.
+        const rules = cssRules(readCode('app/for-employers/page-parts.css'));
+        expect(ruleFor(rules, ':root:has(.fe-last)')).toMatchObject({ within: [] });
+        expect(ruleFor(rules, ':root:has(.fe-last)')?.body).toMatch(PULL);
+        // The band's foot is its own padding plus the same 48px.
+        const system = cssRules(readCode('components/employer/marketing/berry-editorial.css'));
+        const bandPad = /padding:\s*(clamp\([^)]*\))\s+0;/.exec(ruleFor(system, '.np-ed-closing-plum')?.body ?? '')?.[1];
+        expect(bandPad, 'the closing band pads by a clamp').toBeDefined();
+        expect(ruleFor(rules, '.fe-last > .np-ed-closing-plum')?.body).toContain(`padding-bottom: calc(${bandPad} + 48px);`);
         const page = readCode('app/for-employers/page.tsx');
         const render = page.slice(page.indexOf('export default async function ForEmployersPage'));
-        const parts = render.slice(0, render.search(/\r?\n\}/)).match(/<[A-Z][A-Za-z]+/g) ?? [];
-        expect(parts.at(-1)).toBe('<FaqSection');
-        expect(page).toMatch(/function FaqSection[\s\S]*?return \(\s*<section className="fe-faq-wrap"/);
+        const body = render.slice(0, render.search(/\r?\n\}/));
+        const parts = body.match(/<[A-Z][A-Za-z]+/g) ?? [];
+        expect(parts.at(-1)).toBe('<BerryClosingPost');
+        // Only that band carries the class.
+        expect(page.match(/\bfe-last\b/g)).toHaveLength(1);
+        expect(body).toMatch(/<div className="fe-last">\s*<BerryClosingPost\b/);
+        expect(page).toContain("import './page-parts.css';");
     });
 
     it('the employer resources pages: rs-last on the last band only', () => {
@@ -142,17 +152,21 @@ describe("each page's last band meets the footer", () => {
     });
 });
 
-describe('the /for-employers package chip', () => {
+describe('the /for-employers package chip (the package eyebrow since the 2026-12-16 redesign)', () => {
     const page = readCode('app/for-employers/page.tsx');
-    const rules = cssRules(readCode('app/for-employers/for-employers.css'));
+    // The package ledger, which draws the eyebrow, and the rules it loads.
+    const bento = readCode('app/for-employers/package.tsx');
+    const rules = cssRules(readCode('app/for-employers/package-chip.css'));
 
     it('sets the "·" in its own span before the second phrase, which stays whole', () => {
-        expect(page).toContain('<PackageChip text={copy.bentoEyebrow} />');
-        expect(page).toMatch(
+        expect(page).toMatch(/<FullPackageBento[^>]*\beyebrow=\{copy\.bentoEyebrow\}/);
+        expect(bento).toContain('<PackageChip text={eyebrow} />');
+        expect(bento).toMatch(
             /<span className="fe-chip__next">\s*<span className="fe-chip__dot"> · <\/span>\s*\{text\.slice\(at \+ 3\)\.replace\(\/ \/g, '\\u00A0'\)\}/,
         );
         // The old chip glued the "·" to the first phrase with a no-break space.
-        expect(page).not.toContain("\\u00A0· ");
+        expect(bento).not.toContain("\\u00A0· ");
+        expect(bento).toContain("import './package-chip.css';");
     });
 
     it('clips the "·" where the second phrase starts a new line', () => {

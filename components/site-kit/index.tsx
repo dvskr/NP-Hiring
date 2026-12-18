@@ -79,7 +79,7 @@ export function Room({ world, width = 'scene', hero, last, play, id, labelledBy,
 
 export interface SectionHeadProps {
     readonly title: ReactNode;
-    /** A second line of the page title in teal (the home hero's "PMHNP Role"). */
+    /** A second line of the page title, in the accent colour. */
     readonly accent?: ReactNode;
     readonly eyebrow?: ReactNode;
     readonly lede?: ReactNode;

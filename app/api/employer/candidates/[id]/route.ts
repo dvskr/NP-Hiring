@@ -218,15 +218,16 @@ export async function GET(
 
         // Whether to offer Show phone number: every gate of the reveal rule
         // but the number, which this route never sends; only the button's own
-        // POST returns it (lib/candidate-phone/reveal-rule.ts). The unlock is
-        // the row read above or the one this request just recorded: a refused
-        // or failed unlock answered before this point, so no locked answer
-        // carries the flag. The profile was read from the talent pool, so the
-        // unlock reaches it and an application could not change the answer.
+        // POST returns it (lib/candidate-phone/reveal-rule.ts). The access is
+        // the unlock (the row read above or the one this request just
+        // recorded: a refused or failed unlock answered before this point) or
+        // the candidate's open application to one of the viewer's posts, which
+        // opens a profile hidden from the talent pool too (findOwnApplication
+        // applies the reveal rule's own case: consent given, not withdrawn).
         // An admin is not an employer to the rule, so an admin gets false.
         response.canShowPhone = mayOfferPhone(viewerProfile.role, candidate, {
             unlocked: hasUnlockRow,
-            openApplicationId: null,
+            openApplicationId: ownApplication?.id ?? null,
         })
 
         // Salary range — never show exact, round to nearest 5k

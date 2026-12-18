@@ -15,9 +15,9 @@ import {
 } from '@/components/employer/marketing/copy';
 import { SAMPLE_LABEL, SAMPLE_POST } from '@/components/employer/marketing/samples';
 import { config } from '@/lib/config';
-import { employerPricing } from '@/lib/employer/pricing-bridge';
 import { RENEWAL_LINE } from '@/lib/pricing-copy';
 import '@/components/employer/marketing/berry-editorial.css';
+import './package-chip.css';
 import './package-pictures.css';
 import './package-motion.css';
 
@@ -237,10 +237,36 @@ function LedgerCell({
 }
 
 /**
- * NP Hiring — Botanical Leaf #23704E & Cream Broadsheet Package Ledger.
- * Completely replaces PMHNP's 7-tile pastel bento with an architectural
- * hairline-ruled editorial broadsheet indexed 01 through 07, anchored by
- * an Apricot editorial rate slip.
+ * The package eyebrow (the package chip before the 2026-12-16 redesign): two
+ * phrases with a "·" between them. A phone wraps it. The phrases wrap as
+ * wholes, no-break spaces keeping the second phrase ("Then From" and its
+ * price) together, and the "·" sits in the gap before the second one: where
+ * the eyebrow breaks into two lines, the second phrase starts the new line and
+ * its "·" falls outside the clipped box (.fe-chip__in, ./package-chip.css), so
+ * neither line ends or starts with the dot.
+ */
+function PackageChip({ text }: { text: string }) {
+  const at = text.indexOf(' · ');
+  if (at === -1) return <p className="np-ed-eyebrow">{text}</p>;
+  return (
+    <p className="np-ed-eyebrow">
+      <span className="fe-chip__in">
+        <span>{text.slice(0, at)}</span>
+        <span className="fe-chip__next">
+          <span className="fe-chip__dot"> · </span>
+          {text.slice(at + 3).replace(/ /g, '\u00A0')}
+        </span>
+      </span>
+    </p>
+  );
+}
+
+/**
+ * The full package on the Botanical Leaf #23704E band: a cream broadsheet
+ * ledger indexed 01 through 07, closed by the apricot rate cell. The rate cell
+ * prints the price terms the page passes in (`ladder`, from
+ * forEmployersCopy(now), so it follows the promo clock) and the shared renewal
+ * sentence; it states no price of its own.
  */
 export function FullPackageBento({
   eyebrow,
@@ -253,16 +279,16 @@ export function FullPackageBento({
   eyebrow?: string;
   intro?: string;
   headline?: string;
-  ladder?: string;
+  ladder: string;
   listingRun?: string;
   postCta?: string;
-} = {}) {
+}) {
   return (
     <section id="full-package" aria-labelledby="full-package-heading" className="np-ed np-ed-leaf-band">
       <div className="np-ed-container-wide">
         <div className="np-ed-leaf-head">
           <div>
-            {eyebrow ? <p className="np-ed-eyebrow">{eyebrow}</p> : null}
+            {eyebrow ? <PackageChip text={eyebrow} /> : null}
             <h2 id="full-package-heading" className="np-ed-h2">
               {FULL_PACKAGE_HEADING}
             </h2>
@@ -332,8 +358,7 @@ export function FullPackageBento({
                   {headline}
                 </h3>
                 <p className="np-ed-cell-body" style={{ marginTop: 12, fontSize: 15.5 }}>
-                  {ladder ??
-                    `First post $${employerPricing.firstPostPrice}: $${employerPricing.firstPostDiscountDollars()} off. Then $${config.postingPrice}/post.`}
+                  {ladder}
                 </p>
                 <div className="np-ed-rate-rule" style={{ margin: '16px 0' }} />
                 <p className="np-ed-cell-body" style={{ fontSize: 14, color: '#4E3440' }}>

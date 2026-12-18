@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { verifyCsrf } from '@/lib/csrf';
 import { sanitizeText } from '@/lib/sanitize';
 import { ACCOUNT_HEARD_ABOUT_DETAIL_MAX, parseAccountHeardAbout } from '@/lib/heard-about-account';
+import { redisKey } from '@/lib/redis-key';
 
 const EMPLOYER_HEARD_ABOUT_VALUES = new Set([
   'google',
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
 
   const redis = getRedis();
   if (redis) {
-    await redis.hincrby('found_us:v1:totals', source, 1).catch(() => {});
+    await redis.hincrby(redisKey('found_us:v1:totals'), source, 1).catch(() => {});
   }
 
   return NextResponse.json({ ok: true, source });

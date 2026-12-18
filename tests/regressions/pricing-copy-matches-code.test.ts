@@ -98,11 +98,16 @@ const TERMS = 'app/terms/page.tsx';
 const SURFACES = [
     PRICING,
     'app/pricing/pricing-page-copy.ts',
+    // The Berry Editorial redesign (2026-12-16) moved the price ticket, the
+    // /for-employers hero and its package grid into sibling modules.
+    'app/pricing/price-ticket.tsx',
     FAQ,
     'app/faq/faq-employer-copy.ts',
     EMPLOYERS,
     'app/for-employers/for-employers-copy.ts',
     'app/for-employers/fe-motion.tsx',
+    'app/for-employers/hero.tsx',
+    'app/for-employers/package.tsx',
     TERMS,
     'lib/pricing-copy.ts',
     'app/tools/cost-per-hire-calculator/page.tsx',
@@ -340,17 +345,27 @@ describe('the pricing FAQs (they also feed the FAQPage JSON-LD) answer no plan q
 });
 
 describe('the renewal answers say what a renewal does, and nothing more', () => {
+    /**
+     * The /for-employers pricing card: since the Berry Editorial redesign
+     * (2026-12-16), the rate cell of the package ledger the page draws.
+     */
+    const EMPLOYERS_PRICE_CARD = 'app/for-employers/package.tsx';
+
     it('one shared sentence names both renewal prices, each by the post it renews', () => {
         expect(RENEWAL_LINE).toBe(
             `Renewals add ${config.durationDays} days: $${config.renewalPrice} for a promo, intro or pack post, $${config.proRenewalPrice} for a $${config.postingPrice} post.`,
         );
         // The pages that state both prices print it, never a copy of their own.
         const importsShared = /import \{[^}]*\bRENEWAL_LINE\b[^}]*\} from '@\/lib\/pricing-copy'/;
-        for (const rel of [PRICING, 'app/pricing/pricing-page-copy.ts', FAQ, EMPLOYERS, 'app/for-employers/for-employers-copy.ts']) {
+        for (const rel of [PRICING, 'app/pricing/pricing-page-copy.ts', FAQ, EMPLOYERS_PRICE_CARD, 'app/for-employers/for-employers-copy.ts']) {
             expect(read(rel), rel).toMatch(importsShared);
             expect(read(rel), rel).not.toContain('$${config.renewalPrice}');
             expect(read(rel), rel).not.toContain('${config.renewalPrice}');
         }
+        // The /for-employers page states the renewal prices only through its
+        // card and its questions, so it types neither.
+        expect(read(EMPLOYERS)).not.toContain('${config.renewalPrice}');
+        expect(read(EMPLOYERS)).not.toContain('${config.proRenewalPrice}');
     });
 
     it('/pricing: +durationDays, no new unlocks or InMails, the cap stated', () => {
@@ -373,7 +388,10 @@ describe('the renewal answers say what a renewal does, and nothing more', () => 
     });
 
     it('/for-employers: the pricing card prints the shared sentence', () => {
-        expect(read(EMPLOYERS)).toContain('{RENEWAL_LINE} No hidden fees.');
+        expect(read(EMPLOYERS_PRICE_CARD)).toContain('{RENEWAL_LINE} No hidden fees.');
+        // The page draws that card.
+        expect(read(EMPLOYERS)).toContain("import { FullPackageBento } from './package';");
+        expect(read(EMPLOYERS)).toContain('<FullPackageBento');
     });
 });
 

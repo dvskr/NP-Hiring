@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Building2, Check, Search } from 'lucide-react';
+import { brand } from '@/config/brand';
 import { config } from '@/lib/config';
 import { BerryEditorialDemo } from '@/components/product-demo/board/BerryEditorialDemo';
 import type { PayRange } from '@/components/product-demo/employer/posting-flow';
@@ -11,19 +13,30 @@ function formatCount(n: number): string {
   return n.toLocaleString('en-US');
 }
 
+/**
+ * The hero opens with the page's only H1: no eyebrow above it (owner's rule).
+ * The page states the words that carry a claim or a price (`lede`, `terms`);
+ * the hero lays them out.
+ */
 export function EmployerHero({
   host,
   samplePay,
   headline,
+  lede,
   receiptTotal,
   receiptStamp,
+  terms,
   postCta,
 }: {
   host: string;
   samplePay: PayRange | null;
   headline: string;
+  /** Under the headline: what the board lists. */
+  lede: ReactNode;
   receiptTotal: string;
   receiptStamp: string;
+  /** Under the receipt: the price ladder and how long every post runs. */
+  terms: ReactNode;
   postCta: string;
 }) {
   const points = [receiptTotal, receiptStamp, `Live ${config.durationDays} days`];
@@ -34,16 +47,15 @@ export function EmployerHero({
         <div className="np-ed-container">
           <div className="np-ed-hero-grid">
             <div>
-              <p className="np-ed-eyebrow">For healthcare employers</p>
               <h1 id="employer-hero-title" className="np-ed-hero-h1">
-                Hire Nurse Practitioners
+                Hire {brand.niche.long}s
                 <br />
-                <span className="np-ed-highlight">Post Your NP Job</span>
+                <span className="np-ed-highlight">Post Your {brand.niche.short} Job</span>
               </h1>
               <p className="np-ed-hero-sub">
                 {headline}.
                 <br />
-                Reach nurse practitioners actively searching for their next clinical role.
+                {lede}
               </p>
 
               <div className="np-ed-hero-actions">
@@ -63,6 +75,17 @@ export function EmployerHero({
                   </li>
                 ))}
               </ul>
+              <p
+                style={{
+                  margin: '14px 0 0',
+                  maxWidth: '62ch',
+                  fontSize: 13.5,
+                  lineHeight: 1.55,
+                  color: 'var(--npe-muted)',
+                }}
+              >
+                {terms}
+              </p>
             </div>
 
             <div className="np-ed-arch-col">
@@ -95,15 +118,15 @@ export function EmployerHero({
 export function EmployerCounts({ totalJobs, totalCompanies }: { totalJobs: number; totalCompanies: number }) {
   if (totalJobs <= 0) return null;
   const counts = [
-    { value: formatCount(totalJobs), label: 'Live NP Jobs', icon: Search },
+    { value: formatCount(totalJobs), label: `Live ${brand.niche.short} Jobs`, icon: Search },
     { value: formatCount(totalCompanies), label: 'Hiring Companies', icon: Building2 },
   ];
   return (
-    <section aria-label="NP Hiring today" className="np-ed np-ed-counts">
+    <section aria-label={`${brand.name} today`} className="np-ed np-ed-counts">
       <div className="np-ed-container">
         <div className="np-ed-counts-row">
           <p className="np-ed-eyebrow" style={{ margin: 0 }}>
-            Live on NP Hiring today
+            Live on {brand.name} today
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 36px', alignItems: 'center' }}>
             {counts.map(({ value, label, icon: Icon }) => (

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Redis } from '@upstash/redis';
 import { prisma } from '@/lib/prisma';
 import { requireApiAdmin } from '@/lib/auth/require-api-admin';
+import { redisKey } from '@/lib/redis-key';
 
 function redisClient(): Redis | null {
     const url = process.env.UPSTASH_REDIS_REST_URL;
@@ -41,8 +42,8 @@ export async function GET(request: NextRequest) {
         if (redis) {
             const dayKeys = recentDayKeys(days);
             const [allHashes, signedHashes] = await Promise.all([
-                Promise.all(dayKeys.map((d) => redis.hgetall<Record<string, number>>(`tools:usage:v1:${d}`).catch(() => null))),
-                Promise.all(dayKeys.map((d) => redis.hgetall<Record<string, number>>(`tools:usage:signed:v1:${d}`).catch(() => null))),
+                Promise.all(dayKeys.map((d) => redis.hgetall<Record<string, number>>(redisKey(`tools:usage:v1:${d}`)).catch(() => null))),
+                Promise.all(dayKeys.map((d) => redis.hgetall<Record<string, number>>(redisKey(`tools:usage:signed:v1:${d}`)).catch(() => null))),
             ]);
             for (const h of allHashes) {
                 if (!h) continue;

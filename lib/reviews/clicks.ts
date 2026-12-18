@@ -1,8 +1,13 @@
 import { Redis } from '@upstash/redis';
+import { redisKey } from '@/lib/redis-key';
 import { REVIEW_PLATFORMS, readReviewSettings, reviewLinkFor, type ReviewPlatform } from '@/lib/reviews/config';
 import type { ReviewLineId, ReviewLineView } from '@/lib/reviews/line-copy';
 
 const ALLOWED_SOURCES = new Set(['L1', 'L2', 'E1', 'E3', 'S1', 'B1']);
+
+/** One day's counts, under this board's namespace: the writers and the admin reader share these. */
+const clicksKey = (day: string): string => redisKey(`reviews:clicks:${day}`);
+const asksKey = (day: string): string => redisKey(`reviews:asks:${day}`);
 
 function getRedis(): Redis | null {
   const url = process.env.UPSTASH_REDIS_REST_URL;
@@ -31,7 +36,7 @@ export async function recordReviewClick(input: { platform: ReviewPlatform; sourc
   const redis = getRedis();
   if (!redis) return;
   const day = new Date().toISOString().slice(0, 10);
-  const key = `np_hiring:reviews:clicks:${day}`;
+  const key = clicksKey(day);
   await Promise.all([
     redis.hincrby(key, `${input.platform}:${input.source}`, 1).catch(() => {}),
     redis.expire(key, 120 * 86400).catch(() => {}),
@@ -42,7 +47,7 @@ export async function recordReviewAsk(platform: ReviewPlatform): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
   const day = new Date().toISOString().slice(0, 10);
-  const key = `np_hiring:reviews:asks:${day}`;
+  const key = asksKey(day);
   await Promise.all([
     redis.hincrby(key, platform, 1).catch(() => {}),
     redis.expire(key, 120 * 86400).catch(() => {}),
@@ -84,10 +89,10 @@ export async function loadReviewAdminFigures(days: number = 30): Promise<ReviewA
       new Date(now - i * 86400_000).toISOString().slice(0, 10),
     );
     const clickMaps = await Promise.all(
-      dates.map((d) => redis.hgetall<Record<string, number | string>>(`np_hiring:reviews:clicks:${d}`).catch(() => null)),
+      dates.map((d) => redis.hgetall<Record<string, number | string>>(clicksKey(d)).catch(() => null)),
     );
     const askMaps = await Promise.all(
-      dates.map((d) => redis.hgetall<Record<string, number | string>>(`np_hiring:reviews:asks:${d}`).catch(() => null)),
+      dates.map((d) => redis.hgetall<Record<string, number | string>>(asksKey(d)).catch(() => null)),
     );
     for (const m of clickMaps) {
       if (!m) continue;

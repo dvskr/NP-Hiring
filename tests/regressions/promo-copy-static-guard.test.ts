@@ -23,7 +23,9 @@
  *     object ("free through <date>", and the ladder announced "From <date>",
  *     which is false once that date has passed);
  *   - a use of a promo-only unit (PROMO_ONLY_UNITS): PROMO_HEADLINE, a
- *     promoCopy() builder, <LaunchPromoCard />.
+ *     promoCopy() builder. (/pricing's promo card is no unit since the
+ *     Berry Editorial redesign: it is the promoActive branch of PriceTicket in
+ *     app/pricing/price-ticket.tsx, which the guard reads like any other.)
  * Every promo statement must sit in the PROMO branch of a condition that
  * reads the promo clock or a promo row: `config.isPromoActive(now) ? a : b`,
  * `promoActive && a`, `if (phase === 'promo')`, `case 'promo':`, the code
@@ -66,7 +68,6 @@ const PROMO_ONLY_UNITS: Readonly<Record<string, readonly string[]>> = {
     'components/tools/cost-per-hire-model.ts': ['FREE_POST_SCOPE_NOTE', 'PROMO_PHASE_MODE_OPTIONS'],
     'app/pricing/pricing-page-copy.ts': ['promoCopy'],
     'app/for-employers/for-employers-copy.ts': ['promoCopy'],
-    'app/pricing/page.tsx': ['LaunchPromoCard'],
 };
 
 /** A reviewed statement that no promo condition holds, because it stays true after the promo. */

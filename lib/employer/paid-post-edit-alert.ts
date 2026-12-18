@@ -1,6 +1,7 @@
 import { Redis } from '@upstash/redis';
 import { brand } from '@/config/brand';
 import { logger } from '@/lib/logger';
+import { redisKey } from '@/lib/redis-key';
 
 export interface PaidPostEditEvent {
   readonly jobId: string;
@@ -10,7 +11,7 @@ export interface PaidPostEditEvent {
   readonly changedFields: readonly string[];
 }
 
-const QUEUE_KEY = 'np_hiring:paid-post-edit-alerts:v1';
+const QUEUE_KEY = redisKey('paid-post-edit-alerts:v1');
 
 function getRedis(): Redis | null {
   const url = process.env.UPSTASH_REDIS_REST_URL;

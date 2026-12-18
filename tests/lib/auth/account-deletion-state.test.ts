@@ -3,15 +3,21 @@
  * deletion (lib/auth/account-deletion-state.ts).
  *
  * The deletion_scheduled message told everyone to sign in with their email
- * and password to restore the account. Only a password sign-in restores it
- * (components/auth/LoginContent.tsx posts /api/auth/restore-account after
- * signInWithPassword; the Google callback never does), so an account that
- * signs in with Google alone was told to do something it cannot do. The
- * message now says how a password account restores itself and sends
- * everyone else to the board's support address, from the brand config.
+ * and password to restore the account. Only a sign-in on the login form
+ * restores it (components/auth/LoginContent.tsx posts
+ * /api/auth/restore-account after signInWithPassword, and since December 2026
+ * after an emailed sign-in code too; the Google callback never does), so an
+ * account that signs in with Google alone was told to do something it cannot
+ * do. The message now says how a password account restores itself and sends
+ * everyone else to the board's support address, from the brand config. The
+ * emailed code leaves that advice standing: a deleted account is mailed no
+ * code (app/api/auth/email-code), so a person without the password still
+ * needs support.
  */
 import { describe, expect, it } from 'vitest';
+import type { User } from '@supabase/supabase-js';
 import { brand } from '@/config/brand';
+import { checkEmailCode, type CodeVerifier } from '@/components/auth/email-code-flow';
 import { readCode } from '../../helpers/source';
 import {
     DELETION_SCHEDULED_MESSAGE,
@@ -47,14 +53,43 @@ describe('the deletion_scheduled message', () => {
 });
 
 describe('the restore it promises is the one the login form makes', () => {
-    it('restores after a password sign-in, and nowhere else on the form', () => {
+    it('restores after each of the form\'s two sign-ins, and nowhere else on the form', () => {
         const form = readCode('components/auth/LoginContent.tsx');
+        const restores = [...form.matchAll(/fetch\('\/api\/auth\/restore-account'/g)].map((m) => m.index ?? -1);
         const passwordSignIn = form.indexOf('signInWithPassword(');
-        const restore = form.indexOf("fetch('/api/auth/restore-account'");
+        // EmailCodeSignIn calls onSignedIn once its code has signed the account in (next test).
+        const codeSignIn = form.indexOf('onSignedIn={async');
 
+        expect(form.match(/\/api\/auth\/restore-account/g)).toHaveLength(2);
+        expect(restores).toHaveLength(2);
         expect(passwordSignIn).toBeGreaterThan(-1);
-        expect(restore).toBeGreaterThan(passwordSignIn);
-        expect(form.match(/\/api\/auth\/restore-account/g)).toHaveLength(1);
+        expect(restores[0]).toBeGreaterThan(passwordSignIn);
+        expect(codeSignIn).toBeGreaterThan(restores[0]);
+        expect(restores[1]).toBeGreaterThan(codeSignIn);
+    });
+
+    it('the code form hands over only an account its code signed in', async () => {
+        const codeForm = readCode('components/auth/EmailCodeSignIn.tsx');
+        const check = codeForm.indexOf('await checkEmailCode(');
+        const refused = codeForm.indexOf("if (checked.kind === 'refused')");
+        expect(check).toBeGreaterThan(-1);
+        expect(refused).toBeGreaterThan(check);
+        expect(codeForm.match(/onSignedIn\(/g)).toHaveLength(1);
+        expect(codeForm.indexOf('onSignedIn(')).toBeGreaterThan(refused);
+
+        // A code that opened no session is refused, never handed over.
+        const user = { id: 'user-1' } as User;
+        const answering = (session: unknown, error: { status: number } | null = null): CodeVerifier => ({
+            verifyOtp: async () => ({ data: { user: error ? null : user, session }, error }),
+        });
+        expect((await checkEmailCode(answering(null, { status: 403 }), 'a@example.com', '123456')).kind).toBe('refused');
+        expect((await checkEmailCode(answering(null), 'a@example.com', '123456')).kind).toBe('refused');
+        expect(await checkEmailCode(answering({ access_token: 't' }), 'a@example.com', '123456')).toEqual({ kind: 'signed-in', user });
+    });
+
+    it('a deleted account is mailed no sign-in code, so the message still sends a person without the password to support', () => {
+        const codeRoute = readCode('app/api/auth/email-code/route.ts');
+        expect(codeRoute).toMatch(/if \(found\.profile\?\.deletedAt\) return false;/);
     });
 
     it('the Google callback does not restore, which is why the message names support', () => {

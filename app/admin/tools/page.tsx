@@ -62,7 +62,7 @@ export default function AdminToolsUsagePage() {
                         Live adoption across free calculators, alerts, Easy Apply, and AI assistant connectors.
                     </p>
                 </div>
-                <div style={{ display: 'flex', gap: 8 }} role="group" aria-label="Period">
+                <div className="adm-wrap" style={{ display: 'flex', gap: 8 }} role="group" aria-label="Period">
                     {PERIODS.map((p) => {
                         const active = period === p.key;
                         return (
@@ -113,7 +113,7 @@ export default function AdminToolsUsagePage() {
                             <div style={{ padding: '14px 20px', background: '#FDEEF4', borderBottom: '1px solid rgba(184, 24, 95, 0.22)', fontWeight: 800, fontSize: 14, color: '#3A1626' }}>
                                 {group}
                             </div>
-                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <div className="adm-scroll"><table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                 <thead>
                                     <tr style={{ textAlign: 'left', fontSize: 12, color: '#6B4655', borderBottom: '1px solid rgba(15,23,42,0.06)' }}>
                                         <th style={{ padding: '10px 20px' }}>Tool</th>
@@ -125,7 +125,7 @@ export default function AdminToolsUsagePage() {
                                 <tbody>
                                     {rows.filter((r) => r.group === group).map((row) => (
                                         <tr key={row.key} style={{ borderBottom: '1px solid rgba(15,23,42,0.05)', fontSize: 13.5 }}>
-                                            <td style={{ padding: '12px 20px', fontWeight: 700, color: '#3A1626' }}>
+                                            <td className="adm-cell" style={{ padding: '12px 20px', fontWeight: 700, color: '#3A1626' }}>
                                                 {row.href ? <Link href={row.href} style={{ color: '#B8185F', textDecoration: 'none' }}>{row.name}</Link> : row.name}
                                             </td>
                                             <td style={{ padding: '12px 16px', color: '#6B4655' }}>{row.counts}</td>
@@ -138,7 +138,7 @@ export default function AdminToolsUsagePage() {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </table></div>
                         </section>
                     ))}
                 </>

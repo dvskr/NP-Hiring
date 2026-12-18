@@ -71,11 +71,25 @@ describe('F26 — LoginContent passes redirectTo into GoogleSignInButton', () =>
 describe('F26 — GoogleSignInButton encodes the next value', () => {
   it('a target carrying its own query (?apply=1) survives as one next param', () => {
     const src = read(GOOGLE_BUTTON);
+    // Since the December 2026 redesign the callback query is built with
+    // URLSearchParams, which encodes the whole target as the one `next`
+    // value; an employer's role rides beside it as its own param. The
+    // target is the prop the forms thread, and the role's dashboard only
+    // when none came.
+    expect(src).toMatch(/const resolvedRedirect = redirectTo \|\| /);
+    expect(src).toContain('new URLSearchParams({ next: resolvedRedirect })');
     // eslint-disable-next-line no-template-curly-in-string
-    expect(src).toContain('?next=${encodeURIComponent(redirectTo)}');
-    // The unencoded interpolation must not come back.
-    // eslint-disable-next-line no-template-curly-in-string
-    expect(src).not.toContain('?next=${redirectTo}');
+    expect(src).toContain('/auth/callback?${callbackParams.toString()}');
+    // A hand-built next= with an unencoded interpolation must not come back.
+    expect(src).not.toMatch(/next=\$\{(?!encodeURIComponent\()/);
+
+    // What that construction makes of the target ApplyButton threads.
+    const callbackParams = new URLSearchParams({ next: '/jobs/family-np-austin-tx?apply=1' });
+    callbackParams.set('role', 'employer');
+    const callback = new URL(`https://example.com/auth/callback?${callbackParams.toString()}`);
+    expect(callback.searchParams.get('next')).toBe('/jobs/family-np-austin-tx?apply=1');
+    expect(callback.searchParams.get('apply')).toBeNull();
+    expect(callback.searchParams.get('role')).toBe('employer');
   });
 });
 

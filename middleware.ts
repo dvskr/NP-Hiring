@@ -1138,8 +1138,9 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
         // directories fell through to the "unknown taxonomy" gone410()
         // below while the live /jobs/locations hub linked straight to
         // them. 'state' never reaches this branch (handled above);
-        // 'city'/'metro'/'edit'/'locations' must all be skipped here.
-        else if (segs.length === 3 && segs[1] !== 'city' && segs[1] !== 'metro' && segs[1] !== 'edit' && segs[1] !== 'locations') {
+        // 'city'/'metro'/'edit'/'locations'/'easy-apply' must all be skipped
+        // here: a namespace's own route answers for what lies under it.
+        else if (segs.length === 3 && segs[1] !== 'city' && segs[1] !== 'metro' && segs[1] !== 'edit' && segs[1] !== 'locations' && segs[1] !== 'easy-apply') {
             const cat = segs[1];
             const tail = segs[2];
             // Skip job-detail pages (slug ends in UUID) — handled by job-detail 410 block above

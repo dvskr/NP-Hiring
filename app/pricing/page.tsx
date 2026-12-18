@@ -13,6 +13,10 @@ import {
 import { ClayIcon } from '@/components/employer/marketing/ClayIcon';
 import { Faq } from '@/components/site-kit';
 import { config } from '@/lib/config';
+// The ONE audited comparison table (lib/employer-comparison.ts), the same rows
+// /for-employers renders, read per render so the table switches when the
+// promo ends (live review item 8c: a fork here once resurrected pre-audit cells).
+import { employerComparisonRows } from '@/lib/employer-comparison';
 import { isPackSaleOpen } from '@/lib/post-pack-sale';
 import { REFUND_ANSWER, RENEWAL_LINE } from '@/lib/pricing-copy';
 import { pricingPageCopy, RENEWAL_CAP_LINE, RENEWAL_EFFECT_LINE } from './pricing-page-copy';
@@ -62,8 +66,21 @@ export default function PricingPage() {
   const now = new Date();
   const copy = pricingPageCopy(now);
   const faqs = [...copy.pricingFaqs, ...EVERGREEN_FAQS];
-  const packOpen = isPackSaleOpen(now);
-  const packPerPost = Math.round(config.packPrice / config.packPosts);
+  const comparisonRows = employerComparisonRows(now);
+
+  // The pack card's button: none while the promo runs (the pack is sold from
+  // the ladder's start, owner decision), the purchase page while the sale is
+  // open (lib/post-pack-sale.ts#isPackSaleOpen), the support email while it is
+  // closed.
+  const packCta = copy.promoActive ? null : isPackSaleOpen(now) ? (
+    <Link href="/employer/post-pack" className="np-ed-btn np-ed-btn-cream" style={{ width: '100%' }}>
+      {`Buy ${config.packPosts} posts`} <ArrowRight size={16} aria-hidden="true" />
+    </Link>
+  ) : (
+    <a href={`mailto:${brand.email.support}`} className="np-ed-btn np-ed-btn-cream" style={{ width: '100%' }}>
+      Ask about the pack <ArrowRight size={16} aria-hidden="true" />
+    </a>
+  );
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -231,26 +248,20 @@ export default function PricingPage() {
                       {config.packPosts}-post pack
                     </h3>
                     <p className="np-ed-rate-figure" style={{ color: '#FFDCC6' }}>
-                      <span>${config.packPrice.toLocaleString('en-US')}</span>
+                      <span>{config.formatDollars(config.packPrice)}</span>
                       <span style={{ fontFamily: 'var(--npe-sans)', fontSize: 14, fontWeight: 600, color: '#E7CFD9', marginLeft: 8 }}>
-                        ${packPerPost} a post
+                        {`for ${config.packPosts} posts`}
                       </span>
                     </p>
                     <p style={{ margin: '4px 0 0', fontSize: 13.5, fontWeight: 600, color: '#E7CFD9' }}>
-                      {config.packPosts} featured posts
+                      {`${config.formatDollars(config.packPrice / config.packPosts)} a post, to use within ${config.packValidityMonths} months`}
                     </p>
                     <div className="np-ed-rate-rule" style={{ margin: '18px 0 14px' }} />
                     <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.56, color: '#FBE3EC' }}>
                       {copy.packNote}
                     </p>
                   </div>
-                  <div style={{ paddingTop: 12 }}>
-                    {packOpen ? (
-                      <Link href="/employer/post-pack" className="np-ed-btn np-ed-btn-cream" style={{ width: '100%' }}>
-                        Buy {config.packPosts}-post pack <ArrowRight size={16} aria-hidden="true" />
-                      </Link>
-                    ) : null}
-                  </div>
+                  <div style={{ paddingTop: 12 }}>{packCta}</div>
                 </article>
               </li>
             </ul>
@@ -261,7 +272,7 @@ export default function PricingPage() {
 
         <BerryPricingHighlights />
 
-        <BerryComparison heading="How We Compare" />
+        <BerryComparison heading="How We Compare" rows={comparisonRows} />
 
         <BerryClosingPost
           placement="pricing_closing"

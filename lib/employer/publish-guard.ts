@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { Redis } from '@upstash/redis';
+import { redisKey } from '@/lib/redis-key';
 
 export const PUBLISH_CLAIM_TTL_SECONDS = 60 * 60 * 24;
 export const PUBLISH_IN_PROGRESS_CODE = 'publish_in_progress';
@@ -36,15 +37,15 @@ export async function claimPublishRequest(userId: string, body: unknown): Promis
   if (!redis) return { kind: 'claimed', key: null };
 
   const hash = publishRequestKey(userId, body);
-  const redisKey = `np_hiring:publish-claim:v1:${hash}`;
+  const claimKey = redisKey(`publish-claim:v1:${hash}`);
   try {
-    const acquired = await redis.set(redisKey, JSON.stringify({ status: 'in_progress', at: Date.now() }), {
+    const acquired = await redis.set(claimKey, JSON.stringify({ status: 'in_progress', at: Date.now() }), {
       nx: true,
       ex: 360,
     });
-    if (acquired === 'OK') return { kind: 'claimed', key: redisKey };
+    if (acquired === 'OK') return { kind: 'claimed', key: claimKey };
 
-    const existing = await redis.get<string | Record<string, unknown>>(redisKey);
+    const existing = await redis.get<string | Record<string, unknown>>(claimKey);
     const parsed = typeof existing === 'string' ? (JSON.parse(existing) as Record<string, unknown>) : existing;
     if (parsed && parsed.status === 'done' && parsed.payload && typeof parsed.payload === 'object') {
       return { kind: 'replay', payload: parsed.payload as Record<string, unknown> };
@@ -55,16 +56,16 @@ export async function claimPublishRequest(userId: string, body: unknown): Promis
   }
 }
 
-export async function completePublishClaim(redisKey: string | null, payload: Record<string, unknown>): Promise<void> {
-  if (!redisKey) return;
+export async function completePublishClaim(claimKey: string | null, payload: Record<string, unknown>): Promise<void> {
+  if (!claimKey) return;
   const redis = getRedis();
   if (!redis) return;
-  await redis.set(redisKey, JSON.stringify({ status: 'done', payload }), { ex: PUBLISH_CLAIM_TTL_SECONDS }).catch(() => {});
+  await redis.set(claimKey, JSON.stringify({ status: 'done', payload }), { ex: PUBLISH_CLAIM_TTL_SECONDS }).catch(() => {});
 }
 
-export async function releasePublishClaim(redisKey: string | null): Promise<void> {
-  if (!redisKey) return;
+export async function releasePublishClaim(claimKey: string | null): Promise<void> {
+  if (!claimKey) return;
   const redis = getRedis();
   if (!redis) return;
-  await redis.del(redisKey).catch(() => {});
+  await redis.del(claimKey).catch(() => {});
 }

@@ -138,7 +138,12 @@ describe('/for-employers answers the recruiters question', () => {
         expect(entry?.acceptedAnswer.text).toBe(RECRUITERS_FAQ.a);
         expect(RECRUITERS_FAQ.q).toBe(`Are there recruiters for ${brand.niche.descriptor}s?`);
 
-        const summary = html.indexOf(RECRUITERS_FAQ.q, html.indexOf('Frequently Asked Questions'));
+        // The visible questions come after their heading (sentence case since
+        // the 2026-12-16 redesign), so this finds the question there and not
+        // in the JSON-LD.
+        const faqHeading = html.search(/Frequently asked questions/i);
+        expect(faqHeading).toBeGreaterThan(-1);
+        const summary = html.indexOf(RECRUITERS_FAQ.q, faqHeading);
         expect(summary).toBeGreaterThan(-1);
         const answer = html.slice(summary, html.indexOf('</details>', summary));
         expect(answer).toContain(`href="${RECRUITERS_FAQ.link.href}"`);

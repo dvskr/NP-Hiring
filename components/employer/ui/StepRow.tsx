@@ -3,7 +3,7 @@
  *
  *   <EmpStepList label="Set up">
  *     <EmpStepRow done title="Easy Apply is on" action={{ label: 'Change', href: editHref }}>
- *       Candidates apply on PMHNP Hiring.
+ *       Candidates apply on this site.
  *     </EmpStepRow>
  *     <EmpStepRow done={false} title="Add screening questions" action={{ label: 'Add questions', href: questionsHref }}>
  *       Ask up to five questions before someone applies.

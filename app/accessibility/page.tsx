@@ -16,17 +16,23 @@
  *         role="status"/aria-live region, so toast feedback is visual only;
  *       · data tables — zero `<th scope>` attributes exist across app/
  *         and components/;
- *       · dialogs — nine files import lib/hooks/useFocusTrap
+ *       · dialogs: ten files import lib/hooks/useFocusTrap
  *         (app/jobs/JobsPageClient.tsx, components/InPlatformApplyForm.tsx,
  *         components/MobileFilterDrawer.tsx, components/ReportJobButton.tsx,
- *         components/employer/ComposeMessageModal.tsx, components/Header.tsx
+ *         components/employer/ComposeMessageModal.tsx, components/PhoneMenu.tsx
  *         (mobile nav), components/ui/ConfirmDialog.tsx, app/messages/page.tsx
- *         (delete confirmation), app/admin/jobs/page.tsx (job editor)).
- *         Three role="dialog" files still have NO focus containment and
- *         no focus restore: components/CookieConsent.tsx (also the one
- *         dialog with no aria-modal), components/profile/
- *         ResumeAutofillReview.tsx, and the three modals in
- *         components/post-job/JdStarterPanel.tsx;
+ *         (delete confirmation), app/admin/jobs/page.tsx (job editor), and
+ *         components/ui/Dialog.tsx (the shared modal shell, which the apply
+ *         sign-up step in components/apply/ApplySignupStep.tsx opens)).
+ *         These role="dialog" files still have NO focus containment and
+ *         no focus restore: components/CookieConsent.tsx (no aria-modal),
+ *         components/profile/ResumeAutofillReview.tsx, the three modals in
+ *         components/post-job/JdStarterPanel.tsx, DeskDialog in
+ *         components/employer/desk/EmployerDeskKit.tsx (the applicant status
+ *         confirmation in components/employer/ApplicantsTab.tsx), and the
+ *         sample dialogs of the employer product demo
+ *         (components/product-demo/employer/desk.tsx and ScreenTalent.tsx),
+ *         which cover only the demo window, so they carry no aria-modal;
  *       · reduced motion — app/globals.css gates the CSS animations, and
  *         framer-motion is JS-driven and cannot be reached from CSS. All
  *         four components that import it call useReducedMotion()
@@ -139,11 +145,11 @@ const SHIPPED_CONTROLS: { claim: string; criterion: string }[] = [
         criterion: 'WCAG 2.4.7 Focus Visible',
     },
     {
-        claim: 'The nine dialogs built on our shared focus-trap hook (the apply modal and its confirmation, the job-alert modal, the mobile filter drawer, the employer message composer, the report-job flow, the mobile navigation menu, the shared confirm dialog, the message delete confirmation, and the admin job editor) behave the same way: focus moves into the dialog, Tab cycles inside it, Escape closes it, and focus returns to the control that opened it. A few other dialogs do not do this yet, and they are listed as a known gap below.',
+        claim: 'The ten dialogs built on our shared focus-trap hook (the apply modal and its confirmation, the apply sign-up step, the job-alert modal, the mobile filter drawer, the employer message composer, the report-job flow, the mobile navigation menu, the shared confirm dialog, the message delete confirmation, and the admin job editor) behave the same way: focus moves into the dialog, Tab cycles inside it, Escape closes it, and focus returns to the control that opened it. A few other dialogs do not do this yet, and they are listed as a known gap below.',
         criterion: 'WCAG 2.1.2 No Keyboard Trap · 2.4.3 Focus Order',
     },
     {
-        claim: 'Dialogs carry role="dialog", and every one except the cookie banner also carries aria-modal. Icon-only buttons carry accessible names, and list rows that behave like buttons expose role="button" with Enter/Space handling rather than a bare click target.',
+        claim: 'Dialogs carry role="dialog", and every one except the cookie banner and the sample dialogs inside the employer product demo also carries aria-modal. Icon-only buttons carry accessible names, and list rows that behave like buttons expose role="button" with Enter/Space handling rather than a bare click target.',
         criterion: 'WCAG 4.1.2 Name, Role, Value',
     },
     {
@@ -182,7 +188,7 @@ const KNOWN_GAPS: { gap: string; impact: string; plan: string }[] = [
     },
     {
         gap: 'Focus is not trapped in every dialog.',
-        impact: 'Nine dialogs share our focus-trap hook, but a few do not: the cookie banner, the resume-autofill review, and the three job-description starter modals. In those, Tab can walk out of the dialog into the page behind it, and closing the dialog does not return focus to the control that opened it, so a keyboard or screen-reader user loses their place. The cookie banner is also the one dialog missing aria-modal.',
+        impact: 'Ten dialogs share our focus-trap hook, but a few do not: the cookie banner, the resume-autofill review, the three job-description starter modals, the applicant status confirmation employers see before a candidate is moved, and the sample dialogs inside the employer product demo. In those, Tab can walk out of the dialog into the page behind it, and closing the dialog does not return focus to the control that opened it, so a keyboard or screen-reader user loses their place. The cookie banner and the demo\'s sample dialogs also lack aria-modal: the sample dialogs cover only the demo window, not the page.',
         plan: 'We are moving the remaining dialogs onto the same shared hook.',
     },
     {

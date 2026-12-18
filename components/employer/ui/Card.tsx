@@ -5,7 +5,7 @@
  * a large radius, a hairline and one soft shadow under it.
  *
  *   <EmpCard as="section" aria-labelledby={titleId}>
- *     <EmpCardHeader title="Outpatient PMHNP" titleId={titleId} trailing={<EmpStatusPill status="live" />} />
+ *     <EmpCardHeader title="Outpatient Family NP" titleId={titleId} trailing={<EmpStatusPill status="live" />} />
  *     ...
  *   </EmpCard>
  *
