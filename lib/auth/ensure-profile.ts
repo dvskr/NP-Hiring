@@ -33,6 +33,7 @@ import type { PrismaClient } from '@prisma/client'
 import { logger } from '@/lib/logger'
 import { syncToBeehiiv } from '@/lib/beehiiv'
 import { sanitizeText } from '@/lib/sanitize'
+import { EASY_APPLY_LEAD_SOURCE, madeByEasyApply } from '@/lib/applications/guest-account-marks'
 import { PHONE_CALLS_OFF } from '@/lib/candidate-phone/consent'
 
 interface SupabaseAuthMetadata {
@@ -196,6 +197,17 @@ export async function completeSignupOptIns(
   prisma: PrismaClient,
   email: string,
   derived: AuthMetadataDerivedFields,
+  options: {
+    /**
+     * The account was made by Guest Easy Apply (madeByEasyApply). The guest
+     * agreed only to share the application with that employer, so the list
+     * entry is created unsubscribed and an existing entry is left exactly as
+     * it was: never subscribed, and never subscribed again after an
+     * unsubscribe. An unsubscribed entry also keeps the account out of the
+     * account broadcasts (lib/admin/broadcast-audience.ts OPTED_OUT_LEADS).
+     */
+    easyApplyGuest?: boolean
+  } = {},
 ): Promise<void> {
   if (derived.role === 'employer') {
     const existingEmployerLead = await prisma.employerLead.findFirst({
@@ -215,6 +227,15 @@ export async function completeSignupOptIns(
       })
       logger.info('[completeSignupOptIns] EmployerLead created', { email })
     }
+    return
+  }
+
+  if (options.easyApplyGuest) {
+    await prisma.emailLead.upsert({
+      where: { email },
+      update: {},
+      create: { email, source: EASY_APPLY_LEAD_SOURCE, isSubscribed: false, newsletterOptIn: false },
+    })
     return
   }
 
@@ -357,7 +378,9 @@ export async function ensureProfileFromAuth<
   // no profile row existed, which excludes the autoconfirm/OAuth paths that
   // already created these records alongside their profile.
   try {
-    await completeSignupOptIns(prisma, user.email, derived)
+    await completeSignupOptIns(prisma, user.email, derived, {
+      easyApplyGuest: madeByEasyApply(user.app_metadata),
+    })
   } catch (optInError) {
     // Never block auth on opt-in bookkeeping — profile creation succeeded.
     // NOTE: logger contract is error(message, error?, context?) — the

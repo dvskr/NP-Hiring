@@ -168,7 +168,7 @@ export const updateJobPosting: McpToolSpec<{
 export const archiveJobPosting: McpToolSpec<{ posting_id: z.ZodString }> = {
   name: 'archive_job_posting',
   title: 'Archive a job posting',
-  description: 'Unpublish and archive one employer posting so it stops appearing in public search results.',
+  description: 'Archive one employer posting: it is unpublished and moved to your archived postings, as the dashboard does.',
   input: { posting_id: z.string().min(1).describe('EmployerJob ID or Job ID') },
   annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   auth: 'required',
@@ -180,15 +180,21 @@ export const archiveJobPosting: McpToolSpec<{ posting_id: z.ZodString }> = {
       include: { job: { select: { id: true, title: true } } },
     });
     if (!row) return { text: 'Posting not found for this employer account.', isError: true };
-    await prisma.job.update({ where: { id: row.job.id }, data: { isPublished: false } });
-    return { text: `Archived "${row.job.title}".`, structured: { jobId: row.job.id, isPublished: false } };
+    // As the dashboard archives (app/api/employer/jobs/[jobId]/archive): marked
+    // archived as well as unpublished, so going live again needs a restore and
+    // then the publish gate.
+    await prisma.job.update({
+      where: { id: row.job.id },
+      data: { archivedAt: new Date(), isPublished: false, isManuallyUnpublished: true },
+    });
+    return { text: `Archived "${row.job.title}".`, structured: { jobId: row.job.id, isPublished: false, archived: true } };
   },
 };
 
 export const unarchiveJobPosting: McpToolSpec<{ posting_id: z.ZodString }> = {
   name: 'unarchive_job_posting',
   title: 'Restore an archived posting',
-  description: 'Restore a non-expired archived employer posting back to live search visibility when not held by moderation.',
+  description: 'Restore an archived employer posting to your paused postings, as the dashboard does. It stays paused: publish it with set_posting_live, which checks its payment.',
   input: { posting_id: z.string().min(1).describe('EmployerJob ID or Job ID') },
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   auth: 'required',
@@ -197,15 +203,19 @@ export const unarchiveJobPosting: McpToolSpec<{ posting_id: z.ZodString }> = {
     if (!auth.ok) return auth.outcome;
     const row = await prisma.employerJob.findFirst({
       where: { userId: auth.userId, OR: [{ id: args.posting_id }, { jobId: args.posting_id }] },
-      include: { job: { select: { id: true, title: true, adminHoldAt: true, expiresAt: true } } },
+      include: { job: { select: { id: true, title: true, adminHoldAt: true, archivedAt: true } } },
     });
     if (!row) return { text: 'Posting not found for this employer account.', isError: true };
     if (row.job.adminHoldAt) return { text: 'This posting is under moderation hold and cannot be restored.', isError: true };
-    if (row.job.expiresAt && row.job.expiresAt.getTime() < Date.now()) {
-      return { text: `This posting expired on ${row.job.expiresAt.toISOString().slice(0, 10)}. Renew it at ${ctx.baseUrl}/employer/dashboard.`, isError: true };
-    }
-    await prisma.job.update({ where: { id: row.job.id }, data: { isPublished: true } });
-    return { text: `Restored "${row.job.title}" to live listings.`, structured: { jobId: row.job.id, isPublished: true } };
+    if (!row.job.archivedAt) return { text: `"${row.job.title}" is not archived.`, structured: { jobId: row.job.id, archived: false } };
+    // A restore only takes the posting out of the archive, as the dashboard's
+    // restore does; it stays paused. Before 2026-12-17 this tool published it
+    // directly, past the payment and archive checks the website applies.
+    await prisma.job.update({ where: { id: row.job.id }, data: { archivedAt: null } });
+    return {
+      text: `Restored "${row.job.title}" to your paused postings. To publish it, ask to set it live (${ctx.baseUrl}/employer/dashboard).`,
+      structured: { jobId: row.job.id, archived: false, isPublished: false },
+    };
   },
 };
 

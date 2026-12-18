@@ -25,6 +25,16 @@ const PAUSED_BEFORE_WORK: ReadonlyArray<readonly [string, string]> = [
     ['app/api/admin/email/send/route.ts', 'await resolveRecipients('],
     ['app/api/admin/email/resume/route.ts', 'await resumeBroadcast('],
     ['lib/inngest/functions/broadcast-send.ts', "'mark-sending'"],
+    // The seven cron routes added on 2026-12-17, unscheduled and sending
+    // nothing yet: each reads the brake before its first step, so filling
+    // one in later cannot skip it.
+    ['app/api/cron/credit-expiry-warnings/route.ts', 'processed: 0'],
+    ['app/api/cron/employer-match-digest/route.ts', 'processed: 0'],
+    ['app/api/cron/full-jd-alerts/route.ts', 'processed: 0'],
+    ['app/api/cron/lifecycle-emails/route.ts', 'processed: 0'],
+    ['app/api/cron/email-campaigns/route.ts', 'areScheduledCampaignsApproved()'],
+    ['app/api/cron/review-asks/route.ts', 'readReviewSettings()'],
+    ['app/api/cron/paid-post-edit-alerts/route.ts', 'drainPaidPostEditAlerts('],
 ];
 
 describe('the emergency brake reaches every automated sender', () => {

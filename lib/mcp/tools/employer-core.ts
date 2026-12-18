@@ -3,6 +3,12 @@ import { prisma } from '@/lib/prisma';
 import { config } from '@/lib/config';
 import { brand } from '@/config/brand';
 import type { McpToolSpec, ToolContext, ToolOutcome } from '@/lib/mcp/server/types';
+import {
+  OWNER_PUBLISH_REFUSAL_TEXT,
+  isNoMatchingRow,
+  ownerPublishRefusalOf,
+  ownerPublishWhere,
+} from '@/lib/employer/owner-publish-gate';
 
 function requireEmployerAccess(ctx: ToolContext): { ok: true; userId: string } | { ok: false; outcome: ToolOutcome } {
   if (!ctx.access) {
@@ -166,21 +172,36 @@ export const setPostingLive: McpToolSpec<{ posting_id: z.ZodString; live: z.ZodB
         userId: auth.userId,
         OR: [{ id: args.posting_id }, { jobId: args.posting_id }],
       },
-      include: { job: { select: { id: true, title: true, expiresAt: true, adminHoldAt: true } } },
+      include: { job: { select: { id: true, title: true, expiresAt: true, adminHoldAt: true, archivedAt: true } } },
     });
 
     if (!row) return { text: 'Posting not found on your account.', isError: true };
-    if (args.live && row.job.adminHoldAt) {
-      return { text: 'This posting is held by board moderation and cannot be unpaused here.', isError: true };
-    }
-    if (args.live && row.job.expiresAt && row.job.expiresAt <= new Date()) {
-      return { text: 'This posting has expired. Renew it from your employer dashboard.', isError: true };
+    const now = new Date();
+
+    if (!args.live) {
+      // A pause, as the website writes one: kept off until the owner puts it back.
+      await prisma.job.update({
+        where: { id: row.job.id },
+        data: { isPublished: false, isManuallyUnpublished: true, unpublishedAt: now },
+      });
+      return { text: `${row.job.title} is now paused.`, structured: { jobId: row.job.id, isPublished: false } };
     }
 
-    await prisma.job.update({
-      where: { id: row.job.id },
-      data: { isPublished: args.live },
-    });
+    // Going live passes the website's own gate (lib/employer/owner-publish-gate.ts):
+    // moderation, the payment, archived, the end of the run. Before 2026-12-17
+    // this tool checked only moderation and expiry, so an abandoned checkout or
+    // a refunded or disputed posting could go live here without paying.
+    const refusal = ownerPublishRefusalOf(row, now);
+    if (refusal) return { text: OWNER_PUBLISH_REFUSAL_TEXT[refusal], isError: true };
+    try {
+      await prisma.job.update({
+        where: ownerPublishWhere(row.job.id, now),
+        data: { isPublished: true, isManuallyUnpublished: false, contentChangedAt: now },
+      });
+    } catch (error) {
+      if (!isNoMatchingRow(error)) throw error;
+      return { text: 'This posting changed while it was being updated. Check it on your employer dashboard and try again.', isError: true };
+    }
 
     return {
       text: `${row.job.title} is now ${args.live ? 'live' : 'paused'}.`,
