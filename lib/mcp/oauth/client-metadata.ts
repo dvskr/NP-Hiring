@@ -4,12 +4,12 @@ import { Redis } from '@upstash/redis';
 import { brand } from '@/config/brand';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { redisKey } from '@/lib/redis-key';
 import { isAcceptableRedirectUri, type StoredClient } from './clients';
 import { fetchPublicJson } from './safe-fetch';
 
 export const CLIENT_METADATA_CACHE_MIN_SECONDS = 5 * 60;
 export const CLIENT_METADATA_CACHE_MAX_SECONDS = 60 * 60;
-const CACHE_KEY_PREFIX = 'np:oauth:cimd:v1:';
 const SHARED_SECRET_METHODS: ReadonlySet<string> = new Set([
   'client_secret_basic',
   'client_secret_post',
@@ -56,7 +56,7 @@ export async function resolveMetadataClient(rawClientId: string): Promise<Stored
   if (!url) return null;
 
   const redis = redisClient();
-  const cacheKey = CACHE_KEY_PREFIX + createHash('sha256').update(url.href).digest('hex');
+  const cacheKey = redisKey(`oauth:cimd:v1:${createHash('sha256').update(url.href).digest('hex')}`);
 
   try {
     if (redis) {

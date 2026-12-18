@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Bell, Check, Pause, Play } from 'lucide-react';
+import { jobAlertHref } from '@/lib/job-alerts/alert-link';
 import type { SeekerSampleAlert, SeekerScreenProps } from './types';
 
 export function ScreenAlerts({ sample, onPath }: SeekerScreenProps) {
@@ -24,7 +25,9 @@ export function ScreenAlerts({ sample, onPath }: SeekerScreenProps) {
       ...prev,
     ]);
     setCreatedBanner(true);
-    onPath?.('/job-alerts?created=1');
+    // The address bar shows the alert form with the new alert's filters, as
+    // the real form reads them (lib/job-alerts/alert-link.ts).
+    onPath?.(jobAlertHref({ location: sample.persona.stateName, mode: mode === 'Any' ? undefined : mode }));
   };
 
   const toggleAlert = (id: string) => {

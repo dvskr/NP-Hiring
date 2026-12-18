@@ -1010,6 +1010,9 @@ function PostJobContent() {
   return (
     <EmpZone className="pj-zone np-ed">
       <div className="ek-page" data-width="narrow" style={{ paddingTop: '14px', paddingBottom: '120px', maxWidth: 860 }}>
+        {/* Live-review item 7-vii: the page's single visible h1, above the
+            wizard, and the one a signed-out visitor (or a crawler that
+            renders the client bundle) sees. Step titles stay h2s. */}
         <header style={{ marginBottom: '16px' }}>
           <h1
             style={{
@@ -1028,6 +1031,8 @@ function PostJobContent() {
           </p>
         </header>
 
+        {/* Signed out: say plainly that no account is needed yet, where the
+            draft is kept, and when the account comes in. */}
         {signedOut && (
           <div
             role="note"
@@ -1073,10 +1078,6 @@ function PostJobContent() {
             </p>
           </div>
         )}
-
-        {/* Signed out: say plainly that no account is needed yet, where the
-            draft is kept, and when the account comes in. */}
-
 
         {/* Saved indicator — always visible above the step bar. Never
             unmounts between saves; only the inner content (Saving… /

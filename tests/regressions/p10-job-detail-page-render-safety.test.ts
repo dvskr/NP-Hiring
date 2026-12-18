@@ -11,7 +11,9 @@ import {
 } from '@/app/jobs/[slug]/sticky-apply-bar';
 import { BOTTOM_NAV_FALLBACK_HEIGHT, BOTTOM_NAV_HEIGHT_VAR } from '@/components/BottomNav';
 
-const read = (rel: string): string => readFileSync(path.resolve(__dirname, '../..', rel), 'utf8');
+// A Windows checkout writes CRLF (core.autocrlf), so the multi-line pins below
+// compare the text with LF line ends.
+const read = (rel: string): string => readFileSync(path.resolve(__dirname, '../..', rel), 'utf8').replace(/\r\n/g, '\n');
 const PAGE = 'app/jobs/[slug]/page.tsx';
 const DASHED_RANGE_RE = /\d[kK]?\s*[-–—]\s*\$?\d/;
 

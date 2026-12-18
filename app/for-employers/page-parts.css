@@ -1,0 +1,86 @@
+/*
+ * /for-employers: the page's own parts on the shared employer system
+ * (components/employer/marketing/berry-editorial.css draws the rest):
+ *   1. the guides for hiring teams, three cells of one cream ledger sheet;
+ *   2. the last band meets the footer.
+ */
+
+/* 1. The guides.
+   The package ledger's cells (index, drawing, title, words) on the ledger's
+   cream sheet. The sheet shows through 1px gaps as the hairlines between the
+   cells; three across from 860px, one above another below it. */
+.fe-guides-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.fe-guides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  margin: clamp(28px, 3vw, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--npe-rule);
+}
+
+@media (min-width: 860px) {
+  .fe-guides {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fe-guides > li {
+  display: flex;
+}
+
+/* Each cell is the guide's link. */
+.fe-guide {
+  flex: 1;
+  color: inherit;
+  transition: background-color 160ms ease;
+}
+
+.fe-guide:hover {
+  background: #FFFFFF;
+}
+
+/* The sheet clips its corners, which would cut a ring drawn outside a cell,
+   so a cell draws its berry ring inside. */
+.fe-guide:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--npe-berry);
+}
+
+.fe-guide__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--npe-berry-dark);
+}
+
+/* 2. The last band meets the footer.
+   The closing band is plum, and so is the footer, whose top corners are
+   round: under the band they showed two cream notches. The footer rises 48px
+   over the band (--site-footer-pull, components/Footer.tsx) and the band's
+   foot grows by the same 48px (its own padding, berry-editorial.css
+   .np-ed-closing-plum, plus 48px) to keep its words clear. Only this page's
+   last band carries .fe-last. */
+:root:has(.fe-last) {
+  --site-footer-pull: -48px;
+}
+
+.fe-last > .np-ed-closing-plum {
+  padding-bottom: calc(clamp(64px, 6vw, 96px) + 48px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fe-guide {
+    transition: none;
+  }
+}

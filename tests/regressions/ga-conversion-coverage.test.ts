@@ -876,9 +876,13 @@ describe('gap 5: item payloads carry real fields, never a placeholder', () => {
 describe('gap 6: the Google signup cohort is counted', () => {
   const src = read(SIGNUP_FORM);
 
-  it('fires trackSignUp for the email path and the Google path', () => {
-    expect(src).toMatch(/trackSignUp\('email',/);
-    expect(src).toMatch(/trackSignUp\('google', 'job_seeker'\)/);
+  // Since the December 2026 redesign employers sign up with Google too, so
+  // the Google cohort follows the role switch exactly as the email path
+  // does. A hardcoded job_seeker would count every employer as a seeker.
+  it('fires trackSignUp for the email path and the Google path, each under the chosen role', () => {
+    expect(src).toMatch(/trackSignUp\('email', role === 'employer' \? 'employer' : 'job_seeker'\)/);
+    expect(src).toMatch(/trackSignUp\('google', role === 'employer' \? 'employer' : 'job_seeker'\)/);
+    expect(src).not.toMatch(/trackSignUp\('google', 'job_seeker'\)/);
   });
 
   it('tracks the Google path from a wrapper, leaving the button props untouched', () => {
@@ -886,7 +890,7 @@ describe('gap 6: the Google signup cohort is counted', () => {
     // pinned by signup-redirect-intent.test.ts, so the wrapper must not
     // rewrite the element.
     expect(src).toMatch(/<GoogleSignInButton\s+mode="signup"\s+redirectTo=\{redirectTo\}/);
-    expect(src).toMatch(/onClickCapture=\{\(\) => trackSignUp\('google', 'job_seeker'\)\}/);
+    expect(src).toMatch(/onClickCapture=\{\(\) => trackSignUp\('google', role === 'employer' \? 'employer' : 'job_seeker'\)\}/);
   });
 });
 

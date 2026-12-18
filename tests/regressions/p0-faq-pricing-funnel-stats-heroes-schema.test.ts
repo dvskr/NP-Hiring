@@ -124,7 +124,9 @@ describe('P0 #15 — FAQPage JSON-LD on the employer funnel pages', () => {
         const src = read('app/pricing/page.tsx');
         expect(src).toContain("'@type': 'FAQPage'");
         expect(src).toMatch(/mainEntity: faqs\.map/);
-        expect(src).toMatch(/\{faqs\.map\(\(\{ q, a \}\)/);
+        // The visible accordion renders the same array: the site kit's Faq
+        // since the Berry Editorial redesign (2026-12-16), a faqs.map before it.
+        expect(src).toMatch(/<Faq\b[^>]*\bitems=\{faqs\}/);
         // Exactly one definition — a second copy is how schema/copy drift starts.
         expect(src.match(/const faqs = \[/g)).toHaveLength(1);
     });

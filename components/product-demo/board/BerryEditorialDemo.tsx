@@ -2,7 +2,7 @@
 
 /**
  * NP Hiring — Berry Editorial Interactive 7-Screen Employer Folio.
- * Zero PMHNP browser chrome, zero dark felt stage, zero peeking mascot.
+ * None of the inherited demo's browser chrome, dark felt stage or peeking mascot.
  * Uses NP's own Berry Editorial chapter spine (01..07) on Deep Plum #3A1626
  * paired with a warm Cream #FFF8F2 editorial folio canvas running all 7 live screens.
  */

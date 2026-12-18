@@ -1,13 +1,10 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Minus, X, type LucideIcon } from 'lucide-react';
+import { brand } from '@/config/brand';
 import PostJobLink from '@/components/employer/PostJobLink';
-import {
-  COMPARISON_CHECKED_LABEL,
-  COMPARISON_PARTIAL_COLOR,
-  COMPETITOR_COMPARISON_ROWS,
-  type ComparisonCell,
-} from '@/lib/competitor-comparison';
+import { COMPARISON_PARTIAL_COLOR } from '@/lib/competitor-comparison';
+import { employerComparisonRows, type ComparisonRow } from '@/lib/employer-comparison';
 import { ClayIcon, type EmployerIconName } from './ClayIcon';
 import {
   AFTER_HEADING,
@@ -25,7 +22,6 @@ import {
   WHERE_HEADING,
   WHERE_ITEMS,
   afterYouPostSteps,
-  comparisonCaption,
   firstPostLine,
   howToBuyOptions,
   whereLede,
@@ -41,7 +37,7 @@ const COMPARE_ICONS: Record<ComparisonWord, LucideIcon> = {
   no: X,
 };
 
-function wordOf(cell: ComparisonCell): ComparisonWord {
+function wordOf(cell: ComparisonRow['us']): ComparisonWord {
   if (cell === true) return 'yes';
   return cell === 'partial' ? 'partial' : 'no';
 }
@@ -61,18 +57,27 @@ function optionSentence(option: BuyOption): string {
 }
 
 /**
- * NP Hiring — Berry Editorial comparison matrix on Cream #FFF8F2.
- * Replaces PMHNP's centered podium + mint card with an asymmetric editorial
- * broadsheet ledger and Blush #FDF1F6 highlighted NP Hiring column.
+ * The "How We Compare" table on /pricing and /for-employers, on Cream #FFF8F2.
+ *
+ * Its rows are the ONE audited set, lib/employer-comparison.ts (live review
+ * item 8c, WP-5), whose header keeps the cell-honesty rules: each page reads
+ * them per render with employerComparisonRows(now) and passes them in, so the
+ * table switches when the promo ends. A page that passes none gets the same
+ * audited rows for the moment it renders. The note under the table is the
+ * qualifying footnote that set of rows was approved with: competitor columns
+ * describe documented standard offerings, and a reader can report a stale one.
  */
 export function BerryComparison({
   heading = COMPARISON_HEADING,
   id = 'compare',
+  rows,
 }: {
   heading?: string;
   id?: string;
+  rows?: readonly ComparisonRow[];
 }) {
   const headingId = `${id}-heading`;
+  const tableRows = rows ?? employerComparisonRows(new Date());
   return (
     <section id={id} aria-labelledby={headingId} className="np-ed np-ed-cream-band">
       <div className="np-ed-container">
@@ -122,7 +127,7 @@ export function BerryComparison({
                 </tr>
               </thead>
               <tbody role="rowgroup">
-                {COMPETITOR_COMPARISON_ROWS.map((row) => (
+                {tableRows.map((row) => (
                   <tr key={row.feature} role="row">
                     <th
                       role="rowheader"
@@ -192,7 +197,13 @@ export function BerryComparison({
               color: '#6B4655',
             }}
           >
-            {comparisonCaption(COMPARISON_CHECKED_LABEL)}
+            {COMPARISON_WORDS.partial} means the capability exists but is restricted, costs extra, or varies by plan.
+            The Indeed and LinkedIn columns describe their publicly documented standard offerings, which change
+            often, so check their sites before deciding. Spot something out of date?{' '}
+            <a href={`mailto:${brand.email.contact}`} style={{ color: '#9C134F', fontWeight: 600 }}>
+              Tell us
+            </a>{' '}
+            and we will correct it.
           </p>
         </div>
       </div>
@@ -201,9 +212,8 @@ export function BerryComparison({
 }
 
 /**
- * NP Hiring — Apricot #FFDCC6 Editorial Rate Folios ("How to buy").
- * Replaces PMHNP's perforated notched tear-off tickets with architectural
- * Cream & Blush editorial rate sheets separated by 1px hairlines.
+ * "How to buy" as Apricot #FFDCC6 editorial rate folios: Cream and Blush
+ * rate sheets separated by 1px hairlines.
  */
 export function BerryHowToBuy({
   packsHref = '/pricing#credit-packs',
@@ -449,8 +459,8 @@ export function BerryPricingHighlights() {
 }
 
 /**
- * NP Hiring — Deep Plum #3A1626 Closing Editorial Band.
- * Replaces PMHNP's centered mint card with NP's signature Deep Plum masthead.
+ * The closing band: a Deep Plum #3A1626 editorial masthead with the post a
+ * job button.
  */
 export function BerryClosingPost({
   placement,

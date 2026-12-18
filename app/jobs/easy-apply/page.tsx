@@ -3,14 +3,20 @@ import Link from 'next/link';
 import { brand } from '@/config/brand';
 import { prisma } from '@/lib/prisma';
 import { activeIndexableJobWhere } from '@/lib/active-job-filter';
+import { buildJobsOrderBy } from '@/lib/utils/job-sort';
 import JobCard from '@/components/JobCard';
+import { JobListViewTracker } from '@/components/analytics/ViewTrackers';
 import { ArrowRight, Zap } from 'lucide-react';
 
 export const revalidate = 3600;
 
+/** One name for the list's impression and its cards' clicks, so GA4 can pair them. */
+const EASY_APPLY_LIST_NAME = 'Easy Apply Jobs';
+
 export const metadata: Metadata = {
-  title: `Easy Apply Nurse Practitioner Jobs | ${brand.name}`,
-  description: 'Apply directly on NP Hiring in under a minute with zero recruiter hoops. Browse verified Easy Apply NP openings.',
+  // The root layout's title template adds the brand once.
+  title: 'Easy Apply Nurse Practitioner Jobs',
+  description: `Apply directly on ${brand.name} in under a minute with zero recruiter hoops. Browse verified Easy Apply NP openings.`,
   alternates: { canonical: `${brand.baseUrl}/jobs/easy-apply` },
 };
 
@@ -19,10 +25,12 @@ export default async function EasyApplyJobsPage() {
   try {
     jobs = await prisma.job.findMany({
       where: { ...activeIndexableJobWhere(), applyOnPlatform: true },
-      orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
+      // The board's one listing order (employer posts first), never an inlined copy.
+      orderBy: buildJobsOrderBy('best'),
       take: 40,
     });
-  } catch {
+  } catch (error) {
+    console.error('[jobs/easy-apply] listing query failed:', error);
     jobs = [];
   }
 
@@ -45,20 +53,21 @@ export default async function EasyApplyJobsPage() {
             Easy Apply Nurse Practitioner Jobs
           </h1>
           <p style={{ margin: 0, maxWidth: '64ch', fontSize: 15.5, color: '#6B4254', lineHeight: 1.6 }}>
-            Submit your application directly on {brand.name} with your profile or as a guest — no external portals or repetitive forms.
+            Submit your application directly on {brand.name} with your profile or as a guest: no external portals or repetitive forms.
           </p>
         </div>
 
         {jobs.length > 0 ? (
           <div style={{ display: 'grid', gap: 14 }}>
-            {jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
+            <JobListViewTracker jobs={jobs.map((j) => ({ id: j.id, title: j.title, employer: j.employer }))} listName={EASY_APPLY_LIST_NAME} />
+            {jobs.map((job, i) => (
+              <JobCard key={job.id} job={job} listName={EASY_APPLY_LIST_NAME} listIndex={i} />
             ))}
           </div>
         ) : (
           <div style={{ background: '#FFFFFF', borderRadius: 20, border: '1px solid #EADBD3', padding: '40px 24px', textAlign: 'center' }}>
             <p style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 600, color: '#3A1626' }}>
-              No direct Easy Apply openings are active right now — browse all live NP listings instead.
+              No direct Easy Apply openings are active right now. Browse all live NP listings instead.
             </p>
             <Link
               href="/jobs"

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Redis } from '@upstash/redis';
+import { redisKey } from '@/lib/redis-key';
+import { readJsonObject } from '@/lib/request-body';
 
 const SAFE_SLUG = /^[a-z0-9-]{2,64}$/;
 
@@ -12,7 +14,7 @@ function redisClient(): Redis | null {
 
 export async function POST(request: NextRequest) {
     try {
-        const body = (await request.json().catch(() => null)) as { tool?: unknown } | null;
+        const body = await readJsonObject(request);
         const slug = typeof body?.tool === 'string' ? body.tool.trim().toLowerCase() : '';
         if (!SAFE_SLUG.test(slug)) {
             return new NextResponse(null, { status: 400 });
@@ -22,8 +24,8 @@ export async function POST(request: NextRequest) {
         if (redis) {
             const day = new Date().toISOString().slice(0, 10);
             const hasSession = request.cookies.getAll().some((c) => c.name.includes('sb-') && c.name.includes('auth-token'));
-            const key = `tools:usage:v1:${day}`;
-            const signedKey = `tools:usage:signed:v1:${day}`;
+            const key = redisKey(`tools:usage:v1:${day}`);
+            const signedKey = redisKey(`tools:usage:signed:v1:${day}`);
             await Promise.allSettled([
                 redis.hincrby(key, slug, 1),
                 redis.expire(key, 60 * 60 * 24 * 120),

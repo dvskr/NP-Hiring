@@ -153,10 +153,14 @@ const OWNERSHIP_SITES: ReadonlyArray<[string, number]> = [
     ['app/api/employer/candidates/[id]/route.ts', 1],
     ['app/api/employer/invoice/route.ts', 1],
     ['app/api/employer/jobs/[jobId]/archive/route.ts', 1],
+    // "Post this role again": the owned post the new draft is filled from.
+    ['app/api/employer/jobs/[jobId]/as-draft/route.ts', 1],
     ['app/api/employer/jobs/[jobId]/toggle-publish/route.ts', 1],
     // The featured gate (job-scoped and not), and the applicant check of a
     // new thread's recipient (EMP-MSG-1).
     ['app/api/employer/messages/route.ts', 3],
+    // The checklist of one owned post.
+    ['app/api/employer/post-checklist/route.ts', 1],
     ['app/api/employer/profile-snapshot/route.ts', 1],
     ['app/api/employer/profiles/unlock-bulk/route.ts', 1],
     ['app/api/employer/receipt/route.ts', 1],

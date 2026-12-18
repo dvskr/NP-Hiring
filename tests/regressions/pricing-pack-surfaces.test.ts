@@ -77,15 +77,20 @@ function faqEntities(html: string): { name: string; text: string }[] {
     throw new Error('no FAQPage JSON-LD');
 }
 
-/** The ladder section of /pricing: from its heading to the comparison section. */
+/**
+ * The ladder section of /pricing: the #credit-packs section, the anchor
+ * /for-employers' "See the packs" links to, where the two post cards and the
+ * pack card stand since the Berry Editorial redesign (2026-12-16).
+ */
 function ladderSection(html: string): string {
-    const start = html.indexOf('class="pricing-ladder-grid"');
-    const end = html.indexOf('How We Compare');
-    expect(start, 'the ladder grid').toBeGreaterThan(-1);
+    const start = html.indexOf('id="credit-packs"');
+    expect(start, 'the ladder section').toBeGreaterThan(-1);
+    const end = html.indexOf('</section>', start);
+    expect(end, 'the end of the ladder section').toBeGreaterThan(start);
     return html.slice(start, end);
 }
 
-/** The pack card: from its name to the end of the ladder grid. */
+/** The pack card: from its name to the end of the ladder section, whose last card it is. */
 function packCard(html: string): string {
     const section = ladderSection(html);
     const start = section.indexOf(`>${PACK_NAME}<`);

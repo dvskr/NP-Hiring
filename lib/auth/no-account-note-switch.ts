@@ -1,14 +1,16 @@
 import { Redis } from '@upstash/redis';
 import { logger } from '@/lib/logger';
+import { redisKey } from '@/lib/redis-key';
 
 /**
  * The admin switch for the no-account note. OFF until an admin turns it on:
  * the key holds 'on' only after that, and a missing key, any other value, a
  * missing store or a failed read all read as off. Before 2026-12-17 a
  * missing key read as on, so anything wired to the switch would have started
- * on without anyone choosing it.
+ * on without anyone choosing it. The key carries this board's namespace
+ * (lib/redis-key.ts), as every key in the shared store does.
  */
-export const NO_ACCOUNT_NOTE_SWITCH_KEY = 'np_hiring:switch:no-account-note';
+export const NO_ACCOUNT_NOTE_SWITCH_KEY = redisKey('switch:no-account-note');
 const ON = 'on';
 const STORE_TIMEOUT_MS = 2_000;
 

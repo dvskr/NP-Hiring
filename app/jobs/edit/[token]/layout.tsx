@@ -1,5 +1,4 @@
 import { brand } from '@/config/brand';
-import { EmpZone } from '@/components/employer/desk/EmployerDeskKit';
 import { Metadata } from 'next';
 
 /**
@@ -11,6 +10,9 @@ import { Metadata } from 'next';
  * noindex, no canonical: token-bearing PATH — middleware already sets
  * X-Robots-Tag (noindex, nofollow) for /jobs/edit/; the per-page robots
  * below is the belt-and-suspenders guard the sibling auth surfaces use.
+ *
+ * Metadata only: the layout passes its children through. The page puts
+ * itself in the employer zone (components/employer/ui/EmpZone.tsx).
  */
 export const metadata: Metadata = {
     // Root layout title.template appends " | brand"; hardcoding it here doubled the suffix.
@@ -24,5 +26,5 @@ export default function JobEditLayout({
 }: {
     children: React.ReactNode;
 }) {
-    return <EmpZone>{children}</EmpZone>;
+    return children;
 }

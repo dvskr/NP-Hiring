@@ -102,9 +102,24 @@ describe('resume banner hydration', () => {
     expect(shouldDismissResumeBanner(null, restored)).toBe(true);
   });
 
-  it('every restore path (token, server draft, localStorage) marks the draft restored', () => {
+  it('every restore path (repost, token, server draft, localStorage) marks the draft restored', () => {
     const page = read('app/post-job/page.tsx');
-    expect(page.match(/markRestored\((formData|parsedData)\)/g)).toHaveLength(3);
+    // Each path loads its values, then marks them restored, in the order
+    // loadFormData tries them. "Post this role again" (?repost=) joined the
+    // three earlier paths in the December 2026 employer redesign.
+    const loads = [
+      '/as-draft`',
+      '/api/job-draft?token=',
+      "fetch('/api/job-draft', { cache: 'no-store' })",
+      "localStorage.getItem('jobFormData')",
+    ].map((marker) => page.indexOf(marker));
+    const marks = [...page.matchAll(/markRestored\((formData|parsedData)\)/g)].map((m) => m.index ?? -1);
+    expect(marks).toHaveLength(loads.length);
+    loads.forEach((load, i) => {
+      expect(load).toBeGreaterThan(-1);
+      expect(marks[i]).toBeGreaterThan(load);
+      if (i + 1 < loads.length) expect(marks[i]).toBeLessThan(loads[i + 1]);
+    });
     // The sign-in email must never overwrite a restored draft's contact email.
     expect(page).toMatch(/user\.email && !getValues\('contactEmail'\)/);
   });

@@ -14,8 +14,10 @@ interface BroadsheetFeature {
 }
 
 /**
- * NP Hiring — Berry Editorial Rate Broadsheet (replaces PMHNP's perforated tear-off ticket).
- * Keeps strict `class="bento-grid"` wrapper, exact heading outline, and promo/ladder button rules.
+ * The Berry Editorial rate broadsheet at the top of /pricing: the $0 promo
+ * card while config.isPromoActive, the ladder after, then the package ledger.
+ * Keeps the `class="bento-grid"` wrapper, the heading outline, and the promo
+ * and ladder button rules (tests/regressions/pricing-pages-phase-switch.test.ts).
  */
 export function PriceTicket({
   promoActive,

@@ -160,11 +160,13 @@ export default function LoginContent() {
     >
       <RoleSwitch role={role} onChange={switchRole} />
 
-      {/* Google sign-in — available for both job seekers and employers */}
+      {/* Google sign-in, for job seekers and employers. The validated return
+          target goes in as it came (F26); without one the button sends the
+          role to its own dashboard. */}
       <GoogleSignInButton
         mode="login"
+        redirectTo={redirectTo}
         role={role}
-        redirectTo={redirectTo ?? (role === 'employer' ? '/employer/dashboard' : undefined)}
       />
       <OrDivider />
 

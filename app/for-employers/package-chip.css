@@ -1,0 +1,25 @@
+/*
+ * The package eyebrow (./package.tsx, PackageChip): "Free Through <date> · Then From <price>" on a phone.
+ *
+ * The two phrases wrap as wholes. The "·" sits in the gap before the second phrase (0.85em: a space, the dot and a
+ * space); where the eyebrow breaks into two lines the second phrase starts the new line, its "·" falls left of this
+ * clipped box, and no line ends or starts with the dot (fix round 2, E-N2, kept through the 2026-12-16 redesign).
+ */
+.fe-chip__in {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.85em;
+  overflow: hidden;
+}
+
+.fe-chip__next {
+  position: relative;
+}
+
+.fe-chip__dot {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 0.85em;
+  text-align: center;
+}

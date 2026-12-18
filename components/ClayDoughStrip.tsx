@@ -8,8 +8,9 @@ import StripPauseKey from '@/components/home/StripPauseKey';
    around it: a centred label, then one rail of employer names set large in
    the site's serif, each with its open roles raised beside it in berry and a
    solid berry leaf between two names. The rail slides slowly, stops while
-   the pointer is on it or one of its links has keyboard focus, and stands
-   still for a reader who asks for reduced motion.
+   the pointer is on it or one of its links has keyboard focus, stops for
+   the visit when the pause key above it is pressed, and stands still for a
+   reader who asks for reduced motion.
 
    Static CSS only: no template interpolation in a style block (styled-jsx
    dynamic styles deadlock Turbopack). The one value that varies, how many
@@ -88,7 +89,6 @@ export const MASTHEAD_CSS = `
     animation: emh-slide 90s linear infinite;
     animation-duration: calc(var(--emh-names, 5) * 18s);
 }
-.emh:has(.eds-pause[aria-pressed='true']) .emh-lane,
 .emh:has(.eds-pause[aria-pressed='true']) .emh-lane,
 .emh-track:hover .emh-lane,
 .emh-track:focus-within .emh-lane {
@@ -255,9 +255,11 @@ export default function ClayDoughStrip({ employers, jobCountDisplay }: ClayDough
                     'Teams hiring NPs right now'
                 )}
             </p>
+            {/* The pause key stops the rail for the visit; it names the track
+                it controls by its id. */}
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><StripPauseKey controls="emh-employer-rail" /></div>
             {/* Two passes of the same names: the lane slides by one and starts
                 over, so the second takes the first one's place without a seam. */}
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}><StripPauseKey controls="emh-employer-rail" /></div>
             <div id="emh-employer-rail" className="emh-track">
                 <div className="emh-lane" style={laneStyle}>
                     <RailPass names={pass} reachable={unique.length} />

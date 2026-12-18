@@ -213,13 +213,22 @@
     white-space: normal !important;
   }
 
-  /* Four short figures under the row's name (an employer's job analytics). */
+  /* Short figures under the row's name, up to four to a row (an employer's
+     job analytics: views, clicks and the click rate). The next step and the
+     actions after them take a line each under the figures, and their heads
+     stay off the phone: the line and the links say what they are. */
   .phone-split-4 tr {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 10px 12px;
   }
   .phone-split-4 tbody tr {
     margin-top: 6px;
+  }
+  .phone-split-4 tr > :nth-child(n+5) {
+    grid-column: 1 / -1;
+  }
+  .phone-split-4 thead tr > :nth-child(n+5) {
+    display: none;
   }
 
   /* ── A table of figures keeps its columns and fits its box: the heads
@@ -331,11 +340,6 @@
   .clay-create-btn {
     flex-shrink: 0;
     white-space: nowrap;
-  }
-
-  /* ── The pricing card's list of what is included, one to a row. ── */
-  .pricing-hero-list {
-    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   /* ── A closed job's six links, two to a row; the salary guide's two
@@ -452,21 +456,20 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  /* ── "How We Compare" (employer, pricing and job seeker pages): the
-     feature names get half the row instead of 40 percent with wide padding,
-     which wrapped them three words to a line; the three tick columns are
-     narrower. ── */
-  :is(.emp-compare-grid .emp-compare-table, .seeker-compare-table) :is(th, td):first-child {
+  /* ── "How We Compare" (the job seeker page): the feature names get half
+     the row instead of 40 percent with wide padding, which wrapped them three
+     words to a line; the three tick columns are narrower. ── */
+  .seeker-compare-table :is(th, td):first-child {
     width: 52% !important;
     padding-left: 14px !important;
     padding-right: 8px !important;
   }
-  :is(.emp-compare-grid .emp-compare-table, .seeker-compare-table) :is(th, td):not(:first-child) {
+  .seeker-compare-table :is(th, td):not(:first-child) {
     width: 16% !important;
     padding-left: 4px !important;
     padding-right: 4px !important;
   }
-  :is(.emp-compare-grid .emp-compare-table, .seeker-compare-table) th:not(:first-child) {
+  .seeker-compare-table th:not(:first-child) {
     font-size: 11px !important;
   }
 }

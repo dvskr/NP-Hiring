@@ -35,6 +35,7 @@ import { config as pricingConfig } from '@/lib/config';
 import { employerComparisonRows } from '@/lib/employer-comparison';
 import { NP_ELIGIBLE_PROFESSION_CLASSES } from '@/lib/profession-classifier';
 import { REFUND_ANSWER } from '@/lib/pricing-copy';
+import { COMPARISON_WORDS } from '@/components/employer/marketing/copy';
 import { forEmployersCopy } from '@/app/for-employers/for-employers-copy';
 
 /** Both sides of the launch-promo switch (backlog 2.1): /for-employers copy is built per render. */
@@ -105,6 +106,13 @@ const featuredTestimonials = read('components/FeaturedTestimonials.tsx');
 // module; the page-level guards still read the pages.
 const comparison = read('lib/employer-comparison.ts');
 const pricing = read('app/pricing/page.tsx');
+// The Berry Editorial redesign (2026-12-16) draws /for-employers in parts: the
+// hero and its receipt in ./hero.tsx, the package ledger and its rate cell in
+// ./package.tsx, and the comparison table both pages render, over the rows of
+// the shared module above, in one shared component.
+const employerHero = read('app/for-employers/hero.tsx');
+const employerPackage = read('app/for-employers/package.tsx');
+const comparisonTable = read('components/employer/marketing/BerryComparisonAndBuy.tsx');
 
 /** WCAG 2.x sRGB relative-luminance contrast, so colour claims are computed. */
 const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -123,6 +131,9 @@ const checkoutLayoutCode = code(checkoutLayout);
 const employersCode = code(employers);
 const comparisonCode = code(comparison);
 const pricingCode = code(pricing);
+const employerHeroCode = code(employerHero);
+const employerPackageCode = code(employerPackage);
+const comparisonTableCode = code(comparisonTable);
 
 describe('P2 #16 — the price is visible before checkout', () => {
     it('derives the paid/free decision from the quota API, not a guess', () => {
@@ -310,11 +321,18 @@ describe('P2 #16 — /for-employers discloses the pricing terms', () => {
         );
         expect(ladder.receiptTotal).toBe(`From $${pricingConfig.introPrice}`);
         // The receipt and the pricing card print that sentence, and the
-        // receipt says how long every post runs.
+        // receipt says how long every post runs. Since the 2026-12-16 redesign
+        // the page hands both to the parts that draw them: the hero's receipt
+        // and the package ledger's rate cell, which states no price of its own.
         expect(employers).toContain('{copy.ladder} Every post runs {config.durationDays} days.');
-        expect(employers).toContain('{copy.ladder}<br />');
+        expect(employers).toMatch(/<EmployerHero\b[\s\S]*?\bterms=\{<>\{copy\.ladder\} Every post runs \{config\.durationDays\} days\.<\/>\}/);
+        expect(employerHero).toContain('{terms}');
+        expect(employers).toMatch(/<FullPackageBento[^>]*\bladder=\{copy\.ladder\}/);
+        expect(employerPackage).toMatch(/\{ladder\}\s*<\/p>/);
+        expect(employerPackage).toContain('ladder: string;');
+        for (const src of [employerHeroCode, employerPackageCode]) expect(src).not.toContain('$${');
         const builderCode = code(read('app/for-employers/for-employers-copy.ts'));
-        for (const src of [employersCode, builderCode]) {
+        for (const src of [employersCode, builderCode, employerHeroCode, employerPackageCode]) {
             expect(src).not.toContain('One free post per organization');
             expect(src).not.toMatch(/first post (is )?free/i);
             expect(src).not.toMatch(PRICE_LITERAL);
@@ -323,7 +341,9 @@ describe('P2 #16 — /for-employers discloses the pricing terms', () => {
 
     it('no longer hardcodes the listing duration in the bento headline', () => {
         expect(employersCode).not.toContain('>60-Day Listing<');
-        expect(employers).toContain('{config.durationDays}-Day Listing');
+        // The ledger's listing cell, in ./package.tsx since the redesign.
+        expect(employerPackage).toContain('title={`${config.durationDays}-day listing`}');
+        expect(employerPackageCode).not.toMatch(new RegExp(`\\b${pricingConfig.durationDays}-day listing`, 'i'));
     });
 
     it('drops the unverifiable "double the industry standard" claim', () => {
@@ -332,7 +352,7 @@ describe('P2 #16 — /for-employers discloses the pricing terms', () => {
 
     it('states the real refund policy in the FAQ (which also feeds the JSON-LD)', () => {
         // The shared all-sales-final answer (lib/pricing-copy.ts), Terms §8 in plain words.
-        expect(employers).toContain('a: `${REFUND_ANSWER} Hiring for several roles at once? Email us.`');
+        expect(employers).toContain('a: `${REFUND_ANSWER} Hiring for several roles at once? Email us at ${brand.email.support}.`');
         expect(REFUND_ANSWER).toMatch(ALL_SALES_FINAL);
         expect(employersCode).not.toMatch(RETIRED_REFUND_POSTURE);
     });
@@ -415,18 +435,28 @@ describe('P2 #16 — the comparison table is honest', () => {
     });
 
     it('dates and qualifies the competitor columns instead of stating them as fact', () => {
-        expect(employers).toMatch(/publicly documented standard\s*offerings/);
-        expect(employers).toMatch(/check their sites/);
+        // /for-employers renders the one shared table over this render's
+        // audited rows (since the 2026-12-16 redesign), never another row set.
+        expect(employers).toContain('const comparisonRows = employerComparisonRows(now);');
+        expect(employers).toMatch(/<BerryComparison\b[^>]*\brows=\{comparisonRows\}/);
+        expect(comparisonTableCode).not.toContain('COMPETITOR_COMPARISON_ROWS');
+        expect(comparisonTableCode).toMatch(/publicly documented standard\s*offerings/);
+        expect(comparisonTableCode).toMatch(/check their sites/);
         // And offers a correction route, matching the editorial-policy posture.
-        expect(employers).toContain('brand.email.contact');
+        expect(comparisonTableCode).toContain('brand.email.contact');
     });
 
-    it('is screen-reader navigable: scoped headers, a caption, and text alternatives', () => {
-        expect(employers).toContain('scope="col"');
-        expect(employers).toContain('scope="row"');
-        expect(employers).toContain('<caption className="sr-only">');
-        expect(employers).toContain('<span className="sr-only">Included</span>');
-        expect(employers).toContain('<span className="sr-only">Not offered</span>');
+    it('is screen-reader navigable: scoped headers, a name, and a text alternative in every cell', () => {
+        expect(comparisonTableCode).toContain('scope="col"');
+        expect(comparisonTableCode).toContain('scope="row"');
+        // The table is named by its visible heading (aria-labelledby does the
+        // caption's naming)...
+        expect(comparisonTableCode).toMatch(/<table\b[^>]*\baria-labelledby=\{headingId\}/);
+        // ...and every cell says its value in words beside a decorative icon,
+        // for every reader, so a tick or a cross is never the only sign.
+        expect(comparisonTableCode).toContain('<Icon size={16} strokeWidth={2.5} aria-hidden="true" />');
+        expect(comparisonTableCode).toContain('<span>{COMPARISON_WORDS[word]}</span>');
+        expect(Object.values(COMPARISON_WORDS)).toEqual(['Yes', 'Partial', 'No']);
     });
 });
 
@@ -504,6 +534,12 @@ describe('P2 #16 — the comparison table renders as English', () => {
         expect(employersCode).not.toMatch(/Every job on this board is/);
         expect(employers).toContain('This board is built exclusively for');
         expect(employers).toContain('Listings are screened and removed when');
+        // The hero and the package ledger draw parts of the page since the
+        // 2026-12-16 redesign; neither claims an audience or an absolute.
+        for (const src of [employerHeroCode, employerPackageCode]) {
+            expect(src).not.toMatch(/Every candidate here is|Every job on this board is/);
+            expect(src).not.toMatch(/100% \S+ audience/i);
+        }
     });
 
     it('states the board scope the config declares, not a narrower one', () => {

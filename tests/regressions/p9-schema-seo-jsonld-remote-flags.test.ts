@@ -449,9 +449,15 @@ describe('7-vi — /post-job metadata reflects the real pricing model', () => {
 
 describe('7-vii — /post-job renders an h1', () => {
   const page = read('app/post-job/page.tsx');
+  // The rule is one h1 naming the page; its capital letter is incidental
+  // (the December 2026 redesign set it in sentence case, "job").
+  const PAGE_H1 = /<h1[^>]*>\s*Post a \{brand\.niche\.long\} [Jj]ob\s*<\/h1>/;
 
   it('the wizard state has a single h1 above the steps', () => {
-    expect(page).toMatch(/<h1[^>]*>\s*Post a \{brand\.niche\.long\} Job\s*<\/h1>/);
+    expect(page).toMatch(PAGE_H1);
+    expect(readCode('app/post-job/page.tsx').match(/<h1\b/g)).toHaveLength(1);
+    // The step titles stay h2s, including those drawn by the step frame.
+    expect(readCode('components/post-job/StepWorldShell.tsx')).not.toMatch(/<h1\b/);
   });
 
   it('a logged-out visitor (what a crawler sees) gets the wizard and its h1, not a gate without one', () => {
@@ -462,7 +468,7 @@ describe('7-vii — /post-job renders an h1', () => {
     const code = readCode('app/post-job/page.tsx');
     const renderPath = code.slice(code.indexOf('if (isAuthLoading) return <LoadingFallback />;'));
     expect(renderPath).not.toMatch(/if\s*\(\s*!user\s*\)/);
-    expect(renderPath).toMatch(/<h1[^>]*>\s*Post a \{brand\.niche\.long\} Job\s*<\/h1>/);
+    expect(renderPath).toMatch(PAGE_H1);
   });
 });
 

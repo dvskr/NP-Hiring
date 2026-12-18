@@ -2,7 +2,7 @@
 
 /**
  * NP Hiring — Blush #FBE3EC Editorial Placement Folio ("Where your post appears").
- * Replaces PMHNP's 5-spoke hub-and-spoke SVG diagram with NP's signature
+ * Replaces the inherited 5-spoke hub-and-spoke SVG diagram with NP's signature
  * ranked editorial index (01..05) paired with an oversized Cream gallery plate.
  */
 import { useEffect, useState } from 'react';

@@ -220,7 +220,7 @@ main.pt-16 .sk-track[data-hero] {
     text-wrap: balance;
 }
 
-/* The title's second line in teal, as "PMHNP Role" on the home hero. */
+/* The title's second line, in the accent colour. */
 .sk-accent {
     display: block;
     color: var(--sk-accent);

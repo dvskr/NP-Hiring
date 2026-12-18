@@ -4,6 +4,7 @@ import { Redis } from '@upstash/redis';
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rate-limit';
+import { redisKey } from '@/lib/redis-key';
 
 const MAX_BODY_BYTES = 200 * 1024;
 const HANDOFF_TTL_SECONDS = 48 * 60 * 60;
@@ -17,6 +18,8 @@ function getRedis(): Redis | null {
 }
 
 const digestOf = (token: string): string => createHash('sha256').update(token).digest('hex');
+/** Where a saved draft waits, under this board's namespace, by the digest of its token. */
+const handoffKey = (token: string): string => redisKey(`draft-handoff:v1:${digestOf(token)}`);
 
 export async function POST(request: NextRequest) {
   const declared = Number(request.headers.get('content-length') ?? 0);
@@ -71,7 +74,7 @@ export async function POST(request: NextRequest) {
     if (!redis || !/^[a-f0-9]{64}$/.test(body.token)) {
       return NextResponse.json({ error: 'That saved post has expired.' }, { status: 404, headers: NO_STORE });
     }
-    const key = `np_hiring:draft-handoff:v1:${digestOf(body.token)}`;
+    const key = handoffKey(body.token);
     const stored = await redis.get<string | Record<string, unknown>>(key);
     if (!stored) {
       return NextResponse.json({ error: 'That saved post has expired.' }, { status: 404, headers: NO_STORE });
@@ -91,7 +94,7 @@ export async function POST(request: NextRequest) {
 
   const token = randomBytes(32).toString('hex');
   if (redis) {
-    const key = `np_hiring:draft-handoff:v1:${digestOf(token)}`;
+    const key = handoffKey(token);
     await redis.set(key, JSON.stringify(body.formData), { ex: HANDOFF_TTL_SECONDS });
   }
 

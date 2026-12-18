@@ -152,7 +152,7 @@ export const NP_SEEKER_SAMPLE: SeekerSampleData = {
   ],
   screeningQuestions: [
     { id: 'np-q1', prompt: 'Do you hold an active Illinois APRN license?', defaultYes: true },
-    { id: 'np-q2', prompt: 'Do you hold active AANP or ANCC board certification?', defaultYes: true },
+    { id: 'np-q2', prompt: 'Do you hold active AANPCB or ANCC board certification?', defaultYes: true },
   ],
   applications: [
     {

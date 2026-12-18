@@ -8,6 +8,7 @@ import type { User } from '@supabase/supabase-js'
 import { hasLikelyAuthCookie } from '@/lib/auth-cookie'
 import { setAuthRole } from '@/lib/auth-role-store'
 import { calculateCompleteness, ProfileData } from '@/lib/profile-completeness'
+import { onOwnProfileChange } from '@/components/avatars/profile-events'
 import { loadHeaderProfile, clearHeaderProfile } from './header-profile-store'
 
 interface UserProfile {
@@ -155,6 +156,8 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
 
     let active = true
     let unsubscribe: (() => void) | null = null
+    // Who the profile below belongs to, for a refresh after an avatar change.
+    let signedInUser: User | null = null
 
     // Every HeaderAuth instance (and UserMenu) shares one in-flight
     // /api/auth/profile request and its cached result via loadHeaderProfile.
@@ -182,6 +185,20 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
       }
     }
 
+    // The avatar picker announces a saved choice (components/avatars/profile-events.ts).
+    // The new avatar is read through the shared store, forced past its cache,
+    // so this header, its menu and the next HeaderAuth to mount all show it;
+    // UserMenu draws what it is handed and asks for nothing itself. A failed
+    // refresh changes nothing: the header keeps the avatar it has, and the
+    // signed-in role stays told.
+    const stopProfileChanges = onOwnProfileChange(() => {
+      const current = signedInUser
+      if (!current) return
+      void loadHeaderProfile(current.id, { force: true }).then((fresh) => {
+        if (fresh) void applyProfile(current)
+      })
+    })
+
     void (async () => {
       try {
         // The sign in library, loaded only for a browser that may be signed in.
@@ -192,6 +209,7 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
         const { data: { user } } = await supabase.auth.getUser()
         if (!active) return
         setUser(user)
+        signedInUser = user
         if (user) {
           await applyProfile(user)
         } else {
@@ -210,6 +228,7 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
 
             const authUser = session?.user ?? null
             setUser(authUser)
+            signedInUser = authUser
 
             if (authUser) {
               // SIGNED_IN for an already-loaded user resolves from the cache;
@@ -237,6 +256,7 @@ export default function HeaderAuth({ onNavigate, onRoleChange }: HeaderAuthProps
     return () => {
       active = false
       unsubscribe?.()
+      stopProfileChanges()
     }
     // onRoleChange is a fresh arrow on every render of the header; the
     // session hint alone decides whether to look the visitor up.

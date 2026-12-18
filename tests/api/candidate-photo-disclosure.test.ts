@@ -10,7 +10,8 @@
  * thread cases are in tests/api/conversation-surname-disclosure.test.ts.
  * Covered here: the talent pool, the AI talent search, saved candidates and
  * a candidate's page, through the real routes; and the talent pool card,
- * which draws initials when no photo is sent.
+ * which draws the clay avatar seeded by the candidate id when no photo is
+ * sent (components/avatars/PersonAvatar.tsx, since 2026-12-17).
  *
  * A photo that shows goes out as a signed link that expires, never the
  * public URL the column stores (lib/avatar-url.ts, owner 2026-11-25), and
@@ -102,6 +103,7 @@ import { POST as talentSearchRoute } from '@/app/api/employer/talent/search/rout
 import { GET as savedRoute } from '@/app/api/employer/saved-candidates/route';
 import { GET as candidatePageRoute } from '@/app/api/employer/candidates/[id]/route';
 import CandidateCard from '@/components/employer/CandidateCard';
+import { avatarDrawing } from '@/components/avatars/drawing';
 
 /** The candidate's photo key, in their own upload folder. */
 const photoKey = (key: string): string => `prod/cand-${key}/1700000000000.jpg`;
@@ -264,11 +266,29 @@ describe('the talent pool card', () => {
         certifications: [], licenseStates: [], specialties: [], preferredWorkMode: null, availableDate: null, hasResume: false,
     }));
 
-    it('draws the initials when no photo is sent, and the photo when one is', () => {
+    /** The card's avatar: PersonAvatar's span and the one picture in it. */
+    const avatarOf = (html: string): string => {
+        const at = html.indexOf('<span class="pa-av"');
+        expect(at, 'the card draws a PersonAvatar').toBeGreaterThan(-1);
+        return html.slice(at, html.indexOf('</span>', at) + '</span>'.length);
+    };
+
+    it('draws the clay avatar when no photo is sent, and the photo when one is', () => {
         const locked = card(null);
-        expect(locked).toContain('>LO</div>');
+        const clay = avatarOf(locked);
+        // The clay drawing seeded by the candidate id: no initials, no name, no photo.
+        expect(clay).toContain('data-kind="clay"');
+        expect(clay).toContain(`src="${avatarDrawing({ seed: 'cand-locked' }).src}"`);
+        expect(clay).toContain('alt=""');
+        expect(clay).not.toContain('LO');
+        expect(clay).not.toContain('Lena');
+        // No photo URL anywhere on the locked card, as an img or as a CSS url().
+        expect(locked).not.toContain('test.supabase.co');
         expect(locked).not.toContain('url(');
 
-        expect(card(photo('unlocked'))).toContain(`url(${photo('unlocked')})`);
+        // PersonAvatar draws a photo as an img src.
+        const unlocked = avatarOf(card(photo('unlocked')));
+        expect(unlocked).toContain('data-kind="photo"');
+        expect(unlocked).toContain(`src="${photo('unlocked')}"`);
     });
 });

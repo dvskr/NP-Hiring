@@ -2,7 +2,7 @@
 
 /**
  * NP Hiring — Vivid Berry #B8185F Interactive 3-Chapter Folio ("After you post").
- * Replaces PMHNP's lilac vertical coin stage with NP's signature Vivid Berry
+ * Replaces the inherited lilac vertical coin stage with NP's signature Vivid Berry
  * editorial band + horizontal 3-chapter Cream folio + arched bespoke 3D sculpture.
  */
 import { useEffect, useState } from 'react';
