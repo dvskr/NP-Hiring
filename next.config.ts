@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   // Performance optimizations
   compress: true,
   poweredByHeader: false,
+  // /sitemap.xml queries active jobs, state hubs, cities, metros, and companies
+  // concurrently with 470+ other static pages during Vercel builds; give static
+  // generation enough headroom so /sitemap.xml never aborts at the 60s default.
+  staticPageGenerationTimeout: 180,
 
   // Hide the Next.js dev indicator (the small "N" badge that appears in the
   // bottom-left during `npm run dev`). Only affects dev mode — production
