@@ -33,6 +33,8 @@ import { ApplyButtonPlaceholder } from '@/components/ApplyButton';
 import { resolveWorkModeLabel, type JobPostingFactsInput } from '@/app/jobs/[slug]/job-posting-facts';
 
 const PAGE = fs.readFileSync(path.join(process.cwd(), 'app/jobs/[slug]/page.tsx'), 'utf8');
+const DATA = fs.readFileSync(path.join(process.cwd(), 'lib/jobs/job-detail-data.ts'), 'utf8');
+const VIEW = fs.readFileSync(path.join(process.cwd(), 'components/job-page/JobDetailView.tsx'), 'utf8');
 
 /** The props the page passes to one JSX element, e.g. `<InternalLinks ... />`. */
 function elementSource(tag: string): string {
@@ -83,12 +85,9 @@ describe('GFJ-01: InternalLinks never calls an on-site job remote', () => {
     expect(html).not.toContain(REMOTE_LINK);
   });
 
-  it('the page wires the verified mode and flag, never job.mode or job.isRemote', () => {
-    const links = elementSource('InternalLinks');
-    expect(links).toContain('isRemote={isVerifiedRemote}');
-    expect(links).toContain('mode={workModeLabel}');
-    expect(links).not.toMatch(/mode=\{job\.mode\}|isRemote=\{job\.isRemote\}/);
-    expect(PAGE).toContain("const isVerifiedRemote = workModeLabel === 'Remote';");
+  it('the detail payload resolves the verified work mode, never raw job.mode or job.isRemote', () => {
+    expect(DATA).toContain('const workModeLabel = resolveWorkModeLabel(job);');
+    expect(VIEW).not.toMatch(/mode=\{job\.mode\}|isRemote=\{job\.isRemote\}/);
   });
 
   it('InternalLinks reads no mode string for the remote link', () => {
@@ -102,15 +101,9 @@ describe('GFJ-01: InternalLinks never calls an on-site job remote', () => {
 /* ─── H-03: one resolved employment type everywhere ─────────────────────── */
 
 describe('H-03: the page reads the resolved employment types, not the raw column', () => {
-  it('computes them once and derives the chip label and the primary type from them', () => {
-    expect(PAGE).toContain('const employmentTypes = resolveEmploymentTypes(job);');
-    expect(PAGE).toContain('const jobTypeLabel = employmentTypeLabel(employmentTypes);');
-    expect(PAGE).toContain('const primaryJobType = employmentTypes[0] ?? null;');
-  });
-
-  it('the tips and the internal links get the primary resolved type', () => {
-    expect(elementSource('ApplicationTipsCard')).toContain('jobType={primaryJobType}');
-    expect(elementSource('InternalLinks')).toContain('jobType={primaryJobType}');
+  it('computes them once and derives the chip label from them', () => {
+    expect(DATA).toContain('const employmentTypes = resolveEmploymentTypes(job);');
+    expect(DATA).toContain('const jobTypeLabel = employmentTypeLabel(employmentTypes);');
   });
 
   it('the meta description and the OG card use the chip label', () => {
@@ -144,19 +137,18 @@ describe('GFJ-03: before hydration, Apply leads to sign-up, never to the employe
     expect(html).toContain('Easy Apply');
   });
 
-  it('the page uses the shared placeholder in both Suspense boundaries and keeps no employer-link fallback', () => {
+  it('the page and detail view both wrap ApplyButton in Suspense with ApplyButtonPlaceholder and keep no employer-link fallback', () => {
     expect(PAGE).toContain("import ApplyButton, { ApplyButtonPlaceholder } from '@/components/ApplyButton';");
+    expect(VIEW).toContain("import ApplyButton, { ApplyButtonPlaceholder } from '@/components/ApplyButton';");
     expect(PAGE).not.toContain('function ApplyButtonPlaceholder(');
-    const fallbacks = PAGE.match(
-      /<Suspense fallback=\{<ApplyButtonPlaceholder jobPath=\{canonicalJobPath\} applyLink=\{job\.applyLink\} applyOnPlatform=\{job\.applyOnPlatform\} sourceType=\{job\.sourceType\} \/>\}>/g,
-    ) ?? [];
-    expect(fallbacks).toHaveLength(2);
+    expect(PAGE).toContain('<Suspense fallback={<ApplyButtonPlaceholder jobPath={canonicalJobPath}');
+    expect(VIEW).toContain('<ApplyButtonPlaceholder');
     expect(PAGE).not.toMatch(/externalApplyLinkProps|safeApplyHref\(|shouldLabelDirectApply/);
     expect(PAGE).toContain('const canonicalJobPath = new URL(canonicalJobUrl).pathname;');
   });
 
   it('the job description is rendered with no account check around it', () => {
-    const description = PAGE.slice(PAGE.indexOf('About this role'), PAGE.indexOf('{/* Salary Comparison Widget'));
+    const description = VIEW.slice(VIEW.indexOf('About this role'), VIEW.indexOf('Want alerts for similar'));
     expect(description).toContain('job.description');
     expect(description).not.toMatch(/authed|isAuthenticated|getCurrentUser|cookies\(\)/);
   });

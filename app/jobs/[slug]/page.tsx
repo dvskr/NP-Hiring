@@ -1,15 +1,10 @@
 import { brand } from '@/config/brand';
 import { cache, Suspense } from 'react';
-import Image from 'next/image';
-import { formatSalary, slugify, getJobFreshness, getExpiryStatus, expandInlineBullets, splitAtSectionMarkers } from '@/lib/utils';
-import { looksLikeHtml } from '@/lib/jd-blocks';
-import { sanitizeHtmlContent } from '@/lib/sanitize';
+import { formatSalary, slugify } from '@/lib/utils';
 import { normalizeDisplaySalary } from '@/lib/salary-display';
 import StickyApplyBar from './StickyApplyBar';
 import './sticky-apply-bar.css';
-import './job-detail-layout.css';
-import { MapPin, Briefcase, Monitor, BadgeCheck, Laptop, Video, Plane, Building2, BedDouble, DollarSign, type LucideIcon } from 'lucide-react';
-import Badge from '@/components/ui/Badge';
+import { MapPin, Laptop, Video, Plane, Building2, BedDouble, DollarSign, type LucideIcon } from 'lucide-react';
 import { Job, Company } from '@/lib/types';
 import SaveJobButton from '@/components/SaveJobButton';
 // Indexing audit GFJ-03, owner decision 2026-09: applying requires an
@@ -17,60 +12,34 @@ import SaveJobButton from '@/components/SaveJobButton';
 // form to /signup that returns here with the apply intent, never a link to
 // the employer (the page is ISR and cannot know who is signed in).
 import ApplyButton, { ApplyButtonPlaceholder } from '@/components/ApplyButton';
-import { effectiveExperienceLabel, effectiveNewGradFriendly } from '@/lib/experience-label';
-import ReportJobButton from '@/components/ReportJobButton';
+import { effectiveExperienceLabel } from '@/lib/experience-label';
 import MessageEmployerButton from '@/components/jobs/MessageEmployerButton';
-
-import ShareButtons from '@/components/ShareButtons';
-import AnimatedContainer from '@/components/ui/AnimatedContainer';
 import JobStructuredData from '@/components/JobStructuredData';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import RelatedJobs from '@/components/RelatedJobs';
-import AboutEmployer from '@/components/AboutEmployer';
 import { JobViewTracker } from '@/components/analytics/ViewTrackers';
-import SalaryComparisonWidget from '@/components/SalaryComparisonWidget';
-import RelatedBlogPosts, { getRelevantBlogSlugs } from '@/components/RelatedBlogPosts';
-import InternalLinks from '@/components/InternalLinks';
-import { selectJobHubLinks } from '@/lib/pseo/job-hub-links';
-import { loadIndexableLandingSlugsDaily } from '@/lib/pseo/landing-verdicts';
-// P5 A5: per-job location context (COL index, COL-adjusted pay, practice
-// environment) — renders only when (city, state) matches the city dataset.
-import JobLocationContext, {
-  buildJobLocationContext,
-  resolveJobCityRecord,
-} from '@/components/JobLocationContext';
-// Live-review fix #1: render-time profession fallback for rows the
-// backfill has not stamped yet — deterministic rules, no network.
-import { classifyProfession, type ProfessionClass } from '@/lib/profession-classifier';
-import { ApplicationTipsCard } from '@/components/jobs/SidebarVisualCards';
-import GuidePromo from '@/components/guides/GuidePromo';
-import { guideForJob } from '@/lib/guides/job-guide';
+import { resolveJobCityRecord } from '@/components/JobLocationContext';
+import JobDetailView from '@/components/job-page/JobDetailView';
+import { buildJobDetailPayload } from '@/lib/jobs/job-detail-data';
 import { prisma } from '@/lib/prisma';
 import { PUBLISHED_LISTING_WHERE } from '@/lib/pseo/listing-where';
 import { DEAD_LINK_MISS_THRESHOLD, activeIndexableJobWhere } from '@/lib/active-job-filter';
-// Indexing audit 2026-09: one module decides what the markup AND the page
-// may claim (verified remote, places, role title, posted date), one builds
-// the gated breadcrumb trail, one the <title> and description, one the
-// employer facts card.
 import {
   jobPostingTitle,
   employmentTypeLabel,
   isEstimatedSalary,
-  isVerifiedFullyRemote,
   jobPostedAt,
   resolveEmploymentTypes,
   resolveRemoteApplicantStates,
   resolveWorkModeLabel,
 } from './job-posting-facts';
 import { buildJobBreadcrumbs } from './job-breadcrumbs';
-import { getCachedCityJobCount, getCachedIndexableSalarySpecialties, getCachedStateSalaryMedianK } from './place-cache';
+import { getCachedCityJobCount, getCachedStateSalaryMedianK } from './place-cache';
 import { LINK_SCOPE_TAKE, jobLinkTargetWhere, linkScopeIds, linkScopeValue } from './link-scope-cache';
 import {
   buildJobMetaDescription,
   buildJobPageTitle,
   jobPageRobots,
   jobPageTitleMetadata,
-  resolveHeroLocation,
   resolveTitleLocation,
 } from './job-page-meta';
 import type { EmployerFacts } from './employer-facts';
@@ -79,13 +48,6 @@ import {
   getCachedEmployerFacts,
   getCachedEmployerJobCount,
 } from './employer-cache';
-import { getPostBySlug } from '@/lib/blog';
-// Employer-authored employer / location strings often carry dashes as
-// separators. They stay raw in the row and in every DB query; only the
-// visible render points go through displayText (lib/display-text.ts). The
-// title is printed by displayJobTitle (lib/display-job-title.ts), which also
-// drops a feed's breadcrumb and its "Job in <state>" tail; logic below keeps
-// reading the raw job.title.
 import { displayText } from '@/lib/display-text';
 import { displayJobTitle } from '@/lib/display-job-title';
 import Link from 'next/link';
@@ -456,34 +418,6 @@ async function getEmployerFactsSafe(
     console.error('[job-page] employer facts failed; the About card omits them', error);
     return null;
   }
-}
-
-/**
- * Get relevant blog posts for this job
- */
-async function getRelevantBlogPosts(job: Job) {
-  const slugs = getRelevantBlogSlugs({
-    isRemote: isVerifiedFullyRemote(job),
-    isTelehealth: job.mode?.toLowerCase().includes('telehealth') ||
-      job.title.toLowerCase().includes('telehealth') ||
-      job.description.toLowerCase().includes('telehealth'),
-    isNewGrad: job.title.toLowerCase().includes('new grad') ||
-      job.description.toLowerCase().includes('new grad'),
-    state: job.state,
-    jobType: job.jobType,
-    categoryTags: job.categoryTags,
-  });
-
-  const results = await Promise.allSettled(slugs.map(slug => getPostBySlug(slug)));
-  const posts = results
-    .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof getPostBySlug>>> => r.status === 'fulfilled' && r.value !== null)
-    .map(r => ({
-      slug: r.value!.slug,
-      title: r.value!.title,
-      description: r.value!.meta_description || '',
-      category: r.value!.category,
-    }));
-  return posts;
 }
 
 export async function generateMetadata({ params }: JobPageProps) {
@@ -862,44 +796,14 @@ export default async function JobPage({ params }: JobPageProps) {
   }
 
   const job = result.job;
-  // Visible-text forms of the employer-authored strings. Every DB query,
-  // JSON-LD block and analytics call below keeps reading the raw job.* values.
   const displayTitle = displayJobTitle(job.title);
   const displayEmployer = displayText(job.employer);
-  // GFJ-01: the stored location string, except that "Remote" is shown only
-  // for a verified remote job (else the resolved place, as in the title).
-  const heroLocation = resolveHeroLocation(job);
 
-  // B34: single canonical URL for every surface on this page. Must match
-  // generateMetadata's alternates.canonical and JobStructuredData's `url`
-  // exactly (both derive from `job.slug || slugify(job.title, job.id)` on
-  // brand.baseUrl). Previously ShareButtons re-slugified the title (drifts
-  // from the stored slug after title edits / punctuation) and
-  // BreadcrumbSchema fell back to the bare id — three different URL forms
-  // for the same job splinter shares and schema signals across variants.
   const canonicalJobUrl = `${brand.baseUrl}/jobs/${job.slug || slugify(job.title, job.id)}`;
-  // The same URL as a site path: where the sign-up-first apply link returns.
   const canonicalJobPath = new URL(canonicalJobUrl).pathname;
 
-  // H9 fix: previously `getRelevantBlogPosts` was awaited AFTER this
-  // Promise.all, adding 50-100ms of pure serial latency to every cache
-  // miss render of the hottest page on the site. Pulled into the same
-  // fan-out so all six independent reads start at the same tick.
-  // NOTE: do NOT call getCurrentUser() (or any cookies()/headers() reader) here.
-  // This page declares `revalidate = 86400` specifically so crawlers fetching
-  // thousands of detail URLs hit the ISR cache instead of exhausting the DB
-  // connection pool. Reading cookies is a Dynamic API that silently opts the
-  // whole route out of ISR — making every request a full uncached render.
-  // Per-user personalization (auth state, own-job detection) is resolved
-  // client-side inside ApplyButton / MessageEmployerButton via /api/auth/me.
-  // P5 A5: (city, state) dataset match for the location-context module. Pure
-  // in-memory lookup — no DB, no Dynamic API, so ISR is unaffected. When it
-  // misses (most small towns), the count below short-circuits to 0 and the
-  // module renders nothing.
   const locationCityRecord = resolveJobCityRecord(job.city, job.stateCode, job.state);
 
-  // The company lookup starts first because the employer facts need its
-  // Company row; everything else fans out beside it.
   const companyInfoPromise = getCompanyInfo(
     job.companyId,
     job.employer,
@@ -912,10 +816,7 @@ export default async function JobPage({ params }: JobPageProps) {
     employerFacts,
     breadcrumbItems,
     stateMedianSalaryK,
-    relevantBlogPosts,
     locationCityJobCount,
-    landingVerdicts,
-    indexableSalarySpecialties,
   ] = await Promise.all([
     getJobLinkLists({
       currentJobId: job.id,
@@ -924,628 +825,69 @@ export default async function JobPage({ params }: JobPageProps) {
       state: job.state,
       mode: job.mode,
       newGradFriendly: job.newGradFriendly,
-      relatedLimit: 5, // Increased from 4 to 5 for more related content
+      relatedLimit: 6,
       bucketLimit: 3,
     }),
     companyInfoPromise,
     companyInfoPromise.then((company) => getEmployerFactsSafe(job, company)),
-    // H-02 / L-04 / GFJ-14: the one trail, each crumb gated on its target
-    // page's own index verdict.
     buildJobBreadcrumbs(job, `${displayTitle} at ${displayEmployer}`),
-    // Place-scoped figures are shared by every job in the same state or city,
-    // so they come from a daily cache (./place-cache.ts) instead of being
-    // re-read on each job's render.
     getCachedStateSalaryMedianK(job.state, job.stateCode),
-    getRelevantBlogPosts(job),
-    // P5 A5: live inventory behind the module's /jobs/city link, counted on
-    // the predicate app/jobs/city/[slug]/page.tsx gates its render on (the
-    // canonical predicate over insensitive city + state OR stateCode), so this
-    // gate counts exactly what that page's MIN_JOBS render gate counts.
     locationCityRecord && job.city
       ? getCachedCityJobCount(job.city, locationCityRecord.state, locationCityRecord.stateCode)
       : Promise.resolve(0),
-    // B2: the specialty and part-time hub links, each only while its target
-    // indexes. The landing verdicts are the footer's daily read, so this adds
-    // no query to a render that already loads them.
-    loadIndexableLandingSlugsDaily('job-page'),
-    getCachedIndexableSalarySpecialties(),
   ]);
   const relatedJobs = linkLists.related;
-  const internalLinkBuckets = linkLists.buckets;
   const employerUserId = (job as unknown as Record<string, unknown>).employerUserId as string | null | undefined;
 
-  // Live-review fix #1 (profession conditioning): stored column when the
-  // backfill/ingest has stamped it, else the deterministic render-time
-  // classifier. Conditions the NP practice-authority advice below — a
-  // podiatrist/PA/physician listing must not carry NP scope-of-practice
-  // copy, and CNM/CRNA/CNS listings are labeled by their real profession.
-  const storedProfessionClass =
-    ((job as unknown as { professionClass?: ProfessionClass | null }).professionClass) ?? null;
-  const effectiveProfessionClass: ProfessionClass | null =
-    storedProfessionClass ?? classifyProfession(job.title, job.description).professionClass;
-
-  // P5 A5: null when the city has no dataset match — the module (and its
-  // AnimatedContainer wrapper) is skipped entirely, never padded.
-  const locationContext = buildJobLocationContext(
-    {
-      city: job.city,
-      state: job.state,
-      stateCode: job.stateCode,
-      normalizedMinSalary: job.normalizedMinSalary,
-      normalizedMaxSalary: job.normalizedMaxSalary,
-      salaryIsEstimated: job.salaryIsEstimated,
-      professionClass: effectiveProfessionClass,
-    },
+  const detailPayload = buildJobDetailPayload({
+    job,
+    stateMedianSalaryK,
     locationCityJobCount,
-  );
-
-  // normalizeDisplaySalary is idempotent on formatSalary's " to " output; it
-  // is the render-point guard that keeps any dashed range off the hero badge.
-  const salary = normalizeDisplaySalary(formatSalary(job.minSalary, job.maxSalary, job.salaryPeriod)) ?? '';
-  // GFJ-16: the visible posted date and JobPosting.datePosted read the same
-  // field (the employer's original date, else the row's creation).
-  const freshness = getJobFreshness(jobPostedAt(job));
-  const expiryStatus = getExpiryStatus(job.expiresAt);
-  // "Last updated" is when the posting's content last changed
-  // (Job.contentChangedAt), never a write timestamp moved by view counts,
-  // link checks or renewals, which is what updatedAt tracks.
-  const contentChangedAt = job.contentChangedAt ?? null;
-
-  // GFJ-01: one verified work mode for the chip, the tips and the links, the
-  // same predicate the JobPosting markup reads.
-  const workModeLabel = resolveWorkModeLabel(job);
-  const isVerifiedRemote = workModeLabel === 'Remote';
-  const remoteStates = isVerifiedRemote ? resolveRemoteApplicantStates(job) : [];
-  // The career guide for this reader (lib/guides/job-guide.ts), on the same
-  // verified signals the page shows: "Remote" only when verified, so only a
-  // telehealth mode is passed as a mode.
-  const guidePick = guideForJob({
-    newGradFriendly: effectiveNewGradFriendly(job),
-    isRemote: isVerifiedRemote,
-    mode: job.mode?.toLowerCase().includes('telehealth') ? job.mode : null,
-    jobType: job.jobType,
-    title: job.title,
+    companyInfo,
+    employerFacts,
   });
-  // H-03: the chip names every type the posting offers ("Full-Time or
-  // Part-Time"), the same types JobPosting.employmentType emits. The tips
-  // and the internal links read the primary one of those, never the raw
-  // column (a stored Contract on a W-2 posting is not shown anywhere).
-  const employmentTypes = resolveEmploymentTypes(job);
-  const jobTypeLabel = employmentTypeLabel(employmentTypes);
-  const primaryJobType = employmentTypes[0] ?? null;
-  // The travel link only for a job with the travel tag, which /jobs/travel
-  // lists (register 2.26).
-  const isTravelJob = job.categoryTags?.includes('travel') === true;
-  const jobHubLinks = selectJobHubLinks({
-    categoryTags: job.categoryTags,
-    jobType: primaryJobType,
-    indexableLandings: landingVerdicts,
-    indexableSalarySpecialties,
-  });
-
-  // Determine if job is telehealth/remote for internal linking
-  const isTelehealth = job.mode?.toLowerCase().includes('telehealth') ||
-    job.title.toLowerCase().includes('telehealth') ||
-    job.description.toLowerCase().includes('telehealth');
 
   // GFJ-08: hiringOrganization logo and sameAs come from the employer's own
-  // posting first, else the matched Company row. Only the markup reads the
-  // merged values; the hero avatar keeps the employer-uploaded logo, which
-  // is the one host next/image is configured for.
+  // posting first, else the matched Company row.
   const schemaJob = {
     ...job,
     companyWebsite: job.companyWebsite || companyInfo?.website || null,
     companyLogoUrl: job.companyLogoUrl || companyInfo?.logoUrl || null,
   };
-  const otherJobsCount = employerFacts ? Math.max(0, employerFacts.openRoles - 1) : 0;
-  const companyPath = employerFacts?.companyPath ?? null;
 
   return (
     <>
-      <JobStructuredData
-        job={schemaJob}
+      <JobStructuredData job={schemaJob} />
+      <JobViewTracker
+        job={{
+          id: job.id,
+          title: job.title,
+          employer: job.employer,
+          jobType: job.jobType || undefined,
+          stateCode: job.stateCode || undefined,
+          sourceProvider: job.sourceProvider || undefined,
+          normalizedMinSalary: job.normalizedMinSalary,
+        }}
       />
-      <JobViewTracker job={{ id: job.id, title: job.title, employer: job.employer, jobType: job.jobType || undefined, stateCode: job.stateCode || undefined, sourceProvider: job.sourceProvider || undefined, normalizedMinSalary: job.normalizedMinSalary }} />
-      <div style={{ backgroundColor: 'var(--be-cream)', minHeight: '100vh', paddingTop: '1px', paddingBottom: '40px' }}>
-      <div className="job-detail-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 lg:pb-8">
-        {/* Breadcrumbs */}
-        <Breadcrumbs items={breadcrumbItems} />
-        <div className="job-detail-grid lg:grid lg:grid-cols-[1fr_340px] lg:gap-8">
-          {/* Main Content */}
-          <div className="job-detail-main min-w-0">
-            {/* Header Section.
-                Audit 18 C-1 (CWV): AnimatedContainer is 'use client', so
-                wrapping the LCP card in it gated paint behind hydration —
-                even with delay={0}, the fade-in-up animation can't run
-                until React hydrates the boundary, leaving the h1 + hero
-                content invisible (opacity:0) on cold loads. Replaced
-                with a plain <div> so the LCP element renders
-                immediately. AnimatedContainer is still used for
-                below-the-fold cards (where the hydration gap is
-                imperceptible). */}
-            <div className="job-detail-hero-card">
-              <div className="rounded-2xl overflow-hidden mb-5 lg:mb-6" style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '20px', boxShadow: '6px 6px 12px rgba(0,0,0,0.06), -2px -2px 8px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)', position: 'relative', padding: '24px 24px 28px', }}>
-                {/* Report Button - Top Right */}
-                <div style={{ position: 'absolute', top: '16px', right: '16px' }}>
-                  <ReportJobButton jobId={job.id} jobTitle={displayTitle} />
-                </div>
-
-                {/* Title */}
-                <h1 style={{ fontSize: 'clamp(24px, 4vw, 36px)', fontWeight: 800, fontFamily: 'var(--font-lora), Georgia, serif', color: 'var(--text-primary)', marginBottom: '16px', lineHeight: 1.2, paddingRight: '40px' }}>{displayTitle}</h1>
-
-                {/* Company Info Row: Avatar + Name + Location.
-                    Avatar always renders (logo if available, else a
-                    deterministic-color letter fallback), with the
-                    verified bluecheck overlaid on its bottom-right
-                    corner. Mirrors the JobCard avatar treatment so the
-                    bluecheck attaches to the company "identity puck"
-                    rather than floating next to the text. */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                  <div style={{ position: 'relative', flexShrink: 0 }}>
-                    {job.companyLogoUrl ? (
-                      // Reserving 52x52 prevents the row from shifting when the image
-                      // resolves -- this is above-the-fold so any CLS counts.
-                      // Routed through Next's /_next/image proxy so the
-                      // browser receives a retina-sized AVIF/WebP variant
-                      // (vs. the raw source). `unoptimized` was previously
-                      // set here, which delivered the full-size upload and
-                      // produced visible softness at 52px on 2x/3x screens.
-                      <Image
-                        src={job.companyLogoUrl}
-                        alt={`${displayEmployer} logo`}
-                        width={52}
-                        height={52}
-                        quality={90}
-                        sizes="52px"
-                        style={{
-                          width: '52px', height: '52px', borderRadius: '50%',
-                          objectFit: 'contain', border: '1px solid rgba(0,0,0,0.06)',
-                          background: '#FFFFFF',
-                          boxShadow: '2px 2px 6px rgba(0,0,0,0.05)',
-                        }}
-                      />
-                    ) : (
-                      // Letter-initial fallback. Same deterministic-hue scheme
-                      // as JobCard so the same employer gets the same avatar
-                      // color across card + detail page.
-                      <div
-                        aria-hidden
-                        style={{
-                          width: '52px', height: '52px', borderRadius: '50%',
-                          background: `hsl(${(job.employer || '').charCodeAt(0) * 7 % 360}, 40%, 50%)`,
-                          color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '22px', fontWeight: 700,
-                        }}
-                      >
-                        {(job.employer || '?')[0].toUpperCase()}
-                      </div>
-                    )}
-                    {job.isVerifiedEmployer && (
-                      // White-disc background under the bluecheck so it
-                      // reads cleanly on any avatar color. Same treatment
-                      // as the JobCard avatar bluecheck.
-                      // role="img" makes aria-label permitted (axe
-                      // aria-prohibited-attr: a generic div may not carry
-                      // one); the decorative svg inside is hidden.
-                      <div
-                        role="img"
-                        aria-label="Verified employer"
-                        style={{
-                          position: 'absolute', bottom: '-2px', right: '-2px',
-                          background: '#fff', borderRadius: '50%',
-                          width: '20px', height: '20px',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                        }}
-                      >
-                        <BadgeCheck size={18} fill="#1d9bf0" color="#ffffff" aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-                  {/* Two stacked rows beside the avatar:
-                        Row 1 — employer name
-                        Row 2 — location (map pin + text)
-                      Mirrors the LinkedIn / Indeed identity puck style:
-                      avatar on the left, two-line text to the right. */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-                    {companyPath ? (
-                      // Linked only when the company profile exists (a real
-                      // Company row with a live job); it answers 410 at zero.
-                      <Link href={companyPath} className="text-lg sm:text-xl font-semibold hover:text-pink-600 transition-colors" style={{ color: 'var(--text-secondary)' }}>
-                        {displayEmployer}
-                      </Link>
-                    ) : (
-                      <span className="text-lg sm:text-xl font-semibold" style={{ color: 'var(--text-secondary)' }}>{displayEmployer}</span>
-                    )}
-                    {heroLocation && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '14px', color: 'var(--text-secondary)' }}>
-                        <MapPin size={14} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
-                        {heroLocation}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Badges Row — claymorphic chips matching the JobCard
-                    so the detail page reads as the same family. Uses
-                    the shared Badge component (variants: featured /
-                    success / outline) for visual consistency. */}
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}>
-                  {salary && (
-                    <Badge variant="salary" size="md">{salary}</Badge>
-                  )}
-                  {jobTypeLabel && (
-                    <Badge variant="outline" size="md">
-                      <Briefcase size={12} /> {jobTypeLabel}
-                    </Badge>
-                  )}
-                  {/* GFJ-01: "Remote" only when the job is verified fully
-                      remote, so the chip and the JobPosting markup agree. */}
-                  {workModeLabel && (
-                    <Badge variant="outline" size="md">
-                      <Monitor size={12} /> {workModeLabel}
-                    </Badge>
-                  )}
-                  {(() => {
-                    const expLabel = effectiveExperienceLabel(job);
-                    if (!expLabel) return null;
-                    return (
-                      <Badge variant={effectiveNewGradFriendly(job) ? 'success' : 'outline'} size="md">
-                        {expLabel}
-                      </Badge>
-                    );
-                  })()}
-                  <span className="job-detail-posted text-sm" style={{ color: 'var(--text-tertiary)' }}>{freshness}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Description Section */}
-            <AnimatedContainer animation="fade-in-up" delay={200}>
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '6px 6px 12px rgba(0,0,0,0.06), -2px -2px 8px rgba(255,255,255,0.8), inset 1px 1px 2px rgba(255,255,255,0.6)', padding: '24px 28px', marginBottom: '20px', overflow: 'hidden' }}>
-                <h2 style={{ fontSize: '22px', fontWeight: 700, fontFamily: 'var(--font-lora), Georgia, serif', color: 'var(--text-primary)', marginBottom: '16px' }}>About this role</h2>
-
-                <div className="prose prose-gray max-w-none">
-                  {/* Check if description contains HTML tags (from Quill editor) */}
-                  {looksLikeHtml(job.description) ? (
-                    <div
-                      className="job-description-html"
-                      style={{ color: 'var(--text-secondary)' }}
-                      dangerouslySetInnerHTML={{ __html: sanitizeHtmlContent(job.description) }}
-                    />
-                  ) : (
-                    // Plain text fallback for external/aggregated jobs.
-                    // Render-time fix-ups for legacy aggregator data:
-                    //   1. expandInlineBullets reflows " - X - Y" into bullets
-                    //   2. splitAtSectionMarkers breaks long blobs at section
-                    //      headers ("Our history", "E-Verify", etc.)
-                    //   3. Empty bullets ("•" alone) get filtered out
-                    //   4. Blank lines immediately before a bullet get
-                    //      removed so siblings list items render flush
-                    (() => {
-                      const lines = splitAtSectionMarkers(expandInlineBullets(job.description))
-                        // Legacy rows can carry 3+ consecutive newlines that
-                        // render as stacked h-4 gaps. Collapse to a single
-                        // blank line before splitting.
-                        .replace(/\n{3,}/g, '\n\n')
-                        .split('\n')
-                        // Drop empty-bullet lines so they don't render as
-                        // standalone "•" with no content (the Pharia/TMS JD
-                        // showed these at the end of every section).
-                        .filter((line) => !/^•\s*$/.test(line.trim()));
-                      // Drop blank lines that sit directly before a bullet —
-                      // when source has <li><p>...</p></li>, my </p> rule
-                      // injects \n\n inside the <li>, which renders as an
-                      // h-4 gap between siblings (LifeStance bullets had
-                      // ~24px gaps).
-                      const cleaned: string[] = [];
-                      for (let i = 0; i < lines.length; i += 1) {
-                        const line = lines[i];
-                        const prev = cleaned[cleaned.length - 1];
-                        const next = lines[i + 1];
-                        // Drop blank line immediately before a bullet (closes
-                        // h-4 gap that <p>-inside-<li> sources create).
-                        if (!line.trim() && next && next.trim().startsWith('•')) continue;
-                        // Clamp consecutive blank lines to a single break —
-                        // sources like fantastic-jobs-db leave 4+ \n runs in
-                        // descriptions, which render as stacked h-4 spacers
-                        // (Dominican University JD had 7 such pairs).
-                        if (!line.trim() && prev !== undefined && !prev.trim()) continue;
-                        cleaned.push(line);
-                      }
-                      // Group consecutive bullet lines into a single <ul> so
-                      // the browser's native list-marker handles vertical
-                      // alignment (the previous manual "<span>•</span>" with
-                      // mt-1 sat the dot at the line-height midpoint, not
-                      // baseline-aligned with the text — LifeStance JDs made
-                      // the misalignment obvious).
-                      type Block =
-                        | { kind: 'bullets'; items: string[] }
-                        | { kind: 'header'; text: string }
-                        | { kind: 'para'; text: string };
-                      const blocks: Block[] = [];
-                      let pendingBullets: string[] = [];
-                      const flushBullets = (): void => {
-                        if (pendingBullets.length === 0) return;
-                        blocks.push({ kind: 'bullets', items: pendingBullets });
-                        pendingBullets = [];
-                      };
-                      // Spacing between blocks is handled by Tailwind margins
-                      // (mb-3 on <p>, mt-6 on <h3>, my-2 on <ul>) which collapse
-                      // with adjacent siblings — no explicit h-4 spacers needed.
-                      // The old approach stacked h-4 + mb-3 + h-4 = ~40px between
-                      // every short paragraph (LifeStance "Belonging:" block).
-                      for (let i = 0; i < cleaned.length; i += 1) {
-                        const trimmed = cleaned[i].trim();
-                        if (!trimmed) {
-                          flushBullets();
-                          continue;
-                        }
-                        if (trimmed.startsWith('•')) {
-                          const content = trimmed.slice(1).trim();
-                          if (content) pendingBullets.push(content);
-                          continue;
-                        }
-                        flushBullets();
-                        const isHeader = trimmed === trimmed.toUpperCase() && trimmed.length < 50 && trimmed.length > 2;
-                        const endsWithColon = trimmed.endsWith(':') && trimmed.length < 60;
-                        if (isHeader || endsWithColon) blocks.push({ kind: 'header', text: trimmed });
-                        else blocks.push({ kind: 'para', text: trimmed });
-                      }
-                      flushBullets();
-                      return blocks.map((block, index) => {
-                        if (block.kind === 'bullets') {
-                          return (
-                            <ul key={index} className="list-disc pl-6 my-2 space-y-1" style={{ color: 'var(--text-primary)' }}>
-                              {block.items.map((item, i) => (
-                                <li key={i} className="leading-relaxed pl-1" style={{ color: 'var(--text-primary)' }}>
-                                  <span style={{ color: 'var(--text-secondary)' }}>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          );
-                        }
-                        if (block.kind === 'header') {
-                          return (
-                            <h3 key={index} className="text-lg font-bold mt-6 mb-2" style={{ color: 'var(--text-primary)' }}>
-                              {block.text}
-                            </h3>
-                          );
-                        }
-                        return (
-                          <p key={index} className="leading-relaxed mb-3" style={{ color: 'var(--text-secondary)' }}>
-                            {block.text}
-                          </p>
-                        );
-                      });
-                    })()
-                  )}
-                </div>
-              </div>
-            </AnimatedContainer>
-
-            {/* Salary Comparison Widget (A21) */}
-            {stateMedianSalaryK > 0 && job.state && (
-              <AnimatedContainer animation="fade-in-up" delay={220}>
-                <SalaryComparisonWidget
-                  stateName={job.state}
-                  stateMedianSalaryK={stateMedianSalaryK}
-                  jobMinSalary={job.normalizedMinSalary}
-                  jobMaxSalary={job.normalizedMaxSalary}
-                />
-              </AnimatedContainer>
-            )}
-
-            {/* P5 A5: location / cost-of-living context. Lives in the MAIN
-                column, so it renders at every breakpoint — do not move it
-                behind a `hidden lg:` wrapper (P2 #2 established that most
-                job-detail traffic is mobile). */}
-            {locationContext && (
-              <AnimatedContainer animation="fade-in-up" delay={240}>
-                <JobLocationContext model={locationContext} />
-              </AnimatedContainer>
-            )}
-
-            <GuidePromo {...guidePick} style={{ marginTop: '24px' }} />
-
-            {/* Footer Info. The posted date sits with the facts in the title card. */}
-            <div className="text-sm px-1 mt-6 empty:hidden" style={{ color: 'var(--text-tertiary)' }}>
-              {contentChangedAt && (
-                <p className="mt-1">
-                  Last updated: {new Date(contentChangedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
-                </p>
-              )}
-              {/* Adzuna's API terms ask for each listing to carry the word
-                  "Adzuna" linked to its site; other sources stay plain text. */}
-              {job.sourceType === 'external' && job.sourceProvider && (
-                job.sourceProvider === 'adzuna' ? (
-                  <p className="mt-1">
-                    Posted via{' '}
-                    <a href="https://www.adzuna.com" target="_blank" rel="nofollow noopener noreferrer" className="underline">
-                      Adzuna
-                    </a>
-                  </p>
-                ) : (
-                  <p className="mt-1">Posted via {job.sourceProvider}</p>
-                )
-              )}
-            </div>
-
-              {/* Action row - desktop only. It is the last child of the main
-                  column in the DOM; job-detail-layout.css draws it right under
-                  the title card and keeps Apply in view while reading. Phones
-                  and tablets use the StickyApplyBar at the end of the page. */}
-              <div className="job-detail-actions hidden lg:block" style={{ backgroundColor: '#FFFFFF', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.6)', boxShadow: '8px 8px 20px rgba(0,0,0,0.08), -4px -4px 12px rgba(255,255,255,0.9), inset 2px 2px 4px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.02)', padding: '24px' }}>
-                {/* Expiry Notice - Desktop */}
-                {!expiryStatus.isExpired && expiryStatus.text && (
-                  <div className={`flex items-center gap-2 mb-4 pb-3 ${expiryStatus.isUrgent ? 'text-orange-500' : ''}`} style={{ borderBottom: '1px solid var(--border-color)', color: expiryStatus.isUrgent ? undefined : 'var(--text-tertiary)' }}>
-                    <svg className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <p className="text-sm font-medium">
-                      {expiryStatus.text}{expiryStatus.isUrgent && '. Apply soon.'}
-                    </p>
-                  </div>
-                )}
-
-                <div className="job-detail-actions-bar">
-                  {/* ApplyButton reads useSearchParams() (the ?apply=1 intent);
-                      unwrapped, that read bails this ISR page out to client
-                      rendering and the SSR HTML loses its H1 and JobPosting.
-                      The boundary confines it to the button. */}
-                  <Suspense fallback={<ApplyButtonPlaceholder jobPath={canonicalJobPath} applyLink={job.applyLink} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />}>
-                    <ApplyButton jobId={job.id} applyLink={job.applyLink} jobTitle={job.title} applyOnPlatform={job.applyOnPlatform} sourceType={job.sourceType} />
-                  </Suspense>
-                  <div style={{ display: 'grid', gridTemplateColumns: job.sourceType === 'employer' ? '1fr 1fr' : '1fr', gap: '8px' }}>
-                    <SaveJobButton
-                      jobId={job.id}
-                      jobTitle={job.title}
-                      employer={job.employer}
-                      jobType={job.jobType}
-                      stateCode={job.stateCode}
-                      sourceProvider={job.sourceProvider}
-                    />
-                    {job.sourceType === 'employer' && (
-                      <MessageEmployerButton jobId={job.id} jobTitle={displayTitle} employerName={displayEmployer} employerUserId={employerUserId} />
-                    )}
-                  </div>
-                </div>
-
-                {/* Share Section - Desktop */}
-                <div className="job-detail-share pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.3)' }}>
-                  <p className="text-xs font-semibold mb-3" style={{ color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Share this job</p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <ShareButtons
-                      url={canonicalJobUrl}
-                      title={displayTitle}
-                      company={displayEmployer}
-                    />
-                  </div>
-                </div>
-              </div>
-          </div>
-
-          {/* Sidebar - Desktop / Below content on mobile */}
-          <AnimatedContainer animation="slide-in-right" delay={300}>
-            <div className="job-detail-rail mt-6 lg:mt-0" style={{ position: 'relative', zIndex: 1 }}>
-
-              {/* Mobile-only share section. Lives FIRST in the sidebar column
-                  so the mobile reading order stays description → share →
-                  employer context → resources → internal links. On lg+ this is
-                  hidden and the share block inside the sticky apply card is
-                  used instead — same links, but only one of the two is ever
-                  rendered at a given breakpoint, so there is no duplicate DOM. */}
-              <div className="lg:hidden rounded-2xl p-5 mb-4" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}>
-                <p className="text-sm mb-3" style={{ color: 'var(--text-tertiary)' }}>Share this job:</p>
-                <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
-                  <ShareButtons
-                    url={canonicalJobUrl}
-                    title={displayTitle}
-                    company={displayEmployer}
-                  />
-                </div>
-              </div>
-
-              {/* About Employer — separate card.
-                  P2 #2: the employer-context / resources / internal-link cards
-                  below used to carry `hidden lg:block`, so on mobile (the
-                  majority of job-detail traffic) the employer context and every
-                  internal link simply never rendered. They are now part of the
-                  normal flow at every breakpoint — the column stacks under the
-                  description below `lg` because the parent grid is `lg:grid`. */}
-              {/* CQ-11: real employer facts (open roles, states, posted pay,
-                  the profile link) instead of boilerplate; the card renders
-                  nothing when there are none, and `empty:hidden` drops its
-                  spacing with it. */}
-              <div className="mt-4 empty:hidden">
-                <AboutEmployer
-                  employerName={job.employer}
-                  company={companyInfo}
-                  otherJobsCount={otherJobsCount}
-                  companyWebsite={job.companyWebsite ?? undefined}
-                  facts={employerFacts}
-                />
-              </div>
-
-              {/* CQ-11: tips drawn from this posting's facts only. The
-                  site-wide "Career Pulse" stats card was removed: it was
-                  identical on every job page. */}
-              <div className="mt-4 empty:hidden">
-                <ApplicationTipsCard
-                  workMode={workModeLabel}
-                  isTelehealth={job.mode?.toLowerCase().includes('telehealth')}
-                  jobType={primaryJobType}
-                  newGradFriendly={effectiveNewGradFriendly(job)}
-                  minYearsExperience={job.minYearsExperience}
-                  remoteStates={remoteStates}
-                />
-              </div>
-
-              {/* Career Resources — separate card */}
-              {relevantBlogPosts.length > 0 && (
-                <div className="mt-4">
-                  <RelatedBlogPosts
-                    posts={relevantBlogPosts}
-                    title="Career Resources"
-                    context="job"
-                  />
-                </div>
-              )}
-
-              {/* Explore More — separate card */}
-              <div className="mt-4">
-                <InternalLinks
-                  state={job.state}
-                  stateCode={job.stateCode}
-                  city={job.city}
-                  isRemote={isVerifiedRemote}
-                  isTelehealth={isTelehealth}
-                  jobType={primaryJobType}
-                  isTravel={isTravelJob}
-                  mode={workModeLabel}
-                  hubLinks={jobHubLinks}
-                />
-              </div>
-            </div>
-          </AnimatedContainer>
+      <div className="jd-page pb-24 lg:pb-8">
+        <div className="jd-page-inner">
+          <JobDetailView
+            detail={detailPayload}
+            mode="page"
+            breadcrumbs={breadcrumbItems}
+          />
         </div>
 
-        {/* Related Jobs Section */}
+        {/* Single clean Similar Jobs section on matching Berry Editorial cream ground */}
         {relatedJobs.length > 0 && (
-          <RelatedJobs
-            jobs={relatedJobs}
-            currentJobId={job.id}
-            title={`Similar ${brand.niche.short} Jobs`}
-          />
+          <div className="jd-similar-section">
+            <RelatedJobs
+              jobs={relatedJobs}
+              currentJobId={job.id}
+              title={`Similar ${brand.niche.short} Jobs`}
+            />
+          </div>
         )}
-
-        {/* Phase 3 #20 — three named internal-linking sections. Each
-            renders only when it has content, so we never show empty
-            "More from X" boxes. */}
-        {internalLinkBuckets.moreFromEmployer.length > 0 && (
-          <RelatedJobs
-            jobs={internalLinkBuckets.moreFromEmployer}
-            currentJobId={job.id}
-            title={`More from ${displayEmployer}`}
-          />
-        )}
-        {internalLinkBuckets.moreInCity.length > 0 && internalLinkBuckets.cityName && (
-          <RelatedJobs
-            jobs={internalLinkBuckets.moreInCity}
-            currentJobId={job.id}
-            title={`More ${brand.niche.short} jobs in ${displayText(internalLinkBuckets.cityName)}`}
-          />
-        )}
-        {internalLinkBuckets.moreNewGrad.length > 0 && (
-          <RelatedJobs
-            jobs={internalLinkBuckets.moreNewGrad}
-            currentJobId={job.id}
-            title={`More new-grad-friendly ${brand.niche.short} jobs`}
-          />
-        )}
-
-
-      </div>
       </div>
 
       {/* Sticky Apply Button - Mobile Only */}

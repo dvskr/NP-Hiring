@@ -70,6 +70,7 @@ describe('B32 — privacy pages ship title/description/canonical', () => {
 
 describe('B34 — one canonical URL form per job page', () => {
   const page = read('app/jobs/[slug]/page.tsx');
+  const view = read('components/job-page/JobDetailView.tsx');
 
   it('page body derives a single canonicalJobUrl from the stored slug', () => {
     expect(page).toContain(
@@ -79,16 +80,14 @@ describe('B34 — one canonical URL form per job page', () => {
 
   it('ShareButtons no longer re-slugify the title into a divergent URL', () => {
     expect(page).not.toMatch(/ShareButtons[\s\S]{0,80}slugify\(job\.title/);
-    expect(page.match(/url=\{canonicalJobUrl\}/g)?.length).toBe(2);
+    expect(view).not.toMatch(/ShareButtons[\s\S]{0,80}slugify\(job\.title/);
+    expect(view).toContain('url={job.canonicalJobUrl}');
   });
 
   it('BreadcrumbSchema no longer falls back to the bare-id URL form', () => {
     expect(page).not.toContain('/jobs/${job.slug || job.id}`');
-    // Indexing audit L-04 / GFJ-14: the page emits ONE BreadcrumbList, the
-    // one components/Breadcrumbs builds from the visible trail (whose current
-    // crumb carries no URL), so the second BreadcrumbSchema trail is gone.
     expect(page).not.toContain('<BreadcrumbSchema');
-    expect(page).toContain('<Breadcrumbs items={breadcrumbItems} />');
+    expect(view).toContain('<Breadcrumbs items={breadcrumbs} />');
   });
 });
 

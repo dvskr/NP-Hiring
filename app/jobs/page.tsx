@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { parseFiltersFromParams, type RecruitmentFilterState } from '@/lib/filters';
 import { loadBoardCount, loadBoardRows } from '@/lib/jobs-board-data';
+import { loadJobDetailPayload } from '@/lib/jobs/job-detail-data';
+import type { JobDetailPayload } from '@/lib/jobs/job-detail-types';
 import { slugify } from '@/lib/utils';
 import { STAT_SOURCES } from '@/lib/stats-sources';
 import JobsPageClient from './JobsPageClient';
@@ -22,10 +24,9 @@ import {
 } from '@/lib/pseo/hub-category-links';
 
 
-// Nav-only params do not constitute a user filter — paginated and sorted
-// views of the unfiltered list should still be crawled (page>=2 is noindexed
-// separately to avoid duplicate-content; sort variants canonical to /jobs).
-const NAV_ONLY_PARAMS = new Set(['page', 'sort']);
+// Nav-only params do not constitute a user filter — paginated, sorted, and
+// split-pane selected (?job=) views of the unfiltered list should still be crawled.
+const NAV_ONLY_PARAMS = new Set(['page', 'sort', 'job']);
 
 // ISR: Revalidate every 60 seconds
 export const revalidate = 60;
@@ -322,6 +323,21 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
   // the not-found signal is never swallowed as a fetch error).
   if (isBoardPageOutOfRange(page, total)) notFound();
 
+  // Pre-load the open split-pane job detail on SSR (honoring ?job= if present, else first row)
+  const requestedJobParam = Array.isArray(params.job) ? params.job[0] : params.job;
+  const firstJob = jobs[0];
+  const initialSelectedSlug =
+    requestedJobParam?.trim() ||
+    (firstJob ? firstJob.slug || slugify(firstJob.title, firstJob.id) : null);
+  let initialSelectedDetail: JobDetailPayload | null = null;
+  if (initialSelectedSlug) {
+    try {
+      initialSelectedDetail = await loadJobDetailPayload(initialSelectedSlug);
+    } catch {
+      initialSelectedDetail = null;
+    }
+  }
+
   // Hub editorial + FAQ render only on the canonical unfiltered first page —
   // filtered and paginated views are noindexed and stay listing-only.
   const userFilterKeys = Object.keys(params).filter((k) => !NAV_ONLY_PARAMS.has(k));
@@ -408,21 +424,21 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
         initialTotal={total}
         initialPage={page}
         initialTotalPages={Math.ceil(total / limit)}
+        initialSelectedDetail={initialSelectedDetail}
       />
       {showHubEditorial && (
-        <div style={{ backgroundColor: '#FDFBF7' }}>
+        <div style={{ backgroundColor: 'var(--be-cream, #FFF8F2)' }}>
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(hubFaqSchema).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') }}
           />
 
           {/* Editorial block — internal-linking mesh into the category hubs */}
-          <section aria-labelledby="jobs-hub-editorial" style={{ maxWidth: '1000px', margin: '0 auto', padding: '56px 20px 8px' }}>
-            {/* #C2410C (5.01:1 on #FDFBF7, the .badge-peach ink); the brighter orange was 3.07:1. */}
-            <p style={{ fontSize: '13px', fontWeight: 600, color: '#C2410C', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px' }}>
+          <section aria-labelledby="jobs-hub-editorial" style={{ maxWidth: '1000px', margin: '0 auto', padding: '48px 20px 8px' }}>
+            <p style={{ fontSize: '13px', fontWeight: 600, color: '#C2410C', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '8px', textAlign: 'center' }}>
               About This Board
             </p>
-            <h2 id="jobs-hub-editorial" className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 32px)', fontWeight: 700, color: '#1A2E35', marginBottom: '18px' }}>
+            <h2 id="jobs-hub-editorial" className="font-lora" style={{ fontSize: 'clamp(24px, 3.2vw, 32px)', fontWeight: 700, color: '#1A2E35', marginBottom: '18px', textAlign: 'center' }}>
               Explore {brand.niche.descriptor} jobs by specialty, setting, and state
             </h2>
             <p style={{ fontSize: '15px', color: '#5A4A42', lineHeight: 1.75, margin: '0 0 14px' }}>
@@ -478,7 +494,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
 
           {/* Citable FAQ — same array feeds the FAQPage schema above */}
           <section aria-labelledby="jobs-hub-faq" style={{ maxWidth: '1000px', margin: '0 auto', padding: '40px 20px 64px' }}>
-            <h2 id="jobs-hub-faq" className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', marginBottom: '20px' }}>
+            <h2 id="jobs-hub-faq" className="font-lora" style={{ fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 700, color: '#1A2E35', marginBottom: '20px', textAlign: 'center' }}>
               Frequently asked questions about {brand.niche.long} jobs
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

@@ -145,7 +145,7 @@ export default function ShareButtons({ url, title, company }: ShareButtonsProps)
       {/* Facebook */}
       <button
         onClick={() => {
-          window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), 'facebook-share', 'width=600,height=400,scrollbars=yes,resizable=yes');
+          openShareWindow(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`);
         }}
         style={clayPebble('#1877F2', '#E1EFFE')}
         onMouseEnter={handleHover}

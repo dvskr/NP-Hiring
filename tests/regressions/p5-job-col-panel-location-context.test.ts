@@ -218,21 +218,20 @@ describe('P5 A5 (3) — the city link carries both guards; other links use route
 
 describe('P5 A5 (4) — page integration: main column, every breakpoint, ISR intact', () => {
     const pageSrc = () => readCode(JOB_PAGE);
+    const dataSrc = () => readCode('lib/jobs/job-detail-data.ts');
+    const viewSrc = () => readCode('components/job-page/JobDetailView.tsx');
 
     it('the page renders the module and builds its model from the shared builder', () => {
-        const src = pageSrc();
-        expect(src).toMatch(/from '@\/components\/JobLocationContext'/);
-        expect(src).toMatch(/buildJobLocationContext\(/);
-        expect(src).toMatch(/<JobLocationContext\s+model=\{locationContext\}/);
+        expect(dataSrc()).toMatch(/from '@\/components\/JobLocationContext'/);
+        expect(dataSrc()).toMatch(/buildJobLocationContext\(/);
+        expect(viewSrc()).toMatch(/hasLocationCard && locationContext/);
     });
 
     it('the module is not hidden behind a desktop-only wrapper', () => {
-        const src = pageSrc();
-        const usage = src.indexOf('<JobLocationContext');
+        const src = viewSrc();
+        const usage = src.indexOf('hasLocationCard && locationContext');
         expect(usage).toBeGreaterThan(-1);
-        // The enclosing markup immediately around the module must not carry
-        // the `hidden lg:` pattern that P2 #2 removed from this page.
-        const surrounding = src.slice(Math.max(0, usage - 600), usage + 200);
+        const surrounding = src.slice(Math.max(0, usage - 300), usage + 400);
         expect(surrounding).not.toMatch(/hidden lg:/);
     });
 

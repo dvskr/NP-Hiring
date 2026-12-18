@@ -138,7 +138,7 @@ describe('P10 job detail #3: hero salary ranges read "to", never a dash', () => 
 
 describe('P10 job detail #4: verified employer badge is a labelled image, not a labelled div', () => {
   it('the aria-label carries role="img"', () => {
-    const src = read(PAGE);
+    const src = read('components/job-page/JobDetailView.tsx');
     expect(src).toMatch(/role="img"\s+aria-label="Verified employer"/);
     expect(src).not.toMatch(/<div\s+aria-label="Verified employer"/);
   });

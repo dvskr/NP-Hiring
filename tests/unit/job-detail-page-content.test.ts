@@ -274,26 +274,29 @@ describe('CQ-11: tips come from the posting', () => {
 /* ─── Page wiring ───────────────────────────────────────────────────────── */
 
 describe('job page wiring', () => {
-  it('GFJ-01: the chip, tips and internal links read the verified work mode', () => {
-    expect(PAGE).toContain('const workModeLabel = resolveWorkModeLabel(job);');
-    expect(PAGE).toMatch(/\{workModeLabel && \(\s*<Badge variant="outline" size="md">\s*<Monitor size=\{12\} \/> \{workModeLabel\}/);
-    expect(PAGE).not.toMatch(/\{job\.mode && \(\s*<Badge/);
-    expect(PAGE).toContain('isRemote={isVerifiedRemote}');
+  const DATA = read('lib/jobs/job-detail-data.ts');
+  const VIEW = read('components/job-page/JobDetailView.tsx');
+
+  it('GFJ-01: the chip reads the verified work mode', () => {
+    expect(DATA).toContain('const workModeLabel = resolveWorkModeLabel(job);');
+    expect(VIEW).toContain('{job.workModeLabel && (');
+    expect(VIEW).not.toMatch(/\{job\.mode &&/);
   });
 
   it('GFJ-16: the visible posted date reads jobPostedAt, the datePosted field', () => {
-    expect(PAGE).toContain('const freshness = getJobFreshness(jobPostedAt(job));');
-    expect(PAGE).not.toContain('getJobFreshness(job.createdAt)');
+    expect(DATA).toContain('const freshness = getJobFreshness(jobPostedAt(job));');
+    expect(DATA).not.toContain('getJobFreshness(job.createdAt)');
   });
 
   it('"Last updated" is contentChangedAt, not the updatedAt write timestamp', () => {
-    expect(PAGE).toMatch(/\{contentChangedAt && \(\s*<p className="mt-1">\s*Last updated:/);
-    expect(PAGE).not.toMatch(/job\.updatedAt && \(/);
+    expect(VIEW).toContain('{job.contentChangedAt && (');
+    expect(VIEW).toContain('Last updated:');
+    expect(VIEW).not.toMatch(/job\.updatedAt && \(/);
   });
 
   it('reads contentChangedAt from the typed Job row, with no cast', () => {
-    expect(PAGE).toContain('const contentChangedAt = job.contentChangedAt ?? null;');
-    expect(PAGE).not.toMatch(/as Job & \{ contentChangedAt/);
+    expect(DATA).toContain('const contentChangedAt = job.contentChangedAt');
+    expect(DATA).not.toMatch(/as Job & \{ contentChangedAt/);
     expect(fs.readFileSync(path.join(process.cwd(), 'lib/types.ts'), 'utf8')).toContain('contentChangedAt?: Date | null;');
   });
 
@@ -307,7 +310,6 @@ describe('job page wiring', () => {
     expect(PAGE).not.toContain('.slice(0, 65)');
     expect(PAGE).not.toContain('.slice(0, 158)');
     expect(PAGE).toContain('buildJobPageTitle({ roleTitle, employer: job.employer, location: titleLocation })');
-    // An over-budget title (a role kept whole) drops the brand template suffix.
     expect(PAGE).toContain('title: jobPageTitleMetadata(titleWithLocation),');
     expect(PAGE).toContain('const description = buildJobMetaDescription({');
   });
@@ -318,7 +320,7 @@ describe('job page wiring', () => {
   });
 
   it('the hero links the company profile only when it exists', () => {
-    expect(PAGE).toContain('{companyPath ? (');
-    expect(PAGE).not.toContain('href={`/companies/${companyInfo.normalizedName}`}');
+    expect(VIEW).toContain('{companyPath ? (');
+    expect(VIEW).not.toContain('href={`/companies/${companyInfo.normalizedName}`}');
   });
 });
